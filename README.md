@@ -1,0 +1,102 @@
+# Clips Studio 🎬
+
+Aplicación web para crear **YouTube Shorts de historias**: personajes stickman 2D sobre escenarios 3D con iluminación cinematográfica, cámara en movimiento, narrador con voz masculina en español de España, música, efectos de sonido y subtítulos grandes animados. Exporta un **MP4 vertical 1080×1920** listo para subir.
+
+Funciona **en el navegador del móvil Android** (y en ordenador), es **100 % gratuita** y no usa servidores, cuentas ni APIs de pago: todo se procesa en tu dispositivo.
+
+> Proyecto independiente, inspirado en el formato de los Shorts de historias animadas (estructura, ritmo y sensación cinematográfica). No usa vídeos, personajes ni recursos de ningún canal y no tiene relación con Ricks Clips.
+
+---
+
+## Qué puedes hacer
+
+| Paso | Qué hace la app |
+| --- | --- |
+| **1. Historia** | Escribes o pegas la historia y eliges la duración (15–180 s). La app la divide en escenas: detecta personajes y nombres, lugares, hora del día, clima, emociones, acciones, giros de guion y saltos temporales. |
+| **2. Escenas** | Cada escena se puede editar: texto, subtítulo, escenario 3D (19 escenarios + imagen propia), día/atardecer/noche, lluvia, nieve, niebla o tormenta, personajes (expresión, gesto, posición, entrada, desplazamiento), plano y movimiento de cámara, transición, efectos visuales, efectos de sonido y título en pantalla. |
+| **3. Personajes** | Editor de stickmen: ropa, pelo, sombreros, gafas, barba, corbata, capa… con 19 expresiones y 27 acciones animadas. |
+| **4. Voz** | Narrador con voz neuronal en español (Piper) **dentro del móvil**, con entonación expresiva por frase (exclamaciones, preguntas, pausas). También puedes grabar tu voz con el micrófono o subir un audio. |
+| **5. Ajustes** | Música generada automáticamente (9 estilos o “automática” según el ambiente de cada escena), volumen y ducking, efectos automáticos, estilo de subtítulos, corrección de color, grano, viñeta, bandas de cine, marca de agua. |
+| **6. Exportar** | MP4 H.264 + AAC 1080×1920 (o 720×1280), a 24/30/60 fps. Se comparte directamente con YouTube desde Android. |
+
+Además: deshacer/rehacer, autoguardado, varios proyectos, copia de seguridad en un archivo `.json` y la app se puede **instalar** en la pantalla de inicio y usar sin conexión.
+
+---
+
+## Usarla en Android
+
+1. Abre la dirección de la app en **Chrome** (ver “Publicar” más abajo).
+2. Menú ⋮ → **Añadir a pantalla de inicio / Instalar app** (opcional, pero recomendable: pantalla completa y uso sin conexión).
+3. Pulsa **Ver un ejemplo** para probarla, o **Nuevo vídeo** para empezar el tuyo.
+4. La primera vez que generes voces se descargará el modelo de voz (~63 MB, una sola vez; mejor con Wi-Fi).
+5. En **Exportar** pulsa **Crear vídeo** y, al terminar, **Compartir → YouTube**.
+
+Requisitos: Chrome actualizado en Android 8 o posterior. Con Chrome actual el MP4 se codifica con WebCodecs; en navegadores sin WebCodecs se graba en tiempo real.
+
+---
+
+## Limitaciones y alternativas gratuitas
+
+Todo lo pedido funciona sin pagar. Algunas partes no se pueden hacer gratis “igual que una IA de pago”, así que se resolvieron con alternativas gratuitas:
+
+| Función | Limitación | Alternativa gratuita implementada |
+| --- | --- | --- |
+| **Voz de narrador** | Las voces de IA de calidad (ElevenLabs, etc.) son de pago. La voz del sistema del navegador (`speechSynthesis`) **no se puede grabar** en el vídeo. | Voces neuronales **Piper** (código abierto) ejecutadas en el móvil con WebAssembly. Descarga única de 28–77 MB desde Hugging Face, guardada en el dispositivo. Voz recomendada: *Dave* (hombre, España). Se puede importar cualquier otra voz Piper (`.onnx` + `.onnx.json`) o grabar tu propia voz. |
+| **Fondos 3D “realistas”** | Generar escenarios fotorrealistas con IA requiere servicios de pago o GPUs potentes. | 19 escenarios 3D **procedurales** (Three.js) con iluminación física, sombras, niebla, cielo, bloom y profundidad de campo, más variaciones aleatorias. Opción **“Imagen propia”**: usa como fondo una foto o una imagen creada con un generador gratuito (Bing Image Creator, Leonardo, Ideogram…). |
+| **Dividir la historia con IA** | No hay LLM gratuito que se pueda llamar desde la app sin clave. | Motor propio de análisis en español (reglas y léxico) que funciona sin conexión. Además, en **Historia → Usar una IA gratuita** puedes copiar un prompt, pegarlo en ChatGPT, Gemini, Copilot… (versión gratuita) e importar el JSON que devuelva. |
+| **Música** | La música con licencia cuesta dinero o tiene derechos. | Música **compuesta y sintetizada en el móvil** (sin derechos de autor): 9 estilos que cambian según el ambiente de cada escena. También puedes usar un archivo tuyo (p. ej. de la Biblioteca de audio de YouTube). |
+| **Velocidad de exportación** | Renderizar 3D en un móvil es más lento que en un PC. | Exportación por WebCodecs fotograma a fotograma (el resultado no pierde fotogramas aunque el móvil vaya lento), con tiempo restante estimado. Si tarda demasiado, usa la calidad “Rápida” o la resolución 720×1280. |
+| **Almacenamiento** | Todo se guarda en el navegador (IndexedDB). Si borras los datos del sitio se pierden los proyectos. | La app pide almacenamiento persistente y permite descargar una **copia de seguridad** de cada proyecto e importarla en otro dispositivo. |
+
+**Licencias de las voces:** cada voz Piper tiene su propia licencia en su ficha de Hugging Face (`MODEL_CARD`). Revísala si vas a monetizar vídeos con esa voz.
+
+---
+
+## Publicar la app (GitHub Pages, gratis)
+
+El repositorio incluye el flujo `.github/workflows/deploy.yml`, que compila la app en cada `push` y la publica cuando el código llega a la rama `main`.
+
+1. Une la rama de desarrollo con `main` (pull request → *Merge*).
+2. En GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. Ve a **Actions**, abre “Compilar y publicar en GitHub Pages” y, si no se ha ejecutado, pulsa **Run workflow**.
+4. La app quedará en `https://<tu-usuario>.github.io/<nombre-del-repositorio>/`.
+
+> El nombre actual del repositorio termina en punto (`ricks-clips-studio.`). Si la dirección de Pages diera problemas, renombra el repositorio (por ejemplo a `clips-studio`) en **Settings → General**.
+
+La app usa rutas relativas, así que también funciona en cualquier hosting estático (Netlify, Cloudflare Pages, Vercel…) subiendo la carpeta `dist/`.
+
+---
+
+## Desarrollo
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+```bash
+npm run build
+```
+
+- `npm run dev` abre un servidor de desarrollo (accesible también desde el móvil en la misma red).
+- `npm run build` comprueba los tipos y genera `dist/`, incluido el service worker para uso sin conexión.
+
+### Estructura
+
+```
+src/
+  engine/        Motor de render: stickmen 2D (poses, expresiones), escenarios 3D (Three.js),
+                 cámara, subtítulos, efectos visuales y transiciones
+  audio/         Voz Piper (worker WASM), narración expresiva, micrófono, música procedural,
+                 efectos de sonido sintetizados y mezclador
+  story/         Historia → escenas (léxico en español) e importación desde una IA gratuita
+  export/        Exportación MP4 (WebCodecs + Mediabunny, con MediaRecorder como alternativa)
+  store/         Estado, autoguardado en IndexedDB, deshacer/rehacer
+  ui/            Interfaz en español, pensada primero para el móvil
+sw/              Plantilla del service worker
+```
+
+Tecnologías: React 19, TypeScript, Vite, Three.js, ONNX Runtime Web, Piper (espeak-ng WASM), Mediabunny, Zustand.
