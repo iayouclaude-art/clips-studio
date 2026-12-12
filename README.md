@@ -54,12 +54,11 @@ Todo lo pedido funciona sin pagar. Algunas partes no se pueden hacer gratis “i
 
 ## Publicar la app (GitHub Pages, gratis)
 
-El repositorio incluye el flujo `.github/workflows/deploy.yml`, que compila la app en cada `push` y la publica cuando el código llega a la rama `main`.
+El repositorio incluye el flujo `.github/workflows/deploy.yml`, que compila la app en cada `push` y, cuando el código llega a la rama `main`, publica la carpeta `dist/` en la rama `gh-pages`.
 
-1. Une la rama de desarrollo con `main` (pull request → *Merge*).
-2. En GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Ve a **Actions**, abre “Compilar y publicar en GitHub Pages” y, si no se ha ejecutado, pulsa **Run workflow**.
-4. La app quedará en `https://<tu-usuario>.github.io/<nombre-del-repositorio>/`.
+1. Une los cambios con `main` (pull request → *Merge*).
+2. Normalmente GitHub activa Pages al crearse la rama `gh-pages` en un repositorio público. Si no se activa: **Settings → Pages → Build and deployment → Source: Deploy from a branch → `gh-pages` / `(root)` → Save**.
+3. La app quedará en `https://<tu-usuario>.github.io/<nombre-del-repositorio>/`.
 
 > El nombre actual del repositorio termina en punto (`ricks-clips-studio.`). Si la dirección de Pages diera problemas, renombra el repositorio (por ejemplo a `clips-studio`) en **Settings → General**.
 
