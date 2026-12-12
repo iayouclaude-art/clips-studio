@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStudio, selectedScene } from '../../store/studio';
-import type { Scene, SceneActor, SceneSfx, VoiceSource } from '../../types';
-import { buildTimeline, sceneDuration } from '../../engine/timeline';
+import type { CamEase, CameraKey, Project, Scene, SceneActor, SceneSfx, VoiceSource } from '../../types';
+import { buildTimeline, estimateSpeech, sceneDuration } from '../../engine/timeline';
+import { autoCameraKeys } from '../../story/cameraPlan';
 import { previewEngine } from '../previewEngine';
 import { Player } from '../Player';
 import { Chips, FileButton, Field, Icon, IconButton, Section, Seg, Select, Slider, Tiles, Toggle, useMedia } from '../components';
@@ -468,7 +469,118 @@ function CameraEditor({ scene, up }: { scene: Scene; up: Up }) {
       <Select label="Enfoque" value={c.focus} options={focusOpts} onChange={(v) => up((s) => void (s.camera.focus = v))} />
       <Slider label="Desenfoque del fondo" value={c.dof} min={0} max={1} step={0.05} format={(v) => Math.round(v * 100) + '%'} onChange={(v) => up((s) => void (s.camera.dof = v))} />
       <Toggle label="Cámara en mano (vibración sutil)" checked={c.handheld} onChange={(v) => up((s) => void (s.camera.handheld = v))} />
+      <CameraKeysEditor scene={scene} up={up} focusOpts={focusOpts} />
     </>
+  );
+}
+
+const EASE_OPTS: Opt<CamEase>[] = [
+  { value: 'suave', label: 'Suave (acelera y frena)' },
+  { value: 'rapido', label: 'Rápido (golpe de zoom)' },
+  { value: 'lineal', label: 'Constante' },
+];
+
+/** Palabra que dice el narrador en una fracción de la narración (para que se vea cuándo empieza cada movimiento). */
+function wordAt(text: string, frac: number, settings: Project['settings']): string {
+  const words = text.trim().split(/\s+/);
+  const total = estimateSpeech(text, settings);
+  if (!words.length || total <= 0) return '';
+  let acc = '';
+  for (const w of words) {
+    if (estimateSpeech(acc, settings) / total >= frac - 0.001) return w.replace(/[^\p{L}\p{N}]/gu, '');
+    acc += (acc ? ' ' : '') + w;
+  }
+  return words[words.length - 1].replace(/[^\p{L}\p{N}]/gu, '');
+}
+
+/** Línea de tiempo de la cámara: cada movimiento con inicio, duración, intensidad, enfoque y suavizado. */
+function CameraKeysEditor({ scene, up, focusOpts }: { scene: Scene; up: Up; focusOpts: Opt<string>[] }) {
+  const project = useStudio((s) => s.project)!;
+  const keys = scene.camera.keys ?? [];
+  const d = sceneDuration(scene, project.settings);
+  const speech = Math.max(0.3, d.speechEnd - d.speechStart);
+  const isLast = project.scenes[project.scenes.length - 1]?.id === scene.id;
+  const sorted = [...keys].sort((a, b) => a.at - b.at);
+  const setKeys = (fn: (k: CameraKey[]) => void) =>
+    up((s) => {
+      if (!s.camera.keys) s.camera.keys = [];
+      fn(s.camera.keys);
+      s.camera.keys.sort((a, b) => a.at - b.at);
+    });
+  return (
+    <Field label="Movimientos de cámara (línea de tiempo)">
+      <div className="col">
+        <div className="small muted">Cada movimiento empieza cuando el narrador dice una palabra concreta. Nada es al azar.</div>
+        <div className="camkeys-bar" aria-hidden>
+          {sorted.map((k, i) => (
+            <div
+              key={k.id}
+              className={'camkeys-block ' + k.ease}
+              style={{ left: k.at * 100 + '%', width: Math.max(2, Math.min(100 - k.at * 100, (k.dur / speech) * 100)) + '%' }}
+              title={k.reason}
+            >
+              {i + 1}
+            </div>
+          ))}
+        </div>
+        {sorted.map((k, i) => {
+          const zoomTxt = k.zoom === 1 ? 'sin zoom' : k.zoom > 1 ? `acercar ${Math.round((k.zoom - 1) * 100)} %` : `alejar ${Math.round((1 - k.zoom) * 100)} %`;
+          const idx = keys.findIndex((x) => x.id === k.id);
+          return (
+            <div key={k.id} className="sfx-row">
+              <div className="small">
+                <b>
+                  {i + 1}. {k.reason || 'Movimiento'}
+                </b>{' '}
+                · {zoomTxt} · en «{wordAt(scene.text, k.at, project.settings)}»
+              </div>
+              <span />
+              <IconButton icon="trash" label="Quitar movimiento" onClick={() => setKeys((ks) => void ks.splice(idx, 1))} />
+              <div className="sliders grid2">
+                <Slider
+                  label="Inicio"
+                  value={k.at}
+                  min={0}
+                  max={0.95}
+                  step={0.01}
+                  format={(v) => (d.speechStart + v * speech).toFixed(1) + ' s'}
+                  onChange={(v) => setKeys((ks) => void (ks[idx].at = v))}
+                />
+                <Slider label="Duración" value={k.dur} min={0.1} max={4} step={0.05} format={(v) => v.toFixed(2) + ' s'} onChange={(v) => setKeys((ks) => void (ks[idx].dur = v))} />
+                <Slider
+                  label="Intensidad (zoom)"
+                  value={k.zoom}
+                  min={0.7}
+                  max={1.6}
+                  step={0.01}
+                  format={(v) => (v >= 1 ? '+' : '−') + Math.round(Math.abs(v - 1) * 100) + ' %'}
+                  onChange={(v) => setKeys((ks) => void (ks[idx].zoom = v))}
+                />
+                <Select label="Enfoque" value={focusOpts.some((o) => o.value === k.focus) ? k.focus : 'auto'} options={focusOpts} onChange={(v) => setKeys((ks) => void (ks[idx].focus = v))} />
+                <Select label="Aceleración" value={k.ease} options={EASE_OPTS} onChange={(v) => setKeys((ks) => void (ks[idx].ease = v))} />
+              </div>
+            </div>
+          );
+        })}
+        {!keys.length && <div className="small muted">Esta escena no tiene movimientos extra: solo el movimiento principal.</div>}
+        <div className="row wrap">
+          <button
+            className="btn small"
+            disabled={keys.length >= 6}
+            onClick={() => {
+              const last = sorted[sorted.length - 1];
+              const at = last ? Math.min(0.9, last.at + last.dur / speech + 0.05) : 0.3;
+              setKeys((ks) => void ks.push({ id: uid('k'), at, dur: 1.2, zoom: last ? Math.min(1.6, last.zoom + 0.1) : 1.15, focus: 'auto', ease: 'suave', reason: 'Manual' }));
+            }}
+          >
+            <Icon name="plus" size={16} /> Añadir movimiento
+          </button>
+          <button className="btn small" onClick={() => up((s) => void (s.camera.keys = autoCameraKeys(s, project, isLast)))}>
+            <Icon name="wand" size={16} /> Calcular según el texto
+          </button>
+        </div>
+      </div>
+    </Field>
   );
 }
 

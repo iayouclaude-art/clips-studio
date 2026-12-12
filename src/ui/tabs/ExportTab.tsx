@@ -4,6 +4,7 @@ import { buildTimeline } from '../../engine/timeline';
 import { scenesNeedingVoice } from '../../audio/voice';
 import { exportVideo, shareOrDownload, webCodecsAvailable, type ExportProgress, type ExportResult } from '../../export/exporter';
 import { projectBackup } from '../../export/backup';
+import { checkBeforeExport, type CheckReport, type RenderCheckProgress } from '../../export/check';
 import { previewEngine } from '../previewEngine';
 import { Field, Icon, Progress, Section, Seg, Toggle } from '../components';
 import { VoiceJobBanner } from '../VoiceJobBanner';
@@ -27,9 +28,41 @@ export function ExportTab() {
   const [genVoices, setGenVoices] = useState(true);
   const [prog, setProg] = useState<ExportProgress | null>(null);
   const [result, setResult] = useState<(ExportResult & { url: string; name: string; secs: number }) | null>(null);
+  const [report, setReport] = useState<CheckReport | null>(null);
+  const [checking, setChecking] = useState<RenderCheckProgress | null>(null);
+  const mutate = useStudio((s) => s.mutate);
   const abort = useRef<AbortController | null>(null);
   const wake = useRef<WakeLock | null>(null);
-  const busy = !!prog || !!voiceJob;
+  const busy = !!prog || !!voiceJob || !!checking;
+
+  /** Revisión automática: escenas vacías, errores de render, personajes y cámara. Aplica los arreglos. */
+  const review = async (signal?: AbortSignal): Promise<CheckReport | null> => {
+    setReport(null);
+    setChecking({ frac: 0, message: 'Revisando el vídeo…' });
+    try {
+      const rep = await checkBeforeExport(useStudio.getState().project!, setChecking, signal);
+      if (rep.changed) {
+        mutate((d) => {
+          d.scenes = rep.project.scenes;
+          d.characters = rep.project.characters;
+        });
+      }
+      setReport(rep);
+      return rep;
+    } finally {
+      setChecking(null);
+    }
+  };
+
+  const reviewOnly = async () => {
+    try {
+      const rep = await review();
+      if (rep) toast(rep.blocking ? 'La revisión ha encontrado errores.' : rep.changed ? 'Revisión terminada: se han corregido algunos fallos.' : 'Revisión terminada: todo correcto.', rep.blocking ? 'error' : 'ok');
+    } catch (e) {
+      console.error(e);
+      toast('No se pudo revisar el vídeo: ' + (e instanceof Error ? e.message : String(e)), 'error');
+    }
+  };
 
   useEffect(
     () => () => {
@@ -53,10 +86,17 @@ export function ExportTab() {
         const ok = await generateVoices();
         if (!ok) return;
       }
+      abort.current = new AbortController();
+      // Antes de crear el vídeo: revisión automática (y arreglos)
+      const rep = await review(abort.current.signal);
+      if (rep?.blocking) {
+        toast('No se ha creado el vídeo: la revisión ha encontrado errores. Míralos abajo.', 'error');
+        return;
+      }
       const p = useStudio.getState().project!;
+      if (!p.scenes.length) return toast('No hay escenas que exportar.', 'error');
       const engine = previewEngine();
       engine.playing = false;
-      abort.current = new AbortController();
       const [w, h] = RES[res];
       const t0 = performance.now();
       setProg({ phase: 'audio', frac: 0, message: 'Preparando…' });
@@ -131,11 +171,28 @@ export function ExportTab() {
             <Icon name="x" size={18} /> Cancelar
           </button>
         </div>
+      ) : checking ? (
+        <div className="card col">
+          <div className="row">
+            <b className="grow">🔍 Revisión automática</b>
+            <span className="small muted">{Math.round(checking.frac * 100)}%</span>
+          </div>
+          <Progress value={checking.frac} />
+          <div className="small muted">{checking.message}</div>
+        </div>
       ) : (
-        <button className="btn primary big block" disabled={busy || !project.scenes.length} onClick={run}>
-          <Icon name="export" /> Crear vídeo {res === '1080' ? 'Full HD' : 'HD'}
-        </button>
+        <>
+          <button className="btn primary big block" disabled={busy || !project.scenes.length} onClick={run}>
+            <Icon name="export" /> Crear vídeo {res === '1080' ? 'Full HD' : 'HD'}
+          </button>
+          <button className="btn block" disabled={busy || !project.scenes.length} onClick={reviewOnly}>
+            🔍 Revisar el vídeo sin exportar
+          </button>
+          <div className="tiny muted center">Antes de crear el vídeo se revisa solo: escenas vacías, errores de imagen, personajes y movimientos de cámara.</div>
+        </>
       )}
+
+      {report && <CheckCard report={report} />}
 
       {result && (
         <div className="card col">
@@ -182,6 +239,45 @@ function Stat({ label, value }: { label: string; value: string }) {
     <div className="col" style={{ gap: 2 }}>
       <div style={{ fontSize: 22, fontWeight: 800 }}>{value}</div>
       <div className="tiny muted">{label}</div>
+    </div>
+  );
+}
+
+const LEVEL_ICON = { error: '❌', aviso: '⚠️', arreglado: '🔧' } as const;
+
+function CheckCard({ report }: { report: CheckReport }) {
+  const n = report.project.scenes.length;
+  const errors = report.issues.filter((i) => i.level === 'error').length;
+  const warns = report.issues.filter((i) => i.level === 'aviso').length;
+  const fixedN = report.issues.filter((i) => i.level === 'arreglado').length;
+  return (
+    <div className={'card col' + (errors ? ' check-error' : '')}>
+      <h2 style={{ fontSize: 17 }}>{errors ? '❌ Revisión: hay errores' : '✅ Revisión superada'}</h2>
+      <div className="small">
+        {n} escena(s) revisada(s): imagen de cada escena, personajes (que se vean, sin duplicados ni cortes) y cámara (sin saltos bruscos).
+      </div>
+      {!report.issues.length && <div className="small">Todo correcto: no hay escenas vacías, ni errores de imagen, ni personajes incoherentes, ni movimientos de cámara defectuosos.</div>}
+      {report.issues.length > 0 && (
+        <div className="small muted">
+          {fixedN > 0 && `${fixedN} arreglado(s) automáticamente`}
+          {fixedN > 0 && (warns || errors) ? ' · ' : ''}
+          {warns > 0 && `${warns} aviso(s)`}
+          {warns > 0 && errors ? ' · ' : ''}
+          {errors > 0 && `${errors} error(es) que debes corregir`}
+        </div>
+      )}
+      <ul className="check-list">
+        {report.issues.map((i, k) => (
+          <li key={k} className={i.level}>
+            <span>{LEVEL_ICON[i.level]}</span>
+            <span>
+              {i.scene ? <b>Escena {i.scene}: </b> : null}
+              {i.msg}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {fixedN > 0 && <div className="tiny muted">Los arreglos ya están aplicados a tu proyecto. Puedes deshacerlos con el botón Deshacer.</div>}
     </div>
   );
 }

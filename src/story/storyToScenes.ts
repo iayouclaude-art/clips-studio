@@ -21,9 +21,10 @@ import type {
 } from '../types';
 import { makeActor, makeScene } from '../data/defaults';
 import { uid } from '../util/id';
-import { rng, seedFrom } from '../util/math';
+import { seedFrom } from '../util/math';
 import { estimateSpeech, sceneDuration } from '../engine/timeline';
 import { analyzeCast } from './characters';
+import { planCameraKeys } from './cameraPlan';
 import {
   ACTIONS,
   EMOTES,
@@ -39,6 +40,7 @@ import {
   WEATHER,
   allRules,
   bestRule,
+  findStem,
   norm,
 } from './lexicon';
 
@@ -120,21 +122,60 @@ function splitLong(s: Sentence, maxWords: number): Sentence[] {
 }
 
 // ------------------------------------------------------------------ escenas
-const SHOT_ROTATION: [ShotSize, CameraMove][] = [
+// Planos de narración: ciclo fijo (sin azar) que alterna acercamientos suaves, paneos laterales
+// y órbitas lentas para que la imagen nunca se quede muerta.
+const NARRATION_SHOTS: [ShotSize, CameraMove][] = [
   ['medio', 'acercar'],
   ['americano', 'derecha'],
-  ['primer_plano', 'acercar'],
   ['medio', 'orbita_der'],
   ['americano', 'izquierda'],
-  ['medio', 'alejar'],
-  ['primer_plano', 'subir'],
   ['medio', 'orbita_izq'],
 ];
-const ESTABLISH: CameraMove[] = ['izquierda', 'derecha', 'alejar', 'orbita_izq', 'subir', 'orbita_der', 'bajar'];
+// Cambio de lugar: zoom out para mostrar el entorno, alternando con paneos laterales
+const ESTABLISH: CameraMove[] = ['alejar', 'derecha', 'alejar', 'izquierda'];
+// Llegadas: el personaje entra andando por su lado; apariciones súbitas: entra de golpe
+const ARRIVE = ['llego', 'llega', 'entro', 'entra ', 'se acerco', 'se acerca', 'vino', 'viene', 'regreso', 'volvio', 'irrumpio', 'aparecio por'];
+const POP_IN = ['aparecio', 'surgio', 'de la nada', 'salto delante'];
+const ALT_MOVE: Partial<Record<CameraMove, CameraMove>> = {
+  zoom_rapido: 'acercar',
+  acercar: 'orbita_der',
+  alejar: 'derecha',
+  derecha: 'izquierda',
+  izquierda: 'derecha',
+  orbita_der: 'orbita_izq',
+  orbita_izq: 'orbita_der',
+  seguimiento: 'derecha',
+  contrapicado: 'acercar',
+  picado: 'acercar',
+  vertigo: 'zoom_rapido',
+};
 const SETTING_TRANSITIONS: TransitionType[] = ['barrido', 'zoom', 'deslizar', 'fundido', 'circulo', 'giro'];
 const SAME_TRANSITIONS: TransitionType[] = ['corte', 'corte', 'zoom', 'corte', 'barrido', 'corte', 'deslizar'];
 
 const STRONG: Expression[] = ['llorando', 'furioso', 'asustado', 'sorprendido', 'enamorado', 'risa'];
+const SLOTS: Record<number, number[]> = { 1: [0], 2: [-0.42, 0.42], 3: [-0.66, 0, 0.66] };
+
+/** Reparte los personajes en posiciones manteniendo el lado que ocupaban en la escena anterior
+ *  (si alguien estaba a la izquierda, sigue a la izquierda: sin saltos de un lado a otro). */
+function assignSlots(ids: string[], lastX: Map<string, number>): number[] {
+  const xs = SLOTS[ids.length] ?? SLOTS[3];
+  if (ids.length < 2) return [0];
+  const perms: number[][] = ids.length === 2 ? [[0, 1], [1, 0]] : [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+  let best = perms[0];
+  let bestScore = -Infinity;
+  for (const pm of perms) {
+    let score = 0;
+    ids.forEach((id, k) => {
+      const lx = lastX.get(id);
+      if (lx !== undefined) score -= Math.abs(xs[pm[k]] - lx) + (Math.sign(xs[pm[k]]) !== Math.sign(lx) && lx !== 0 && xs[pm[k]] !== 0 ? 1 : 0);
+    });
+    if (score > bestScore + 1e-6) {
+      bestScore = score;
+      best = pm;
+    }
+  }
+  return ids.map((_, k) => xs[best[k]]);
+}
 const REACTION: Partial<Record<Expression, Expression>> = {
   furioso: 'asustado',
   enfadado: 'nervioso',
@@ -192,7 +233,8 @@ export function storyToScenes(story: string, project: Project): StoryResult {
   const { cast } = analysis;
   const protagonistId = analysis.protagonistId;
   const sentIdx = new Map(sentences.map((s, i) => [s, i]));
-  const r = rng(seedFrom(story.slice(0, 200)) || 7);
+  const names = new Map([...project.characters, ...cast.map((c) => c.def)].map((c) => [c.id, c.name]));
+  const lastX = new Map<string, number>();
 
   let env: { preset: EnvPreset; time: TimeOfDay; weather: Weather } = { preset: 'salon', time: 'dia', weather: 'ninguno' };
   // Lugar inicial: el que mejor encaja con el comienzo; si no dice nada, el primero que aparezca en la historia
@@ -206,7 +248,7 @@ export function storyToScenes(story: string, project: Project): StoryResult {
   let prevActors: string[] = [protagonistId];
   let prevMood: Mood = 'tension';
   let prevShot = '';
-  let rot = Math.floor(r() * SHOT_ROTATION.length);
+  let rot = 0;
   let estIdx = 0;
   let trIdx = 0;
   let sameIdx = 0;
@@ -303,14 +345,16 @@ export function storyToScenes(story: string, project: Project): StoryResult {
       intensity = 1.2;
     } else if (settingChanged || skip) {
       shot = 'general';
-      move = ESTABLISH[estIdx++ % ESTABLISH.length];
+      // si alguien camina o corre, la cámara lo acompaña; si no, se abre para enseñar el lugar
+      move = action === 'caminar' || action === 'correr' ? 'seguimiento' : ESTABLISH[estIdx++ % ESTABLISH.length];
     } else if (twist && (expression === 'sorprendido' || expression === 'asustado')) {
       shot = 'primer_plano';
       move = 'vertigo';
       intensity = 1.2;
     } else if (STRONG.includes(expression)) {
       shot = 'primer_plano';
-      move = r() < 0.5 ? 'acercar' : 'zoom_rapido';
+      // sorpresa o miedo: acercamiento rápido; el resto de emociones: acercamiento lento
+      move = expression === 'sorprendido' || expression === 'asustado' ? 'zoom_rapido' : 'acercar';
     } else if (ACTIVE_ACTIONS.includes(action)) {
       shot = 'americano';
       move = action === 'pelear' || action === 'caer' ? 'temblor' : 'seguimiento';
@@ -323,17 +367,27 @@ export function storyToScenes(story: string, project: Project): StoryResult {
     } else if (isLast) {
       shot = 'primer_plano';
       move = 'acercar';
+    } else if (dialogue) {
+      // conversación: plano medio con acercamiento lento (las dos caras a la vista)
+      shot = 'medio';
+      move = 'acercar';
+      intensity = 0.6;
+    } else if (setHit && setHit.value === prevPreset && setHit.score >= 1 && !mentioned.length) {
+      // se describe el lugar sin personajes nuevos: zoom out para mostrar el entorno
+      shot = 'americano';
+      move = 'alejar';
     } else {
-      [shot, move] = SHOT_ROTATION[rot++ % SHOT_ROTATION.length];
+      [shot, move] = NARRATION_SHOTS[rot++ % NARRATION_SHOTS.length];
     }
-    if (shot + move === prevShot) [shot, move] = SHOT_ROTATION[rot++ % SHOT_ROTATION.length];
+    // no repetir el mismo plano y movimiento dos escenas seguidas: variante con la misma intención
+    if (shot + move === prevShot && !isFirst) move = ALT_MOVE[move] ?? move;
     prevShot = shot + move;
 
     // Transición de entrada
     let transition: TransitionType = 'corte';
     if (!isFirst) {
       if (skip) transition = 'negro';
-      else if (twist) transition = r() < 0.5 ? 'glitch' : 'blanco';
+      else if (twist) transition = allRules(n, VFX_RULES).some((x) => x.value === 'glitch') ? 'glitch' : 'blanco';
       else if (settingChanged) transition = SETTING_TRANSITIONS[trIdx++ % SETTING_TRANSITIONS.length];
       else transition = SAME_TRANSITIONS[sameIdx++ % SAME_TRANSITIONS.length];
     }
@@ -355,36 +409,56 @@ export function storyToScenes(story: string, project: Project): StoryResult {
     if (isFirst && !sfx.some((x) => x.kind === 'boom')) sfx.unshift({ id: uid('x'), kind: 'boom', at: 0, volume: 0.55, assetId: null });
     if (isLast && question && !sfx.length) sfx.push({ id: uid('x'), kind: 'pop', at: Math.round((lead + speech * 0.9) * 100) / 100, volume: 0.6, assetId: null });
 
-    // Actores
+    // Actores: cada uno conserva su lado respecto a la escena anterior
+    const slotX = assignSlots(ids, lastX);
+    // entra andando quien "llega"/"entra" (verbo poco después de nombrarlo); aparece de golpe quien "aparece"
+    const arriveAt = findStem(n, ARRIVE);
+    const popAt = findStem(n, POP_IN);
+    const firstMention = (id: string) => hits.find((h) => h.id === id)?.at ?? -1;
+    const verbFor = (id: string, at: number) => {
+      const m = firstMention(id);
+      return at >= 0 && m >= 0 && at > m && at - m < 60;
+    };
     const actors: SceneActor[] = ids.map((id, k) => {
       const main = k === 0;
       const count = ids.length;
-      const xs = count === 1 ? [0] : count === 2 ? [-0.42, 0.42] : [-0.62, 0, 0.62];
-      const x = xs[k];
+      const x = slotX[k];
       const first = !seen.has(id);
       seen.add(id);
-      const exp: Expression = main ? expression : REACTION[expression] ?? (r() < 0.5 ? 'neutral' : 'pensativo');
+      const exp: Expression = main ? expression : REACTION[expression] ?? (question ? 'pensativo' : 'neutral');
       let act: Action = main ? action : dialogue ? 'quieto' : exp === 'risa' ? 'reir' : 'quieto';
       if (!main && (expression === 'furioso' || action === 'gritar')) act = 'encogerse';
       if (!main && action === 'pelear') act = 'pelear';
       const walking = main && (action === 'caminar' || action === 'correr');
+      // mirada: hacia el centro (hacia los demás); si está solo, hacia donde estaba la acción antes
+      const prev = lastX.get(id);
+      const facing: 1 | -1 = count > 1 ? (x < 0 ? 1 : x > 0 ? -1 : main ? 1 : -1) : prev !== undefined && prev > 0.05 ? -1 : 1;
+      const enter = first && !isFirst && !walking ? (verbFor(id, arriveAt) ? (x < 0 ? 'izquierda' : 'derecha') : verbFor(id, popAt) ? 'pop' : 'ninguna') : 'ninguna';
+      // quien camina llega desde el lado de fuera hasta su sitio (nunca atraviesa a los demás)
+      const from = x > 0.05 ? x + 0.55 : x < -0.05 ? x - 0.55 : x - 0.5;
+      const to = Math.abs(x) > 0.05 ? x : x + 0.15;
       return makeActor(id, {
-        x: walking ? x - 0.5 : x,
-        moveToX: walking ? x + 0.15 : null,
-        depth: count === 3 && k === 1 ? 0.45 : 0.15 + r() * 0.12,
-        facing: count === 1 ? (r() < 0.5 ? 1 : -1) : x < 0 ? 1 : -1,
+        x: walking ? from : x,
+        moveToX: walking ? to : null,
+        depth: count === 3 && x === 0 ? 0.45 : main ? 0.18 : 0.24,
+        facing,
         expression: exp,
         action: act,
         emote: main ? emote : 'ninguno',
-        enter: first && !isFirst && !walking ? (r() < 0.5 ? 'pop' : x < 0 ? 'izquierda' : 'derecha') : 'ninguna',
+        enter,
         speaking: dialogue && main,
       });
     });
+    actors.forEach((a) => lastX.set(a.characterId, a.moveToX ?? a.x));
+
+    // Línea de tiempo de la cámara (zoom y enfoque) sincronizada con la narración
+    const keys = planCameraKeys({ text, settings, shot, move, actorIds: ids, mentions: hits, isLast, names });
+    if (keys.some((k) => k.zoom > 1) && move === 'acercar') intensity = Math.min(intensity, 0.55);
 
     const scene = makeScene({
       text,
       env: { preset: env.preset, time: env.time, weather: env.weather, imageId: null, variant: 1 + (seedFrom(env.preset + gi) % 5) },
-      camera: { shot, move, intensity, focus: 'auto', dof: shot === 'primer_plano' ? 0.45 : shot === 'general' ? 0.1 : 0.28, handheld: true },
+      camera: { shot, move, intensity, focus: 'auto', dof: shot === 'primer_plano' ? 0.45 : shot === 'general' ? 0.1 : 0.28, handheld: true, keys },
       actors,
       transition,
       vfx: [...vfx],

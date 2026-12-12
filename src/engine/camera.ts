@@ -1,6 +1,6 @@
 // Movimientos de cámara 3D cinematográficos.
 import * as THREE from 'three';
-import type { Scene, ShotSize } from '../types';
+import type { CamEase, CameraKey, Scene, ShotSize } from '../types';
 import { clamp, ease, fbm1, lerp } from '../util/math';
 
 export const BASE_FOV = 50;
@@ -15,6 +15,51 @@ export interface Focus {
   x: number;
   z: number;
   h: number; // altura del personaje enfocado (unidades de mundo)
+  /** Ancho que debe verse para que no se corte a nadie (0 = no importa). */
+  span: number;
+  /** Personajes enfocados (los demás no deben quedar cortados por el borde). */
+  ids?: string[];
+}
+
+export const EASES: Record<CamEase, (t: number) => number> = {
+  suave: ease.inOutCubic,
+  rapido: ease.outExpo,
+  lineal: ease.linear,
+};
+
+/** Momento (segundos dentro de la escena) en que empieza un movimiento de la línea de tiempo. */
+export function keyStart(k: CameraKey, speechStart: number, speechEnd: number): number {
+  const len = Math.max(0.3, speechEnd - speechStart);
+  return speechStart + clamp(k.at) * len;
+}
+
+export interface KeyState {
+  zoom: number;
+  focus: string;
+  prevFocus: string;
+  /** 0..1: avance del cambio de enfoque de prevFocus a focus. */
+  focusK: number;
+}
+
+/** Evalúa la línea de tiempo de la cámara en el instante lt (con aceleración y frenada suaves). */
+export function evalKeys(keys: CameraKey[] | undefined, lt: number, speechStart: number, speechEnd: number): KeyState {
+  const st: KeyState = { zoom: 1, focus: 'auto', prevFocus: 'auto', focusK: 1 };
+  if (!keys?.length) return st;
+  const sorted = [...keys].sort((a, b) => a.at - b.at);
+  for (const k of sorted) {
+    const s = keyStart(k, speechStart, speechEnd);
+    if (lt < s) break;
+    const e = EASES[k.ease] ?? ease.inOutCubic;
+    const p = e(clamp((lt - s) / Math.max(0.05, k.dur)));
+    st.zoom = lerp(st.zoom, clamp(k.zoom, 0.6, 2.2), p);
+    const f = k.focus || 'auto';
+    if (f !== st.focus) {
+      st.prevFocus = st.focus;
+      st.focus = f;
+      st.focusK = p;
+    } else if (st.focusK < 1) st.focusK = Math.max(st.focusK, p);
+  }
+  return st;
 }
 
 export interface CamState {
@@ -24,7 +69,7 @@ export interface CamState {
   roll: number;
 }
 
-export function computeCamera(scene: Scene, lt: number, dur: number, focus: Focus, shake: number): CamState {
+export function computeCamera(scene: Scene, lt: number, dur: number, focus: Focus, shake: number, aspect = 9 / 16, zoom = 1): CamState {
   const c = scene.camera;
   const i = clamp(c.intensity, 0.2, 2.5);
   const shot = c.shot;
@@ -32,6 +77,8 @@ export function computeCamera(scene: Scene, lt: number, dur: number, focus: Focu
   const tanH = Math.tan(THREE.MathUtils.degToRad(fov / 2));
   let vh = VISIBLE_H[shot];
   if (shot === 'general') vh = Math.max(vh, focus.h * 3.4);
+  // Que no se corte a ningún personaje por accidente: el plano se abre lo necesario para que quepan
+  if (focus.span > 0 && shot !== 'primer_plano' && shot !== 'detalle') vh = Math.max(vh, focus.span / Math.max(0.3, aspect));
   let dist = vh / (2 * tanH);
   const ty = focus.h * TARGET_Y[shot] + (shot === 'general' ? 0.1 : 0);
   const target = new THREE.Vector3(focus.x, ty, focus.z);
@@ -105,6 +152,28 @@ export function computeCamera(scene: Scene, lt: number, dur: number, focus: Focu
       break;
   }
 
+  // Zoom de la línea de tiempo (acercar/alejar sincronizado con la narración)
+  if (zoom !== 1) {
+    const z = clamp(zoom, 0.6, 2.2);
+    dist /= z;
+    // al acercarse, la cámara baja un poco hacia la cara para no perder la cabeza del encuadre
+    if (z > 1) {
+      const toFace = clamp((z - 1) / 0.8) * focus.h * 0.12;
+      target.y += toFace;
+      camY += toFace;
+    }
+  }
+  // Que no se corte la cabeza al acercarse: el encuadre sube lo justo para que quepa (con margen)
+  if (c.move !== 'vertigo') {
+    const visH = 2 * dist * tanH;
+    const headTop = focus.h * 1.1; // cabeza + pelo
+    const want = Math.min(focus.h * 0.88, headTop - visH * 0.44);
+    if (want > target.y) {
+      const dy = want - target.y;
+      target.y += dy;
+      camY += dy;
+    }
+  }
   const pos = new THREE.Vector3(camX, camY, focus.z + dist);
   if (orbit) {
     const off = pos.clone().sub(target);

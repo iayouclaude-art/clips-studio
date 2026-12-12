@@ -219,6 +219,26 @@ export interface SceneCamera {
   focus: string; // 'auto' o id de personaje
   dof: number; // desenfoque de fondo 0 - 1
   handheld: boolean;
+  /** Línea de tiempo de la cámara: zooms y cambios de enfoque sincronizados con la narración. */
+  keys?: CameraKey[];
+}
+
+export type CamEase = 'suave' | 'rapido' | 'lineal';
+
+export interface CameraKey {
+  id: string;
+  /** Inicio, como fracción de la narración de la escena (0 = empieza la voz, 1 = termina). Así sigue sincronizado con la voz real. */
+  at: number;
+  /** Duración del movimiento (segundos). */
+  dur: number;
+  /** Intensidad del encuadre: 1 = plano de la escena, 1.3 = 30 % más cerca, 0.85 = más abierto. */
+  zoom: number;
+  /** Punto de enfoque: 'auto' (todos) o id del personaje. */
+  focus: string;
+  /** Aceleración: 'suave' (entra y sale despacio), 'rapido' (golpe de zoom), 'lineal'. */
+  ease: CamEase;
+  /** Por qué se mueve (palabra del texto), para mostrarlo en el editor. */
+  reason: string;
 }
 
 export interface SceneActor {

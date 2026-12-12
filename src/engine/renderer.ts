@@ -6,7 +6,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import type { Action, CharacterDef, ColorGrade, Project, Scene, SceneActor } from '../types';
 import { clamp, ease, lerp, noise1, seedFrom } from '../util/math';
-import { applyCamera, computeCamera, DOF_SHOT, type Focus } from './camera';
+import { applyCamera, computeCamera, DOF_SHOT, evalKeys, type CamState, type Focus } from './camera';
 import { computePose } from './poses';
 import { buildSet, isExterior, lightningFlash, setKey, type BuiltSet } from './sets/sets';
 import { tex } from './sets/textures';
@@ -61,6 +61,19 @@ export interface ActorFrame {
   action: Action;
   height: number;
   seed: number;
+  /** Posición final (en reposo) en el mundo: la que usa la cámara para encuadrar. */
+  restX: number;
+}
+
+export interface FrameInfo {
+  scene: number;
+  lt: number;
+  pos: THREE.Vector3;
+  target: THREE.Vector3;
+  fov: number;
+  finite: boolean;
+  /** Posición en pantalla (−1..1) de la cabeza y del cuerpo de cada personaje. */
+  actors: { id: string; headX: number; headY: number; L: number; R: number; behind: boolean; alpha: number; focused: boolean }[];
 }
 
 export class StudioRenderer {
@@ -220,14 +233,28 @@ export class StudioRenderer {
   }
 
   // ------------------------------------------------------------ actores
+  /** En primeros planos con varios personajes se separan un poco (igual durante toda la escena)
+   *  para que el vecino quede fuera de plano y no asome cortado por el borde. */
+  private spreadFor(ts: TimedScene): number {
+    const sc = ts.scene;
+    if (sc.actors.length < 2 || (sc.camera.shot !== 'primer_plano' && sc.camera.shot !== 'detalle')) return 1;
+    const xs = sc.actors.map((a) => (a.moveToX ?? a.x) * STAGE_X).sort((a, b) => a - b);
+    let gap = Infinity;
+    for (let i = 1; i < xs.length; i++) gap = Math.min(gap, xs[i] - xs[i - 1]);
+    if (!isFinite(gap) || gap < 0.05) return 1;
+    const tall = Math.max(...sc.actors.map((a) => this.project!.characters.find((c) => c.id === a.characterId)?.height ?? 1));
+    return clamp((1.02 * tall) / gap, 1, 2.2);
+  }
+
   private actorFrames(ts: TimedScene, lt: number): ActorFrame[] {
     const p = this.project!;
     const res: ActorFrame[] = [];
+    const spread = this.spreadFor(ts);
     for (const a of ts.scene.actors) {
       const def = p.characters.find((c) => c.id === a.characterId);
       if (!def) continue;
       const seed = seedFrom(def.id) % 1000;
-      let x = a.x * STAGE_X;
+      let x = a.x * STAGE_X * spread;
       const z = -a.depth * STAGE_Z;
       let facing = a.facing;
       let action: Action = a.action;
@@ -237,7 +264,8 @@ export class StudioRenderer {
       const run = a.action === 'correr';
       const speed = run ? 2.8 : 1.15;
       let from = x;
-      let to = a.moveToX !== null ? a.moveToX * STAGE_X : x;
+      let to = a.moveToX !== null ? a.moveToX * STAGE_X * spread : x;
+      const restX = to;
       if (a.enter === 'izquierda') from = -2.9;
       if (a.enter === 'derecha') from = 2.9;
       if (from !== to) {
@@ -263,19 +291,22 @@ export class StudioRenderer {
       }
       void to;
       to = 0;
-      res.push({ actor: a, def, x, z, dropY, scale, alpha, facing, action, height: CHAR_H * def.height * a.scale, seed });
+      res.push({ actor: a, def, x, z, dropY, scale, alpha, facing, action, height: CHAR_H * def.height * a.scale, seed, restX });
     }
     return res;
   }
 
-  private focusFor(ts: TimedScene, frames: ActorFrame[], lt: number): Focus {
+  /** Punto de enfoque de la cámara. focusId: 'auto' (todos / quien habla) o id de personaje. */
+  private focusFor(ts: TimedScene, frames: ActorFrame[], focusId: string): Focus {
     const sc = ts.scene;
-    if (!frames.length) return { x: 0, z: -0.8, h: CHAR_H };
+    if (!frames.length) return { x: 0, z: -0.8, h: CHAR_H, span: 0 };
     let list = frames;
-    if (sc.camera.focus !== 'auto') {
-      const f = frames.filter((f) => f.actor.characterId === sc.camera.focus);
+    const id = focusId === 'auto' ? sc.camera.focus : focusId;
+    const close = sc.camera.shot === 'primer_plano' || sc.camera.shot === 'detalle';
+    if (id !== 'auto') {
+      const f = frames.filter((f) => f.actor.characterId === id);
       if (f.length) list = f;
-    } else if (sc.camera.shot === 'primer_plano' || sc.camera.shot === 'detalle') {
+    } else if (close) {
       const sp = frames.filter((f) => f.actor.speaking);
       list = sp.length ? [sp[0]] : [frames[0]];
     }
@@ -283,14 +314,68 @@ export class StudioRenderer {
     let x = 0;
     let z = 0;
     let h = 0;
+    let minX = Infinity;
+    let maxX = -Infinity;
     for (const f of list) {
-      const rest = f.actor.moveToX !== null ? f.actor.moveToX * STAGE_X : f.actor.x * STAGE_X;
-      x += follow ? f.x : rest;
+      const rest = f.restX;
+      const fx = follow ? f.x : rest;
+      x += fx;
       z += f.z;
       h = Math.max(h, f.height);
+      minX = Math.min(minX, rest);
+      maxX = Math.max(maxX, rest);
     }
-    void lt;
-    return { x: x / list.length, z: z / list.length, h };
+    // ancho mínimo para que quepan todos los enfocados (cuerpo + margen a cada lado)
+    const span = list.length > 1 ? maxX - minX + h * 0.55 : 0;
+    return { x: x / list.length, z: z / list.length, h, span, ids: list.map((f) => f.actor.characterId) };
+  }
+
+  /** Evita personajes "cortados" por el borde: si alguien que no está enfocado queda a medias
+   *  en el borde del encuadre, la cámara se desplaza lo justo para dejarlo fuera
+   *  (sin sacar del plano a los enfocados). El desplazamiento es continuo: no hay saltos. */
+  private edgeCutShift(cs: CamState, frames: ActorFrame[], focusIds: string[]): number {
+    if (frames.length < 2 || !focusIds.length) return 0;
+    applyCamera(this.camera, cs);
+    const v = new THREE.Vector3();
+    const box = (f: ActorFrame) => {
+      const rx = f.restX;
+      const w = f.height * 0.24; // cuerpo + brazos + cabeza
+      const y = f.height * 0.72;
+      v.set(rx - w, y, f.z).project(this.camera);
+      if (v.z > 1) return null;
+      const L = v.x;
+      v.set(rx + w, y, f.z).project(this.camera);
+      const R = v.x;
+      if (R - L < 1e-4) return null;
+      return { L, R, C: (L + R) / 2, perNdc: (2 * w) / (R - L) };
+    };
+    let needR = 0; // desplazar la cámara a la derecha (el personaje sale por la izquierda)
+    let needL = 0;
+    let minL = Infinity;
+    let maxR = -Infinity;
+    let minC = Infinity;
+    let maxC = -Infinity;
+    let fPer = 1;
+    for (const f of frames) {
+      if (f.alpha < 0.05) continue;
+      const b = box(f);
+      if (!b) continue;
+      if (focusIds.includes(f.actor.characterId)) {
+        minL = Math.min(minL, b.L);
+        maxR = Math.max(maxR, b.R);
+        minC = Math.min(minC, b.C);
+        maxC = Math.max(maxC, b.C);
+        fPer = b.perNdc;
+        continue;
+      }
+      if (b.L < -1 && b.R > -1 && b.R < 1) needR = Math.max(needR, (b.R + 1 + 0.04) * b.perNdc);
+      else if (b.R > 1 && b.L < 1 && b.L > -1) needL = Math.max(needL, (1 - b.L + 0.04) * b.perNdc);
+    }
+    if (!isFinite(minL) || (needR > 0 && needL > 0)) return 0;
+    // margen permitido: los enfocados no salen del plano (en primeros planos, su cara sigue centrada)
+    if (needR > 0) return Math.min(needR, Math.max(0, (minL + 0.92) * fPer, (minC + 0.15) * fPer));
+    if (needL > 0) return -Math.min(needL, Math.max(0, (0.92 - maxR) * fPer, (0.15 - maxC) * fPer));
+    return 0;
   }
 
   private talkLevel(ts: TimedScene, lt: number): number {
@@ -306,14 +391,70 @@ export class StudioRenderer {
   }
 
   // ------------------------------------------------------------ render de una escena
+  /** Cámara de una escena en un instante: plano, línea de tiempo (zoom/enfoque) y anti-corte. */
+  private cameraFor(ts: TimedScene, lt: number, frames: ActorFrame[]): { cs: CamState; focusIds: string[] } {
+    const sc = ts.scene;
+    // línea de tiempo de cámara: zoom y enfoque sincronizados con la narración
+    const ks = evalKeys(sc.camera.keys, lt, ts.speechStart, ts.speechEnd);
+    const f1 = this.focusFor(ts, frames, ks.focus);
+    let focus = f1;
+    let f0: Focus | null = null;
+    const k = ks.focusK;
+    if (k < 1 && ks.prevFocus !== ks.focus) {
+      f0 = this.focusFor(ts, frames, ks.prevFocus);
+      focus = { x: lerp(f0.x, f1.x, k), z: lerp(f0.z, f1.z, k), h: lerp(f0.h, f1.h, k), span: lerp(f0.span, f1.span, k) };
+    }
+    const shake = shakeAmount(sc.vfx, lt);
+    const cs = computeCamera(sc, lt, ts.dur, focus, shake, this.camera.aspect, ks.zoom);
+    // anti-corte: durante un cambio de enfoque se mezcla de forma continua (sin saltos)
+    const sh1 = this.edgeCutShift(cs, frames, f1.ids ?? []);
+    const shift = f0 ? lerp(this.edgeCutShift(cs, frames, f0.ids ?? []), sh1, k) : sh1;
+    if (Math.abs(shift) > 1e-4) {
+      const right = new THREE.Vector3().setFromMatrixColumn(this.camera.matrixWorld, 0);
+      right.y = 0;
+      right.normalize();
+      cs.pos.addScaledVector(right, shift);
+      cs.target.addScaledVector(right, shift);
+    }
+    return { cs, focusIds: k < 0.5 && f0 ? f0.ids ?? [] : f1.ids ?? [] };
+  }
+
+  /**
+   * Inspección de un instante (sin dibujar): dónde queda cada personaje en pantalla y la cámara.
+   * La usa la revisión automática antes de exportar.
+   */
+  inspect(t: number): FrameInfo | null {
+    if (this.disposed || !this.project || !this.timeline.scenes.length) return null;
+    const tl = this.timeline;
+    t = clamp(t, 0, tl.total - 1e-4);
+    const ts = tl.scenes[sceneAt(tl, t)];
+    const lt = t - ts.start;
+    const frames = this.actorFrames(ts, lt);
+    const { cs, focusIds } = this.cameraFor(ts, lt, frames);
+    applyCamera(this.camera, cs);
+    const v = new THREE.Vector3();
+    const actors = frames.map((f) => {
+      const w = f.height * 0.22;
+      v.set(f.x, f.dropY + f.height * 0.88, f.z).project(this.camera);
+      const behind = v.z > 1;
+      const headX = v.x;
+      const headY = v.y;
+      v.set(f.x - w, f.dropY + f.height * 0.5, f.z).project(this.camera);
+      const L = v.x;
+      v.set(f.x + w, f.dropY + f.height * 0.5, f.z).project(this.camera);
+      const R = v.x;
+      return { id: f.actor.characterId, headX, headY, L, R, behind, alpha: f.alpha, focused: focusIds.includes(f.actor.characterId) };
+    });
+    const ok = [cs.pos.x, cs.pos.y, cs.pos.z, cs.target.x, cs.target.y, cs.target.z, cs.fov].every(Number.isFinite);
+    return { scene: ts.index, lt, pos: cs.pos.clone(), target: cs.target.clone(), fov: cs.fov, finite: ok, actors };
+  }
+
   private renderScene(ts: TimedScene, lt: number, target: C2D, globalT: number) {
     const p = this.project!;
     const sc = ts.scene;
     const set = this.getSet(sc);
     const frames = this.actorFrames(ts, lt);
-    const focus = this.focusFor(ts, frames, lt);
-    const shake = shakeAmount(sc.vfx, lt);
-    const cs = computeCamera(sc, lt, ts.dur, focus, shake);
+    const { cs } = this.cameraFor(ts, lt, frames);
     applyCamera(this.camera, cs);
     set.update(globalT);
 

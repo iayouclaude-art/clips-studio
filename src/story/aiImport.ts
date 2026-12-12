@@ -35,6 +35,7 @@ import {
 import { norm } from './lexicon';
 import { ROLE_LABELS, applyProfile, profileFromHints } from './characters';
 import { storyToScenes } from './storyToScenes';
+import { autoCameraKeys } from './cameraPlan';
 import { estimateSpeech } from '../engine/timeline';
 import { uid } from '../util/id';
 
@@ -175,7 +176,7 @@ export function importAiJson(text: string, project: Project): AiImportResult {
     const text = String(s.texto ?? s.text ?? '').trim();
     const actorsRaw: any[] = Array.isArray(s.personajes) ? s.personajes.slice(0, 3) : [];
     const n = actorsRaw.length;
-    const xs = n <= 1 ? [0] : n === 2 ? [-0.42, 0.42] : [-0.62, 0, 0.62];
+    const xs = n <= 1 ? [0] : n === 2 ? [-0.42, 0.42] : [-0.66, 0, 0.66];
     const actors = actorsRaw.length
       ? actorsRaw.map((a, k) => {
           const c = ensureChar(String(a?.nombre ?? ''), { tipo: a?.tipo });
@@ -203,7 +204,7 @@ export function importAiJson(text: string, project: Project): AiImportResult {
       assetId: null,
     }));
     const titleText = i === 0 && typeof data.titulo === 'string' && data.titulo.trim() ? data.titulo.trim() : null;
-    return makeScene({
+    const scene = makeScene({
       text,
       env: {
         preset: pick<EnvPreset>(s.lugar, vals(ENV_PRESETS), base.env.preset),
@@ -224,6 +225,9 @@ export function importAiJson(text: string, project: Project): AiImportResult {
       mood: pick<Mood>(s.emocion, MOOD_VALUES, base.mood),
       title: titleText ? { text: titleText, style: 'impacto', position: 'arriba' } : null,
     });
+    // movimientos de cámara recalculados para ESTE texto (los de la escena automática no coinciden)
+    scene.camera.keys = autoCameraKeys(scene, { ...project, characters }, i === rawScenes.length - 1);
+    return scene;
   });
   const empty = scenes.filter((s) => !s.text).length;
   if (empty) warnings.push(`${empty} escena(s) no tienen texto de narración.`);
