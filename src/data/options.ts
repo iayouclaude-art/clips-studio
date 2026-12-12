@@ -1,5 +1,8 @@
 // Etiquetas en español para todas las opciones de la interfaz.
 import type {
+  AgeGroup,
+  Era,
+  Gender,
   Action,
   BottomKind,
   CameraMove,
@@ -107,6 +110,9 @@ export const TOPS = o<TopKind>({
   uniforme: 'Uniforme',
   chaqueta: 'Chaqueta',
   jersey: 'Jersey',
+  militar: 'Uniforme militar',
+  armadura: 'Armadura',
+  tunica: 'Túnica / toga',
 });
 export const BOTTOMS = o<BottomKind>({ ninguno: 'Nada', pantalon: 'Pantalón', corto: 'Pantalón corto', falda: 'Falda' });
 export const HAIRS = o<HairKind>({
@@ -133,6 +139,12 @@ export const HATS = o<HatKind>({
   fiesta: 'Gorro de fiesta',
   mago: 'Sombrero de mago',
   birrete: 'Birrete de graduación',
+  casco_militar: 'Casco de soldado',
+  gorra_militar: 'Gorra de oficial',
+  boina: 'Boina',
+  yelmo: 'Yelmo de caballero',
+  pirata: 'Sombrero pirata',
+  bombero: 'Casco de bombero',
 });
 export const FACES = o<FaceAcc>({
   ninguno: 'Nada',
@@ -145,7 +157,20 @@ export const FACES = o<FaceAcc>({
   monoculo: 'Monóculo',
 });
 export const NECKS = o<NeckAcc>({ ninguno: 'Nada', corbata: 'Corbata', pajarita: 'Pajarita', bufanda: 'Bufanda', collar: 'Collar' });
-export const EXTRAS = o<ExtraAcc>({ ninguno: 'Nada', capa: 'Capa', mochila: 'Mochila', maletin: 'Maletín', baston: 'Bastón' });
+export const EXTRAS = o<ExtraAcc>({ ninguno: 'Nada', capa: 'Capa', mochila: 'Mochila', maletin: 'Maletín', baston: 'Bastón', fusil: 'Fusil a la espalda', espada: 'Espada' });
+
+export const GENDERS = o<Gender>({ hombre: 'Hombre', mujer: 'Mujer', neutro: 'Sin definir' });
+export const AGES = o<AgeGroup>({ bebe: 'Bebé', nino: 'Niño/a', adolescente: 'Adolescente', joven: 'Joven', adulto: 'Adulto/a', anciano: 'Anciano/a' });
+export const ERAS = o<Era>({
+  actual: 'Actual',
+  guerra: 'Guerra (siglo XX)',
+  medieval: 'Medieval / fantasía',
+  antigua: 'Antigüedad (Roma, Egipto…)',
+  oeste: 'Salvaje Oeste',
+  piratas: 'Piratas',
+  futuro: 'Futuro / espacio',
+  prehistoria: 'Prehistoria',
+});
 
 export const ENV_PRESETS = o<EnvPreset>({
   salon: '🛋️ Salón',

@@ -1,6 +1,6 @@
 // Léxico en español para convertir una historia en escenas: lugares, emociones, acciones, efectos...
 // Las palabras se comparan sin tildes y en minúsculas, por la raíz (prefijo) de cada palabra.
-import type { Action, CharacterDef, Emote, EnvPreset, Expression, Mood, SfxKind, TimeOfDay, VfxType, Weather } from '../types';
+import type { Action, Emote, EnvPreset, Expression, Mood, SfxKind, TimeOfDay, VfxType, Weather } from '../types';
 
 export type Rule<T> = [stems: string[], value: T, weight?: number];
 
@@ -67,7 +67,7 @@ export function allRules<T>(text: string, rules: Rule<T>[]): { value: T; at: num
 }
 
 export const SETTINGS: Rule<EnvPreset>[] = [
-  [['salon', 'sofa', 'television', 'tele ', 'sala de estar', 'en casa', 'su casa', 'mi casa', 'piso', 'apartamento', 'hogar', 'comedor'], 'salon'],
+  [['salon', 'sofa', 'television', 'tele ', 'sala de estar', 'en casa', 'su casa', 'mi casa', 'piso', 'apartamento', 'hogar', 'comedor', 'desvan', 'buhardilla', 'trastero'], 'salon'],
   [['dormitorio', 'habitacion', 'cama', 'cuarto', 'almohada', 'dormia', 'dormir', 'se desperto', 'despertarse', 'desperto', 'pesadilla'], 'dormitorio', 1.2],
   [['cocina', 'nevera', 'frigorifico', 'cocinando', 'cocinaba', 'horno', 'desayun'], 'cocina', 1.2],
   [['oficina', 'empresa', 'despacho', 'reunion', 'companeros de trabajo', 'ordenador', 'entrevista de trabajo', 'comisaria', 'juzgado', 'notaria', 'abogad'], 'oficina'],
@@ -80,11 +80,14 @@ export const SETTINGS: Rule<EnvPreset>[] = [
   [['fachada', 'puerta de su casa', 'jardin', 'vecino', 'vecina', 'porche', 'timbre', 'mudanza'], 'casa_exterior'],
   [['parque', 'banco del parque', 'columpio', 'cesped', 'perro', 'paseando'], 'parque'],
   [['bosque', 'arboles', 'selva', 'campo', 'acampada', 'camping', 'lobo'], 'bosque', 1.2],
+  [['trinchera', 'campo de batalla', 'al frente', 'el frente', 'frente de batalla', 'peloton', 'campamento militar', 'bombardeo', 'aldea', 'dragon'], 'bosque', 1.4],
+  [['desembarco', 'desembarcaron'], 'playa', 1.5],
+  [['mazmorra', 'catacumba'], 'cueva', 1.3],
   [['playa', 'mar ', 'arena', 'olas', 'costa', 'isla', 'barco', 'vacaciones de verano'], 'playa', 1.2],
   [['desierto', 'dunas', 'oasis', 'camello'], 'desierto', 1.5],
   [['montana', 'cima', 'esquiar', 'nieve', 'escalar', 'pico ', 'refugio'], 'montana', 1.2],
   [['cueva', 'mina', 'tunel', 'sotano', 'catacumba', 'gruta'], 'cueva', 1.3],
-  [['espacio', 'nave', 'planeta', 'astronauta', 'galaxia', 'cohete', 'marte', 'luna llena', 'extraterrestre', 'alien', 'ovni'], 'espacio', 1.4],
+  [['espacio', 'nave espacial', 'nave ', 'naves ', 'planeta', 'astronauta', 'galaxia', 'cohete', 'marte', 'luna llena', 'extraterrestre', 'alien', 'ovni'], 'espacio', 1.4],
   [['escenario', 'concierto', 'concurso', 'talent show', 'el publico', 'actuacion', 'cantar', 'canto en', 'gala', 'teatro'], 'escenario'],
   [['estudio', 'plato', 'entrevista', 'presentador', 'directo', 'streaming', 'podcast', 'camara de television', 'noticias'], 'estudio'],
 ];
@@ -206,7 +209,7 @@ export const VFX_RULES: Rule<VfxType>[] = [
   [['magia', 'magic', 'brillaba', 'milagro', 'hechizo', 'deseo'], 'chispas'],
   [['alarma', 'peligro', 'alerta', 'emergencia', 'sirena', 'atraco'], 'alerta'],
   [['enamor', 'amor', 'beso', 'flechazo'], 'corazones'],
-  [['humo', 'fuego', 'incendio', 'quemad'], 'humo'],
+  [['humo', 'fuego', 'incendio', 'quemad', 'bombas', 'bombardeo', 'granada', 'tiroteo', 'dispar', 'trinchera'], 'humo'],
   [['polvo', 'derrap', 'frenazo'], 'polvo'],
   [['recordo', 'anos atras', 'hace anos', 'cuando era nino', 'cuando era nina', 'en el pasado', 'flashback', 'de pequeno', 'de pequena'], 'vhs'],
   [['revelacion', 'lo entendio todo', 'descubrio', 'la verdad', 'se dio cuenta'], 'destello'],
@@ -219,7 +222,7 @@ export const SFX_RULES: Rule<SfxKind>[] = [
   [['telefono', 'llamada', 'le llamo', 'la llamo', 'sono el movil', 'llamo por telefono'], 'telefono'],
   [['dinero', 'euros', 'billetes', 'pago', 'pagar', 'cobr', 'dolares', 'millones'], 'dinero'],
   [['golpe', 'punetazo', 'bofetada', 'choc', 'se cayo', 'cayo al suelo'], 'golpe'],
-  [['explos', 'bomba', 'estallo'], 'explosion'],
+  [['explos', 'bomba', 'estallo', 'granada', 'dispar', 'tiroteo', 'canonazo'], 'explosion'],
   [['grito', 'chillo', 'gritaba'], 'grito'],
   [['carcajad', 'todos se rieron', 'el publico se rio', 'risas'], 'risas'],
   [['pasos', 'caminaba', 'camino hacia', 'se acerco', 'subio las escaleras', 'bajo las escaleras'], 'pasos'],
@@ -243,45 +246,27 @@ export const TWIST = ['de repente', 'de pronto', 'pero entonces', 'sin embargo',
 
 /** Palabras con mayúscula que NO son nombres de personaje. */
 export const NOT_NAMES = new Set(
-  'el la los las un una unos unas yo tu el ella ellos ellas nosotros vosotros usted ustedes mi su sus tu tus nuestro pero y o ni que cuando donde como entonces aunque porque si no sí ya al del este esta estos estas ese esa eso aquel aquella todo todos toda todas nadie alguien algo nada hoy ayer manana despues antes luego mientras durante tras hasta desde con sin por para en de a ante bajo sobre entre hacia segun lunes martes miercoles jueves viernes sabado domingo enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre dios senor senora don dona espana madrid barcelona valencia sevilla mexico europa america internet google youtube instagram tiktok whatsapp facebook navidad pascua ok vale bueno bien mal asi tambien tampoco quiza quizas tal vez aqui alli ahi alla ahora siempre nunca jamas solo sola cada otro otra otros otras hola adios gracias perdon claro madre padre jefe amigo amiga hermano hermana policia doctor doctora profesor profesora capitulo dia parte fin final titulo tu usted vosotras ademas incluso tras luego primero segundo tercero un lo le les se me te nos os eres era fue fueron habia'
+  'el la los las un una unos unas yo tu el ella ellos ellas nosotros vosotros usted ustedes mi su sus tu tus nuestro pero y o ni que cuando donde como entonces aunque porque si no sí ya al del este esta estos estas ese esa eso aquel aquella todo todos toda todas nadie alguien algo nada hoy ayer manana despues antes luego mientras durante tras hasta desde con sin por para en de a ante bajo sobre entre hacia segun lunes martes miercoles jueves viernes sabado domingo enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre dios senor senora don dona espana madrid barcelona valencia sevilla mexico europa america internet google youtube instagram tiktok whatsapp facebook navidad pascua ok vale bueno bien mal asi tambien tampoco quiza quizas tal vez aqui alli ahi alla ahora siempre nunca jamas solo sola cada otro otra otros otras hola adios gracias perdon claro madre padre jefe amigo amiga hermano hermana policia doctor doctora profesor profesora capitulo dia parte fin final titulo tu usted vosotras ademas incluso tras luego primero segundo tercero un lo le les se me te nos os eres era fue fueron habia guerra mundial segunda primera gran imperio reino republica revolucion batalla ejercito armada fuerza fuerzas aerea civil santa san santo semana edad media siglo ano nuevo nueva norte sur oeste oriente occidente union sovietica estados unidos reich nazi nazis aliados eje resistencia onu otan cruz roja guardia nacional presidente rey reina principe princesa papa general capitan sargento teniente coronel comandante soldado agente inspector detective profesor maestro abuelo abuela tio tia mama papa hijo hija nino nina bebe cuando pues mira oye venga ojala menos mas muy casi nunca dentro fuera arriba abajo delante detras cerca lejos juntos solos'
     .split(/\s+/),
 );
 
-export interface Archetype {
-  stems: string[];
-  name: string;
-  female?: boolean;
-  look: Partial<CharacterDef>;
-}
-
-/** Personajes por rol cuando la historia no da nombres ("su jefe", "un policía"...). */
-export const ARCHETYPES: Archetype[] = [
-  { stems: ['jefe', 'jefa', 'director', 'directora', 'gerente', 'empresario', 'empresaria', 'millonario', 'millonaria', 'dueno', 'duena', 'ceo', 'rico '], name: 'Jefe', look: { top: 'traje', topColor: '#1f2937', bottom: 'pantalon', bottomColor: '#111827', neck: 'corbata', neckColor: '#b91c1c', shoes: true, face: 'bigote', height: 1.04 } },
-  { stems: ['policia', 'agente', 'guardia', 'comisario', 'detective', 'inspector'], name: 'Policía', look: { top: 'uniforme', topColor: '#1e3a8a', bottom: 'pantalon', bottomColor: '#0f172a', hat: 'policia', hatColor: '#1e3a8a', shoes: true } },
-  { stems: ['medico', 'medica', 'doctor', 'doctora', 'enfermer', 'cirujan'], name: 'Doctor', look: { top: 'bata', topColor: '#f8fafc', bottom: 'pantalon', bottomColor: '#64748b', face: 'gafas', shoes: true } },
-  { stems: ['profesor', 'profesora', 'maestro', 'maestra', 'tutor'], name: 'Profesor', look: { top: 'jersey', topColor: '#7c2d12', bottom: 'pantalon', bottomColor: '#374151', face: 'gafas', hair: 'corto', hairColor: '#57534e', shoes: true } },
-  { stems: ['abuelo', 'anciano', 'viejo '], name: 'Abuelo', look: { top: 'jersey', topColor: '#78716c', bottom: 'pantalon', bottomColor: '#44403c', hair: 'corto', hairColor: '#d6d3d1', face: 'gafas', extra: 'baston', extraColor: '#78350f', height: 0.93 } },
-  { stems: ['abuela', 'anciana', 'vieja '], name: 'Abuela', female: true, look: { top: 'vestido', topColor: '#7e22ce', hair: 'rizado', hairColor: '#e7e5e4', face: 'gafas', extra: 'baston', extraColor: '#78350f', height: 0.9, cheeks: true } },
-  { stems: ['nino', 'hijo', 'chaval', 'nene', 'crio', 'sobrino', 'hermano pequeno'], name: 'Niño', look: { top: 'camiseta', topColor: '#f59e0b', bottom: 'corto', bottomColor: '#1d4ed8', hair: 'pincho', hairColor: '#3f2a14', height: 0.76, headSize: 1.15, extra: 'mochila', extraColor: '#dc2626' } },
-  { stems: ['nina', 'hija', 'chiquilla', 'sobrina', 'hermana pequena'], name: 'Niña', female: true, look: { top: 'vestido', topColor: '#f472b6', hair: 'coleta', hairColor: '#5b3a1e', height: 0.76, headSize: 1.15, cheeks: true } },
-  { stems: ['madre', 'mama', 'esposa', 'mujer de', 'tia ', 'suegra'], name: 'Madre', female: true, look: { top: 'jersey', topColor: '#be123c', bottom: 'falda', bottomColor: '#1f2937', hair: 'largo', hairColor: '#3b2416', cheeks: true, height: 0.97 } },
-  { stems: ['padre', 'papa', 'marido', 'esposo', 'tio ', 'suegro'], name: 'Padre', look: { top: 'camisa', topColor: '#0e7490', bottom: 'pantalon', bottomColor: '#1f2937', hair: 'corto', hairColor: '#292524', face: 'bigote', shoes: true } },
-  { stems: ['novia', 'chica', 'mujer', 'vecina', 'amiga', 'companera', 'desconocida', 'senora'], name: 'Ella', female: true, look: { top: 'vestido', topColor: '#db2777', hair: 'largo', hairColor: '#4a2c1a', cheeks: true, height: 0.96 } },
-  { stems: ['novio', 'chico', 'vecino', 'amigo', 'companero', 'colega'], name: 'Amigo', look: { top: 'sudadera', topColor: '#16a34a', bottom: 'pantalon', bottomColor: '#374151', hat: 'gorra', hatColor: '#f97316', shoes: true } },
-  { stems: ['ladron', 'ladrona', 'atracador', 'criminal', 'delincuente', 'estafador', 'secuestrador'], name: 'Ladrón', look: { top: 'sudadera', topColor: '#111827', bottom: 'pantalon', bottomColor: '#111827', hat: 'gorro', hatColor: '#111827', face: 'mascarilla', shoes: true } },
-  { stems: ['desconocido', 'desconocida', 'un extrano ', 'el extrano ', 'una extrana ', 'la extrana ', 'hombre misterioso', 'encapuchado', 'un senor ', 'el senor ', 'aquel senor'], name: 'Desconocido', look: { top: 'chaqueta', topColor: '#292524', bottom: 'pantalon', bottomColor: '#1c1917', hat: 'vaquero', hatColor: '#292524', face: 'gafas_sol', shoes: true } },
-  { stems: ['cocinero', 'cocinera', 'chef'], name: 'Chef', look: { top: 'bata', topColor: '#ffffff', hat: 'chef', hatColor: '#ffffff', neck: 'pajarita', neckColor: '#dc2626', bottom: 'pantalon', bottomColor: '#1f2937' } },
-  { stems: ['camarero', 'camarera'], name: 'Camarero', look: { top: 'camisa', topColor: '#f8fafc', neck: 'pajarita', neckColor: '#111827', bottom: 'pantalon', bottomColor: '#111827', shoes: true } },
-  { stems: ['rey ', 'reina', 'principe', 'princesa'], name: 'Rey', look: { top: 'traje', topColor: '#7f1d1d', hat: 'corona', hatColor: '#facc15', extra: 'capa', extraColor: '#991b1b', face: 'barba' } },
-  { stems: ['mago', 'bruja', 'brujo', 'hechicer'], name: 'Mago', look: { top: 'bata', topColor: '#312e81', hat: 'mago', hatColor: '#312e81', extra: 'capa', extraColor: '#4c1d95', face: 'barba' } },
-  { stems: ['astronauta'], name: 'Astronauta', look: { top: 'uniforme', topColor: '#e5e7eb', bottom: 'pantalon', bottomColor: '#d1d5db', hat: 'casco', hatColor: '#f8fafc', extra: 'mochila', extraColor: '#9ca3af', shoes: true } },
-  { stems: ['vaquero', 'sheriff'], name: 'Vaquero', look: { top: 'camisa', topColor: '#92400e', bottom: 'pantalon', bottomColor: '#1e3a8a', hat: 'vaquero', hatColor: '#78350f', neck: 'bufanda', neckColor: '#b91c1c', shoes: true } },
-];
-
 export const PALETTE = ['#2563eb', '#16a34a', '#dc2626', '#9333ea', '#ea580c', '#0891b2', '#ca8a04', '#db2777', '#4f46e5', '#059669'];
 
-/** Nombres de pila frecuentes (sin tildes): permiten reconocerlos aunque vayan al principio de frase. */
-export const KNOWN_NAMES = new Set(
-  'aaron adrian agustin alberto alejandro alex alfonso alfredo alvaro andres angel antonio ariel arturo benjamin bernardo borja bruno carlos cesar cristian cristobal daniel dario david diego eduardo emilio enrique ernesto esteban eugenio federico felipe fernando francisco gabriel gerardo german gonzalo guillermo gustavo hector hugo ignacio isaac ismael ivan jaime javier jesus joaquin jorge jose josue juan julian julio leo leon leonardo lorenzo lucas luis manuel marcos mario martin mateo mauricio miguel nacho nicolas oscar pablo paco pedro pepe rafael ramon raul ricardo roberto rodrigo ruben salvador samuel santiago sebastian sergio simon teo tomas toni ulises valentin vicente victor xavier alba alejandra alicia amparo ana andrea angela antonia aurora beatriz belen blanca carla carmen carolina catalina celia clara claudia cristina daniela diana dolores elena elisa elsa emma esther eva fatima gloria graciela helena ines irene isabel jimena josefina julia laura leire lidia lola lorena lucia luisa lourdes manuela mar margarita maria marina marta mercedes mia miriam monica natalia noelia nora nuria olga paola patricia paula pilar raquel rocio rosa sandra sara silvia sofia sonia susana teresa valentina valeria vanesa vera veronica victoria violeta ximena yolanda zoe'
+/** Nombres de pila frecuentes (sin tildes), separados por género. */
+export const KNOWN_MALE = new Set(
+  'aaron adolfo adrian agustin aitor alberto alejandro alex alfonso alfredo alonso alvaro amador andres angel anibal antonio ariel armando arnau arturo asier baltasar bartolome benito benjamin bernardo biel blas borja bruno camilo carlos cayetano cesar ciro claudio cosme cristian cristobal damian dani daniel dario david diego domingo eduardo elias eloy emiliano emilio eneko enrique ernesto esteban eugenio fabian facundo fausto federico felipe felix fermin fernando francisco gabriel gael gaspar gerardo german gonzalo gorka gregorio guillermo gustavo hector hernan hilario horacio hugo ignacio iker inigo isaac ismael ivan jacobo jaime jairo javier jeronimo jesus joaquin joel jon jonathan jordi jorge jose josema josue juan juanjo julian julio kevin koldo lazaro leo leon leonardo liam lorenzo luca lucas luciano luis manolo manuel marc marcelo marco marcos mariano mario martin mateo matias mauricio max maximo miguel mikel moises nacho nestor nicolas nil noel octavio omar oriol oscar pablo paco pascual patricio pau pedro pepe pol quique rafa rafael ramiro ramon raul renato rene ricardo roberto rodrigo rogelio rolando roman ruben salvador samuel santi santiago saul sebastian sergi sergio simon tadeo teo thiago tobias tomas toni ulises unai valentin vicente victor xavi xavier yago zacarias'
+    .split(/\s+/),
+);
+export const KNOWN_FEMALE = new Set(
+  'abril adela adriana agata ainhoa aitana alba alejandra alexandra alicia alma almudena amaia amalia amparo ana anabel andrea angela angeles anna antonia araceli ariadna asuncion aurora barbara beatriz belen berta blanca candela carla carlota carmen carol carolina catalina cecilia celia charo clara claudia concha consuelo cristina dafne daniela debora delia diana dolores dulce elena elisa elsa emilia emma encarna erika esperanza estefania estela esther eugenia eulalia eva fatima fernanda flor francisca gabriela gema gemma gloria graciela guadalupe helena ines irene iris isabel isabela jessica jimena josefina juana judith julia julieta lara laura leire leticia lia lidia liliana lina lola lorena lourdes lucia luisa luna macarena magdalena maite malena manuela mar margarita maria maribel marina marisa marisol marta martina matilde maya mercedes mia milagros miriam monica montse montserrat nadia natalia nerea nieves noelia noemi nora nuria olga olivia paloma paola patricia paula pepa pilar raquel rebeca regina remedios rocio rosa rosario ruth rut salma samanta sandra sara silvia sofia soledad sonia susana tamara tania teresa trinidad valentina valeria vanesa vega vera veronica victoria violeta virginia wendy ximena yasmina yolanda zaira zoe'
+    .split(/\s+/),
+);
+export const KNOWN_NAMES = new Set([...KNOWN_MALE, ...KNOWN_FEMALE]);
+/** Nombres que también son palabras corrientes: solo cuentan como nombre si hay más pistas. */
+export const AMBIGUOUS_NAMES = new Set('luna flor paloma rosa dulce alma mar victoria aurora gloria esperanza nieves dolores angeles consuelo soledad remedios milagros blanca clara violeta iris vera mia leon angel pilar marina abril salvador amparo concha'.split(' '));
+
+/** Lugares: países, ciudades y regiones (sin tildes). No son personajes. */
+export const GEO_NAMES = new Set(
+  'espana francia alemania italia portugal inglaterra escocia irlanda gales rusia ucrania polonia holanda belgica suiza austria grecia turquia suecia noruega finlandia dinamarca hungria rumania bulgaria serbia croacia china japon corea india pakistan iran irak israel palestina egipto marruecos argelia libia tunez sudafrica nigeria kenia etiopia australia canada mexico guatemala honduras nicaragua panama cuba venezuela colombia peru chile argentina uruguay paraguay bolivia ecuador brasil eeuu usa vietnam afganistan siria arabia normandia europa asia africa america oceania antartida berlin paris londres roma moscu tokio pekin washington chicago miami hollywood madrid barcelona valencia sevilla bilbao malaga zaragoza murcia granada cordoba toledo salamanca cadiz alicante galicia andalucia cataluna castilla aragon navarra asturias cantabria extremadura canarias baleares mallorca ibiza tenerife lisboa amsterdam bruselas viena praga varsovia atenas estambul dubai shanghai seul bangkok sidney lima bogota caracas quito montevideo habana pirineos alpes himalaya everest amazonas sahara mediterraneo atlantico pacifico nilo tamesis danubio stalingrado verdun dunkerque hiroshima nagasaki auschwitz troya esparta babilonia jerusalen marte jupiter saturno venus mercurio pluton neptuno urano tierra texas california florida alaska siberia escandinavia bavaria prusia flandes'
     .split(/\s+/),
 );

@@ -19,19 +19,17 @@ import type {
   VfxType,
   Weather,
 } from '../types';
-import { makeActor, makeCharacter, makeScene } from '../data/defaults';
+import { makeActor, makeScene } from '../data/defaults';
 import { uid } from '../util/id';
 import { rng, seedFrom } from '../util/math';
 import { estimateSpeech, sceneDuration } from '../engine/timeline';
+import { analyzeCast } from './characters';
 import {
   ACTIONS,
-  ARCHETYPES,
   EMOTES,
   EXPRESSIONS,
   EXPRESSION_MOOD,
   MOODS,
-  NOT_NAMES,
-  PALETTE,
   SETTINGS,
   SFX_RULES,
   TIMES,
@@ -41,9 +39,7 @@ import {
   WEATHER,
   allRules,
   bestRule,
-  findStem,
   norm,
-  KNOWN_NAMES,
 } from './lexicon';
 
 export interface StoryResult {
@@ -123,111 +119,6 @@ function splitLong(s: Sentence, maxWords: number): Sentence[] {
   return out;
 }
 
-// ------------------------------------------------------------------ personajes
-interface CastEntry {
-  named?: boolean;
-  def: CharacterDef;
-  keys: string[]; // nombres/raíces normalizadas que lo identifican
-  count: number;
-  firstAt: number;
-}
-
-function femaleName(name: string): boolean {
-  const n = norm(name);
-  const male = ['luca', 'borja', 'josema', 'jota', 'garcia', 'kika'];
-  if (male.includes(n)) return false;
-  return /a$/.test(n) || ['carmen', 'isabel', 'pilar', 'raquel', 'ines', 'belen', 'rocio', 'consuelo', 'mercedes', 'dolores', 'lourdes', 'ruth', 'esther', 'noemi', 'beatriz', 'raquel', 'iris', 'abril', 'carol', 'miriam'].includes(n);
-}
-
-function detectNames(sentences: Sentence[]): { name: string; count: number; first: number }[] {
-  const counts = new Map<string, { name: string; count: number; mid: number; first: number }>();
-  sentences.forEach((s, si) => {
-    for (const m of s.text.matchAll(/\p{L}+/gu)) {
-      const w = m[0];
-      if (!/^\p{Lu}\p{Ll}{1,}$/u.test(w)) continue;
-      if (NOT_NAMES.has(norm(w))) continue;
-      const before = s.text.slice(0, m.index).trimEnd();
-      // Tras un punto, comillas, exclamación, guion o dos puntos la mayúscula no indica nombre propio
-      const startLike = !before || /[.!?¡¿"«“—–:(-]$/.test(before);
-      const k = norm(w);
-      const e = counts.get(k) || { name: w, count: 0, mid: 0, first: si };
-      e.count++;
-      if (!startLike) e.mid++;
-      counts.set(k, e);
-    }
-  });
-  return [...counts.values()]
-    .filter((e) => e.mid > 0 || e.count > 1 || KNOWN_NAMES.has(norm(e.name)))
-    .sort((a, b) => b.count - a.count || a.first - b.first)
-    .slice(0, 5)
-    .map((e) => ({ name: e.name, count: e.count, first: e.first }));
-}
-
-function buildCast(project: Project, sentences: Sentence[]): { cast: CastEntry[]; protagonist: CastEntry } {
-  const full = norm(sentences.map((s) => s.text).join(' '));
-  const names = detectNames(sentences);
-  const existing = project.characters.filter((c) => norm(c.name) !== 'narrador');
-  const cast: CastEntry[] = [];
-  const used = new Set<string>();
-  let colorIdx = 0;
-  const nextColor = () => PALETTE[colorIdx++ % PALETTE.length];
-
-  // 1) Nombres propios: reutiliza personajes existentes con ese nombre o crea uno nuevo
-  for (const n of names) {
-    const key = norm(n.name);
-    let def = existing.find((c) => norm(c.name) === key);
-    if (!def) {
-      const fem = femaleName(n.name);
-      // ¿Aparece junto a un rol? ("su jefe Ramón", "la policía Ana")
-      const role = ARCHETYPES.find((a) => a.stems.some((st) => new RegExp(st.trim() + '\\s+' + key).test(full) || new RegExp(key + ',?\\s+(el|la|su)\\s+' + st.trim()).test(full)));
-      const base = role ? role.look : fem ? ARCHETYPES.find((a) => a.name === 'Ella')!.look : {};
-      def = makeCharacter({
-        name: n.name,
-        top: fem ? 'vestido' : 'camiseta',
-        topColor: nextColor(),
-        bottom: fem ? 'ninguno' : 'pantalon',
-        bottomColor: '#1e293b',
-        hair: fem ? 'largo' : cast.length % 3 === 1 ? 'pincho' : 'corto',
-        hairColor: ['#2b1d14', '#4a2c1a', '#111111', '#7c4a1e'][cast.length % 4],
-        shoes: !fem,
-        cheeks: fem,
-        height: fem ? 0.96 : 1,
-        ...base,
-      });
-    }
-    used.add(def.id);
-    cast.push({ def, keys: [key], count: n.count, firstAt: n.first, named: true });
-  }
-  // 2) Roles sin nombre ("su jefe", "un policía")
-  for (const a of ARCHETYPES) {
-    const at = findStem(full, a.stems);
-    if (at < 0) continue;
-    // Si un personaje con nombre ya ocupa ese rol, añade la raíz como alias
-    const named = cast.find((c) => a.stems.some((st) => new RegExp(st.trim() + '\\s+' + c.keys[0]).test(full)));
-    if (named) {
-      named.keys.push(...a.stems.map((s) => s.trim()));
-      continue;
-    }
-    if (cast.length >= 5) break;
-    let def = existing.find((c) => norm(c.name) === norm(a.name) && !used.has(c.id));
-    if (!def) def = makeCharacter({ name: a.name, ...a.look });
-    used.add(def.id);
-    const count = a.stems.reduce((n, st) => n + (full.match(new RegExp('(^|[^a-z])' + st.trim(), 'g'))?.length || 0), 0);
-    cast.push({ def, keys: a.stems.map((s) => s.trim()), count, firstAt: Math.floor((at / Math.max(1, full.length)) * sentences.length) });
-  }
-  // 3) Protagonista: el más mencionado; si no hay nadie, el protagonista del reparto
-  const byWeight = (a: CastEntry, b: CastEntry) => b.count - a.count || a.firstAt - b.firstAt;
-  let protagonist = cast.filter((c) => c.named).sort(byWeight)[0] ?? [...cast].sort(byWeight)[0];
-  if (!protagonist) {
-    const def = existing.find((c) => norm(c.name) === 'protagonista') || existing[0] || makeCharacter({ name: 'Protagonista', top: 'camiseta', topColor: '#2563eb', bottom: 'pantalon', hair: 'corto', shoes: true });
-    protagonist = { def, keys: ['protagonista'], count: 99, firstAt: 0 };
-    cast.unshift(protagonist);
-  }
-  // Pronombres y referencias genéricas apuntan al protagonista
-  protagonist.keys.push('este hombre', 'esta mujer', 'este chico', 'esta chica', 'nuestro protagonista', 'nuestra protagonista');
-  return { cast, protagonist };
-}
-
 // ------------------------------------------------------------------ escenas
 const SHOT_ROTATION: [ShotSize, CameraMove][] = [
   ['medio', 'acercar'],
@@ -296,18 +187,23 @@ export function storyToScenes(story: string, project: Project): StoryResult {
     if (i === sentences.length - 1) groups.push(cur);
   });
 
-  const { cast, protagonist } = buildCast(project, sentences);
+  // Reparto: se analiza TODA la historia antes de crear las escenas (fichas coherentes)
+  const analysis = analyzeCast(project, sentences.map((s) => s.text));
+  const { cast } = analysis;
+  const protagonistId = analysis.protagonistId;
+  const sentIdx = new Map(sentences.map((s, i) => [s, i]));
   const r = rng(seedFrom(story.slice(0, 200)) || 7);
 
   let env: { preset: EnvPreset; time: TimeOfDay; weather: Weather } = { preset: 'salon', time: 'dia', weather: 'ninguno' };
-  // Lugar inicial: el primero que aparezca en toda la historia
+  // Lugar inicial: el que mejor encaja con el comienzo; si no dice nada, el primero que aparezca en la historia
   const fullNorm = norm(sentences.map((s) => s.text).join(' '));
-  const firstSetting = allRules(fullNorm, SETTINGS)[0];
+  const openSetting = bestRule(norm(groups[0].map((s) => s.text).join(' ')), SETTINGS);
+  const firstSetting = openSetting ?? allRules(fullNorm, SETTINGS)[0];
   if (firstSetting) env.preset = firstSetting.value;
   const firstTime = bestRule(norm(groups[0].map((s) => s.text).join(' ') + ' ' + (groups[1] || []).map((s) => s.text).join(' ')), TIMES);
   if (firstTime) env.time = firstTime.value;
 
-  let prevActors: string[] = [protagonist.def.id];
+  let prevActors: string[] = [protagonistId];
   let prevMood: Mood = 'tension';
   let prevShot = '';
   let rot = Math.floor(r() * SHOT_ROTATION.length);
@@ -342,26 +238,29 @@ export function storyToScenes(story: string, project: Project): StoryResult {
     if (env.weather === 'nieve' && interiorPreset(env.preset)) env = { ...env, weather: 'ninguno' };
     const settingChanged = !isFirst && env.preset !== prevPreset;
 
-    // Personajes presentes
-    const hits = cast
-      .map((c) => ({ c, at: findStem(n, c.keys) }))
-      .filter((x) => x.at >= 0)
-      .sort((a, b) => a.at - b.at);
-    const mentioned = hits.map((x) => x.c.def.id);
+    // Personajes presentes (según las menciones del análisis de toda la historia)
+    const hits: { id: string; at: number }[] = [];
+    let off = 0;
+    for (const s of g) {
+      for (const m of analysis.mentions[sentIdx.get(s) ?? -1] ?? []) hits.push({ id: m.id, at: off + m.at });
+      off += norm(s.text).length + 1;
+    }
+    hits.sort((a, b) => a.at - b.at);
+    const mentioned = hits.map((x) => x.id);
     let ids = mentioned.length ? [...new Set(mentioned)] : [...prevActors];
     // ¿El primer personaje nombrado es complemento ("llamó a su jefe", "habló con la policía")?
     // Entonces el sujeto implícito es el protagonista, que pasa a dirigir la escena.
     const firstAt = hits.length ? hits[0].at : -1;
     const firstIsObject =
-      firstAt > 0 && hits[0].c !== protagonist && /(^|\s)(a|al|con|de|del|para|por|contra|sin|hacia)\s+((su|sus|la|el|los|las|mi|mis|tu|un|una|aquel|aquella|este|esta)\s+)?$/.test(n.slice(0, firstAt));
+      firstAt > 0 && hits[0].id !== protagonistId && /(^|\s)(a|al|con|de|del|para|por|contra|sin|hacia)\s+((su|sus|la|el|los|las|mi|mis|tu|un|una|aquel|aquella|este|esta)\s+)?$/.test(n.slice(0, firstAt));
     // El protagonista suele estar en escena salvo que se hable claramente de otros
-    if (!ids.includes(protagonist.def.id) && (ids.length < 2 || isFirst || isLast || firstIsObject)) {
-      if (mentioned.length && !isFirst && !firstIsObject) ids.push(protagonist.def.id);
-      else ids.unshift(protagonist.def.id);
-    } else if (firstIsObject && ids[0] !== protagonist.def.id) {
-      ids = [protagonist.def.id, ...ids.filter((x) => x !== protagonist.def.id)];
+    if (!ids.includes(protagonistId) && (ids.length < 2 || isFirst || isLast || firstIsObject)) {
+      if (mentioned.length && !isFirst && !firstIsObject) ids.push(protagonistId);
+      else ids.unshift(protagonistId);
+    } else if (firstIsObject && ids[0] !== protagonistId) {
+      ids = [protagonistId, ...ids.filter((x) => x !== protagonistId)];
     }
-    if (isLast && ids[0] !== protagonist.def.id) ids = [protagonist.def.id, ...ids.filter((x) => x !== protagonist.def.id)];
+    if (isLast && ids[0] !== protagonistId) ids = [protagonistId, ...ids.filter((x) => x !== protagonistId)];
     ids = ids.slice(0, 3);
     if (mentioned.length) prevActors = ids;
 
@@ -523,7 +422,9 @@ export function storyToScenes(story: string, project: Project): StoryResult {
   // ("Protagonista", "Amigo"…) que la historia no usa se quitan para no llenar el reparto.
   const usedIds = new Set(scenes.flatMap((s) => s.actors.map((a) => a.characterId)));
   const PLACEHOLDER = new Set(['protagonista', 'amigo', 'jefe', 'ella']);
-  const characters = project.characters.filter((c) => usedIds.has(c.id) || !PLACEHOLDER.has(norm(c.name)));
+  // Los personajes reutilizados llevan la ficha actualizada (mismo id, mismo aspecto en todas las escenas)
+  const updated = new Map(cast.map((c) => [c.def.id, c.def]));
+  const characters = project.characters.filter((c) => usedIds.has(c.id) || !PLACEHOLDER.has(norm(c.name))).map((c) => updated.get(c.id) ?? c);
   for (const c of cast) if (!characters.some((x) => x.id === c.def.id)) characters.push(c.def);
 
   return { scenes, characters, warnings, estimatedDuration: estimated, voiceSpeed: speed };

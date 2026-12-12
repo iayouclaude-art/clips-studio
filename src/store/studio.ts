@@ -5,6 +5,7 @@ import { db, requestPersistentStorage } from '../util/db';
 import { makeActor, makeCharacter, makeProject, makeScene, SAMPLE_STORY } from '../data/defaults';
 import { uid } from '../util/id';
 import { storyToScenes, type StoryResult } from '../story/storyToScenes';
+import { applyProfile, defaultProfile } from '../story/characters';
 import { importAiJson } from '../story/aiImport';
 import { generateSceneVoice, scenesNeedingVoice } from '../audio/voice';
 import type { LoadProgress } from '../audio/tts/piper';
@@ -372,7 +373,8 @@ export const useStudio = create<StudioState>((set, get) => {
       });
     },
     addCharacter() {
-      const c = makeCharacter({ name: 'Personaje ' + ((get().project?.characters.length ?? 0) + 1), top: 'camiseta', topColor: '#0891b2', bottom: 'pantalon', hair: 'corto', shoes: true });
+      const n = get().project?.characters.length ?? 0;
+      const c = applyProfile(makeCharacter({ name: 'Personaje ' + (n + 1) }), defaultProfile(), n);
       get().mutate((p) => {
         p.characters.push(c);
       });

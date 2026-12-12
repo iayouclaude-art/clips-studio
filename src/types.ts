@@ -72,7 +72,10 @@ export type TopKind =
   | 'bata'
   | 'uniforme'
   | 'chaqueta'
-  | 'jersey';
+  | 'jersey'
+  | 'militar'
+  | 'armadura'
+  | 'tunica';
 export type BottomKind = 'ninguno' | 'pantalon' | 'corto' | 'falda';
 export type HairKind =
   | 'ninguno'
@@ -96,10 +99,16 @@ export type HatKind =
   | 'policia'
   | 'fiesta'
   | 'mago'
-  | 'birrete';
+  | 'birrete'
+  | 'casco_militar'
+  | 'gorra_militar'
+  | 'boina'
+  | 'yelmo'
+  | 'pirata'
+  | 'bombero';
 export type FaceAcc = 'ninguno' | 'gafas' | 'gafas_sol' | 'bigote' | 'barba' | 'parche' | 'mascarilla' | 'monoculo';
 export type NeckAcc = 'ninguno' | 'corbata' | 'pajarita' | 'bufanda' | 'collar';
-export type ExtraAcc = 'ninguno' | 'capa' | 'mochila' | 'maletin' | 'baston';
+export type ExtraAcc = 'ninguno' | 'capa' | 'mochila' | 'maletin' | 'baston' | 'fusil' | 'espada';
 
 export interface CharacterDef {
   id: string;
@@ -125,6 +134,30 @@ export interface CharacterDef {
   build: number; // grosor de línea 0.7 - 1.5
   headSize: number; // 0.8 - 1.3
   cheeks: boolean;
+  /** Ficha del personaje: lo que la historia dice de él. Se usa para diseñar su aspecto. */
+  profile?: CharacterProfile;
+}
+
+export type Gender = 'hombre' | 'mujer' | 'neutro';
+export type AgeGroup = 'bebe' | 'nino' | 'adolescente' | 'joven' | 'adulto' | 'anciano';
+export type Era = 'actual' | 'guerra' | 'medieval' | 'antigua' | 'oeste' | 'piratas' | 'futuro' | 'prehistoria';
+
+export interface CharacterProfile {
+  gender: Gender;
+  age: AgeGroup;
+  /** Edad exacta si la historia la dice. */
+  years: number | null;
+  /** Rol o profesión (id de ROLES: 'soldado', 'policia'...). 'civil' = sin profesión concreta. */
+  role: string;
+  era: Era;
+  /** Bando en historias de guerra: los enemigos llevan otro uniforme. */
+  enemy: boolean;
+  /** Detalles explícitos de la historia: 'top:vestido', 'topColor:#dc2626', 'hair:rubio', 'face:barba'... */
+  traits: string[];
+  /** true si la ficha se ha sacado de la historia (false = creada o editada a mano). */
+  auto: boolean;
+  /** Firma del aspecto diseñado desde la ficha; si no coincide, el usuario lo ha retocado y se respeta. */
+  lookSig: string | null;
 }
 
 export type EnvPreset =
