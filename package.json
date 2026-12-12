@@ -1,0 +1,35 @@
+{
+  "name": "ricks-clips-studio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Estudio web gratuito para crear YouTube Shorts de historias con personajes stickman 2D sobre escenarios 3D.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b --noEmit"
+  },
+  "dependencies": {
+    "@diffusionstudio/piper-wasm": "^1.0.0",
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/bangers": "^5.3.1",
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/montserrat": "^5.3.1",
+    "@mediabunny/aac-encoder": "^1.66.7",
+    "mediabunny": "^1.66.7",
+    "onnxruntime-web": "^1.31.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}
