@@ -1,14 +1,29 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStudio } from '../../store/studio';
-import type { Action, CharacterDef, Expression } from '../../types';
+import type { Action, CharacterDef, CharacterProfile, Expression } from '../../types';
 import { drawStickman, blinkAt } from '../../engine/stickman';
 import { computePose } from '../../engine/poses';
-import { ACTIONS, BOTTOMS, EXPRESSIONS, EXTRAS, FACES, HAIRS, HATS, NECKS, TOPS } from '../../data/options';
+import { ACTIONS, AGES, BOTTOMS, ERAS, EXPRESSIONS, EXTRAS, FACES, GENDERS, HAIRS, HATS, NECKS, TOPS } from '../../data/options';
+import { ROLE_LABELS, ageFromYears, applyProfile, defaultProfile, lookEdited } from '../../story/characters';
 import { ColorField, Field, Icon, IconButton, Section, Select, Slider, Tiles, Toggle } from '../components';
 import { makeCharacter } from '../../data/defaults';
 
 const RANDOM_COLORS = ['#2563eb', '#16a34a', '#dc2626', '#9333ea', '#f97316', '#0891b2', '#db2777', '#facc15', '#1f2937', '#78350f', '#f5f5f4', '#0f766e'];
 const pick = <T,>(a: readonly T[]) => a[Math.floor(Math.random() * a.length)];
+const ROLE_OPTIONS = Object.entries(ROLE_LABELS).map(([value, label]) => ({ value, label }));
+
+/** Describe en palabras los detalles que la historia dio del personaje. */
+function traitText(traits: string[]): string {
+  const lab = (list: { value: string; label: string }[], v: string) => list.find((o) => o.value === v)?.label.replace(/^\S+\s/, (m) => (/\p{Extended_Pictographic}/u.test(m) ? '' : m)).toLowerCase();
+  const out: string[] = [];
+  for (const t of traits) {
+    const [k, v] = t.split(':');
+    const txt =
+      k === 'top' ? lab(TOPS, v) : k === 'bottom' ? lab(BOTTOMS, v) : k === 'hat' ? lab(HATS, v) : k === 'face' ? lab(FACES, v) : k === 'neck' ? lab(NECKS, v) : k === 'extra' ? lab(EXTRAS, v) : k === 'hair' ? 'pelo ' + lab(HAIRS, v) : k === 'hairColor' ? 'color de pelo' : k === 'height' ? (v === '+' ? 'alto' : 'bajito') : k === 'build' ? 'corpulento' : k === 'clima' ? (v === 'frio' ? 'ropa de abrigo' : 'ropa de verano') : null;
+    if (txt && !out.includes(txt)) out.push(txt);
+  }
+  return out.join(', ');
+}
 
 function drawChar(c: HTMLCanvasElement, def: CharacterDef, expression: Expression, action: Action, t: number, talk: number) {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -118,6 +133,11 @@ export function CharactersTab() {
               label="Aspecto aleatorio"
               onClick={() =>
                 up((c) => {
+                  // Con ficha: otra variante que respeta género, edad, profesión y época
+                  if (c.profile) {
+                    Object.assign(c, applyProfile(c, c.profile, Math.floor(Math.random() * 1000)));
+                    return;
+                  }
                   const r = makeCharacter({
                     top: pick(TOPS).value,
                     topColor: pick(RANDOM_COLORS),
@@ -160,7 +180,9 @@ export function CharactersTab() {
           <Stage def={def} />
           <div className="tiny muted center">Aparece en {uses} escena(s). Las expresiones y acciones se eligen en cada escena.</div>
 
-          <Section title="Ropa" icon="👕" open>
+          <ProfileSection def={def} index={project.characters.indexOf(def)} onChange={(fn) => up(fn)} />
+
+          <Section title="Ropa" icon="👕">
             <Field label="Parte de arriba">
               <Tiles value={def.top} options={TOPS} onChange={(v) => up((c) => void (c.top = v))} />
             </Field>
@@ -211,5 +233,59 @@ export function CharactersTab() {
         </>
       )}
     </div>
+  );
+}
+
+function ProfileSection({ def, index, onChange }: { def: CharacterDef; index: number; onChange: (fn: (c: CharacterDef) => void) => void }) {
+  const prof = def.profile ?? defaultProfile();
+  const edited = !def.profile || lookEdited(def);
+  const set = (patch: Partial<CharacterProfile>) =>
+    onChange((c) => {
+      const next: CharacterProfile = { ...(c.profile ?? defaultProfile()), ...patch, auto: false };
+      // Si el aspecto no se ha retocado a mano, se rediseña al momento según la ficha
+      if (c.profile && !lookEdited(c)) Object.assign(c, applyProfile(c, next, index));
+      else c.profile = { ...next, lookSig: c.profile?.lookSig ?? null };
+    });
+  const traits = traitText(prof.traits);
+  return (
+    <Section title="Ficha del personaje" icon="🪪" open badge={def.profile?.auto ? <span className="tiny muted">según la historia</span> : undefined}>
+      <div className="grid2">
+        <Select label="Género" value={prof.gender} options={GENDERS} onChange={(v) => set({ gender: v })} />
+        <Select label="Edad" value={prof.age} options={AGES} onChange={(v) => set({ age: v, years: null })} />
+      </div>
+      <div className="grid2">
+        <Select label="Profesión o papel" value={ROLE_LABELS[prof.role] ? prof.role : 'civil'} options={ROLE_OPTIONS} onChange={(v) => set({ role: v })} />
+        <Select label="Época" value={prof.era} options={ERAS} onChange={(v) => set({ era: v })} />
+      </div>
+      <div className="grid2">
+        <Field label="Años (opcional)">
+          <input
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={120}
+            value={prof.years ?? ''}
+            onChange={(e) => {
+              const y = e.target.value === '' ? null : Math.max(0, Math.min(120, Math.round(+e.target.value)));
+              set(y === null ? { years: null } : { years: y, age: ageFromYears(y) });
+            }}
+            aria-label="Años"
+          />
+        </Field>
+        {(prof.role === 'soldado' || prof.role === 'oficial') && <Toggle label="Bando enemigo" checked={prof.enemy} onChange={(v) => set({ enemy: v })} hint="Uniforme de otro color" />}
+      </div>
+      {traits && <div className="tiny muted">La historia dice: {traits}.</div>}
+      <button
+        className="btn small"
+        onClick={() => onChange((c) => Object.assign(c, applyProfile(c, { ...(c.profile ?? defaultProfile()), traits: prof.traits }, index)))}
+      >
+        Aplicar aspecto según la ficha
+      </button>
+      <div className="tiny muted">
+        {edited
+          ? 'Has retocado el aspecto a mano: se respeta aunque vuelvas a crear las escenas. Pulsa el botón para rediseñarlo según la ficha.'
+          : 'Este diseño se usa igual en todas las escenas. Si cambias la ficha, el aspecto se adapta solo.'}
+      </div>
+    </Section>
   );
 }

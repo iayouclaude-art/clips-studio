@@ -72,7 +72,10 @@ export type TopKind =
   | 'bata'
   | 'uniforme'
   | 'chaqueta'
-  | 'jersey';
+  | 'jersey'
+  | 'militar'
+  | 'armadura'
+  | 'tunica';
 export type BottomKind = 'ninguno' | 'pantalon' | 'corto' | 'falda';
 export type HairKind =
   | 'ninguno'
@@ -96,10 +99,16 @@ export type HatKind =
   | 'policia'
   | 'fiesta'
   | 'mago'
-  | 'birrete';
+  | 'birrete'
+  | 'casco_militar'
+  | 'gorra_militar'
+  | 'boina'
+  | 'yelmo'
+  | 'pirata'
+  | 'bombero';
 export type FaceAcc = 'ninguno' | 'gafas' | 'gafas_sol' | 'bigote' | 'barba' | 'parche' | 'mascarilla' | 'monoculo';
 export type NeckAcc = 'ninguno' | 'corbata' | 'pajarita' | 'bufanda' | 'collar';
-export type ExtraAcc = 'ninguno' | 'capa' | 'mochila' | 'maletin' | 'baston';
+export type ExtraAcc = 'ninguno' | 'capa' | 'mochila' | 'maletin' | 'baston' | 'fusil' | 'espada';
 
 export interface CharacterDef {
   id: string;
@@ -125,6 +134,30 @@ export interface CharacterDef {
   build: number; // grosor de línea 0.7 - 1.5
   headSize: number; // 0.8 - 1.3
   cheeks: boolean;
+  /** Ficha del personaje: lo que la historia dice de él. Se usa para diseñar su aspecto. */
+  profile?: CharacterProfile;
+}
+
+export type Gender = 'hombre' | 'mujer' | 'neutro';
+export type AgeGroup = 'bebe' | 'nino' | 'adolescente' | 'joven' | 'adulto' | 'anciano';
+export type Era = 'actual' | 'guerra' | 'medieval' | 'antigua' | 'oeste' | 'piratas' | 'futuro' | 'prehistoria';
+
+export interface CharacterProfile {
+  gender: Gender;
+  age: AgeGroup;
+  /** Edad exacta si la historia la dice. */
+  years: number | null;
+  /** Rol o profesión (id de ROLES: 'soldado', 'policia'...). 'civil' = sin profesión concreta. */
+  role: string;
+  era: Era;
+  /** Bando en historias de guerra: los enemigos llevan otro uniforme. */
+  enemy: boolean;
+  /** Detalles explícitos de la historia: 'top:vestido', 'topColor:#dc2626', 'hair:rubio', 'face:barba'... */
+  traits: string[];
+  /** true si la ficha se ha sacado de la historia (false = creada o editada a mano). */
+  auto: boolean;
+  /** Firma del aspecto diseñado desde la ficha; si no coincide, el usuario lo ha retocado y se respeta. */
+  lookSig: string | null;
 }
 
 export type EnvPreset =
@@ -186,6 +219,26 @@ export interface SceneCamera {
   focus: string; // 'auto' o id de personaje
   dof: number; // desenfoque de fondo 0 - 1
   handheld: boolean;
+  /** Línea de tiempo de la cámara: zooms y cambios de enfoque sincronizados con la narración. */
+  keys?: CameraKey[];
+}
+
+export type CamEase = 'suave' | 'rapido' | 'lineal';
+
+export interface CameraKey {
+  id: string;
+  /** Inicio, como fracción de la narración de la escena (0 = empieza la voz, 1 = termina). Así sigue sincronizado con la voz real. */
+  at: number;
+  /** Duración del movimiento (segundos). */
+  dur: number;
+  /** Intensidad del encuadre: 1 = plano de la escena, 1.3 = 30 % más cerca, 0.85 = más abierto. */
+  zoom: number;
+  /** Punto de enfoque: 'auto' (todos) o id del personaje. */
+  focus: string;
+  /** Aceleración: 'suave' (entra y sale despacio), 'rapido' (golpe de zoom), 'lineal'. */
+  ease: CamEase;
+  /** Por qué se mueve (palabra del texto), para mostrarlo en el editor. */
+  reason: string;
 }
 
 export interface SceneActor {

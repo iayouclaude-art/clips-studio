@@ -14,10 +14,11 @@ Funciona **en el navegador del móvil Android** (y en ordenador), es **100 % gra
 | --- | --- |
 | **1. Historia** | Escribes o pegas la historia y eliges la duración (15–180 s). La app la divide en escenas: detecta personajes y nombres, lugares, hora del día, clima, emociones, acciones, giros de guion y saltos temporales. |
 | **2. Escenas** | Cada escena se puede editar: texto, subtítulo, escenario 3D (19 escenarios + imagen propia), día/atardecer/noche, lluvia, nieve, niebla o tormenta, personajes (expresión, gesto, posición, entrada, desplazamiento), plano y movimiento de cámara, transición, efectos visuales, efectos de sonido y título en pantalla. |
-| **3. Personajes** | Editor de stickmen: ropa, pelo, sombreros, gafas, barba, corbata, capa… con 19 expresiones y 27 acciones animadas. |
+| **3. Personajes** | Antes de crear las escenas se analiza **toda la historia** y se hace una **ficha** de cada personaje (género, edad, profesión, época, rasgos que dice el texto). Su aspecto sale de la ficha y es el mismo en todas las escenas: si la historia dice soldado, sale un soldado; si dice anciano, un anciano. Editor de stickmen: ropa (uniforme militar, armadura, túnica…), pelo, sombreros, gafas, barba, corbata, capa… con 19 expresiones y 27 acciones animadas. |
+| **Cámara** | Cada escena tiene un plano, un movimiento principal y una **línea de tiempo de cámara**: cada zoom tiene inicio, duración, intensidad, punto de enfoque y aceleración suave. Los movimientos salen de palabras concretas del texto (sorpresa → acercamiento rápido; algo importante → zoom in suave; cambio de lugar → zoom out para mostrar el entorno) y empiezan cuando el narrador las dice. Nada es aleatorio. El encuadre se abre lo necesario para no cortar a nadie. |
 | **4. Voz** | Narrador con voz neuronal en español (Piper) **dentro del móvil**, con entonación expresiva por frase (exclamaciones, preguntas, pausas). También puedes grabar tu voz con el micrófono o subir un audio. |
 | **5. Ajustes** | Música generada automáticamente (9 estilos o “automática” según el ambiente de cada escena), volumen y ducking, efectos automáticos, estilo de subtítulos, corrección de color, grano, viñeta, bandas de cine, marca de agua. |
-| **6. Exportar** | MP4 H.264 + AAC 1080×1920 (o 720×1280), a 24/30/60 fps. Se comparte directamente con YouTube desde Android. |
+| **6. Exportar** | Antes de crear el vídeo, una **revisión automática** comprueba escenas vacías, errores de imagen, personajes (duplicados, borrados, deformados, fuera de plano o cortados) y movimientos de cámara bruscos, y arregla lo que puede. Después crea un MP4 H.264 + AAC 1080×1920 (o 720×1280), a 24/30/60 fps, que se comparte directamente con YouTube desde Android. |
 
 Además: deshacer/rehacer, autoguardado, varios proyectos, copia de seguridad en un archivo `.json` y la app se puede **instalar** en la pantalla de inicio y usar sin conexión.
 
@@ -60,7 +61,7 @@ El repositorio incluye el flujo `.github/workflows/deploy.yml`, que compila la a
 2. Normalmente GitHub activa Pages al crearse la rama `gh-pages` en un repositorio público. Si no se activa: **Settings → Pages → Build and deployment → Source: Deploy from a branch → `gh-pages` / `(root)` → Save**.
 3. La app quedará en `https://<tu-usuario>.github.io/<nombre-del-repositorio>/`.
 
-> El nombre actual del repositorio termina en punto (`ricks-clips-studio.`). Si la dirección de Pages diera problemas, renombra el repositorio (por ejemplo a `clips-studio`) en **Settings → General**.
+> Dirección actual de la app: **https://iayouclaude-art.github.io/clips-studio/**
 
 La app usa rutas relativas, así que también funciona en cualquier hosting estático (Netlify, Cloudflare Pages, Vercel…) subiendo la carpeta `dist/`.
 
@@ -91,8 +92,11 @@ src/
                  cámara, subtítulos, efectos visuales y transiciones
   audio/         Voz Piper (worker WASM), narración expresiva, micrófono, música procedural,
                  efectos de sonido sintetizados y mezclador
-  story/         Historia → escenas (léxico en español) e importación desde una IA gratuita
-  export/        Exportación MP4 (WebCodecs + Mediabunny, con MediaRecorder como alternativa)
+  story/         Historia → escenas (léxico en español), análisis de personajes y fichas
+                 (characters.ts), plan de cámara según el texto (cameraPlan.ts) e importación
+                 desde una IA gratuita
+  export/        Revisión automática antes de exportar (check.ts) y exportación MP4
+                 (WebCodecs + Mediabunny, con MediaRecorder como alternativa)
   store/         Estado, autoguardado en IndexedDB, deshacer/rehacer
   ui/            Interfaz en español, pensada primero para el móvil
 sw/              Plantilla del service worker

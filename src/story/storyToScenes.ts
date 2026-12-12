@@ -19,19 +19,18 @@ import type {
   VfxType,
   Weather,
 } from '../types';
-import { makeActor, makeCharacter, makeScene } from '../data/defaults';
+import { makeActor, makeScene } from '../data/defaults';
 import { uid } from '../util/id';
-import { rng, seedFrom } from '../util/math';
+import { seedFrom } from '../util/math';
 import { estimateSpeech, sceneDuration } from '../engine/timeline';
+import { analyzeCast } from './characters';
+import { planCameraKeys } from './cameraPlan';
 import {
   ACTIONS,
-  ARCHETYPES,
   EMOTES,
   EXPRESSIONS,
   EXPRESSION_MOOD,
   MOODS,
-  NOT_NAMES,
-  PALETTE,
   SETTINGS,
   SFX_RULES,
   TIMES,
@@ -43,7 +42,6 @@ import {
   bestRule,
   findStem,
   norm,
-  KNOWN_NAMES,
 } from './lexicon';
 
 export interface StoryResult {
@@ -123,127 +121,61 @@ function splitLong(s: Sentence, maxWords: number): Sentence[] {
   return out;
 }
 
-// ------------------------------------------------------------------ personajes
-interface CastEntry {
-  named?: boolean;
-  def: CharacterDef;
-  keys: string[]; // nombres/raíces normalizadas que lo identifican
-  count: number;
-  firstAt: number;
-}
-
-function femaleName(name: string): boolean {
-  const n = norm(name);
-  const male = ['luca', 'borja', 'josema', 'jota', 'garcia', 'kika'];
-  if (male.includes(n)) return false;
-  return /a$/.test(n) || ['carmen', 'isabel', 'pilar', 'raquel', 'ines', 'belen', 'rocio', 'consuelo', 'mercedes', 'dolores', 'lourdes', 'ruth', 'esther', 'noemi', 'beatriz', 'raquel', 'iris', 'abril', 'carol', 'miriam'].includes(n);
-}
-
-function detectNames(sentences: Sentence[]): { name: string; count: number; first: number }[] {
-  const counts = new Map<string, { name: string; count: number; mid: number; first: number }>();
-  sentences.forEach((s, si) => {
-    for (const m of s.text.matchAll(/\p{L}+/gu)) {
-      const w = m[0];
-      if (!/^\p{Lu}\p{Ll}{1,}$/u.test(w)) continue;
-      if (NOT_NAMES.has(norm(w))) continue;
-      const before = s.text.slice(0, m.index).trimEnd();
-      // Tras un punto, comillas, exclamación, guion o dos puntos la mayúscula no indica nombre propio
-      const startLike = !before || /[.!?¡¿"«“—–:(-]$/.test(before);
-      const k = norm(w);
-      const e = counts.get(k) || { name: w, count: 0, mid: 0, first: si };
-      e.count++;
-      if (!startLike) e.mid++;
-      counts.set(k, e);
-    }
-  });
-  return [...counts.values()]
-    .filter((e) => e.mid > 0 || e.count > 1 || KNOWN_NAMES.has(norm(e.name)))
-    .sort((a, b) => b.count - a.count || a.first - b.first)
-    .slice(0, 5)
-    .map((e) => ({ name: e.name, count: e.count, first: e.first }));
-}
-
-function buildCast(project: Project, sentences: Sentence[]): { cast: CastEntry[]; protagonist: CastEntry } {
-  const full = norm(sentences.map((s) => s.text).join(' '));
-  const names = detectNames(sentences);
-  const existing = project.characters.filter((c) => norm(c.name) !== 'narrador');
-  const cast: CastEntry[] = [];
-  const used = new Set<string>();
-  let colorIdx = 0;
-  const nextColor = () => PALETTE[colorIdx++ % PALETTE.length];
-
-  // 1) Nombres propios: reutiliza personajes existentes con ese nombre o crea uno nuevo
-  for (const n of names) {
-    const key = norm(n.name);
-    let def = existing.find((c) => norm(c.name) === key);
-    if (!def) {
-      const fem = femaleName(n.name);
-      // ¿Aparece junto a un rol? ("su jefe Ramón", "la policía Ana")
-      const role = ARCHETYPES.find((a) => a.stems.some((st) => new RegExp(st.trim() + '\\s+' + key).test(full) || new RegExp(key + ',?\\s+(el|la|su)\\s+' + st.trim()).test(full)));
-      const base = role ? role.look : fem ? ARCHETYPES.find((a) => a.name === 'Ella')!.look : {};
-      def = makeCharacter({
-        name: n.name,
-        top: fem ? 'vestido' : 'camiseta',
-        topColor: nextColor(),
-        bottom: fem ? 'ninguno' : 'pantalon',
-        bottomColor: '#1e293b',
-        hair: fem ? 'largo' : cast.length % 3 === 1 ? 'pincho' : 'corto',
-        hairColor: ['#2b1d14', '#4a2c1a', '#111111', '#7c4a1e'][cast.length % 4],
-        shoes: !fem,
-        cheeks: fem,
-        height: fem ? 0.96 : 1,
-        ...base,
-      });
-    }
-    used.add(def.id);
-    cast.push({ def, keys: [key], count: n.count, firstAt: n.first, named: true });
-  }
-  // 2) Roles sin nombre ("su jefe", "un policía")
-  for (const a of ARCHETYPES) {
-    const at = findStem(full, a.stems);
-    if (at < 0) continue;
-    // Si un personaje con nombre ya ocupa ese rol, añade la raíz como alias
-    const named = cast.find((c) => a.stems.some((st) => new RegExp(st.trim() + '\\s+' + c.keys[0]).test(full)));
-    if (named) {
-      named.keys.push(...a.stems.map((s) => s.trim()));
-      continue;
-    }
-    if (cast.length >= 5) break;
-    let def = existing.find((c) => norm(c.name) === norm(a.name) && !used.has(c.id));
-    if (!def) def = makeCharacter({ name: a.name, ...a.look });
-    used.add(def.id);
-    const count = a.stems.reduce((n, st) => n + (full.match(new RegExp('(^|[^a-z])' + st.trim(), 'g'))?.length || 0), 0);
-    cast.push({ def, keys: a.stems.map((s) => s.trim()), count, firstAt: Math.floor((at / Math.max(1, full.length)) * sentences.length) });
-  }
-  // 3) Protagonista: el más mencionado; si no hay nadie, el protagonista del reparto
-  const byWeight = (a: CastEntry, b: CastEntry) => b.count - a.count || a.firstAt - b.firstAt;
-  let protagonist = cast.filter((c) => c.named).sort(byWeight)[0] ?? [...cast].sort(byWeight)[0];
-  if (!protagonist) {
-    const def = existing.find((c) => norm(c.name) === 'protagonista') || existing[0] || makeCharacter({ name: 'Protagonista', top: 'camiseta', topColor: '#2563eb', bottom: 'pantalon', hair: 'corto', shoes: true });
-    protagonist = { def, keys: ['protagonista'], count: 99, firstAt: 0 };
-    cast.unshift(protagonist);
-  }
-  // Pronombres y referencias genéricas apuntan al protagonista
-  protagonist.keys.push('este hombre', 'esta mujer', 'este chico', 'esta chica', 'nuestro protagonista', 'nuestra protagonista');
-  return { cast, protagonist };
-}
-
 // ------------------------------------------------------------------ escenas
-const SHOT_ROTATION: [ShotSize, CameraMove][] = [
+// Planos de narración: ciclo fijo (sin azar) que alterna acercamientos suaves, paneos laterales
+// y órbitas lentas para que la imagen nunca se quede muerta.
+const NARRATION_SHOTS: [ShotSize, CameraMove][] = [
   ['medio', 'acercar'],
   ['americano', 'derecha'],
-  ['primer_plano', 'acercar'],
   ['medio', 'orbita_der'],
   ['americano', 'izquierda'],
-  ['medio', 'alejar'],
-  ['primer_plano', 'subir'],
   ['medio', 'orbita_izq'],
 ];
-const ESTABLISH: CameraMove[] = ['izquierda', 'derecha', 'alejar', 'orbita_izq', 'subir', 'orbita_der', 'bajar'];
+// Cambio de lugar: zoom out para mostrar el entorno, alternando con paneos laterales
+const ESTABLISH: CameraMove[] = ['alejar', 'derecha', 'alejar', 'izquierda'];
+// Llegadas: el personaje entra andando por su lado; apariciones súbitas: entra de golpe
+const ARRIVE = ['llego', 'llega', 'entro', 'entra ', 'se acerco', 'se acerca', 'vino', 'viene', 'regreso', 'volvio', 'irrumpio', 'aparecio por'];
+const POP_IN = ['aparecio', 'surgio', 'de la nada', 'salto delante'];
+const ALT_MOVE: Partial<Record<CameraMove, CameraMove>> = {
+  zoom_rapido: 'acercar',
+  acercar: 'orbita_der',
+  alejar: 'derecha',
+  derecha: 'izquierda',
+  izquierda: 'derecha',
+  orbita_der: 'orbita_izq',
+  orbita_izq: 'orbita_der',
+  seguimiento: 'derecha',
+  contrapicado: 'acercar',
+  picado: 'acercar',
+  vertigo: 'zoom_rapido',
+};
 const SETTING_TRANSITIONS: TransitionType[] = ['barrido', 'zoom', 'deslizar', 'fundido', 'circulo', 'giro'];
 const SAME_TRANSITIONS: TransitionType[] = ['corte', 'corte', 'zoom', 'corte', 'barrido', 'corte', 'deslizar'];
 
 const STRONG: Expression[] = ['llorando', 'furioso', 'asustado', 'sorprendido', 'enamorado', 'risa'];
+const SLOTS: Record<number, number[]> = { 1: [0], 2: [-0.42, 0.42], 3: [-0.66, 0, 0.66] };
+
+/** Reparte los personajes en posiciones manteniendo el lado que ocupaban en la escena anterior
+ *  (si alguien estaba a la izquierda, sigue a la izquierda: sin saltos de un lado a otro). */
+function assignSlots(ids: string[], lastX: Map<string, number>): number[] {
+  const xs = SLOTS[ids.length] ?? SLOTS[3];
+  if (ids.length < 2) return [0];
+  const perms: number[][] = ids.length === 2 ? [[0, 1], [1, 0]] : [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+  let best = perms[0];
+  let bestScore = -Infinity;
+  for (const pm of perms) {
+    let score = 0;
+    ids.forEach((id, k) => {
+      const lx = lastX.get(id);
+      if (lx !== undefined) score -= Math.abs(xs[pm[k]] - lx) + (Math.sign(xs[pm[k]]) !== Math.sign(lx) && lx !== 0 && xs[pm[k]] !== 0 ? 1 : 0);
+    });
+    if (score > bestScore + 1e-6) {
+      bestScore = score;
+      best = pm;
+    }
+  }
+  return ids.map((_, k) => xs[best[k]]);
+}
 const REACTION: Partial<Record<Expression, Expression>> = {
   furioso: 'asustado',
   enfadado: 'nervioso',
@@ -296,21 +228,27 @@ export function storyToScenes(story: string, project: Project): StoryResult {
     if (i === sentences.length - 1) groups.push(cur);
   });
 
-  const { cast, protagonist } = buildCast(project, sentences);
-  const r = rng(seedFrom(story.slice(0, 200)) || 7);
+  // Reparto: se analiza TODA la historia antes de crear las escenas (fichas coherentes)
+  const analysis = analyzeCast(project, sentences.map((s) => s.text));
+  const { cast } = analysis;
+  const protagonistId = analysis.protagonistId;
+  const sentIdx = new Map(sentences.map((s, i) => [s, i]));
+  const names = new Map([...project.characters, ...cast.map((c) => c.def)].map((c) => [c.id, c.name]));
+  const lastX = new Map<string, number>();
 
   let env: { preset: EnvPreset; time: TimeOfDay; weather: Weather } = { preset: 'salon', time: 'dia', weather: 'ninguno' };
-  // Lugar inicial: el primero que aparezca en toda la historia
+  // Lugar inicial: el que mejor encaja con el comienzo; si no dice nada, el primero que aparezca en la historia
   const fullNorm = norm(sentences.map((s) => s.text).join(' '));
-  const firstSetting = allRules(fullNorm, SETTINGS)[0];
+  const openSetting = bestRule(norm(groups[0].map((s) => s.text).join(' ')), SETTINGS);
+  const firstSetting = openSetting ?? allRules(fullNorm, SETTINGS)[0];
   if (firstSetting) env.preset = firstSetting.value;
   const firstTime = bestRule(norm(groups[0].map((s) => s.text).join(' ') + ' ' + (groups[1] || []).map((s) => s.text).join(' ')), TIMES);
   if (firstTime) env.time = firstTime.value;
 
-  let prevActors: string[] = [protagonist.def.id];
+  let prevActors: string[] = [protagonistId];
   let prevMood: Mood = 'tension';
   let prevShot = '';
-  let rot = Math.floor(r() * SHOT_ROTATION.length);
+  let rot = 0;
   let estIdx = 0;
   let trIdx = 0;
   let sameIdx = 0;
@@ -342,26 +280,29 @@ export function storyToScenes(story: string, project: Project): StoryResult {
     if (env.weather === 'nieve' && interiorPreset(env.preset)) env = { ...env, weather: 'ninguno' };
     const settingChanged = !isFirst && env.preset !== prevPreset;
 
-    // Personajes presentes
-    const hits = cast
-      .map((c) => ({ c, at: findStem(n, c.keys) }))
-      .filter((x) => x.at >= 0)
-      .sort((a, b) => a.at - b.at);
-    const mentioned = hits.map((x) => x.c.def.id);
+    // Personajes presentes (según las menciones del análisis de toda la historia)
+    const hits: { id: string; at: number }[] = [];
+    let off = 0;
+    for (const s of g) {
+      for (const m of analysis.mentions[sentIdx.get(s) ?? -1] ?? []) hits.push({ id: m.id, at: off + m.at });
+      off += norm(s.text).length + 1;
+    }
+    hits.sort((a, b) => a.at - b.at);
+    const mentioned = hits.map((x) => x.id);
     let ids = mentioned.length ? [...new Set(mentioned)] : [...prevActors];
     // ¿El primer personaje nombrado es complemento ("llamó a su jefe", "habló con la policía")?
     // Entonces el sujeto implícito es el protagonista, que pasa a dirigir la escena.
     const firstAt = hits.length ? hits[0].at : -1;
     const firstIsObject =
-      firstAt > 0 && hits[0].c !== protagonist && /(^|\s)(a|al|con|de|del|para|por|contra|sin|hacia)\s+((su|sus|la|el|los|las|mi|mis|tu|un|una|aquel|aquella|este|esta)\s+)?$/.test(n.slice(0, firstAt));
+      firstAt > 0 && hits[0].id !== protagonistId && /(^|\s)(a|al|con|de|del|para|por|contra|sin|hacia)\s+((su|sus|la|el|los|las|mi|mis|tu|un|una|aquel|aquella|este|esta)\s+)?$/.test(n.slice(0, firstAt));
     // El protagonista suele estar en escena salvo que se hable claramente de otros
-    if (!ids.includes(protagonist.def.id) && (ids.length < 2 || isFirst || isLast || firstIsObject)) {
-      if (mentioned.length && !isFirst && !firstIsObject) ids.push(protagonist.def.id);
-      else ids.unshift(protagonist.def.id);
-    } else if (firstIsObject && ids[0] !== protagonist.def.id) {
-      ids = [protagonist.def.id, ...ids.filter((x) => x !== protagonist.def.id)];
+    if (!ids.includes(protagonistId) && (ids.length < 2 || isFirst || isLast || firstIsObject)) {
+      if (mentioned.length && !isFirst && !firstIsObject) ids.push(protagonistId);
+      else ids.unshift(protagonistId);
+    } else if (firstIsObject && ids[0] !== protagonistId) {
+      ids = [protagonistId, ...ids.filter((x) => x !== protagonistId)];
     }
-    if (isLast && ids[0] !== protagonist.def.id) ids = [protagonist.def.id, ...ids.filter((x) => x !== protagonist.def.id)];
+    if (isLast && ids[0] !== protagonistId) ids = [protagonistId, ...ids.filter((x) => x !== protagonistId)];
     ids = ids.slice(0, 3);
     if (mentioned.length) prevActors = ids;
 
@@ -404,14 +345,16 @@ export function storyToScenes(story: string, project: Project): StoryResult {
       intensity = 1.2;
     } else if (settingChanged || skip) {
       shot = 'general';
-      move = ESTABLISH[estIdx++ % ESTABLISH.length];
+      // si alguien camina o corre, la cámara lo acompaña; si no, se abre para enseñar el lugar
+      move = action === 'caminar' || action === 'correr' ? 'seguimiento' : ESTABLISH[estIdx++ % ESTABLISH.length];
     } else if (twist && (expression === 'sorprendido' || expression === 'asustado')) {
       shot = 'primer_plano';
       move = 'vertigo';
       intensity = 1.2;
     } else if (STRONG.includes(expression)) {
       shot = 'primer_plano';
-      move = r() < 0.5 ? 'acercar' : 'zoom_rapido';
+      // sorpresa o miedo: acercamiento rápido; el resto de emociones: acercamiento lento
+      move = expression === 'sorprendido' || expression === 'asustado' ? 'zoom_rapido' : 'acercar';
     } else if (ACTIVE_ACTIONS.includes(action)) {
       shot = 'americano';
       move = action === 'pelear' || action === 'caer' ? 'temblor' : 'seguimiento';
@@ -424,17 +367,27 @@ export function storyToScenes(story: string, project: Project): StoryResult {
     } else if (isLast) {
       shot = 'primer_plano';
       move = 'acercar';
+    } else if (dialogue) {
+      // conversación: plano medio con acercamiento lento (las dos caras a la vista)
+      shot = 'medio';
+      move = 'acercar';
+      intensity = 0.6;
+    } else if (setHit && setHit.value === prevPreset && setHit.score >= 1 && !mentioned.length) {
+      // se describe el lugar sin personajes nuevos: zoom out para mostrar el entorno
+      shot = 'americano';
+      move = 'alejar';
     } else {
-      [shot, move] = SHOT_ROTATION[rot++ % SHOT_ROTATION.length];
+      [shot, move] = NARRATION_SHOTS[rot++ % NARRATION_SHOTS.length];
     }
-    if (shot + move === prevShot) [shot, move] = SHOT_ROTATION[rot++ % SHOT_ROTATION.length];
+    // no repetir el mismo plano y movimiento dos escenas seguidas: variante con la misma intención
+    if (shot + move === prevShot && !isFirst) move = ALT_MOVE[move] ?? move;
     prevShot = shot + move;
 
     // Transición de entrada
     let transition: TransitionType = 'corte';
     if (!isFirst) {
       if (skip) transition = 'negro';
-      else if (twist) transition = r() < 0.5 ? 'glitch' : 'blanco';
+      else if (twist) transition = allRules(n, VFX_RULES).some((x) => x.value === 'glitch') ? 'glitch' : 'blanco';
       else if (settingChanged) transition = SETTING_TRANSITIONS[trIdx++ % SETTING_TRANSITIONS.length];
       else transition = SAME_TRANSITIONS[sameIdx++ % SAME_TRANSITIONS.length];
     }
@@ -456,36 +409,56 @@ export function storyToScenes(story: string, project: Project): StoryResult {
     if (isFirst && !sfx.some((x) => x.kind === 'boom')) sfx.unshift({ id: uid('x'), kind: 'boom', at: 0, volume: 0.55, assetId: null });
     if (isLast && question && !sfx.length) sfx.push({ id: uid('x'), kind: 'pop', at: Math.round((lead + speech * 0.9) * 100) / 100, volume: 0.6, assetId: null });
 
-    // Actores
+    // Actores: cada uno conserva su lado respecto a la escena anterior
+    const slotX = assignSlots(ids, lastX);
+    // entra andando quien "llega"/"entra" (verbo poco después de nombrarlo); aparece de golpe quien "aparece"
+    const arriveAt = findStem(n, ARRIVE);
+    const popAt = findStem(n, POP_IN);
+    const firstMention = (id: string) => hits.find((h) => h.id === id)?.at ?? -1;
+    const verbFor = (id: string, at: number) => {
+      const m = firstMention(id);
+      return at >= 0 && m >= 0 && at > m && at - m < 60;
+    };
     const actors: SceneActor[] = ids.map((id, k) => {
       const main = k === 0;
       const count = ids.length;
-      const xs = count === 1 ? [0] : count === 2 ? [-0.42, 0.42] : [-0.62, 0, 0.62];
-      const x = xs[k];
+      const x = slotX[k];
       const first = !seen.has(id);
       seen.add(id);
-      const exp: Expression = main ? expression : REACTION[expression] ?? (r() < 0.5 ? 'neutral' : 'pensativo');
+      const exp: Expression = main ? expression : REACTION[expression] ?? (question ? 'pensativo' : 'neutral');
       let act: Action = main ? action : dialogue ? 'quieto' : exp === 'risa' ? 'reir' : 'quieto';
       if (!main && (expression === 'furioso' || action === 'gritar')) act = 'encogerse';
       if (!main && action === 'pelear') act = 'pelear';
       const walking = main && (action === 'caminar' || action === 'correr');
+      // mirada: hacia el centro (hacia los demás); si está solo, hacia donde estaba la acción antes
+      const prev = lastX.get(id);
+      const facing: 1 | -1 = count > 1 ? (x < 0 ? 1 : x > 0 ? -1 : main ? 1 : -1) : prev !== undefined && prev > 0.05 ? -1 : 1;
+      const enter = first && !isFirst && !walking ? (verbFor(id, arriveAt) ? (x < 0 ? 'izquierda' : 'derecha') : verbFor(id, popAt) ? 'pop' : 'ninguna') : 'ninguna';
+      // quien camina llega desde el lado de fuera hasta su sitio (nunca atraviesa a los demás)
+      const from = x > 0.05 ? x + 0.55 : x < -0.05 ? x - 0.55 : x - 0.5;
+      const to = Math.abs(x) > 0.05 ? x : x + 0.15;
       return makeActor(id, {
-        x: walking ? x - 0.5 : x,
-        moveToX: walking ? x + 0.15 : null,
-        depth: count === 3 && k === 1 ? 0.45 : 0.15 + r() * 0.12,
-        facing: count === 1 ? (r() < 0.5 ? 1 : -1) : x < 0 ? 1 : -1,
+        x: walking ? from : x,
+        moveToX: walking ? to : null,
+        depth: count === 3 && x === 0 ? 0.45 : main ? 0.18 : 0.24,
+        facing,
         expression: exp,
         action: act,
         emote: main ? emote : 'ninguno',
-        enter: first && !isFirst && !walking ? (r() < 0.5 ? 'pop' : x < 0 ? 'izquierda' : 'derecha') : 'ninguna',
+        enter,
         speaking: dialogue && main,
       });
     });
+    actors.forEach((a) => lastX.set(a.characterId, a.moveToX ?? a.x));
+
+    // Línea de tiempo de la cámara (zoom y enfoque) sincronizada con la narración
+    const keys = planCameraKeys({ text, settings, shot, move, actorIds: ids, mentions: hits, isLast, names });
+    if (keys.some((k) => k.zoom > 1) && move === 'acercar') intensity = Math.min(intensity, 0.55);
 
     const scene = makeScene({
       text,
       env: { preset: env.preset, time: env.time, weather: env.weather, imageId: null, variant: 1 + (seedFrom(env.preset + gi) % 5) },
-      camera: { shot, move, intensity, focus: 'auto', dof: shot === 'primer_plano' ? 0.45 : shot === 'general' ? 0.1 : 0.28, handheld: true },
+      camera: { shot, move, intensity, focus: 'auto', dof: shot === 'primer_plano' ? 0.45 : shot === 'general' ? 0.1 : 0.28, handheld: true, keys },
       actors,
       transition,
       vfx: [...vfx],
@@ -523,7 +496,9 @@ export function storyToScenes(story: string, project: Project): StoryResult {
   // ("Protagonista", "Amigo"…) que la historia no usa se quitan para no llenar el reparto.
   const usedIds = new Set(scenes.flatMap((s) => s.actors.map((a) => a.characterId)));
   const PLACEHOLDER = new Set(['protagonista', 'amigo', 'jefe', 'ella']);
-  const characters = project.characters.filter((c) => usedIds.has(c.id) || !PLACEHOLDER.has(norm(c.name)));
+  // Los personajes reutilizados llevan la ficha actualizada (mismo id, mismo aspecto en todas las escenas)
+  const updated = new Map(cast.map((c) => [c.def.id, c.def]));
+  const characters = project.characters.filter((c) => usedIds.has(c.id) || !PLACEHOLDER.has(norm(c.name))).map((c) => updated.get(c.id) ?? c);
   for (const c of cast) if (!characters.some((x) => x.id === c.def.id)) characters.push(c.def);
 
   return { scenes, characters, warnings, estimatedDuration: estimated, voiceSpeed: speed };

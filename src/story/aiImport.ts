@@ -32,8 +32,10 @@ import {
   VFX,
   WEATHERS,
 } from '../data/options';
-import { ARCHETYPES, PALETTE, norm } from './lexicon';
+import { norm } from './lexicon';
+import { ROLE_LABELS, applyProfile, profileFromHints } from './characters';
 import { storyToScenes } from './storyToScenes';
+import { autoCameraKeys } from './cameraPlan';
 import { estimateSpeech } from '../engine/timeline';
 import { uid } from '../util/id';
 
@@ -48,7 +50,7 @@ export function buildAiPrompt(story: string, p: Project): string {
 Responde SOLO con un bloque JSON válido (sin explicaciones) con esta forma exacta:
 {
   "titulo": "texto corto opcional para la primera escena",
-  "personajes": [{ "nombre": "Carlos", "tipo": "hombre" }],
+  "personajes": [{ "nombre": "Carlos", "genero": "hombre", "edad": "adulto", "anos": 35, "profesion": "ninguna", "ropa": "camisa y pantalón" }],
   "escenas": [
     {
       "texto": "Frase que lee el narrador (máximo 22 palabras, en español de España)",
@@ -67,7 +69,9 @@ Responde SOLO con un bloque JSON válido (sin explicaciones) con esta forma exac
 }
 
 Valores permitidos (usa SOLO estos):
-- tipo de personaje: hombre, mujer, ${ARCHETYPES.map((a) => norm(a.name)).join(', ')}
+- genero: hombre, mujer
+- edad: bebe, nino, adolescente, joven, adulto, anciano (y "anos" con la edad exacta si la historia la dice)
+- profesion: ninguna, ${Object.keys(ROLE_LABELS).filter((k) => k !== 'civil').join(', ')}
 - lugar: ${vals(ENV_PRESETS).filter((v) => v !== 'imagen').join(', ')}
 - momento: ${vals(TIMES).join(', ')}
 - clima: ${vals(WEATHERS).join(', ')}
@@ -81,7 +85,8 @@ Valores permitidos (usa SOLO estos):
 - accion: ${vals(ACTIONS).join(', ')}
 - emoticono: ${vals(EMOTES).join(', ')}
 
-Reglas: máximo 3 personajes por escena; varía planos y movimientos de cámara; usa "corte" en la mayoría de transiciones; pon "habla": true solo al personaje que dice una frase entre comillas.
+Reglas sobre personajes (muy importante): respeta EXACTAMENTE el género, la edad, la profesión y la ropa que dice la historia (si es un soldado, "profesion": "soldado"; si es un anciano, "edad": "anciano"). No cambies el género de nadie, no inventes personajes que la historia no menciona y usa siempre el mismo "nombre" para el mismo personaje en todas las escenas. Si un personaje no tiene nombre, usa su papel como nombre ("Sargento", "Madre").
+Reglas de las escenas: máximo 3 personajes por escena; varía planos y movimientos de cámara; usa "corte" en la mayoría de transiciones; pon "habla": true solo al personaje que dice una frase entre comillas.
 
 HISTORIA:
 ${story.trim()}`;
@@ -144,39 +149,37 @@ export function importAiJson(text: string, project: Project): AiImportResult {
   const characters = [...project.characters];
   const byName = new Map<string, CharacterDef>();
   for (const c of characters) byName.set(norm(c.name), c);
-  let color = 0;
-  const ensureChar = (name: string, tipo?: string): CharacterDef => {
+  const ensureChar = (name: string, hints: Record<string, unknown> = {}): CharacterDef => {
     const key = norm(name || 'Protagonista');
     let c = byName.get(key);
     if (c) return c;
-    const t = norm(tipo || '');
-    const arch = ARCHETYPES.find((a) => norm(a.name) === t || a.stems.some((s) => t.startsWith(s.trim())));
-    const fem = t === 'mujer' || !!arch?.female;
-    c = makeCharacter({
-      name: name || 'Personaje',
-      top: fem ? 'vestido' : 'camiseta',
-      topColor: PALETTE[color++ % PALETTE.length],
-      bottom: fem ? 'ninguno' : 'pantalon',
-      hair: fem ? 'largo' : 'corto',
-      shoes: !fem,
-      cheeks: fem,
-      ...(arch?.look ?? {}),
-    });
+    // La ficha sale del análisis de la historia; lo que diga el chatbot solo completa lo que falte
+    const fromStory = auto.characters.find((x) => norm(x.name) === key);
+    if (fromStory) {
+      c = fromStory;
+      if (fromStory.profile && (hints.profesion || hints.ropa || hints.edad || hints.anos)) {
+        const merged = profileFromHints(hints, fromStory.profile, fromStory.profile.era);
+        if (merged.role !== fromStory.profile.role || merged.traits.join() !== fromStory.profile.traits.join() || merged.age !== fromStory.profile.age) c = applyProfile(fromStory, merged, characters.length);
+      }
+    } else {
+      const era = auto.characters.find((x) => x.profile)?.profile?.era ?? 'actual';
+      c = applyProfile(makeCharacter({ name: name || 'Personaje' }), profileFromHints(hints, null, era), characters.length);
+    }
     characters.push(c);
     byName.set(key, c);
     return c;
   };
-  if (Array.isArray(data.personajes)) for (const pc of data.personajes) if (pc?.nombre) ensureChar(String(pc.nombre), pc.tipo);
+  if (Array.isArray(data.personajes)) for (const pc of data.personajes) if (pc?.nombre) ensureChar(String(pc.nombre), { genero: pc.genero, edad: pc.edad, anos: pc.anos ?? pc.años, profesion: pc.profesion ?? pc.profesión, tipo: pc.tipo, ropa: pc.ropa });
 
   const scenes: Scene[] = rawScenes.map((s, i) => {
     const base = auto.scenes[i] ?? makeScene();
     const text = String(s.texto ?? s.text ?? '').trim();
     const actorsRaw: any[] = Array.isArray(s.personajes) ? s.personajes.slice(0, 3) : [];
     const n = actorsRaw.length;
-    const xs = n <= 1 ? [0] : n === 2 ? [-0.42, 0.42] : [-0.62, 0, 0.62];
+    const xs = n <= 1 ? [0] : n === 2 ? [-0.42, 0.42] : [-0.66, 0, 0.66];
     const actors = actorsRaw.length
       ? actorsRaw.map((a, k) => {
-          const c = ensureChar(String(a?.nombre ?? ''), a?.tipo);
+          const c = ensureChar(String(a?.nombre ?? ''), { tipo: a?.tipo });
           return makeActor(c.id, {
             x: xs[k],
             facing: n === 1 ? 1 : xs[k] < 0 ? 1 : -1,
@@ -201,7 +204,7 @@ export function importAiJson(text: string, project: Project): AiImportResult {
       assetId: null,
     }));
     const titleText = i === 0 && typeof data.titulo === 'string' && data.titulo.trim() ? data.titulo.trim() : null;
-    return makeScene({
+    const scene = makeScene({
       text,
       env: {
         preset: pick<EnvPreset>(s.lugar, vals(ENV_PRESETS), base.env.preset),
@@ -222,6 +225,9 @@ export function importAiJson(text: string, project: Project): AiImportResult {
       mood: pick<Mood>(s.emocion, MOOD_VALUES, base.mood),
       title: titleText ? { text: titleText, style: 'impacto', position: 'arriba' } : null,
     });
+    // movimientos de cámara recalculados para ESTE texto (los de la escena automática no coinciden)
+    scene.camera.keys = autoCameraKeys(scene, { ...project, characters }, i === rawScenes.length - 1);
+    return scene;
   });
   const empty = scenes.filter((s) => !s.text).length;
   if (empty) warnings.push(`${empty} escena(s) no tienen texto de narración.`);
