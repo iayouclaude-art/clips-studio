@@ -1,13 +1,13 @@
 // Análisis de personajes: lee TODA la historia antes de crear las escenas y saca una ficha de cada
 // personaje (nombre, género, edad, profesión, época y detalles de ropa o aspecto que dice el texto).
 // Con esa ficha se diseña su aspecto, que es el mismo en todas las escenas (mismo id, misma ropa).
-import type { AgeGroup, CharacterDef, CharacterProfile, Era, Gender, Project } from '../types';
+import type { AgeGroup, CharacterDef, CharacterProfile, Era, Gender, Project, Species } from '../types';
 import { makeCharacter } from '../data/defaults';
 import { AMBIGUOUS_NAMES, GEO_NAMES, KNOWN_FEMALE, KNOWN_MALE, KNOWN_NAMES, NOT_NAMES, PALETTE, findStem, norm } from './lexicon';
 
 // ------------------------------------------------------------------ roles
 type G = 'm' | 'f' | 'e'; // e = epiceno: el determinante decide ("el/la soldado")
-type RoleKind = 'persona' | 'familia' | 'social' | 'oficio';
+type RoleKind = 'persona' | 'familia' | 'social' | 'oficio' | 'animal';
 
 export interface RoleDef {
   /** Rol visual que se guarda en la ficha ('civil' si no es una profesión). */
@@ -103,6 +103,49 @@ export const ROLES: RoleDef[] = [
   R('zombi', 'zombi', 'oficio', 'zombi:e zombie:e', { age: 'adulto' }),
   R('cavernicola', 'cavernicola', 'oficio', 'cavernicola:e neandertal:e', { age: 'adulto' }),
   R('turista', 'turista', 'oficio', 'turista:e viajero:m viajera:f excursionista:e mochilero:m mochilera:f', { age: 'joven' }),
+  // Animales: se dibujan con el mismo estilo (cabeza redonda con orejas, hocico y cola). Pueden tener
+  // además una profesión: "un gato astronauta", "un perro millonario". Siempre con determinante
+  // ("el gato", "una gata") para no confundirlos con adjetivos ("¡qué mono!") o con lugares (León).
+  ...animal('gato', 'gato:m gata:f gatito:m gatita:f minino:m minina:f felino:m'),
+  ...animal('perro', 'perro:m perra:f perrito:m perrita:f cachorro:m cachorra:f chucho:m'),
+  ...animal('conejo', 'conejo:m coneja:f conejito:m conejita:f liebre:f'),
+  ...animal('oso', 'oso:m osa:f osito:m osita:f panda:e'),
+  ...animal('raton', 'raton:m ratona:f ratoncito:m ratoncita:f rata:f hamster:m'),
+  ...animal('zorro', 'zorro:m zorra:f zorrito:m lobo:m loba:f'),
+  ...animal('leon', 'leon:m leona:f tigre:m tigresa:f'),
+  ...animal('cerdo', 'cerdo:m cerda:f cerdito:m cerdita:f'),
+  ...animal('mono', 'mono:m mona:f monito:m monita:f chimpance:e gorila:e'),
+];
+
+function animal(species: Species, forms: string): RoleDef[] {
+  const det = forms
+    .split(/\s+/)
+    .map((f) => f.split(':')[0])
+    .join(' ');
+  return [R('civil', species, 'animal', forms, { age: 'adulto', det, dg: 'hombre' })];
+}
+
+/** ¿Esta palabra (normalizada) es un animal? ("gato", "perrita") */
+export function isAnimalWord(w: string): boolean {
+  return FORM_INDEX.get(w)?.role.kind === 'animal';
+}
+/** ¿Esta palabra (normalizada) es una profesión o papel conocido? ("astronauta", "millonario") */
+export function isRoleWord(w: string): boolean {
+  const k = FORM_INDEX.get(w)?.role.kind;
+  return k === 'oficio' || k === 'persona';
+}
+
+export const ANIMALS: { id: Species; label: string }[] = [
+  { id: 'humano', label: 'Persona' },
+  { id: 'gato', label: 'Gato' },
+  { id: 'perro', label: 'Perro' },
+  { id: 'conejo', label: 'Conejo' },
+  { id: 'oso', label: 'Oso' },
+  { id: 'raton', label: 'Ratón' },
+  { id: 'zorro', label: 'Zorro / lobo' },
+  { id: 'leon', label: 'León / tigre' },
+  { id: 'cerdo', label: 'Cerdo' },
+  { id: 'mono', label: 'Mono' },
 ];
 
 /** Opciones de la ficha (rol visual). */
@@ -179,7 +222,7 @@ for (const role of ROLES) {
 const ROLE_WORDS = new Set([...FORM_INDEX.keys()].filter((k) => !k.includes(' ')));
 
 const ACCENTS: Record<string, string> = Object.fromEntries(
-  'capitan:Capitán capitana:Capitana ladron:Ladrón faraon:Faraón sultan:Sultán chaman:Chamán centurion:Centurión rehen:Rehén albanil:Albañil espadachin:Espadachín bailarin:Bailarín policia:Policía medico:Médico medica:Médica mecanico:Mecánico mecanica:Mecánica cientifico:Científico cientifica:Científica cavernicola:Cavernícola quimico:Químico quimica:Química nino:Niño nina:Niña bebe:Bebé senor:Señor senora:Señora dueno:Dueño duena:Dueña companero:Compañero companera:Compañera mama:Mamá papa:Papá tio:Tío tia:Tía extrano:Extraño extrana:Extraña pequeno:Pequeño pequena:Pequeña alienigena:Alienígena politico:Político fotografo:Fotógrafo fotografa:Fotógrafa musico:Músico paramedico:Paramédico paramedica:Paramédica psicologo:Psicólogo psicologa:Psicóloga catedratico:Catedrático catedratica:Catedrática recien_nacido:Recién_nacido recien_nacida:Recién_nacida espia:Espía crio:Crío chofer:Chófer samurai:Samurái'
+  'capitan:Capitán capitana:Capitana ladron:Ladrón faraon:Faraón sultan:Sultán chaman:Chamán centurion:Centurión rehen:Rehén albanil:Albañil espadachin:Espadachín bailarin:Bailarín policia:Policía medico:Médico medica:Médica mecanico:Mecánico mecanica:Mecánica cientifico:Científico cientifica:Científica cavernicola:Cavernícola quimico:Químico quimica:Química nino:Niño nina:Niña bebe:Bebé senor:Señor senora:Señora dueno:Dueño duena:Dueña companero:Compañero companera:Compañera mama:Mamá papa:Papá tio:Tío tia:Tía extrano:Extraño extrana:Extraña pequeno:Pequeño pequena:Pequeña alienigena:Alienígena politico:Político fotografo:Fotógrafo fotografa:Fotógrafa musico:Músico paramedico:Paramédico paramedica:Paramédica psicologo:Psicólogo psicologa:Psicóloga catedratico:Catedrático catedratica:Catedrática recien_nacido:Recién_nacido recien_nacida:Recién_nacida espia:Espía crio:Crío chofer:Chófer samurai:Samurái raton:Ratón ratoncito:Ratoncito leon:León leona:Leona hamster:Hámster chimpance:Chimpancé'
     .split(' ')
     .map((x) => x.split(':').map((y) => y.replace(/_/g, ' ')) as [string, string]),
 );
@@ -195,7 +238,7 @@ const DET_F = new Set('la una esta esa aquella otra nuestra vuestra ninguna algu
 const DET_N = new Set('su sus mi mis tu tus cada'.split(' '));
 const isDet = (w: string) => DET_M.has(w) || DET_F.has(w) || DET_N.has(w);
 const ADJ_SKIP = new Set('joven valiente pobre gran buen buena viejo vieja pequeno pequena unico unica nuevo nueva mejor querido querida fiel temido temida famoso famosa misterioso misteriosa malvado malvada anciano anciana'.split(' '));
-const COPULA = new Set('era es fue soy somos eres seria sera parecia parece resulto resulta trabajaba trabaja trabajo trabajamos ejercia como'.split(' '));
+const COPULA = new Set('era es fue soy somos eres seria sera parecia parece resulto resulta trabajaba trabaja trabajo trabajamos ejercia como eran son fueron parecian seran serian'.split(' '));
 const PLACE_PREP = new Set('en desde hacia hasta sobre rumbo'.split(' '));
 const MOTION = new Set('llego llegaron llegamos viajo viajaron volvio volvieron regreso regresaron fue fueron huyo huyeron marcho marcharon mudo mudaron emigro emigraron vuelta camino'.split(' '));
 const PLACE_NOUNS = new Set('ciudad pueblo aldea reino isla playa calle rio monte montana provincia region pais capital costa puerto valle bosque desierto tierras imperio republica condado barrio avenida plaza estacion aeropuerto hospital colegio universidad hotel'.split(' '));
@@ -323,6 +366,8 @@ interface Ent {
   owner: Ent | null; // "su madre" → de quién
   narrator?: boolean;
   alias?: Ent; // fusionado en otra entidad
+  /** Animal que es este personaje ("el gato", "un perro millonario"). */
+  species?: Species;
 }
 
 export interface CastMember {
@@ -463,6 +508,9 @@ export function analyzeCast(project: Project, sentences: string[]): CastAnalysis
       if (prev && isRoleTok(i - 1) && spaceOnly(t[i].gap)) person += 3; // "el soldado Juan"
       if (prev && /^(llamad[oa]|apodad[oa]|llamo|llama|llamaba)$/.test(prev.n)) person += 3;
       if (prev && SAY.has(prev.n) && spaceOnly(t[i].gap)) person += 3; // "—Vamos —dijo Juan."
+      // "Bruno y Lili", "Lili y Bruno": unido a un nombre de persona conocido
+      const n2b = t[i + 2]?.s === t[i].s ? t[i + 2] : undefined;
+      if ((prev?.n === 'y' && prev2 && KNOWN_NAMES.has(prev2.n)) || (next?.n === 'y' && n2b && KNOWN_NAMES.has(n2b.n))) person += 2;
       if (next && SAY.has(next.n)) person += 2;
       if (next && /,/.test(next.gap) && (next.n === 'un' || next.n === 'una') && isRoleTok(i + 2)) person += 3; // "Juan, un soldado"
       const n2 = t[i + 2]?.s === t[i].s ? t[i + 2] : undefined;
@@ -495,6 +543,8 @@ export function analyzeCast(project: Project, sentences: string[]): CastAnalysis
     det: string | null;
     ent: Ent | null;
     skip?: boolean;
+    /** Animal que va delante del rol: "un gato astronauta" → el astronauta es un gato. */
+    sp?: RM;
   }
   const rms: RM[] = [];
   for (let i = 0; i < t.length; i++) {
@@ -527,11 +577,15 @@ export function analyzeCast(project: Project, sentences: string[]): CastAnalysis
         detGender = DET_M.has(p.n) ? 'm' : DET_F.has(p.n) ? 'f' : 'e';
         break;
       }
-      if (!ADJ_SKIP.has(p.n)) break;
+      // "un perro millonario": el animal hace de adjetivo del rol que sigue
+      const animalBefore = k === 1 && FORM_INDEX.get(p.n)?.role.kind === 'animal' && hit.role.kind !== 'animal';
+      if (!ADJ_SKIP.has(p.n) && !animalBefore) break;
+      if (animalBefore) continue;
       if (/a$/.test(p.n) && p.n !== 'joven') detGender = 'f';
     }
     const needDet = hit.role.det.has(hit.form);
-    if (needDet && !det) continue;
+    // "eran médicos", "eran gatos callejeros": plural justo tras el verbo, sin determinante
+    if (needDet && !det && !(hit.plural && prev && COPULA.has(prev.n))) continue;
     // Vocativo dentro de un diálogo: "¡Todo a salvo, señores!", "Sí, señor."
     if (t[i].q && !det) {
       const after = t[i + hit.len];
@@ -556,6 +610,11 @@ export function analyzeCast(project: Project, sentences: string[]): CastAnalysis
       }
       continue;
     }
+    // "un gato astronauta", "una perra policía": el animal pasa al rol que sigue
+    if (hit.role.kind === 'animal' && next && spaceOnly(next.gap) && ROLE_WORDS.has(next.n) && FORM_INDEX.get(next.n)?.role.kind !== 'animal') {
+      rms.push({ i, len: hit.len, hit, g: hit.g !== 'e' ? hit.g : detGender, det, ent: null, skip: true });
+      continue;
+    }
     if (hit.role.rel === 'enemigo' && prev && ROLE_WORDS.has(prev.n)) {
       const last = rms[rms.length - 1];
       if (last && last.i + last.len === i) last.hit = { ...last.hit }, (last as RM & { enemy?: boolean }).enemy = true;
@@ -565,15 +624,18 @@ export function analyzeCast(project: Project, sentences: string[]): CastAnalysis
     let g: G = hit.g === 'f' ? 'f' : detGender !== 'e' ? detGender : hit.g;
     // "una mujer policía"
     const before = rms[rms.length - 1];
-    if (before?.skip && before.i + before.len === i) g = before.hit.g;
+    const glued = !!before?.skip && before.i + before.len === i;
+    if (glued) g = before.g !== 'e' ? before.g : g;
+    const sp = glued && before.hit.role.kind === 'animal' ? before : undefined;
     if (n === 'mujer' && det && DET_N.has(det) && !hit.plural) {
       // "su mujer" = su esposa
       hit = { ...FORM_INDEX.get('esposa')!, plural: false };
       g = 'f';
     }
-    rms.push({ i, len: hit.len, hit, g, det, ent: null });
+    rms.push({ i, len: hit.len, hit, g, det, ent: null, sp });
   }
   const roleMentions = rms.filter((r) => !r.skip);
+  const skipAt = new Set(rms.filter((r) => r.skip).map((r) => r.i));
 
   const fpWords = new Set(['yo', 'me', 'mi', 'conmigo', 'mis']);
   // ---------------------------------------------------------------- 3) Unir roles con nombres
@@ -581,7 +643,9 @@ export function analyzeCast(project: Project, sentences: string[]): CastAnalysis
     const r = rm.hit.role;
     if (r.kind === 'oficio') e.oficio = e.oficio && !strong ? e.oficio : r;
     else if (r.kind === 'persona') e.persona = r;
+    else if (r.kind === 'animal') e.species = r.rel as Species;
     else e.rel = e.rel ?? r;
+    if (rm.sp) e.species = rm.sp.hit.role.rel as Species;
     if (rm.g === 'm') e.gm += strong ? 4 : 2;
     if (rm.g === 'f') e.gf += strong ? 4 : 2;
     if ((rm as RM & { enemy?: boolean }).enemy) e.enemy = true;
@@ -610,7 +674,7 @@ export function analyzeCast(project: Project, sentences: string[]): CastAnalysis
   const appositionAnchor = (i: number): number => {
     let k = i - 1;
     let det: string | null = null;
-    while (k >= 0 && t[k].s === t[i].s && k > i - 3 && (isDet(t[k].n) || ADJ_SKIP.has(t[k].n))) {
+    while (k >= 0 && t[k].s === t[i].s && k > i - 4 && (isDet(t[k].n) || ADJ_SKIP.has(t[k].n) || skipAt.has(k))) {
       if (isDet(t[k].n)) det = t[k].n;
       k--;
     }
@@ -667,6 +731,17 @@ export function analyzeCast(project: Project, sentences: string[]): CastAnalysis
     {
       const back = t.slice(Math.max(0, i - 4), i).filter((x) => x.s === t[i].s);
       const cop = back.findIndex((x) => COPULA.has(x.n));
+      // "Bruno y Lili eran amigos": un plural tras el verbo describe a los sujetos, no es otro personaje
+      if (cop >= 0 && rm.hit.plural && !back.some((x) => x.n === 'cuando') && !back.slice(cop + 1).some((x) => !isDet(x.n) && !ADJ_SKIP.has(x.n))) {
+        // "Marcos y Luis eran soldados": la profesión es de los dos (sin tocar su género)
+        if (r.kind === 'oficio' || r.kind === 'animal') {
+          for (let k = i - 1; k >= 0 && t[k].s === t[i].s; k--) {
+            const e = tokEnt.get(k);
+            if (e && alive(e)) giveRole(real(e), { ...rm, g: 'e' }, false);
+          }
+        }
+        continue;
+      }
       if (cop >= 0 && !back.some((x) => x.n === 'cuando') && !rm.hit.plural && !back.slice(cop + 1).some((x) => !isDet(x.n) && !ADJ_SKIP.has(x.n) && x.n !== 'de')) {
         const subj = subjectBefore(i - (back.length - cop), false);
         if (subj && alive(subj)) {
@@ -678,6 +753,15 @@ export function analyzeCast(project: Project, sentences: string[]): CastAnalysis
     // ¿Un personaje con nombre ya tiene esa profesión? ("la policía llegó" + "la agente Laura")
     if (r.kind === 'oficio' && !['un', 'una', 'otro', 'otra'].includes(rm.det || '') && !rm.hit.plural) {
       const same = named().filter((e) => e.oficio?.rel === r.rel);
+      if (same.length === 1) {
+        rm.ent = same[0];
+        same[0].mentions.push(rm.i);
+        continue;
+      }
+    }
+    // "el gato" después de "Michi, un gato": es Michi
+    if (r.kind === 'animal' && !['un', 'una', 'otro', 'otra'].includes(rm.det || '') && !rm.hit.plural) {
+      const same = named().filter((e) => e.species === r.rel);
       if (same.length === 1) {
         rm.ent = same[0];
         same[0].mentions.push(rm.i);
@@ -709,7 +793,7 @@ export function analyzeCast(project: Project, sentences: string[]): CastAnalysis
         alive(x) &&
         !x.name &&
         !x.alias &&
-        (x.oficio ?? x.rel ?? x.persona)?.rel === r.rel &&
+        (r.kind === 'animal' ? x.species === r.rel : (x.oficio ?? x.rel ?? x.persona)?.rel === r.rel) &&
         (g === null || (g === 'm' ? x.gf <= x.gm : x.gf >= x.gm) || x.gm + x.gf === 0) &&
         !['otro', 'otra'].includes(rm.det || ''),
     );
@@ -718,7 +802,12 @@ export function analyzeCast(project: Project, sentences: string[]): CastAnalysis
       if (!rm.hit.plural) e.label = labelOf(rm.hit.form);
       if (r.kind === 'oficio') e.oficio = r;
       else if (r.kind === 'persona') e.persona = r;
+      else if (r.kind === 'animal') e.species = r.rel as Species;
       else e.rel = r;
+      if (rm.sp) {
+        e.species = rm.sp.hit.role.rel as Species;
+        if (!rm.hit.plural) e.label = labelOf(rm.sp.hit.form);
+      }
     } else if (!rm.hit.plural && e.plural) {
       e.plural = false;
       e.label = labelOf(rm.hit.form);
@@ -1015,6 +1104,7 @@ export function analyzeCast(project: Project, sentences: string[]): CastAnalysis
       auto: true,
       lookSig: null,
     };
+    if (e.species && e.species !== 'humano') profile.traits.push(`especie:${e.species}`);
     if (ctx.cold) profile.traits.push('clima:frio');
     if (ctx.hot) profile.traits.push('clima:calor');
     let def = existing.find((c) => norm(c.name) === norm(name) && !used.has(c.id));
@@ -1041,14 +1131,29 @@ export function analyzeCast(project: Project, sentences: string[]): CastAnalysis
 
 // ------------------------------------------------------------------ diseño del aspecto
 const LOOK_KEYS = ['lineColor', 'skinColor', 'top', 'topColor', 'bottom', 'bottomColor', 'shoes', 'shoesColor', 'hair', 'hairColor', 'hat', 'hatColor', 'face', 'neck', 'neckColor', 'extra', 'extraColor', 'height', 'build', 'headSize', 'cheeks'] as const;
-type Look = Pick<CharacterDef, (typeof LOOK_KEYS)[number]>;
+type Look = Pick<CharacterDef, (typeof LOOK_KEYS)[number]> & { species: Species | undefined };
 
 export function lookSignature(def: Partial<CharacterDef>): string {
-  return LOOK_KEYS.map((k) => {
+  const sig = LOOK_KEYS.map((k) => {
     const v = def[k];
     return typeof v === 'number' ? v.toFixed(3) : String(v);
   }).join('|');
+  // el animal solo entra en la firma si lo hay (las fichas antiguas siguen siendo válidas)
+  return def.species && def.species !== 'humano' ? `${sig}|${def.species}` : sig;
 }
+
+/** Colores de pelaje de cada animal (claros, para que los ojos negros se vean bien). */
+const FUR: Record<Exclude<Species, 'humano'>, string[]> = {
+  gato: ['#f6a75c', '#c3c7ce', '#fdfdfd', '#e9c9a0'],
+  perro: ['#d9a066', '#f1dcc0', '#fdfdfd', '#c49563'],
+  conejo: ['#fdfdfd', '#e7e2dc', '#dcc7a8'],
+  oso: ['#b07d52', '#9a6a43', '#c59a6e'],
+  raton: ['#c9ccd1', '#b8bcc3', '#d6d0c8'],
+  zorro: ['#ee8c3e', '#e3803a'],
+  leon: ['#e8b462', '#ddb25f'],
+  cerdo: ['#f8b9c5', '#f4a9b9'],
+  mono: ['#a8774f', '#97684a'],
+};
 
 /** ¿El usuario ha retocado a mano el aspecto que se diseñó desde la ficha? */
 export function lookEdited(def: CharacterDef): boolean {
@@ -1125,6 +1230,7 @@ export function designLook(p: CharacterProfile, variant = 0): Look {
     build: 1,
     headSize: 1,
     cheeks: fem,
+    species: undefined,
   };
   // ---- Edad
   switch (p.age) {
@@ -1402,6 +1508,20 @@ export function designLook(p: CharacterProfile, variant = 0): Look {
   if (p.gender === 'hombre' && !p.traits.some((x) => x === 'top:vestido') && L.top === 'vestido') Object.assign(L, { top: 'camiseta', bottom: 'pantalon' });
   if (p.gender === 'hombre' && !p.traits.some((x) => x === 'bottom:falda') && L.bottom === 'falda') L.bottom = 'pantalon';
   if (L.top === 'vestido' || L.top === 'tunica') L.bottom = L.bottom === 'pantalon' && L.top === 'tunica' ? 'pantalon' : L.bottom === 'falda' ? 'ninguno' : L.bottom;
+  // ---- Animales: mismo estilo, cabeza del color del pelaje; sin profesión no llevan ropa
+  const sp = p.traits.find((x) => x.startsWith('especie:'))?.slice(8) as Species | undefined;
+  if (sp && sp !== 'humano' && FUR[sp]) {
+    const fur = pick(FUR[sp], 3);
+    Object.assign(L, {
+      species: sp,
+      skinColor: fur,
+      hair: 'ninguno',
+      hairColor: sp === 'leon' ? pick(['#b45309', '#92400e', '#a16207']) : L.hairColor,
+      face: L.face === 'barba' || L.face === 'bigote' ? 'ninguno' : L.face,
+    });
+    const dressed = p.role !== 'civil' || p.enemy || p.traits.some((x) => /^(top|bottom):/.test(x));
+    if (!dressed) Object.assign(L, { top: 'ninguno', bottom: 'ninguno', shoes: false, extra: L.extra === 'baston' ? 'baston' : 'ninguno' });
+  }
   return L;
 }
 
@@ -1417,7 +1537,7 @@ export function defaultProfile(): CharacterProfile {
 }
 
 /** Traduce lo que escribe un chatbot ("mujer", "anciano", "soldado") a la ficha. */
-export function profileFromHints(h: { genero?: unknown; edad?: unknown; anos?: unknown; profesion?: unknown; tipo?: unknown; ropa?: unknown }, base: CharacterProfile | null, era: Era): CharacterProfile {
+export function profileFromHints(h: { genero?: unknown; edad?: unknown; anos?: unknown; profesion?: unknown; tipo?: unknown; ropa?: unknown; especie?: unknown }, base: CharacterProfile | null, era: Era): CharacterProfile {
   const p: CharacterProfile = base ? { ...base, traits: [...base.traits] } : { ...defaultProfile(), era, auto: true };
   const txt = (x: unknown) => (typeof x === 'string' ? norm(x) : '');
   const g = txt(h.genero) || txt(h.tipo);
@@ -1446,6 +1566,19 @@ export function profileFromHints(h: { genero?: unknown; edad?: unknown; anos?: u
       if (hit && hit.role.kind === 'oficio' && (!base || base.role === 'civil')) {
         p.role = hit.role.id;
         if (hit.g === 'f' && weakGender) p.gender = 'mujer';
+        break;
+      }
+    }
+  }
+  // Animal: "gato", "perra", "un perro"…
+  if (!p.traits.some((x) => x.startsWith('especie:'))) {
+    for (const w of [txt(h.especie), txt(h.tipo)]) {
+      const hit = w
+        .split(/[^a-z]+/)
+        .map((x) => FORM_INDEX.get(x))
+        .find((x) => x?.role.kind === 'animal');
+      if (hit) {
+        p.traits.push(`especie:${hit.role.rel}`);
         break;
       }
     }

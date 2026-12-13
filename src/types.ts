@@ -134,9 +134,13 @@ export interface CharacterDef {
   build: number; // grosor de línea 0.7 - 1.5
   headSize: number; // 0.8 - 1.3
   cheeks: boolean;
+  /** Animal (gato, perro…) dibujado con el mismo estilo; sin valor = persona. */
+  species?: Species;
   /** Ficha del personaje: lo que la historia dice de él. Se usa para diseñar su aspecto. */
   profile?: CharacterProfile;
 }
+
+export type Species = 'humano' | 'gato' | 'perro' | 'conejo' | 'oso' | 'raton' | 'zorro' | 'leon' | 'cerdo' | 'mono';
 
 export type Gender = 'hombre' | 'mujer' | 'neutro';
 export type AgeGroup = 'bebe' | 'nino' | 'adolescente' | 'joven' | 'adulto' | 'anciano';

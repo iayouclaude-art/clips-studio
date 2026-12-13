@@ -576,6 +576,7 @@ export function drawStickman(ctx: Ctx, def: CharacterDef, x: number, y: number, 
   ctx.rotate(p.lean);
   if (def.extra === 'capa') drawCape(ctx, def, o.time, line);
   if (def.extra === 'fusil') drawRifleBack(ctx, def, line);
+  if (def.species && def.species !== 'humano') drawTail(ctx, def, line, o.time);
   if (def.top === 'sudadera') {
     // capucha detrás del cuello
     ctx.beginPath();
@@ -1355,6 +1356,8 @@ function drawArms(ctx: Ctx, def: CharacterDef, p: Pose, line: string, lw: number
 
 function drawHead(ctx: Ctx, def: CharacterDef, f: FaceSpec, p: Pose, o: DrawCharOpts, line: string) {
   const t = o.time;
+  const animal = def.species && def.species !== 'humano' ? def.species : null;
+  if (animal) drawAnimalBehind(ctx, def, animal, line);
   // Cabeza
   ctx.beginPath();
   ctx.arc(0, 0, 1, 0, Math.PI * 2);
@@ -1364,7 +1367,7 @@ function drawHead(ctx: Ctx, def: CharacterDef, f: FaceSpec, p: Pose, o: DrawChar
   // esfera iluminada). El dibujo está volteado según hacia dónde mira, por eso se multiplica por facing.
   {
     const lit = o.lightX !== undefined;
-    const lx = lit ? clampN(o.lightX!, -1, 1) * o.facing : 0;
+    const lx = lit ? clamp(o.lightX!, -1, 1) * o.facing : 0;
     const g = lit
       ? ctx.createRadialGradient(lx * 0.32, -0.35, 0.2, -lx * 0.08, 0, 1.02)
       : ctx.createRadialGradient(-0.25, -0.35, 0.2, 0, 0, 1.02);
@@ -1417,6 +1420,16 @@ function drawHead(ctx: Ctx, def: CharacterDef, f: FaceSpec, p: Pose, o: DrawChar
     }
   }
 
+  if (animal) {
+    drawAnimalFace(ctx, def, animal, fx, line);
+    // el contorno de la cabeza se repasa: las manchas de la cara no lo tapan
+    ctx.beginPath();
+    ctx.arc(0, 0, 1, 0, Math.PI * 2);
+    ctx.lineWidth = 0.13;
+    ctx.strokeStyle = line;
+    ctx.stroke();
+  }
+
   // Ojos
   const hideEyes = def.face === 'gafas_sol';
   const blink = o.blink;
@@ -1445,6 +1458,8 @@ function drawHead(ctx: Ctx, def: CharacterDef, f: FaceSpec, p: Pose, o: DrawChar
     ctx.quadraticCurveTo((ix + ox) / 2, by + (inner + outer) / 2 - 0.05, ox, by + outer);
     ctx.stroke();
   }
+
+  if (animal) drawAnimalNose(ctx, def, animal, fx * 0.85, line);
 
   // Barba antes de la boca
   if (def.face === 'barba') {
@@ -1528,6 +1543,348 @@ function drawHead(ctx: Ctx, def: CharacterDef, f: FaceSpec, p: Pose, o: DrawChar
   drawFaceAcc(ctx, def, fx, spread, ey, line);
   // Sombrero
   drawHat(ctx, def, line);
+  // Orejas de punta por encima del sombrero (como si salieran por dos agujeros)
+  if (animal) drawAnimalTopEars(ctx, def, animal, line);
+}
+
+// ---------------------------------------------------------------- animales
+// Mismo estilo que las personas: contorno negro, formas simples. Coordenadas de la cabeza (radio 1)
+// y, para la cola, del cuerpo (altura 1, la espalda hacia -x).
+type AnimalKind = Exclude<CharacterDef['species'], 'humano' | undefined>;
+const onHead = (a: number, r: number): [number, number] => [Math.sin(a) * r, -Math.cos(a) * r];
+
+function drawAnimalBehind(ctx: Ctx, def: CharacterDef, sp: AnimalKind, line: string) {
+  const fur = def.skinColor;
+  ctx.lineWidth = 0.11;
+  ctx.strokeStyle = line;
+  ctx.lineJoin = 'round';
+  const disc = (x: number, y: number, r: number, fill: string, stroke = true) => {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (stroke) ctx.stroke();
+  };
+  switch (sp) {
+    case 'leon': {
+      // melena: corona de mechones alrededor de la cabeza
+      ctx.beginPath();
+      const n = 14;
+      for (let i = 0; i <= n; i++) {
+        const a0 = (i / n) * Math.PI * 2;
+        const [x0, y0] = onHead(a0, 1.18);
+        if (i === 0) ctx.moveTo(x0, y0);
+        else ctx.quadraticCurveTo(...onHead(a0 - Math.PI / n, 1.5), x0, y0);
+      }
+      ctx.closePath();
+      ctx.fillStyle = def.hairColor;
+      ctx.fill();
+      ctx.stroke();
+      for (const s of [-1, 1]) {
+        const [x, y] = onHead(s * 0.72, 1.05);
+        disc(x, y, 0.24, fur);
+        disc(x, y, 0.12, shade(fur, -0.25), false);
+      }
+      break;
+    }
+    case 'oso':
+      for (const s of [-1, 1]) {
+        const [x, y] = onHead(s * 0.72, 0.98);
+        disc(x, y, 0.32, fur);
+        disc(...onHead(s * 0.72, 1.04), 0.16, shade(fur, -0.25), false);
+      }
+      break;
+    case 'raton':
+      for (const s of [-1, 1]) {
+        const [x, y] = onHead(s * 0.85, 1.0);
+        disc(x, y, 0.52, fur);
+        disc(...onHead(s * 0.85, 1.08), 0.32, '#f9a8d4', false);
+      }
+      break;
+    case 'mono':
+      for (const s of [-1, 1]) {
+        disc(s * 1.02, 0.05, 0.3, fur);
+        disc(s * 1.06, 0.05, 0.16, shade(fur, 0.45), false);
+      }
+      break;
+    case 'conejo':
+      for (const s of [-1, 1]) {
+        ctx.save();
+        ctx.translate(...onHead(s * 0.32, 1.45));
+        ctx.rotate(s * 0.28);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 0.21, 0.66, 0, 0, Math.PI * 2);
+        ctx.fillStyle = fur;
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(0, 0.06, 0.1, 0.48, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#f9a8d4';
+        ctx.fill();
+        ctx.restore();
+      }
+      break;
+  }
+}
+
+function drawAnimalFace(ctx: Ctx, def: CharacterDef, sp: AnimalKind, fx: number, line: string) {
+  const fur = def.skinColor;
+  const mx = fx * 0.85;
+  ctx.lineWidth = 0.06;
+  ctx.strokeStyle = line;
+  switch (sp) {
+    case 'oso':
+    case 'leon':
+      ctx.beginPath();
+      ctx.ellipse(mx, 0.38, 0.38, 0.28, 0, 0, Math.PI * 2);
+      ctx.fillStyle = shade(fur, 0.4);
+      ctx.fill();
+      ctx.stroke();
+      break;
+    case 'zorro':
+      // carrillos blancos
+      ctx.beginPath();
+      ctx.moveTo(-0.98, 0.12);
+      ctx.quadraticCurveTo(-0.55, 0.05, mx, 0.2);
+      ctx.quadraticCurveTo(0.55, 0.05, 0.98, 0.12);
+      ctx.quadraticCurveTo(0.8, 0.85, 0, 1.0);
+      ctx.quadraticCurveTo(-0.8, 0.85, -0.98, 0.12);
+      ctx.fillStyle = '#fff7ed';
+      ctx.fill();
+      break;
+    case 'mono':
+      ctx.beginPath();
+      ctx.ellipse(fx * 0.9 - 0.2, -0.02, 0.36, 0.36, 0, 0, Math.PI * 2);
+      ctx.ellipse(fx * 0.9 + 0.2, -0.02, 0.36, 0.36, 0, 0, Math.PI * 2);
+      ctx.fillStyle = shade(fur, 0.45);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(mx, 0.42, 0.5, 0.36, 0, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    case 'perro':
+      // orejas caídas a los lados
+      for (const s of [-1, 1]) {
+        ctx.save();
+        ctx.translate(s * 0.9, 0.02);
+        ctx.rotate(s * -0.22);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 0.25, 0.56, 0, 0, Math.PI * 2);
+        ctx.fillStyle = shade(fur, -0.22);
+        ctx.fill();
+        ctx.lineWidth = 0.1;
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.beginPath();
+      ctx.ellipse(mx, 0.36, 0.34, 0.24, 0, 0, Math.PI * 2);
+      ctx.fillStyle = shade(fur, 0.35);
+      ctx.fill();
+      break;
+  }
+}
+
+function drawAnimalNose(ctx: Ctx, def: CharacterDef, sp: AnimalKind, mx: number, line: string) {
+  ctx.strokeStyle = line;
+  ctx.lineCap = 'round';
+  const whiskers = () => {
+    ctx.lineWidth = 0.035;
+    for (const s of [-1, 1]) {
+      for (let k = 0; k < 3; k++) {
+        ctx.beginPath();
+        ctx.moveTo(mx + s * 0.3, 0.27 + k * 0.07);
+        ctx.lineTo(mx + s * 0.92, 0.16 + k * 0.13);
+        ctx.stroke();
+      }
+    }
+  };
+  switch (sp) {
+    case 'gato':
+    case 'raton':
+    case 'conejo':
+      ctx.beginPath();
+      ctx.moveTo(mx - 0.1, 0.17);
+      ctx.lineTo(mx + 0.1, 0.17);
+      ctx.lineTo(mx, 0.29);
+      ctx.closePath();
+      ctx.fillStyle = '#f472b6';
+      ctx.fill();
+      ctx.lineWidth = 0.04;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+      whiskers();
+      break;
+    case 'cerdo':
+      ctx.beginPath();
+      ctx.ellipse(mx, 0.24, 0.27, 0.18, 0, 0, Math.PI * 2);
+      ctx.fillStyle = shade(def.skinColor, -0.1);
+      ctx.fill();
+      ctx.lineWidth = 0.06;
+      ctx.stroke();
+      ctx.fillStyle = shade(def.skinColor, -0.55);
+      for (const s of [-1, 1]) {
+        ctx.beginPath();
+        ctx.ellipse(mx + s * 0.09, 0.24, 0.04, 0.07, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      break;
+    case 'mono':
+      ctx.fillStyle = line;
+      for (const s of [-1, 1]) {
+        ctx.beginPath();
+        ctx.ellipse(mx + s * 0.06, 0.26, 0.035, 0.05, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      break;
+    default: {
+      // perro, oso, zorro, león: trufa oscura con brillo
+      const big = sp === 'perro' ? 1.15 : 1;
+      ctx.beginPath();
+      ctx.ellipse(mx, 0.22, 0.15 * big, 0.1 * big, 0, 0, Math.PI * 2);
+      ctx.fillStyle = sp === 'leon' || sp === 'oso' ? '#3b2416' : line;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(mx - 0.05, 0.18, 0.04, 0.025, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.8)';
+      ctx.fill();
+      if (sp === 'zorro' || sp === 'leon') whiskers();
+    }
+  }
+}
+
+function drawAnimalTopEars(ctx: Ctx, def: CharacterDef, sp: AnimalKind, line: string) {
+  if (sp !== 'gato' && sp !== 'zorro' && sp !== 'cerdo') return;
+  const fur = def.skinColor;
+  const a = sp === 'cerdo' ? 0.78 : 0.6;
+  const w = sp === 'cerdo' ? 0.26 : 0.3;
+  const len = sp === 'zorro' ? 1.68 : sp === 'cerdo' ? 1.36 : 1.55;
+  const inner = sp === 'zorro' ? '#fff7ed' : sp === 'cerdo' ? shade(fur, -0.12) : '#f9a8d4';
+  for (const s of [-1, 1]) {
+    const c = s * a;
+    const tip = onHead(c + s * (sp === 'cerdo' ? 0.12 : 0.04), len);
+    // relleno desde dentro de la cabeza: la oreja nace de ella sin línea en la base
+    ctx.beginPath();
+    ctx.moveTo(...onHead(c - w, 0.84));
+    ctx.lineTo(...tip);
+    ctx.lineTo(...onHead(c + w, 0.84));
+    ctx.closePath();
+    ctx.fillStyle = fur;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(...onHead(c - w, 0.985));
+    ctx.lineTo(...tip);
+    ctx.lineTo(...onHead(c + w, 0.985));
+    ctx.lineWidth = 0.11;
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = line;
+    ctx.stroke();
+    // interior
+    const [tx, ty] = onHead(c + s * 0.02, len - 0.2);
+    ctx.beginPath();
+    ctx.moveTo(...onHead(c - w * 0.55, 1.02));
+    ctx.lineTo(tx, ty);
+    ctx.lineTo(...onHead(c + w * 0.55, 1.02));
+    ctx.closePath();
+    ctx.fillStyle = inner;
+    ctx.fill();
+  }
+}
+
+function drawTail(ctx: Ctx, def: CharacterDef, line: string, t: number) {
+  const sp = def.species as AnimalKind;
+  const fur = def.skinColor;
+  const sway = Math.sin(t * 2.4) * 0.025;
+  const outlined = (w: number, color: string, path: () => void) => {
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    path();
+    ctx.strokeStyle = line;
+    ctx.lineWidth = w + 0.016;
+    ctx.stroke();
+    path();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = w;
+    ctx.stroke();
+  };
+  const ball = (x: number, y: number, r: number, color: string) => {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.lineWidth = 0.008;
+    ctx.strokeStyle = line;
+    ctx.stroke();
+  };
+  switch (sp) {
+    case 'gato':
+      outlined(0.022, fur, () => {
+        ctx.beginPath();
+        ctx.moveTo(-0.05, -0.04);
+        ctx.quadraticCurveTo(-0.22, -0.02, -0.2 + sway, -0.2);
+      });
+      break;
+    case 'raton':
+      outlined(0.009, '#f9a8d4', () => {
+        ctx.beginPath();
+        ctx.moveTo(-0.05, -0.03);
+        ctx.quadraticCurveTo(-0.25, 0.03, -0.3 + sway, -0.1);
+      });
+      break;
+    case 'mono':
+      outlined(0.015, fur, () => {
+        ctx.beginPath();
+        ctx.moveTo(-0.05, -0.04);
+        ctx.bezierCurveTo(-0.26, 0.0, -0.32 + sway, -0.26, -0.21, -0.24);
+      });
+      break;
+    case 'perro': {
+      const wag = Math.sin(t * 11) * 0.04;
+      outlined(0.024, fur, () => {
+        ctx.beginPath();
+        ctx.moveTo(-0.05, -0.06);
+        ctx.quadraticCurveTo(-0.14, -0.1, -0.15 + wag, -0.2);
+      });
+      break;
+    }
+    case 'leon':
+      outlined(0.012, fur, () => {
+        ctx.beginPath();
+        ctx.moveTo(-0.05, -0.03);
+        ctx.quadraticCurveTo(-0.2, 0.0, -0.24 + sway, -0.12);
+      });
+      ball(-0.24 + sway, -0.13, 0.03, def.hairColor);
+      break;
+    case 'zorro':
+      ctx.save();
+      ctx.translate(-0.16, -0.08);
+      ctx.rotate(-0.55 + sway * 3);
+      ctx.beginPath();
+      ctx.ellipse(-0.02, 0, 0.13, 0.05, 0, 0, Math.PI * 2);
+      ctx.fillStyle = fur;
+      ctx.fill();
+      ctx.lineWidth = 0.009;
+      ctx.strokeStyle = line;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(-0.11, 0, 0.04, 0.035, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff7ed';
+      ctx.fill();
+      ctx.restore();
+      break;
+    case 'cerdo':
+      ctx.beginPath();
+      ctx.arc(-0.09, -0.06, 0.028, Math.PI * 0.2, Math.PI * 1.9);
+      ctx.lineWidth = 0.012;
+      ctx.strokeStyle = shade(fur, -0.3);
+      ctx.stroke();
+      break;
+    case 'conejo':
+      ball(-0.07, -0.04, 0.04, shade(fur, 0.3));
+      break;
+    case 'oso':
+      ball(-0.065, -0.04, 0.03, fur);
+      break;
+  }
 }
 
 function starburst(ctx: Ctx, x: number, y: number, r: number, fill: string, line: string) {
@@ -2440,8 +2797,4 @@ export function blinkAt(t: number, seed: number): number {
   const ph = (t + seed * 0.77) % period;
   if (ph < 0.14) return Math.sin((ph / 0.14) * Math.PI);
   return 0;
-}
-
-function clampN(v: number, a: number, b: number) {
-  return v < a ? a : v > b ? b : v;
 }

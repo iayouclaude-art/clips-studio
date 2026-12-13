@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStudio } from '../../store/studio';
-import type { Action, CharacterDef, CharacterProfile, Expression } from '../../types';
+import type { Action, CharacterDef, CharacterProfile, Expression, Species } from '../../types';
 import { drawStickman, blinkAt } from '../../engine/stickman';
 import { computePose } from '../../engine/poses';
 import { ACTIONS, AGES, BOTTOMS, ERAS, EXPRESSIONS, EXTRAS, FACES, GENDERS, HAIRS, HATS, NECKS, TOPS } from '../../data/options';
-import { ROLE_LABELS, ageFromYears, applyProfile, defaultProfile, lookEdited } from '../../story/characters';
+import { ANIMALS, ROLE_LABELS, ageFromYears, applyProfile, defaultProfile, lookEdited } from '../../story/characters';
 import { ColorField, Field, Icon, IconButton, Section, Select, Slider, Tiles, Toggle } from '../components';
 import { makeCharacter } from '../../data/defaults';
 
 const RANDOM_COLORS = ['#2563eb', '#16a34a', '#dc2626', '#9333ea', '#f97316', '#0891b2', '#db2777', '#facc15', '#1f2937', '#78350f', '#f5f5f4', '#0f766e'];
 const pick = <T,>(a: readonly T[]) => a[Math.floor(Math.random() * a.length)];
 const ROLE_OPTIONS = Object.entries(ROLE_LABELS).map(([value, label]) => ({ value, label }));
+const SPECIES_OPTIONS = ANIMALS.map((a) => ({ value: a.id, label: a.label }));
 
 /** Describe en palabras los detalles que la historia dio del personaje. */
 function traitText(traits: string[]): string {
@@ -249,8 +250,21 @@ function ProfileSection({ def, index, onChange }: { def: CharacterDef; index: nu
       else c.profile = { ...next, lookSig: c.profile?.lookSig ?? null };
     });
   const traits = traitText(prof.traits);
+  const species = (prof.traits.find((x) => x.startsWith('especie:'))?.slice(8) as Species | undefined) ?? def.species ?? 'humano';
+  const setSpecies = (v: Species) =>
+    onChange((c) => {
+      const base = c.profile ?? defaultProfile();
+      const next: CharacterProfile = { ...base, traits: [...base.traits.filter((x) => !x.startsWith('especie:')), ...(v === 'humano' ? [] : [`especie:${v}`])], auto: false };
+      if (c.profile && !lookEdited(c)) Object.assign(c, applyProfile(c, next, index));
+      else {
+        // aspecto retocado a mano: solo cambia el tipo (orejas, hocico, cola); los colores se respetan
+        c.profile = { ...next, lookSig: c.profile?.lookSig ?? null };
+        c.species = v === 'humano' ? undefined : v;
+      }
+    });
   return (
     <Section title="Ficha del personaje" icon="🪪" open badge={def.profile?.auto ? <span className="tiny muted">según la historia</span> : undefined}>
+      <Select label="Tipo (persona o animal)" value={species} options={SPECIES_OPTIONS} onChange={(v) => setSpecies(v as Species)} />
       <div className="grid2">
         <Select label="Género" value={prof.gender} options={GENDERS} onChange={(v) => set({ gender: v })} />
         <Select label="Edad" value={prof.age} options={AGES} onChange={(v) => set({ age: v, years: null })} />

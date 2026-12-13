@@ -50,7 +50,7 @@ export function buildAiPrompt(story: string, p: Project): string {
 Responde SOLO con un bloque JSON válido (sin explicaciones) con esta forma exacta:
 {
   "titulo": "texto corto opcional para la primera escena",
-  "personajes": [{ "nombre": "Carlos", "genero": "hombre", "edad": "adulto", "anos": 35, "profesion": "ninguna", "ropa": "camisa y pantalón" }],
+  "personajes": [{ "nombre": "Carlos", "especie": "humano", "genero": "hombre", "edad": "adulto", "anos": 35, "profesion": "ninguna", "ropa": "camisa y pantalón" }],
   "escenas": [
     {
       "texto": "Frase que lee el narrador (máximo 22 palabras, en español de España)",
@@ -69,6 +69,7 @@ Responde SOLO con un bloque JSON válido (sin explicaciones) con esta forma exac
 }
 
 Valores permitidos (usa SOLO estos):
+- especie: humano, gato, perro, conejo, oso, raton, zorro, leon, cerdo, mono (si la historia es de animales; un animal puede tener profesión: un gato astronauta es especie "gato" y profesion "astronauta")
 - genero: hombre, mujer
 - edad: bebe, nino, adolescente, joven, adulto, anciano (y "anos" con la edad exacta si la historia la dice)
 - profesion: ninguna, ${Object.keys(ROLE_LABELS).filter((k) => k !== 'civil').join(', ')}
@@ -157,7 +158,7 @@ export function importAiJson(text: string, project: Project): AiImportResult {
     const fromStory = auto.characters.find((x) => norm(x.name) === key);
     if (fromStory) {
       c = fromStory;
-      if (fromStory.profile && (hints.profesion || hints.ropa || hints.edad || hints.anos)) {
+      if (fromStory.profile && (hints.profesion || hints.ropa || hints.edad || hints.anos || hints.especie)) {
         const merged = profileFromHints(hints, fromStory.profile, fromStory.profile.era);
         if (merged.role !== fromStory.profile.role || merged.traits.join() !== fromStory.profile.traits.join() || merged.age !== fromStory.profile.age) c = applyProfile(fromStory, merged, characters.length);
       }
@@ -169,7 +170,7 @@ export function importAiJson(text: string, project: Project): AiImportResult {
     byName.set(key, c);
     return c;
   };
-  if (Array.isArray(data.personajes)) for (const pc of data.personajes) if (pc?.nombre) ensureChar(String(pc.nombre), { genero: pc.genero, edad: pc.edad, anos: pc.anos ?? pc.años, profesion: pc.profesion ?? pc.profesión, tipo: pc.tipo, ropa: pc.ropa });
+  if (Array.isArray(data.personajes)) for (const pc of data.personajes) if (pc?.nombre) ensureChar(String(pc.nombre), { genero: pc.genero, edad: pc.edad, anos: pc.anos ?? pc.años, profesion: pc.profesion ?? pc.profesión, tipo: pc.tipo, ropa: pc.ropa, especie: pc.especie ?? pc.animal });
 
   const scenes: Scene[] = rawScenes.map((s, i) => {
     const base = auto.scenes[i] ?? makeScene();
