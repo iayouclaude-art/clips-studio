@@ -233,15 +233,15 @@ for t in P['tomas']:
     k = t['camara']
     for i in range(1, len(k)):
         if k[i].get('curva') == 'salida':
-            whoosh(k[i - 1]['f'] / FPS + 0.12, 0.8)
+            whoosh(k[i - 1]['f'] / FPS + 0.3, 0.8)
 # whoosh en cada zoom grande de toma (arranca rápido: el pico cae a los ~6 cuadros)
 for t in P['tomas']:
     if t.get('zoom'):
-        whoosh(t['a'] / FPS + 0.2, 0.85)
+        whoosh(t['a'] / FPS + 0.4, 0.85)
 # whoosh corto en cada zoom de golpe sobre una palabra
 for t in P['tomas']:
     for z in t.get('zooms', []):
-        whoosh(z['f'] / FPS + 0.1, 0.7)
+        whoosh(z['f'] / FPS + 0.18, 0.7)
 # impacto en cada cifra y en cada golpe
 for t in P['tomas']:
     if t.get('cifra'):

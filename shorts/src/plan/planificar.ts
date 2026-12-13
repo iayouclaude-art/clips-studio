@@ -216,7 +216,7 @@ export function planificar(g: GuionEstructurado, o: OpcPlan = {}): Proyecto {
           camara.push({ f: a, ...cI }, { f: b, ...cF });
         } else {
           entrada = 'continua';
-          const T = Math.max(3, Math.min(Math.round(Math.max(12, (b - a) * 0.3)), 18, b - a - 3));
+          const T = Math.max(3, Math.min(Math.round(Math.max(18, (b - a) * 0.35)), 28, b - a - 3));
           camara.push({ f: a, ...camPrev }, { f: a + T, ...cI, curva: 'salida' }, { f: b, ...cF });
         }
       } else {

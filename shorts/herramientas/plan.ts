@@ -75,7 +75,7 @@ function dinamizar(T: Toma[]) {
       return Math.min(fov * 0.62, Math.max(fov * 0.38, f));
     };
     if (t.zoom === 'in') {
-      const dz = Math.round(Math.min(30, Math.max(14, len * 0.4)));
+      const dz = Math.round(Math.min(38, Math.max(22, len * 0.45)));
       const pz = lerp3(K0.pos as V3, K1.pos as V3, dz / len);
       const fz = fovCara(pz, K0.fov);
       t.camara = [
@@ -84,7 +84,7 @@ function dinamizar(T: Toma[]) {
         { f: K1.f, pos: K1.pos, look: mira, fov: fz * 0.93 },
       ];
     } else {
-      const dz = Math.round(Math.min(45, Math.max(18, len * 0.5)));
+      const dz = Math.round(Math.min(54, Math.max(26, len * 0.55)));
       const u = dz / len;
       const fz = fovCara(K0.pos as V3, K0.fov);
       t.camara = [

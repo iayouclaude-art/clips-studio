@@ -12,10 +12,12 @@ export const smoother = (x: number) => {
   const u = clamp01(x);
   return u * u * u * (u * (6 * u - 15) + 10);
 };
-/** arranca rápido y frena suave (los movimientos de la referencia frenan en ~8–10 cuadros) */
+/** arranca suave, llega a su máxima velocidad a 1/3 del tramo y frena largo. Medido en la referencia: los
+ *  movimientos tienen su pico de velocidad entre el 20 y el 60 % del tramo, nunca en el primer cuadro (arrancar a
+ *  tope en el cuadro 1 se ve a tirones). Velocidad 12u(1-u)², cero al principio y al final. */
 export const salida = (x: number) => {
   const u = clamp01(x);
-  return 1 - Math.pow(1 - u, 3);
+  return 1 - Math.pow(1 - u, 3) * (1 + 3 * u);
 };
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const lerp3 = (a: V3, b: V3, t: number): V3 => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
@@ -56,7 +58,7 @@ export function camAt(t: Toma, f: number): CamFrame {
   // zooms de golpe sobre palabras clave
   if (t.zooms?.length) {
     for (const z of t.zooms) {
-      const ent = f < z.f ? 0 : salida((f - z.f) / 8);
+      const ent = f < z.f ? 0 : salida((f - z.f) / 14);
       const sal = z.hasta != null ? smoother((f - z.hasta) / 12) : 0;
       fov *= 1 - z.k * ent * (1 - sal);
     }
