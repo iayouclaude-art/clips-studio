@@ -1,14 +1,23 @@
 # Subtítulos al estilo de la referencia (medidos en el vídeo de ejemplo): una o dos palabras a la vez, tal como se
 # dicen (con su puntuación), letra blanca gruesa con contorno negro fino y sombra suave, a un 70 % de la altura.
 # La skill pide la versión principal sin subtítulos: esta es la versión aparte.
-# Uso: python3 herramientas/subtitulos.py src/videos/<nombre>/palabras.json out/subs.ass [y=1345]
+# Uso: python3 herramientas/subtitulos.py src/videos/<nombre>/palabras.json out/subs.ass [y=1345] [--video mudo.mp4]
+# Con --video (necesita opencv) mira el vídeo ya renderizado y, si en ese momento hay una cara en la franja del
+# subtítulo (primeros planos), lo baja al pecho o lo sube para no tapar nunca una cara.
 import json
 import re
 import sys
 
-pal = json.load(open(sys.argv[1]))
-out = sys.argv[2]
-Y = int(sys.argv[3]) if len(sys.argv) > 3 else 1345
+arg = [a for a in sys.argv[1:] if not a.startswith('--')]
+VID = sys.argv[sys.argv.index('--video') + 1] if '--video' in sys.argv else None
+if VID:
+    arg.remove(VID)
+pal = json.load(open(arg[0]))
+out = arg[1]
+Y = int(arg[2]) if len(arg) > 2 else 1345
+# 70 % (como la referencia), un poco más abajo, y si no, encima de la cabeza. Nunca bajo 1480: el 20 % de abajo lo
+# tapan el título y los botones de YouTube Shorts y TikTok.
+CAND = [Y, 1480, 1200, 1040, 880, 720]
 MAXC = 12  # dos palabras juntas solo si caben en ~12 letras
 
 
@@ -55,6 +64,48 @@ while i < len(pal):
             g.append(i + 1)
     grupos.append(g)
     i = g[-1] + 1
+
+
+class Caras:
+    # Lee el vídeo una sola vez (a 1/4 de tamaño) y guarda, cuadro por cuadro, cuánta piel de personaje (beige cálido,
+    # de día y de noche, en HSV de OpenCV) hay en la franja de cada altura posible del subtítulo.
+    def __init__(self, ruta):
+        import cv2
+        cap = cv2.VideoCapture(ruta)
+        self.fps = cap.get(cv2.CAP_PROP_FPS) or 30
+        self.f = []
+        while True:
+            ok, im = cap.read()
+            if not ok:
+                break
+            h = cv2.cvtColor(cv2.resize(im, (270, 480), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2HSV)
+            m = (h[..., 0] >= 5) & (h[..., 0] <= 22) & (h[..., 1] >= 45) & (h[..., 1] <= 115) & (h[..., 2] >= 140)
+            # franja del texto (±70 px de alto, a escala 1/4): fracción de piel por columna
+            self.f.append({y: m[max(0, (y - 70) // 4):(y + 70) // 4].mean(axis=0) for y in CAND})
+
+    def mejor(self, t0, t1, prev, txt):
+        a = min(int(t0 * self.fps), len(self.f) - 1)
+        b = max(a + 1, min(int(t1 * self.fps) + 1, len(self.f)))
+        # ancho del texto (~52 px por letra a 86 px de Inter ExtraBold) más un margen de 60 px a cada lado
+        w = len(txt) * 52 + 120
+        x0, x1 = max(0, (540 - w // 2) // 4), min(270, (540 + w // 2) // 4 + 1)
+        nota = {y: max(float(c[y][x0:x1].mean()) for c in self.f[a:b]) for y in CAND}
+        libres = [y for y in CAND if nota[y] < 0.03]
+        # a su altura de siempre si está libre; si no, donde estaba el anterior (que no salte de un lado a otro)
+        if Y in libres:
+            return Y, nota
+        if prev in libres:
+            return prev, nota
+        if libres:
+            return libres[0], nota
+        # la cámara pasa por varias caras mientras dura el subtítulo: donde menos tape en promedio
+        media = {y: sum(float(c[y][x0:x1].mean()) for c in self.f[a:b]) / (b - a) for y in CAND}
+        return min(CAND, key=media.get), nota
+
+
+caras = Caras(VID) if VID else None
+movidos = 0
+yprev = Y
 lin = []
 for k, g in enumerate(grupos):
     txt = ' '.join(limpia(pal[j]['w']) for j in g).strip()
@@ -64,7 +115,12 @@ for k, g in enumerate(grupos):
     sig = cs(pal[grupos[k + 1][0]]['t0']) if k + 1 < len(grupos) else cs(pal[g[-1]]['t1'] + 0.4)
     t1 = min(sig, cs(pal[g[-1]]['t1'] + 0.35))
     t1 = max(t1, min(sig, t0 + 14))
-    pos = '{\\an5\\pos(540,%d)\\fscx90\\fscy90\\t(0,80,\\fscx100\\fscy100)}' % Y
+    y = Y
+    if caras:
+        y, _ = caras.mejor(t0 / 100, t1 / 100, yprev, txt)
+        movidos += y != Y
+        yprev = y
+    pos = '{\\an5\\pos(540,%d)\\fscx90\\fscy90\\t(0,80,\\fscx100\\fscy100)}' % y
     lin.append(f'Dialogue: 0,{ts(t0)},{ts(t1)},Palabra,,0,0,0,,{pos}{txt}')
 open(out, 'w').write(cab + '\n'.join(lin) + '\n')
-print(f'{len(lin)} subtítulos ({len(pal)} palabras) -> {out}')
+print(f'{len(lin)} subtítulos ({len(pal)} palabras) -> {out}' + (f', {movidos} movidos para no tapar caras' if caras else ''))
