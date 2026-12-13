@@ -42,12 +42,14 @@ import { uid } from '../util/id';
 const vals = (o: { value: string }[]) => o.map((x) => x.value);
 const MOOD_VALUES = Object.keys(MOODS) as Mood[];
 
-export function buildAiPrompt(story: string, p: Project): string {
+function sceneCount(p: Project) {
   const secs = Math.round(p.settings.targetDuration);
-  const n = Math.max(4, Math.round(secs / 3.4));
-  return `Eres guionista de YouTube Shorts de historias narradas con personajes stickman (muñecos de palo con cabeza blanca redonda) sobre fondos 3D realistas. Convierte la HISTORIA en un guion de unas ${n} escenas para un vídeo vertical de unos ${secs} segundos, con un gancho muy potente en la primera escena, ritmo rápido y un final que invite a comentar.
+  return { secs, n: Math.max(4, Math.round(secs / 3.4)) };
+}
 
-Responde SOLO con un bloque JSON válido (sin explicaciones) con esta forma exacta:
+/** Forma del JSON, valores permitidos y reglas: lo mismo para un chatbot o para la IA conectada. */
+function scriptSchema(): string {
+  return `Responde SOLO con un bloque JSON válido (sin explicaciones) con esta forma exacta:
 {
   "titulo": "texto corto opcional para la primera escena",
   "personajes": [{ "nombre": "Carlos", "especie": "humano", "genero": "hombre", "edad": "adulto", "anos": 35, "profesion": "ninguna", "ropa": "camisa y pantalón" }],
@@ -69,7 +71,7 @@ Responde SOLO con un bloque JSON válido (sin explicaciones) con esta forma exac
 }
 
 Valores permitidos (usa SOLO estos):
-- especie: humano, gato, perro, conejo, oso, raton, zorro, leon, cerdo, mono (si la historia es de animales; un animal puede tener profesión: un gato astronauta es especie "gato" y profesion "astronauta")
+- especie: humano, gato, perro, conejo, oso, raton, zorro, leon, cerdo, mono, dinosaurio, pajaro (si la historia es de animales; un animal puede tener profesión: un gato astronauta es especie "gato" y profesion "astronauta")
 - genero: hombre, mujer
 - edad: bebe, nino, adolescente, joven, adulto, anciano (y "anos" con la edad exacta si la historia la dice)
 - profesion: ninguna, ${Object.keys(ROLE_LABELS).filter((k) => k !== 'civil').join(', ')}
@@ -86,11 +88,58 @@ Valores permitidos (usa SOLO estos):
 - accion: ${vals(ACTIONS).join(', ')}
 - emoticono: ${vals(EMOTES).join(', ')}
 
-Reglas sobre personajes (muy importante): respeta EXACTAMENTE el género, la edad, la profesión y la ropa que dice la historia (si es un soldado, "profesion": "soldado"; si es un anciano, "edad": "anciano"). No cambies el género de nadie, no inventes personajes que la historia no menciona y usa siempre el mismo "nombre" para el mismo personaje en todas las escenas. Si un personaje no tiene nombre, usa su papel como nombre ("Sargento", "Madre").
-Reglas de las escenas: máximo 3 personajes por escena; varía planos y movimientos de cámara; usa "corte" en la mayoría de transiciones; pon "habla": true solo al personaje que dice una frase entre comillas.
+Reglas sobre personajes (muy importante): respeta EXACTAMENTE el género, la edad, la especie, la profesión y la ropa de cada personaje (si es un soldado, "profesion": "soldado"; si es un anciano, "edad": "anciano"; si es un gato, "especie": "gato"). No cambies el género de nadie y usa siempre el mismo "nombre" para el mismo personaje en todas las escenas. Si un personaje no tiene nombre, usa su papel como nombre ("Sargento", "Madre"). Máximo 4 personajes en toda la historia.
+Reglas de las escenas: máximo 3 personajes por escena; elige el "lugar" que mejor encaje con lo que se cuenta; varía planos y movimientos de cámara (primeros planos en los momentos de emoción, plano general al presentar un lugar nuevo); usa "fundido" al cambiar de lugar y "corte" dentro del mismo lugar; pon "habla": true solo al personaje que dice una frase entre comillas.`;
+}
+
+export function buildAiPrompt(story: string, p: Project): string {
+  const { secs, n } = sceneCount(p);
+  return `Eres guionista de YouTube Shorts de historias narradas con personajes stickman (muñecos de palo con cabeza blanca redonda) sobre fondos 3D realistas. Convierte la HISTORIA en un guion de unas ${n} escenas para un vídeo vertical de unos ${secs} segundos, con un gancho muy potente en la primera escena, ritmo rápido y un final que invite a comentar.
+
+${scriptSchema()}
+Además: no inventes personajes que la historia no menciona.
 
 HISTORIA:
 ${story.trim()}`;
+}
+
+/** De una idea cualquiera a una historia ORIGINAL completa, ya dividida en escenas. */
+export function buildIdeaPrompt(idea: string, p: Project): string {
+  const { secs, n } = sceneCount(p);
+  return `Eres guionista de YouTube Shorts de historias narradas (vídeo vertical) con personajes stickman (muñecos de palo con cabeza redonda; también pueden ser animales dibujados igual) sobre escenarios 3D.
+
+A partir de la IDEA, inventa una historia ORIGINAL y coherente (no copies vídeos, canales ni personajes que ya existan) para un vídeo de unos ${secs} segundos dividido en unas ${n} escenas:
+1. Gancho muy potente en la primera frase (que se entienda en menos de 3 segundos).
+2. Presentación del protagonista y de lo que quiere.
+3. Un problema o conflicto claro.
+4. Una decisión valiente.
+5. Un giro sorprendente.
+6. Un final que cierre la historia y una pregunta al espectador para que comente.
+Narración en español de España, natural, frases cortas (máximo 22 palabras por escena). Puedes incluir diálogos breves entre comillas dentro de "texto".
+Respeta EXACTAMENTE lo que pide la idea: si el protagonista es un animal con profesión (un gato astronauta), es ese animal con esa profesión; si la idea dice una época o un lugar (la Segunda Guerra Mundial, Marte, un colegio), la historia pasa allí. Si la idea es de historia real o ciencia, cuenta datos correctos.
+
+${scriptSchema()}
+
+IDEA:
+${idea.trim()}`;
+}
+
+/** Reescribe UNA escena manteniendo la historia, los personajes y la continuidad. */
+export function buildScenePrompt(p: Project, index: number): string {
+  const lines = p.scenes.map((s, i) => `${i + 1}. ${s.text.trim()}`).join('\n');
+  const cast = p.characters
+    .filter((c) => c.name !== 'Narrador')
+    .map((c) => `${c.name} (${c.species && c.species !== 'humano' ? c.species + ', ' : ''}${c.profile?.gender ?? 'hombre'}, ${c.profile?.role ?? 'civil'})`)
+    .join('; ');
+  return `Eres guionista de YouTube Shorts narrados con personajes stickman sobre escenarios 3D. Esta es la historia, escena por escena:
+${lines}
+
+Personajes (no cambies su nombre, especie, género ni profesión): ${cast}
+
+Reescribe SOLO la escena ${index + 1} para que sea más visual e impactante, sin cambiar lo que pasa en la historia ni romper la continuidad con la escena anterior y la siguiente. Puedes cambiar el plano, la cámara, las acciones y las expresiones.
+
+${scriptSchema()}
+Devuelve "escenas" con UNA sola escena (la ${index + 1}) y "personajes" solo con los que aparecen en ella.`;
 }
 
 function pick<T extends string>(v: unknown, allowed: readonly string[], fallback: T): T {

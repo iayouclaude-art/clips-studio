@@ -5,12 +5,14 @@ import { useStudio, type Tab } from '../store/studio';
 import { Icon, IconButton, useMedia } from './components';
 import { Player } from './Player';
 import { StoryTab } from './tabs/StoryTab';
+import { AiTab } from './tabs/AiTab';
 import { ScenesTab } from './tabs/ScenesTab';
 import { CharactersTab } from './tabs/CharactersTab';
 import { SettingsTab } from './tabs/SettingsTab';
 import { ExportTab } from './tabs/ExportTab';
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
+  { id: 'ia', label: 'IA', icon: 'sparkle' },
   { id: 'historia', label: 'Historia', icon: 'book' },
   { id: 'escenas', label: 'Escenas', icon: 'film' },
   { id: 'personajes', label: 'Personajes', icon: 'users' },
@@ -83,6 +85,7 @@ export function Editor() {
           ))}
         </nav>
         <main className="content" key={tab}>
+          {tab === 'ia' && <AiTab />}
           {tab === 'historia' && <StoryTab />}
           {tab === 'escenas' && <ScenesTab />}
           {tab === 'personajes' && <CharactersTab />}

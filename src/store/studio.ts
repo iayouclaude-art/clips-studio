@@ -7,12 +7,34 @@ import { uid } from '../util/id';
 import { storyToScenes, type StoryResult } from '../story/storyToScenes';
 import { ideaToStory, isIdea } from '../story/ideaToStory';
 import { applyProfile, defaultProfile } from '../story/characters';
-import { importAiJson } from '../story/aiImport';
+import { buildIdeaPrompt, buildScenePrompt, importAiJson } from '../story/aiImport';
+import { generate as aiGenerate, getGeminiKey } from '../ai/gemini';
+import { autoCameraKeys } from '../story/cameraPlan';
 import { generateSceneVoice, scenesNeedingVoice } from '../audio/voice';
 import type { LoadProgress } from '../audio/tts/piper';
 import { buildTimeline } from '../engine/timeline';
 
-export type Tab = 'historia' | 'escenas' | 'personajes' | 'ajustes' | 'exportar';
+export type Tab = 'ia' | 'historia' | 'escenas' | 'personajes' | 'ajustes' | 'exportar';
+
+/** Un paso real del proceso «idea → vídeo» (nada se marca como hecho sin haberse hecho). */
+export interface AiStep {
+  id: 'historia' | 'personajes' | 'escenas' | 'sonido' | 'voz' | 'listo';
+  label: string;
+  state: 'pendiente' | 'activo' | 'hecho' | 'error' | 'omitido';
+  detail?: string;
+}
+export interface AiRun {
+  idea: string;
+  engine: 'gemini' | 'local';
+  model?: string;
+  steps: AiStep[];
+  running: boolean;
+  error?: string;
+}
+export interface ChatMsg {
+  from: 'tu' | 'ia';
+  text: string;
+}
 
 export interface Toast {
   id: number;
@@ -38,11 +60,13 @@ interface StudioState {
   future: Project[];
   toasts: Toast[];
   voiceJob: VoiceJob | null;
+  aiRun: AiRun | null;
+  chat: ChatMsg[];
   lastStoryResult: { warnings: string[]; estimated: number } | null;
   saveState: 'guardado' | 'pendiente' | 'guardando' | 'error';
 
   loadProjects(): Promise<void>;
-  newProject(opts?: { name?: string; sample?: boolean }): Promise<void>;
+  newProject(opts?: { name?: string; sample?: boolean; tab?: Tab }): Promise<void>;
   openProject(id: string): Promise<void>;
   closeProject(): void;
   deleteProject(id: string): Promise<void>;
@@ -58,6 +82,10 @@ interface StudioState {
   setStory(text: string): void;
   generateScenes(): StoryResult | null;
   importAi(text: string): void;
+  /** Idea → historia → personajes → escenas → voz. engine 'gemini' usa la clave de la persona. */
+  createFromIdea(idea: string, engine: 'gemini' | 'local'): Promise<boolean>;
+  /** Nueva versión de una escena: con IA reescribe la escena; sin IA cambia plano, cámara y variante. */
+  regenerateScene(id: string, useAi: boolean): Promise<void>;
 
   updateScene(id: string, fn: (s: Scene) => void): void;
   addScene(afterId?: string | null): void;
@@ -141,6 +169,8 @@ export const useStudio = create<StudioState>((set, get) => {
     future: [],
     toasts: [],
     voiceJob: null,
+    aiRun: null,
+    chat: [],
     lastStoryResult: null,
     saveState: 'guardado',
 
@@ -166,7 +196,7 @@ export const useStudio = create<StudioState>((set, get) => {
         p.settings.voice.speed = r.voiceSpeed;
       }
       await db.saveProject(p);
-      set({ project: p, view: 'editor', tab: opts.sample ? 'escenas' : 'historia', selectedSceneId: p.scenes[0]?.id ?? null, past: [], future: [], lastStoryResult: null });
+      set({ project: p, view: 'editor', tab: opts.tab ?? (opts.sample ? 'escenas' : 'historia'), selectedSceneId: p.scenes[0]?.id ?? null, past: [], future: [], lastStoryResult: null, aiRun: null, chat: [] });
       get().loadProjects();
     },
 
@@ -176,7 +206,7 @@ export const useStudio = create<StudioState>((set, get) => {
         get().toast('No se encontró el proyecto.', 'error');
         return;
       }
-      set({ project: p, view: 'editor', tab: p.scenes.length ? 'escenas' : 'historia', selectedSceneId: p.scenes[0]?.id ?? null, past: [], future: [], lastStoryResult: null });
+      set({ project: p, view: 'editor', tab: p.scenes.length ? 'escenas' : 'historia', selectedSceneId: p.scenes[0]?.id ?? null, past: [], future: [], lastStoryResult: null, aiRun: null, chat: [] });
     },
 
     closeProject() {
@@ -314,6 +344,148 @@ export const useStudio = create<StudioState>((set, get) => {
       } catch (e) {
         get().toast(e instanceof Error ? e.message : 'No se pudo importar.', 'error');
       }
+    },
+
+    async createFromIdea(idea, engine) {
+      const p0 = get().project;
+      if (!p0 || get().aiRun?.running || !idea.trim()) return false;
+      const steps: AiStep[] = [
+        { id: 'historia', label: engine === 'gemini' ? 'La IA entiende tu idea y escribe la historia' : 'Escribir la historia a partir de tu idea', state: 'activo' },
+        { id: 'personajes', label: 'Crear los personajes (iguales en todas las escenas)', state: 'pendiente' },
+        { id: 'escenas', label: 'Crear las escenas, los escenarios 3D y la cámara', state: 'pendiente' },
+        { id: 'sonido', label: 'Música, efectos de sonido y subtítulos', state: 'pendiente' },
+        { id: 'voz', label: 'Voz del narrador en español de España', state: 'pendiente' },
+        { id: 'listo', label: 'Vista previa lista', state: 'pendiente' },
+      ];
+      const step = (id: AiStep['id'], patch: Partial<AiStep>) =>
+        set((st) => ({ aiRun: st.aiRun && { ...st.aiRun, steps: st.aiRun.steps.map((x) => (x.id === id ? { ...x, ...patch } : x)) } }));
+      const say = (text: string) => set((st) => ({ chat: [...st.chat, { from: 'ia' as const, text }] }));
+      set((st) => ({ aiRun: { idea, engine, steps, running: true }, chat: [...st.chat, { from: 'tu', text: idea.trim() }] }));
+      try {
+        // 1) Historia
+        let scenes: Scene[];
+        let characters: CharacterDef[];
+        let story: string;
+        let title: string | null = null;
+        let voiceSpeed: number | null = null;
+        if (engine === 'gemini') {
+          const res = await aiGenerate(buildIdeaPrompt(idea, p0), { json: true });
+          set((st) => ({ aiRun: st.aiRun && { ...st.aiRun, model: res.model } }));
+          // la escena 1 se crea con los personajes del proyecto vacío: el reparto sale entero de la IA
+          const base = { ...p0, characters: p0.characters.filter((c) => c.name === 'Narrador'), scenes: [] };
+          const r = importAiJson(res.text, base);
+          scenes = r.scenes;
+          characters = r.characters;
+          story = scenes.map((s) => s.text).join('\n\n');
+          try {
+            const data = JSON.parse(res.text.slice(res.text.indexOf('{'), res.text.lastIndexOf('}') + 1));
+            if (typeof data.titulo === 'string') title = data.titulo.trim() || null;
+          } catch {
+            /* el título es opcional */
+          }
+        } else {
+          const fromIdea = isIdea(idea);
+          story = fromIdea ? ideaToStory(idea) : idea.trim();
+          const r = storyToScenes(story, p0);
+          scenes = r.scenes;
+          characters = r.characters;
+          voiceSpeed = r.voiceSpeed;
+        }
+        if (!scenes.length) throw new Error('No se ha podido crear ninguna escena con esa idea.');
+        step('historia', { state: 'hecho', detail: `${story.split(/\s+/).length} palabras` });
+        get().mutate((d) => {
+          d.story = story;
+          d.scenes = scenes;
+          d.characters = characters;
+          if (voiceSpeed) d.settings.voice.speed = voiceSpeed;
+          const line = (title ?? story.trim().split(/\n/)[0]).replace(/^t[ií]tulo:\s*/i, '');
+          const sentence = line.split(/(?<=[.!?…])\s/)[0].replace(/[.!?…:;,]+$/, '').trim();
+          const name = sentence.length <= 42 ? sentence : sentence.slice(0, 42).replace(/\s+\S*$/, '') + '…';
+          if (name) d.name = name;
+        });
+        set({ selectedSceneId: scenes[0]?.id ?? null });
+        // 2) Personajes
+        const cast = characters.filter((c) => c.name !== 'Narrador');
+        step('personajes', { state: 'hecho', detail: cast.map((c) => c.name).join(', ') || 'solo narrador' });
+        // 3) Escenas
+        const places = [...new Set(scenes.map((s) => s.env.preset))];
+        step('escenas', { state: 'hecho', detail: `${scenes.length} escenas · ${places.length} escenario${places.length === 1 ? '' : 's'}` });
+        // 4) Sonido
+        const sfx = scenes.reduce((a, s) => a + s.sfx.length, 0);
+        const moods = new Set(scenes.map((s) => s.mood)).size;
+        step('sonido', { state: 'hecho', detail: `${moods} ambiente${moods === 1 ? '' : 's'} de música · ${sfx} efectos · subtítulos palabra a palabra` });
+        // 5) Voz (de verdad: si falla, se dice)
+        step('voz', { state: 'activo', detail: 'La primera vez se descarga la voz (unos 63 MB); después funciona sin internet.' });
+        const ok = await get().generateVoices();
+        const left = get().project ? scenesNeedingVoice(get().project!).filter((s) => s.text.trim() && s.voice.source === 'tts').length : 0;
+        if (ok && left === 0) step('voz', { state: 'hecho', detail: 'Narración generada para todas las escenas' });
+        else step('voz', { state: 'error', detail: left ? `Faltan ${left} escenas por narrar. Pulsa «Generar voz» para reintentarlo.` : 'Generación de voz cancelada.' });
+        step('listo', { state: 'hecho' });
+        say(
+          `He creado «${get().project?.name}»: ${scenes.length} escenas con ${cast.length ? cast.map((c) => c.name).join(', ') : 'el narrador'}.` +
+            (engine === 'gemini' ? ' La historia la ha escrito Gemini.' : ' La historia la ha escrito el motor local (sin IA en línea).') +
+            ' Mírala en la vista previa. Puedes regenerar cualquier escena, cambiar personajes o voz, o descargar el vídeo.',
+        );
+        set((st) => ({ aiRun: st.aiRun && { ...st.aiRun, running: false } }));
+        return true;
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        set((st) => ({
+          aiRun: st.aiRun && { ...st.aiRun, running: false, error: msg, steps: st.aiRun.steps.map((x) => (x.state === 'activo' ? { ...x, state: 'error' as const, detail: msg } : x.state === 'pendiente' ? { ...x, state: 'omitido' as const } : x)) },
+        }));
+        say('No he podido terminar: ' + msg);
+        return false;
+      }
+    },
+
+    async regenerateScene(id, useAi) {
+      const p = get().project;
+      if (!p) return;
+      const idx = p.scenes.findIndex((s) => s.id === id);
+      if (idx < 0) return;
+      const old = p.scenes[idx];
+      if (useAi) {
+        if (!getGeminiKey()) {
+          get().toast('Conecta primero la IA (Gemini) para reescribir escenas.', 'error');
+          return;
+        }
+        try {
+          const res = await aiGenerate(buildScenePrompt(p, idx), { json: true });
+          const r = importAiJson(res.text, p);
+          const ns = r.scenes[0];
+          if (!ns) throw new Error('La IA no ha devuelto la escena.');
+          ns.id = old.id;
+          if (ns.text.trim() === old.text.trim()) ns.voice = old.voice;
+          ns.camera.keys = autoCameraKeys(ns, { ...p, characters: r.characters }, idx === p.scenes.length - 1);
+          get().mutate((d) => {
+            d.scenes[idx] = ns;
+            d.characters = r.characters;
+          });
+          const changed = ns.text.trim() !== old.text.trim();
+          get().toast(`Escena ${idx + 1} reescrita por la IA.${changed ? ' Generando su voz nueva…' : ''}`, 'ok');
+          // el texto nuevo necesita su propia narración: se genera ya, solo para esta escena
+          if (changed && !(await get().generateVoices([id]))) get().toast(`La voz de la escena ${idx + 1} no se pudo generar. Pulsa «Generar voces» en Ajustes.`, 'error');
+        } catch (e) {
+          get().toast(e instanceof Error ? e.message : 'No se pudo reescribir la escena.', 'error');
+        }
+        return;
+      }
+      // Sin IA: otra versión visual de la misma escena (mismo texto y voz)
+      const SHOT_CYCLE: Scene['camera']['shot'][] = ['general', 'medio', 'americano', 'primer_plano'];
+      const MOVES: Scene['camera']['move'][] = ['acercar', 'alejar', 'izquierda', 'derecha', 'orbita_izq', 'orbita_der', 'seguimiento', 'subir', 'contrapicado'];
+      const shot = SHOT_CYCLE[(SHOT_CYCLE.indexOf(old.camera.shot) + 1 + (old.env.variant % 2)) % SHOT_CYCLE.length];
+      const move = MOVES[(MOVES.indexOf(old.camera.move) + 3 + idx) % MOVES.length];
+      get().mutate((d) => {
+        const s = d.scenes[idx];
+        s.camera.shot = shot;
+        s.camera.move = move;
+        s.camera.dof = shot === 'primer_plano' ? 0.75 : shot === 'general' ? 0.1 : shot === 'americano' ? 0.3 : 0.45;
+        s.env.variant = (s.env.variant % 5) + 1;
+        if (s.actors.length > 1) for (const a of s.actors) a.x = -a.x;
+        for (const a of s.actors) a.facing = (a.facing === 1 ? -1 : 1) as 1 | -1;
+        s.camera.keys = autoCameraKeys(s, d, idx === d.scenes.length - 1);
+      });
+      get().toast(`Escena ${idx + 1}: nuevo plano (${shot.replace('_', ' ')}), nuevo movimiento de cámara y otra versión del escenario.`, 'ok');
     },
 
     updateScene(id, fn) {
