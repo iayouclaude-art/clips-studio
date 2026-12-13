@@ -16,7 +16,8 @@ Cada día se hace la primera historia **pendiente**.
   lugar con el mismo nivel de detalle que París (ver `src/motor/mundos/rico.ts`).
 
 ## Hechas
-1. The Man Who Sold the Eiffel Tower (Victor Lustig, 1925). Carpeta `src/videos/lustig/`.
+1. The Man Who Sold the Eiffel Tower (Victor Lustig, 1925). Carpeta `src/videos/lustig/`. Publicado el 13-12-2026:
+   https://www.youtube.com/shorts/uvl-N03dUSk
 
 ## Pendientes (en orden)
 | # | Historia | Gancho (idea) | Lugares |

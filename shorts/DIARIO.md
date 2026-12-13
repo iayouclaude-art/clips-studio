@@ -1,0 +1,95 @@
+# Vídeo diario: Clumsy Centuries (@clumsycenturies)
+
+La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
+
+- Python de la voz y las comprobaciones: `V=/opt/voz/venv/bin/python` (lo instala el setup script del entorno).
+- Render: `CHROME=/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell`.
+
+## 1. Historia
+1. Coger la primera **pendiente** de `HISTORIAS.md`.
+2. Buscar en la web al menos dos fuentes serias por cada dato. Si las cifras no coinciden, usar la estimación
+   moderna o no dar la cifra.
+3. Comprobar que el tema no está en la lista «Temas que no se usan».
+
+## 2. Guion (`src/videos/<id>/guion.json`, mismo formato que `src/videos/lustig/guion.json`)
+- 12–16 frases y unas 160–185 palabras, para 45–55 s a 3.4–3.8 palabras/s.
+- Beats en este orden:
+  1. `gancho`: el dato absurdo en una frase.
+  2. `lugar`: año, lugar y orgullo.
+  3. `escalada`: 3–4 frases, cada una más grande.
+  4. El momento en que se rompe.
+  5. `suerte` / `desgracia`: «Luckily… / Unluckily…».
+  6. `giro`: la explicación con una comparación cotidiana, empezando con un giro fijo («Here's the thing…»).
+  7. `remate`: sorpresa final. El vídeo termina en la última palabra.
+- La voz nunca describe lo que ya se ve.
+- Cada frase lleva:
+  - `lugar`, `hora`, `clima`;
+  - `actuan`, con `accion` y `expr` de `src/motor/tipos.ts` y `skill/toon.ts`, y opcionalmente `globo`;
+  - si hace falta: `plano`, `corte`, `golpe` y `cifra` (`texto`, `sub`, `palabra`).
+- Personajes con `papel` y `rasgos` de `src/motor/reparto.ts`. Cada protagonista tiene un vestuario reconocible y
+  la ropa es de su época.
+- `fuentes`: cada dato con su enlace.
+
+## 3. Voz
+- ElevenLabs (voz Eric, la del canal):
+  `$V herramientas/voz_elevenlabs.py src/videos/<id> cjVigY5qzO86Huf0OWal 1.2`
+  Gasta unos 1.000 créditos. Antes mirar los créditos con `curl -s https://api.elevenlabs.io/v1/user/subscription`.
+  Si el plan es `free`, la descripción lleva «Voice: ElevenLabs (elevenlabs.io)».
+- Si no quedan créditos: `KOKORO_DIR=/opt/voz $V herramientas/voz.py src/videos/<id> am_eric 1.2`.
+- Meta: 3.4–3.8 palabras/s y que ningún silencio pase de 0.35 s.
+
+## 4. Plan y escenas
+1. Generar el plan:
+   `npx esbuild herramientas/plan.ts --bundle --platform=node --format=esm --outfile=out/plan.mjs --log-level=warning && node out/plan.mjs src/videos/<id> 7`
+2. Registrar la composición en `src/Root.tsx` (copiar la de `Lustig`).
+3. Sacar fotos sueltas de cada toma y mirarlas todas:
+   `node herramientas/fotos.mjs <Comp> out/<id>_ <cuadros> 0.5`
+4. Buscar y corregir con `retoques.json` (cámaras con `u` 0..1, `dof`, `zooms`, `variante`, `_personajes`):
+   - cámaras metidas en paredes;
+   - objetos delante de las caras;
+   - personajes cortados;
+   - lugares vacíos o pobres: si falta detalle, añadir props de `src/motor/mundos/rico.ts`;
+   - cifras que se salen del cuadro.
+5. Si un lugar no existe, construirlo con el mismo nivel de detalle que `paris.ts` antes de renderizar.
+
+## 5. Render (unos 80 min)
+`nohup bash herramientas/render_trozos.sh <Comp> <total> 300 > out/render.log 2>&1 &`
+No editar `src/` mientras renderiza: cada trozo vuelve a empaquetar el código.
+
+## 6. Sonido, subtítulos y montaje
+1. Banda sonora original con el kit (`audio/dsp.py`, `instruments.py`, `sfx_gen.py`). Se escribe
+   `audio/banda_<id>.py` tomando `audio/banda_lustig.py` como modelo:
+   - música con secciones que siguen las tomas;
+   - whoosh en los movimientos de cámara, impacto en las cifras y ambiente por lugar;
+   - música y efectos 5–10 dB bajo la voz; master −14 LUFS, pico ≤ −1 dBTP.
+2. Subtítulos:
+   `$V herramientas/subtitulos.py src/videos/<id>/palabras.json out/<id>/subs.ass --video out/<Comp>_mudo.mp4`
+3. Montaje:
+   `bash herramientas/montar.sh out/<Comp>_mudo.mp4 out/<id>/mezcla.wav out/<id>/subs.ass entregas/<id>`
+
+## 7. Comprobaciones (no se publica si alguna falla)
+- `ffmpeg -i <final> -vf mpdecimate -f null -`: 0 cuadros repetidos.
+- `ffmpeg -i <final> -af ebur128 -f null -`: −14 ±0.5 LUFS.
+- `$V ~/.claude/skills/shorts-animados-3d/herramientas/medir_30fps.py <final> out/<id>/medida`: cámara en movimiento
+  más del 80 % del tiempo y brillo cerca de la referencia (0.42).
+- Mirar 8 cuadros repartidos por todo el vídeo y escuchar el principio y el final.
+- 1080x1920, menos de 60 s, imagen y audio presentes.
+
+## 8. Publicar (vidIQ, canal @clumsycenturies, id `UCjMlQ5lEXLy-6OtNCCSuL6g`)
+1. `vidiq_video_upload` con `localFile`, ejecutar el comando que devuelve y comprobar que queda `ready`.
+2. `vidiq_social_post_draft_create`:
+   - YouTube, título en inglés con gancho y menos de 60 caracteres;
+   - descripción con el resumen, las fuentes y el crédito de la voz si hace falta;
+   - etiquetas; categoría 27; `privacyStatus` `public`; sin portada.
+3. Enseñar el borrador al usuario y **esperar su «sí»**. Después `vidiq_social_post_publish` y
+   `vidiq_social_post_status` hasta tener el enlace.
+4. vidIQ gratis permite 3 subidas al día.
+5. Mover la historia a «Hechas» en `HISTORIAS.md`, hacer commit y push.
+
+## Errores ya vistos (no repetir)
+- La alfombra con medallón gigante se ve mal en primeros planos: usar `alfombra()` con campo fino.
+- Interiores demasiado claros y saturados: buscar un brillo de 0.25–0.4.
+- La hora dorada en exteriores pone las sombras violetas.
+- Rayos de luna sólidos: usar `rayo()` del kit.
+- Cifras largas: `motor.cifra` ya las encoge.
+- ElevenLabs hace pausas largas: `voz_elevenlabs.py` las comprime.
