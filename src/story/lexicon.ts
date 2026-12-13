@@ -68,7 +68,7 @@ export function allRules<T>(text: string, rules: Rule<T>[]): { value: T; at: num
 
 export const SETTINGS: Rule<EnvPreset>[] = [
   [['salon', 'sofa', 'television', 'tele ', 'sala de estar', 'en casa', 'su casa', 'mi casa', 'piso', 'apartamento', 'hogar', 'comedor', 'desvan', 'buhardilla', 'trastero'], 'salon'],
-  [['dormitorio', 'habitacion', 'cama', 'cuarto', 'almohada', 'dormia', 'dormir', 'se desperto', 'despertarse', 'desperto', 'pesadilla'], 'dormitorio', 1.2],
+  [['dormitorio', 'habitacion', 'cama ', 'camas ', 'cuarto', 'almohada', 'dormia', 'dormir', 'se desperto', 'despertarse', 'desperto', 'pesadilla'], 'dormitorio', 1.2],
   [['cocina', 'nevera', 'frigorifico', 'cocinando', 'cocinaba', 'horno', 'desayun'], 'cocina', 1.2],
   [['oficina', 'empresa', 'despacho', 'reunion', 'companeros de trabajo', 'ordenador', 'entrevista de trabajo', 'comisaria', 'juzgado', 'notaria', 'abogad'], 'oficina'],
   [['trabajo', 'jefe'], 'oficina', 0.6],
@@ -79,6 +79,8 @@ export const SETTINGS: Rule<EnvPreset>[] = [
   [['calle', 'ciudad', 'acera', 'coche', 'trafico', 'semaforo', 'contenedor', 'avenida', 'barrio', 'esquina', 'aparcamiento', 'parada'], 'calle'],
   [['fachada', 'puerta de su casa', 'jardin', 'vecino', 'vecina', 'porche', 'timbre', 'mudanza'], 'casa_exterior'],
   [['parque', 'banco del parque', 'columpio', 'cesped', 'perro', 'paseando'], 'parque'],
+  [['feria', 'noria', 'atraccion', 'atracciones', 'montana rusa', 'montanas rusas', 'tiovivo', 'carrusel', 'algodon de azucar', 'exposicion universal', 'gran exposicion', 'verbena', 'circo'], 'feria', 1.6],
+  [['taller', 'fabrica', 'garaje', 'inventor', 'invento', 'prototipo', 'maquina', 'herramienta', 'mecanico', 'soldar', 'cadena de montaje', 'laboratorio', 'hangar'], 'taller', 1.1],
   [['bosque', 'arboles', 'selva', 'campo', 'acampada', 'camping', 'lobo'], 'bosque', 1.2],
   [['trinchera', 'campo de batalla', 'al frente', 'el frente', 'frente de batalla', 'peloton', 'campamento militar', 'bombardeo', 'aldea', 'dragon'], 'bosque', 1.4],
   [['desembarco', 'desembarcaron'], 'playa', 1.5],
@@ -88,7 +90,9 @@ export const SETTINGS: Rule<EnvPreset>[] = [
   [['montana', 'cima', 'esquiar', 'nieve', 'escalar', 'pico ', 'refugio'], 'montana', 1.2],
   [['cueva', 'mina', 'tunel', 'sotano', 'catacumba', 'gruta'], 'cueva', 1.3],
   [['espacio', 'nave espacial', 'nave ', 'naves ', 'planeta', 'astronauta', 'galaxia', 'cohete', 'marte', 'luna llena', 'extraterrestre', 'alien', 'ovni'], 'espacio', 1.4],
-  [['escenario', 'concierto', 'concurso', 'talent show', 'el publico', 'actuacion', 'cantar', 'canto en', 'gala', 'teatro'], 'escenario'],
+  [['escenario', 'concierto', 'concurso', 'talent show', 'actuacion', 'cantar', 'canto en', 'gala', 'teatro'], 'escenario'],
+  // "el público" solo indica escenario si no hay otro lugar (en una feria o una calle también hay público)
+  [['el publico'], 'escenario', 0.6],
   [['estudio', 'plato', 'entrevista', 'presentador', 'directo', 'streaming', 'podcast', 'camara de television', 'noticias'], 'estudio'],
 ];
 

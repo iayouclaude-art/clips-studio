@@ -987,6 +987,11 @@ kbd {
 .camkeys-block.lineal {
   background: var(--green);
 }
+.camkeys-block.corte {
+  background: #f8fafc;
+  color: #111;
+  min-width: 3px;
+}
 
 /* Revisión automática antes de exportar */
 .check-list {

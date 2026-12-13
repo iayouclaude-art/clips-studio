@@ -3,7 +3,7 @@ import { useStudio } from '../../store/studio';
 import { Icon, Modal, Section, Slider } from '../components';
 import { countWords } from '../../engine/timeline';
 import { buildAiPrompt } from '../../story/aiImport';
-import { SAMPLE_STORY } from '../../data/defaults';
+import { STORY_TEMPLATES } from '../../data/storyTemplates';
 
 const DURATIONS = [30, 45, 60, 90, 120];
 
@@ -28,7 +28,8 @@ export function StoryTab() {
     setConfirm(false);
     const r = generate();
     if (r && r.scenes.length) {
-      toast(`¡Listo! ${r.scenes.length} escenas creadas.`, 'ok');
+      if (r.fromIdea) toast(`Tu texto era una idea corta: he escrito una historia completa con ella y he creado ${r.scenes.length} escenas. Puedes cambiar la historia en la pestaña Historia.`, 'ok');
+      else toast(`¡Listo! ${r.scenes.length} escenas creadas.`, 'ok');
       setTab('escenas');
     }
   };
@@ -51,16 +52,27 @@ export function StoryTab() {
           <h2 className="grow" style={{ fontSize: 18 }}>
             Tu historia
           </h2>
-          {!project.story.trim() && (
-            <button className="btn small" onClick={() => setStory(SAMPLE_STORY)}>
-              Usar ejemplo
+        </div>
+        <div className="tiny muted">Historias de ejemplo (curiosidades contadas como en los Shorts):</div>
+        <div className="chips">
+          {STORY_TEMPLATES.map((t) => (
+            <button
+              key={t.id}
+              className={'chip' + (project.story.trim() === t.text.trim() ? ' on' : '')}
+              onClick={() => {
+                const had = project.story.trim();
+                setStory(t.text);
+                if (had) toast('Historia de ejemplo cargada. Si querías la tuya, pulsa ↶ para deshacer.', 'info');
+              }}
+            >
+              {t.title}
             </button>
-          )}
+          ))}
         </div>
         <textarea
           rows={12}
           value={project.story}
-          placeholder={'Escribe aquí tu historia en español.\n\nConsejo: empieza con una frase gancho ("Este hombre encontró…"), usa párrafos cortos y termina con una pregunta para que la gente comente.\n\nLos diálogos entre comillas hacen hablar a los personajes.'}
+          placeholder={'Escribe aquí tu historia en español… o solo una idea corta, por ejemplo: «un soldado que vuelve a casa». Si escribes una idea, la app escribe la historia completa por ti.\n\nConsejo: empieza con una frase gancho ("Este hombre encontró…"), usa párrafos cortos y termina con una pregunta para que la gente comente.\n\nLos diálogos entre comillas hacen hablar a los personajes.'}
           onChange={(e) => setStory(e.target.value)}
           style={{ minHeight: 260 }}
         />

@@ -172,6 +172,8 @@ export type EnvPreset =
   | 'calle'
   | 'casa_exterior'
   | 'parque'
+  | 'feria'
+  | 'taller'
   | 'bosque'
   | 'playa'
   | 'desierto'
@@ -223,7 +225,8 @@ export interface SceneCamera {
   keys?: CameraKey[];
 }
 
-export type CamEase = 'suave' | 'rapido' | 'lineal';
+/** corte = cambio de plano seco (sin movimiento), como en el montaje de los Shorts. */
+export type CamEase = 'suave' | 'rapido' | 'lineal' | 'corte';
 
 export interface CameraKey {
   id: string;
@@ -374,10 +377,12 @@ export type MusicStyle =
   | 'alegre'
   | 'personalizada';
 
-export type SubStyle = 'shorts' | 'karaoke' | 'caja' | 'neon' | 'comic' | 'minimal' | 'impacto';
+export type SubStyle = 'contorno' | 'shorts' | 'karaoke' | 'caja' | 'neon' | 'comic' | 'minimal' | 'impacto';
 export type SubFont = 'Montserrat' | 'Anton' | 'Bangers' | 'Inter';
 export type SubAnim = 'pop' | 'rebote' | 'deslizar' | 'ninguna';
-export type ColorGrade = 'cine' | 'calido' | 'frio' | 'noir' | 'vivo' | 'retro' | 'ninguno';
+export type ColorGrade = 'brillante' | 'cine' | 'calido' | 'frio' | 'noir' | 'vivo' | 'retro' | 'ninguno';
+/** Dibujo de los personajes: cartoon (cabeza grande y cuerpo redondeado) o clásico (palitos). */
+export type CharStyle = 'cartoon' | 'clasico';
 
 export interface ProjectSettings {
   targetDuration: number;
@@ -418,6 +423,8 @@ export interface ProjectSettings {
     bloom: boolean;
     letterbox: boolean;
     sharpenCharacters: boolean;
+    /** Sin definir = cartoon (proyectos antiguos). */
+    charStyle?: CharStyle;
   };
   watermark: string;
   quality: 'alta' | 'media' | 'rapida';

@@ -1,6 +1,6 @@
 // Dibujo vectorial de personajes stickman 2D: cabeza blanca redonda, ojos negros,
 // cejas expresivas, cuerpo de líneas, ropa, peinados, sombreros y accesorios.
-import type { CharacterDef, Emote, Expression } from '../types';
+import type { CharacterDef, CharStyle, Emote, Expression } from '../types';
 import { clamp, ease } from '../util/math';
 import { type Limb, type Pose, SK } from './poses';
 
@@ -16,7 +16,12 @@ export interface DrawCharOpts {
   emoteT: number;
   time: number;
   alpha?: number;
+  /** 'cartoon': cabeza grande sobre un cuerpo redondeado con la ropa pintada y extremidades muy finas.
+   *  'clasico': cuerpo de palo con ropa en mangas y perneras. */
+  style?: CharStyle;
 }
+
+export type { CharStyle };
 
 type EyeKind = 'dot' | 'wide' | 'happy' | 'closed' | 'squint' | 'half' | 'x' | 'heart' | 'tearful' | 'sad_closed';
 type MouthKind = 'smile' | 'bigsmile' | 'grin' | 'frown' | 'o' | 'scream' | 'flat' | 'wavy' | 'smirk' | 'cry';
@@ -55,6 +60,412 @@ const FACES: Record<Expression, FaceSpec> = {
 };
 
 const BODY_LW = 0.027;
+// Estilo cartoon: extremidades muy finas, cabeza un poco más grande y apoyada sobre el cuerpo
+const CARTOON_LW = 0.0155;
+const CARTOON_HEAD = 1.1;
+const CARTOON_HEAD_SIT = 0.8;
+const BEAN_BOTTOM = 0.075;
+
+/** Parte superior (hombros) del cuerpo redondeado, relativa a la cadera. */
+function beanTop(shoulderUp: number) {
+  return -SK.torso + 0.012 - shoulderUp;
+}
+
+/** Contorno del cuerpo en forma de judía/pera: estrecho en los hombros y redondo abajo. */
+function beanPath(ctx: Ctx, T: number, B: number) {
+  const H = B - T;
+  const wS = 0.08;
+  const wM = 0.122;
+  const yM = T + 0.66 * H;
+  ctx.beginPath();
+  ctx.moveTo(0, T);
+  ctx.bezierCurveTo(0.055, T, 0.077, T + 0.02, wS, T + 0.05);
+  ctx.bezierCurveTo(0.083, T + 0.2 * H, wM, T + 0.42 * H, wM, yM);
+  ctx.bezierCurveTo(wM, B - 0.012, 0.072, B, 0, B);
+  ctx.bezierCurveTo(-0.072, B, -wM, B - 0.012, -wM, yM);
+  ctx.bezierCurveTo(-wM, T + 0.42 * H, -0.083, T + 0.2 * H, -wS, T + 0.05);
+  ctx.bezierCurveTo(-0.077, T + 0.02, -0.055, T, 0, T);
+  ctx.closePath();
+}
+
+function collarV(ctx: Ctx, T: number, color: string, line: string, depth = 0.06) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(-0.045, T + 0.004);
+  ctx.lineTo(-0.003, T + depth);
+  ctx.lineTo(-0.036, T + depth * 0.62);
+  ctx.closePath();
+  ctx.moveTo(0.045, T + 0.004);
+  ctx.lineTo(0.003, T + depth);
+  ctx.lineTo(0.036, T + depth * 0.62);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = line;
+  ctx.lineWidth = 0.006;
+  ctx.stroke();
+}
+
+function buttons(ctx: Ctx, x: number, y0: number, n: number, gap: number, color: string) {
+  ctx.fillStyle = color;
+  for (let i = 0; i < n; i++) {
+    ctx.beginPath();
+    ctx.arc(x, y0 + i * gap, 0.0065, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function belt(ctx: Ctx, y: number, color: string, buckle: string, line: string) {
+  ctx.fillStyle = color;
+  ctx.fillRect(-0.12, y - 0.011, 0.24, 0.022);
+  ctx.strokeStyle = line;
+  ctx.lineWidth = 0.005;
+  ctx.beginPath();
+  ctx.moveTo(-0.12, y - 0.011);
+  ctx.lineTo(0.12, y - 0.011);
+  ctx.moveTo(-0.12, y + 0.011);
+  ctx.lineTo(0.12, y + 0.011);
+  ctx.stroke();
+  ctx.fillStyle = buckle;
+  ctx.fillRect(-0.013, y - 0.012, 0.026, 0.024);
+  ctx.strokeRect(-0.013, y - 0.012, 0.026, 0.024);
+}
+
+/** Cuerpo cartoon con la ropa pintada encima (camisa, traje, uniforme, armadura…). */
+function drawBean(ctx: Ctx, def: CharacterDef, line: string, shoulderUp: number) {
+  const T = beanTop(shoulderUp);
+  const B = BEAN_BOTTOM;
+  const W = -0.04; // cintura
+  const c = def.topColor;
+  const bc = def.bottomColor;
+  const top = def.top;
+
+  // Prendas que sobresalen por debajo del cuerpo (se dibujan detrás)
+  const flare = (color: string, wTop: number, yTop: number, wBot: number, yBot: number) => {
+    ctx.beginPath();
+    ctx.moveTo(-wTop, yTop);
+    ctx.quadraticCurveTo(-wBot * 0.95, (yTop + yBot) / 2, -wBot, yBot);
+    ctx.quadraticCurveTo(0, yBot + 0.025, wBot, yBot);
+    ctx.quadraticCurveTo(wBot * 0.95, (yTop + yBot) / 2, wTop, yTop);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.strokeStyle = line;
+    ctx.lineWidth = 0.009;
+    ctx.stroke();
+  };
+  if (top === 'vestido') flare(c, 0.11, 0.0, 0.17, 0.18);
+  else if (def.bottom === 'falda') flare(bc, 0.11, 0.0, 0.16, 0.16);
+  if (top === 'tunica') flare(c, 0.11, 0.0, 0.135, 0.17);
+  if (top === 'bata') {
+    ctx.fillStyle = '#f4f6f8';
+    ctx.strokeStyle = line;
+    ctx.lineWidth = 0.008;
+    for (const sx of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(sx * 0.115, -0.04);
+      ctx.lineTo(sx * 0.13, 0.21);
+      ctx.lineTo(sx * 0.018, 0.2);
+      ctx.lineTo(sx * 0.018, 0.0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+
+  // Relleno base y ropa (recortada a la silueta)
+  beanPath(ctx, T, B);
+  ctx.save();
+  ctx.clip();
+  ctx.fillStyle = top === 'ninguno' ? def.skinColor : top === 'bata' ? '#f4f6f8' : c;
+  ctx.fillRect(-0.2, T - 0.05, 0.4, B - T + 0.1);
+
+  // Parte de abajo: pantalón / falda (tela de la cintura hacia abajo)
+  if (top !== 'vestido' && top !== 'tunica' && (def.bottom === 'pantalon' || def.bottom === 'corto' || def.bottom === 'falda')) {
+    ctx.fillStyle = bc;
+    ctx.fillRect(-0.2, W, 0.4, B - W + 0.05);
+    if (def.bottom !== 'falda') {
+      // costura central del pantalón
+      ctx.strokeStyle = shade(bc, -0.35);
+      ctx.lineWidth = 0.004;
+      ctx.beginPath();
+      ctx.moveTo(0, W + 0.02);
+      ctx.lineTo(0, B);
+      ctx.stroke();
+    }
+  }
+
+  switch (top) {
+    case 'camiseta':
+      ctx.fillStyle = shade(c, -0.25);
+      ctx.beginPath();
+      ctx.ellipse(0, T, 0.045, 0.028, 0, 0, Math.PI);
+      ctx.fill();
+      break;
+    case 'camisa':
+      collarV(ctx, T, shade(c, 0.3), line);
+      buttons(ctx, 0, T + 0.09, 4, 0.045, shade(c, -0.45));
+      ctx.strokeStyle = shade(c, -0.2);
+      ctx.lineWidth = 0.004;
+      ctx.beginPath();
+      ctx.moveTo(0.008, T + 0.06);
+      ctx.lineTo(0.008, W);
+      ctx.stroke();
+      break;
+    case 'uniforme': {
+      collarV(ctx, T, shade(c, 0.2), line);
+      buttons(ctx, 0, T + 0.09, 4, 0.045, '#e5e7eb');
+      // bolsillos con solapa y placa
+      ctx.lineWidth = 0.005;
+      ctx.strokeStyle = line;
+      for (const bx of [-0.072, 0.024]) {
+        ctx.fillStyle = shade(c, -0.15);
+        roundRect(ctx, bx, T + 0.1, 0.048, 0.045, 0.006);
+        ctx.fill();
+        ctx.stroke();
+      }
+      star(ctx, -0.048, T + 0.075, 0.02, '#facc15', line);
+      belt(ctx, W, '#111827', '#d4d4d8', line);
+      break;
+    }
+    case 'jersey': {
+      ctx.fillStyle = shade(c, -0.25);
+      ctx.beginPath();
+      ctx.ellipse(0, T, 0.05, 0.03, 0, 0, Math.PI);
+      ctx.fill();
+      // franja con rombos
+      ctx.fillStyle = shade(c, 0.3);
+      for (let i = -3; i <= 3; i++) {
+        const cx = i * 0.03;
+        const cy = T + 0.12;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - 0.014);
+        ctx.lineTo(cx + 0.012, cy);
+        ctx.lineTo(cx, cy + 0.014);
+        ctx.lineTo(cx - 0.012, cy);
+        ctx.fill();
+      }
+      ctx.strokeStyle = shade(c, -0.25);
+      ctx.lineWidth = 0.005;
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.moveTo(-0.12, W - 0.005 - i * 0.012);
+        ctx.lineTo(0.12, W - 0.005 - i * 0.012);
+        ctx.stroke();
+      }
+      break;
+    }
+    case 'traje': {
+      // camisa blanca en V
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.moveTo(-0.05, T - 0.01);
+      ctx.lineTo(0, T + 0.17);
+      ctx.lineTo(0.05, T - 0.01);
+      ctx.closePath();
+      ctx.fill();
+      // solapas
+      ctx.fillStyle = shade(c, -0.28);
+      ctx.strokeStyle = line;
+      ctx.lineWidth = 0.006;
+      ctx.beginPath();
+      ctx.moveTo(-0.05, T);
+      ctx.lineTo(-0.002, T + 0.17);
+      ctx.lineTo(-0.066, T + 0.075);
+      ctx.closePath();
+      ctx.moveTo(0.05, T);
+      ctx.lineTo(0.002, T + 0.17);
+      ctx.lineTo(0.066, T + 0.075);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      buttons(ctx, 0.004, T + 0.2, 2, 0.045, shade(c, 0.4));
+      // bolsillo de pecho con pañuelo
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0.045, T + 0.1, 0.026, 0.008);
+      break;
+    }
+    case 'sudadera': {
+      ctx.fillStyle = shade(c, -0.12);
+      ctx.strokeStyle = line;
+      ctx.lineWidth = 0.006;
+      ctx.beginPath();
+      ctx.moveTo(-0.055, W - 0.075);
+      ctx.lineTo(0.055, W - 0.075);
+      ctx.lineTo(0.072, W + 0.012);
+      ctx.lineTo(-0.072, W + 0.012);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = '#f1f5f9';
+      ctx.lineWidth = 0.005;
+      ctx.beginPath();
+      ctx.moveTo(-0.016, T + 0.01);
+      ctx.lineTo(-0.018, T + 0.08);
+      ctx.moveTo(0.016, T + 0.01);
+      ctx.lineTo(0.018, T + 0.08);
+      ctx.stroke();
+      ctx.fillStyle = shade(c, -0.3);
+      ctx.fillRect(-0.12, W + 0.012, 0.24, 0.016);
+      break;
+    }
+    case 'vestido': {
+      ctx.fillStyle = shade(c, -0.25);
+      ctx.beginPath();
+      ctx.ellipse(0, T, 0.05, 0.034, 0, 0, Math.PI);
+      ctx.fill();
+      ctx.fillRect(-0.12, W - 0.012, 0.24, 0.02);
+      break;
+    }
+    case 'bata': {
+      // camisa interior entre las solapas de la bata
+      ctx.fillStyle = c;
+      ctx.beginPath();
+      ctx.moveTo(-0.03, T - 0.01);
+      ctx.lineTo(0.03, T - 0.01);
+      ctx.lineTo(0.018, B);
+      ctx.lineTo(-0.018, B);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = line;
+      ctx.lineWidth = 0.005;
+      ctx.stroke();
+      collarV(ctx, T, '#ffffff', line, 0.07);
+      ctx.strokeRect(0.045, T + 0.1, 0.035, 0.035);
+      ctx.strokeStyle = '#2563eb';
+      ctx.lineWidth = 0.006;
+      ctx.beginPath();
+      ctx.moveTo(0.056, T + 0.105);
+      ctx.lineTo(0.056, T + 0.08);
+      ctx.stroke();
+      break;
+    }
+    case 'militar': {
+      const blobs: [number, number, number, number, number, number][] = [
+        [-0.06, T + 0.07, 0.04, 0.017, 0.4, -0.22],
+        [0.05, T + 0.15, 0.045, 0.018, -0.3, -0.22],
+        [-0.035, T + 0.23, 0.045, 0.016, 0.2, -0.22],
+        [0.06, T + 0.27, 0.035, 0.015, 0.1, -0.22],
+        [0.03, T + 0.05, 0.03, 0.013, -0.5, 0.16],
+        [-0.07, T + 0.17, 0.032, 0.014, 0.6, 0.16],
+        [0.0, T + 0.31, 0.04, 0.014, 0.0, 0.16],
+      ];
+      for (const [bx, by, rx, ry, rot, sh] of blobs) {
+        ctx.fillStyle = shade(c, sh);
+        ctx.beginPath();
+        ctx.ellipse(bx, by, rx, ry, rot, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      collarV(ctx, T, shade(c, 0.1), line);
+      ctx.strokeStyle = line;
+      ctx.lineWidth = 0.005;
+      for (const bx of [-0.074, 0.026]) {
+        ctx.fillStyle = shade(c, -0.12);
+        roundRect(ctx, bx, T + 0.085, 0.048, 0.05, 0.006);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(bx, T + 0.1);
+        ctx.lineTo(bx + 0.048, T + 0.1);
+        ctx.stroke();
+      }
+      buttons(ctx, 0, T + 0.09, 4, 0.045, '#3f3a2e');
+      belt(ctx, W, '#3f3a2e', '#c8b273', line);
+      break;
+    }
+    case 'armadura': {
+      const g = ctx.createLinearGradient(-0.11, 0, 0.11, 0);
+      g.addColorStop(0, shade(c, -0.35));
+      g.addColorStop(0.42, shade(c, 0.45));
+      g.addColorStop(1, shade(c, -0.4));
+      ctx.fillStyle = g;
+      ctx.fillRect(-0.2, T - 0.05, 0.4, B - T + 0.1);
+      ctx.strokeStyle = shade(c, -0.55);
+      ctx.lineWidth = 0.006;
+      for (let i = 0; i < 4; i++) {
+        const yy = T + 0.15 + i * 0.045;
+        ctx.beginPath();
+        ctx.moveTo(-0.12, yy);
+        ctx.quadraticCurveTo(0, yy + 0.016, 0.12, yy);
+        ctx.stroke();
+      }
+      belt(ctx, W + 0.02, '#44403c', '#ca8a04', line);
+      break;
+    }
+    case 'tunica': {
+      ctx.strokeStyle = '#a16207';
+      ctx.lineWidth = 0.011;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-0.12, W);
+      ctx.lineTo(0.12, W);
+      ctx.stroke();
+      ctx.strokeStyle = shade(c, -0.2);
+      ctx.lineWidth = 0.004;
+      for (const fx of [-0.05, 0, 0.05]) {
+        ctx.beginPath();
+        ctx.moveTo(fx * 0.6, T + 0.05);
+        ctx.lineTo(fx, W - 0.01);
+        ctx.stroke();
+      }
+      break;
+    }
+    case 'chaqueta': {
+      ctx.fillStyle = '#f1f5f9';
+      ctx.beginPath();
+      ctx.moveTo(-0.034, T - 0.01);
+      ctx.lineTo(0.034, T - 0.01);
+      ctx.lineTo(0.026, B);
+      ctx.lineTo(-0.026, B);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = line;
+      ctx.lineWidth = 0.006;
+      ctx.stroke();
+      ctx.strokeStyle = '#9ca3af';
+      ctx.lineWidth = 0.004;
+      ctx.beginPath();
+      ctx.moveTo(0.028, T + 0.01);
+      ctx.lineTo(0.026, W + 0.03);
+      ctx.stroke();
+      // cuello de la chaqueta
+      collarV(ctx, T, shade(c, -0.18), line, 0.05);
+      break;
+    }
+  }
+
+  // Volumen: luz por la izquierda, sombra suave a la derecha y abajo
+  const gx = ctx.createLinearGradient(-0.11, 0, 0.11, 0);
+  gx.addColorStop(0, 'rgba(255,255,255,0.14)');
+  gx.addColorStop(0.45, 'rgba(255,255,255,0)');
+  gx.addColorStop(1, 'rgba(0,0,0,0.2)');
+  ctx.fillStyle = gx;
+  ctx.fillRect(-0.2, T - 0.05, 0.4, B - T + 0.1);
+  const gy = ctx.createLinearGradient(0, T, 0, B);
+  gy.addColorStop(0.65, 'rgba(0,0,0,0)');
+  gy.addColorStop(1, 'rgba(0,0,0,0.14)');
+  ctx.fillStyle = gy;
+  ctx.fillRect(-0.2, T - 0.05, 0.4, B - T + 0.1);
+  ctx.restore();
+
+  // Contorno
+  beanPath(ctx, T, B);
+  ctx.strokeStyle = line;
+  ctx.lineWidth = 0.012;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  // Hombreras de la armadura (por fuera de la silueta)
+  if (top === 'armadura') {
+    ctx.lineWidth = 0.008;
+    for (const sx of [-1, 1]) {
+      ctx.fillStyle = shade(c, 0.15);
+      ctx.beginPath();
+      ctx.ellipse(sx * 0.08, T + 0.035, 0.05, 0.032, sx * 0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+}
 
 function limbPoints(sx: number, sy: number, l: Limb, l1: number, l2: number) {
   const ex = sx + Math.sin(l.a) * l1;
@@ -136,10 +547,12 @@ export function drawStickman(ctx: Ctx, def: CharacterDef, x: number, y: number, 
   const p = o.pose;
   const u = pxH * def.height;
   if (u < 2) return;
+  const cartoon = (o.style ?? 'cartoon') === 'cartoon';
   const line = def.lineColor;
-  const lw = BODY_LW * def.build;
+  // estilo cartoon: brazos y piernas muy finos
+  const lw = (cartoon ? CARTOON_LW : BODY_LW) * def.build;
   const olw = 0.0075;
-  const R = SK.headR * def.headSize;
+  const R = SK.headR * def.headSize * (cartoon ? CARTOON_HEAD : 1);
 
   ctx.save();
   if (o.alpha !== undefined) ctx.globalAlpha *= o.alpha;
@@ -150,7 +563,7 @@ export function drawStickman(ctx: Ctx, def: CharacterDef, x: number, y: number, 
   ctx.rotate(p.rot);
 
   const hipY = SK.hipY + p.hipDrop;
-  const legStart = [-SK.hipX, SK.hipX];
+  const legStart = cartoon ? [-0.048, 0.048] : [-SK.hipX, SK.hipX];
 
   // ---------- Elementos traseros ----------
   ctx.save();
@@ -175,9 +588,9 @@ export function drawStickman(ctx: Ctx, def: CharacterDef, x: number, y: number, 
     ctx.save();
     ctx.translate(0, hipY);
     ctx.rotate(p.lean);
-    ctx.translate(0, -SK.torso);
+    ctx.translate(0, cartoon ? beanTop(p.shoulderUp) : -SK.torso);
     ctx.rotate(p.headTilt);
-    ctx.translate(0, -R * 0.92);
+    ctx.translate(0, -R * (cartoon ? CARTOON_HEAD_SIT : 0.92));
     ctx.scale(R, R);
     ctx.fillStyle = def.hairColor;
     ctx.strokeStyle = line;
@@ -217,6 +630,19 @@ export function drawStickman(ctx: Ctx, def: CharacterDef, x: number, y: number, 
     ctx.strokeStyle = line;
     ctx.lineWidth = lw;
     ctx.stroke();
+    if (cartoon) {
+      // pie pequeño redondeado (zapato si lleva)
+      const fx = pts[4];
+      const fy = pts[5];
+      ctx.beginPath();
+      ctx.ellipse(fx + 0.012, fy - 0.004, 0.026, 0.014, 0, 0, Math.PI * 2);
+      ctx.fillStyle = def.shoes ? def.shoesColor : line;
+      ctx.fill();
+      ctx.lineWidth = olw * 0.8;
+      ctx.strokeStyle = line;
+      ctx.stroke();
+      continue;
+    }
     if (def.bottom === 'pantalon') strokeOutlined(ctx, partial(pts, 0.93), 0.056, def.bottomColor, line, olw, 'butt');
     else if (def.bottom === 'corto') strokeOutlined(ctx, partial(pts, 0.42), 0.062, def.bottomColor, line, olw, 'butt');
     if (def.shoes) {
@@ -232,7 +658,7 @@ export function drawStickman(ctx: Ctx, def: CharacterDef, x: number, y: number, 
     }
   }
   // Cadera del pantalón (une las dos perneras)
-  if (def.bottom === 'pantalon' || def.bottom === 'corto') {
+  if (!cartoon && (def.bottom === 'pantalon' || def.bottom === 'corto')) {
     ctx.save();
     ctx.translate(0, hipY);
     ctx.beginPath();
@@ -252,15 +678,19 @@ export function drawStickman(ctx: Ctx, def: CharacterDef, x: number, y: number, 
   ctx.rotate(p.lean);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.beginPath();
-  ctx.moveTo(0, 0.005);
-  ctx.lineTo(0, -SK.torso);
-  ctx.strokeStyle = line;
-  ctx.lineWidth = lw;
-  ctx.stroke();
+  if (cartoon) {
+    drawBean(ctx, def, line, p.shoulderUp);
+  } else {
+    ctx.beginPath();
+    ctx.moveTo(0, 0.005);
+    ctx.lineTo(0, -SK.torso);
+    ctx.strokeStyle = line;
+    ctx.lineWidth = lw;
+    ctx.stroke();
+  }
 
-  if (def.bottom === 'falda') drawSkirt(ctx, def, line, olw);
-  if (def.extra === 'mochila') {
+  if (def.bottom === 'falda' && !cartoon) drawSkirt(ctx, def, line, olw);
+  if (def.extra === 'mochila' && !cartoon) {
     ctx.fillStyle = shade(def.extraColor, -0.1);
     ctx.strokeStyle = line;
     ctx.lineWidth = olw;
@@ -271,7 +701,7 @@ export function drawStickman(ctx: Ctx, def: CharacterDef, x: number, y: number, 
     ctx.fill();
     ctx.stroke();
   }
-  drawTop(ctx, def, line, olw, p.shoulderUp);
+  if (!cartoon) drawTop(ctx, def, line, olw, p.shoulderUp);
   if (def.extra === 'fusil') {
     // correa del fusil cruzando el pecho
     ctx.strokeStyle = '#3f3a2e';
@@ -295,15 +725,16 @@ export function drawStickman(ctx: Ctx, def: CharacterDef, x: number, y: number, 
   }
   drawNeck(ctx, def, line, olw, o.time);
 
-  const arms = () => drawArms(ctx, def, p, line, lw, olw, o.time);
+  const arms = () => drawArms(ctx, def, p, line, lw, olw, o.time, cartoon);
   if (!p.armsOverHead) arms();
 
   // ---------- Cabeza ----------
   ctx.save();
-  ctx.translate(0, -SK.torso + p.shoulderUp * 0.3);
+  // en el estilo cartoon la cabeza se apoya directamente sobre el cuerpo (sin cuello)
+  ctx.translate(0, cartoon ? beanTop(p.shoulderUp) + p.shoulderUp * 0.3 : -SK.torso + p.shoulderUp * 0.3);
   const face = FACES[o.expression] ?? FACES.neutral;
   ctx.rotate(p.headTilt + (face.tilt ?? 0));
-  ctx.translate(0, -R * 0.92);
+  ctx.translate(0, -R * (cartoon ? CARTOON_HEAD_SIT : 0.92));
   ctx.scale(R, R);
   drawHead(ctx, def, face, p, o, line);
   ctx.restore();
@@ -842,15 +1273,16 @@ function drawNeck(ctx: Ctx, def: CharacterDef, line: string, olw: number, t: num
   }
 }
 
-function drawArms(ctx: Ctx, def: CharacterDef, p: Pose, line: string, lw: number, olw: number, t: number) {
+function drawArms(ctx: Ctx, def: CharacterDef, p: Pose, line: string, lw: number, olw: number, t: number, cartoon = false) {
   const sleeveLong = LONG_SLEEVES.has(def.top);
-  const hasSleeve = def.top !== 'ninguno' && def.top !== 'vestido';
+  const hasSleeve = !cartoon && def.top !== 'ninguno' && def.top !== 'vestido';
   const sleeveColor = def.top === 'bata' ? '#f4f6f8' : def.topColor;
   const sides = [-1, 1];
   const hands: { x: number; y: number }[] = [];
   for (let i = 0; i < 2; i++) {
-    const sx = sides[i] * SK.shoulderX;
-    const sy = SK.shoulderY - p.shoulderUp;
+    // cartoon: los brazos salen de los lados del cuerpo redondeado
+    const sx = sides[i] * (cartoon ? 0.078 : SK.shoulderX);
+    const sy = cartoon ? beanTop(p.shoulderUp) + 0.05 : SK.shoulderY - p.shoulderUp;
     const lp = limbPoints(sx, sy, p.arms[i], SK.upperArm, SK.foreArm);
     const pts = [sx, sy, lp.ex, lp.ey, lp.hx, lp.hy];
     ctx.lineCap = 'round';
@@ -865,7 +1297,7 @@ function drawArms(ctx: Ctx, def: CharacterDef, p: Pose, line: string, lw: number
     }
     // mano
     ctx.beginPath();
-    ctx.arc(lp.hx, lp.hy, lw * 0.85, 0, Math.PI * 2);
+    ctx.arc(lp.hx, lp.hy, cartoon ? lw * 1.1 : lw * 0.85, 0, Math.PI * 2);
     ctx.fillStyle = line;
     ctx.fill();
     hands.push({ x: lp.hx, y: lp.hy });
@@ -923,6 +1355,15 @@ function drawHead(ctx: Ctx, def: CharacterDef, f: FaceSpec, p: Pose, o: DrawChar
   ctx.arc(0, 0, 1, 0, Math.PI * 2);
   ctx.fillStyle = def.skinColor;
   ctx.fill();
+  // volumen suave: la cabeza se oscurece un poco hacia el borde inferior (sensación de esfera)
+  {
+    const g = ctx.createRadialGradient(-0.25, -0.35, 0.2, 0, 0, 1.02);
+    g.addColorStop(0, 'rgba(255,255,255,0)');
+    g.addColorStop(0.72, 'rgba(0,0,0,0.02)');
+    g.addColorStop(1, 'rgba(40,40,60,0.16)');
+    ctx.fillStyle = g;
+    ctx.fill();
+  }
   if (f.extras.includes('redface')) {
     const g = ctx.createLinearGradient(0, -1, 0, 1);
     g.addColorStop(0, 'rgba(220,38,38,0.65)');

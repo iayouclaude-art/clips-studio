@@ -25,6 +25,7 @@ export const EASES: Record<CamEase, (t: number) => number> = {
   suave: ease.inOutCubic,
   rapido: ease.outExpo,
   lineal: ease.linear,
+  corte: (t: number) => (t > 0 ? 1 : 0),
 };
 
 /** Momento (segundos dentro de la escena) en que empieza un movimiento de la línea de tiempo. */

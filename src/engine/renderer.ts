@@ -40,6 +40,7 @@ function canvas(w: number, h: number) {
 }
 
 const GRADE_FILTER: Record<ColorGrade, string> = {
+  brillante: 'brightness(1.05) saturate(1.2) contrast(1.05)',
   cine: 'contrast(1.08) saturate(1.06)',
   calido: 'sepia(0.16) saturate(1.12) contrast(1.05)',
   frio: 'saturate(0.88) hue-rotate(-6deg) contrast(1.06) brightness(1.02)',
@@ -146,8 +147,13 @@ export class StudioRenderer {
   }
 
   private resizeGL() {
-    const w = Math.max(2, Math.round(this.W * this.renderScale));
-    const h = Math.max(2, Math.round(this.H * this.renderScale));
+    // Algunos móviles no admiten lienzos 3D de 3840 px: se reduce solo lo necesario
+    const g = this.gl.getContext();
+    const vp = g.getParameter(g.MAX_VIEWPORT_DIMS) as Int32Array | null;
+    const maxSide = Math.min(g.getParameter(g.MAX_RENDERBUFFER_SIZE) as number, vp ? vp[0] : 4096, vp ? vp[1] : 4096) || 4096;
+    const fit = Math.min(1, maxSide / Math.max(this.W * this.renderScale, this.H * this.renderScale));
+    const w = Math.max(2, Math.round(this.W * this.renderScale * fit));
+    const h = Math.max(2, Math.round(this.H * this.renderScale * fit));
     if (w === this.glW && h === this.glH) return;
     this.glW = w;
     this.glH = h;
@@ -558,6 +564,7 @@ export class StudioRenderer {
         emoteT: lt - 0.15,
         time: globalT,
         alpha: f.alpha,
+        style: p.settings.look.charStyle ?? 'cartoon',
       });
       cc.restore();
     }

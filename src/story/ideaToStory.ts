@@ -1,0 +1,335 @@
+// De una idea corta ("crea un vídeo de un soldado") a una historia completa, sin internet ni IA de pago.
+// La historia sigue el formato de los Shorts narrados: gancho, presentación, problema, diálogo,
+// decisión, giro y una pregunta final. Siempre sale la misma historia para la misma idea.
+import { SETTINGS, bestRule, norm } from './lexicon';
+
+type G = 'm' | 'f';
+
+interface Kit {
+  /** Palabras (normalizadas) que indican este tipo de personaje. */
+  stems: string[];
+  m: string;
+  f: string;
+  hook: string;
+  where: string;
+  routine: string;
+  problem: string;
+  friend: string;
+  advice: string;
+  action: string;
+  rival: string;
+  rivalReact: string;
+  twist: string;
+  ending: string;
+}
+
+// Marcadores de género: {o} → o/a, {el} → el/la, {un} → un/una, {este} → este/esta, {lo} → lo/la, {ella} → él/ella
+const KITS: Kit[] = [
+  {
+    stems: ['soldad', 'militar', 'guerra', 'ejercito', 'batalla', 'frente', 'peloton'],
+    m: 'soldado',
+    f: 'soldada',
+    hook: 'hizo algo en plena guerra que nadie se esperaba',
+    where: 'en el frente, muy lejos de su familia',
+    routine: 'Cada noche escribía una carta a su madre, aunque no sabía si alguna llegaría',
+    problem: 'el pelotón recibió una orden imposible: cruzar el puente antes del amanecer',
+    friend: 'Su compañero Luis',
+    advice: '¡Quedémonos aquí escondidos, nadie se va a enterar!',
+    action: 'cruzó el puente {el} primer{o}, con el corazón a mil',
+    rival: 'El sargento',
+    rivalReact: 'se quedó boquiabierto',
+    twist: 'al otro lado del puente encontró a un niño perdido que llevaba dos días solo',
+    ending: 'Llevó al niño hasta el campamento militar y le dieron una medalla. Pero el mejor premio fue volver a casa y abrazar a su madre',
+  },
+  {
+    stems: ['pirata', 'corsario', 'tesoro', 'bucanero'],
+    m: 'pirata',
+    f: 'pirata',
+    hook: 'encontró algo que llevaba cien años escondido',
+    where: 'en un barco muy antiguo que navegaba por el Caribe',
+    routine: 'Cada noche miraba las estrellas soñando con el tesoro más grande de los siete mares',
+    problem: 'encontró dentro de una botella un mapa antiguo con una gran cruz roja',
+    friend: 'Su amigo Pedro',
+    advice: '¡Ese mapa es falso, no pierdas el tiempo!',
+    action: 'puso rumbo a una isla desierta que nadie había pisado en cien años',
+    rival: 'El capitán',
+    rivalReact: 'se burló de {ella} delante de toda la tripulación',
+    twist: 'al cavar bajo una palmera, la pala chocó contra algo metálico',
+    ending: 'Era un cofre lleno de monedas de oro. Y lo repartió con toda la tripulación, incluso con el capitán',
+  },
+  {
+    stems: ['policia', 'agente', 'detective', 'inspector', 'inspectora', 'comisaria', 'guardia civil'],
+    m: 'policía',
+    f: 'policía',
+    hook: 'resolvió un caso que nadie había podido resolver',
+    where: 'en una comisaría del centro de la ciudad',
+    routine: 'Cada mañana patrullaba las mismas calles y conocía a todos los vecinos',
+    problem: 'alguien empezó a robar en las tiendas del barrio y nadie sabía quién era',
+    friend: 'Su compañera Marta',
+    advice: '¡Déjalo, ese caso no lo resuelve nadie!',
+    action: 'se pasó toda la noche revisando las cámaras de la calle',
+    rival: 'El comisario',
+    rivalReact: 'le dijo que estaba perdiendo el tiempo',
+    twist: 'en una imagen vio algo que nadie había visto: el ladrón llevaba el uniforme del repartidor del barrio',
+    ending: 'Al día siguiente lo pillaron con todo lo robado, y los vecinos le aplaudieron en plena calle',
+  },
+  {
+    stems: ['bombero', 'bombera', 'incendio', 'fuego', 'llamas'],
+    m: 'bombero',
+    f: 'bombera',
+    hook: 'entró donde nadie se atrevía a entrar',
+    where: 'en el centro de una gran ciudad',
+    routine: 'Cada día entrenaba durante horas por si llegaba la llamada más difícil',
+    problem: 'sonó la alarma: un edificio entero estaba en llamas',
+    friend: 'Su compañero Luis',
+    advice: '¡Es demasiado peligroso, el techo se va a caer!',
+    action: 'entró en el edificio entre el humo',
+    rival: 'Toda la gente de la calle',
+    rivalReact: 'miraba sin respirar',
+    twist: 'en el último piso escuchó un llanto: una niña se había escondido debajo de la cama',
+    ending: 'Salió con la niña en brazos justo antes de que el techo se derrumbara. Desde ese día, en el barrio le llaman héroe',
+  },
+  {
+    stems: ['medico', 'medica', 'doctor', 'doctora', 'hospital', 'enfermer', 'cirujan'],
+    m: 'médico',
+    f: 'médica',
+    hook: 'salvó una vida cuando todos se habían rendido',
+    where: 'en el hospital de su pueblo',
+    routine: 'Cada noche era {el} últim{o} en irse a casa',
+    problem: 'llegó a urgencias un hombre muy grave y nadie sabía qué le pasaba',
+    friend: 'La enfermera Elena',
+    advice: '¡Mándalo a la ciudad, aquí no podemos hacer nada!',
+    action: 'se quedó toda la noche a su lado, repasando cada análisis',
+    rival: 'El director del hospital',
+    rivalReact: 'le advirtió que si se equivocaba lo pagaría caro',
+    twist: 'a las cuatro de la madrugada se dio cuenta: no era una enfermedad, era la picadura de un insecto muy raro',
+    ending: 'Le puso el tratamiento justo a tiempo y el hombre se salvó. Desde ese día, en el pueblo nadie olvida lo que hizo {nombre}',
+  },
+  {
+    stems: ['profesor', 'profesora', 'maestro', 'maestra', 'colegio', 'escuela', 'alumno', 'alumna', 'instituto'],
+    m: 'profesor',
+    f: 'profesora',
+    hook: 'cambió la vida de un niño al que todos daban por perdido',
+    where: 'en un colegio de barrio',
+    routine: 'Cada mañana llegaba antes que nadie para preparar la clase',
+    problem: 'vio que un alumno nuevo, Hugo, se sentaba siempre solo y no hablaba con nadie',
+    friend: 'Su compañera Clara',
+    advice: '¡Ese niño no tiene remedio, no pierdas el tiempo!',
+    action: 'se quedó con él en el recreo y descubrió que dibujaba de maravilla',
+    rival: 'El director',
+    rivalReact: 'no estaba de acuerdo con sus métodos',
+    twist: 'Hugo ganó el concurso de dibujo de toda la ciudad',
+    ending: 'Y en su discurso solo dio las gracias a una persona: a {nombre}',
+  },
+  {
+    stems: ['astronauta', 'espacio', 'nave espacial', 'cohete', 'marte', 'planeta', 'galaxia'],
+    m: 'astronauta',
+    f: 'astronauta',
+    hook: 'se jugó la vida en el espacio para salvar a su tripulación',
+    where: 'en una nave espacial camino de Marte',
+    routine: 'Cada día revisaba los motores y hablaba por radio con su familia',
+    problem: 'una alarma empezó a sonar: se había roto una pieza del motor',
+    friend: 'Su compañera Sara',
+    advice: '¡Tenemos que volver a la Tierra ya!',
+    action: 'salió de la nave a arreglarla, flotando en el vacío',
+    rival: 'El comandante',
+    rivalReact: 'le pidió por radio que volviera dentro',
+    twist: 'a mitad del arreglo, se le soltó la cuerda de seguridad',
+    ending: 'En el último segundo se agarró a la antena, terminó el arreglo y la nave siguió su viaje. Hoy su nombre está en los libros de historia',
+  },
+  {
+    stems: ['caballero', 'castillo', 'princesa', 'dragon', 'espada', 'medieval', 'reino', 'guerrera'],
+    m: 'caballero',
+    f: 'guerrera',
+    hook: 'se enfrentó a un dragón que tenía aterrorizado a todo un reino',
+    where: 'en un reino muy lejano, cerca de una aldea',
+    routine: 'Cada día entrenaba con su espada mientras los demás se reían de {ella}',
+    problem: 'un dragón empezó a atacar la aldea',
+    friend: 'Su amigo Pablo',
+    advice: '¡Huyamos, nadie puede vencer a un dragón!',
+    action: 'fue sol{o} hasta la cueva donde vivía el dragón',
+    rival: 'El rey',
+    rivalReact: 'ya había dado la aldea por perdida',
+    twist: 'el dragón no atacaba por maldad: tenía una espina clavada en la pata',
+    ending: 'Le quitó la espina y el dragón nunca más volvió a atacar. Desde entonces, protege la aldea',
+  },
+  {
+    stems: ['vaquero', 'vaquera', 'sheriff', 'forajido', 'lejano oeste', 'del oeste', 'pistolero'],
+    m: 'vaquero',
+    f: 'vaquera',
+    hook: 'recuperó el oro de todo un pueblo sin disparar ni una bala',
+    where: 'en un pueblo perdido del desierto',
+    routine: 'Cada tarde cuidaba de los caballos y bebía un vaso de leche en la cantina',
+    problem: 'llegó una banda de forajidos y se llevó todo el oro del pueblo',
+    friend: 'Su amigo Ramón',
+    advice: '¡Son demasiados, deja que se vayan!',
+    action: 'montó en su caballo y siguió sus huellas por el desierto',
+    rival: 'El sheriff',
+    rivalReact: 'no quiso ayudar{lo}',
+    twist: 'al anochecer encontró a los forajidos dormidos junto a una hoguera',
+    ending: 'Recuperó el oro y volvió antes del amanecer. Desde ese día, el pueblo tiene un nuevo sheriff',
+  },
+  {
+    stems: ['inventor', 'inventora', 'invento', 'cientific', 'laboratorio', 'ingenier', 'experimento', 'maquina'],
+    m: 'inventor',
+    f: 'inventora',
+    hook: 'creó un invento del que todo el mundo se reía',
+    where: 'en un pequeño taller lleno de cables y herramientas',
+    routine: 'Cada noche probaba un invento nuevo, y cada noche fallaba',
+    problem: 'se apuntó a un concurso de inventos con su última máquina',
+    friend: 'Su hermana Lucía',
+    advice: '¡Déjalo ya, eso no va a funcionar nunca!',
+    action: 'siguió trabajando sin dormir hasta el último día',
+    rival: 'Un empresario muy rico',
+    rivalReact: 'se rió de su máquina delante de todo el mundo',
+    twist: 'cuando la encendió, la máquina funcionó a la primera',
+    ending: 'Ganó el concurso, y el empresario que se reía acabó comprándole el invento por una fortuna',
+  },
+  {
+    stems: ['cocinero', 'cocinera', 'chef', 'restaurante', 'receta'],
+    m: 'cocinero',
+    f: 'cocinera',
+    hook: 'salvó su restaurante con una receta de su abuela',
+    where: 'en un pequeño restaurante de barrio',
+    routine: 'Cada día cocinaba la receta de su abuela, aunque casi nunca entraba nadie',
+    problem: 'le dijeron que si no conseguía clientes tendría que cerrar el restaurante',
+    friend: 'Su camarero Dani',
+    advice: '¡Cambia el menú y haz hamburguesas como todos!',
+    action: 'decidió seguir con la receta de su abuela',
+    rival: 'El dueño del local',
+    rivalReact: 'ya estaba buscando otro inquilino',
+    twist: 'una noche entró a cenar un hombre muy serio que no dejaba de tomar notas',
+    ending: 'Era el crítico más famoso del país. Una semana después, había cola en la puerta para probar la receta de la abuela',
+  },
+  {
+    stems: ['futbol', 'futbolista', 'balon', 'portero', 'portera', 'jugador', 'jugadora', 'delantero', 'delantera'],
+    m: 'futbolista',
+    f: 'futbolista',
+    hook: 'pasó del banquillo a ser {el} héroe de todo un barrio',
+    where: 'en un equipo de barrio que siempre perdía',
+    routine: 'Cada tarde entrenaba sol{o} hasta que se hacía de noche',
+    problem: 'el equipo llegó a la final contra el mejor equipo de la liga',
+    friend: 'Su entrenador',
+    advice: '¡Hoy te quedas en el banquillo!',
+    action: 'esperó su oportunidad sin quejarse',
+    rival: 'El capitán del otro equipo',
+    rivalReact: 'se burlaba de ellos sin parar',
+    twist: 'en el último minuto, el entrenador le hizo salir',
+    ending: 'Marcó el gol de la victoria. Y aquel equipo que siempre perdía fue campeón por primera vez',
+  },
+];
+
+const GENERIC: Kit = {
+  stems: [],
+  m: 'hombre',
+  f: 'mujer',
+  hook: 'hizo algo que nadie se esperaba',
+  where: 'en un barrio tranquilo de la ciudad',
+  routine: 'Cada mañana saludaba a todos sus vecinos con una sonrisa',
+  problem: 'encontró en la calle una cartera llena de dinero',
+  friend: 'Su amigo Pedro',
+  advice: '¡Quédatela, nadie se va a enterar!',
+  action: 'buscó al dueño por todo el barrio',
+  rival: 'Un vecino',
+  rivalReact: 'le dijo que era tont{o} por no quedársela',
+  twist: 'sonó el teléfono: el dueño de la cartera era un empresario millonario',
+  ending: 'Como recompensa, le ofreció el trabajo de sus sueños',
+};
+
+const NAMES: Record<G, string[]> = {
+  m: ['Marcos', 'Daniel', 'Javier', 'Hugo', 'Diego', 'Álvaro', 'Rubén', 'Sergio'],
+  f: ['Lucía', 'Marta', 'Elena', 'Sara', 'Paula', 'Irene', 'Clara', 'Noelia'],
+};
+
+const FEMALE_HINTS = /\b(una|ella|mujer|chica|nina|senora|abuela|madre|hija|soldada|bombera|medica|doctora|profesora|maestra|inventora|cientifica|cocinera|vaquera|jugadora|delantera|portera|guerrera|inspectora|princesa|reina|alumna)\b/;
+
+const ORDER = /^(?:por favor[,\s]+)?(?:crea(?:me)?|haz(?:me)?|genera(?:me)?|escribe(?:me)?|cuenta(?:me)?|pon(?:me)?|dame|quiero|necesito|me gustaria|hacer|crear|generar)\b\s*/;
+const WHAT = /^(?:(?:un|una|el|la)\s+)?(?:video|short|historia|cuento|relato|clip|corto|animacion)s?\b\s*(?:(?:de|sobre|con|acerca de|que trate de|en el que salga|donde salga)\s+)?/;
+
+function hash(s: string) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+/** ¿Es una idea corta (o una petición) en vez de una historia escrita? */
+export function isIdea(text: string): boolean {
+  const t = text.trim();
+  if (!t) return false;
+  const words = t.split(/\s+/).length;
+  const n = norm(t);
+  if (ORDER.test(n) && words <= 40) return true;
+  const sentences = t.split(/(?<=[.!?…])\s+/).filter((x) => x.trim()).length;
+  const lines = t.split(/\n\s*\n/).filter((x) => x.trim()).length;
+  return words <= 25 && sentences <= 2 && lines <= 1;
+}
+
+/** Quita la petición ("crea un vídeo de…") y deja el tema tal como lo escribió la persona. */
+function topicOf(text: string): string {
+  let t = text.trim().replace(/[.!¡¿?]+$/g, '').replace(/^[¡¿]/, '');
+  // se recorta sobre el texto original, midiendo con el normalizado (misma longitud salvo acentos: norm no cambia longitudes)
+  for (const re of [ORDER, WHAT]) {
+    const m = norm(t).match(re);
+    if (m) t = t.slice(m[0].length);
+  }
+  return t.trim();
+}
+
+function genderize(s: string, g: G): string {
+  return s
+    .replace(/\{o\}/g, g === 'f' ? 'a' : 'o')
+    .replace(/\{el\}/g, g === 'f' ? 'la' : 'el')
+    .replace(/\{un\}/g, g === 'f' ? 'una' : 'un')
+    .replace(/\{este\}/g, g === 'f' ? 'esta' : 'este')
+    .replace(/\{lo\}/g, g === 'f' ? 'la' : 'lo')
+    .replace(/\{ella\}/g, g === 'f' ? 'ella' : 'él');
+}
+
+const cap = (s: string) => s.charAt(0).toLocaleUpperCase('es-ES') + s.slice(1);
+
+/**
+ * Escribe una historia completa a partir de una idea corta.
+ * Respeta el personaje y lo que haga en la idea ("un pirata que encuentra un tesoro").
+ */
+export function ideaToStory(idea: string): string {
+  const topic = topicOf(idea);
+  const n = norm(topic || idea);
+  const kit = KITS.find((k) => k.stems.some((s) => new RegExp('\\b' + s).test(n))) ?? GENERIC;
+  const g: G = FEMALE_HINTS.test(n) ? 'f' : 'm';
+  const h = hash(n);
+  const name = NAMES[g][h % NAMES[g].length];
+
+  // El personaje tal como lo escribió la persona ("un soldado", "una pirata", "un camarero")
+  let role = g === 'f' ? kit.f : kit.m;
+  let action = '';
+  const m = topic.match(/^(?:(un|una|el|la|los|las)\s+)?([\p{L}]+(?:\s+(?:de|del)\s+[\p{L}]+)?)(.*)$/iu);
+  if (m) {
+    const word = m[2];
+    const wn = norm(word);
+    if (kit === GENERIC) {
+      if (!/^(video|historia|cuento)$/.test(wn) && wn.length > 2) role = word.toLocaleLowerCase('es-ES');
+    } else if (kit.stems.some((s) => wn.startsWith(s.split(' ')[0]))) role = word.toLocaleLowerCase('es-ES');
+    action = m[3].trim().replace(/^(?:que|y)\s+/i, '').replace(/^,\s*/, '');
+  }
+  const un = g === 'f' ? 'una' : 'un';
+  // Gancho: lo que pide la idea, y si no dice nada, el gancho del tipo de historia.
+  // "Rubén, un soldado, …": con el nombre delante, el soldado del gancho es el mismo personaje.
+  const who = `${name}, ${un} ${role},`;
+  const hook = action && action.split(/\s+/).length >= 2 ? `${who} ${action}… y lo que pasó después nadie se lo esperaba.` : `${who} ${genderize(kit.hook, g)}… y le cambió la vida para siempre.`;
+  const fill = (s: string) => genderize(s, g).replace(/\{nombre\}/g, name);
+  // Si el propio personaje ya dice dónde está ("un camarero" → restaurante), no lo mandamos a otro sitio
+  const where = kit === GENERIC && bestRule(norm(role), SETTINGS) ? 'desde hacía muchos años' : fill(kit.where);
+  const parts = [
+    hook,
+    `${name} era ${un} ${role} ${where}. ${fill(kit.routine)}.`,
+    `Pero un día, ${fill(kit.problem)}.`,
+    `${fill(kit.friend)} le dijo: "${fill(kit.advice)}".`,
+    `${name} se quedó pensando un buen rato. Tenía miedo, pero sabía lo que tenía que hacer.`,
+    `Al final, se armó de valor y ${fill(kit.action)}.`,
+    `${fill(kit.rival)} ${fill(kit.rivalReact)}.`,
+    `De repente, ${fill(kit.twist)}.`,
+    `${fill(kit.ending)}.`,
+    '¿Tú qué habrías hecho?',
+  ];
+  return parts.map(cap).join('\n\n');
+}

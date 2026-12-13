@@ -34,6 +34,8 @@ export interface PlanInput {
   isLast: boolean;
   /** Nombres para explicar los movimientos en el editor. */
   names?: Map<string, string>;
+  /** Cambios de plano cada ~2 s (ritmo de Shorts). Por defecto, sí. */
+  pacing?: boolean;
 }
 
 /** Fracción de la narración (0..1) en la que se dice el carácter `at` del texto normalizado. */
@@ -48,7 +50,7 @@ function firstExclamation(text: string): number {
   return i;
 }
 
-/** Crea la línea de tiempo de la cámara de una escena (máximo 3 movimientos, sin solaparse). */
+/** Crea la línea de tiempo de la cámara de una escena (hasta 3 movimientos con motivo y 3 cambios de plano, sin solaparse). */
 export function planCameraKeys(inp: PlanInput): CameraKey[] {
   const n = norm(inp.text);
   if (!n.trim()) return [];
@@ -123,16 +125,85 @@ export function planCameraKeys(inp: PlanInput): CameraKey[] {
     }
     chosen.push(c);
   }
+  const main3 = chosen.slice(0, 3);
+
+  // 6) Ritmo de Shorts: si pasan más de ~2 s sin que la cámara cambie, cambio de plano (corte seco)
+  //    justo entre dos palabras, mejor tras una coma o un punto. Nunca encima de otro movimiento.
+  const cuts: { t: number; at: number }[] = [];
+  if (inp.pacing !== false && inp.move !== 'vertigo' && speech > 2.4) {
+    const bounds: { t: number; at: number; strong: boolean }[] = [];
+    let prevEnd = 0;
+    for (const w of n.matchAll(/\S+/g)) {
+      const at = w.index!;
+      if (at > 0) bounds.push({ t: fracAt(n, at, inp.settings) * speech, at, strong: /[,.;:!?…»"]/.test(n.slice(Math.max(0, prevEnd - 1), at)) });
+      prevEnd = at + w[0].length;
+    }
+    const busy = main3.map((c) => [c.at * speech - 0.5, c.at * speech + c.dur + 0.4] as [number, number]).sort((a, b) => a[0] - b[0]);
+    const free: [number, number][] = [];
+    let from = 0;
+    for (const [a, b] of busy) {
+      if (a > from) free.push([from, a]);
+      from = Math.max(from, b);
+    }
+    free.push([from, speech]);
+    const MAX_GAP = 2.2;
+    const TARGET = 1.7;
+    const MIN_SEP = 1.0;
+    for (const [a, b] of free) {
+      let cur = a;
+      while (b - cur > MAX_GAP && cuts.length < 3) {
+        const ideal = cur + TARGET;
+        const ok = bounds.filter((x) => x.t >= cur + MIN_SEP && x.t <= b - MIN_SEP * 0.6);
+        if (!ok.length) break;
+        const near = (x: { t: number }) => Math.abs(x.t - ideal);
+        const strong = ok.filter((x) => x.strong && near(x) < 0.6).sort((p, q) => near(p) - near(q))[0];
+        const pick = strong ?? ok.sort((p, q) => near(p) - near(q))[0];
+        cuts.push({ t: pick.t, at: pick.at });
+        cur = pick.t;
+      }
+    }
+  }
+
+  const close = inp.shot === 'primer_plano' || inp.shot === 'detalle';
+  const tight = inp.shot === 'general' ? 1.55 : 1.3;
+  const items = [
+    ...main3.map((c) => ({ c, cut: null as null | { at: number } })),
+    ...cuts.map((x) => ({ c: { at: x.t / speech, dur: 0.1, zoom: NaN, focus: '', ease: 'corte' as const, reason: 'Cambio de plano', prio: -1 }, cut: { at: x.at } })),
+  ].sort((p, q) => p.c.at - q.c.at);
+
   const keys: CameraKey[] = [];
-  let zoom = 1;
+  let level = 1; // zoom de los movimientos con motivo (no retrocede)
+  let boost = 1; // encuadre del plano actual (cortes): más cerrado o más abierto
   let focus = 'auto';
-  for (const c of chosen.slice(0, 3)) {
+  let cutN = 0;
+  for (const { c, cut } of items) {
+    if (cut) {
+      cutN++;
+      if (many) {
+        // plano de los dos ↔ plano de uno (el que se nombra), o contraplano del otro
+        if (focus === 'auto') {
+          focus = subjectAt(cut.at);
+          // plano de uno: lo bastante cerrado para que el de al lado salga entero del encuadre (no a medias)
+          boost = close ? 1 : inp.shot === 'americano' ? 1.55 : tight;
+        } else {
+          const other = inp.actorIds.find((id) => id !== focus);
+          if (cutN % 2 === 0 && other) focus = other;
+          else {
+            focus = 'auto';
+            boost = close ? 0.85 : 1;
+          }
+        }
+      } else boost = boost === 1 ? (close ? 0.8 : tight) : 1;
+      const z = Math.min(1.6, Math.max(0.7, level * boost));
+      keys.push({ id: uid('k'), at: Math.round(c.at * 1000) / 1000, dur: 0.1, zoom: Math.round(z * 100) / 100, focus, ease: 'corte', reason: c.reason });
+      continue;
+    }
     // los zooms no retroceden: una vez cerca, la cámara no se aleja sin motivo
-    const z = Number.isNaN(c.zoom) ? zoom : Math.max(zoom, c.zoom);
+    level = Number.isNaN(c.zoom) ? level : Math.max(level, c.zoom);
     // un cambio de enfoque a 'auto' tras enfocar a alguien devolvería la cámara: se mantiene el enfoque
     const f = c.focus === 'auto' && focus !== 'auto' ? focus : c.focus;
+    const z = Math.min(1.6, level * boost);
     keys.push({ id: uid('k'), at: Math.round(c.at * 1000) / 1000, dur: c.dur, zoom: Math.round(z * 100) / 100, focus: f, ease: c.ease, reason: c.reason });
-    zoom = z;
     focus = f;
   }
   return keys;

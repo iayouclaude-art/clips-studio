@@ -478,6 +478,7 @@ const EASE_OPTS: Opt<CamEase>[] = [
   { value: 'suave', label: 'Suave (acelera y frena)' },
   { value: 'rapido', label: 'Rápido (golpe de zoom)' },
   { value: 'lineal', label: 'Constante' },
+  { value: 'corte', label: 'Corte (cambio de plano seco)' },
 ];
 
 /** Palabra que dice el narrador en una fracción de la narración (para que se vea cuándo empieza cada movimiento). */

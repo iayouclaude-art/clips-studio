@@ -27,6 +27,25 @@ function stopMusicPreview() {
   musicSrc = null;
 }
 
+/** Estilo de Shorts de dibujos: personajes cartoon, colores vivos, subtítulos de 1–2 palabras. */
+function applyCartoonLook(x: ProjectSettings) {
+  x.look.charStyle = 'cartoon';
+  x.look.grade = 'brillante';
+  x.look.grain = 0;
+  x.look.vignette = 0.12;
+  x.look.bloom = true;
+  x.look.letterbox = false;
+  x.look.sharpenCharacters = true;
+  x.subtitles.enabled = true;
+  x.subtitles.style = 'contorno';
+  x.subtitles.wordsPerChunk = 2;
+  x.subtitles.uppercase = false;
+  x.subtitles.color = '#ffffff';
+  x.subtitles.position = 0.66;
+  x.subtitles.animation = 'pop';
+  x.fps = 30;
+}
+
 export function SettingsTab() {
   const project = useStudio((s) => s.project)!;
   const updateSettings = useStudio((s) => s.updateSettings);
@@ -44,6 +63,20 @@ export function SettingsTab() {
       </Section>
       <SubtitleSection s={s} up={up} />
       <Section title="Aspecto cinematográfico" icon="🎞️">
+        <button className="btn block" onClick={() => up(applyCartoonLook)}>
+          ✨ Aplicar estilo «dibujos animados» de un toque
+        </button>
+        <div className="tiny muted">Personajes cartoon, colores brillantes sin grano, subtítulos blancos con borde negro de 1–2 palabras y 30 fps. Se puede deshacer.</div>
+        <Field label="Estilo de personajes">
+          <Seg
+            value={s.look.charStyle ?? 'cartoon'}
+            options={[
+              { value: 'cartoon', label: 'Cartoon (cabeza grande)' },
+              { value: 'clasico', label: 'Clásico (palitos)' },
+            ]}
+            onChange={(v) => up((x) => void (x.look.charStyle = v))}
+          />
+        </Field>
         <Select label="Corrección de color" value={s.look.grade} options={GRADES} onChange={(v) => up((x) => void (x.look.grade = v))} />
         <Slider label="Grano de película" value={s.look.grain} min={0} max={1} step={0.05} format={(v) => Math.round(v * 100) + '%'} onChange={(v) => up((x) => void (x.look.grain = v))} />
         <Slider label="Viñeta" value={s.look.vignette} min={0} max={1} step={0.05} format={(v) => Math.round(v * 100) + '%'} onChange={(v) => up((x) => void (x.look.vignette = v))} />

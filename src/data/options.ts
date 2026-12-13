@@ -184,6 +184,8 @@ export const ENV_PRESETS = o<EnvPreset>({
   calle: '🏙️ Calle de ciudad',
   casa_exterior: '🏡 Exterior de casa',
   parque: '🌳 Parque',
+  feria: '🎡 Feria / parque de atracciones',
+  taller: '🔧 Taller / fábrica',
   bosque: '🌲 Bosque',
   playa: '🏖️ Playa',
   desierto: '🏜️ Desierto',
@@ -309,6 +311,7 @@ export const MUSIC_STYLES = o<MusicStyle>({
 });
 
 export const SUB_STYLES = o<SubStyle>({
+  contorno: 'Dibujos (blanco con borde negro)',
   shorts: 'Shorts clásico (palabra resaltada)',
   karaoke: 'Karaoke',
   caja: 'Caja de color',
@@ -320,6 +323,7 @@ export const SUB_STYLES = o<SubStyle>({
 export const SUB_FONTS = o<SubFont>({ Montserrat: 'Montserrat Black', Anton: 'Anton', Bangers: 'Bangers', Inter: 'Inter' });
 export const SUB_ANIMS = o<SubAnim>({ pop: 'Pop', rebote: 'Rebote', deslizar: 'Deslizar', ninguna: 'Sin animación' });
 export const GRADES = o<ColorGrade>({
+  brillante: 'Brillante (colores vivos y limpios)',
   cine: 'Cinematográfico',
   calido: 'Cálido',
   frio: 'Frío',

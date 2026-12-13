@@ -50,6 +50,8 @@ export interface StoryResult {
   warnings: string[];
   estimatedDuration: number;
   voiceSpeed: number;
+  /** La persona escribió una idea corta y se ha escrito una historia completa con ella. */
+  fromIdea?: boolean;
 }
 
 interface Sentence {
@@ -193,7 +195,7 @@ const REACTION: Partial<Record<Expression, Expression>> = {
 const ACTIVE_ACTIONS: Action[] = ['correr', 'saltar', 'pelear', 'caer', 'bailar', 'celebrar'];
 
 function interiorPreset(p: EnvPreset) {
-  return !['calle', 'casa_exterior', 'parque', 'bosque', 'playa', 'desierto', 'montana', 'espacio'].includes(p);
+  return !['calle', 'casa_exterior', 'parque', 'feria', 'bosque', 'playa', 'desierto', 'montana', 'espacio'].includes(p);
 }
 
 export function storyToScenes(story: string, project: Project): StoryResult {
@@ -268,7 +270,9 @@ export function storyToScenes(story: string, project: Project): StoryResult {
     const prevPreset = env.preset;
     // "volvía del trabajo" indica de dónde viene, no dónde está
     const nPlace = n.replace(/(volv|sal|regres|ven|llegab|llego|vuelv)[a-z]*\s+(del|de la|de)\s+[a-z]+/g, ' ');
-    const setHit = bestRule(nPlace, SETTINGS);
+    let setHit = bestRule(nPlace, SETTINGS);
+    // pista débil ("el público") con el lugar ya establecido: no cambiamos de sitio
+    if (setHit && setHit.value === 'escenario' && setHit.score < 0.8 && !isFirst) setHit = null;
     if (setHit && !isFirst) env = { ...env, preset: setHit.value };
     const timeHit = bestRule(n, TIMES);
     if (timeHit) env = { ...env, time: timeHit.value };

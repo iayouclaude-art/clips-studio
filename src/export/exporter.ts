@@ -1,4 +1,4 @@
-// Exportación a MP4 1080x1920 en el propio dispositivo.
+// Exportación a MP4 vertical (hasta 4K 2160x3840) en el propio dispositivo.
 // Vía principal: WebCodecs + Mediabunny (rápido, sin pérdidas de fotogramas, H.264 + AAC).
 // Alternativa: MediaRecorder en tiempo real cuando el navegador no tiene WebCodecs.
 import {
@@ -42,6 +42,20 @@ export interface ExportResult {
   duration: number;
   method: 'webcodecs' | 'mediarecorder';
   codec: string;
+  /** Tamaño real del vídeo (puede ser menor que el pedido si el móvil no puede codificar 4K). */
+  width: number;
+  height: number;
+}
+
+/** Tamaños a probar, del pedido hacia abajo (algunos móviles no codifican 4K). */
+function sizeCandidates(W: number, H: number): [number, number][] {
+  const out: [number, number][] = [[W, H]];
+  for (const [w, h] of [
+    [1440, 2560],
+    [1080, 1920],
+  ] as [number, number][])
+    if (w < W) out.push([w, h]);
+  return out;
 }
 
 const QUALITY_NUM: Record<ExportOptions['quality'], number> = { alta: 2, media: 1, rapida: 0 };
@@ -85,10 +99,21 @@ export async function exportVideo(p: Project, o: ExportOptions): Promise<ExportR
 }
 
 async function exportWebCodecs(p: Project, o: ExportOptions): Promise<ExportResult> {
-  const { width: W, height: H, fps } = o;
+  const { fps } = o;
   const vq = o.quality === 'alta' ? QUALITY_VERY_HIGH : o.quality === 'media' ? QUALITY_HIGH : QUALITY_MEDIUM;
-  const codec = await getFirstEncodableVideoCodec(['avc', 'hevc', 'vp9', 'av1'] as VideoCodec[], { width: W, height: H, quality: vq, frameRate: fps });
+  let codec: VideoCodec | null = null;
+  let W = o.width;
+  let H = o.height;
+  for (const [w, h] of sizeCandidates(o.width, o.height)) {
+    codec = await getFirstEncodableVideoCodec(['avc', 'hevc', 'vp9', 'av1'] as VideoCodec[], { width: w, height: h, quality: vq, frameRate: fps });
+    if (codec) {
+      W = w;
+      H = h;
+      break;
+    }
+  }
   if (!codec) throw new Error('Este dispositivo no puede codificar vídeo con WebCodecs');
+  o = { ...o, width: W, height: H };
   if (!(await canEncodeAudio('aac', { numberOfChannels: 2, sampleRate: 44100 }))) {
     const { registerAacEncoder } = await import('@mediabunny/aac-encoder');
     registerAacEncoder();
@@ -128,7 +153,7 @@ async function exportWebCodecs(p: Project, o: ExportOptions): Promise<ExportResu
     await output.finalize();
     const buf = (output.target as BufferTarget).buffer!;
     const mime = await output.getMimeType().catch(() => 'video/mp4');
-    return { blob: new Blob([buf], { type: 'video/mp4' }), mime, ext: 'mp4', duration: total, method: 'webcodecs', codec: String(codec) };
+    return { blob: new Blob([buf], { type: 'video/mp4' }), mime, ext: 'mp4', duration: total, method: 'webcodecs', codec: String(codec), width: W, height: H };
   } finally {
     o.signal?.removeEventListener('abort', onAbort);
     r.dispose();
@@ -137,6 +162,8 @@ async function exportWebCodecs(p: Project, o: ExportOptions): Promise<ExportResu
 
 /** Grabación en tiempo real (más lenta y depende de la potencia del móvil). */
 async function exportMediaRecorder(p: Project, o: ExportOptions): Promise<ExportResult> {
+  // En tiempo real no da tiempo a dibujar 4K: como mucho 1080x1920
+  if (o.width > 1080) o = { ...o, width: 1080, height: 1920 };
   const { track, canvas, r } = await prepare(p, o);
   const total = track.timeline.total;
   const types = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
@@ -148,7 +175,7 @@ async function exportMediaRecorder(p: Project, o: ExportOptions): Promise<Export
   src.connect(dest);
   const stream = (canvas as HTMLCanvasElement).captureStream(o.fps);
   for (const t of dest.stream.getAudioTracks()) stream.addTrack(t);
-  const rec = new MediaRecorder(stream, { mimeType: mimeType || undefined, videoBitsPerSecond: o.quality === 'alta' ? 10_000_000 : 6_000_000, audioBitsPerSecond: 192_000 });
+  const rec = new MediaRecorder(stream, { mimeType: mimeType || undefined, videoBitsPerSecond: o.quality === 'alta' ? 12_000_000 : 6_000_000, audioBitsPerSecond: 192_000 });
   const chunks: Blob[] = [];
   rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
   const stopped = new Promise<void>((res) => (rec.onstop = () => res()));
@@ -180,7 +207,7 @@ async function exportMediaRecorder(p: Project, o: ExportOptions): Promise<Export
   r.dispose();
   const type = rec.mimeType || mimeType || 'video/webm';
   const ext = type.includes('mp4') ? 'mp4' : 'webm';
-  return { blob: new Blob(chunks, { type }), mime: type, ext, duration: total, method: 'mediarecorder', codec: type };
+  return { blob: new Blob(chunks, { type }), mime: type, ext, duration: total, method: 'mediarecorder', codec: type, width: o.width, height: o.height };
 }
 
 /** Comparte (Android: abre la hoja de compartir, p. ej. YouTube) o descarga el archivo. */

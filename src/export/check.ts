@@ -177,7 +177,7 @@ function repairKeys(keys: CameraKey[], sc: Scene): { keys: CameraKey[]; msgs: st
       c.at = num(c.at, 0, 0, 0.98);
       c.dur = num(c.dur, 1, 0.1, 6);
       c.zoom = num(c.zoom, 1, 0.6, 2.2);
-      if (c.ease !== 'suave' && c.ease !== 'rapido' && c.ease !== 'lineal') c.ease = 'suave';
+      if (c.ease !== 'suave' && c.ease !== 'rapido' && c.ease !== 'lineal' && c.ease !== 'corte') c.ease = 'suave';
       if (c.focus !== 'auto' && !sc.actors.some((a) => a.characterId === c.focus)) {
         c.focus = 'auto';
         bad = true;
@@ -197,7 +197,8 @@ function repairKeys(keys: CameraKey[], sc: Scene): { keys: CameraKey[]; msgs: st
   for (const k of out) {
     const speed = Math.abs(k.zoom - prevZoom) / k.dur;
     const limit = k.ease === 'rapido' ? 4 : 1.2;
-    if (speed > limit) {
+    // un corte de plano es instantáneo a propósito
+    if (k.ease !== 'corte' && speed > limit) {
       k.dur = Math.min(6, Math.abs(k.zoom - prevZoom) / limit);
       smooth = true;
     }
@@ -287,7 +288,7 @@ export async function renderCheck(src: Project, onProgress?: (p: RenderCheckProg
         (sc.camera.move === 'zoom_rapido' && lt < 0.5) ||
         sc.camera.move === 'temblor' ||
         sc.vfx.some((v) => v === 'temblor' || v === 'impacto') ||
-        keys.some((k) => k.ease === 'rapido' && lt >= ts.speechStart + k.at * len - 0.05 && lt <= ts.speechStart + k.at * len + k.dur + 0.1);
+        keys.some((k) => (k.ease === 'rapido' || k.ease === 'corte') && lt >= ts.speechStart + k.at * len - 0.05 && lt <= ts.speechStart + k.at * len + k.dur + 0.1);
       const blending = (lt: number) => keys.some((k) => k.focus !== 'auto' && lt >= ts.speechStart + k.at * len - 0.05 && lt <= ts.speechStart + k.at * len + k.dur + 0.05);
       // momento en que han terminado las entradas de personajes (antes es normal que no se vean)
       const enterEnd = Math.max(

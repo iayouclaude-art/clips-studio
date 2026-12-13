@@ -101,7 +101,11 @@ export function drawSubtitles(ctx: Ctx, W: number, H: number, t: number, track: 
   const font = style === 'impacto' ? 'Anton' : style === 'comic' ? 'Bangers' : cfg.font;
   const base = W * 0.083 * cfg.size * (font === 'Anton' || font === 'Bangers' ? 1.12 : 1) * (style === 'impacto' ? 1.15 : 1);
   const upper = cfg.uppercase || style === 'impacto';
-  const words = ch.words.map((w) => (upper ? w.text.toLocaleUpperCase('es-ES') : w.text));
+  // sin comillas ni rayas de diálogo: en pantalla solo se ven las palabras
+  const words = ch.words.map((w) => {
+    const clean = w.text.replace(/["«»“”—–]/g, '') || w.text;
+    return upper ? clean.toLocaleUpperCase('es-ES') : clean;
+  });
 
   ctx.save();
   ctx.font = fontString(font, base);
@@ -149,7 +153,7 @@ export function drawSubtitles(ctx: Ctx, W: number, H: number, t: number, track: 
   if (style === 'comic') ctx.rotate(((idx % 3) - 1) * 0.03);
 
   const totalH = lines.length * lineH;
-  const stroke = base * (style === 'minimal' ? 0 : style === 'neon' ? 0.06 : 0.17);
+  const stroke = base * (style === 'minimal' ? 0 : style === 'neon' ? 0.06 : style === 'contorno' ? 0.22 : 0.17);
   lines.forEach((ln, li) => {
     let x = -ln.w / 2;
     const y = -totalH / 2 + lineH * (li + 0.5);
