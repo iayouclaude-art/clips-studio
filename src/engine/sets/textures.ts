@@ -76,8 +76,10 @@ function noiseFill(ctx: CanvasRenderingContext2D, s: number, base: [number, numb
   const img = ctx.createImageData(s, s);
   const d = img.data;
   const n = periodicNoise(s, Math.max(2, scale), 4, seed);
+  // grano fino con semilla fija: la misma textura en la vista previa y en el vídeo exportado
+  const r = rng(seed * 7919 + s);
   for (let i = 0; i < s * s; i++) {
-    const v = (n[i] - 0.5) * amp * 1.6 + (Math.random() - 0.5) * amp * 0.25;
+    const v = (n[i] - 0.5) * amp * 1.6 + (r() - 0.5) * amp * 0.25;
     d[i * 4] = base[0] + v;
     d[i * 4 + 1] = base[1] + v;
     d[i * 4 + 2] = base[2] + v;
@@ -191,9 +193,9 @@ export const tex = {
   },
   asphalt() {
     return make('asphalt', 512, (ctx, s, r) => {
-      noiseFill(ctx, s, [52, 53, 56], 26, 16, 11);
+      noiseFill(ctx, s, [68, 69, 73], 26, 16, 11);
       for (let i = 0; i < 9000; i++) {
-        const v = 40 + r() * 70;
+        const v = 52 + r() * 76;
         ctx.fillStyle = `rgba(${v},${v},${v},0.6)`;
         ctx.fillRect(r() * s, r() * s, 1.5, 1.5);
       }

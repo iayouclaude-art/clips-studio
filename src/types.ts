@@ -425,6 +425,10 @@ export interface ProjectSettings {
     sharpenCharacters: boolean;
     /** Sin definir = cartoon (proyectos antiguos). */
     charStyle?: CharStyle;
+    /** Igualar exposición y balance de blancos entre escenarios (sin definir = sí). */
+    matchScenes?: boolean;
+    /** Temperatura de color común a todo el vídeo: -1 fría … 0 neutra … 1 cálida (sin definir = 0.15). */
+    warmth?: number;
   };
   watermark: string;
   quality: 'alta' | 'media' | 'rapida';

@@ -36,6 +36,8 @@ function applyCartoonLook(x: ProjectSettings) {
   x.look.bloom = true;
   x.look.letterbox = false;
   x.look.sharpenCharacters = true;
+  x.look.matchScenes = true;
+  x.look.warmth = 0.15;
   x.subtitles.enabled = true;
   x.subtitles.style = 'contorno';
   x.subtitles.wordsPerChunk = 2;
@@ -77,12 +79,28 @@ export function SettingsTab() {
             onChange={(v) => up((x) => void (x.look.charStyle = v))}
           />
         </Field>
+        <Toggle
+          label="Igualar luz y color entre escenas"
+          checked={s.look.matchScenes !== false}
+          onChange={(v) => up((x) => void (x.look.matchScenes = v))}
+          hint="Mide cada escenario y corrige su brillo y su tono para que todas las escenas parezcan del mismo vídeo. La noche y el atardecer conservan su ambiente."
+        />
+        <Slider
+          label="Temperatura de color"
+          value={s.look.warmth ?? 0.15}
+          min={-1}
+          max={1}
+          step={0.05}
+          format={(v) => (Math.abs(v) < 0.03 ? 'Neutra' : v < 0 ? `Fría ${Math.round(-v * 100)}%` : `Cálida ${Math.round(v * 100)}%`)}
+          onChange={(v) => up((x) => void (x.look.warmth = v))}
+        />
+        {s.look.matchScenes === false && <div className="tiny muted">La temperatura solo se aplica con «Igualar luz y color» activado.</div>}
         <Select label="Corrección de color" value={s.look.grade} options={GRADES} onChange={(v) => up((x) => void (x.look.grade = v))} />
         <Slider label="Grano de película" value={s.look.grain} min={0} max={1} step={0.05} format={(v) => Math.round(v * 100) + '%'} onChange={(v) => up((x) => void (x.look.grain = v))} />
         <Slider label="Viñeta" value={s.look.vignette} min={0} max={1} step={0.05} format={(v) => Math.round(v * 100) + '%'} onChange={(v) => up((x) => void (x.look.vignette = v))} />
         <Toggle label="Brillo (bloom) en luces" checked={s.look.bloom} onChange={(v) => up((x) => void (x.look.bloom = v))} />
         <Toggle label="Bandas de cine" checked={s.look.letterbox} onChange={(v) => up((x) => void (x.look.letterbox = v))} />
-        <Toggle label="Contorno nítido en personajes" checked={s.look.sharpenCharacters} onChange={(v) => up((x) => void (x.look.sharpenCharacters = v))} />
+        <Toggle label="Sombra suave detrás de los personajes (los separa del fondo)" checked={s.look.sharpenCharacters} onChange={(v) => up((x) => void (x.look.sharpenCharacters = v))} />
       </Section>
       <Section title="Calidad y marca de agua" icon="⚙️">
         <Field label="Calidad de los escenarios 3D">

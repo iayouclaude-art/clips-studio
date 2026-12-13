@@ -31,7 +31,7 @@ export function defaultSettings(): ProjectSettings {
       wordsPerChunk: 2,
       animation: 'pop',
     },
-    look: { grade: 'brillante', grain: 0, vignette: 0.12, bloom: true, letterbox: false, sharpenCharacters: true, charStyle: 'cartoon' },
+    look: { grade: 'brillante', grain: 0, vignette: 0.12, bloom: true, letterbox: false, sharpenCharacters: true, charStyle: 'cartoon', matchScenes: true, warmth: 0.15 },
     watermark: '',
     quality: 'alta',
   };
