@@ -1,6 +1,7 @@
 // Acciones de los personajes → opciones de dibujo de la skill (bodyFront / bodySide de toon.ts).
 // Todo depende solo del cuadro, la semilla del personaje y la acción: el mismo cuadro sale siempre igual.
-// Los valores se redondean (fase a 1/16, ángulos a 3°) para que la caché de dibujos (Pool) los reutilice.
+// Los valores se redondean muy fino (fase a 1/240, ángulos a 0,05–0,25°): con pasos gruesos (1/16, 1° y 3°) el cuerpo,
+// la cabeza y los brazos saltaban de golpe cada pocos cuadros y en los primeros planos se veía como vídeo trabado.
 import type { ArmPose, Expr, FrontOpts, SideOpts } from './skill/toon';
 import type { Accion } from './tipos';
 
@@ -69,17 +70,17 @@ export function poseDe(e: EntradaPose): PoseCuadro {
     mode: 'stand',
     expr: e.expr,
     facing,
-    look: q(mira * 0.6, 0.25),
+    look: q(mira * 0.6, 0.02),
     talk,
     lift: 60,
     // respiración: el cuerpo y la cabeza nunca quedan congelados
-    tilt: q(1.2 * Math.sin(t * 1.7), 1),
-    headTilt: q(2.5 * Math.sin(t * 1.1 + 1), 1),
+    tilt: q(1.2 * Math.sin(t * 1.7), 0.05),
+    headTilt: q(2.5 * Math.sin(t * 1.1 + 1), 0.05),
   };
   const side: SideOpts = { mode: 'stand', expr: e.expr, talk };
   const out: PoseCuadro = { perfil: false, front, side, lift: 0, roll: 0, dx: 0 };
   const arms = (a: ArmPose) => {
-    const r = (v?: [number, number, boolean?]) => (v ? ([q(v[0], 3), q(v[1], 3), v[2]] as [number, number, boolean?]) : undefined);
+    const r = (v?: [number, number, boolean?]) => (v ? ([q(v[0], 0.25), q(v[1], 0.25), v[2]] as [number, number, boolean?]) : undefined);
     front.arms = { l: r(a.l), r: r(a.r) };
   };
 
@@ -99,14 +100,14 @@ export function poseDe(e: EntradaPose): PoseCuadro {
       const k = Math.sin(t * 4.1) * 0.5 + 0.5;
       const lado = facing < 0 ? 'l' : 'r';
       arms({ [lado]: [20 + 12 * k, -90 - 45 * k, true] });
-      front.tilt = q(3 * Math.sin(t * 2.3), 1);
+      front.tilt = q(3 * Math.sin(t * 2.3), 0.05);
       break;
     }
     case 'caminar':
     case 'correr': {
       const run = e.accion === 'correr';
       const hz = run ? 1.55 : 0.95; // ciclos de paso por segundo (2 pasos/ciclo)
-      const phase = q(fr(t * hz), 1 / 16);
+      const phase = q(fr(t * hz), 1 / 240);
       if (e.deLado) {
         out.perfil = true;
         Object.assign(side, { mode: 'march', phase, stride: run ? 1.25 : 0.9, stomp: run ? 1.3 : 1 } as SideOpts);
@@ -138,7 +139,7 @@ export function poseDe(e: EntradaPose): PoseCuadro {
       break;
     }
     case 'saludar':
-      front.wave = q(s01(t * 9), 0.125);
+      front.wave = q(s01(t * 9), 1 / 64);
       break;
     case 'senalar': {
       const lado = facing < 0 ? 'l' : 'r';
@@ -149,19 +150,19 @@ export function poseDe(e: EntradaPose): PoseCuadro {
     case 'pensar': {
       const lado = facing < 0 ? 'l' : 'r';
       arms({ [lado]: [12, -150, true] });
-      front.headTilt = q(7 + 2 * Math.sin(t * 1.3), 1);
+      front.headTilt = q(7 + 2 * Math.sin(t * 1.3), 0.05);
       break;
     }
     case 'encogerse': {
       const k = smooth(tl / 0.25);
       arms({ l: [18 + 14 * k, 30 + 90 * k], r: [18 + 14 * k, 30 + 90 * k] });
-      front.headTilt = q(8 * k, 1);
+      front.headTilt = q(8 * k, 0.05);
       break;
     }
     case 'asustarse': {
       arms({ l: [38, -150, true], r: [38, -150, true] });
       out.dx = 0.012 * Math.sin(e.f * 2.7);
-      front.tilt = q(-4 + 2 * Math.sin(e.f * 1.9), 1);
+      front.tilt = q(-4 + 2 * Math.sin(e.f * 1.9), 0.05);
       break;
     }
     case 'caer': {
@@ -177,7 +178,7 @@ export function poseDe(e: EntradaPose): PoseCuadro {
     case 'tumbado':
       out.roll = (e.dir >= 0 ? -1 : 1) * 1.45;
       out.lift = 0.16;
-      front.headTilt = q(3 * Math.sin(t * 0.9), 1);
+      front.headTilt = q(3 * Math.sin(t * 0.9), 0.05);
       break;
     case 'pelear': {
       const p = fr(t * 2.2);
@@ -186,7 +187,7 @@ export function poseDe(e: EntradaPose): PoseCuadro {
       const guard: [number, number, boolean] = [34, -160, true];
       const punch: [number, number, boolean] = [34 + 50 * golpe, -160 + 255 * golpe, golpe < 0.5];
       arms(izq ? { l: punch, r: guard } : { l: guard, r: punch });
-      front.tilt = q((izq ? -1 : 1) * 4 * golpe, 1);
+      front.tilt = q((izq ? -1 : 1) * 4 * golpe, 0.05);
       out.dx = 0.02 * Math.sin(t * 4.4);
       break;
     }
@@ -194,15 +195,15 @@ export function poseDe(e: EntradaPose): PoseCuadro {
       const b = t * 2.2 * TAU * 0.5;
       const a = Math.sin(b);
       arms({ l: [95 + 55 * a, 140 + 30 * a], r: [95 - 55 * a, 140 - 30 * a] });
-      front.tilt = q(9 * Math.sin(b), 1);
-      front.headTilt = q(-6 * Math.sin(b), 1);
+      front.tilt = q(9 * Math.sin(b), 0.05);
+      front.headTilt = q(-6 * Math.sin(b), 0.05);
       out.lift = 0.06 * Math.abs(Math.cos(b));
       break;
     }
     case 'llorar':
       arms({ l: [22, -165, true], r: [22, -165, true] });
       out.dx = 0.006 * Math.sin(e.f * 1.3);
-      front.headTilt = q(-6 + 2 * Math.sin(t * 6), 1);
+      front.headTilt = q(-6 + 2 * Math.sin(t * 6), 0.05);
       if (e.expr === 'neutral' || e.expr === 'smile') front.expr = 'cry';
       break;
   }

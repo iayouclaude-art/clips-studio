@@ -64,7 +64,10 @@ export function capasEn(p: Proyecto, f: number): { i: number; alpha: number }[] 
   const T = p.tomas;
   for (let i = T.length - 1; i > 0; i--) {
     const a = T[i].a;
-    const fundido = (T[i].entrada ?? 'fundido') === 'fundido';
+    // la toma continua también se funde: la cámara sigue igual, pero los personajes cambian de sitio y de pose, y sin
+    // fundido saltaban de golpe en un cuadro (se veía como un tirón)
+    const e = T[i].entrada ?? 'fundido';
+    const fundido = e === 'fundido' || e === 'continua';
     if (f >= a + XFADE || (f >= a && !fundido)) return [{ i, alpha: 1 }];
     if (f >= a) return [{ i: i - 1, alpha: 1 }, { i, alpha: (f - a + 1) / (XFADE + 1) }];
   }
@@ -416,7 +419,8 @@ export class Motor {
       if (!base) continue;
       const alto = w0?.alto ?? 1.68;
       const u = D.loop ? (k / D.dur) * 3 % 1 : k / D.dur;
-      const q = Math.round(u * 12) / 12;
+      // 120 pasos: con 12 el efecto avanzaba a saltos de casi 2 cuadros
+      const q = Math.round(u * 120) / 120;
       // un poco delante del personaje (hacia la cámara) para que no lo tape su propia tarjeta
       const hacia = new THREE.Vector3(cam.position.x - base[0], 0, cam.position.z - base[2]).normalize().multiplyScalar(0.12);
       st.fx.push({
