@@ -12,6 +12,11 @@ export const smoother = (x: number) => {
   const u = clamp01(x);
   return u * u * u * (u * (6 * u - 15) + 10);
 };
+/** arranca rápido y frena suave (los movimientos de la referencia frenan en ~8–10 cuadros) */
+export const salida = (x: number) => {
+  const u = clamp01(x);
+  return 1 - Math.pow(1 - u, 3);
+};
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const lerp3 = (a: V3, b: V3, t: number): V3 => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 
@@ -42,7 +47,7 @@ export function camAt(t: Toma, f: number): CamFrame {
       pos = lerp3(l.pos, l.look, creep);
     } else {
       const u = (f - k[i - 1].f) / Math.max(1, k[i].f - k[i - 1].f);
-      const tt = k[i].glide ? smoother(u) : u;
+      const tt = k[i].curva === 'salida' ? salida(u) : k[i].glide ? smoother(u) : u;
       pos = lerp3(k[i - 1].pos, k[i].pos, tt);
       look = lerp3(k[i - 1].look, k[i].look, tt);
       fov = lerp(k[i - 1].fov, k[i].fov, tt);

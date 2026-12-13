@@ -23,7 +23,16 @@ const tiempo = (f: number, fps: number) => {
   return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}.${String(Math.floor((s % 1) * 10))}`;
 };
 
-export function Reproductor({ proyecto, alCambiarCuadro }: { proyecto: Proyecto; alCambiarCuadro?: (f: number) => void }) {
+export function Reproductor({
+  proyecto,
+  alCambiarCuadro,
+  salto,
+}: {
+  proyecto: Proyecto;
+  alCambiarCuadro?: (f: number) => void;
+  /** saltar a un cuadro desde fuera (n cambia en cada salto) */
+  salto?: { f: number; n: number };
+}) {
   const caja = useRef<HTMLDivElement>(null);
   const [f, setF] = useState(0);
   const [play, setPlay] = useState(false);
@@ -37,6 +46,10 @@ export function Reproductor({ proyecto, alCambiarCuadro }: { proyecto: Proyecto;
   useEffect(() => {
     const m = motor();
     m.cargar(proyecto);
+    if (fRef.current >= proyecto.total) {
+      fRef.current = Math.max(0, proyecto.total - 1);
+      setF(fRef.current);
+    }
     const lista = [...new Map(proyecto.tomas.map((t) => [`${t.lugar}|${t.variante}|${t.hora === 'noche'}`, t])).values()];
     let vivo = true;
     let i = 0;
@@ -111,6 +124,14 @@ export function Reproductor({ proyecto, alCambiarCuadro }: { proyecto: Proyecto;
       setMs(performance.now() - a);
     }
   };
+
+  const irRef = useRef(ir);
+  irRef.current = ir;
+  useEffect(() => {
+    if (!salto || !salto.n) return;
+    setPlay(false);
+    irRef.current(salto.f);
+  }, [salto]);
 
   return (
     <div className="reproductor">

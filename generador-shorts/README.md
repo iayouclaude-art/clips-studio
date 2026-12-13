@@ -13,6 +13,39 @@ npm run dev        # abre http://localhost:5173 en el móvil o el PC
 npm run build      # versión para publicar (carpeta dist/)
 ```
 
+La app también está publicada como página privada de Claude (solo la ve su dueño hasta que la comparta):
+https://claude.ai/artifact/THJfCkw7bjjMs6UfskP1Bu. Para actualizarla, se publica de nuevo la carpeta `dist/`.
+
+Cuando la app se abre dentro de Claude:
+- el guion con IA lo escribe Claude, sin clave;
+- las historias se guardan en la cuenta de la persona y solo ella las ve.
+
+Cuando se abre fuera de Claude:
+- la IA es Google Gemini, con una clave gratuita que se pone en Ajustes y se queda en ese navegador;
+- las historias se guardan en ese navegador.
+
+## Cómo se crea una historia
+
+1. **Crear**, de una de cuatro formas:
+   - una idea que la IA convierte en guion;
+   - un guion escrito a mano;
+   - el formulario guiado de la fórmula;
+   - un ejemplo.
+
+   Los tres ejemplos son historias reales con sus fuentes.
+2. **Analizar.** `src/generador/analizar.ts` lee el guion y saca para cada frase su papel en la fórmula, el lugar,
+   la hora, el clima, quién actúa, qué hace, con qué cara y la cifra importante.
+3. **Planificar.** `src/generador/planificar.ts` lo convierte en proyecto:
+   - una toma por frase;
+   - tiempos de voz a 3,2–3,8 palabras por segundo;
+   - cámara con planos según la fórmula: deslizamientos que frenan, destellos en saltos grandes y fundido al cambiar
+     de lugar;
+   - desenfoque y enfoque;
+   - personajes que caminan hasta su sitio;
+   - golpes de cámara e impactos.
+4. **Editor** (`src/ui/Editor.tsx`). Se corrige cada frase, cada personaje y sus rasgos. Se ven las tomas, el
+   texto completo y las fuentes. Cada cambio se planifica de nuevo y se guarda solo.
+
 ## De dónde sale cada parte
 
 Los archivos de `src/motor/skill/` son copias exactas de `plantillas/alejandro/` de la skill:
@@ -38,7 +71,7 @@ Los archivos de `src/motor/skill/` son copias exactas de `plantillas/alejandro/`
 ## Fases
 
 - **A. Motor y vista previa** (hecha): escenarios, personajes, cámara, luz y reproductor.
-- **B. Generador de historias:** de una idea a un guion con la fórmula de la skill, personajes, tomas y cámara.
+- **B. Generador de historias** (hecha): de una idea a un guion con la fórmula de la skill, personajes, tomas y cámara.
 - **C. Voz, música y efectos:** voz masculina en español, música y efectos sintetizados, mezcla a −14 LUFS.
 - **D. Exportar:** MP4 desde el navegador y proyecto de Remotion para renderizar en el PC
   (`RENDERIZAR.bat` / `RENDERIZAR.command`).

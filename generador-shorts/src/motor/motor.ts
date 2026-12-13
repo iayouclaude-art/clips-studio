@@ -9,7 +9,7 @@
 //  - la cifra importante va discreta arriba del cuadro (como Marks en Alex.tsx).
 // El mismo código sirve para la vista previa del navegador, la exportación a MP4 y el render de PC con Remotion.
 import * as THREE from 'three';
-import { bodyFront, bodySide, type Pen } from './skill/toon';
+import { bodyFront, bodySide, fxBurst, fxPuff, fxSplash, fxStars, type Pen } from './skill/toon';
 import { Actor, Fx, Pool, blob, light2D, tier, type Stage } from './skill/troop';
 import { NOINK } from './skill/ink';
 import { CadenaSkill } from './post';
@@ -19,12 +19,20 @@ import { crearMundo } from './mundos/lugares';
 import type { Mundo } from './mundos/base';
 import { parpadeo, poseDe, SE_MUEVE, SIN_CONTACTO } from './poses';
 import { dibujoGlobo } from './globos';
-import type { ActorToma, Personaje, Proyecto, Toma } from './tipos';
+import type { ActorToma, Efecto, Personaje, Proyecto, Toma } from './tipos';
+
+/** efectos planos de toon.ts: tamaño del lienzo, duración (cuadros), ancho en el mundo (m) y altura (× estatura) */
+const EFECTOS: Record<Efecto['tipo'], { cw: number; ch: number; dur: number; w: number; yk: number; y0?: number; loop?: boolean; soft?: boolean; draw: (p: Pen, t: number) => void }> = {
+  impacto: { cw: 500, ch: 500, dur: 9, w: 1.1, yk: 0.7, draw: (p, t) => fxBurst(p, t) },
+  polvo: { cw: 300, ch: 300, dur: 14, w: 1.0, yk: 0, y0: 0.32, soft: true, draw: (p, t) => fxPuff(p, t) },
+  estrellas: { cw: 420, ch: 210, dur: 60, w: 0.75, yk: 1.02, loop: true, draw: (p, t) => fxStars(p, t) },
+  chapuzon: { cw: 800, ch: 800, dur: 18, w: 1.8, yk: 0, y0: 0.8, draw: (p, t) => fxSplash(p, t) },
+};
 
 /** fundido entre tomas (cuadros), como XFADE de story.ts */
 export const XFADE = 6;
-/** estatura dibujada por la skill (m) a escala 1, por complexión */
-export const ESTATURA = { adult: 1.68, stout: 1.67, kid: 1.3 } as const;
+export { ESTATURA } from './reparto';
+import { ESTATURA } from './reparto';
 
 const hash = (s: string) => {
   let h = 2166136261;
@@ -56,10 +64,21 @@ export function capasEn(p: Proyecto, f: number): { i: number; alpha: number }[] 
   const T = p.tomas;
   for (let i = T.length - 1; i > 0; i--) {
     const a = T[i].a;
-    if (f >= a + XFADE) return [{ i, alpha: 1 }];
+    const fundido = (T[i].entrada ?? 'fundido') === 'fundido';
+    if (f >= a + XFADE || (f >= a && !fundido)) return [{ i, alpha: 1 }];
     if (f >= a) return [{ i: i - 1, alpha: 1 }, { i, alpha: (f - a + 1) / (XFADE + 1) }];
   }
   return [{ i: 0, alpha: 1 }];
+}
+
+/** destello blanco de 4 cuadros que tapa el cambio de toma (la mayoría de los «cortes» de la referencia) */
+export function destelloEn(p: Proyecto, f: number): number {
+  for (const t of p.tomas) {
+    if (t.entrada !== 'destello') continue;
+    const k = f - t.a;
+    if (k >= -2 && k <= 1) return [0.45, 0.9, 0.9, 0.45][k + 2];
+  }
+  return 0;
 }
 
 /** Destello de relámpago (tormenta): dos golpes de luz cada 4–7 s, siempre en los mismos cuadros */
@@ -209,6 +228,14 @@ export class Motor {
       g.drawImage(this.gl.domElement, 0, 0, this.W, this.H);
       g.restore();
     });
+    const blanco = destelloEn(p, f);
+    if (blanco > 0) {
+      g.save();
+      g.globalAlpha = blanco;
+      g.fillStyle = '#fffaf0';
+      g.fillRect(0, 0, this.W, this.H);
+      g.restore();
+    }
     // cifra arriba del cuadro (de la toma que está encima)
     for (const c of capas) this.cifra(p.tomas[c.i], f, c.alpha);
   }
@@ -258,6 +285,7 @@ export class Motor {
     type Puesto = { key: string; draw: (pen: Pen) => void; x: number; y: number; z: number; mirror: boolean; roll: number; size: [number, number, number] };
     const puestos: Puesto[] = [];
     const dur = Math.max(1, t.b - t.a);
+    const donde = new Map<string, { x: number; z: number; y: number; alto: number }>();
     for (const a of t.actores) {
       const ficha = this.fichas.get(a.personaje);
       if (!ficha) continue;
@@ -299,6 +327,7 @@ export class Motor {
       const y = pose.lift;
       const px = x + right.x * pose.dx;
       const pz = z + right.z * pose.dx;
+      donde.set(a.personaje, { x: px, z: pz, y, alto });
       if (pose.perfil) {
         const opts = { ...pose.side, light, seed: ficha.semilla, blink };
         puestos.push({ key: `S|${ficha.sig}|${JSON.stringify(opts)}`, draw: (pen) => bodySide(pen, o, opts), x: px, y, z: pz, mirror: dir < 0, roll: pose.roll, size });
@@ -320,6 +349,25 @@ export class Motor {
           st.fx.push({ key: `globo|${a.globo}`, cw: 256, ch: 256, draw: dibujoGlobo(a.globo), x: px + right.x * 0.2 * side, y: y + alto * 1.08 + Math.sin((f / fps) * 3 + ficha.semilla) * 0.03, z: pz + right.z * 0.2 * side, w, h: w });
         }
       }
+    }
+
+    // ---- efectos 2D de la skill (impacto, polvo, estrellas, chapuzón) ----
+    for (const ef of t.efectos ?? []) {
+      const k = f - ef.f;
+      const D = EFECTOS[ef.tipo];
+      if (k < 0 || k >= D.dur) continue;
+      const w0 = ef.personaje ? donde.get(ef.personaje) : undefined;
+      const base = w0 ? [w0.x, w0.y, w0.z] : ef.pos;
+      if (!base) continue;
+      const alto = w0?.alto ?? 1.68;
+      const u = D.loop ? (k / D.dur) * 3 % 1 : k / D.dur;
+      const q = Math.round(u * 12) / 12;
+      // un poco delante del personaje (hacia la cámara) para que no lo tape su propia tarjeta
+      const hacia = new THREE.Vector3(cam.position.x - base[0], 0, cam.position.z - base[2]).normalize().multiplyScalar(0.12);
+      st.fx.push({
+        key: `ef|${ef.tipo}|${q}`, cw: D.cw, ch: D.ch, draw: (pen) => D.draw(pen, q),
+        x: base[0] + hacia.x, y: base[1] + alto * D.yk + (D.y0 ?? 0), z: base[2] + hacia.z, w: D.w, h: (D.w * D.ch) / D.cw, soft: D.soft,
+      });
     }
 
     // ---- enlazar tarjetas (pool por capa: durante el fundido las dos tomas no se pisan las texturas) ----

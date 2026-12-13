@@ -50,6 +50,9 @@ export interface Rasgos {
   cinturon?: string;
 }
 
+/** estatura dibujada por la skill (m) a escala 1, por complexión */
+export const ESTATURA = { adult: 1.68, stout: 1.67, kid: 1.3 } as const;
+
 const HAT: Record<Sombrero, string | null> = {
   ninguno: null,
   gorra: 'cap',

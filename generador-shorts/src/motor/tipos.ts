@@ -69,6 +69,19 @@ export interface ClaveCam {
   look: V3;
   fov: number;
   glide?: boolean;
+  /** curva del tramo que llega a esta llave: 'salida' arranca rápido y frena suave (~8–10 cuadros), como la
+   *  referencia; sin curva y sin glide = velocidad constante (acercamiento lento que nunca se detiene) */
+  curva?: 'salida';
+}
+
+/** efecto 2D plano dentro de la escena (dibujos fx* de toon.ts) */
+export interface Efecto {
+  tipo: 'impacto' | 'polvo' | 'estrellas' | 'chapuzon';
+  /** cuadro absoluto en que empieza */
+  f: number;
+  /** personaje sobre el que sale (cabeza para impacto/estrellas, pies para polvo) o punto fijo */
+  personaje?: string;
+  pos?: V3;
 }
 
 export interface Toma {
@@ -88,6 +101,10 @@ export interface Toma {
   cifra?: { texto: string; sub?: string; f: number };
   /** golpes de cámara (impactos): cuadros absolutos */
   golpes?: number[];
+  /** cómo entra la toma: fundido de 6 cuadros (por defecto), cámara continua (misma escena, sin corte) o
+   *  destello de 4 cuadros */
+  entrada?: 'fundido' | 'continua' | 'destello';
+  efectos?: Efecto[];
   /** texto de la narración que cubre la toma (para la ficha de la toma) */
   texto: string;
   /** papel en la fórmula del guion (gancho, lugar, escalada…) */
