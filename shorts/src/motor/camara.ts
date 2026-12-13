@@ -30,9 +30,126 @@ export interface CamFrame {
   roll: number;
 }
 
+// ------------------------------------------------------------ límite de velocidad (medido en la referencia)
+// La referencia mueve la imagen a ~14 px/cuadro en el pico de un movimiento (a 720p; ~21 a 1080p) y sus movimientos
+// fuertes no pasan de ~37 a 1080p. El primer vídeo llegó a 95–115 px/cuadro (barridos con teleobjetivo de un primer
+// plano a un plano general en 50 cuadros) y a 30 fps eso se ve a tirones. Cada tramo entre llaves se mide en
+// pantalla (rejilla de puntos en el plano del sujeto, 1080x1920) y si pasa del límite: 1) se alarga hacia la llave
+// siguiente sin acelerar el tramo siguiente; 2) si no basta, el tramo arranca con un corte ya cerca del destino y
+// llega deslizándose al límite. Así la imagen final de cada llave (la que va con su palabra) no cambia.
+/** px por cuadro (media de la rejilla a 1080x1920) */
+export const VEL_MAX = 24;
+const H2 = 960;
+const REJ: [number, number][] = [];
+for (const x of [-400, 0, 400]) for (const y of [-720, -240, 240, 720]) REJ.push([x, y]);
+
+type EstadoCam = { pos: V3; look: V3; fov: number };
+const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const norm = (a: V3): V3 => {
+  const l = Math.hypot(a[0], a[1], a[2]) || 1;
+  return [a[0] / l, a[1] / l, a[2] / l];
+};
+function base(c: EstadoCam) {
+  const fw = norm(sub(c.look, c.pos));
+  const rt = norm([-fw[2], 0, fw[0]]);
+  const up: V3 = [rt[1] * fw[2] - rt[2] * fw[1], rt[2] * fw[0] - rt[0] * fw[2], rt[0] * fw[1] - rt[1] * fw[0]];
+  const fpx = H2 / Math.tan((c.fov * Math.PI) / 360);
+  return { fw, rt, up, fpx, L: Math.max(0.5, Math.hypot(...sub(c.look, c.pos))) };
+}
+/** desplazamiento medio en pantalla (px a 1080x1920) del plano del sujeto entre dos estados de cámara */
+export function velPantalla(a: EstadoCam, b: EstadoCam): number {
+  const A = base(a);
+  const B = base(b);
+  let s = 0;
+  let n = 0;
+  for (const [x, y] of REJ) {
+    const w: V3 = [0, 1, 2].map((j) => a.pos[j] + A.fw[j] * A.L + (A.rt[j] * x * A.L) / A.fpx + (A.up[j] * y * A.L) / A.fpx) as V3;
+    const d = sub(w, b.pos);
+    const z = dot(d, B.fw);
+    if (z < 0.1) return 1e4;
+    const bx = (dot(d, B.rt) / z) * B.fpx;
+    const by = (dot(d, B.up) / z) * B.fpx;
+    s += Math.hypot(bx - x, by - y);
+    n++;
+  }
+  return s / n;
+}
+const curvaDe = (k: ClaveCam) => (k.curva === 'salida' ? salida : k.glide ? smoother : (u: number) => clamp01(u));
+const mezcla = (a: EstadoCam, b: EstadoCam, t: number): EstadoCam => ({ pos: lerp3(a.pos, b.pos, t), look: lerp3(a.look, b.look, t), fov: lerp(a.fov, b.fov, t) });
+/** velocidad máxima de un tramo de llave a llave (cuadro a cuadro, con su curva) */
+function velTramo(a: ClaveCam, b: ClaveCam): number {
+  const dur = Math.max(1, b.f - a.f);
+  const cv = curvaDe(b);
+  let m = 0;
+  let prev = mezcla(a, b, 0);
+  for (let i = 1; i <= Math.ceil(dur); i++) {
+    const cur = mezcla(a, b, cv(Math.min(1, i / dur)));
+    m = Math.max(m, velPantalla(prev, cur));
+    prev = cur;
+  }
+  return m;
+}
+const efectivas = new WeakMap<ClaveCam[], ClaveCam[]>();
+/** llaves de la toma con el límite de velocidad aplicado (se calcula una vez por toma) */
+export function clavesEfectivas(t: Toma): ClaveCam[] {
+  const cache = efectivas.get(t.camara);
+  if (cache) return cache;
+  const k: ClaveCam[] = t.camara.map((c) => ({ ...c, pos: [...c.pos] as V3, look: [...c.look] as V3 }));
+  for (let i = 1; i < k.length; i++) {
+    let v = velTramo(k[i - 1], k[i]);
+    if (v <= VEL_MAX) continue;
+    // 1) alargar el tramo hacia la llave siguiente (o hasta el final de la toma), sin que el siguiente pase de 0,7 del límite
+    const sig = k[i + 1];
+    const tope = sig ? sig.f - 8 : t.b;
+    const quiere = Math.min(tope, k[i - 1].f + Math.ceil(((k[i].f - k[i - 1].f) * v) / VEL_MAX));
+    let mejor = k[i].f;
+    for (let nf = quiere; nf > k[i].f; nf -= 2) {
+      if (!sig || velTramo({ ...k[i], f: nf }, sig) <= VEL_MAX * 0.7) {
+        mejor = nf;
+        break;
+      }
+    }
+    if (mejor > k[i].f) {
+      k[i].f = mejor;
+      v = velTramo(k[i - 1], k[i]);
+    }
+    if (v <= VEL_MAX) continue;
+    // 2) corte: el tramo empieza ya cerca del destino (s = parte del camino que se recorre deslizando)
+    let lo = 0;
+    let hi = 1;
+    for (let it = 0; it < 14; it++) {
+      const s = (lo + hi) / 2;
+      const ini = { ...k[i - 1], ...mezcla(k[i], k[i - 1], s) };
+      if (velTramo(ini, k[i]) <= VEL_MAX) lo = s;
+      else hi = s;
+    }
+    const ini = mezcla(k[i], k[i - 1], lo);
+    if (k[i - 1].f <= t.a || i === 1) Object.assign(k[i - 1], ini);
+    else {
+      k.splice(i, 0, { f: k[i - 1].f + 0.5, ...ini });
+      i++;
+    }
+  }
+  efectivas.set(t.camara, k);
+  return k;
+}
+
+/** zoom de golpe: dura lo necesario para no pasar de 2,5 %/cuadro (la referencia hace casi todos sus zooms despacio) */
+function durZoom(kz: number): number {
+  let d = 14;
+  while (d < 40) {
+    let m = 0;
+    for (let i = 1; i <= d; i++) m = Math.max(m, (1 - kz * salida((i - 1) / d)) / (1 - kz * salida(i / d)) - 1);
+    if (m <= 0.025) break;
+    d += 2;
+  }
+  return d;
+}
+
 /** Posición de cámara de una toma en un cuadro (fuera de [a, b) se mantiene la última llave, con el acercamiento lento) */
 export function camAt(t: Toma, f: number): CamFrame {
-  const k: ClaveCam[] = t.camara;
+  const k: ClaveCam[] = clavesEfectivas(t);
   let pos: V3;
   let look: V3;
   let fov: number;
@@ -58,25 +175,30 @@ export function camAt(t: Toma, f: number): CamFrame {
   // zooms de golpe sobre palabras clave
   if (t.zooms?.length) {
     for (const z of t.zooms) {
-      const ent = f < z.f ? 0 : salida((f - z.f) / 14);
-      const sal = z.hasta != null ? smoother((f - z.hasta) / 12) : 0;
+      const d = durZoom(z.k);
+      const ent = f < z.f ? 0 : salida((f - z.f) / d);
+      const sal = z.hasta != null ? smoother((f - z.hasta) / Math.max(12, d)) : 0;
       fov *= 1 - z.k * ent * (1 - sal);
     }
   }
-  // sacudidas: cambian de signo cada cuadro y se apagan en 7 cuadros
+  // sacudidas como la referencia (lanza de v14): la imagen se desplaza ~4,5 px a 1080 y cambia de signo cada cuadro,
+  // giro de ±0,25°, se apagan en 7 cuadros. Antes eran ~30 px (7 veces más) y se veían como tirones.
   let roll = 0;
   if (t.golpes?.length) {
-    let dx = 0;
-    let dy = 0;
+    let a = 0;
     for (const g of t.golpes) {
       const d = f - g;
       if (d < 0 || d >= 7) continue;
-      const a = (1 - d / 7) * (d % 2 === 0 ? 1 : -1);
-      dx += a * 0.06;
-      dy += a * 0.04;
-      roll += a * 0.012;
+      a += (1 - d / 7) * (d % 2 === 0 ? 1 : -1);
     }
-    if (dx || dy) pos = [pos[0] + dx, pos[1] + dy, pos[2]];
+    if (a) {
+      const B = base({ pos, look, fov });
+      const m = (4.5 / B.fpx) * B.L * a;
+      const off: V3 = [B.rt[0] * m + B.up[0] * m * 0.6, B.rt[1] * m + B.up[1] * m * 0.6, B.rt[2] * m + B.up[2] * m * 0.6];
+      pos = [pos[0] + off[0], pos[1] + off[1], pos[2] + off[2]];
+      look = [look[0] + off[0], look[1] + off[1], look[2] + off[2]];
+      roll = a * 0.0044;
+    }
   }
   return { pos, look, fov, roll };
 }

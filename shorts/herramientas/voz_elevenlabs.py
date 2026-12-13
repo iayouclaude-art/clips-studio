@@ -23,6 +23,8 @@ SR_OUT = 48000
 INICIO = 0.07  # la voz arranca en el cuadro 2, como la referencia
 # silencio máximo entre palabras (la skill pide voz de corrido, casi sin silencios): tras punto, tras coma, resto
 PAUSA_MAX = {"fin": 0.34, "coma": 0.17, "nada": 0.07}
+# PAUSAS=1.3 alarga todos los máximos (sin volver a llamar a la API: la respuesta está en caché)
+PAUSA_MAX = {k: v * float(os.environ.get("PAUSAS", "1")) for k, v in PAUSA_MAX.items()}
 PUNT = ".,;:!?…\"“”«»'’()"
 
 
