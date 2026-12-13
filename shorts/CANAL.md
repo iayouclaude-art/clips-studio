@@ -3,17 +3,20 @@
 El canal no lo puedo crear yo: se crea con tu cuenta de Google en YouTube Studio
 («Crear un canal»). Aquí tienes todo lo que hay que pegar.
 
-## Nombre (elige uno)
-1. **Absurd Past** (recomendado): corto, fácil de recordar y dice lo que hay: historia real que parece mentira.
-2. History Glitch
-3. Odd Old Days
-4. Tiny History Toons
+## Nombre
+**Clumsy Centuries** (recomendado), identificador `@ClumsyCenturies`.
+Comprobado en YouTube el 13-12-2026: ningún canal se llama así y el identificador está libre.
+Cuenta historias reales en las que alguien la lió («siglos torpes»).
 
-Antes de elegirlo, búscalo en YouTube para comprobar que no lo use ya otro canal.
-El nombre no debe parecerse al del canal de referencia.
+Descartado: «Absurd Past». Ya lo usan varios canales (@AbsurdPast, @Absurd_Past y The Absurd Past, con 1,1 mil
+suscriptores).
 
-## Identificador (handle)
-`@AbsurdPast` (o el más parecido que YouTube te deje).
+Alternativas libres: «True Absurdities» (`@TrueAbsurdities`) y «History Nonsense» (`@HistoryNonsense`).
+Hay canales pequeños con nombres parecidos.
+
+## Logo (foto de perfil)
+`entregas/canal/logo_1_amarillo.png`, `logo_2_rojo.png` y `logo_3_azul.png`: 800x800, letras 3D «torcidas».
+Se leen bien en el círculo de YouTube.
 
 ## Descripción del canal
 > Real history that sounds fake. Con men, kings, inventors and disasters, told in under 60 seconds with
