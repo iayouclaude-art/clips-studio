@@ -225,9 +225,13 @@ export class Motor {
       this.dibujarToma(p, p.tomas[c.i], f, k);
       g.save();
       g.globalAlpha = c.alpha;
+      // color de la referencia (medido): más saturación (.38 → .42) y algo menos de contraste (.21 → .18)
+      g.filter = 'saturate(1.16) contrast(0.93) brightness(1.02)';
       g.drawImage(this.gl.domElement, 0, 0, this.W, this.H);
       g.restore();
     });
+    const top = p.tomas[capas[capas.length - 1].i];
+    this.ambiente(top, f);
     const blanco = destelloEn(p, f);
     if (blanco > 0) {
       g.save();
@@ -238,6 +242,57 @@ export class Motor {
     }
     // cifra arriba del cuadro (de la toma que está encima)
     for (const c of capas) this.cifra(p.tomas[c.i], f, c.alpha);
+  }
+
+  /** Brillos y profundidad de la referencia: luz cálida que entra desde arriba, motas de luz desenfocadas a varias
+   *  distancias (las grandes, cerca del lente) y una viñeta suave. Todo determinista por cuadro. */
+  private ambiente(t: Toma, f: number) {
+    const g = this.ctx;
+    const W = this.W;
+    const H = this.H;
+    const noche = t.hora === 'noche';
+    const interior = t.lugar === 'salon' || t.lugar === 'carcel' || t.lugar === 'casa';
+    const tono = noche ? (interior ? [255, 205, 140] : [190, 210, 255]) : t.hora === 'atardecer' ? [255, 190, 120] : [255, 236, 190];
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    // luz que entra (arriba, del lado del sol): de día más fuerte
+    const fuga = g.createRadialGradient(W * 0.18, -H * 0.05, 0, W * 0.18, -H * 0.05, H * 0.85);
+    const k0 = noche ? 0.07 : 0.13;
+    fuga.addColorStop(0, `rgba(${tono[0]},${tono[1]},${tono[2]},${k0})`);
+    fuga.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = fuga;
+    g.fillRect(0, 0, W, H);
+    // motas de luz (bokeh) que flotan despacio
+    const n = 26;
+    const sem = (t.a * 7919) % 1000;
+    const hh = (k: number) => {
+      const x = Math.sin((k + sem) * 127.1) * 43758.5453;
+      return x - Math.floor(x);
+    };
+    for (let k = 0; k < n; k++) {
+      const z = hh(k * 3 + 1); // 0 = pegada al lente
+      const r = (H / 1920) * (5 + 34 * (1 - z) ** 2);
+      const vy = (0.0006 + 0.0012 * (1 - z)) * H;
+      const x = (hh(k * 3 + 2) * 1.2 - 0.1) * W + Math.sin(f * 0.02 + k) * 18 * (H / 1920);
+      const y = ((hh(k * 3 + 3) * H - f * vy) % (H * 1.1) + H * 1.1) % (H * 1.1) - H * 0.05;
+      const a = (0.06 + 0.16 * hh(k * 5 + 7)) * (0.7 + 0.3 * Math.sin(f * 0.08 + k * 2.1)) * (noche ? 0.8 : 1);
+      const gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, `rgba(${tono[0]},${tono[1]},${tono[2]},${a})`);
+      gr.addColorStop(0.55, `rgba(${tono[0]},${tono[1]},${tono[2]},${a * 0.55})`);
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr;
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.globalCompositeOperation = 'source-over';
+    // viñeta suave
+    const v = g.createRadialGradient(W / 2, H * 0.48, H * 0.32, W / 2, H * 0.48, H * 0.78);
+    v.addColorStop(0, 'rgba(0,0,0,0)');
+    v.addColorStop(1, `rgba(10,8,20,${noche ? 0.32 : 0.22})`);
+    g.fillStyle = v;
+    g.fillRect(0, 0, W, H);
+    g.restore();
   }
 
   private hablaEn(p: Proyecto, a: ActorToma, f: number, semilla: number): number {

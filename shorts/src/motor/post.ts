@@ -8,7 +8,7 @@ import { LensBlur } from './skill/lensblur';
 import { GRADES, GradeEffect, gradeFor } from './skill/grade';
 
 const makeBloom = () => {
-  const b = new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.5, luminanceThreshold: 1.0, luminanceSmoothing: 0.2, mipmapBlur: true, levels: 6, radius: 0.6 });
+  const b = new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.75, luminanceThreshold: 0.95, luminanceSmoothing: 0.2, mipmapBlur: true, levels: 6, radius: 0.6 });
   // como en Alex.tsx: el tamaño del bloom se mide siempre a 1920 de alto, así no cambia con la resolución
   const mip = b.mipmapBlurPass;
   const setSize = mip.setSize.bind(mip);

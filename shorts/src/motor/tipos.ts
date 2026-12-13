@@ -104,9 +104,12 @@ export interface Toma {
   /** zoom de golpe sobre una palabra (estilo referencia): el fov se cierra un k (0..1) en 8 cuadros con curva
    *  'salida' y se mantiene; con `hasta` vuelve suave en 12 cuadros (para tomas que siguen en continuo) */
   zooms?: { f: number; k: number; hasta?: number }[];
+  /** zoom grande de la toma (medido en la referencia: +60…+160 % en ~30 cuadros): 'in' acerca a la cara del foco,
+   *  'out' arranca en la cara y abre hasta el plano planeado */
+  zoom?: 'in' | 'out';
   /** cómo entra la toma: fundido de 6 cuadros (por defecto), cámara continua (misma escena, sin corte) o
    *  destello de 4 cuadros */
-  entrada?: 'fundido' | 'continua' | 'destello';
+  entrada?: 'fundido' | 'continua' | 'destello' | 'corte';
   efectos?: Efecto[];
   /** texto de la narración que cubre la toma (para la ficha de la toma) */
   texto: string;

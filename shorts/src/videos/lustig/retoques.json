@@ -43,7 +43,8 @@
         "z": 0.7
       }
     },
-    "variante": 3
+    "variante": 3,
+    "zoom": "out"
   },
   "t12": {
     "camara": [
@@ -135,7 +136,8 @@
         "f": 1211,
         "k": 0.18
       }
-    ]
+    ],
+    "zoom": "out"
   },
   "t15": {
     "camara": [
@@ -181,7 +183,8 @@
         "f": 1426,
         "k": 0.18
       }
-    ]
+    ],
+    "zoom": "out"
   },
   "t9": {
     "actores": {
@@ -189,7 +192,8 @@
         "z": 0.45
       }
     },
-    "variante": 3
+    "variante": 3,
+    "zoom": "out"
   },
   "t10": {
     "actores": {
@@ -206,7 +210,8 @@
     ]
   },
   "t2": {
-    "variante": 3
+    "variante": 3,
+    "zoom": "in"
   },
   "t14": {
     "variante": 3
@@ -234,6 +239,16 @@
         "f": 1079,
         "k": 0.15
       }
-    ]
+    ],
+    "zoom": "in"
+  },
+  "t3": {
+    "zoom": "out"
+  },
+  "t4": {
+    "zoom": "out"
+  },
+  "t7": {
+    "zoom": "in"
   }
 }

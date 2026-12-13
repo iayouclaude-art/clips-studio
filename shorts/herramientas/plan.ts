@@ -18,7 +18,7 @@ p.envolvente = env.slice(0, p.total);
 // u = 0..1 dentro de la toma (se convierte a cuadro).
 const rp = join(dir, 'retoques.json');
 if (existsSync(rp)) {
-  const R = JSON.parse(readFileSync(rp, 'utf8')) as Record<string, { variante?: number; zooms?: Toma['zooms']; camara?: (ClaveCam & { u: number })[]; dof?: Toma['dof']; actores?: Record<string, Partial<ActorToma>> }>;
+  const R = JSON.parse(readFileSync(rp, 'utf8')) as Record<string, { variante?: number; zoom?: Toma['zoom']; zooms?: Toma['zooms']; camara?: (ClaveCam & { u: number })[]; dof?: Toma['dof']; actores?: Record<string, Partial<ActorToma>> }>;
   for (const t of p.tomas) {
     const r = R[t.id];
     if (!r) continue;
@@ -26,9 +26,11 @@ if (existsSync(rp)) {
     if (r.dof) t.dof = r.dof;
     if (r.variante) t.variante = r.variante;
     if (r.zooms) t.zooms = r.zooms;
+    if (r.zoom) t.zoom = r.zoom;
     if (r.actores) for (const a of t.actores) if (r.actores[a.personaje]) Object.assign(a, r.actores[a.personaje]);
   }
 }
+dinamizar(p.tomas);
 writeFileSync(join(dir, 'proyecto.json'), JSON.stringify(p));
 let mov = 0;
 for (let f = 0; f < p.total; f++) {
@@ -38,3 +40,56 @@ for (let f = 0; f < p.total; f++) {
 }
 console.log(`total ${p.total} cuadros (${(p.total / p.fps).toFixed(1)} s), ${p.tomas.length} tomas`);
 for (const t of p.tomas) console.log(`${t.id} ${t.a}-${t.b} ${t.lugar}/${t.hora} ${t.entrada ?? 'fundido'} ${t.actores.map((a) => a.personaje + ':' + a.accion).join(',')} ${t.cifra ? 'cifra@' + t.cifra.f : ''}`);
+
+// ---------------------------------------------------------------- cámara como la referencia (medida con medir_30fps)
+// La referencia hace zooms grandes (+60…+160 % en ~30 cuadros, curva que arranca rápido y frena) y casi no corta.
+// Aquí: el destello blanco pasa a corte seco, y las tomas con `zoom` hacen su zoom grande hacia (o desde) la cara del
+// personaje en foco, cerrando el fov y llevando la mirada a la cara. Si la toma siguiente es continua, arranca donde
+// termina esta.
+type V3 = [number, number, number];
+function dinamizar(T: Toma[]) {
+  const lerp3 = (a: V3, b: V3, u: number): V3 => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
+  const dist = (a: V3, b: V3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  for (let i = 0; i < T.length; i++) {
+    const t = T[i];
+    if (t.entrada === 'destello') t.entrada = 'corte';
+    if (t.entrada === 'continua' && i > 0) {
+      const prev = T[i - 1].camara[T[i - 1].camara.length - 1];
+      t.camara[0] = { ...t.camara[0], pos: prev.pos, look: prev.look, fov: prev.fov };
+    }
+    if (!t.zoom || t.camara.length !== 2) continue;
+    const [K0, K1] = t.camara;
+    const len = t.b - t.a;
+    // cara del personaje en foco (el más cercano al punto de foco); sentado, la cara queda más abajo
+    const foco = (t.dof.foco ?? K0.look) as V3;
+    let act = t.actores[0];
+    for (const a of t.actores) if (Math.abs(a.x - foco[0]) < Math.abs(act.x - foco[0])) act = a;
+    const cara: V3 = [act.x, act.accion === 'sentado' ? 1.02 : 1.36, act.z];
+    const mira: V3 = [cara[0], cara[1] - 0.12, cara[2]];
+    const fovCara = (pos: V3, fov: number) => {
+      const d = dist(pos, cara);
+      const f = (2 * Math.atan(0.8 / d) * 180) / Math.PI; // ~1.6 m visibles: cara y pecho
+      return Math.min(fov * 0.62, Math.max(fov * 0.38, f));
+    };
+    if (t.zoom === 'in') {
+      const dz = Math.round(Math.min(30, Math.max(14, len * 0.4)));
+      const pz = lerp3(K0.pos as V3, K1.pos as V3, dz / len);
+      const fz = fovCara(pz, K0.fov);
+      t.camara = [
+        K0,
+        { f: t.a + dz, pos: pz, look: mira, fov: fz, curva: 'salida' },
+        { f: K1.f, pos: K1.pos, look: mira, fov: fz * 0.93 },
+      ];
+    } else {
+      const dz = Math.round(Math.min(45, Math.max(18, len * 0.5)));
+      const u = dz / len;
+      const fz = fovCara(K0.pos as V3, K0.fov);
+      t.camara = [
+        { f: K0.f, pos: K0.pos, look: mira, fov: fz },
+        { f: t.a + dz, pos: lerp3(K0.pos as V3, K1.pos as V3, u), look: lerp3(K0.look as V3, K1.look as V3, u), fov: K0.fov + (K1.fov - K0.fov) * u, curva: 'salida' },
+        K1,
+      ];
+    }
+    t.dof = { cInf: Math.max(t.dof.cInf, t.id === 't1' ? 6 : 16), foco: cara };
+  }
+}

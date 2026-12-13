@@ -226,7 +226,7 @@ def whoosh(t_pico, g=1.0, lento=False):
 
 # whoosh en cada destello y en cada arranque fuerte de cámara (curva 'salida'), whoosh lento en los fundidos
 for t in P['tomas']:
-    if t.get('entrada') == 'destello':
+    if t.get('entrada') in ('destello', 'corte'):
         whoosh(t['a'] / FPS, 1.0)
     elif t.get('entrada', 'fundido') == 'fundido' and t['a'] > 0:
         whoosh(t['a'] / FPS + 0.05, 0.5, lento=True)
@@ -234,6 +234,10 @@ for t in P['tomas']:
     for i in range(1, len(k)):
         if k[i].get('curva') == 'salida':
             whoosh(k[i - 1]['f'] / FPS + 0.12, 0.8)
+# whoosh en cada zoom grande de toma (arranca rápido: el pico cae a los ~6 cuadros)
+for t in P['tomas']:
+    if t.get('zoom'):
+        whoosh(t['a'] / FPS + 0.2, 0.85)
 # whoosh corto en cada zoom de golpe sobre una palabra
 for t in P['tomas']:
     for z in t.get('zooms', []):
