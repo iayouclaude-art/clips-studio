@@ -1,14 +1,15 @@
 // Fotos sueltas para revisar el look (paso 9 de la skill; basado en plantillas/scripts/fotos.mjs).
-// uso: node herramientas/fotos.mjs <Composición> <prefijo> <f,f,...> [escala del motor]
+// uso: node herramientas/fotos.mjs <Composición> <prefijo> <f,f,...> [escala del motor] [proyecto.json a medida]
 import { bundle } from '@remotion/bundler';
 import { renderStill, selectComposition } from '@remotion/renderer';
 import path from 'node:path';
-const [id, prefix, frames, escala = '0.5'] = process.argv.slice(2);
+import { readFileSync } from 'node:fs';
+const [id, prefix, frames, escala = '0.5', proyectoJson] = process.argv.slice(2);
 const B = '/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell';
 const chromiumOptions = { gl: 'swangle' };
 const serveUrl = await bundle({ entryPoint: path.resolve('src/index.ts'), publicDir: path.resolve('public') });
 const base = await selectComposition({ serveUrl, id, chromiumOptions, browserExecutable: B });
-const inputProps = { ...base.props, escala: Number(escala) };
+const inputProps = { ...base.props, escala: Number(escala), ...(proyectoJson ? { proyecto: JSON.parse(readFileSync(proyectoJson, 'utf8')) } : {}) };
 const composition = { ...base, props: inputProps };
 const onBrowserLog = (l) => { if (l.type === 'error' || l.type === 'warning') console.log('[' + l.type + ']', l.text.slice(0, 300)); };
 for (const f of frames.split(',').map(Number)) {
