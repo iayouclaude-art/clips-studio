@@ -1,0 +1,138 @@
+"""Voz del narrador con ElevenLabs (paso 3 de la skill, voz de pago): genera voz.wav, palabras.json y envolvente.json
+con el mismo formato que voz.py, pero con los tiempos por palabra que da la propia API (endpoint with-timestamps:
+inicio y fin de cada carácter), así voz y subtítulos quedan sincronizados sin estimar.
+
+Uso: python voz_elevenlabs.py <carpeta del vídeo> <voice_id> [velocidad 0.7-1.2] [modelo]
+     (ejemplo: src/videos/lustig cjVigY5qzO86Huf0OWal 1.1)
+
+La clave NO va en el código ni en variables: el proxy del entorno la añade a las peticiones a api.elevenlabs.io.
+Gasta créditos de la cuenta (≈ 1 crédito por carácter con eleven_multilingual_v2).
+"""
+import base64
+import json
+import os
+import subprocess
+import sys
+import tempfile
+
+import numpy as np
+import soundfile as sf
+
+FPS = 30
+SR_OUT = 48000
+INICIO = 0.07  # la voz arranca en el cuadro 2, como la referencia
+# silencio máximo entre palabras (la skill pide voz de corrido, casi sin silencios): tras punto, tras coma, resto
+PAUSA_MAX = {"fin": 0.34, "coma": 0.17, "nada": 0.07}
+PUNT = ".,;:!?…\"“”«»'’()"
+
+
+def main():
+    carpeta = sys.argv[1]
+    voz = sys.argv[2]
+    vel = float(sys.argv[3]) if len(sys.argv) > 3 else 1.1
+    modelo = sys.argv[4] if len(sys.argv) > 4 else "eleven_multilingual_v2"
+    g = json.load(open(os.path.join(carpeta, "guion.json")))
+    tokens = [t for f in g["frases"] for t in f["texto"].split() if t]
+    texto = " ".join(tokens)
+    cuerpo = {
+        "text": texto,
+        "model_id": modelo,
+        # narrador expresivo como el de la referencia: poca estabilidad y algo de estilo
+        "voice_settings": {"stability": 0.38, "similarity_boost": 0.8, "style": 0.35, "use_speaker_boost": True, "speed": vel},
+    }
+    tmp = tempfile.mkdtemp()
+    # la respuesta se guarda en out/ (con el texto, la voz y los ajustes en el nombre): repetir no gasta créditos
+    import hashlib
+    clave = hashlib.sha1(json.dumps([cuerpo, voz], sort_keys=True).encode()).hexdigest()[:12]
+    os.makedirs("out/elevenlabs", exist_ok=True)
+    resp = os.path.join("out/elevenlabs", f"{os.path.basename(carpeta.rstrip('/'))}_{clave}.json")
+    if not os.path.exists(resp):
+        req = os.path.join(tmp, "req.json")
+        json.dump(cuerpo, open(req, "w"), ensure_ascii=False)
+        url = f"https://api.elevenlabs.io/v1/text-to-speech/{voz}/with-timestamps?output_format=mp3_44100_128"
+        code = subprocess.run(["curl", "-s", "-m", "180", "-o", resp + ".tmp", "-w", "%{http_code}", "-X", "POST", url,
+                               "-H", "Content-Type: application/json", "--data-binary", "@" + req],
+                              capture_output=True, text=True).stdout
+        d = json.load(open(resp + ".tmp"))
+        if code != "200" or "audio_base64" not in d:
+            sys.exit(f"ElevenLabs respondió {code}: {json.dumps(d)[:400]}")
+        os.replace(resp + ".tmp", resp)
+    d = json.load(open(resp))
+    mp3 = os.path.join(tmp, "voz.mp3")
+    open(mp3, "wb").write(base64.b64decode(d["audio_base64"]))
+    wav = os.path.join(tmp, "voz48.wav")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", mp3, "-ac", "1", "-ar", str(SR_OUT), wav], check=True)
+    x, _ = sf.read(wav, dtype="float32")
+
+    al = d["alignment"]
+    chars, c0, c1 = al["characters"], al["character_start_times_seconds"], al["character_end_times_seconds"]
+    if "".join(chars) != texto:
+        sys.exit("la alineación no coincide con el texto enviado")
+    # palabras: tramos de caracteres entre espacios; el tiempo va de la primera a la última letra (sin puntuación)
+    pal, i = [], 0
+    for tok in tokens:
+        idx = list(range(i, i + len(tok)))
+        letras = [k for k in idx if chars[k] not in PUNT] or idx
+        pal.append((tok, c0[letras[0]], c1[letras[-1]]))
+        i += len(tok) + 1
+    # acortar silencios largos entre palabras: se quita el exceso del centro del hueco (fundido de 8 ms)
+    cortes = []
+    for k in range(len(pal) - 1):
+        tok, a, b = pal[k]
+        hueco = pal[k + 1][1] - b
+        tipo = "fin" if tok.rstrip("\"”»'").endswith((".", "?", "!", "…")) else "coma" if tok.rstrip("\"”»'").endswith((",", ";", ":")) else "nada"
+        exceso = hueco - PAUSA_MAX[tipo]
+        if exceso > 0.02:
+            mid = b + hueco / 2
+            cortes.append((mid - exceso / 2, mid + exceso / 2))
+    if cortes:
+        fade = int(0.008 * SR_OUT)
+        trozos, ult = [], 0
+        for ca, cb in cortes:
+            ia, ib = int(ca * SR_OUT), int(cb * SR_OUT)
+            t = x[ult:ia].copy()
+            if len(t) > fade:
+                t[-fade:] *= np.linspace(1, 0, fade)
+            if ult > 0 and len(t) > fade:
+                t[:fade] *= np.linspace(0, 1, fade)
+            trozos.append(t)
+            ult = ib
+        t = x[ult:].copy()
+        if len(t) > fade:
+            t[:fade] *= np.linspace(0, 1, fade)
+        trozos.append(t)
+        x = np.concatenate(trozos)
+
+        def mover(t):
+            return t - sum(min(cb, max(ca, t)) - ca for ca, cb in cortes)
+
+        pal = [(tok, mover(a), mover(b)) for tok, a, b in pal]
+    # que la primera palabra empiece en INICIO: recorta o añade silencio al principio
+    desp = INICIO - pal[0][1]
+    if desp < 0:
+        x = x[int(-desp * SR_OUT):]
+    else:
+        x = np.concatenate([np.zeros(int(desp * SR_OUT), dtype=np.float32), x])
+    x /= max(1e-6, np.abs(x).max()) / 0.9
+    sf.write(os.path.join(carpeta, "voz.wav"), x, SR_OUT, subtype="PCM_24")
+
+    palabras = []
+    for tok, a, b in pal:
+        t0, t1 = a + desp, b + desp
+        fa = int(round(t0 * FPS))
+        palabras.append({"w": tok, "t0": round(t0, 3), "t1": round(t1, 3), "a": fa, "b": max(fa + 1, int(round(t1 * FPS)))})
+    n = int(np.ceil(len(x) / SR_OUT * FPS)) + 2
+    env = []
+    for f in range(n):
+        seg = x[int(f / FPS * SR_OUT):int((f + 1) / FPS * SR_OUT)]
+        env.append(float(np.sqrt(np.mean(seg**2))) if len(seg) else 0.0)
+    env = np.array(env)
+    env = np.clip(env / (np.percentile(env[env > 0], 95) + 1e-9), 0, 1)
+    json.dump(palabras, open(os.path.join(carpeta, "palabras.json"), "w"), ensure_ascii=False, indent=0)
+    json.dump([round(v, 3) for v in env.tolist()], open(os.path.join(carpeta, "envolvente.json"), "w"))
+    hablado = palabras[-1]["t1"] - palabras[0]["t0"]
+    print(f"voz: {len(x) / SR_OUT:.2f} s, {len(palabras)} palabras, {len(palabras) / hablado:.2f} palabras/s, {len(texto)} caracteres, {len(cortes)} silencios acortados")
+
+
+if __name__ == "__main__":
+    main()
