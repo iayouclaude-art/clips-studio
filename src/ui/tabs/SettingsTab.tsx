@@ -30,9 +30,9 @@ function stopMusicPreview() {
 /** Estilo de Shorts de dibujos: personajes cartoon, colores vivos, subtítulos de 1–2 palabras. */
 function applyCartoonLook(x: ProjectSettings) {
   x.look.charStyle = 'cartoon';
-  x.look.grade = 'brillante';
+  x.look.grade = x.look.engine === 'skill' ? 'ninguno' : 'brillante';
   x.look.grain = 0;
-  x.look.vignette = 0.12;
+  x.look.vignette = x.look.engine === 'skill' ? 0 : 0.12;
   x.look.bloom = true;
   x.look.letterbox = false;
   x.look.sharpenCharacters = true;
@@ -46,6 +46,19 @@ function applyCartoonLook(x: ProjectSettings) {
   x.subtitles.position = 0.66;
   x.subtitles.animation = 'pop';
   x.fps = 30;
+}
+
+/** Cambia de motor y deja el color a juego: el de la skill ya trae su propio etalonaje (sin filtros encima). */
+function setEngine(x: ProjectSettings, v: 'skill' | 'clasico') {
+  x.look.engine = v;
+  if (v === 'skill') {
+    x.look.grade = 'ninguno';
+    x.look.vignette = 0;
+    x.look.grain = 0;
+  } else {
+    x.look.grade = 'brillante';
+    x.look.vignette = 0.12;
+  }
 }
 
 export function SettingsTab() {
@@ -65,42 +78,63 @@ export function SettingsTab() {
       </Section>
       <SubtitleSection s={s} up={up} />
       <Section title="Aspecto cinematográfico" icon="🎞️">
+        <Field label="Motor de animación">
+          <Seg
+            value={s.look.engine ?? 'clasico'}
+            options={[
+              { value: 'skill', label: 'Caricatura 3D (skill)' },
+              { value: 'clasico', label: 'Clásico' },
+            ]}
+            onChange={(v) => up((x) => setEngine(x, v))}
+          />
+        </Field>
+        <div className="tiny muted">
+          {(s.look.engine ?? 'clasico') === 'skill'
+            ? 'Motor de la skill «shorts-animados-3d»: personajes de caricatura dentro del 3D, con luz y sombra del escenario, contorno de tinta, desenfoque de cámara y color de cine.'
+            : 'Motor anterior: personajes dibujados encima del escenario 3D.'}
+        </div>
         <button className="btn block" onClick={() => up(applyCartoonLook)}>
           ✨ Aplicar estilo «dibujos animados» de un toque
         </button>
         <div className="tiny muted">Personajes cartoon, colores brillantes sin grano, subtítulos blancos con borde negro de 1–2 palabras y 30 fps. Se puede deshacer.</div>
-        <Field label="Estilo de personajes">
-          <Seg
-            value={s.look.charStyle ?? 'cartoon'}
-            options={[
-              { value: 'cartoon', label: 'Cartoon (cabeza grande)' },
-              { value: 'clasico', label: 'Clásico (palitos)' },
-            ]}
-            onChange={(v) => up((x) => void (x.look.charStyle = v))}
-          />
-        </Field>
-        <Toggle
-          label="Igualar luz y color entre escenas"
-          checked={s.look.matchScenes !== false}
-          onChange={(v) => up((x) => void (x.look.matchScenes = v))}
-          hint="Mide cada escenario y corrige su brillo y su tono para que todas las escenas parezcan del mismo vídeo. La noche y el atardecer conservan su ambiente."
-        />
-        <Slider
-          label="Temperatura de color"
-          value={s.look.warmth ?? 0.15}
-          min={-1}
-          max={1}
-          step={0.05}
-          format={(v) => (Math.abs(v) < 0.03 ? 'Neutra' : v < 0 ? `Fría ${Math.round(-v * 100)}%` : `Cálida ${Math.round(v * 100)}%`)}
-          onChange={(v) => up((x) => void (x.look.warmth = v))}
-        />
-        {s.look.matchScenes === false && <div className="tiny muted">La temperatura solo se aplica con «Igualar luz y color» activado.</div>}
+        {(s.look.engine ?? 'clasico') === 'clasico' && (
+          <>
+            <Field label="Estilo de personajes">
+              <Seg
+                value={s.look.charStyle ?? 'cartoon'}
+                options={[
+                  { value: 'cartoon', label: 'Cartoon (cabeza grande)' },
+                  { value: 'clasico', label: 'Clásico (palitos)' },
+                ]}
+                onChange={(v) => up((x) => void (x.look.charStyle = v))}
+              />
+            </Field>
+            <Toggle
+              label="Igualar luz y color entre escenas"
+              checked={s.look.matchScenes !== false}
+              onChange={(v) => up((x) => void (x.look.matchScenes = v))}
+              hint="Mide cada escenario y corrige su brillo y su tono para que todas las escenas parezcan del mismo vídeo. La noche y el atardecer conservan su ambiente."
+            />
+            <Slider
+              label="Temperatura de color"
+              value={s.look.warmth ?? 0.15}
+              min={-1}
+              max={1}
+              step={0.05}
+              format={(v) => (Math.abs(v) < 0.03 ? 'Neutra' : v < 0 ? `Fría ${Math.round(-v * 100)}%` : `Cálida ${Math.round(v * 100)}%`)}
+              onChange={(v) => up((x) => void (x.look.warmth = v))}
+            />
+            {s.look.matchScenes === false && <div className="tiny muted">La temperatura solo se aplica con «Igualar luz y color» activado.</div>}
+          </>
+        )}
         <Select label="Corrección de color" value={s.look.grade} options={GRADES} onChange={(v) => up((x) => void (x.look.grade = v))} />
         <Slider label="Grano de película" value={s.look.grain} min={0} max={1} step={0.05} format={(v) => Math.round(v * 100) + '%'} onChange={(v) => up((x) => void (x.look.grain = v))} />
         <Slider label="Viñeta" value={s.look.vignette} min={0} max={1} step={0.05} format={(v) => Math.round(v * 100) + '%'} onChange={(v) => up((x) => void (x.look.vignette = v))} />
         <Toggle label="Brillo (bloom) en luces" checked={s.look.bloom} onChange={(v) => up((x) => void (x.look.bloom = v))} />
         <Toggle label="Bandas de cine" checked={s.look.letterbox} onChange={(v) => up((x) => void (x.look.letterbox = v))} />
-        <Toggle label="Sombra suave detrás de los personajes (los separa del fondo)" checked={s.look.sharpenCharacters} onChange={(v) => up((x) => void (x.look.sharpenCharacters = v))} />
+        {(s.look.engine ?? 'clasico') === 'clasico' && (
+          <Toggle label="Sombra suave detrás de los personajes (los separa del fondo)" checked={s.look.sharpenCharacters} onChange={(v) => up((x) => void (x.look.sharpenCharacters = v))} />
+        )}
       </Section>
       <Section title="Calidad y marca de agua" icon="⚙️">
         <Field label="Calidad de los escenarios 3D">
