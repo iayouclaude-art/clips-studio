@@ -1,0 +1,183 @@
+:root {
+  --fondo: #14151f;
+  --panel: #1e2030;
+  --panel2: #272a3d;
+  --texto: #eceaf2;
+  --suave: #a7a5b8;
+  --acento: #ffd84a;
+  --acento2: #ff7a59;
+  --borde: #34374d;
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+}
+button,
+select,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.cabecera {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--borde);
+  background: var(--panel);
+}
+.cabecera h1 {
+  font-size: 20px;
+  margin: 0;
+  color: var(--acento);
+}
+.cabecera .sub {
+  color: var(--suave);
+  font-size: 14px;
+}
+.cuerpo {
+  display: flex;
+  gap: 18px;
+  padding: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.col-video {
+  flex: 0 1 420px;
+  min-width: 280px;
+}
+.col-panel {
+  flex: 1 1 340px;
+  max-width: 620px;
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.col-panel h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+.nota {
+  color: var(--suave);
+  font-size: 13px;
+  margin: 2px 0;
+}
+.reproductor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pantalla {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  background: #000;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--borde);
+}
+.pantalla .lienzo {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.pantalla .aviso {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(10, 10, 18, 0.75);
+  font-size: 15px;
+  z-index: 2;
+}
+.controles {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.controles input[type='range'] {
+  flex: 1;
+  accent-color: var(--acento);
+}
+.controles.pequeno {
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.tiempo {
+  font-variant-numeric: tabular-nums;
+  color: var(--suave);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.btn {
+  background: var(--panel2);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.btn:hover:not(:disabled) {
+  border-color: var(--acento);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.btn.grande {
+  width: 48px;
+  height: 40px;
+  font-size: 16px;
+}
+.btn.primario {
+  background: var(--acento);
+  color: #1a1408;
+  border-color: var(--acento);
+  font-weight: 700;
+}
+select {
+  background: var(--panel2);
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  padding: 3px 6px;
+}
+.tomas {
+  padding-left: 0;
+  list-style: none;
+  margin: 10px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tomas li {
+  background: var(--panel2);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 14px;
+}
+.tomas li.activa {
+  border-color: var(--acento);
+}
+@media (max-width: 700px) {
+  .cuerpo {
+    padding: 10px;
+  }
+  .col-video {
+    flex-basis: 100%;
+  }
+}
