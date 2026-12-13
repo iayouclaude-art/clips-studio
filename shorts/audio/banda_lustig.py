@@ -355,7 +355,7 @@ duck = dbg(np.interp(np.arange(N) / SR, np.arange(nc) / ctrl, -3.0 * env))
 mus = mus * duck[None, :]
 mus *= dbg(Lv - 10.0 - integrated(mus))
 amb = AMB * dbg(Lv - 20.0 - integrated(AMB))
-efx = S * dbg(Lv - 12.0 - integrated(S))
+efx = S * dbg(Lv - 10.0 - integrated(S))
 efx += amb
 mix0 = VOZ + mus + efx
 c = dbg(-1.2)
@@ -384,6 +384,6 @@ write_wav(OUT, mix, 24)
 base = os.path.splitext(OUT)[0]
 for nombre, s in (('voz', VOZ), ('musica', mus), ('efectos', efx)):
     write_wav(f'{base}_{nombre}.wav', s * dbg(gan), 24)
-print(f'voz {integrated(VOZ):.1f} | música {integrated(mus):.1f} | efectos {integrated(S * dbg(Lv - 12.0 - integrated(S))):.1f} | '
+print(f'voz {integrated(VOZ):.1f} | música {integrated(mus):.1f} | efectos {integrated(S * dbg(Lv - 10.0 - integrated(S))):.1f} | '
       f'ambiente {integrated(amb):.1f} LUFS (antes del master)')
 print(f'mezcla {integrated(mix):.2f} LUFS, pico real {true_peak(mix):.2f} dBTP, {N / SR:.3f} s')
