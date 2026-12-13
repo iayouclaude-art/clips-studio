@@ -17,4 +17,12 @@ for ((a=0; a<T; a+=N)); do
     --browser-executable="$B" --gl=swangle --concurrency=4 --timeout=300000 --log=error || { echo "falló $a-$b"; exit 1; }
   mv "$f.tmp.mp4" "$f"
 done
-ffmpeg -y -loglevel error -f concat -safe 0 -i out/trozos/lista.txt -c copy out/${C}_mudo.mp4 && echo "listo out/${C}_mudo.mp4 $(date +%T)"
+# Remotion mete una pista de audio muda un poco más larga que el vídeo (10.048 s contra 10.000 s): si se junta tal
+# cual, cada unión deja un hueco de 0.048 s que se ve como un cuadro repetido y desfasa la voz. Se juntan solo los vídeos.
+mkdir -p out/trozos/v
+: > out/trozos/v/lista.txt
+while read -r _ q; do q=${q//\'/}
+  ffmpeg -y -loglevel error -i "out/trozos/$q" -map 0:v:0 -c copy "out/trozos/v/$q" || { echo "falló quitar audio $q"; exit 1; }
+  echo "file '$q'" >> out/trozos/v/lista.txt
+done < out/trozos/lista.txt
+ffmpeg -y -loglevel error -f concat -safe 0 -i out/trozos/v/lista.txt -c copy out/${C}_mudo.mp4 && echo "listo out/${C}_mudo.mp4 $(date +%T)"
