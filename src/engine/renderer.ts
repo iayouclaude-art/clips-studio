@@ -4,7 +4,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import type { Action, CharacterDef, ColorGrade, Project, Scene, SceneActor } from '../types';
+import type { Action, CharacterDef, ColorGrade, Project, Scene, SceneActor, SceneEnv } from '../types';
 import { clamp, ease, lerp, noise1, seedFrom } from '../util/math';
 import { applyCamera, computeCamera, DOF_SHOT, evalKeys, type CamState, type Focus } from './camera';
 import { computePose } from './poses';
@@ -49,6 +49,34 @@ const GRADE_FILTER: Record<ColorGrade, string> = {
   retro: 'sepia(0.38) saturate(0.85) contrast(1.12)',
   ninguno: 'none',
 };
+
+/**
+ * Aspecto común a todo el vídeo: cada escenario se mide una vez desde un encuadre estándar y se
+ * corrige su exposición y su balance de blancos para que todas las escenas compartan brillo y
+ * temperatura de color (la noche y el atardecer conservan su ambiente, pero sin quedar apagados).
+ */
+interface Calib {
+  key: string;
+  exp: number;
+  gains: [number, number, number];
+  /** Medidas tras corregir (para pruebas): luminancia media y relación R/B. */
+  L: number;
+  rb: number;
+}
+
+/** Brillo medio (0-255) y relación rojo/azul a los que se lleva cada tipo de escenario. */
+export function lookTarget(env: SceneEnv, warmth: number): { L: number; rb: number } {
+  const night = env.time === 'noche';
+  const evening = env.time === 'atardecer';
+  let L = night ? 84 : evening ? 108 : 118;
+  // lugares oscuros por naturaleza: más oscuros que el día, pero nunca negros
+  if (env.preset === 'cueva' || env.preset === 'espacio' || env.preset === 'escenario') L = Math.min(L, 80);
+  // lugares claros por naturaleza (nieve, arena, plató blanco): algo más luminosos
+  if (!night && (env.preset === 'montana' || env.preset === 'estudio' || env.preset === 'playa' || env.preset === 'desierto')) L += 14;
+  let rb = evening ? 1.32 : night ? 0.8 : 1.06;
+  rb *= 1 + clamp(warmth, -1, 1) * 0.22;
+  return { L, rb };
+}
 
 export interface ActorFrame {
   actor: SceneActor;
@@ -99,6 +127,8 @@ export class StudioRenderer {
   private charCtx: C2D;
   private grain: HTMLCanvasElement[] = [];
   private shadowPools = new WeakMap<BuiltSet, THREE.Mesh[]>();
+  private calibs = new WeakMap<BuiltSet, Calib>();
+  private probe = canvas(18, 32);
   project: Project | null = null;
   timeline: Timeline = { scenes: [], total: 0.1 };
   track: SubChunk[] = [];
@@ -217,6 +247,109 @@ export class StudioRenderer {
       this.setOrder.push(k);
     }
     return s;
+  }
+
+  /**
+   * Mide el escenario desde un encuadre estándar (sin personajes) y calcula la corrección de
+   * exposición y de balance de blancos que lo lleva al aspecto común del vídeo. Se hace una vez por
+   * escenario; el resultado no depende de la cámara de la escena, así que vista previa y vídeo
+   * exportado coinciden.
+   */
+  private calibrate(set: BuiltSet, env: SceneEnv): Calib {
+    const look = this.project!.settings.look;
+    const match = look.matchScenes !== false && env.preset !== 'imagen';
+    const warmth = look.warmth ?? 0.15;
+    const key = `${match ? 1 : 0}|${warmth.toFixed(2)}|${this.glW}x${this.glH}`;
+    const prev = this.calibs.get(set);
+    if (prev && prev.key === key) return prev;
+    const res: Calib = { key, exp: 1, gains: [1, 1, 1], L: 0, rb: 1 };
+    if (!match) {
+      this.calibs.set(set, res);
+      return res;
+    }
+    const target = lookTarget(env, warmth);
+    const cam = this.camera;
+    const saved = { pos: cam.position.clone(), quat: cam.quaternion.clone(), fov: cam.fov };
+    // dos encuadres estándar del centro del escenario: plano americano y plano medio (más suelo)
+    const views: [number, number, number, number, number, number][] = [
+      [0, 1.55, 5.4, 0, 1.05, -0.8],
+      [0.4, 1.25, 3.4, 0, 0.95, -0.8],
+    ];
+    cam.fov = 50;
+    cam.up.set(0, 1, 0);
+    set.update(0);
+    const pc = this.probe.getContext('2d', { willReadFrequently: true })!;
+    // se mide con la misma cadena que el vídeo (bloom incluido): las ventanas y farolas iluminadas
+    // de noche suman mucho brillo y sin el bloom la corrección se pasaba
+    const composer = this.ensureComposer(look.bloom && this.quality >= 1);
+    if (composer && this.renderPass && this.bloom) {
+      this.bloom.threshold = set.bloom.threshold;
+      this.bloom.strength = set.bloom.strength;
+      this.renderPass.scene = set.scene;
+      this.renderPass.camera = cam;
+    }
+    const measure = (exp: number) => {
+      this.gl.toneMappingExposure = set.exposure * exp;
+      let r = 0;
+      let g = 0;
+      let b = 0;
+      let n = 0;
+      for (const v of views) {
+        cam.position.set(v[0], v[1], v[2]);
+        cam.lookAt(v[3], v[4], v[5]);
+        cam.updateProjectionMatrix();
+        cam.updateMatrixWorld();
+        if (composer) composer.render();
+        else this.gl.render(set.scene, cam);
+        pc.clearRect(0, 0, this.probe.width, this.probe.height);
+        pc.drawImage(this.gl.domElement, 0, 0, this.probe.width, this.probe.height);
+        const d = pc.getImageData(0, 0, this.probe.width, this.probe.height).data;
+        for (let i = 0; i < d.length; i += 4) {
+          r += d[i];
+          g += d[i + 1];
+          b += d[i + 2];
+        }
+        n += d.length / 4;
+      }
+      return { r: r / n, g: g / n, b: b / n };
+    };
+    const lum = (c: { r: number; g: number; b: number }, gn: [number, number, number]) => 0.2126 * c.r * gn[0] + 0.7152 * c.g * gn[1] + 0.0722 * c.b * gn[2];
+    let exp = 1;
+    let gains: [number, number, number] = [1, 1, 1];
+    let m = measure(exp);
+    for (let it = 0; it < 4; it++) {
+      // balance de blancos parcial: acerca la relación R/B a la del aspecto común
+      const rb = (m.r + 1) / (m.b + 1);
+      const d = clamp(Math.pow(target.rb / rb, 0.75), 0.72, 1.38);
+      const gr = Math.sqrt(d);
+      const gb = 1 / Math.sqrt(d);
+      const mx = Math.max(gr, 1, gb);
+      gains = [gr / mx, 1 / mx, gb / mx];
+      const L = lum(m, gains);
+      if (Math.abs(L - target.L) < 3) break;
+      // exposición: la respuesta (ACES + sRGB) no es lineal, se corrige con una potencia
+      // de noche se sube menos: más exposición quema las luces y se pierde el ambiente
+      exp = clamp(exp * Math.pow(target.L / Math.max(4, L), 1.5), 0.55, env.time === 'noche' ? 1.6 : 2.2);
+      m = measure(exp);
+    }
+    res.exp = exp;
+    res.gains = gains;
+    res.L = lum(m, gains);
+    res.rb = (m.r * gains[0] + 1) / (m.b * gains[2] + 1);
+    cam.position.copy(saved.pos);
+    cam.quaternion.copy(saved.quat);
+    cam.fov = saved.fov;
+    cam.updateProjectionMatrix();
+    cam.updateMatrixWorld();
+    this.calibs.set(set, res);
+    return res;
+  }
+
+  /** Corrección aplicada a una escena (para pruebas). */
+  lookOf(index: number): Calib | null {
+    const sc = this.project?.scenes[index];
+    if (!sc) return null;
+    return this.calibrate(this.getSet(sc), sc.env);
   }
 
   /** Construye por adelantado los escenarios de todas las escenas (evita tirones). */
@@ -459,6 +592,7 @@ export class StudioRenderer {
     const p = this.project!;
     const sc = ts.scene;
     const set = this.getSet(sc);
+    const calib = this.calibrate(set, sc.env);
     const frames = this.actorFrames(ts, lt);
     const { cs } = this.cameraFor(ts, lt, frames);
     applyCamera(this.camera, cs);
@@ -502,7 +636,7 @@ export class StudioRenderer {
 
     // render 3D
     const flash = set.lightning ? lightningFlash(globalT) : 0;
-    this.gl.toneMappingExposure = set.exposure * (1 + flash * 0.8);
+    this.gl.toneMappingExposure = set.exposure * calib.exp * (1 + flash * 0.8);
     const composer = this.ensureComposer(p.settings.look.bloom && this.quality >= 1);
     if (composer && this.renderPass) {
       if (this.bloom) {
@@ -528,6 +662,14 @@ export class StudioRenderer {
       target.filter = `blur(${blur.toFixed(1)}px)`;
       target.drawImage(this.gl.domElement, 0, 0, W, H);
       target.filter = 'none';
+    }
+    // balance de blancos común (solo al fondo: los personajes conservan siempre sus colores)
+    const [gr, gg, gb] = calib.gains;
+    if (gr < 0.995 || gg < 0.995 || gb < 0.995) {
+      target.globalCompositeOperation = 'multiply';
+      target.fillStyle = `rgb(${Math.round(gr * 255)},${Math.round(gg * 255)},${Math.round(gb * 255)})`;
+      target.fillRect(0, 0, W, H);
+      target.globalCompositeOperation = 'source-over';
     }
     target.restore();
 

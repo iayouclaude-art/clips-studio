@@ -589,6 +589,26 @@ export function car(color: string, night: boolean) {
   return g;
 }
 
+/**
+ * Deforma una geometría de forma orgánica SIN romperla: las geometrías de three.js no están indexadas
+ * (cada triángulo lleva sus propios vértices), así que el desplazamiento se calcula a partir de la
+ * posición y los vértices compartidos se mueven igual. Antes cada copia se movía por separado y
+ * aparecían grietas, picos y triángulos negros.
+ */
+export function lumpy(geo: THREE.BufferGeometry, min: number, range: number, seed: number, squashY = 1) {
+  const pos = geo.attributes.position;
+  for (let k = 0; k < pos.count; k++) {
+    const x = pos.getX(k);
+    const y = pos.getY(k);
+    const z = pos.getZ(k);
+    const h = Math.sin(Math.round(x * 997) * 12.9898 + Math.round(y * 997) * 78.233 + Math.round(z * 997) * 37.719 + seed * 0.618) * 43758.5453;
+    const f = min + (h - Math.floor(h)) * range;
+    pos.setXYZ(k, x * f, y * f * squashY, z * f);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
 export function tree(seed: number, scale = 1, color = '#3d6b2a') {
   const g = new THREE.Group();
   const r = rng(seed);
@@ -598,13 +618,7 @@ export function tree(seed: number, scale = 1, color = '#3d6b2a') {
   const c = new THREE.Color(color);
   for (let i = 0; i < 7; i++) {
     const col = c.clone().offsetHSL((r() - 0.5) * 0.04, 0, (r() - 0.5) * 0.12);
-    const geo = new THREE.IcosahedronGeometry(0.9 + r() * 0.6, 2);
-    const pos = geo.attributes.position;
-    for (let k = 0; k < pos.count; k++) {
-      const f = 0.82 + r() * 0.3;
-      pos.setXYZ(k, pos.getX(k) * f, pos.getY(k) * f, pos.getZ(k) * f);
-    }
-    geo.computeVertexNormals();
+    const geo = lumpy(new THREE.IcosahedronGeometry(0.9 + r() * 0.6, 2), 0.86, 0.22, seed * 7 + i);
     const blob = mesh(geo, std(`#${col.getHexString()}`, { roughness: 0.9, flatShading: true }), (r() - 0.5) * 1.6, trunkH + 0.3 + r() * 1.3, (r() - 0.5) * 1.6);
     g.add(blob);
   }
@@ -646,13 +660,7 @@ export function bush(seed: number, scale = 1, color = '#3f6f2a') {
 
 export function rock(seed: number, scale = 1, color = '#77716a') {
   const r = rng(seed);
-  const geo = new THREE.DodecahedronGeometry(0.6, 1);
-  const pos = geo.attributes.position;
-  for (let k = 0; k < pos.count; k++) {
-    const f = 0.75 + r() * 0.45;
-    pos.setXYZ(k, pos.getX(k) * f, pos.getY(k) * f * 0.7, pos.getZ(k) * f);
-  }
-  geo.computeVertexNormals();
+  const geo = lumpy(new THREE.DodecahedronGeometry(0.6, 1), 0.78, 0.4, seed + r() * 100, 0.7);
   const m = mesh(geo, texMat(tex.rock(color), { roughness: 0.95, flatShading: true, bumpScale: 3 }), 0, 0.2 * scale, 0);
   m.scale.setScalar(scale);
   return m;

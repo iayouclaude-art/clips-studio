@@ -33,15 +33,22 @@ interface Ctx {
   skyHorizon?: string;
 }
 
-const envCache = new Map<string, THREE.Texture>();
+/** Mapas de entorno del cielo, uno por motor WebGL (ver roomEnv). */
+const skyEnvByRenderer = new WeakMap<THREE.WebGLRenderer, Map<string, THREE.Texture>>();
+/**
+ * Mapa de entorno (reflejos y luz ambiental). Es una textura de la GPU: pertenece al motor WebGL que
+ * la creó y NO sirve en otro. Antes se guardaba una sola para toda la app y el motor de exportación
+ * (distinto del de la vista previa) se quedaba sin reflejos ni luz ambiental: el vídeo exportado
+ * salía distinto de la vista previa. Ahora hay una por motor.
+ */
+const envByRenderer = new WeakMap<THREE.WebGLRenderer, THREE.Texture>();
 function roomEnv(renderer: THREE.WebGLRenderer): THREE.Texture {
-  const k = 'room';
-  let t = envCache.get(k);
+  let t = envByRenderer.get(renderer);
   if (!t) {
     const pm = new THREE.PMREMGenerator(renderer);
     t = pm.fromScene(new RoomEnvironment(), 0.04).texture;
     pm.dispose();
-    envCache.set(k, t);
+    envByRenderer.set(renderer, t);
   }
   return t;
 }
@@ -128,6 +135,8 @@ function addSky(c: Ctx): THREE.Vector3 {
     c.scene.add(skyMesh(cols[0], cols[1], cols[2], sun, cols[3], clouds, c.seed));
   }
   const key = 'sky' + c.time + (stormy ? 's' : '') + (c.seed % 3);
+  let envCache = skyEnvByRenderer.get(c.renderer);
+  if (!envCache) skyEnvByRenderer.set(c.renderer, (envCache = new Map()));
   let env = envCache.get(key);
   if (!env) {
     const pm = new THREE.PMREMGenerator(c.renderer);
@@ -220,24 +229,39 @@ function groundPlane(mat: THREE.Material, size = 400) {
   return g;
 }
 
+/**
+ * Contraluz: luz suave desde detrás y por el lado contrario a la luz principal. Perfila los bordes de
+ * los objetos y separa los planos (esquema de tres luces: principal, relleno y contraluz).
+ */
+function rimLight(c: Ctx, color: string, intensity: number, keyX: number) {
+  const l = new THREE.DirectionalLight(color, intensity);
+  l.position.set((keyX <= 0 ? 1 : -1) * 12, 14, -26);
+  l.castShadow = false;
+  c.scene.add(l);
+  return l;
+}
+
 // ------------------------------------------------------------ Iluminación interior
 function interiorLighting(c: Ctx, opts: { lampsOn?: boolean; warm?: boolean; cold?: boolean } = {}) {
   c.scene.environment = roomEnv(c.renderer);
   if (c.time === 'dia') {
-    c.scene.environmentIntensity = 0.3;
-    hemi(c, opts.cold ? '#eef4ff' : '#fff6ea', '#6b5a48', 0.45);
+    c.scene.environmentIntensity = 0.4;
+    hemi(c, opts.cold ? '#eef4ff' : '#fff6ea', '#6b5a48', 0.55);
     const l = sunLight(c, new THREE.Vector3(-0.55, 0.8, 0.6), opts.cold ? '#f4f8ff' : '#fff1dc', 2.0, 9);
     l.target.position.set(0, 0, -1.5);
+    rimLight(c, '#fff6ea', 0.9, -0.55);
   } else if (c.time === 'atardecer') {
     c.scene.environmentIntensity = 0.3;
-    hemi(c, '#ffd9b0', '#4a3424', 0.5);
+    hemi(c, '#ffd9b0', '#4a3424', 0.55);
     const l = sunLight(c, new THREE.Vector3(-0.85, 0.35, 0.45), '#ffb070', 3.2, 9);
     l.target.position.set(0, 0, -1.5);
+    rimLight(c, '#ffc28a', 1.0, -0.85);
   } else {
     c.scene.environmentIntensity = 0.12;
-    hemi(c, '#5868a8', '#1b1612', 0.22);
+    hemi(c, '#5868a8', '#1b1612', 0.28);
     const l = sunLight(c, new THREE.Vector3(-0.4, 0.7, 0.7), '#a9b8ff', 0.55, 9);
     l.target.position.set(0, 0, -1.5);
+    rimLight(c, '#8fa6ff', 0.45, -0.4);
   }
 }
 
@@ -245,19 +269,22 @@ function exteriorLighting(c: Ctx, groundColor = '#4f5d3a') {
   const stormy = c.weather === 'lluvia' || c.weather === 'tormenta';
   if (c.time === 'noche') {
     addNightSky(c, !stormy);
-    hemi(c, '#4a5b9c', '#14110e', 0.35);
+    hemi(c, '#4a5b9c', '#14110e', 0.4);
     sunLight(c, new THREE.Vector3(-0.35, 0.8, 0.45), '#9fb3ff', 0.7, 16);
+    rimLight(c, '#9fb3ff', 0.55, -0.35);
     fog(c, '#0b1024', 12, 80);
   } else {
     const sun = addSky(c);
     const evening = c.time === 'atardecer';
     c.scene.environmentIntensity = stormy ? 0.3 : evening ? 0.45 : 0.55;
-    hemi(c, evening ? '#ffcf9e' : '#cfe3ff', groundColor, stormy ? 0.6 : evening ? 0.5 : 0.6);
+    // relleno: cielo y rebote del suelo; algo más alto que antes para que las sombras no sean negras
+    hemi(c, evening ? '#ffcf9e' : '#cfe3ff', groundColor, stormy ? 0.7 : evening ? 0.58 : 0.72);
     const dir = sun.clone();
     dir.y = Math.max(dir.y, evening ? 0.18 : 0.55);
     // la luz principal desde delante-lateral para que se lea bien la escena
     dir.z = Math.abs(dir.z) + 0.4;
     sunLight(c, dir, evening ? '#ffb27a' : '#fff4e2', stormy ? 1.1 : evening ? 2.8 : 3.0, 18);
+    rimLight(c, evening ? '#ffb98a' : '#eaf2ff', stormy ? 0.4 : evening ? 1.3 : 1.0, dir.x);
     fog(c, evening ? '#d99a78' : c.skyHorizon ?? '#a9c4e0', 45, 260);
     if (stormy) {
       // cielo encapotado: cubrimos el Sky con una cúpula gris
@@ -489,7 +516,9 @@ const builders: Record<Exclude<EnvPreset, 'imagen'>, Builder> = {
     // acera
     const side = K.texMat(rep(tex.tiles('#a8a29e', '#78716c', 2), 30, 3), { roughness: wet ? 0.3 : 0.85 });
     const sw = K.box(80, 0.16, 6, side, 0, 0.08, 1.2);
-    sw.position.y = -0.08;
+    // la parte de arriba de la acera queda 8 mm sobre el asfalto: antes coincidía con él (parpadeo
+    // de profundidad) y los personajes parecían estar en mitad de la carretera
+    sw.position.y = -0.072;
     c.scene.add(sw);
     const sw2 = K.box(80, 0.18, 5, side, 0, 0.0, -14.5);
     c.scene.add(sw2);
@@ -726,14 +755,9 @@ const builders: Record<Exclude<EnvPreset, 'imagen'>, Builder> = {
     c.scene.environment = roomEnv(c.renderer);
     c.scene.environmentIntensity = 0.05;
     const rockM = K.texMat(rep(tex.rock('#5d554c'), 6, 3), { roughness: 1, bumpScale: 4, side: THREE.BackSide });
-    const geo = new THREE.SphereGeometry(14, 48, 32);
-    const pos = geo.attributes.position;
     const r = c.r;
-    for (let i = 0; i < pos.count; i++) {
-      const f = 0.85 + r() * 0.25;
-      pos.setXYZ(i, pos.getX(i) * f, pos.getY(i) * f * 0.55, pos.getZ(i) * f);
-    }
-    geo.computeVertexNormals();
+    // deformación según la posición: sin grietas en la costura de la esfera
+    const geo = K.lumpy(new THREE.SphereGeometry(14, 48, 32), 0.85, 0.25, c.seed * 13, 0.55);
     const cave = new THREE.Mesh(geo, rockM);
     cave.position.set(0, 2.5, -4);
     cave.receiveShadow = true;
@@ -927,10 +951,11 @@ export function buildSet(renderer: THREE.WebGLRenderer, env: SceneEnv, quality: 
     if (!exterior) exposure = env.time === 'noche' ? 1.0 : 0.82;
     if (env.preset === 'escenario') exposure = 1.1;
     if (env.time === 'noche' || env.preset === 'cueva' || env.preset === 'escenario' || env.preset === 'espacio') {
-      charTint = env.preset === 'escenario' ? 1 : 0.82;
+      // los personajes conservan sus colores: solo se oscurecen un poco para integrarse
+      charTint = env.preset === 'escenario' ? 1 : 0.9;
       charGlow = env.preset === 'escenario' ? 0.2 : 0.55;
     } else if (env.time === 'atardecer') charTint = 0.95;
-    if (env.weather === 'tormenta' || env.weather === 'lluvia') charTint *= 0.9;
+    if (env.weather === 'tormenta' || env.weather === 'lluvia') charTint *= 0.95;
   }
 
   const lightning = env.weather === 'tormenta';
