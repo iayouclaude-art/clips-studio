@@ -122,13 +122,87 @@
     "colorPelo": "#5a4030",
     "edad": "mayor"
    }
+  },
+  {
+   "id": "gente1",
+   "nombre": "Dancer",
+   "papel": "mujer",
+   "rasgos": {
+    "chaqueta": "#8a6a9a",
+    "vestido": true,
+    "sombrero": "cofia",
+    "colorSombrero": "#efe8d8",
+    "pelo": "largo",
+    "colorPelo": "#3a2a1f"
+   }
+  },
+  {
+   "id": "gente2",
+   "nombre": "Dancer",
+   "papel": "hombre",
+   "rasgos": {
+    "chaqueta": "#9a7a3a",
+    "pantalon": "#3a3a4a",
+    "sombrero": "gorro",
+    "colorSombrero": "#5a7a3a",
+    "cara": "bigote",
+    "colorPelo": "#6a4a2a"
+   }
+  },
+  {
+   "id": "gente3",
+   "nombre": "Dancer",
+   "papel": "mujer",
+   "rasgos": {
+    "chaqueta": "#3a7a6a",
+    "vestido": true,
+    "pelo": "mono",
+    "colorPelo": "#b5442a"
+   }
+  },
+  {
+   "id": "gente4",
+   "nombre": "Dancer",
+   "papel": "hombre",
+   "rasgos": {
+    "chaqueta": "#a83a3a",
+    "pantalon": "#4a3a2a",
+    "sombrero": "boina",
+    "colorSombrero": "#3a4a6a",
+    "colorPelo": "#2a2020"
+   }
+  },
+  {
+   "id": "gente5",
+   "nombre": "Dancer",
+   "papel": "mujer",
+   "rasgos": {
+    "chaqueta": "#c8a050",
+    "vestido": true,
+    "sombrero": "cofia",
+    "colorSombrero": "#f4efe2",
+    "colorPelo": "#6a3f24",
+    "edad": "mayor"
+   }
+  },
+  {
+   "id": "gente6",
+   "nombre": "Dancer",
+   "papel": "hombre",
+   "rasgos": {
+    "chaqueta": "#4a5a7a",
+    "pantalon": "#6a5a3a",
+    "cara": "barba",
+    "colorPelo": "#8a6a3a",
+    "robusto": true
+   }
   }
  ],
  "frases": [
   {
    "texto": "In 1518, a woman started dancing in the street… and couldn't stop.",
    "beat": "gancho",
-   "lugar": "pueblo",
+   "lugar": "medieval",
    "hora": "dia",
    "clima": "despejado",
    "actuan": [
@@ -152,15 +226,14 @@
   {
    "texto": "Strasbourg, July. Frau Troffea dances for nearly a week, barely stopping to rest.",
    "beat": "lugar",
-   "lugar": "pueblo",
+   "lugar": "medieval",
    "hora": "dia",
    "clima": "despejado",
    "actuan": [
     {
      "id": "troffea",
      "accion": "bailar",
-     "expr": "tired",
-     "globo": "sudor"
+     "expr": "tired"
     }
    ],
    "plano": "medio",
@@ -169,7 +242,7 @@
   {
    "texto": "Then others join her. First a few dozen. Within a month, as many as four hundred people are dancing in the streets.",
    "beat": "escalada",
-   "lugar": "pueblo",
+   "lugar": "medieval",
    "hora": "dia",
    "clima": "despejado",
    "actuan": [
@@ -192,6 +265,36 @@
      "id": "joven",
      "accion": "bailar",
      "expr": "confused"
+    },
+    {
+     "id": "gente1",
+     "accion": "bailar",
+     "expr": "tired"
+    },
+    {
+     "id": "gente2",
+     "accion": "bailar",
+     "expr": "dazed"
+    },
+    {
+     "id": "gente3",
+     "accion": "bailar",
+     "expr": "scared"
+    },
+    {
+     "id": "gente4",
+     "accion": "bailar",
+     "expr": "laugh"
+    },
+    {
+     "id": "gente5",
+     "accion": "bailar",
+     "expr": "pained"
+    },
+    {
+     "id": "gente6",
+     "accion": "bailar",
+     "expr": "confused"
     }
    ],
    "plano": "general",
@@ -205,7 +308,7 @@
   {
    "texto": "The city asks its doctors what's wrong. Their diagnosis? Hot blood.",
    "beat": "escalada",
-   "lugar": "casa",
+   "lugar": "sala",
    "hora": "dia",
    "clima": "despejado",
    "actuan": [
@@ -226,7 +329,7 @@
   {
    "texto": "And the cure for hot blood… is more dancing.",
    "beat": "escalada",
-   "lugar": "casa",
+   "lugar": "sala",
    "hora": "dia",
    "clima": "despejado",
    "actuan": [
@@ -249,7 +352,7 @@
   {
    "texto": "So the council clears out two guildhalls, builds a wooden stage, and hires a band.",
    "beat": "escalada",
-   "lugar": "pueblo",
+   "lugar": "medieval",
    "hora": "dia",
    "clima": "despejado",
    "actuan": [
@@ -271,7 +374,7 @@
   {
    "texto": "They even pay professional dancers to keep everyone moving.",
    "beat": "escalada",
-   "lugar": "pueblo",
+   "lugar": "medieval",
    "hora": "dia",
    "clima": "despejado",
    "actuan": [
@@ -292,7 +395,7 @@
   {
    "texto": "Luckily, the music keeps the dancers going.",
    "beat": "suerte",
-   "lugar": "pueblo",
+   "lugar": "medieval",
    "hora": "dia",
    "clima": "despejado",
    "actuan": [
@@ -314,7 +417,7 @@
   {
    "texto": "Unluckily… that's exactly the problem. The music pulls in even more dancers, and some collapse from exhaustion.",
    "beat": "desgracia",
-   "lugar": "pueblo",
+   "lugar": "medieval",
    "hora": "dia",
    "clima": "despejado",
    "actuan": [
@@ -337,15 +440,14 @@
   {
    "texto": "Here's the thing: it probably wasn't a disease at all. People were starving, sick, and terrified of a saint's curse. And fear spreads like a yawn in a quiet room.",
    "beat": "giro",
-   "lugar": "pueblo",
+   "lugar": "medieval",
    "hora": "atardecer",
    "clima": "despejado",
    "actuan": [
     {
      "id": "troffea",
      "accion": "quieto",
-     "expr": "scared",
-     "globo": "sudor"
+     "expr": "scared"
     }
    ],
    "plano": "primer_plano",
@@ -354,7 +456,7 @@
   {
    "texto": "Finally, the city bans music and sends the dancers up a mountain to the shrine of Saint Vitus.",
    "beat": "escalada",
-   "lugar": "montana",
+   "lugar": "ermita",
    "hora": "dia",
    "clima": "despejado",
    "actuan": [
@@ -374,7 +476,7 @@
   {
    "texto": "By September, the dancing stops.",
    "beat": "remate",
-   "lugar": "montana",
+   "lugar": "ermita",
    "hora": "dia",
    "clima": "despejado",
    "actuan": [
@@ -390,7 +492,7 @@
   {
    "texto": "The city that hired a band to cure a plague… cured it by banning music.",
    "beat": "remate",
-   "lugar": "pueblo",
+   "lugar": "medieval",
    "hora": "dia",
    "clima": "despejado",
    "actuan": [

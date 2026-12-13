@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { Mundo } from './base';
 import { beamHD, cobbleHD, ctex, grassHD, planksHD, rep, rng, roofHD, stoneHD } from '../skill/paint';
-import { antorcha, arbolRico, cuadro, paloma } from './rico';
+import { antorcha, arbolRico, paloma } from './rico';
 import { TIERRA, arbusto, caja, col, franja, glow, halo, hh, lam, mesh, pino, rayo, roca, suelo } from './kit';
 
 const TAU = Math.PI * 2;
@@ -12,7 +12,7 @@ const TAU = Math.PI * 2;
 // ------------------------------------------------------------ texturas
 /** fachada de entramado (Fachwerk): revoque claro, vigas oscuras con riostras en K y cruces bajo las ventanas,
  *  ventanas de cristal emplomado con contraventanas y jardineras con flores. wm x hm en metros. */
-const FACHWERK = (key: string, wm: number, hm: number, o: { revoque: string; viga: string; contra: string; pisos: number; puerta: boolean }) =>
+const FACHWERK = (key: string, wm: number, hm: number, o: { revoque: string; viga: string; contra: string; pisos: number; puerta: boolean; base?: boolean; ventanas?: boolean }) =>
   ctex('fw' + key, Math.round(wm * 64), Math.round(hm * 64), (g, r) => {
     const W = wm * 64;
     const H = hm * 64;
@@ -48,20 +48,32 @@ const FACHWERK = (key: string, wm: number, hm: number, o: { revoque: string; vig
     for (let p = 0; p < o.pisos; p++) {
       const y0 = p * pisoH;
       const y1 = y0 + pisoH;
-      const bajo = p === o.pisos - 1;
+      // planta baja de piedra solo en la textura de la planta baja (antes también salía en el último piso alto)
+      const bajo = !!o.base && p === o.pisos - 1;
       if (bajo) {
         // planta baja de piedra arenisca
-        g.fillStyle = '#c9a98a';
+        g.fillStyle = '#ecd6b0';
         g.fillRect(0, y0, W, pisoH);
         for (let fy = y0; fy < y1; fy += 0.42 * k)
           for (let fx = ((fy / (0.42 * k)) % 2) * 0.4 * k - 0.4 * k; fx < W; fx += 0.8 * k) {
-            g.fillStyle = `rgba(${150 + r() * 40},${110 + r() * 30},${80 + r() * 20},0.5)`;
+            g.fillStyle = `rgba(${215 + r() * 30},${180 + r() * 30},${135 + r() * 30},0.55)`;
             g.fillRect(fx + 2, fy + 2, 0.8 * k - 4, 0.42 * k - 4);
           }
       }
       vg(0, y0, W, y0, 0.26);
       if (!bajo) {
         for (let c = 0; c <= nv; c++) vg(c * paso, y0, c * paso, y1, 0.22);
+        if (o.ventanas === false) {
+          // pared interior: solo entramado (riostras en aspa y un travesaño a media altura)
+          for (let c = 0; c < nv; c++) {
+            const x0 = c * paso;
+            const x1 = x0 + paso;
+            vg(x0, y0 + pisoH * 0.5, x1, y0 + pisoH * 0.5, 0.16);
+            vg(x0, y1, x1, y0 + pisoH * 0.5, 0.14);
+            vg(x0, y0 + pisoH * 0.5, x1, y0, 0.14);
+          }
+          continue;
+        }
         for (let c = 0; c < nv; c++) {
           const x0 = c * paso;
           const x1 = x0 + paso;
@@ -125,14 +137,14 @@ const FACHWERK = (key: string, wm: number, hm: number, o: { revoque: string; vig
           const pw = paso * 0.5;
           const py = y0 + pisoH * 0.25;
           const esPuerta = o.puerta && c === Math.floor(nv / 2);
-          g.fillStyle = '#8f6f55';
+          g.fillStyle = '#b98f66';
           g.beginPath();
           g.moveTo(cx - pw / 2 - 6, y1);
           g.lineTo(cx - pw / 2 - 6, py + pw / 2);
           g.arc(cx, py + pw / 2, pw / 2 + 6, Math.PI, 0);
           g.lineTo(cx + pw / 2 + 6, y1);
           g.fill();
-          g.fillStyle = esPuerta ? '#5a3a24' : '#33404f';
+          g.fillStyle = esPuerta ? '#6a4128' : '#4a3424';
           g.beginPath();
           g.moveTo(cx - pw / 2, y1);
           g.lineTo(cx - pw / 2, py + pw / 2);
@@ -153,8 +165,12 @@ const FACHWERK = (key: string, wm: number, hm: number, o: { revoque: string; vig
             g.arc(cx + pw * 0.3, y1 - pisoH * 0.35, 4, 0, TAU);
             g.fill();
           } else {
-            g.fillStyle = 'rgba(255,210,140,0.25)';
-            g.fillRect(cx - pw / 2 + 6, py + pw / 2, pw - 12, (y1 - py - pw / 2) * 0.55);
+            // escaparate: cristal cálido con parteluz y mostrador de madera
+            g.fillStyle = 'rgba(255,200,120,0.55)';
+            g.fillRect(cx - pw / 2 + 6, py + pw / 2, pw - 12, (y1 - py - pw / 2) * 0.5);
+            g.fillStyle = '#6a4128';
+            g.fillRect(cx - 3, py + pw / 2, 6, (y1 - py - pw / 2) * 0.5);
+            g.fillRect(cx - pw / 2, py + pw / 2 + (y1 - py - pw / 2) * 0.5, pw, 10);
           }
         }
       }
@@ -326,8 +342,8 @@ export function casaEntramado(R: THREE.Object3D, x: number, z: number, yaw: numb
   const h0 = 3.2;
   const o = { revoque: REVOQUES[i % 6], viga: VIGAS[i % 4], contra: CONTRAS[i % 5] };
   // planta baja (piedra) y pisos de arriba algo volados
-  const fBajo = FACHWERK(`b${i % 6}_${w.toFixed(1)}`, w, h0, { ...o, pisos: 1, puerta: true });
-  const lBajo = FACHWERK(`bl${i % 6}_${d.toFixed(1)}`, d, h0, { ...o, pisos: 1, puerta: false });
+  const fBajo = FACHWERK(`b${i % 6}_${w.toFixed(1)}`, w, h0, { ...o, pisos: 1, puerta: true, base: true });
+  const lBajo = FACHWERK(`bl${i % 6}_${d.toFixed(1)}`, d, h0, { ...o, pisos: 1, puerta: false, base: true });
   const top = col('#5a4a44');
   const mb = [lam(`mbl${i}${d}`, () => ({ map: lBajo })), lam(`mbl${i}${d}`, () => ({ map: lBajo })), top, top, lam(`mbf${i}${w}`, () => ({ map: fBajo })), lam(`mbf${i}${w}`, () => ({ map: fBajo }))];
   const bajo = mesh(new THREE.BoxGeometry(w, h0, d), mb);
@@ -673,8 +689,8 @@ export function salaGremio(M: Mundo, v: number, noche: boolean) {
   R.add(fl);
   // paredes: zócalo de piedra hasta 1.6 m, encima revoque con entramado
   const piedra = lam('muroSala', () => ({ map: rep(stoneHD('muroSala', ['#a89a88', '#9c8e7c', '#b2a490', '#928472'], '#6a5e50'), 3, 0.7) }));
-  const fwF = lam('fwSalaF', () => ({ map: FACHWERK('salaF', W, H - 1.6, { revoque: '#e8dcc4', viga: '#3e2a1e', contra: '#5a3a24', pisos: 1, puerta: false }), side: THREE.DoubleSide }));
-  const fwL = lam('fwSalaL', () => ({ map: FACHWERK('salaL', D, H - 1.6, { revoque: '#e4d6bc', viga: '#3e2a1e', contra: '#5a3a24', pisos: 1, puerta: false }), side: THREE.DoubleSide }));
+  const fwF = lam('fwSalaF', () => ({ map: FACHWERK('salaF', W, H - 1.6, { revoque: '#e8dcc4', viga: '#3e2a1e', contra: '#5a3a24', pisos: 1, puerta: false, ventanas: false }), side: THREE.DoubleSide }));
+  const fwL = lam('fwSalaL', () => ({ map: FACHWERK('salaL', D, H - 1.6, { revoque: '#e4d6bc', viga: '#3e2a1e', contra: '#5a3a24', pisos: 1, puerta: false, ventanas: false }), side: THREE.DoubleSide }));
   const muro = (w: number, x: number, z: number, yaw: number, m: THREE.Material) => {
     const base = new THREE.Mesh(new THREE.PlaneGeometry(w, 1.6), piedra);
     base.position.set(x, 0.8, z);
@@ -716,7 +732,6 @@ export function salaGremio(M: Mundo, v: number, noche: boolean) {
     if (!noche) rayo(R, wx + 0.6, 2.4, z0 + 2.2, 1.5, 5.2, '#ffe2b0', 0.13, -0.85, 0.15);
   }
   // tapices entre las ventanas y en los lados
-  cuadro(R, 0, 3.6, z0 + 0.05, 0, 0.01, 0.01, 0); // (sin cuadro: reservado)
   const tapiz = (x: number, z: number, yaw: number, k: number) => {
     const t = mesh(new THREE.PlaneGeometry(1.5, 3.0), lam('tapiz' + k, () => ({ map: TAPIZ(k), side: THREE.DoubleSide })), false);
     t.position.set(x, 3.6, z);
@@ -810,7 +825,7 @@ export function salaGremio(M: Mundo, v: number, noche: boolean) {
 /** ermita de piedra en una colina verde (santuario de San Vito), camino de tierra, cruz, rocas y árboles */
 export function ermita(M: Mundo, v: number, noche: boolean) {
   const R = M.root;
-  suelo(R, grassHD(), 900, 4, 0, 0, 0, '#dbe8c0');
+  suelo(R, grassHD(), 900, 4, 0, 0, 0, '#cfd6a6');
   franja(R, TIERRA(), 2.4, 60, 3, 0.4, -22, 0.12);
   // capilla al fondo
   const G = new THREE.Group();

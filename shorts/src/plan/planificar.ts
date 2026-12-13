@@ -154,7 +154,8 @@ export function planificar(g: GuionEstructurado, o: OpcPlan = {}): Proyecto {
           const dist = Math.min(SPEED[accion] * durS, accion === 'correr' ? 3.6 : 2.4);
           const lado = p.x >= 0 ? 1 : -1;
           if (!yaActuo.has(id)) {
-            act.x = p.x - lado * dist;
+            // entra desde fuera (su lado del cuadro): si venía desde el centro pasaba por delante de los demás
+            act.x = p.x + lado * dist;
             act.hastaX = p.x;
           } else {
             act.hastaX = p.x + lado * dist;

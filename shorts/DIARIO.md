@@ -67,24 +67,28 @@ No editar `src/` mientras renderiza: cada trozo vuelve a empaquetar el código.
 3. Montaje:
    `bash herramientas/montar.sh out/<Comp>_mudo.mp4 out/<id>/mezcla.wav out/<id>/subs.ass entregas/<id>`
 
-## 7. Comprobaciones (no se publica si alguna falla)
+## 7. Comprobaciones (no se entrega si alguna falla)
 - `ffmpeg -i <final> -vf mpdecimate -f null -`: 0 cuadros repetidos.
 - `ffmpeg -i <final> -af ebur128 -f null -`: −14 ±0.5 LUFS.
 - `$V ~/.claude/skills/shorts-animados-3d/herramientas/medir_30fps.py <final> out/<id>/medida`: cámara en movimiento
   más del 80 % del tiempo y brillo cerca de la referencia (0.42).
+- **Fluidez (sin tirones):** en `medidas.csv` la velocidad de cámara (desplazamiento) debe tener p90 ≤ 30 px/cuadro
+  y ningún tramo por encima de 45, salvo los cortes. `camara.ts` ya limita los movimientos a 24 px/cuadro.
 - Mirar 8 cuadros repartidos por todo el vídeo y escuchar el principio y el final.
 - 1080x1920, menos de 60 s, imagen y audio presentes.
 
-## 8. Publicar (vidIQ, canal @clumsycenturies, id `UCjMlQ5lEXLy-6OtNCCSuL6g`)
-1. `vidiq_video_upload` con `localFile`, ejecutar el comando que devuelve y comprobar que queda `ready`.
-2. `vidiq_social_post_draft_create`:
-   - YouTube, título en inglés con gancho y menos de 60 caracteres;
-   - descripción con el resumen, las fuentes y el crédito de la voz si hace falta;
-   - etiquetas; categoría 27; `privacyStatus` `public`; sin portada.
-3. Enseñar el borrador al usuario y **esperar su «sí»**. Después `vidiq_social_post_publish` y
-   `vidiq_social_post_status` hasta tener el enlace.
-4. vidIQ gratis permite 3 subidas al día.
-5. Mover la historia a «Hechas» en `HISTORIAS.md`, hacer commit y push.
+## 8. Entregar (el usuario lo sube él mismo)
+Desde el 13-12-2026 el usuario sube los vídeos a @clumsycenturies. No se publica con vidIQ.
+1. Dejar en `entregas/<id>/`:
+   - `<id>_subtitulos.mp4` (el que se sube);
+   - `<id>.mp4` (sin subtítulos);
+   - `<id>_movil.mp4` (más ligero, para pasarlo al móvil);
+   - `SUBIR.txt` con el título (menos de 60 caracteres, en inglés, con gancho), la descripción (resumen, fuentes,
+     crédito de la voz si hace falta, hashtags con #Shorts) y las etiquetas.
+2. Enviar los archivos al usuario con `SendUserFile` y pegar en el mensaje el título y la descripción para copiar.
+3. Recordarle que lo suba desde la app de YouTube (botón «+», «Crear un Short» o «Subir vídeo»): en vertical y con
+   menos de 3 min, YouTube lo trata como Short.
+4. Mover la historia a «Hechas» en `HISTORIAS.md`, hacer commit y push.
 
 ## Errores ya vistos (no repetir)
 - La alfombra con medallón gigante se ve mal en primeros planos: usar `alfombra()` con campo fino.
@@ -93,3 +97,5 @@ No editar `src/` mientras renderiza: cada trozo vuelve a empaquetar el código.
 - Rayos de luna sólidos: usar `rayo()` del kit.
 - Cifras largas: `motor.cifra` ya las encoge.
 - ElevenLabs hace pausas largas: `voz_elevenlabs.py` las comprime.
+- Vídeo 1 se veía «a tirones»: la cámara llegaba a 95–115 px/cuadro (barridos con teleobjetivo) y las sacudidas
+  movían la imagen ~30 px. Arreglado en `camara.ts` (límite de 24 px/cuadro, sacudidas de ~4,5 px).
