@@ -101,6 +101,9 @@ export interface Toma {
   cifra?: { texto: string; sub?: string; f: number };
   /** golpes de cámara (impactos): cuadros absolutos */
   golpes?: number[];
+  /** zoom de golpe sobre una palabra (estilo referencia): el fov se cierra un k (0..1) en 8 cuadros con curva
+   *  'salida' y se mantiene; con `hasta` vuelve suave en 12 cuadros (para tomas que siguen en continuo) */
+  zooms?: { f: number; k: number; hasta?: number }[];
   /** cómo entra la toma: fundido de 6 cuadros (por defecto), cámara continua (misma escena, sin corte) o
    *  destello de 4 cuadros */
   entrada?: 'fundido' | 'continua' | 'destello';

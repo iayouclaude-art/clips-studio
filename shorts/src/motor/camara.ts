@@ -53,6 +53,14 @@ export function camAt(t: Toma, f: number): CamFrame {
       fov = lerp(k[i - 1].fov, k[i].fov, tt);
     }
   }
+  // zooms de golpe sobre palabras clave
+  if (t.zooms?.length) {
+    for (const z of t.zooms) {
+      const ent = f < z.f ? 0 : salida((f - z.f) / 8);
+      const sal = z.hasta != null ? smoother((f - z.hasta) / 12) : 0;
+      fov *= 1 - z.k * ent * (1 - sal);
+    }
+  }
   // sacudidas: cambian de signo cada cuadro y se apagan en 7 cuadros
   let roll = 0;
   if (t.golpes?.length) {

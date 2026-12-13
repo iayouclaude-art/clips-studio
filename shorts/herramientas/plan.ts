@@ -18,13 +18,14 @@ p.envolvente = env.slice(0, p.total);
 // u = 0..1 dentro de la toma (se convierte a cuadro).
 const rp = join(dir, 'retoques.json');
 if (existsSync(rp)) {
-  const R = JSON.parse(readFileSync(rp, 'utf8')) as Record<string, { variante?: number; camara?: (ClaveCam & { u: number })[]; dof?: Toma['dof']; actores?: Record<string, Partial<ActorToma>> }>;
+  const R = JSON.parse(readFileSync(rp, 'utf8')) as Record<string, { variante?: number; zooms?: Toma['zooms']; camara?: (ClaveCam & { u: number })[]; dof?: Toma['dof']; actores?: Record<string, Partial<ActorToma>> }>;
   for (const t of p.tomas) {
     const r = R[t.id];
     if (!r) continue;
     if (r.camara) t.camara = r.camara.map(({ u, ...k }) => ({ ...k, f: Math.round(t.a + u * (t.b - t.a)) }));
     if (r.dof) t.dof = r.dof;
     if (r.variante) t.variante = r.variante;
+    if (r.zooms) t.zooms = r.zooms;
     if (r.actores) for (const a of t.actores) if (r.actores[a.personaje]) Object.assign(a, r.actores[a.personaje]);
   }
 }
