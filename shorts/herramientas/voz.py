@@ -19,7 +19,7 @@ import numpy as np
 import soundfile as sf
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VOZ_DIR = os.environ.get("KOKORO_DIR", "/tmp/claude-0/s/657938364077/scratchpad/voz")
+VOZ_DIR = os.environ.get("KOKORO_DIR", "/opt/voz")
 FPS = 30
 SR_OUT = 48000
 INICIO = 0.07  # la voz arranca en el cuadro 2, como la referencia
