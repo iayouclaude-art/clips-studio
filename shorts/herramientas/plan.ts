@@ -18,7 +18,7 @@ p.envolvente = env.slice(0, p.total);
 // u = 0..1 dentro de la toma (se convierte a cuadro).
 const rp = join(dir, 'retoques.json');
 if (existsSync(rp)) {
-  const R = JSON.parse(readFileSync(rp, 'utf8')) as Record<string, { variante?: number; zoom?: Toma['zoom']; zooms?: Toma['zooms']; camara?: (ClaveCam & { u: number })[]; paso?: number; dof?: Toma['dof']; actores?: Record<string, Partial<ActorToma>> }>;
+  const R = JSON.parse(readFileSync(rp, 'utf8')) as Record<string, { variante?: number; hora?: Toma['hora']; zoom?: Toma['zoom']; zooms?: Toma['zooms']; camara?: (ClaveCam & { u: number })[]; paso?: number; dof?: Toma['dof']; actores?: Record<string, Partial<ActorToma>> }>;
   // detalle de vestuario por personaje: { "_personajes": { "lustig": { "bow": "#b3262e", ... } } }
   const vest = (R as unknown as { _personajes?: Record<string, Record<string, unknown>> })._personajes ?? {};
   for (const pj of p.personajes) if (vest[pj.id]) Object.assign(pj.outfit, vest[pj.id]);
@@ -30,6 +30,7 @@ if (existsSync(rp)) {
     if (r.paso && t.entrada === 'continua' && t.camara.length >= 3) t.camara[1].f = Math.min(t.a + r.paso, t.b - 3);
     if (r.dof) t.dof = r.dof;
     if (r.variante) t.variante = r.variante;
+    if (r.hora) t.hora = r.hora;
     if (r.zooms) t.zooms = r.zooms;
     if (r.zoom) t.zoom = r.zoom;
     if (r.actores) for (const a of t.actores) if (r.actores[a.personaje]) Object.assign(a, r.actores[a.personaje]);

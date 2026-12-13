@@ -19,8 +19,10 @@ const NIGHT: LightPreset = {
 const INTERIOR: LightPreset = {
   ...LIGHTS.day,
   az: 120, el: 40,
-  lit: [1.36, 1.28, 1.12], shade: [0.46, 0.42, 0.5], lift: [0.05, 0.05, 0.08], term: 0.25,
-  charTint: [1.0, 0.96, 0.92], charShade: 0.9,
+  // luz de salón con velas, como los interiores de la referencia (brillo medio 0.31-0.43): más cálida, menos fuerte
+  // y con la sombra más abierta (menos contraste)
+  lit: [1.24, 1.1, 0.9], shade: [0.5, 0.43, 0.46], lift: [0.06, 0.05, 0.07], term: 0.25,
+  charTint: [1.0, 0.95, 0.88], charShade: 0.9,
   fog: '#d8cfc4', fogNear: 30, fogFar: 160,
 };
 const INTERIOR_GOLDEN: LightPreset = {

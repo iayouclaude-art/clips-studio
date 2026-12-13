@@ -346,7 +346,7 @@ const talkMouth = (p: Pen, mx: number, my: number, u: number, open: number, k = 
   if (open > 0.45) p.clip(ellPts(mx, my + 1.5 * u, rx, ry), () => p.ell(mx + u, my + 1.5 * u + 0.75 * ry, 0.55 * rx, 0.45 * ry, TONGUE, 0));
 };
 
-const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr, facing: number, look: number, lid: number, brim: boolean,
+export const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr, facing: number, look: number, lid: number, brim: boolean,
   skin: string, moustache?: string, stout = false, talk = 0) => {
   const u = W / 100, F = FACE[expr], fx = cx + 7 * u * facing;
   const ex = (F.eye[0] === "shock" ? 12 : 13) * u, ey = cy;
@@ -705,7 +705,7 @@ export type Arms = [P2[], P2[]];
 /** held prop; for the hammer the number is the strike 0 (raised) .. 1 (struck) */
 export type Prop = null | "icecream" | "shako" | ["hammer", number] | ["sword", number];
 
-const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
+export const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
   adult: { a: 118, torso: 1.1, legs: 1.4, tw: 0.8 },
   stout: { a: 118, torso: 1.15, legs: 1.32, tw: 0.92 },
   kid: { a: 112, torso: 0.85, legs: 1.0, tw: 0.72 },

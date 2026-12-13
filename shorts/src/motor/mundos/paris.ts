@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { Mundo } from './base';
 import { cobbleHD, ctex, rep, rng, roofHD, stoneHD } from '../skill/paint';
+import { BOISERIE, alfombra, antorcha, arbolRico, bandera, cadena, jardinera, paja, paloma, parterre, puertaMazmorra, CAPITONE, CASETONES, DAMASCO, ESTRIAS, MARMOL, ROSETON, TERCIOPELO2, aplique, arco, columna, cortina, cuadro, flecos, mesitaJarron, palmeraMaceta, sillon } from './rico';
 import { ACERA, PARED_INTERIOR, SUELO_MADERA, arbol, banco, caja, col, farola, franja, glow, halo, hh, lam, mesh, rayo, suelo } from './kit';
 
 // ------------------------------------------------------------ utilidades
@@ -493,6 +494,15 @@ export function paris(M: Mundo, v: number, noche: boolean) {
   arena.position.set(0, 0.03, -140);
   arena.receiveShadow = true;
   R.add(arena);
+  // jardines del Campo de Marte a los dos lados del paseo central, con hileras de árboles
+  for (let k = 0; k < 5; k++) {
+    const zj = -104 - k * 21;
+    for (const s of [-1, 1]) {
+      parterre(R, s * 13, zj, 13, 17, k * 2 + (s > 0 ? 1 : 0));
+      arbolRico(R, s * 23, zj + 5, 9, k * 7 + s);
+      arbolRico(R, s * 23, zj - 5.5, 8.5, k * 7 + s + 3);
+    }
+  }
   // dos filas de edificios a lo largo de la avenida (x = ±18), con la vista abierta hacia la torre
   let zc = 22;
   let i = 0;
@@ -501,6 +511,11 @@ export function paris(M: Mundo, v: number, noche: boolean) {
     const h = 17 + hh(i, v + 2) * 4;
     edificio(R, -19, zc - w / 2, Math.PI / 2, w, 12, h, i, noche);
     edificio(R, 19, zc - w / 2, -Math.PI / 2, w, 12, h + (hh(i, 9) - 0.5) * 2, i + 2, noche);
+    // banderas en algunas fachadas (dan color y movimiento, como los estandartes de la referencia)
+    if (i % 2 === 0 && zc < 10) {
+      bandera(R, -13.05, 7.5, zc - w / 2, Math.PI / 2);
+      bandera(R, 13.05, 7.5, zc - w / 2 - 3, -Math.PI / 2);
+    }
     zc -= w + 0.15;
     i++;
   }
@@ -521,12 +536,16 @@ export function paris(M: Mundo, v: number, noche: boolean) {
   for (let zt = 8; zt > -90; zt -= 9) {
     for (const s of [-1, 1]) {
       if (Math.abs(zt) < 5 && s < 0) continue;
-      arbol(R, s * 11.5, zt, 6.5 + hh(zt, s + 3) * 1.5, zt * 3 + s);
+      arbolRico(R, s * 11.5, zt, 7.5 + hh(zt, s + 3) * 1.8, zt * 3 + s);
+      if (zt < 0 && zt > -80) jardinera(R, s * 12.4, zt - 4.5 + s * 1.2, 2.2, Math.round(-zt));
     }
     farolaParis(R, -9.5, zt - 4.5, noche);
     farolaParis(R, 9.5, zt - 4.5, noche);
   }
   morris(R, 6.2, -6.5);
+  // palomas en el empedrado, detrás y a los lados de los personajes (vida en el primer plano, sin tapar caras)
+  for (const [px, pz, py, pk] of [[-2.6, -1.8, 0.6, 1], [-3.1, -1.2, 2.2, 0], [2.5, -2.4, -0.4, 1], [3.3, -1.6, 3.6, 0], [1.6, -3.6, 1.2, 0], [-1.4, -4.2, -2.0, 1], [4.4, 0.6, 2.8, 1], [-4.6, 1.2, 0.3, 0]] as const)
+    paloma(R, px, pz, py, pk === 1);
   // coches de época aparcados junto a las aceras
   for (const [cx, cz, c] of [[-7.4, -12, '#2a3550'], [7.4, -19, '#7a1f24'], [-7.4, -27, '#1f4a3a'], [7.4, -36, '#1c1d22'], [-7.4, -46, '#8a6a2a'], [7.4, 18, '#2a3550']] as const)
     cocheAntiguo(R, cx, cz, 0, c, noche);
@@ -614,105 +633,121 @@ const VENTANA_TORRE = (noche: boolean) =>
     for (let x = 0; x < 512; x += 70) g.fillRect(x, 900 - (x % 3) * 18, 66, 140);
   });
 export function salon(M: Mundo, v: number, noche: boolean) {
+  // Salón de gran hotel con el detalle de la referencia: arquería de columnas corintias con ventanales en arco y
+  // rosetones, cortinas de terciopelo con cenefa dorada, damasco rojo sobre boiserie, techo de casetones,
+  // suelo de mármol con alfombra persa azul, apliques, cuadros con marco tallado, sillones capitoné y palmeras.
   const R = M.root;
   const W = 16;
   const D = 20;
-  const H = 6;
+  const H = 7.4;
   const zc = 2;
-  const fl = new THREE.Mesh(new THREE.PlaneGeometry(W, D).rotateX(-Math.PI / 2), lam('parquetSalon', () => ({ map: rep(SUELO_MADERA(), W / 3, D / 3), color: '#e8c9a0' })));
+  const zb = zc - D / 2; // pared del fondo (-8)
+  const oro = col('#d4aa4a');
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(W, D).rotateX(-Math.PI / 2), lam('marmolSalon', () => ({ map: rep(MARMOL('#d9d2c6', '#6e6660'), W / 4, D / 4) })));
   fl.position.set(0, 0, zc);
   fl.receiveShadow = true;
   R.add(fl);
-  const alf = new THREE.Mesh(new THREE.PlaneGeometry(11, 12).rotateX(-Math.PI / 2), lam('alfombraS', () => ({ map: ALFOMBRA() })));
-  alf.position.set(0, 0.012, 0);
-  alf.receiveShadow = true;
-  R.add(alf);
-  const pm = lam('paredSalon', () => ({ map: rep(PARED_INTERIOR('#f1e4c8'), 4, 1), side: THREE.DoubleSide }));
-  const oro = col('#d4aa4a');
+  alfombra(R, 0, 0.6, 9.2, 13.4, { campo: '#26335f', a: '#8a2a32', b: '#c9a04a', borde: '#8a1e28', oro: '#cfa04a', crema: '#e8dcc0' });
+  // paredes: boiserie abajo, damasco rojo arriba, moldura dorada entre los dos y cornisa
+  const ZOC = 1.35;
+  // piedra gris en sillares (como los muros de la referencia); el rojo va en paños de damasco y cortinas
+  const dam = lam('piedraSalon', () => ({ map: rep(stoneHD('piedraSalon', ['#a49e96', '#978f88', '#aca59c', '#8f8a83', '#9e978f'], '#6e6862'), W / 2.8, (H - ZOC) / 2.8), side: THREE.DoubleSide }));
+  const boi = lam('boiserieSalon', () => ({ map: rep(BOISERIE('#6e3e22', '#c9a046'), W / 2.6, 1), side: THREE.DoubleSide }));
   const muro = (w: number, x: number, z: number, yaw: number) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, H), pm);
-    m.position.set(x, H / 2, z);
-    m.rotation.y = yaw;
-    m.receiveShadow = true;
-    m.castShadow = false;
-    R.add(m);
+    for (const [m, h0, h1] of [[boi, 0, ZOC], [dam, ZOC, H]] as const) {
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h1 - h0), m);
+      p.position.set(x, (h0 + h1) / 2, z);
+      p.rotation.y = yaw;
+      p.receiveShadow = true;
+      R.add(p);
+    }
   };
-  muro(W, 0, zc - D / 2, 0);
+  muro(W, 0, zb, 0);
   muro(D, -W / 2, zc, Math.PI / 2);
   muro(D, W / 2, zc, -Math.PI / 2);
   muro(W, 0, zc + D / 2, Math.PI);
-  const techo = new THREE.Mesh(new THREE.PlaneGeometry(W, D).rotateX(Math.PI / 2), col('#f6ecd8'));
+  const techo = new THREE.Mesh(new THREE.PlaneGeometry(W, D).rotateX(Math.PI / 2), lam('casetones', () => ({ map: rep(CASETONES('#efe2c6', '#f7eedc', '#cfa646'), W / 2.4, D / 2.4) })));
   techo.position.set(0, H, zc);
   R.add(techo);
-  // molduras doradas: zócalo y cornisa
-  const zb = zc - D / 2 + 0.06;
-  for (const [y, hgt] of [[0.5, 0.12], [H - 0.35, 0.3], [1.1, 0.06]] as const) {
-    caja(R, W, hgt, 0.12, oro, 0, y, zb);
-    caja(R, 0.12, hgt, D, oro, -W / 2 + 0.06, y, zc);
-    caja(R, 0.12, hgt, D, oro, W / 2 - 0.06, y, zc);
+  for (const [y, hgt, d] of [[ZOC, 0.1, 0.1], [0.06, 0.12, 0.08], [H - 0.45, 0.45, 0.3], [H - 0.75, 0.12, 0.18]] as const) {
+    caja(R, W, hgt, d, oro, 0, y, zb + d / 2);
+    caja(R, d, hgt, D, oro, -W / 2 + d / 2, y, zc);
+    caja(R, d, hgt, D, oro, W / 2 - d / 2, y, zc);
   }
-  // ventanales del fondo con la torre, cortinas de terciopelo
-  const vm = new THREE.MeshBasicMaterial({ map: VENTANA_TORRE(noche), fog: false });
-  const tm = lam('terciopeloM', () => ({ map: TERCIOPELO() }));
-  for (const wx of [-4.6, 0, 4.6]) {
-    const vent = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 4.0), vm);
-    vent.position.set(wx, 2.6, zb + 0.02);
+  // arquería del fondo: columnas corintias, arcos de medio punto y en cada vano un ventanal con luneta de vidriera
+  const vm = new THREE.MeshBasicMaterial({ map: VENTANA_TORRE(noche), fog: false, color: noche ? '#ffffff' : '#c9c2b6' });
+  const vid = new THREE.MeshBasicMaterial({ map: ROSETON(), fog: false, color: noche ? '#8a8ab0' : '#f0ece4' });
+  const marco = col('#8a7a68');
+  const HC = 4.6;
+  const cols = [-6.9, -2.3, 2.3, 6.9];
+  for (const cx of cols) columna(R, cx, zb + 0.55, HC, 0.3, '#ddd5c8');
+  for (let k = 0; k < 3; k++) {
+    arco(R, cols[k], cols[k + 1], HC, zb + 0.55, 0.42, '#b9b0a2');
+    const wx = (cols[k] + cols[k + 1]) / 2;
+    const vent = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 3.4), vm);
+    vent.position.set(wx, 0.95 + 1.7, zb + 0.02);
     R.add(vent);
-    if (!noche) {
-      // rayos de sol que entran por el ventanal y caen hacia la sala
-      rayo(R, wx + 0.5, 1.9, zb + 2.3, 2.0, 5.2, '#fff0c8', 0.16, -0.95, 0.2);
-      halo(R, wx, 3.2, zb + 0.2, '#fff4d8', 3.2, 0.35);
-    }
-    for (const [w, h, x, y] of [[2.5, 0.16, wx, 4.62], [2.5, 0.16, wx, 0.6], [0.16, 4.1, wx - 1.17, 2.6], [0.16, 4.1, wx + 1.17, 2.6], [0.08, 4.0, wx, 2.6], [2.3, 0.07, wx, 3.4]] as const) {
-      const m = mesh(new THREE.BoxGeometry(w, h, 0.12), col('#f8f2e4'));
-      m.position.set(x, y, zb + 0.05);
+    const lun = new THREE.Mesh(new THREE.CircleGeometry(1.1, 40, 0, Math.PI), vid);
+    lun.position.set(wx, 4.35, zb + 0.02);
+    R.add(lun);
+    // parteluces y marco del ventanal
+    for (const [w, h, x, y] of [[2.45, 0.14, wx, 4.35], [2.45, 0.14, wx, 0.92], [0.14, 3.5, wx - 1.15, 2.65], [0.14, 3.5, wx + 1.15, 2.65], [0.07, 3.4, wx, 2.65], [2.2, 0.06, wx, 3.5], [2.2, 0.06, wx, 2.0]] as const) {
+      const m = mesh(new THREE.BoxGeometry(w, h, 0.12), marco);
+      m.position.set(x, y, zb + 0.06);
       R.add(m);
     }
-    for (const s of [-1, 1]) {
-      const c = mesh(new THREE.BoxGeometry(0.75, 5.0, 0.3), tm);
-      c.position.set(wx + s * 1.55, 2.65, zb + 0.3);
-      R.add(c);
-      const lazo = mesh(new THREE.TorusGeometry(0.2, 0.05, 5, 10), oro);
-      lazo.position.set(wx + s * 1.55, 2.0, zb + 0.48);
-      R.add(lazo);
+    const aro = mesh(new THREE.TorusGeometry(1.12, 0.07, 6, 32, Math.PI), marco, false);
+    aro.position.set(wx, 4.35, zb + 0.06);
+    R.add(aro);
+    if (!noche) {
+      rayo(R, wx + 0.5, 1.9, zb + 2.3, 2.0, 5.2, '#fff0c8', 0.15, -0.95, 0.2);
+      halo(R, wx, 3.0, zb + 0.2, '#fff4d8', 3.0, 0.3);
     }
-    const bando = mesh(new THREE.BoxGeometry(3.9, 0.55, 0.35), tm);
-    bando.position.set(wx, 5.2, zb + 0.3);
-    R.add(bando);
+    halo(R, wx, 4.6, zb + 0.15, noche ? '#a8b8ff' : '#ffe6b0', 1.8, 0.35);
+    // cortinas recogidas y galería con fleco
+    for (const s of [-1, 1]) cortina(R, wx + s * 1.25, 5.55, zb + 0.28, 1.25, 5.5, s);
+    const barra = mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.9, 8).rotateZ(Math.PI / 2), oro, false);
+    barra.position.set(wx, 5.58, zb + 0.3);
+    R.add(barra);
+    const galeria = mesh(new THREE.BoxGeometry(3.0, 0.42, 0.16), lam('galeria', () => ({ map: TERCIOPELO2(140, 24, 32) })));
+    galeria.position.set(wx, 5.7, zb + 0.36);
+    R.add(galeria);
+    flecos(R, wx - 1.5, wx + 1.5, 5.49, zb + 0.45);
+    caja(R, 3.04, 0.06, 0.2, oro, wx, 5.9, zb + 0.36);
   }
-  // pilastras doradas entre ventanas y en las paredes laterales
-  for (const px of [-7.4, -2.3, 2.3, 7.4]) caja(R, 0.4, H, 0.18, col('#e6cf96'), px, 0, zb + 0.08);
-  for (let pz = zc - D / 2 + 3; pz < zc + D / 2; pz += 4) {
-    caja(R, 0.18, H, 0.4, col('#e6cf96'), -W / 2 + 0.1, 0, pz);
-    caja(R, 0.18, H, 0.4, col('#e6cf96'), W / 2 - 0.1, 0, pz);
+  // paredes laterales: pilastras estriadas, cuadros con marco tallado, apliques con velas y espejo
+  const est = lam('pilastra', () => ({ map: rep(ESTRIAS('#efe6d6'), 0.4, 1) }));
+  for (const sx of [-1, 1]) {
+    const xw = sx * (W / 2 - 0.02);
+    const yaw = -sx * (Math.PI / 2);
+    for (const pz of [-5.2, 0.4, 6.0]) {
+      const p = mesh(new THREE.BoxGeometry(0.2, H - 1.2, 0.55), est);
+      p.position.set(sx * (W / 2 - 0.1), (H - 1.2) / 2 + 0.1, pz);
+      R.add(p);
+      caja(R, 0.3, 0.3, 0.7, oro, sx * (W / 2 - 0.15), H - 1.2, pz);
+    }
+    for (const [pz, pw] of [[-2.4, 4.4], [3.2, 4.6]] as const) {
+      const pano = new THREE.Mesh(new THREE.PlaneGeometry(pw, H - ZOC - 1.3), lam('panoDam', () => ({ map: rep(DAMASCO('#7a1820', '#9c3a36'), 3.4, 3.4) })));
+      pano.position.set(sx * (W / 2 - 0.03), ZOC + (H - ZOC - 1.3) / 2 + 0.1, pz);
+      pano.rotation.y = yaw;
+      R.add(pano);
+      for (const [w, h, dz, y] of [[0.08, H - ZOC - 1.2, -pw / 2, ZOC + (H - ZOC - 1.3) / 2 + 0.1], [0.08, H - ZOC - 1.2, pw / 2, ZOC + (H - ZOC - 1.3) / 2 + 0.1], [pw, 0.08, 0, ZOC + 0.12], [pw, 0.08, 0, H - 1.15]] as const)
+        caja(R, 0.06, h, w === 0.08 ? 0.08 : w, oro, sx * (W / 2 - 0.04), y - h / 2, pz + dz);
+    }
+    cuadro(R, xw, 3.3, -2.4, yaw, 2.3, 2.9, sx < 0 ? 1 : 0);
+    cuadro(R, xw, 3.3, 3.2, yaw, 2.6, 2.0, sx < 0 ? 2 : 0);
+    for (const az of [-4.1, -0.7, 1.5, 4.9]) aplique(R, sx * (W / 2 - 0.05), 2.6, az, yaw, noche);
   }
-  // cuadros con marco dorado en las paredes laterales
-  const lienzos = ['#4f7cb8', '#d28a3a', '#5a8a4a', '#9a4a6a'];
-  for (let k = 0; k < 4; k++) {
-    const s = k < 2 ? -1 : 1;
-    const pz = -3 + (k % 2) * 7;
-    const marco = mesh(new THREE.BoxGeometry(0.08, 1.9, 2.6), oro);
-    marco.position.set(s * (W / 2 - 0.12), 3.0, pz);
-    const l = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 1.6), col(lienzos[k]));
-    l.position.set(s * (W / 2 - 0.17), 3.0, pz);
-    l.rotation.y = -s * (Math.PI / 2);
-    R.add(marco, l);
-  }
-  // columnas de mármol
-  const marmol = col('#f3eee6');
-  for (const [cx, cz] of [[-6.2, -5.5], [6.2, -5.5], [-6.2, 3.5], [6.2, 3.5]]) {
-    const f = mesh(new THREE.CylinderGeometry(0.32, 0.36, H - 0.8, 18), marmol);
-    f.position.set(cx, H / 2, cz);
-    const b = mesh(new THREE.BoxGeometry(0.9, 0.4, 0.9), oro);
-    b.position.set(cx, 0.2, cz);
-    const c = mesh(new THREE.BoxGeometry(0.95, 0.45, 0.95), oro);
-    c.position.set(cx, H - 0.4, cz);
-    R.add(f, b, c);
-  }
-  // mesa larga con mantel, candelabros y sillas tapizadas (detrás de los personajes)
-  const mantel = col('#fbf8f1');
+  // dos columnas sueltas cerca de la cámara (dan profundidad y marcan el primer plano)
+  for (const sx of [-1, 1]) columna(R, sx * 6.3, 3.4, H, 0.34, '#ddd5c8');
+  // mesa larga con mantel, camino rojo, candelabros, copas y sillas capitoné (detrás de los personajes)
+  const mantel = col('#efe6d4');
   caja(R, 7.6, 0.1, 1.5, mantel, 0, 0.74, -4.4);
-  caja(R, 7.7, 0.55, 0.04, mantel, 0, 0.24, -3.63);
+  // faldón de terciopelo rojo con fleco dorado (en vez de una franja blanca detrás de los personajes)
+  caja(R, 7.7, 0.62, 0.04, lam('faldon', () => ({ map: rep(TERCIOPELO2(132, 22, 30), 6, 1) })), 0, 0.14, -3.63);
+  caja(R, 7.72, 0.05, 0.06, oro, 0, 0.72, -3.62);
+  flecos(R, -3.85, 3.85, 0.72, -3.58);
+  caja(R, 7.6, 0.012, 0.5, lam('camino', () => ({ map: rep(DAMASCO('#9a1f28', '#c0903c'), 6, 0.4) })), 0, 0.85, -4.4);
   for (const [lx, lz] of [[-3.6, -3.8], [3.6, -3.8], [-3.6, -5], [3.6, -5]]) caja(R, 0.12, 0.74, 0.12, col('#6a3a1e'), lx, 0, lz);
   for (const cx of [-2.4, 0, 2.4]) {
     const base = mesh(new THREE.CylinderGeometry(0.06, 0.14, 0.5, 10), oro);
@@ -722,71 +757,105 @@ export function salon(M: Mundo, v: number, noche: boolean) {
       const vela = mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.22, 8), col('#fff8e6'));
       vela.position.set(cx + s * 0.18, 1.42 + (s === 0 ? 0.08 : 0), -4.5);
       const llama = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), glow('#ffcf6a'));
+      llama.scale.y = 1.6;
       llama.position.set(cx + s * 0.18, 1.57 + (s === 0 ? 0.08 : 0), -4.5);
       R.add(vela, llama);
-      halo(R, cx + s * 0.18, 1.6 + (s === 0 ? 0.08 : 0), -4.45, '#ffc060', 0.55, noche ? 0.9 : 0.6);
+      halo(R, cx + s * 0.18, 1.6 + (s === 0 ? 0.08 : 0), -4.45, '#ffc060', 0.6, noche ? 0.95 : 0.7);
     }
     const brazo = mesh(new THREE.TorusGeometry(0.18, 0.02, 5, 12, Math.PI), oro);
     brazo.position.set(cx, 1.32, -4.5);
     brazo.rotation.z = Math.PI;
     R.add(brazo);
   }
+  const copa = col('#e8f0f6');
+  for (let k = 0; k < 7; k++) {
+    const gx = -3.0 + k * 1.0 + (k % 2 ? 0.12 : 0);
+    const c = mesh(new THREE.CylinderGeometry(0.05, 0.02, 0.12, 10), copa, false);
+    c.position.set(gx, 0.93, -4.0);
+    const pie = mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.1, 5), copa, false);
+    pie.position.set(gx, 0.84, -4.0);
+    const plato = mesh(new THREE.CylinderGeometry(0.16, 0.13, 0.02, 16), col('#ffffff'), false);
+    plato.position.set(gx + 0.3, 0.8, -3.95);
+    const filo = mesh(new THREE.TorusGeometry(0.15, 0.008, 4, 20).rotateX(Math.PI / 2), oro, false);
+    filo.position.set(gx + 0.3, 0.815, -3.95);
+    R.add(c, pie, plato, filo);
+  }
+  const frutero = mesh(new THREE.SphereGeometry(0.22, 14, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), oro);
+  frutero.position.set(-1.2, 1.0, -4.55);
+  R.add(frutero);
+  for (const [fx, fz, c] of [[-1.3, -4.5, '#d8352a'], [-1.1, -4.6, '#f0b830'], [-1.2, -4.45, '#7ab040'], [-1.05, -4.48, '#d8352a'], [-1.35, -4.62, '#8a3aa0']] as const) {
+    const f = mesh(new THREE.SphereGeometry(0.07, 10, 8), col(c), false);
+    f.position.set(fx, 1.04, fz);
+    R.add(f);
+  }
+  const capi = lam('sillaCapi', () => ({ map: rep(CAPITONE('#a8262c'), 0.5, 0.5) }));
   for (let k = 0; k < 6; k++) {
     const sx = -3.1 + k * 1.24;
     const s = new THREE.Group();
     s.position.set(sx, 0, -5.55);
-    const asiento = mesh(new THREE.BoxGeometry(0.55, 0.12, 0.5), col('#a8282c'));
+    const asiento = mesh(new THREE.BoxGeometry(0.55, 0.12, 0.5), capi);
     asiento.position.y = 0.5;
-    const resp = mesh(new THREE.BoxGeometry(0.55, 0.8, 0.1), col('#a8282c'));
-    resp.position.set(0, 0.98, -0.22);
-    const mresp = mesh(new THREE.BoxGeometry(0.62, 0.88, 0.06), oro);
-    mresp.position.set(0, 0.98, -0.26);
+    const resp = mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.1, 20, 1, false), capi);
+    resp.rotation.x = Math.PI / 2;
+    resp.scale.set(1, 1, 1.45);
+    resp.position.set(0, 1.0, -0.22);
+    const mresp = mesh(new THREE.TorusGeometry(0.3, 0.035, 6, 24), oro);
+    mresp.scale.set(1, 1.45, 1);
+    mresp.position.set(0, 1.0, -0.17);
     s.add(asiento, resp, mresp);
     for (const [lx, lz] of [[-0.22, -0.2], [0.22, -0.2], [-0.22, 0.2], [0.22, 0.2]]) {
-      const l = mesh(new THREE.CylinderGeometry(0.03, 0.025, 0.5, 6), oro);
+      const l = mesh(new THREE.CylinderGeometry(0.03, 0.02, 0.5, 6), oro);
       l.position.set(lx, 0.25, lz);
       s.add(l);
     }
     R.add(s);
   }
   // papeles «oficiales» sobre la mesa
-  for (const [px, rz] of [[-1.2, 0.2], [-0.7, -0.15], [1.0, 0.1]] as const) {
+  for (const [px, rz] of [[-0.4, 0.2], [0.1, -0.15], [1.0, 0.1]] as const) {
     const papel = mesh(new THREE.BoxGeometry(0.32, 0.01, 0.44), col('#fffdf4'));
     papel.position.set(px, 0.8, -4.1);
     papel.rotation.y = rz;
     R.add(papel);
   }
   const sello = mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.012, 14), col('#b8262a'));
-  sello.position.set(-1.15, 0.81, -4.0);
+  sello.position.set(-0.35, 0.81, -4.0);
   R.add(sello);
+  // muebles de los lados: sillones capitoné, mesitas con jarrón de flores, palmeras en maceta
+  for (const sx of [-1, 1]) {
+    sillon(R, sx * 5.4, -1.6, -sx * 0.9);
+    sillon(R, sx * 5.6, 0.6, -sx * 1.3, '#2c4a8a');
+    mesitaJarron(R, sx * 6.6, -3.4);
+    palmeraMaceta(R, sx * 7.0, -6.6, 1.25);
+    palmeraMaceta(R, sx * 4.6, -6.9, 0.95);
+  }
   // arañas de cristal
   const cristal = glow('#fff3d0');
   const gota = new THREE.MeshLambertMaterial({ color: '#e8f2ff', emissive: '#6a7a9a' });
-  for (const ax of [-3.4, 3.4]) {
-    const y = H - 1.5;
-    const cad = mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.0, 5), oro);
-    cad.position.set(ax, H - 0.5, -1);
+  for (const [ax, az] of [[-3.4, -1], [3.4, -1], [0, -5]]) {
+    const y = H - 1.9;
+    const cad = mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.4, 5), oro);
+    cad.position.set(ax, H - 0.7, az);
     const aro = mesh(new THREE.TorusGeometry(0.75, 0.05, 6, 24).rotateX(Math.PI / 2), oro);
-    aro.position.set(ax, y, -1);
+    aro.position.set(ax, y, az);
     const aro2 = mesh(new THREE.TorusGeometry(0.45, 0.04, 6, 20).rotateX(Math.PI / 2), oro);
-    aro2.position.set(ax, y + 0.4, -1);
+    aro2.position.set(ax, y + 0.4, az);
     const centro = mesh(new THREE.SphereGeometry(0.16, 12, 8), oro);
-    centro.position.set(ax, y - 0.2, -1);
+    centro.position.set(ax, y - 0.2, az);
     R.add(cad, aro, aro2, centro);
-    halo(R, ax, y + 0.1, -1, '#ffe2a0', 3.4, noche ? 0.75 : 0.4);
-    for (let k = 0; k < 10; k++) {
-      const a = (k / 10) * Math.PI * 2;
-      const b = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), cristal);
-      b.position.set(ax + Math.cos(a) * 0.75, y + 0.12, -1 + Math.sin(a) * 0.75);
+    halo(R, ax, y + 0.1, az, '#ffe2a0', 3.6, noche ? 0.8 : 0.45);
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * Math.PI * 2;
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), cristal);
+      b.position.set(ax + Math.cos(a) * 0.75, y + 0.12, az + Math.sin(a) * 0.75);
       const d = mesh(new THREE.OctahedronGeometry(0.07), gota, false);
-      d.position.set(ax + Math.cos(a + 0.3) * 0.62, y - 0.22, -1 + Math.sin(a + 0.3) * 0.62);
+      d.position.set(ax + Math.cos(a + 0.3) * 0.62, y - 0.22, az + Math.sin(a + 0.3) * 0.62);
       d.scale.y = 1.8;
       R.add(b, d);
     }
-    for (let k = 0; k < 6; k++) {
-      const a = (k / 6) * Math.PI * 2;
+    for (let k = 0; k < 7; k++) {
+      const a = (k / 7) * Math.PI * 2;
       const b = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), cristal);
-      b.position.set(ax + Math.cos(a) * 0.45, y + 0.5, -1 + Math.sin(a) * 0.45);
+      b.position.set(ax + Math.cos(a) * 0.45, y + 0.5, az + Math.sin(a) * 0.45);
       R.add(b);
     }
   }
@@ -981,13 +1050,8 @@ export function carcel(M: Mundo, v: number, noche: boolean) {
   R.add(luna);
   const hierro = col('#2a2a32');
   for (let k = 0; k < 5; k++) viga(R, P(0.84 + k * 0.28, 2.65, zb + 0.06), P(0.84 + k * 0.28, 3.55, zb + 0.06), 0.035, hierro, 6);
-  const rayo = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.4, 4.5),
-    new THREE.MeshBasicMaterial({ color: '#8fa8ff', transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
-  );
-  rayo.position.set(1.0, 1.7, zb + 1.6);
-  rayo.rotation.x = -0.75;
-  R.add(rayo);
+  // haz de luna suave (el plano sólido de antes se veía como una banda azul)
+  rayo(R, 1.2, 1.9, zb + 1.4, 1.3, 4.2, '#9fb4ff', 0.1, -0.75);
   // pared derecha de barrotes con puerta y pasillo iluminado
   for (let z = zb + 0.2; z < zc + D / 2; z += 0.3) viga(R, P(W / 2, 0, z), P(W / 2, H, z), 0.035, hierro, 6);
   for (const y of [0.2, 2.2, 4.0]) caja(R, 0.08, 0.1, D, hierro, W / 2, y, zc);
@@ -1014,7 +1078,7 @@ export function carcel(M: Mundo, v: number, noche: boolean) {
   for (const [lx, lz] of [[-0.25, -0.2], [0.25, -0.2], [-0.25, 0.2], [0.25, 0.2]]) caja(R, 0.04, 0.7, 0.04, col('#5a3e2a'), -2.6 + lx, 0, -3.4 + lz);
   const taza = mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.12, 10), col('#b8bcc6'));
   taza.position.set(-2.5, 0.8, -3.4);
-  const cubo = mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.4, 12), col('#8a8e98'));
+  const cubo = mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.4, 12), col('#7a5434'));
   cubo.position.set(2.8, 0.2, -4.4);
   R.add(taza, cubo);
   // papel del certificado sobre la mesa (detalle)
@@ -1022,6 +1086,29 @@ export function carcel(M: Mundo, v: number, noche: boolean) {
   papel.position.set(-2.72, 0.74, -3.35);
   papel.rotation.y = 0.3;
   R.add(papel);
+  // detalle de mazmorra como la celda de la referencia: pilares de piedra, antorchas con luz cálida, cadenas,
+  // paja en el suelo, puerta de tablones con herrajes, vela en la mesa
+  const pil = lam('pilarCelda', () => ({ map: rep(piedra, 0.3, 2), color: '#e0dce4' }));
+  for (const px of [-3.55, -0.25, 3.0]) {
+    const p = mesh(new THREE.BoxGeometry(0.55, H, 0.4), pil);
+    p.position.set(px, H / 2, zb + 0.2);
+    R.add(p);
+  }
+  antorcha(R, -1.25, 2.0, zb + 0.02, 0, noche ? 0.95 : 0.8);
+  antorcha(R, 2.5, 2.0, zb + 0.02, 0, noche ? 0.8 : 0.7);
+  antorcha(R, -W / 2 + 0.02, 2.1, -1.2, Math.PI / 2, noche ? 0.85 : 0.7);
+  cadena(R, -2.6, 2.6, zb, 9);
+  cadena(R, -2.0, 2.5, zb, 7);
+  paja(R, 0, -0.9, 3.2, 2.0, 380, 3);
+  paja(R, -2.8, -4.2, 1.4, 1.2, 220, 7);
+  puertaMazmorra(R, -W / 2 + 0.07, 2.4, Math.PI / 2);
+  const vela = mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.14, 8), col('#f4ead0'), false);
+  vela.position.set(-2.8, 0.8, -3.5);
+  const llama = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), glow('#ffcf6a'));
+  llama.scale.y = 1.7;
+  llama.position.set(-2.8, 0.9, -3.5);
+  R.add(vela, llama);
+  halo(R, -2.8, 0.9, -3.45, '#ffc060', 0.9, 0.9);
   for (const o of R.children) if ((o as THREE.Mesh).isMesh && (o as THREE.Mesh).geometry.type === 'PlaneGeometry') o.castShadow = false;
   void rng;
 }
