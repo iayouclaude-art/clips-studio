@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { Mundo } from './base';
 import { cobbleHD, ctex, rep, rng, roofHD, stoneHD } from '../skill/paint';
-import { ACERA, PARED_INTERIOR, SUELO_MADERA, arbol, banco, caja, col, farola, franja, glow, hh, lam, mesh, suelo } from './kit';
+import { ACERA, PARED_INTERIOR, SUELO_MADERA, arbol, banco, caja, col, farola, franja, glow, halo, hh, lam, mesh, rayo, suelo } from './kit';
 
 // ------------------------------------------------------------ utilidades
 const P = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -274,6 +274,11 @@ function torreEiffel(R: THREE.Object3D, x: number, z: number, H: number, noche: 
     faro.position.y = 0.975 * H;
     T.add(faro);
   }
+  if (noche) {
+    // la torre iluminada brilla como en una postal: halos cálidos a lo largo y el faro arriba
+    for (const [hy, sz, k] of [[0.1, 0.62, 0.22], [0.3, 0.42, 0.26], [0.55, 0.26, 0.28], [0.78, 0.16, 0.3]] as const) halo(R, x, H * hy, z, '#ffc46a', H * sz, k);
+    halo(R, x, H * 1.03, z, '#fff0c0', H * 0.1, 0.8);
+  }
   R.add(T);
   return T;
 }
@@ -364,6 +369,7 @@ function cafe(R: THREE.Object3D, x: number, z: number, yaw: number, noche: boole
       const vela = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), glow('#ffcf7a'));
       vela.position.set(mx, 0.84, mz);
       g.add(vela);
+      if (noche) halo(g, mx, 0.86, mz, '#ffc870', 0.5, 0.8);
     }
   }
   R.add(g);
@@ -438,7 +444,41 @@ function farolaParis(R: THREE.Object3D, x: number, z: number, noche: boolean) {
     const sombrero = mesh(new THREE.ConeGeometry(0.22, 0.2, 6), hierro);
     sombrero.position.set(x + s * 0.7, 4.35, z);
     R.add(lamp, sombrero);
+    if (noche) halo(R, x + s * 0.7, 4.05, z, '#ffd38a', 2.0, 0.65);
   }
+}
+
+// ------------------------------------------------------------ coche de los años 20 (largo a lo largo de z)
+function cocheAntiguo(R: THREE.Object3D, x: number, z: number, yaw: number, color: string, noche: boolean) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  g.rotation.y = yaw;
+  const carro = col(color);
+  const negro = col('#1c1d22');
+  const cromo = col('#d9dce2');
+  caja(g, 1.5, 0.32, 3.3, negro, 0, 0.42, 0); // chasis
+  caja(g, 1.1, 0.55, 1.3, carro, 0, 0.72, -0.95); // capó
+  caja(g, 1.12, 0.12, 0.16, cromo, 0, 0.78, -1.62); // parrilla
+  caja(g, 1.4, 0.62, 1.7, carro, 0, 0.72, 0.65); // cuerpo de atrás
+  caja(g, 1.36, 0.6, 1.4, col('#d8e4ec'), 0, 1.34, 0.6); // ventanillas
+  for (const sx of [-0.69, 0.69]) for (const sz of [0.05, 0.6, 1.25]) caja(g, 0.04, 0.6, 0.08, carro, sx, 1.34, sz);
+  caja(g, 1.46, 0.1, 1.55, negro, 0, 1.94, 0.6); // techo
+  for (const [wx, wz] of [[-0.72, -1.05], [0.72, -1.05], [-0.72, 1.15], [0.72, 1.15]]) {
+    const rueda = mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.2, 16).rotateZ(Math.PI / 2), negro);
+    rueda.position.set(wx, 0.38, wz);
+    const tapa = mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.22, 12).rotateZ(Math.PI / 2), cromo);
+    tapa.position.set(wx, 0.38, wz);
+    const aleta = mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.26, 12, 1, false, 0, Math.PI).rotateZ(Math.PI / 2), carro);
+    aleta.position.set(wx, 0.42, wz);
+    g.add(rueda, tapa, aleta);
+  }
+  for (const sx of [-0.42, 0.42]) {
+    const faro = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), noche ? glow('#fff0c0') : cromo);
+    faro.position.set(sx, 0.98, -1.62);
+    g.add(faro);
+    if (noche) halo(g, sx, 0.98, -1.75, '#fff0c0', 0.9, 0.6);
+  }
+  R.add(g);
 }
 
 // ------------------------------------------------------------ París: avenida con la torre al fondo
@@ -487,6 +527,9 @@ export function paris(M: Mundo, v: number, noche: boolean) {
     farolaParis(R, 9.5, zt - 4.5, noche);
   }
   morris(R, 6.2, -6.5);
+  // coches de época aparcados junto a las aceras
+  for (const [cx, cz, c] of [[-7.4, -12, '#2a3550'], [7.4, -19, '#7a1f24'], [-7.4, -27, '#1f4a3a'], [7.4, -36, '#1c1d22'], [-7.4, -46, '#8a6a2a'], [7.4, 18, '#2a3550']] as const)
+    cocheAntiguo(R, cx, cz, 0, c, noche);
   banco(R, 8.6, -1.5, -Math.PI / 2);
   banco(R, -9.0, -12, Math.PI / 2);
   // la torre
@@ -615,6 +658,11 @@ export function salon(M: Mundo, v: number, noche: boolean) {
     const vent = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 4.0), vm);
     vent.position.set(wx, 2.6, zb + 0.02);
     R.add(vent);
+    if (!noche) {
+      // rayos de sol que entran por el ventanal y caen hacia la sala
+      rayo(R, wx + 0.5, 1.9, zb + 2.3, 2.0, 5.2, '#fff0c8', 0.16, -0.95, 0.2);
+      halo(R, wx, 3.2, zb + 0.2, '#fff4d8', 3.2, 0.35);
+    }
     for (const [w, h, x, y] of [[2.5, 0.16, wx, 4.62], [2.5, 0.16, wx, 0.6], [0.16, 4.1, wx - 1.17, 2.6], [0.16, 4.1, wx + 1.17, 2.6], [0.08, 4.0, wx, 2.6], [2.3, 0.07, wx, 3.4]] as const) {
       const m = mesh(new THREE.BoxGeometry(w, h, 0.12), col('#f8f2e4'));
       m.position.set(x, y, zb + 0.05);
@@ -676,6 +724,7 @@ export function salon(M: Mundo, v: number, noche: boolean) {
       const llama = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), glow('#ffcf6a'));
       llama.position.set(cx + s * 0.18, 1.57 + (s === 0 ? 0.08 : 0), -4.5);
       R.add(vela, llama);
+      halo(R, cx + s * 0.18, 1.6 + (s === 0 ? 0.08 : 0), -4.45, '#ffc060', 0.55, noche ? 0.9 : 0.6);
     }
     const brazo = mesh(new THREE.TorusGeometry(0.18, 0.02, 5, 12, Math.PI), oro);
     brazo.position.set(cx, 1.32, -4.5);
@@ -724,6 +773,7 @@ export function salon(M: Mundo, v: number, noche: boolean) {
     const centro = mesh(new THREE.SphereGeometry(0.16, 12, 8), oro);
     centro.position.set(ax, y - 0.2, -1);
     R.add(cad, aro, aro2, centro);
+    halo(R, ax, y + 0.1, -1, '#ffe2a0', 3.4, noche ? 0.75 : 0.4);
     for (let k = 0; k < 10; k++) {
       const a = (k / 10) * Math.PI * 2;
       const b = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), cristal);
@@ -854,6 +904,7 @@ export function estacion(M: Mundo, v: number, noche: boolean) {
     R.add(arco);
     const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.25, 10, 8), noche ? glow('#ffe0a0') : col('#f2ead8'));
     lamp.position.set(x + 3.7, 5.6, 1.5);
+    if (noche) halo(R, x + 3.7, 5.5, 1.5, '#ffd690', 2.6, 0.7);
     const cable = mesh(new THREE.CylinderGeometry(0.015, 0.015, 3.6, 4), hierro);
     cable.position.set(x + 3.7, 7.4, 1.5);
     const pantalla = mesh(new THREE.ConeGeometry(0.42, 0.3, 12, 1, true), hierro);
@@ -878,6 +929,7 @@ export function estacion(M: Mundo, v: number, noche: boolean) {
   }
   const reloj = new THREE.Mesh(new THREE.CircleGeometry(1.4, 32), noche ? glow('#fff4d8') : col('#fbf6ea'));
   reloj.position.set(0, 7.6, -12.4);
+  if (noche) halo(R, 0, 7.6, -12.2, '#fff0c8', 4.5, 0.5);
   const aro = mesh(new THREE.TorusGeometry(1.45, 0.15, 6, 32), col('#c9a24a'));
   aro.position.set(0, 7.6, -12.38);
   R.add(reloj, aro);
@@ -931,7 +983,7 @@ export function carcel(M: Mundo, v: number, noche: boolean) {
   for (let k = 0; k < 5; k++) viga(R, P(0.84 + k * 0.28, 2.65, zb + 0.06), P(0.84 + k * 0.28, 3.55, zb + 0.06), 0.035, hierro, 6);
   const rayo = new THREE.Mesh(
     new THREE.PlaneGeometry(1.4, 4.5),
-    new THREE.MeshBasicMaterial({ color: '#8fa8ff', transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
+    new THREE.MeshBasicMaterial({ color: '#8fa8ff', transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
   );
   rayo.position.set(1.0, 1.7, zb + 1.6);
   rayo.rotation.x = -0.75;
@@ -946,6 +998,8 @@ export function carcel(M: Mundo, v: number, noche: boolean) {
   const bombilla = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), glow('#ffcf7a'));
   bombilla.position.set(W / 2 + 1.2, 3.4, -1.5);
   R.add(bombilla);
+  halo(R, W / 2 + 1.2, 3.4, -1.5, '#ffcf7a', 2.2, 0.85);
+  halo(R, 1.4, 3.1, zb + 0.15, '#b8ccff', 2.6, 0.45);
   // camastro donde se sienta el protagonista (x 0, z -0.35)
   const marco = col('#4a4e5a');
   caja(R, 2.1, 0.08, 0.85, marco, 0, 0.32, -0.55);

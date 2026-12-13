@@ -19,6 +19,9 @@ p.envolvente = env.slice(0, p.total);
 const rp = join(dir, 'retoques.json');
 if (existsSync(rp)) {
   const R = JSON.parse(readFileSync(rp, 'utf8')) as Record<string, { variante?: number; zoom?: Toma['zoom']; zooms?: Toma['zooms']; camara?: (ClaveCam & { u: number })[]; dof?: Toma['dof']; actores?: Record<string, Partial<ActorToma>> }>;
+  // detalle de vestuario por personaje: { "_personajes": { "lustig": { "bow": "#b3262e", ... } } }
+  const vest = (R as unknown as { _personajes?: Record<string, Record<string, unknown>> })._personajes ?? {};
+  for (const pj of p.personajes) if (vest[pj.id]) Object.assign(pj.outfit, vest[pj.id]);
   for (const t of p.tomas) {
     const r = R[t.id];
     if (!r) continue;

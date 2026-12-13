@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { LFB, twoTone, untone } from '../skill/shade';
 import { LOOK } from '../skill/lights';
 import { ctex, facadeHD, jit, rep, rng, roofHD, waterFar, waterNear } from '../skill/paint';
+import { NOINK } from '../skill/ink';
 
 export const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 /** módulo siempre positivo (semillas negativas) */
@@ -441,3 +442,66 @@ export function agua(R: THREE.Object3D, w: number, d: number, x: number, z: numb
   R.add(m);
   return m;
 }
+
+
+// ------------------------------------------------------------ brillos (como la referencia: toda luz tiene su halo)
+let HALO_TEX: THREE.Texture | null = null;
+const haloTex = () => {
+  if (HALO_TEX) return HALO_TEX;
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d')!;
+  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(255,255,255,1)');
+  gr.addColorStop(0.18, 'rgba(255,255,255,0.55)');
+  gr.addColorStop(0.45, 'rgba(255,255,255,0.16)');
+  gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 128, 128);
+  HALO_TEX = new THREE.CanvasTexture(c);
+  HALO_TEX.colorSpace = THREE.SRGBColorSpace;
+  return HALO_TEX;
+};
+/** halo de luz aditivo (sprite en la capa NOINK: la tinta no lo contornea) */
+export const halo = (R: THREE.Object3D, x: number, y: number, z: number, color: string, size: number, k = 0.7) => {
+  const m = new THREE.SpriteMaterial({ map: haloTex(), color, transparent: true, opacity: k, blending: THREE.AdditiveBlending, depthWrite: false });
+  const s = new THREE.Sprite(m);
+  s.position.set(x, y, z);
+  s.scale.set(size, size, 1);
+  s.layers.set(NOINK);
+  s.renderOrder = 5;
+  R.add(s);
+  return s;
+};
+/** rayo de luz (ventanas, claraboyas): plano aditivo con degradado a lo largo */
+let RAYO_TEX: THREE.Texture | null = null;
+export const rayo = (R: THREE.Object3D, x: number, y: number, z: number, w: number, h: number, color: string, k: number, rx: number, ry = 0) => {
+  if (!RAYO_TEX) {
+    const c = document.createElement('canvas');
+    c.width = 64;
+    c.height = 256;
+    const g = c.getContext('2d')!;
+    const gr = g.createLinearGradient(0, 0, 0, 256);
+    gr.addColorStop(0, 'rgba(255,255,255,0.9)');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 64, 256);
+    const gx = g.createLinearGradient(0, 0, 64, 0);
+    gx.addColorStop(0, 'rgba(0,0,0,1)');
+    gx.addColorStop(0.2, 'rgba(0,0,0,0)');
+    gx.addColorStop(0.8, 'rgba(0,0,0,0)');
+    gx.addColorStop(1, 'rgba(0,0,0,1)');
+    g.globalCompositeOperation = 'destination-out';
+    g.fillStyle = gx;
+    g.fillRect(0, 0, 64, 256);
+    RAYO_TEX = new THREE.CanvasTexture(c);
+  }
+  const m = new THREE.MeshBasicMaterial({ map: RAYO_TEX, color, transparent: true, opacity: k, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+  const pl = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+  pl.position.set(x, y, z);
+  pl.rotation.set(rx, ry, 0);
+  pl.layers.set(NOINK);
+  pl.renderOrder = 4;
+  R.add(pl);
+  return pl;
+};

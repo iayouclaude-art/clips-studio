@@ -250,5 +250,37 @@
   },
   "t7": {
     "zoom": "in"
+  },
+  "_personajes": {
+    "lustig": {
+      "collar": "#f6f3ea",
+      "lapels": true,
+      "bow": "#c22a33",
+      "pocket": "#e0444c"
+    },
+    "poisson": {
+      "collar": "#f6f3ea",
+      "lapels": true,
+      "tie": "#2f5a8a"
+    },
+    "dealer": {
+      "collar": "#ece6d6",
+      "lapels": true,
+      "tie": "#7a2a2a"
+    },
+    "waiter": {
+      "collar": "#ffffff",
+      "bow": "#1a1a1e",
+      "apron": "#fbfbf7"
+    },
+    "madame": {
+      "necklace": "#fbf6ea"
+    },
+    "buyer": {
+      "scarf": "#e8b83a"
+    },
+    "cop": {
+      "badge": "#f2c94c"
+    }
   }
 }

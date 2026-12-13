@@ -22,6 +22,10 @@ export type Outfit = {
   spear?: boolean; shield?: string; cape?: string; beard?: string;
   // [generador] extensiones del generador: peinados, gafas, animales y color de sombreros genéricos
   hairStyle?: HairStyle; glasses?: string | null; sunglasses?: boolean; animal?: Animal; hatColor?: string;
+  // [generador] detalle de vestuario (personajes con más detalle, como la referencia): cuello de camisa en V, solapas,
+  // corbata o pajarita, pañuelo de bolsillo, delantal, placa, collar de perlas y bufanda
+  collar?: string; lapels?: boolean; tie?: string; bow?: string; pocket?: string; apron?: string; badge?: string;
+  necklace?: string; scarf?: string;
 };
 // [generador] tipos de las extensiones
 export type HairStyle = "short" | "long" | "ponytail" | "curly" | "spiky" | "mohawk" | "bun";
@@ -860,17 +864,57 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     const sp = blobPts(300, chin + 0.12 * HH, Sw);
     p.gradFill(sp, o.jacket, mul(o.jacket, SH_CLOTH), light);
     p.inkRing(sp, ow * 0.9, thick);
+    if (o.necklace) for (let k = 0; k <= 8; k++) {
+      const t = k / 8, nx = 300 + (t - 0.5) * 0.5 * W, ny = chin + 0.04 * HH + Math.sin(t * Math.PI) * 0.09 * HH;
+      p.dot(nx, ny, 3.4 * u, INK); p.dot(nx, ny, 2.6 * u, o.necklace);
+    }
   } else {
     p.gradFill(tp, o.jacket, mul(o.jacket, SH_CLOTH), light);
     p.clip(tp, () => {
+      // [generador] detalle de vestuario
+      const sgn = facing || 1, cx = tcx + 4 * u * facing, y0 = chin - 0.06 * HH, yv = chin + 0.34 * HH, cw = 0.34 * T.a;
+      if (o.apron) {
+        p.poly([[cx - 0.78 * T.a, chin + 0.42 * HH], [cx + 0.78 * T.a, chin + 0.42 * HH], [cx + 0.95 * T.a, torsoBot + 0.2 * HH], [cx - 0.95 * T.a, torsoBot + 0.2 * HH]], o.apron, 1.6 * u);
+        p.band([[cx - 1.3 * T.a, chin + 0.44 * HH], [cx + 1.3 * T.a, chin + 0.44 * HH]], o.apron, 3.2 * u, 1.4 * u);
+      }
+      if (o.collar) {
+        p.poly([[cx - cw, y0], [cx + cw, y0], [cx, yv]], o.collar, 1.4 * u);
+        if (o.tie) {
+          p.poly([[cx - 0.07 * T.a, chin + 0.02 * HH], [cx + 0.07 * T.a, chin + 0.02 * HH], [cx + 0.05 * T.a, chin + 0.09 * HH], [cx - 0.05 * T.a, chin + 0.09 * HH]], o.tie, 1.2 * u);
+          p.poly([[cx - 0.05 * T.a, chin + 0.09 * HH], [cx + 0.05 * T.a, chin + 0.09 * HH], [cx + 0.11 * T.a, yv + 0.02 * HH], [cx, yv + 0.12 * HH], [cx - 0.11 * T.a, yv + 0.02 * HH]], o.tie, 1.3 * u);
+        }
+        for (const sd of [-1, 1]) p.poly([[cx + sd * cw, y0], [cx + sd * 0.04 * T.a, chin + 0.05 * HH], [cx + sd * 0.4 * T.a, chin + 0.13 * HH]], o.collar, 1.3 * u);
+        if (o.bow) {
+          const by = chin + 0.07 * HH;
+          for (const sd of [-1, 1]) p.poly([[cx, by], [cx + sd * 0.24 * T.a, by - 0.055 * HH], [cx + sd * 0.24 * T.a, by + 0.055 * HH]], o.bow, 1.4 * u);
+          p.dot(cx, by, 3.2 * u, INK); p.dot(cx, by, 2.4 * u, o.bow);
+        }
+        if (o.lapels) for (const sd of [-1, 1])
+          p.poly([[cx + sd * cw, y0], [cx + sd * 0.06 * T.a, yv + 0.03 * HH], [cx + sd * 0.5 * T.a, chin + 0.24 * HH], [cx + sd * 0.62 * T.a, chin + 0.02 * HH]], mul(o.jacket, [0.82, 0.82, 0.86]), 1.5 * u);
+      }
+      if (o.scarf) {
+        p.band([[cx - 0.7 * T.a, chin + 0.03 * HH], [cx + 0.7 * T.a, chin + 0.03 * HH]], o.scarf, 0.11 * HH, 1.6 * u);
+        p.poly([[cx + 0.22 * T.a, chin + 0.05 * HH], [cx + 0.42 * T.a, chin + 0.05 * HH], [cx + 0.38 * T.a, chin + 0.42 * HH], [cx + 0.18 * T.a, chin + 0.4 * HH]], o.scarf, 1.5 * u);
+      }
+      if (o.pocket) {
+        const px = cx - sgn * 0.5 * T.a, py = chin + 0.3 * HH;
+        p.poly([[px - 0.13 * T.a, py - 0.05 * HH], [px - 0.02 * T.a, py - 0.11 * HH], [px + 0.06 * T.a, py - 0.05 * HH], [px + 0.13 * T.a, py - 0.1 * HH], [px + 0.15 * T.a, py]], o.pocket, 1.3 * u);
+        p.stroke([[px - 0.2 * T.a, py], [px + 0.2 * T.a, py]], 1.8 * u);
+      }
+      if (o.badge) {
+        const bx = cx - sgn * 0.48 * T.a, by = chin + 0.3 * HH, r = 0.13 * T.a, st: P2[] = [];
+        for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 5, rr = k % 2 ? r * 0.45 : r; st.push([bx + rr * Math.cos(a), by + rr * Math.sin(a)]); }
+        p.poly(st, o.badge, 1.3 * u);
+      }
       if (o.belt) {
         for (const s of [-1, 1]) p.band([[tcx - s * 0.75 * T.a, chin - 0.05 * HH], [tcx + s * 0.8 * T.a, torsoBot - 0.1 * HH]], o.belt!, 5.5 * u, 1.8 * u);
         const xc = tcx + 0.025 * T.a, yc = chin - 0.05 * HH + (torsoBot - 0.1 * HH - (chin - 0.05 * HH)) * (0.75 / 1.55);
         p.poly([[xc - 3.5 * u, yc - 3.5 * u], [xc + 3.5 * u, yc - 3.5 * u], [xc + 3.5 * u, yc + 3.5 * u], [xc - 3.5 * u, yc + 3.5 * u]], "#d9dde0", 1.5 * u);
       }
       if (o.sash) p.band([[tcx - 1.3 * T.a, torsoBot - 0.32 * HH], [tcx + 1.3 * T.a, torsoBot - 0.32 * HH]], o.sash, 0.13 * HH, 1.8 * u);
-      for (let i = 0; i < 4; i++) {
-        const y = chin + 0.12 * HH + i * 0.2 * HH;
+      for (let i = o.collar ? 2 : 0; i < 4; i++) {
+        const y = chin + 0.12 * HH + i * 0.2 * HH + (o.collar ? 0.06 * HH : 0);
+        if (o.apron && y > chin + 0.4 * HH) continue;
         if (o.sash && Math.abs(y - (torsoBot - 0.32 * HH)) < 0.08 * HH) continue;
         p.dot(tcx + 2 * u * facing, y, 2.2 * u + 0.8 * u, INK); p.dot(tcx + 2 * u * facing, y, 2.2 * u, o.buttons ?? shade(o.jacket, 0.7));
       }
