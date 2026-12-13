@@ -787,3 +787,218 @@ export function cloud(seed: number, scale = 1) {
   g.scale.set(scale, scale * 0.6, scale);
   return g;
 }
+
+// ------------------------------------------------------------ Feria / parque de atracciones
+const BULB_COLORS = ['#ff4d4d', '#ffd34d', '#4dd2ff', '#7dff6b', '#ff7de9'];
+const bulbMats = new Map<string, THREE.Material>();
+/** Bombilla de colores (material compartido: hay cientos). */
+export function bulbMat(color: string, on: boolean) {
+  const k = color + (on ? '1' : '0');
+  let m = bulbMats.get(k);
+  if (!m) {
+    m = emissive(color, on ? 7 : 0.9);
+    bulbMats.set(k, m);
+  }
+  return m;
+}
+
+/** Bombillas a lo largo de una curva. */
+export function bulbsAlong(curve: THREE.Curve<THREE.Vector3>, n: number, on: boolean, r = 0.07) {
+  const g = new THREE.Group();
+  const geo = new THREE.SphereGeometry(r, 6, 4);
+  for (let i = 0; i < n; i++) {
+    const p = curve.getPointAt(n === 1 ? 0.5 : i / (n - 1));
+    const b = new THREE.Mesh(geo, bulbMat(BULB_COLORS[i % BULB_COLORS.length], on));
+    b.position.copy(p);
+    g.add(b);
+  }
+  return g;
+}
+
+/** Guirnalda de bombillas colgada entre dos puntos. */
+export function lightString(a: THREE.Vector3, b: THREE.Vector3, sag: number, on: boolean, n = 18) {
+  const mid = a.clone().lerp(b, 0.5);
+  mid.y -= sag;
+  const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+  const g = new THREE.Group();
+  const wire = mesh(new THREE.TubeGeometry(curve, 20, 0.008, 4, false), std('#1f2937'), 0, 0, 0, false);
+  g.add(wire);
+  const bulbs = bulbsAlong(curve, n, on, 0.055);
+  bulbs.position.y = -0.05;
+  g.add(bulbs);
+  return g;
+}
+
+/** Noria con cabinas que giran (llama a userData.update(t)). */
+export function ferrisWheel(night: boolean, R = 7) {
+  const g = new THREE.Group();
+  const steel = std('#eef2f7', { metalness: 0.55, roughness: 0.35 });
+  const frame = std('#d1d5db', { metalness: 0.6, roughness: 0.4 });
+  const hubY = R + 1.4;
+  // patas en A a cada lado
+  for (const z of [-1.1, 1.1])
+    for (const s of [-1, 1]) {
+      const len = Math.hypot(R * 0.55, hubY);
+      const leg = box(0.22, len, 0.22, frame, (s * R * 0.55) / 2, hubY / 2, z);
+      leg.rotation.z = s * Math.atan2(R * 0.55, hubY);
+      g.add(leg);
+    }
+  const wheel = new THREE.Group();
+  wheel.position.y = hubY;
+  for (const z of [-0.65, 0.65]) {
+    wheel.add(mesh(new THREE.TorusGeometry(R, 0.09, 8, 72), steel, 0, 0, z));
+    wheel.add(mesh(new THREE.TorusGeometry(R * 0.62, 0.06, 6, 56), steel, 0, 0, z));
+  }
+  const N = 16;
+  const spokeGeo = new THREE.BoxGeometry(0.06, R, 0.06);
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * Math.PI * 2;
+    for (const z of [-0.65, 0.65]) {
+      const s = new THREE.Mesh(spokeGeo, steel);
+      s.position.set((Math.cos(a) * R) / 2, (Math.sin(a) * R) / 2, z);
+      s.rotation.z = a - Math.PI / 2;
+      wheel.add(s);
+    }
+  }
+  const hub = cyl(0.5, 0.5, 1.6, std('#9ca3af', { metalness: 0.7, roughness: 0.3 }), 0, 0, 0, 18);
+  hub.rotation.x = Math.PI / 2;
+  wheel.add(hub);
+  const rimCurve = new THREE.EllipseCurve(0, 0, R, R, 0, Math.PI * 2, false, 0);
+  const rim3 = new THREE.CatmullRomCurve3(
+    rimCurve.getPoints(64).map((p) => new THREE.Vector3(p.x, p.y, 0.78)),
+    true,
+  );
+  wheel.add(bulbsAlong(rim3, 56, night, 0.09));
+  const cabins: THREE.Group[] = [];
+  const CAB = ['#ef4444', '#3b82f6', '#f59e0b', '#10b981', '#a855f7', '#ec4899', '#14b8a6', '#f97316'];
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const cab = new THREE.Group();
+    cab.position.set(Math.cos(a) * R, Math.sin(a) * R, 0);
+    cab.add(cyl(0.03, 0.03, 0.9, frame, 0, -0.45, 0, 6));
+    cab.add(rbox(1.1, 0.75, 1.0, 0.12, std(CAB[i], { roughness: 0.45 }), 0, -1.15, 0));
+    cab.add(rbox(1.15, 0.12, 1.05, 0.05, std('#f8fafc'), 0, -0.72, 0));
+    wheel.add(cab);
+    cabins.push(cab);
+  }
+  g.add(wheel);
+  g.userData.update = (t: number) => {
+    wheel.rotation.z = t * 0.07;
+    for (const c of cabins) c.rotation.z = -wheel.rotation.z;
+  };
+  return g;
+}
+
+/** Montaña rusa: recta con un gran bucle vertical, raíles, traviesas y pilares. */
+export function coasterLoop(night: boolean, R = 4.5, color = '#e5e7eb') {
+  const g = new THREE.Group();
+  const rail = std(color, { metalness: 0.6, roughness: 0.3 });
+  const tie = std('#6b7280', { metalness: 0.4, roughness: 0.6 });
+  const pillar = std('#9ca3af', { metalness: 0.5, roughness: 0.45 });
+  const base = 1.1;
+  // bucle en forma de lágrima (más alto que ancho), cerrado sobre la recta
+  const loopPts: THREE.Vector3[] = [];
+  for (let i = 0; i <= 80; i++) {
+    const a = (i / 80) * Math.PI * 2;
+    loopPts.push(new THREE.Vector3(Math.sin(a) * R * 0.78, base + R * 1.12 * (1 - Math.cos(a)), 0));
+  }
+  const loop = new THREE.CatmullRomCurve3(loopPts, true);
+  const straight = new THREE.LineCurve3(new THREE.Vector3(-16, base, 0), new THREE.Vector3(16, base, 0));
+  for (const z of [-0.42, 0.42]) {
+    g.add(mesh(new THREE.TubeGeometry(loop, 160, 0.07, 6, true), rail, 0, 0, z));
+    g.add(mesh(new THREE.TubeGeometry(straight, 4, 0.07, 6, false), rail, 0, 0, z));
+  }
+  const tieGeo = new THREE.BoxGeometry(0.12, 0.08, 0.95);
+  for (let i = 0; i < 80; i++) {
+    const p = loop.getPointAt(i / 80);
+    const tg = loop.getTangentAt(i / 80);
+    const m = new THREE.Mesh(tieGeo, tie);
+    m.position.copy(p);
+    m.rotation.z = Math.atan2(tg.y, tg.x);
+    g.add(m);
+  }
+  for (let x = -16; x <= 16; x += 0.9) g.add(box(0.12, 0.08, 0.95, tie, x, base - 0.05, 0));
+  for (let x = -14; x <= 14; x += 4) g.add(cyl(0.12, 0.16, base, pillar, x, base / 2, 0, 8));
+  for (const s of [-1, 1]) {
+    const h = base + R * 1.12;
+    g.add(cyl(0.14, 0.2, h, pillar, s * R * 0.95, h / 2, -0.9, 8));
+  }
+  g.add(bulbsAlong(new THREE.CatmullRomCurve3(loopPts.map((p) => p.clone().setZ(0.55)), true), 70, night, 0.08));
+  return g;
+}
+
+/** Caseta de feria con toldo de rayas. */
+export function stall(color: string, night: boolean, seed = 1) {
+  const g = new THREE.Group();
+  const wood = texMat(tex.wood('#a0703f'), { roughness: 0.7, bumpScale: 0.3 });
+  g.add(box(2.4, 1.0, 1.0, wood, 0, 0.5, 0));
+  g.add(box(2.5, 0.08, 1.15, std('#f8fafc'), 0, 1.04, 0.05));
+  g.add(box(2.4, 2.4, 0.08, wood, 0, 1.2, -1.0));
+  const post = std('#f8fafc', { roughness: 0.5 });
+  for (const x of [-1.15, 1.15]) for (const z of [-0.95, 0.5]) g.add(cyl(0.05, 0.05, 2.5, post, x, 1.25, z, 8));
+  const white = std('#ffffff', { roughness: 0.8 });
+  const col = std(color, { roughness: 0.8 });
+  for (let i = 0; i < 8; i++) {
+    const s = box(0.3, 0.06, 1.8, i % 2 ? white : col, -1.05 + i * 0.3, 2.62, -0.2);
+    s.rotation.x = 0.28;
+    g.add(s);
+    const v = box(0.3, 0.3, 0.04, i % 2 ? white : col, -1.05 + i * 0.3, 2.38, 0.68);
+    g.add(v);
+  }
+  const r = rng(seed);
+  const prizes = ['#f472b6', '#60a5fa', '#facc15', '#34d399', '#fb923c'];
+  for (let i = 0; i < 5; i++) g.add(sphere(0.16 + r() * 0.06, std(prizes[i % 5], { roughness: 0.9 }), -0.9 + i * 0.45, 1.5 + r() * 0.5, -0.85, 10));
+  const curve = new THREE.LineCurve3(new THREE.Vector3(-1.2, 2.3, 0.72), new THREE.Vector3(1.2, 2.3, 0.72));
+  g.add(bulbsAlong(curve, 9, night, 0.05));
+  return g;
+}
+
+// ------------------------------------------------------------ Taller / fábrica
+export function workbench(seed = 1) {
+  const g = new THREE.Group();
+  const top = texMat(tex.wood('#8b5e34'), { roughness: 0.7, bumpScale: 0.3 });
+  const metal = std('#374151', { metalness: 0.6, roughness: 0.45 });
+  g.add(box(2.6, 0.1, 0.9, top, 0, 0.92, 0));
+  for (const x of [-1.2, 1.2]) for (const z of [-0.38, 0.38]) g.add(box(0.08, 0.92, 0.08, metal, x, 0.46, z));
+  g.add(box(2.4, 0.05, 0.8, top, 0, 0.25, 0));
+  // panel de herramientas
+  g.add(box(2.6, 1.3, 0.05, std('#9ca3af', { roughness: 0.8 }), 0, 1.75, -0.45));
+  const r = rng(seed);
+  const tools = ['#dc2626', '#1d4ed8', '#f59e0b', '#111827', '#6b7280'];
+  for (let i = 0; i < 9; i++) g.add(box(0.06, 0.25 + r() * 0.35, 0.04, std(tools[i % 5], { metalness: 0.4 }), -1.1 + i * 0.27, 1.7 + r() * 0.2, -0.41));
+  g.add(box(0.5, 0.3, 0.35, std('#b91c1c', { roughness: 0.5 }), -0.8, 1.12, 0.05));
+  g.add(cyl(0.12, 0.12, 0.25, std('#d4d4d8', { metalness: 0.8, roughness: 0.25 }), 0.6, 1.1, 0.1, 12));
+  return g;
+}
+
+export function crate(s = 1) {
+  return box(0.8 * s, 0.8 * s, 0.8 * s, texMat(tex.wood('#b07d45'), { roughness: 0.8, bumpScale: 0.4 }), 0, 0.4 * s, 0);
+}
+
+/** Máquina de engranajes que giran (userData.update). */
+export function gearMachine() {
+  const g = new THREE.Group();
+  const body = std('#4b5563', { metalness: 0.55, roughness: 0.4 });
+  const brass = std('#c08a2b', { metalness: 0.8, roughness: 0.3 });
+  g.add(rbox(2.2, 1.8, 1.2, 0.08, body, 0, 0.9, 0));
+  g.add(cyl(0.35, 0.35, 1.2, std('#9ca3af', { metalness: 0.7, roughness: 0.3 }), 0.6, 2.4, 0, 16));
+  g.add(cyl(0.08, 0.1, 1.6, body, -0.7, 2.6, 0, 10));
+  const gears: THREE.Mesh[] = [];
+  for (const [x, y, r, dir] of [
+    [-0.45, 1.15, 0.45, 1],
+    [0.32, 0.8, 0.3, -1.5],
+    [0.55, 1.4, 0.22, 2],
+  ] as [number, number, number, number][]) {
+    const gear = mesh(new THREE.CylinderGeometry(r, r, 0.1, 12), brass, x, y, 0.63);
+    gear.rotation.x = Math.PI / 2;
+    gear.userData.dir = dir;
+    gears.push(gear);
+    g.add(gear);
+  }
+  g.add(box(0.3, 0.2, 0.05, emissive('#22c55e', 2), -0.75, 1.6, 0.61));
+  g.add(box(0.3, 0.2, 0.05, emissive('#ef4444', 2), -0.35, 1.6, 0.61));
+  g.userData.update = (t: number) => {
+    for (const gr of gears) gr.rotation.y = t * 0.8 * (gr.userData.dir as number);
+  };
+  return g;
+}

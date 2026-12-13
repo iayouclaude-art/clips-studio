@@ -48,6 +48,7 @@ function drawChar(c: HTMLCanvasElement, def: CharacterDef, expression: Expressio
     expression,
     pose: computePose(action, t, 0.5, 3, t),
     facing: 1,
+    style: useStudio.getState().project?.settings.look.charStyle ?? 'cartoon',
     talkOpen: talk,
     blink: blinkAt(t, 7),
     emote: 'ninguno',
@@ -58,9 +59,10 @@ function drawChar(c: HTMLCanvasElement, def: CharacterDef, expression: Expressio
 
 function CharThumb({ def }: { def: CharacterDef }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const style = useStudio((s) => s.project?.settings.look.charStyle);
   useEffect(() => {
     if (ref.current) drawChar(ref.current, def, 'feliz', 'quieto', 0.4, 0);
-  }, [def]);
+  }, [def, style]);
   return <canvas ref={ref} width={90} height={120} aria-hidden />;
 }
 

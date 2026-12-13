@@ -563,6 +563,59 @@ const builders: Record<Exclude<EnvPreset, 'imagen'>, Builder> = {
     c.scene.add(pond);
     exteriorLighting(c, '#4a6b2a');
   },
+  feria(c) {
+    const snow = c.weather === 'nieve';
+    const lit = c.night || c.time === 'atardecer';
+    c.scene.add(groundPlane(K.texMat(rep(snow ? tex.snow() : tex.grass('#5a8f34'), 60, 60), { roughness: 1, bumpScale: 1 })));
+    const path = K.plane(70, 5, K.texMat(rep(tex.sand('#c8ab7e'), 24, 2), { roughness: 1 }), 0, 0.01, -1.6);
+    path.rotation.x = -Math.PI / 2;
+    path.castShadow = false;
+    c.scene.add(path);
+    const wheel = K.at(K.ferrisWheel(lit, 7), -7.5, 0, -19);
+    c.scene.add(wheel);
+    c.updaters.push(wheel.userData.update);
+    c.scene.add(K.at(K.coasterLoop(lit, 4.6, ['#e5e7eb', '#f87171', '#60a5fa'][c.seed % 3]), 3.2, 0, -15));
+    const cols = ['#ef4444', '#2563eb', '#16a34a', '#f59e0b', '#db2777'];
+    c.scene.add(K.at(K.stall(cols[c.seed % 5], lit, c.seed), -3.6, 0, -5.6, 0.25));
+    c.scene.add(K.at(K.stall(cols[(c.seed + 2) % 5], lit, c.seed + 1), 3.9, 0, -6.2, -0.3));
+    // guirnaldas de bombillas por encima del paseo
+    const poles = [-6, -2, 2, 6];
+    const pm = K.std('#334155', { metalness: 0.5, roughness: 0.5 });
+    for (const x of poles) c.scene.add(K.cyl(0.05, 0.07, 3.6, pm, x, 1.8, -3.6, 8));
+    for (let i = 0; i < poles.length - 1; i++) c.scene.add(K.lightString(new THREE.Vector3(poles[i], 3.5, -3.6), new THREE.Vector3(poles[i + 1], 3.5, -3.6), 0.5, lit, 14));
+    for (let i = 0; i < 14; i++) {
+      const tx = (c.r() - 0.5) * 70;
+      const tz = -24 - c.r() * 20;
+      c.scene.add(K.at(K.tree(c.seed * 5 + i, 1 + c.r() * 0.6, ['#3d6b2a', '#4a7a30', '#2f5a24'][i % 3]), tx, 0, tz));
+    }
+    for (const s of [-1, 1]) c.scene.add(K.at(K.fence(9, '#f8fafc'), s * 9, 0, -4.4));
+    c.scene.add(K.at(K.bench(), 7.2, 0, -3.2, -0.2));
+    if (!c.night) for (let i = 0; i < 4; i++) c.scene.add(K.at(K.cloud(c.seed + i, 3 + c.r() * 2), (c.r() - 0.5) * 120, 40 + c.r() * 15, -120 - c.r() * 40));
+    exteriorLighting(c, '#4a6b2a');
+  },
+  taller(c) {
+    c.scene.add(
+      K.room({
+        floor: K.texMat(rep(tex.concrete('#8a8780'), 8, 8), { roughness: 0.9, bumpScale: 0.4 }),
+        wall: K.texMat(rep(tex.brick(['#9a4a32', '#8a5a44', '#7c4a3a'][c.seed % 3]), 6, 2), { roughness: 0.95, bumpScale: 0.6 }),
+        height: 4,
+        ceiling: K.std('#3f3f46'),
+      }),
+    );
+    const win = K.windowFrame(2.2, 1.6, tex.view(c.time), '#334155', c.night ? 1.1 : 2.0);
+    win.position.set(-2.2, 2.4, -4.17);
+    c.scene.add(win);
+    c.scene.add(K.at(K.workbench(c.seed), 0.6, 0, -3.6));
+    const m = K.gearMachine();
+    c.scene.add(K.at(m, 3.9, 0, -3.3, -0.35));
+    c.updaters.push(m.userData.update);
+    c.scene.add(K.at(K.crate(1), -4.2, 0, -3.4, 0.3));
+    c.scene.add(K.at(K.crate(0.8), -3.4, 0, -3.7, -0.2));
+    c.scene.add(K.at(K.crate(0.7), -4.1, 0.8, -3.45, 0.6));
+    c.scene.add(K.at(K.shelfUnit(1.6, 2.4, tex.products(c.seed), 4), -5.5, 0, -2.2, Math.PI / 2));
+    for (const x of [-2.2, 1.0, 3.8]) c.scene.add(K.at(K.pendantLamp('#ffd49a', c.night ? 6 : 3), x, 3.6, -1.6));
+    interiorLighting(c, { warm: true });
+  },
   bosque(c) {
     const snow = c.weather === 'nieve';
     c.scene.add(groundPlane(K.texMat(rep(snow ? tex.snow() : tex.grass('#3e5f25'), 60, 60), { roughness: 1, bumpScale: 1.5 })));
@@ -917,7 +970,7 @@ export function buildSet(renderer: THREE.WebGLRenderer, env: SceneEnv, quality: 
   };
 }
 
-export const EXTERIOR_PRESETS: SceneEnv['preset'][] = ['calle', 'casa_exterior', 'parque', 'bosque', 'playa', 'desierto', 'montana'];
+export const EXTERIOR_PRESETS: SceneEnv['preset'][] = ['calle', 'casa_exterior', 'parque', 'feria', 'bosque', 'playa', 'desierto', 'montana'];
 export function isExterior(p: SceneEnv['preset']) {
   return EXTERIOR_PRESETS.includes(p);
 }

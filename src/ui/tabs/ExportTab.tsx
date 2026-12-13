@@ -10,8 +10,18 @@ import { Field, Icon, Progress, Section, Seg, Toggle } from '../components';
 import { VoiceJobBanner } from '../VoiceJobBanner';
 import { fmtBytes, fmtTime, slugify } from '../../util/format';
 
-type Res = '1080' | '720';
-const RES: Record<Res, [number, number]> = { '1080': [1080, 1920], '720': [720, 1280] };
+type Res = '2160' | '1080' | '720';
+const RES: Record<Res, [number, number]> = { '2160': [2160, 3840], '1080': [1080, 1920], '720': [720, 1280] };
+const RES_NAME: Record<Res, string> = { '2160': '4K', '1080': 'Full HD', '720': 'HD' };
+const RES_KEY = 'resolucionExportar';
+function savedRes(): Res {
+  try {
+    const v = localStorage.getItem(RES_KEY);
+    return v === '2160' || v === '720' ? v : '1080';
+  } catch {
+    return '1080';
+  }
+}
 
 const PHASE: Record<ExportProgress['phase'], string> = { audio: 'Audio', video: 'Vídeo', final: 'Finalizando' };
 
@@ -24,7 +34,15 @@ export function ExportTab() {
   const toast = useStudio((s) => s.toast);
   const tl = useMemo(() => buildTimeline(project), [project]);
   const pending = scenesNeedingVoice(project).filter((s) => s.text.trim()).length;
-  const [res, setRes] = useState<Res>('1080');
+  const [res, setResState] = useState<Res>(savedRes);
+  const setRes = (v: Res) => {
+    setResState(v);
+    try {
+      localStorage.setItem(RES_KEY, v);
+    } catch {
+      /* sin almacenamiento */
+    }
+  };
   const [genVoices, setGenVoices] = useState(true);
   const [prog, setProg] = useState<ExportProgress | null>(null);
   const [result, setResult] = useState<(ExportResult & { url: string; name: string; secs: number }) | null>(null);
@@ -103,7 +121,8 @@ export function ExportTab() {
       const r = await exportVideo(p, { width: w, height: h, fps: p.settings.fps, quality: p.settings.quality, signal: abort.current.signal, onProgress: setProg });
       const name = `${slugify(p.name) || 'video'}.${r.ext}`;
       setResult({ ...r, url: URL.createObjectURL(r.blob), name, secs: (performance.now() - t0) / 1000 });
-      toast('¡Vídeo listo!', 'ok');
+      if (r.width < w) toast(`¡Vídeo listo! Tu móvil no puede crear vídeo de ${w}×${h}: se ha hecho a ${r.width}×${r.height}.`, 'info');
+      else toast('¡Vídeo listo!', 'ok');
     } catch (e) {
       if ((e as Error).name === 'AbortError') toast('Exportación cancelada.', 'info');
       else {
@@ -141,12 +160,18 @@ export function ExportTab() {
           <Seg
             value={res}
             options={[
+              { value: '2160', label: '4K 2160×3840' },
               { value: '1080', label: '1080×1920 (Full HD)' },
               { value: '720', label: '720×1280 (más rápido)' },
             ]}
             onChange={setRes}
           />
         </Field>
+        {res === '2160' && (
+          <div className="tiny muted">
+            4K tarda unas 4 veces más que Full HD y usa mucha memoria. Si tu móvil no puede codificar 4K, el vídeo se crea solo a la resolución más alta que admita.
+          </div>
+        )}
         <div className="tiny muted">
           Calidad de escenarios: <b>{project.settings.quality}</b> · {project.settings.fps} fps (cámbialo en Ajustes).{' '}
           {webCodecsAvailable() ? 'Tu navegador codifica el MP4 (H.264 + AAC) directamente en el dispositivo.' : 'Tu navegador no tiene WebCodecs: se grabará en tiempo real (tarda lo mismo que dura el vídeo).'}
@@ -183,7 +208,7 @@ export function ExportTab() {
       ) : (
         <>
           <button className="btn primary big block" disabled={busy || !project.scenes.length} onClick={run}>
-            <Icon name="export" /> Crear vídeo {res === '1080' ? 'Full HD' : 'HD'}
+            <Icon name="export" /> Crear vídeo {RES_NAME[res]}
           </button>
           <button className="btn block" disabled={busy || !project.scenes.length} onClick={reviewOnly}>
             🔍 Revisar el vídeo sin exportar
@@ -199,7 +224,7 @@ export function ExportTab() {
           <h2 style={{ fontSize: 17 }}>✅ Vídeo listo</h2>
           <video className="result" src={result.url} controls playsInline />
           <div className="tiny muted center">
-            {result.name} · {fmtBytes(result.blob.size)} · {fmtTime(result.duration)} · creado en {fmtTime(result.secs)}
+            {result.name} · {result.width}×{result.height} · {fmtBytes(result.blob.size)} · {fmtTime(result.duration)} · creado en {fmtTime(result.secs)}
             {result.method === 'mediarecorder' && result.ext === 'webm' ? ' · formato WebM (tu navegador no permite MP4; YouTube lo acepta igual)' : ''}
           </div>
           <div className="grid2">

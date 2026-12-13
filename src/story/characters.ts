@@ -465,6 +465,8 @@ export function analyzeCast(project: Project, sentences: string[]): CastAnalysis
       if (prev && SAY.has(prev.n) && spaceOnly(t[i].gap)) person += 3; // "—Vamos —dijo Juan."
       if (next && SAY.has(next.n)) person += 2;
       if (next && /,/.test(next.gap) && (next.n === 'un' || next.n === 'una') && isRoleTok(i + 2)) person += 3; // "Juan, un soldado"
+      const n2 = t[i + 2]?.s === t[i].s ? t[i + 2] : undefined;
+      if (next && COPULA.has(next.n) && spaceOnly(next.gap) && n2 && (n2.n === 'un' || n2.n === 'una') && t[i + 3]?.s === t[i].s && isRoleTok(i + 3)) person += 3; // "Elisha era un mecánico"
       if (prev && PLACE_PREP.has(prev.n)) place += 2;
       if (prev && (prev.n === 'a' || prev.n === 'de') && prev2 && MOTION.has(prev2.n)) place += 2;
       if (prev && (prev.n === 'de' || prev.n === 'del') && prev2 && PLACE_NOUNS.has(prev2.n)) place += 3;
@@ -530,6 +532,13 @@ export function analyzeCast(project: Project, sentences: string[]): CastAnalysis
     }
     const needDet = hit.role.det.has(hit.form);
     if (needDet && !det) continue;
+    // Vocativo dentro de un diálogo: "¡Todo a salvo, señores!", "Sí, señor."
+    if (t[i].q && !det) {
+      const after = t[i + hit.len];
+      const vocBefore = t[i].start || /[,¡]\s*$/.test(t[i].gap);
+      const vocAfter = !after || after.s !== t[i].s || !after.q || /^\s*[,!?.…]/.test(after.gap);
+      if (vocBefore && vocAfter) continue;
+    }
     // Usos que no son personajes
     if (n === 'madre' && next?.n === 'mia') continue; // "¡madre mía!"
     if (n === 'cabo' && next?.n === 'de') continue; // "al cabo de"

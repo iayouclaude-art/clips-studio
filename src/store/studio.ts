@@ -5,6 +5,7 @@ import { db, requestPersistentStorage } from '../util/db';
 import { makeActor, makeCharacter, makeProject, makeScene, SAMPLE_STORY } from '../data/defaults';
 import { uid } from '../util/id';
 import { storyToScenes, type StoryResult } from '../story/storyToScenes';
+import { ideaToStory, isIdea } from '../story/ideaToStory';
 import { applyProfile, defaultProfile } from '../story/characters';
 import { importAiJson } from '../story/aiImport';
 import { generateSceneVoice, scenesNeedingVoice } from '../audio/voice';
@@ -272,12 +273,16 @@ export const useStudio = create<StudioState>((set, get) => {
     generateScenes() {
       const p = get().project;
       if (!p) return null;
-      const r = storyToScenes(p.story, p);
+      // Una idea corta ("crea un vídeo de un soldado") se convierte antes en una historia completa
+      const fromIdea = isIdea(p.story);
+      const story = fromIdea ? ideaToStory(p.story) : p.story;
+      const r: StoryResult = { ...storyToScenes(story, p), fromIdea };
       if (!r.scenes.length) {
         get().toast('Escribe primero la historia.', 'error');
         return r;
       }
       get().mutate((d) => {
+        if (fromIdea) d.story = story;
         d.scenes = r.scenes;
         d.characters = r.characters;
         d.settings.voice.speed = r.voiceSpeed;
