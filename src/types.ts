@@ -50,8 +50,6 @@ export type Action =
   | 'telefono'
   | 'escribir';
 
-export type LookEngine = 'skill' | 'clasico';
-
 export type Emote =
   | 'ninguno'
   | 'exclamacion'
@@ -435,12 +433,6 @@ export interface ProjectSettings {
     matchScenes?: boolean;
     /** Temperatura de color común a todo el vídeo: -1 fría … 0 neutra … 1 cálida (sin definir = 0.15). */
     warmth?: number;
-    /**
-     * Motor de animación. 'skill': el de la skill «shorts-animados-3d» (personajes de caricatura como tarjetas
-     * iluminadas dentro del 3D, tinta, desenfoque de lente y color de la skill). 'clasico': el compositor 2D
-     * anterior. Sin definir = clásico (proyectos creados antes del motor de la skill).
-     */
-    engine?: LookEngine;
   };
   watermark: string;
   quality: 'alta' | 'media' | 'rapida';

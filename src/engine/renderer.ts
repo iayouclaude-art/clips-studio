@@ -4,8 +4,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import type { Action, CharacterDef, ColorGrade, LookEngine, Project, Scene, SceneActor, SceneEnv } from '../types';
-import { MotorSkill } from '../motor/motor';
+import type { Action, CharacterDef, ColorGrade, Project, Scene, SceneActor, SceneEnv } from '../types';
 import { clamp, ease, lerp, noise1, seedFrom } from '../util/math';
 import { applyCamera, computeCamera, DOF_SHOT, evalKeys, type CamState, type Focus } from './camera';
 import { computePose } from './poses';
@@ -28,9 +27,6 @@ export interface RenderAssets {
 }
 
 export const CHAR_H = 1.75;
-
-/** Motor de animación de un proyecto (sin definir = clásico: proyectos anteriores al motor de la skill). */
-export const engineOf = (p: Project): LookEngine => p.settings.look.engine ?? 'clasico';
 const STAGE_X = 1.0;
 const STAGE_Z = 2.4;
 
@@ -138,14 +134,10 @@ export class StudioRenderer {
   H: number;
   readonly out: HTMLCanvasElement;
   private outCtx: C2D;
-  /** Público para el motor de la skill (src/motor). */
-  readonly gl: THREE.WebGLRenderer;
+  private gl: THREE.WebGLRenderer;
   private glW = 0;
   private glH = 0;
-  readonly camera = new THREE.PerspectiveCamera(50, 9 / 16, 0.05, 1200);
-  /** Motor de la skill «shorts-animados-3d»; se crea la primera vez que un proyecto lo usa. */
-  private skill: MotorSkill | null = null;
-  private engineOf: LookEngine | null = null;
+  private camera = new THREE.PerspectiveCamera(50, 9 / 16, 0.05, 1200);
   private composer: EffectComposer | null = null;
   private renderPass: RenderPass | null = null;
   private bloom: UnrealBloomPass | null = null;
@@ -257,14 +249,6 @@ export class StudioRenderer {
     if (assets?.envelopes) this.assets.envelopes = assets.envelopes;
     this.timeline = buildTimeline(p);
     this.track = buildSubtitleTrack(this.timeline, p.settings);
-    // el motor de la skill transforma los escenarios (materiales, cielo, luces): al cambiar de motor se rehacen
-    const engine = engineOf(p);
-    if (this.engineOf !== null && this.engineOf !== engine) {
-      for (const set of this.sets.values()) set.dispose();
-      this.sets.clear();
-      this.setOrder = [];
-    }
-    this.engineOf = engine;
     // descartar escenarios que ya no se usan
     const used = new Set(p.scenes.map((s) => setKey(s.env, this.quality)));
     for (const [k, set] of this.sets) {
@@ -276,7 +260,7 @@ export class StudioRenderer {
     }
   }
 
-  getSet(scene: Scene): BuiltSet {
+  private getSet(scene: Scene): BuiltSet {
     const k = setKey(scene.env, this.quality);
     let s = this.sets.get(k);
     if (!s) {
@@ -556,7 +540,7 @@ export class StudioRenderer {
     return clamp((1.02 * tall) / gap, 1, 2.2);
   }
 
-  actorFrames(ts: TimedScene, lt: number): ActorFrame[] {
+  private actorFrames(ts: TimedScene, lt: number): ActorFrame[] {
     const p = this.project!;
     const res: ActorFrame[] = [];
     const spread = this.spreadFor(ts);
@@ -688,7 +672,7 @@ export class StudioRenderer {
     return 0;
   }
 
-  talkLevel(ts: TimedScene, lt: number): number {
+  private talkLevel(ts: TimedScene, lt: number): number {
     const env = this.assets.envelopes.get(ts.scene.id);
     if (env && ts.hasVoiceAudio) {
       const i = Math.floor((lt - ts.voiceOffset) * env.rate);
@@ -702,7 +686,7 @@ export class StudioRenderer {
 
   // ------------------------------------------------------------ render de una escena
   /** Cámara de una escena en un instante: plano, línea de tiempo (zoom/enfoque) y anti-corte. */
-  cameraFor(ts: TimedScene, lt: number, frames: ActorFrame[]): { cs: CamState; focusIds: string[] } {
+  private cameraFor(ts: TimedScene, lt: number, frames: ActorFrame[]): { cs: CamState; focusIds: string[] } {
     const sc = ts.scene;
     // línea de tiempo de cámara: zoom y enfoque sincronizados con la narración
     const ks = evalKeys(sc.camera.keys, lt, ts.speechStart, ts.speechEnd);
@@ -761,11 +745,6 @@ export class StudioRenderer {
 
   private renderScene(ts: TimedScene, lt: number, target: C2D, globalT: number) {
     const p = this.project!;
-    if (engineOf(p) === 'skill') {
-      if (!this.skill) this.skill = new MotorSkill(this);
-      this.skill.renderScene(ts, lt, target, globalT);
-      return;
-    }
     const sc = ts.scene;
     const set = this.getSet(sc);
     const calib = this.calibrate(set, sc.env);
@@ -1078,7 +1057,6 @@ export class StudioRenderer {
     for (const s of this.sets.values()) s.dispose();
     this.sets.clear();
     this.composer?.dispose();
-    this.skill?.dispose();
     this.gl.dispose();
     this.gl.forceContextLoss();
   }
