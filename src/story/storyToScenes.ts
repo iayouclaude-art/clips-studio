@@ -151,8 +151,10 @@ const ALT_MOVE: Partial<Record<CameraMove, CameraMove>> = {
   picado: 'acercar',
   vertigo: 'zoom_rapido',
 };
-const SETTING_TRANSITIONS: TransitionType[] = ['barrido', 'zoom', 'deslizar', 'fundido', 'circulo', 'giro'];
-const SAME_TRANSITIONS: TransitionType[] = ['corte', 'corte', 'zoom', 'corte', 'barrido', 'corte', 'deslizar'];
+// Estilo de los Shorts de referencia: al cambiar de lugar, fundido encadenado (de vez en cuando un
+// zoom); en el mismo lugar, corte seco o fundido corto. Nada de barridos ni giros llamativos.
+const SETTING_TRANSITIONS: TransitionType[] = ['fundido', 'fundido', 'zoom', 'fundido'];
+const SAME_TRANSITIONS: TransitionType[] = ['corte', 'fundido', 'corte', 'corte', 'fundido'];
 
 const STRONG: Expression[] = ['llorando', 'furioso', 'asustado', 'sorprendido', 'enamorado', 'risa'];
 const SLOTS: Record<number, number[]> = { 1: [0], 2: [-0.42, 0.42], 3: [-0.66, 0, 0.66] };
@@ -462,7 +464,7 @@ export function storyToScenes(story: string, project: Project): StoryResult {
     const scene = makeScene({
       text,
       env: { preset: env.preset, time: env.time, weather: env.weather, imageId: null, variant: 1 + (seedFrom(env.preset + gi) % 5) },
-      camera: { shot, move, intensity, focus: 'auto', dof: shot === 'primer_plano' ? 0.45 : shot === 'general' ? 0.1 : 0.28, handheld: true, keys },
+      camera: { shot, move, intensity, focus: 'auto', dof: shot === 'primer_plano' ? 0.75 : shot === 'general' ? 0.1 : shot === 'americano' ? 0.3 : 0.45, handheld: true, keys },
       actors,
       transition,
       vfx: [...vfx],

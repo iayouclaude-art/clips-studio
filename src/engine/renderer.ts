@@ -78,6 +78,30 @@ export function lookTarget(env: SceneEnv, warmth: number): { L: number; rb: numb
   return { L, rb };
 }
 
+/** Capa (layers) de three.js con las siluetas que solo ven las luces: proyectan sombra pero no se dibujan. */
+const SHADOW_LAYER = 1;
+
+/** Silueta de un personaje dentro del mundo 3D, usada solo para proyectar su sombra real. */
+interface Caster {
+  mesh: THREE.Mesh;
+  canvas: HTMLCanvasElement;
+  tex: THREE.CanvasTexture;
+}
+
+/** Datos de un escenario para integrar a los personajes: luz principal y objetos que pueden taparlos. */
+interface SetInfo {
+  /** Ángulo (eje Y) hacia la luz principal que proyecta sombras, o null si no hay. */
+  keyYaw: number | null;
+  /** Mallas que pueden quedar delante de un personaje (no incluye suelos, alfombras ni el cielo). */
+  occluders: THREE.Mesh[];
+  /**
+   * Todo lo demás que se dibuja: planos a ras de suelo (los pies están sobre ellos), cielo, cúpulas,
+   * estrellas, luna… Se ocultan en la pasada de oclusión: el cielo, por ejemplo, se dibuja siempre al
+   * fondo aunque se acerque el plano lejano y taparía al personaje.
+   */
+  flat: THREE.Object3D[];
+}
+
 export interface ActorFrame {
   actor: SceneActor;
   def: CharacterDef;
@@ -128,6 +152,10 @@ export class StudioRenderer {
   private grain: HTMLCanvasElement[] = [];
   private shadowPools = new WeakMap<BuiltSet, THREE.Mesh[]>();
   private calibs = new WeakMap<BuiltSet, Calib>();
+  private casterPools = new WeakMap<BuiltSet, Caster[]>();
+  private setInfos = new WeakMap<BuiltSet, SetInfo>();
+  private occC: HTMLCanvasElement;
+  private occCtx: C2D;
   private probe = canvas(18, 32);
   project: Project | null = null;
   timeline: Timeline = { scenes: [], total: 0.1 };
@@ -145,7 +173,10 @@ export class StudioRenderer {
     this.quality = opts.quality ?? 1;
     this.renderScale = opts.renderScale ?? 1;
     const glCanvas = document.createElement('canvas');
-    this.gl = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+    // alpha: true para poder dibujar, en una segunda pasada, solo los objetos que quedan delante de
+    // los personajes; la pasada normal se limpia en opaco
+    this.gl = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+    this.gl.setClearColor(0x000000, 1);
     this.gl.setPixelRatio(1);
     this.gl.toneMapping = THREE.ACESFilmicToneMapping;
     this.gl.outputColorSpace = THREE.SRGBColorSpace;
@@ -157,6 +188,8 @@ export class StudioRenderer {
     this.bufB = canvas(this.W, this.H);
     this.charC = canvas(this.W, this.H);
     this.charCtx = this.charC.getContext('2d')!;
+    this.occC = canvas(this.W, this.H);
+    this.occCtx = this.occC.getContext('2d')!;
     this.resizeGL();
     for (let i = 0; i < 4; i++) this.grain.push(makeGrain(256, i));
   }
@@ -169,7 +202,7 @@ export class StudioRenderer {
     if (W === this.W && H === this.H) return;
     this.W = this.out.width = W;
     this.H = this.out.height = H;
-    for (const c of [this.frameC, this.bufA, this.bufB, this.charC]) {
+    for (const c of [this.frameC, this.bufA, this.bufB, this.charC, this.occC]) {
       c.width = W;
       c.height = H;
     }
@@ -233,6 +266,7 @@ export class StudioRenderer {
     if (!s) {
       const img = scene.env.imageId ? this.assets.images.get(scene.env.imageId) : null;
       s = buildSet(this.gl, scene.env, this.quality, img ?? null);
+      this.setInfos.set(s, analyzeSet(s));
       this.sets.set(k, s);
       this.setOrder.push(k);
       const limit = this.quality >= 2 ? 4 : 6;
@@ -247,6 +281,127 @@ export class StudioRenderer {
       this.setOrder.push(k);
     }
     return s;
+  }
+
+  /**
+   * Siluetas de los personajes dentro del mundo 3D. Las ven solo las luces (capa SHADOW_LAYER), así
+   * que cada personaje proyecta su sombra real sobre el suelo, las paredes y los muebles, en la
+   * dirección de la luz principal del escenario. La silueta se orienta hacia esa luz para que la
+   * sombra tenga la forma completa del personaje (como haría una figura con volumen).
+   */
+  private updateCasters(set: BuiltSet, frames: ActorFrame[], poses: ReturnType<typeof computePose>[], globalT: number, style: 'cartoon' | 'clasico') {
+    const info = this.setInfos.get(set);
+    let pool = this.casterPools.get(set);
+    if (!pool) {
+      pool = [];
+      this.casterPools.set(set, pool);
+    }
+    while (pool.length < frames.length) {
+      const N = 160;
+      const cv = canvas(N, N);
+      const t = new THREE.CanvasTexture(cv);
+      const geo = new THREE.PlaneGeometry(1, 1);
+      geo.translate(0, 0.45, 0); // los pies (5 % por encima del borde inferior) quedan en el origen
+      // three.js copia mapa, alphaTest y cara del material del objeto al material de profundidad de
+      // la sombra: por eso la silueta va aquí (la cámara no lo dibuja: está en otra capa)
+      const mat = new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide, colorWrite: false, depthWrite: false });
+      mat.shadowSide = THREE.DoubleSide;
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.castShadow = true;
+      mesh.receiveShadow = false;
+      mesh.layers.set(SHADOW_LAYER);
+      mesh.userData.caster = true;
+      set.scene.add(mesh);
+      pool.push({ mesh, canvas: cv, tex: t });
+    }
+    pool.forEach((c, i) => {
+      const f = frames[i];
+      c.mesh.visible = !!f && f.alpha > 0.05 && info?.keyYaw != null;
+      if (!c.mesh.visible || !f) return;
+      const H0 = CHAR_H * f.scale;
+      const S = H0 * 1.8;
+      const N = c.canvas.width;
+      const ctx = c.canvas.getContext('2d')!;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, N, N);
+      ctx.translate(N / 2, N * 0.95);
+      drawStickman(ctx, f.def, 0, 0, N / 1.8, { expression: f.actor.expression, pose: poses[i], facing: f.facing, talkOpen: 0, blink: 0, emote: 'ninguno', emoteT: 0, time: globalT, alpha: 1, style });
+      c.tex.needsUpdate = true;
+      c.mesh.position.set(f.x, f.dropY, f.z);
+      c.mesh.scale.set(S, S, 1);
+      c.mesh.rotation.set(0, info!.keyYaw!, 0);
+    });
+  }
+
+  private drawOccluders(set: BuiltSet, info: SetInfo, far: number, gains: [number, number, number], blur: number, target: C2D) {
+    const cam = this.camera;
+    const gl = this.gl;
+    const W = this.W;
+    const H = this.H;
+    const oldFar = cam.far;
+    const bg = set.scene.background;
+    const hidden = info.flat.filter((o) => o.visible);
+    hidden.forEach((o) => (o.visible = false));
+    const blobs = this.shadowPools.get(set) ?? [];
+    const blobVis = blobs.map((b) => b.visible);
+    blobs.forEach((b) => (b.visible = false));
+    set.scene.background = null;
+    cam.far = far;
+    cam.updateProjectionMatrix();
+    gl.setClearColor(0x000000, 0);
+    gl.shadowMap.autoUpdate = false; // las sombras ya están calculadas en la pasada principal
+    gl.render(set.scene, cam);
+    gl.shadowMap.autoUpdate = true;
+    gl.setClearColor(0x000000, 1);
+    cam.far = oldFar;
+    cam.updateProjectionMatrix();
+    set.scene.background = bg;
+    hidden.forEach((o) => (o.visible = true));
+    blobs.forEach((b, i) => (b.visible = blobVis[i]));
+
+    const oc = this.occCtx;
+    oc.save();
+    oc.setTransform(1, 0, 0, 1, 0, 0);
+    oc.globalCompositeOperation = 'source-over';
+    oc.filter = 'none';
+    oc.clearRect(0, 0, W, H);
+    oc.drawImage(gl.domElement, 0, 0, W, H);
+    // mismo balance de blancos que el fondo
+    const [gr, gg, gb] = gains;
+    if (gr < 0.995 || gg < 0.995 || gb < 0.995) {
+      oc.globalCompositeOperation = 'multiply';
+      oc.fillStyle = `rgb(${Math.round(gr * 255)},${Math.round(gg * 255)},${Math.round(gb * 255)})`;
+      oc.fillRect(0, 0, W, H);
+      oc.globalCompositeOperation = 'destination-in';
+      oc.drawImage(gl.domElement, 0, 0, W, H);
+    }
+    // solo donde hay personaje (en el resto el fondo ya muestra esos objetos)
+    oc.globalCompositeOperation = 'destination-in';
+    oc.drawImage(this.charC, 0, 0);
+    oc.restore();
+    target.save();
+    target.filter = blur > 0.4 ? `blur(${blur.toFixed(1)}px)` : 'none';
+    target.drawImage(this.occC, 0, 0);
+    target.restore();
+  }
+
+  /**
+   * ¿Hay algún objeto 3D entre la cámara y la profundidad `far`, dentro del encuadre? Solo entonces
+   * merece la pena la pasada de oclusión.
+   */
+  private hasOccluder(info: SetInfo, far: number): boolean {
+    const cam = this.camera;
+    const m = new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+    const fr = new THREE.Frustum().setFromProjectionMatrix(m);
+    const sph = new THREE.Sphere();
+    const v = new THREE.Vector3();
+    for (const o of info.occluders) {
+      if (!o.visible || !o.geometry.boundingSphere) continue;
+      sph.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld);
+      v.copy(sph.center).applyMatrix4(cam.matrixWorldInverse);
+      if (-v.z - sph.radius < far && fr.intersectsSphere(sph)) return true;
+    }
+    return false;
   }
 
   /**
@@ -604,6 +759,9 @@ export class StudioRenderer {
       const action = f.actor.speaking && f.action === 'quieto' ? 'hablar' : f.action;
       return computePose(action, globalT + f.seed * 0.37, amp, f.seed, lt);
     });
+    const info = this.setInfos.get(set);
+    const style = p.settings.look.charStyle ?? 'cartoon';
+    this.updateCasters(set, frames, poses, globalT, style);
 
     // sombras de contacto
     let pool = this.shadowPools.get(set);
@@ -631,7 +789,9 @@ export class StudioRenderer {
       const s = f.scale * (1 - clamp(air / 3) * 0.6);
       m.scale.set((0.75 + lying * 1.1) * s * (f.height / CHAR_H), 0.32 * s, 1);
       m.position.set(f.x - lying * 0.6 * f.facing * f.height * 0.5, 0.012, f.z);
-      (m.material as THREE.MeshBasicMaterial).opacity = set.shadowOpacity * (1 - clamp(air / 3) * 0.7) * f.alpha;
+      // con sombra real proyectada, la mancha bajo los pies queda como oclusión ambiental suave
+      const k = info?.keyYaw != null ? 0.7 : 1;
+      (m.material as THREE.MeshBasicMaterial).opacity = set.shadowOpacity * k * (1 - clamp(air / 3) * 0.7) * f.alpha;
     });
 
     // render 3D
@@ -656,6 +816,8 @@ export class StudioRenderer {
     target.globalCompositeOperation = 'source-over';
     target.globalAlpha = 1;
     target.filter = 'none';
+    target.fillStyle = '#000';
+    target.fillRect(0, 0, W, H);
     target.drawImage(this.gl.domElement, 0, 0, W, H);
     const blur = sc.camera.dof * DOF_SHOT[sc.camera.shot] * W * 0.0065;
     if (blur > 0.4) {
@@ -680,6 +842,12 @@ export class StudioRenderer {
     const order = frames.map((_, i) => i).sort((a, b) => frames[a].z - frames[b].z);
     const v0 = new THREE.Vector3();
     const v1 = new THREE.Vector3();
+    // luz principal proyectada sobre el eje horizontal de la cámara
+    let lightX: number | undefined;
+    if (info?.keyYaw != null) {
+      const right = new THREE.Vector3().setFromMatrixColumn(this.camera.matrixWorld, 0);
+      lightX = clamp(Math.sin(info.keyYaw) * right.x + Math.cos(info.keyYaw) * right.z, -1, 1);
+    }
     for (const i of order) {
       const f = frames[i];
       if (f.alpha <= 0.01 || f.scale <= 0.01) continue;
@@ -706,8 +874,20 @@ export class StudioRenderer {
         emoteT: lt - 0.15,
         time: globalT,
         alpha: f.alpha,
-        style: p.settings.look.charStyle ?? 'cartoon',
+        style,
+        lightX,
       });
+      cc.restore();
+    }
+    // tono del ambiente sobre los personajes (cálido al atardecer, azulado de noche); muy suave para
+    // no cambiar su diseño
+    const amb = sc.env.time === 'atardecer' ? 'rgba(255,146,70,0.11)' : sc.env.time === 'noche' ? 'rgba(80,110,255,0.12)' : null;
+    if (amb && sc.env.preset !== 'escenario' && sc.env.preset !== 'imagen') {
+      cc.save();
+      cc.setTransform(1, 0, 0, 1, 0, 0);
+      cc.globalCompositeOperation = 'source-atop';
+      cc.fillStyle = amb;
+      cc.fillRect(0, 0, W, H);
       cc.restore();
     }
     const u = W / 1080;
@@ -720,6 +900,21 @@ export class StudioRenderer {
     target.filter = filters.length ? filters.join(' ') : 'none';
     target.drawImage(this.charC, 0, 0);
     target.restore();
+
+    // Objetos 3D delante de los personajes: se vuelven a dibujar encima de ellos. Para eso se repite el
+    // render con el plano lejano de la cámara justo delante del personaje más cercano (todo lo que
+    // está detrás desaparece) y se pega solo donde hay personaje.
+    if (info && frames.length) {
+      let nearest = Infinity;
+      const v = new THREE.Vector3();
+      for (const f of frames) {
+        if (f.alpha <= 0.05) continue;
+        v.set(f.x, f.dropY + f.height * 0.5, f.z).applyMatrix4(this.camera.matrixWorldInverse);
+        nearest = Math.min(nearest, -v.z);
+      }
+      const far = nearest - 0.12;
+      if (Number.isFinite(far) && far > this.camera.near + 0.05 && this.hasOccluder(info, far)) this.drawOccluders(set, info, far, calib.gains, blur, target);
+    }
 
     // efectos de escena
     drawVfx(target, W, H, sc.vfx, lt, ts.dur, sc.env.weather, isExterior(sc.env.preset) || sc.env.preset === 'imagen');
@@ -865,6 +1060,57 @@ export class StudioRenderer {
     this.gl.dispose();
     this.gl.forceContextLoss();
   }
+}
+
+/**
+ * Analiza un escenario recién construido: activa las siluetas de sombra en las cámaras de sombra de
+ * sus luces, localiza la luz principal y separa los objetos que pueden tapar a un personaje de los
+ * planos a ras de suelo (suelo, alfombras, aceras) que no deben taparlo nunca.
+ */
+function analyzeSet(set: BuiltSet): SetInfo {
+  const scene = set.scene;
+  scene.updateMatrixWorld(true);
+  let key: THREE.DirectionalLight | THREE.SpotLight | null = null;
+  const occluders: THREE.Mesh[] = [];
+  const flat: THREE.Object3D[] = [];
+  const box = new THREE.Box3();
+  scene.traverse((o) => {
+    const l = o as THREE.DirectionalLight | THREE.SpotLight;
+    if (((o as THREE.DirectionalLight).isDirectionalLight || (o as THREE.SpotLight).isSpotLight) && l.castShadow) {
+      l.shadow.camera.layers.enable(SHADOW_LAYER);
+      if (!key || l.intensity > key.intensity) key = l;
+    }
+    const m = o as THREE.Mesh;
+    if (m.userData.caster) return;
+    const drawable = m.isMesh || (o as THREE.Sprite).isSprite || (o as THREE.Points).isPoints || (o as THREE.Line).isLine;
+    if (!drawable) return;
+    if (!m.isMesh) {
+      flat.push(o);
+      return;
+    }
+    const g = m.geometry;
+    if (!g.boundingSphere) g.computeBoundingSphere();
+    if (!g.boundingBox) g.computeBoundingBox();
+    box.copy(g.boundingBox!).applyMatrix4(m.matrixWorld);
+    if (box.max.y < 0.06) {
+      flat.push(m);
+      return;
+    }
+    const sc = m.matrixWorld.getMaxScaleOnAxis();
+    // el cielo y las cúpulas (enormes) no tapan a nadie
+    if (g.boundingSphere!.radius * sc > 40 || m.frustumCulled === false) {
+      flat.push(m);
+      return;
+    }
+    occluders.push(m);
+  });
+  let keyYaw: number | null = null;
+  const k = key as THREE.DirectionalLight | THREE.SpotLight | null;
+  if (k) {
+    const d = new THREE.Vector3().setFromMatrixPosition(k.matrixWorld).sub(new THREE.Vector3().setFromMatrixPosition(k.target.matrixWorld));
+    keyYaw = Math.hypot(d.x, d.z) > 1e-3 ? Math.atan2(d.x, d.z) : 0;
+  }
+  return { keyYaw, occluders, flat };
 }
 
 function makeGrain(s: number, seed: number) {

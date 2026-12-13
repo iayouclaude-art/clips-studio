@@ -34,6 +34,9 @@ export function ProjectsView() {
       <div className="hero">
         <div style={{ fontSize: 20, fontWeight: 800, lineHeight: 1.2 }}>Escribe una historia y conviértela en un Short listo para YouTube.</div>
         <div className="small muted">Escenas automáticas, voz de narrador en español, música, efectos y subtítulos animados. Todo gratis y dentro de tu móvil.</div>
+        <button className="btn big ai" onClick={() => newProject({ tab: 'ia' })}>
+          <Icon name="sparkle" /> Crear con IA (escribe una idea)
+        </button>
         <div className="grid2">
           <button className="btn primary big" onClick={() => newProject()}>
             <Icon name="plus" /> Nuevo vídeo
