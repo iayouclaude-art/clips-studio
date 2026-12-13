@@ -245,23 +245,24 @@ function rimLight(c: Ctx, color: string, intensity: number, keyX: number) {
 function interiorLighting(c: Ctx, opts: { lampsOn?: boolean; warm?: boolean; cold?: boolean } = {}) {
   c.scene.environment = roomEnv(c.renderer);
   if (c.time === 'dia') {
-    c.scene.environmentIntensity = 0.4;
-    hemi(c, opts.cold ? '#eef4ff' : '#fff6ea', '#6b5a48', 0.55);
-    const l = sunLight(c, new THREE.Vector3(-0.55, 0.8, 0.6), opts.cold ? '#f4f8ff' : '#fff1dc', 2.0, 9);
+    // contraste de cine: principal ≈ 3 veces el relleno (las sombras se ven, sin llegar a negro)
+    c.scene.environmentIntensity = 0.32;
+    hemi(c, opts.cold ? '#eef4ff' : '#fff6ea', '#6b5a48', 0.42);
+    const l = sunLight(c, new THREE.Vector3(-0.8, 0.75, 0.38), opts.cold ? '#f4f8ff' : '#fff1dc', 2.4, 9);
     l.target.position.set(0, 0, -1.5);
-    rimLight(c, '#fff6ea', 0.9, -0.55);
+    rimLight(c, '#fff6ea', 0.6, -0.8);
   } else if (c.time === 'atardecer') {
     c.scene.environmentIntensity = 0.3;
-    hemi(c, '#ffd9b0', '#4a3424', 0.55);
+    hemi(c, '#ffd9b0', '#4a3424', 0.45);
     const l = sunLight(c, new THREE.Vector3(-0.85, 0.35, 0.45), '#ffb070', 3.2, 9);
     l.target.position.set(0, 0, -1.5);
-    rimLight(c, '#ffc28a', 1.0, -0.85);
+    rimLight(c, '#ffc28a', 0.8, -0.85);
   } else {
     c.scene.environmentIntensity = 0.12;
     hemi(c, '#5868a8', '#1b1612', 0.28);
-    const l = sunLight(c, new THREE.Vector3(-0.4, 0.7, 0.7), '#a9b8ff', 0.55, 9);
+    const l = sunLight(c, new THREE.Vector3(-0.75, 0.7, 0.4), '#a9b8ff', 0.55, 9);
     l.target.position.set(0, 0, -1.5);
-    rimLight(c, '#8fa6ff', 0.45, -0.4);
+    rimLight(c, '#8fa6ff', 0.45, -0.75);
   }
 }
 
@@ -270,21 +271,21 @@ function exteriorLighting(c: Ctx, groundColor = '#4f5d3a') {
   if (c.time === 'noche') {
     addNightSky(c, !stormy);
     hemi(c, '#4a5b9c', '#14110e', 0.4);
-    sunLight(c, new THREE.Vector3(-0.35, 0.8, 0.45), '#9fb3ff', 0.7, 16);
-    rimLight(c, '#9fb3ff', 0.55, -0.35);
+    sunLight(c, new THREE.Vector3(-0.75, 0.75, 0.4), '#9fb3ff', 0.7, 16);
+    rimLight(c, '#9fb3ff', 0.55, -0.75);
     fog(c, '#0b1024', 12, 80);
   } else {
     const sun = addSky(c);
     const evening = c.time === 'atardecer';
-    c.scene.environmentIntensity = stormy ? 0.3 : evening ? 0.45 : 0.55;
-    // relleno: cielo y rebote del suelo; algo más alto que antes para que las sombras no sean negras
-    hemi(c, evening ? '#ffcf9e' : '#cfe3ff', groundColor, stormy ? 0.7 : evening ? 0.58 : 0.72);
-    const dir = sun.clone();
-    dir.y = Math.max(dir.y, evening ? 0.18 : 0.55);
-    // la luz principal desde delante-lateral para que se lea bien la escena
-    dir.z = Math.abs(dir.z) + 0.4;
+    c.scene.environmentIntensity = stormy ? 0.3 : evening ? 0.38 : 0.42;
+    // relleno (cielo y rebote del suelo): ≈ 1/3 de la luz principal, contraste de cine sin negros
+    hemi(c, evening ? '#ffcf9e' : '#cfe3ff', groundColor, stormy ? 0.7 : evening ? 0.48 : 0.52);
+    // luz principal a tres cuartos (lateral y algo por delante): da volumen a los objetos y deja ver
+    // en el suelo las sombras de los personajes; al atardecer, baja y con sombras largas
+    const side = sun.x >= 0 ? 1 : -1;
+    const dir = new THREE.Vector3(side * 0.82, evening ? 0.24 : 0.62, 0.42);
     sunLight(c, dir, evening ? '#ffb27a' : '#fff4e2', stormy ? 1.1 : evening ? 2.8 : 3.0, 18);
-    rimLight(c, evening ? '#ffb98a' : '#eaf2ff', stormy ? 0.4 : evening ? 1.3 : 1.0, dir.x);
+    rimLight(c, evening ? '#ffb98a' : '#eaf2ff', stormy ? 0.4 : evening ? 1.0 : 0.65, dir.x);
     fog(c, evening ? '#d99a78' : c.skyHorizon ?? '#a9c4e0', 45, 260);
     if (stormy) {
       // cielo encapotado: cubrimos el Sky con una cúpula gris

@@ -19,6 +19,11 @@ export interface DrawCharOpts {
   /** 'cartoon': cabeza grande sobre un cuerpo redondeado con la ropa pintada y extremidades muy finas.
    *  'clasico': cuerpo de palo con ropa en mangas y perneras. */
   style?: CharStyle;
+  /**
+   * Dirección horizontal de la luz principal en pantalla (-1 izquierda … 1 derecha). Mueve el brillo
+   * y la sombra suave de la cabeza para que el personaje parezca iluminado por el escenario.
+   */
+  lightX?: number;
 }
 
 export type { CharStyle };
@@ -1355,12 +1360,17 @@ function drawHead(ctx: Ctx, def: CharacterDef, f: FaceSpec, p: Pose, o: DrawChar
   ctx.arc(0, 0, 1, 0, Math.PI * 2);
   ctx.fillStyle = def.skinColor;
   ctx.fill();
-  // volumen suave: la cabeza se oscurece un poco hacia el borde inferior (sensación de esfera)
+  // volumen suave: la cabeza se oscurece hacia el lado contrario a la luz del escenario (sensación de
+  // esfera iluminada). El dibujo está volteado según hacia dónde mira, por eso se multiplica por facing.
   {
-    const g = ctx.createRadialGradient(-0.25, -0.35, 0.2, 0, 0, 1.02);
+    const lit = o.lightX !== undefined;
+    const lx = lit ? clampN(o.lightX!, -1, 1) * o.facing : 0;
+    const g = lit
+      ? ctx.createRadialGradient(lx * 0.32, -0.35, 0.2, -lx * 0.08, 0, 1.02)
+      : ctx.createRadialGradient(-0.25, -0.35, 0.2, 0, 0, 1.02);
     g.addColorStop(0, 'rgba(255,255,255,0)');
     g.addColorStop(0.72, 'rgba(0,0,0,0.02)');
-    g.addColorStop(1, 'rgba(40,40,60,0.16)');
+    g.addColorStop(1, lit ? 'rgba(40,40,60,0.2)' : 'rgba(40,40,60,0.16)');
     ctx.fillStyle = g;
     ctx.fill();
   }
@@ -1797,6 +1807,10 @@ function drawMouth(ctx: Ctx, f: FaceSpec, mx: number, my: number, open: number, 
 
 function drawHair(ctx: Ctx, def: CharacterDef, line: string, t: number) {
   if (def.hair === 'ninguno') return;
+  // Bajo un casco, gorra, sombrero… el pelo de punta, la cresta, el moño o los rizos de arriba no
+  // pueden asomar por encima (salían como pinchos alrededor del casco): queda solo lo que se ve debajo
+  const covered = def.hat !== 'ninguno' && def.hat !== 'corona' && def.hat !== 'fiesta';
+  const hair = covered && (def.hair === 'pincho' || def.hair === 'mohicano' || def.hair === 'mono' || def.hair === 'rizado') ? 'corto' : def.hair;
   ctx.fillStyle = def.hairColor;
   ctx.strokeStyle = line;
   ctx.lineWidth = 0.09;
@@ -1813,14 +1827,14 @@ function drawHair(ctx: Ctx, def: CharacterDef, line: string, t: number) {
     ctx.fill();
     ctx.stroke();
   };
-  switch (def.hair) {
+  switch (hair) {
     case 'corto':
       cap(-0.55, 0.1);
       break;
     case 'largo':
     case 'coleta':
       cap(-0.5, 0.12);
-      if (def.hair === 'largo') {
+      if (hair === 'largo') {
         ctx.beginPath();
         ctx.moveTo(-1.02, -0.4);
         ctx.quadraticCurveTo(-1.12, 0.4, -0.86, 0.8);
@@ -2426,4 +2440,8 @@ export function blinkAt(t: number, seed: number): number {
   const ph = (t + seed * 0.77) % period;
   if (ph < 0.14) return Math.sin((ph / 0.14) * Math.PI);
   return 0;
+}
+
+function clampN(v: number, a: number, b: number) {
+  return v < a ? a : v > b ? b : v;
 }
