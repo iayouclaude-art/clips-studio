@@ -140,7 +140,7 @@ export interface CharacterDef {
   profile?: CharacterProfile;
 }
 
-export type Species = 'humano' | 'gato' | 'perro' | 'conejo' | 'oso' | 'raton' | 'zorro' | 'leon' | 'cerdo' | 'mono';
+export type Species = 'humano' | 'gato' | 'perro' | 'conejo' | 'oso' | 'raton' | 'zorro' | 'leon' | 'cerdo' | 'mono' | 'dinosaurio' | 'pajaro';
 
 export type Gender = 'hombre' | 'mujer' | 'neutro';
 export type AgeGroup = 'bebe' | 'nino' | 'adolescente' | 'joven' | 'adulto' | 'anciano';

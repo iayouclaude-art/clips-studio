@@ -136,7 +136,7 @@ const KITS: Kit[] = [
     friend: 'Su compañera Sara',
     advice: '¡Tenemos que volver a la Tierra ya!',
     action: 'salió de la nave a arreglarla, flotando en el vacío',
-    rival: 'El comandante',
+    rival: 'El astronauta Leo',
     rivalReact: 'le pidió por radio que volviera dentro',
     twist: 'a mitad del arreglo, se le soltó la cuerda de seguridad',
     ending: 'En el último segundo se agarró a la antena, terminó el arreglo y la nave siguió su viaje. Hoy su nombre está en los libros de historia',
@@ -308,6 +308,31 @@ const GENERIC: Kit = {
   ending: 'Como recompensa, le ofreció el trabajo de sus sueños',
 };
 
+/** "un dinosaurio que quiere ser cantante": la historia de cumplir un sueño, valga para lo que valga. */
+function dreamKit(dream: string): Kit {
+  // un sueño de escenario (cantar, bailar, actuar…) se cumple en un teatro; los demás, en una prueba
+  const stage = /\b(cantante|actor|actriz|bailar|music|artista|famos|youtuber|mag[oa]|humorista|raper|estrella|cantar|bailarin)/.test(norm(dream));
+  return {
+    stems: [],
+    m: 'hombre',
+    f: 'mujer',
+    hook: '',
+    where: 'en un barrio tranquilo de la ciudad',
+    routine: `Desde pequeñ{o} soñaba con ser ${dream}, y cada noche practicaba a escondidas`,
+    problem: `vio un cartel en la calle: al día siguiente había una prueba para ser ${dream}`,
+    friend: 'Su amigo Pedro',
+    advice: '¡No te presentes, todo el mundo se va a reír de ti!',
+    action: stage ? 'subió al escenario de la prueba, aunque le temblaban las piernas' : 'se presentó a la prueba, aunque le temblaban las piernas',
+    rival: 'Uno de los jueces',
+    rivalReact: 'se echó a reír nada más ver{lo} entrar',
+    twist: stage ? 'en cuanto empezó, todo el teatro se quedó en silencio' : 'en cuanto empezó, todos se quedaron con la boca abierta: lo hizo mejor que nadie',
+    ending: stage
+      ? 'Al terminar, el público entero se levantó a aplaudir. Hoy {nombre} ha cumplido su sueño… y aquel juez es su mayor fan'
+      : 'Fue {el} primer{o} de la lista. Hoy {nombre} ha cumplido su sueño… y aquel juez es quien más presume de {ella}',
+  };
+}
+const DREAM = /^(?:quiere|queria|quisiera|suena con|sonaba con|desea|deseaba|va a|iba a) (?:ser|convertirse en) (.+)$/;
+
 const NAMES: Record<G, string[]> = {
   m: ['Marcos', 'Daniel', 'Javier', 'Hugo', 'Diego', 'Álvaro', 'Rubén', 'Sergio'],
   f: ['Lucía', 'Marta', 'Elena', 'Sara', 'Paula', 'Irene', 'Clara', 'Noelia'],
@@ -405,7 +430,11 @@ export function ideaToStory(idea: string): string {
   // 2) El tipo de historia: primero por el propio personaje, después por el resto de la idea
   const byWords = (txt: string) => KITS.find((kt) => kt.stems.some((st) => new RegExp('\\b' + st).test(txt)));
   const restKit = byWords(norm(rest));
-  const kit = (restKit?.open ? restKit : undefined) ?? byWords(subjN) ?? restKit ?? byWords(n) ?? (animal ? PET : GENERIC);
+  // "que quiere ser cantante": su sueño manda sobre el tipo de historia
+  const restN = norm(rest).replace(/^(?:que|y)\s+/, '');
+  const dreamM = restN.match(DREAM);
+  const dream = dreamM ? rest.trim().slice(rest.trim().length - dreamM[1].length).trim() : '';
+  const kit = (dream ? dreamKit(dream) : undefined) ?? (restKit?.open ? restKit : undefined) ?? byWords(subjN) ?? restKit ?? byWords(n) ?? (animal ? PET : GENERIC);
 
   // 3) Género: lo dice el personaje ("una gata", "la soldado"), no el resto de la idea
   const g: G = det === 'una' || det === 'la' || FEMALE_HINTS.test(subjN) || (!det && !subj.length && FEMALE_HINTS.test(n)) ? 'f' : 'm';
@@ -415,7 +444,7 @@ export function ideaToStory(idea: string): string {
   // El personaje tal como lo escribió la persona; si no dice nada claro, el del tipo de historia
   const wn = subjN;
   let role = g === 'f' ? kit.f : kit.m;
-  if (subj.length && wn.length > 2 && !/^(video|historia|cuento)$/.test(wn) && (animal || knownRole || kit === GENERIC || kit.stems.some((st) => wn.startsWith(st.split(' ')[0])))) role = subj.join(' ').toLocaleLowerCase('es-ES');
+  if (subj.length && wn.length > 2 && !/^(video|historia|cuento)$/.test(wn) && (animal || knownRole || kit === GENERIC || dream || kit.stems.some((st) => wn.startsWith(st.split(' ')[0])))) role = subj.join(' ').toLocaleLowerCase('es-ES');
   // lo que hace ("que viaja a Marte") o dónde está ("en el colegio")
   const doing = /^(que|y)\s+/i.test(rest) ? rest.replace(/^(?:que|y)\s+/i, '').trim() : '';
   const place = !doing && /^(en|a|al|de|del|por|sobre|durante)\s+/i.test(rest) ? rest.trim() : '';
@@ -426,7 +455,7 @@ export function ideaToStory(idea: string): string {
   const hook = doing && doing.split(/\s+/).length >= 2 ? `${who} ${doing}… y lo que pasó después nadie se lo esperaba.` : `${who} ${genderize(kit.hook, g)}… y le cambió la vida para siempre.`;
   const fill = (s: string) => genderize(s, g).replace(/\{nombre\}/g, name);
   // Si el propio personaje ya dice dónde está ("un camarero" → restaurante), no lo mandamos a otro sitio
-  const where = place ? place : kit === GENERIC && bestRule(norm(role), SETTINGS) ? 'desde hacía muchos años' : fill(kit.where);
+  const where = place ? place : (kit === GENERIC || dream) && bestRule(norm(role), SETTINGS) ? 'desde hacía muchos años' : fill(kit.where);
   const parts = [
     hook,
     `${name} era ${un} ${role} ${where}. ${fill(kit.routine)}.`,

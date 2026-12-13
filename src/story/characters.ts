@@ -115,6 +115,9 @@ export const ROLES: RoleDef[] = [
   ...animal('leon', 'leon:m leona:f tigre:m tigresa:f'),
   ...animal('cerdo', 'cerdo:m cerda:f cerdito:m cerdita:f'),
   ...animal('mono', 'mono:m mona:f monito:m monita:f chimpance:e gorila:e'),
+  ...animal('dinosaurio', 'dinosaurio:m tiranosaurio:m cocodrilo:m lagarto:m lagartija:f'),
+  // sin "pata" (de un animal), "pajarita" (corbata) ni "pollo" (comida)
+  ...animal('pajaro', 'pajaro:m pajarito:m loro:m pato:m patito:m gallina:f gallo:m buho:m pinguino:m aguila:e periquito:m'),
 ];
 
 function animal(species: Species, forms: string): RoleDef[] {
@@ -146,6 +149,8 @@ export const ANIMALS: { id: Species; label: string }[] = [
   { id: 'leon', label: 'León / tigre' },
   { id: 'cerdo', label: 'Cerdo' },
   { id: 'mono', label: 'Mono' },
+  { id: 'dinosaurio', label: 'Dinosaurio / reptil' },
+  { id: 'pajaro', label: 'Pájaro / ave' },
 ];
 
 /** Opciones de la ficha (rol visual). */
@@ -222,7 +227,7 @@ for (const role of ROLES) {
 const ROLE_WORDS = new Set([...FORM_INDEX.keys()].filter((k) => !k.includes(' ')));
 
 const ACCENTS: Record<string, string> = Object.fromEntries(
-  'capitan:Capitán capitana:Capitana ladron:Ladrón faraon:Faraón sultan:Sultán chaman:Chamán centurion:Centurión rehen:Rehén albanil:Albañil espadachin:Espadachín bailarin:Bailarín policia:Policía medico:Médico medica:Médica mecanico:Mecánico mecanica:Mecánica cientifico:Científico cientifica:Científica cavernicola:Cavernícola quimico:Químico quimica:Química nino:Niño nina:Niña bebe:Bebé senor:Señor senora:Señora dueno:Dueño duena:Dueña companero:Compañero companera:Compañera mama:Mamá papa:Papá tio:Tío tia:Tía extrano:Extraño extrana:Extraña pequeno:Pequeño pequena:Pequeña alienigena:Alienígena politico:Político fotografo:Fotógrafo fotografa:Fotógrafa musico:Músico paramedico:Paramédico paramedica:Paramédica psicologo:Psicólogo psicologa:Psicóloga catedratico:Catedrático catedratica:Catedrática recien_nacido:Recién_nacido recien_nacida:Recién_nacida espia:Espía crio:Crío chofer:Chófer samurai:Samurái raton:Ratón ratoncito:Ratoncito leon:León leona:Leona hamster:Hámster chimpance:Chimpancé'
+  'capitan:Capitán capitana:Capitana ladron:Ladrón faraon:Faraón sultan:Sultán chaman:Chamán centurion:Centurión rehen:Rehén albanil:Albañil espadachin:Espadachín bailarin:Bailarín policia:Policía medico:Médico medica:Médica mecanico:Mecánico mecanica:Mecánica cientifico:Científico cientifica:Científica cavernicola:Cavernícola quimico:Químico quimica:Química nino:Niño nina:Niña bebe:Bebé senor:Señor senora:Señora dueno:Dueño duena:Dueña companero:Compañero companera:Compañera mama:Mamá papa:Papá tio:Tío tia:Tía extrano:Extraño extrana:Extraña pequeno:Pequeño pequena:Pequeña alienigena:Alienígena politico:Político fotografo:Fotógrafo fotografa:Fotógrafa musico:Músico paramedico:Paramédico paramedica:Paramédica psicologo:Psicólogo psicologa:Psicóloga catedratico:Catedrático catedratica:Catedrática recien_nacido:Recién_nacido recien_nacida:Recién_nacida espia:Espía crio:Crío chofer:Chófer samurai:Samurái raton:Ratón ratoncito:Ratoncito leon:León leona:Leona hamster:Hámster chimpance:Chimpancé pajaro:Pájaro pajarito:Pajarito buho:Búho pinguino:Pingüino aguila:Águila'
     .split(' ')
     .map((x) => x.split(':').map((y) => y.replace(/_/g, ' ')) as [string, string]),
 );
@@ -594,6 +599,12 @@ export function analyzeCast(project: Project, sentences: string[]): CastAnalysis
       if (vocBefore && vocAfter) continue;
     }
     // Usos que no son personajes
+    // "quiere ser bombera", "soñaba con ser un gran cantante": es un deseo, no otro personaje
+    {
+      const p1 = t[i - 1]?.s === t[i].s ? t[i - 1] : undefined;
+      const p2 = t[i - 2]?.s === t[i].s ? t[i - 2] : undefined;
+      if (p1?.n === 'ser' || (p2?.n === 'ser' && p1 && (isDet(p1.n) || ADJ_SKIP.has(p1.n)))) continue;
+    }
     if (n === 'madre' && next?.n === 'mia') continue; // "¡madre mía!"
     if (n === 'cabo' && next?.n === 'de') continue; // "al cabo de"
     if (n === 'general' && (prev?.n === 'en' || prev?.n === 'lo')) continue;
@@ -636,6 +647,7 @@ export function analyzeCast(project: Project, sentences: string[]): CastAnalysis
   }
   const roleMentions = rms.filter((r) => !r.skip);
   const skipAt = new Set(rms.filter((r) => r.skip).map((r) => r.i));
+  const skipTok = new Set(rms.filter((r) => r.skip).map((r) => t[r.i]));
 
   const fpWords = new Set(['yo', 'me', 'mi', 'conmigo', 'mis']);
   // ---------------------------------------------------------------- 3) Unir roles con nombres
@@ -742,7 +754,8 @@ export function analyzeCast(project: Project, sentences: string[]): CastAnalysis
         }
         continue;
       }
-      if (cop >= 0 && !back.some((x) => x.n === 'cuando') && !rm.hit.plural && !back.slice(cop + 1).some((x) => !isDet(x.n) && !ADJ_SKIP.has(x.n) && x.n !== 'de')) {
+      // "Simba era un gato astronauta": el animal delante del rol no rompe el atributo
+      if (cop >= 0 && !back.some((x) => x.n === 'cuando') && !rm.hit.plural && !back.slice(cop + 1).some((x) => !isDet(x.n) && !ADJ_SKIP.has(x.n) && x.n !== 'de' && !skipTok.has(x))) {
         const subj = subjectBefore(i - (back.length - cop), false);
         if (subj && alive(subj)) {
           giveRole(subj, rm, false);
@@ -1153,6 +1166,8 @@ const FUR: Record<Exclude<Species, 'humano'>, string[]> = {
   leon: ['#e8b462', '#ddb25f'],
   cerdo: ['#f8b9c5', '#f4a9b9'],
   mono: ['#a8774f', '#97684a'],
+  dinosaurio: ['#8fd18a', '#9ccf6e', '#7fc7a4'],
+  pajaro: ['#fde68a', '#93c5fd', '#fdfdfd', '#fdba74'],
 };
 
 /** ¿El usuario ha retocado a mano el aspecto que se diseñó desde la ficha? */

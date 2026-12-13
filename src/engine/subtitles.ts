@@ -103,7 +103,8 @@ export function drawSubtitles(ctx: Ctx, W: number, H: number, t: number, track: 
   const upper = cfg.uppercase || style === 'impacto';
   // sin comillas ni rayas de diálogo: en pantalla solo se ven las palabras
   const words = ch.words.map((w) => {
-    const clean = w.text.replace(/["«»“”—–]/g, '') || w.text;
+    // '"¡ya!".' → 'ya!' (sin el punto que queda tras cerrar comillas)
+    const clean = w.text.replace(/["«»“”—–]/g, '').replace(/([!?…])[.,]$/, '$1') || w.text;
     return upper ? clean.toLocaleUpperCase('es-ES') : clean;
   });
 

@@ -1607,6 +1607,20 @@ function drawAnimalBehind(ctx: Ctx, def: CharacterDef, sp: AnimalKind, line: str
         disc(s * 1.06, 0.05, 0.16, shade(fur, 0.45), false);
       }
       break;
+    case 'dinosaurio':
+      // placas sobre la cabeza (nacen por detrás: la cabeza tapa su base)
+      for (const a of [-0.62, -0.2, 0.22, 0.64]) {
+        const r = 1.36 - Math.abs(a) * 0.18;
+        ctx.beginPath();
+        ctx.moveTo(...onHead(a - 0.2, 0.86));
+        ctx.lineTo(...onHead(a, r));
+        ctx.lineTo(...onHead(a + 0.2, 0.86));
+        ctx.closePath();
+        ctx.fillStyle = shade(fur, -0.28);
+        ctx.fill();
+        ctx.stroke();
+      }
+      break;
     case 'conejo':
       for (const s of [-1, 1]) {
         ctx.save();
@@ -1661,6 +1675,13 @@ function drawAnimalFace(ctx: Ctx, def: CharacterDef, sp: AnimalKind, fx: number,
       ctx.beginPath();
       ctx.ellipse(mx, 0.42, 0.5, 0.36, 0, 0, Math.PI * 2);
       ctx.fill();
+      break;
+    case 'dinosaurio':
+      ctx.beginPath();
+      ctx.ellipse(mx, 0.44, 0.56, 0.32, 0, 0, Math.PI * 2);
+      ctx.fillStyle = shade(fur, 0.32);
+      ctx.fill();
+      ctx.stroke();
       break;
     case 'perro':
       // orejas caídas a los lados
@@ -1736,6 +1757,37 @@ function drawAnimalNose(ctx: Ctx, def: CharacterDef, sp: AnimalKind, mx: number,
         ctx.fill();
       }
       break;
+    case 'dinosaurio':
+      ctx.fillStyle = shade(def.skinColor, -0.6);
+      for (const s of [-1, 1]) {
+        ctx.beginPath();
+        ctx.ellipse(mx + s * 0.14, 0.3, 0.045, 0.035, s * 0.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      break;
+    case 'pajaro': {
+      // pico de frente: mitad de arriba clara, mitad de abajo más oscura
+      const by = 0.24;
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 0.05;
+      ctx.beginPath();
+      ctx.moveTo(mx - 0.2, by);
+      ctx.lineTo(mx, by - 0.16);
+      ctx.lineTo(mx + 0.2, by);
+      ctx.closePath();
+      ctx.fillStyle = '#f59e0b';
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(mx - 0.2, by);
+      ctx.lineTo(mx, by + 0.2);
+      ctx.lineTo(mx + 0.2, by);
+      ctx.closePath();
+      ctx.fillStyle = '#d97706';
+      ctx.fill();
+      ctx.stroke();
+      break;
+    }
     default: {
       // perro, oso, zorro, león: trufa oscura con brillo
       const big = sp === 'perro' ? 1.15 : 1;
@@ -1753,6 +1805,26 @@ function drawAnimalNose(ctx: Ctx, def: CharacterDef, sp: AnimalKind, mx: number,
 }
 
 function drawAnimalTopEars(ctx: Ctx, def: CharacterDef, sp: AnimalKind, line: string) {
+  if (sp === 'pajaro') {
+    // penacho de tres plumas
+    for (const a of [-0.24, 0, 0.24]) {
+      ctx.save();
+      ctx.rotate(a);
+      ctx.beginPath();
+      ctx.moveTo(-0.09, -0.9);
+      ctx.quadraticCurveTo(-0.16, -1.25, 0.02 + a * 0.3, -1.5 + Math.abs(a) * 0.3);
+      ctx.quadraticCurveTo(0.14, -1.2, 0.09, -0.9);
+      ctx.closePath();
+      ctx.fillStyle = shade(def.skinColor, -0.25);
+      ctx.fill();
+      ctx.lineWidth = 0.08;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = line;
+      ctx.stroke();
+      ctx.restore();
+    }
+    return;
+  }
   if (sp !== 'gato' && sp !== 'zorro' && sp !== 'cerdo') return;
   const fur = def.skinColor;
   const a = sp === 'cerdo' ? 0.78 : 0.6;
@@ -1880,6 +1952,38 @@ function drawTail(ctx: Ctx, def: CharacterDef, line: string, t: number) {
       break;
     case 'conejo':
       ball(-0.07, -0.04, 0.04, shade(fur, 0.3));
+      break;
+    case 'dinosaurio': {
+      // cola gruesa que baja hasta casi el suelo
+      const tip = sway * 2;
+      ctx.beginPath();
+      ctx.moveTo(-0.02, -0.09);
+      ctx.quadraticCurveTo(-0.2, -0.07, -0.36 + tip, 0.3);
+      ctx.quadraticCurveTo(-0.18, 0.06, -0.02, 0.02);
+      ctx.closePath();
+      ctx.fillStyle = fur;
+      ctx.fill();
+      ctx.lineWidth = 0.01;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = line;
+      ctx.stroke();
+      break;
+    }
+    case 'pajaro':
+      // abanico de plumas
+      for (const a of [-0.35, 0, 0.35]) {
+        ctx.save();
+        ctx.translate(-0.05, -0.02);
+        ctx.rotate(2.2 + a + sway * 2);
+        ctx.beginPath();
+        ctx.ellipse(0, -0.09, 0.028, 0.09, 0, 0, Math.PI * 2);
+        ctx.fillStyle = shade(fur, -0.25);
+        ctx.fill();
+        ctx.lineWidth = 0.008;
+        ctx.strokeStyle = line;
+        ctx.stroke();
+        ctx.restore();
+      }
       break;
     case 'oso':
       ball(-0.065, -0.04, 0.03, fur);
