@@ -30,6 +30,10 @@ LECTURA = {
     "1925,": "nineteen-twenty-five,",
     "1925": "nineteen-twenty-five",
 }
+LECTURA_ES = {
+    "1925,": "mil-novecientos-veinticinco,",
+    "1925": "mil-novecientos-veinticinco",
+}
 
 
 def tokens(texto):
@@ -98,7 +102,8 @@ def main():
     palabras = []
     for gr in grupos:
         disp = [tok for i in gr for tok in tokens(frases[i])]
-        habl = [LECTURA.get(tok, tok) for tok in disp]
+        lect = LECTURA_ES if lang == "es" else LECTURA
+        habl = [lect.get(tok, tok) for tok in disp]
         texto = " ".join(habl)
         audio, sr = k.create(texto, voice=voz, speed=vel, lang=lang)
         audio = recortar(audio.astype(np.float32), sr)

@@ -154,13 +154,13 @@ for m in (50, 57, 62, 65):
 # alivio: vibráfono suave y pad
 bloque(ta('t13') + 0.6, ta('t14'), {'vib', 'pad'}, vel=0.7)
 # «Unluckily»: la música se va; golpe en el impacto
-T_GOLPE = 1272 / FPS
+T_GOLPE = TOMAS['t14']['golpes'][0] / FPS  # cuadro del golpe que puso el plan
 M.add('stab', I.brass(F(38), 0.5, 0.9, r_(), 'stab'), T_GOLPE, -0.1)
 M.add('stab', I.brass(F(45), 0.5, 0.8, r_(), 'stab'), T_GOLPE + 0.004, 0.1)
 M.add('tim', I.timpani(F(38), 0.9, r_()), T_GOLPE, 0.0)
 M.add('plato', I.cymbal(0.6, r_(), dur=2.0), T_GOLPE, 0.2)
 # final lento en la celda: Dm - Gm - A7 (pad + vibráfono) y acorde de re menor con glock en «salesman»
-T_FIN = palabra('salesman')
+T_FIN = palabra('vendedor') if any(p['w'].lower().startswith('vendedor') for p in PAL) else palabra('salesman')
 ts = ta('t15')
 for ch, d in (('Dm', 1.4), ('Gm', 1.4), ('A7', T_FIN - ts - 2.8)):
     M.add('pad', I.pad([F(m - 12) for m in PADC[ch]] + [F(PADC[ch][0])], d, 0.45, r_(), att=0.5, rel=0.4, warm=800), ts)
@@ -268,7 +268,7 @@ def pasos(t0, t1, paso, g, p):
 pasos(ta('t4') + 0.1, tb('t4'), 0.5, 0.18, -0.3)
 pasos(ta('t4') + 0.35, tb('t4'), 0.52, 0.15, 0.2)
 pasos(ta('t12') + 0.05, tb('t12'), 0.27, 0.22, 0.0)
-pasos(ta('t14') + 0.05, 1272 / FPS, 0.26, 0.2, -0.4)
+pasos(ta('t14') + 0.05, T_GOLPE, 0.26, 0.2, -0.4)
 
 
 # tren de vapor: resoplidos y silbato

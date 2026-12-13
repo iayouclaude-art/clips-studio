@@ -3,11 +3,14 @@ import { Composition } from 'remotion';
 import { Short } from './Short';
 import type { Proyecto } from './motor/tipos';
 import lustig from './videos/lustig/proyecto.json';
+import lustigES from './videos/lustig_es/proyecto.json';
 
 const P = lustig as unknown as Proyecto;
+const PES = lustigES as unknown as Proyecto;
 
 export const Root = () => (
   <>
     <Composition id="Lustig" component={Short} durationInFrames={P.total} fps={P.fps} width={1080} height={1920} defaultProps={{ proyecto: P, escala: 1 }} />
+    <Composition id="LustigES" component={Short} durationInFrames={PES.total} fps={PES.fps} width={1080} height={1920} defaultProps={{ proyecto: PES, escala: 1 }} />
   </>
 );

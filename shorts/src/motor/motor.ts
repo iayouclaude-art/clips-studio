@@ -486,6 +486,9 @@ export class Motor {
     g.textBaseline = 'alphabetic';
     g.lineJoin = 'round';
     g.font = `900 88px "Arial Rounded MT Bold", "Nunito", "Arial Black", Arial, sans-serif`;
+    // textos largos («APRENDIZ DE VENDEDOR»): se encogen para dejar margen a los lados (como mucho 86 % del ancho)
+    const ancho = g.measureText(c.texto).width + 16;
+    if (ancho > 1080 * 0.86) g.font = `900 ${Math.floor((88 * 1080 * 0.86) / ancho)}px "Arial Rounded MT Bold", "Nunito", "Arial Black", Arial, sans-serif`;
     g.lineWidth = 16;
     g.strokeStyle = '#1a1010';
     g.strokeText(c.texto, 0, 0);

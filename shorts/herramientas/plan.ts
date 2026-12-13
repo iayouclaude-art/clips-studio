@@ -1,7 +1,7 @@
 // Plan de tomas (paso 4 de la skill): guion.json + palabras.json (voz real) → proyecto.json para el motor.
 // Uso: node herramientas/plan.mjs src/videos/<nombre> [semilla]
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { planificar } from '../src/plan/planificar';
 import type { GuionEstructurado } from '../src/plan/estructura';
 import type { ActorToma, ClaveCam, Toma } from '../src/motor/tipos';
@@ -11,7 +11,7 @@ const semilla = Number(process.argv[3] ?? 7);
 const g = JSON.parse(readFileSync(join(dir, 'guion.json'), 'utf8')) as GuionEstructurado;
 const pal = JSON.parse(readFileSync(join(dir, 'palabras.json'), 'utf8')) as { w: string; a: number; b: number }[];
 const env = JSON.parse(readFileSync(join(dir, 'envolvente.json'), 'utf8')) as number[];
-const p = planificar(g, { semilla, palabras: pal.map(({ w, a, b }) => ({ w, a, b })), id: 'lustig', idea: g.titulo });
+const p = planificar(g, { semilla, palabras: pal.map(({ w, a, b }) => ({ w, a, b })), id: basename(dir), idea: g.titulo });
 p.envolvente = env.slice(0, p.total);
 // retoques.json (opcional): cámaras puestas a mano por toma, como las llaves de story.ts de la skill.
 // { "t1": { "camara": [{ "u": 0, "pos": [..], "look": [..], "fov": 44 }, ...], "dof": {...}, "actores": { "lustig": { ... } } } }
