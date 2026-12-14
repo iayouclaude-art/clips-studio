@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import type { Lugar } from '../tipos';
 import { Mundo } from './base';
 import { carcel, estacion, paris, salon } from './paris';
+import { ermita, plazaMedieval, salaGremio } from './medieval';
 import { cobbleHD, grassHD, rep, stoneHD } from '../skill/paint';
 import {
   ACERA,
@@ -518,8 +519,8 @@ function castillo(M: Mundo, v: number, noche: boolean) {
 
 /** Construye un lugar (una vez por lugar, variante y si es de noche: las ventanas encendidas cambian) */
 export function crearMundo(lugar: Lugar, variante: number, noche: boolean): Mundo {
-  const interior = lugar === 'casa' || lugar === 'salon' || lugar === 'carcel';
-  const niebla: Record<string, [number, number]> = { bosque: [18, 160], ciudad: [40, 320], paris: [70, 900], estacion: [30, 260] };
+  const interior = lugar === 'casa' || lugar === 'salon' || lugar === 'carcel' || lugar === 'sala';
+  const niebla: Record<string, [number, number]> = { bosque: [18, 160], ciudad: [40, 320], paris: [70, 900], estacion: [30, 260], medieval: [60, 700], ermita: [90, 700] };
   const M = new Mundo({ interior, niebla: niebla[lugar] });
   switch (lugar) {
     case 'pueblo':
@@ -564,6 +565,15 @@ export function crearMundo(lugar: Lugar, variante: number, noche: boolean): Mund
     case 'carcel':
       carcel(M, variante, noche);
       break;
+    case 'medieval':
+      plazaMedieval(M, variante, noche);
+      break;
+    case 'sala':
+      salaGremio(M, variante, noche);
+      break;
+    case 'ermita':
+      ermita(M, variante, noche);
+      break;
   }
   return M;
 }
@@ -583,4 +593,7 @@ export const LUGARES: { id: Lugar; nombre: string }[] = [
   { id: 'salon', nombre: 'Salón de hotel' },
   { id: 'estacion', nombre: 'Estación de tren' },
   { id: 'carcel', nombre: 'Celda' },
+  { id: 'medieval', nombre: 'Plaza medieval con catedral' },
+  { id: 'sala', nombre: 'Sala de gremio (interior medieval)' },
+  { id: 'ermita', nombre: 'Ermita en una colina' },
 ];

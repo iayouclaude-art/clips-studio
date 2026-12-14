@@ -424,8 +424,7 @@
     {
      "id": "herrero",
      "accion": "caer",
-     "expr": "dazed",
-     "globo": "zzz"
+     "expr": "dazed"
     },
     {
      "id": "troffea",
