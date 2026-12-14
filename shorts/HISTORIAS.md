@@ -16,13 +16,15 @@ Cada día se hace la primera historia **pendiente**.
   lugar con el mismo nivel de detalle que París (ver `src/motor/mundos/rico.ts`).
 
 ## Hechas
-1. The Man Who Sold the Eiffel Tower (Victor Lustig, 1925). Carpeta `src/videos/lustig/`. Publicado el 13-12-2026:
-   https://www.youtube.com/shorts/uvl-N03dUSk
+1. The Man Who Sold the Eiffel Tower (Victor Lustig, 1925). Carpeta `src/videos/lustig/`. Subido con vidIQ el
+   13-12-2026 (https://www.youtube.com/shorts/uvl-N03dUSk) con tirones de cámara; rehecho sin tirones el 14-12-2026
+   (`entregas/lustig/`) para que el usuario lo suba él mismo.
+2. The Dancing Plague of 1518 (Estrasburgo). Carpeta `src/videos/baile/`. Entregado al usuario el 14-12-2026
+   (`entregas/baile/`, con `SUBIR.txt`). Lugares nuevos: medieval, sala, ermita.
 
 ## Pendientes (en orden)
 | # | Historia | Gancho (idea) | Lugares |
 |---|---|---|---|
-| 2 | The Dancing Plague (Strasbourg, 1518) | A woman started dancing in the street… and hundreds of people couldn't stop. | pueblo, castillo |
 | 3 | The Pig War (San Juan Island, 1859) | The US and Britain almost went to war… over a pig. | campo, playa |
 | 4 | The Mechanical Turk (1770) | A chess robot beat Napoleon… and it was a man hiding in a box. | salón, castillo |
 | 5 | Lord Byron's Bear (Cambridge, 1805) | His college banned dogs, so he brought a bear. | castillo, casa |
