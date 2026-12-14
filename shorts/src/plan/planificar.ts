@@ -245,7 +245,8 @@ export function planificar(g: GuionEstructurado, o: OpcPlan = {}): Proyecto {
       }
       const golpes: number[] = [];
       if (fr.golpe || IMPACTO.test(fr.texto)) {
-        const w = palF.find((p) => IMPACTO.test(p.w)) ?? palF[Math.floor(palF.length * 0.6)];
+        const exacta = typeof fr.golpe === 'string' ? palF.find((p) => p.w.toLowerCase().replace(/[^a-z0-9áéíóúñü']/g, '').startsWith((fr.golpe as string).toLowerCase())) : undefined;
+        const w = exacta ?? palF.find((p) => IMPACTO.test(p.w)) ?? palF[Math.floor(palF.length * 0.6)];
         const gf = Math.max(a + 2, (w?.a ?? a + 10) - 1);
         golpes.push(gf);
         const quien = sujetosIds[0];

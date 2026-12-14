@@ -432,7 +432,7 @@
      "expr": "pained"
     }
    ],
-   "golpe": true,
+   "golpe": "problem",
    "plano": "general",
    "corte": true
   },

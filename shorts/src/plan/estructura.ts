@@ -38,7 +38,8 @@ export interface FraseGuion {
   corte?: boolean;
   plano?: Plano;
   /** impacto: sacudida de cámara y destello de impacto en el personaje principal */
-  golpe?: boolean;
+  /** golpe de cámara e impacto: true (palabra de impacto o al 60 % de la frase) o la palabra exacta, p. ej. "problem" */
+  golpe?: boolean | string;
 }
 
 export interface GuionEstructurado {
