@@ -12,7 +12,7 @@ Cada día se hace la primera historia **pendiente**.
 - Tragedias con muchos muertos: el humor va sobre la situación absurda, nunca sobre las víctimas. Si no se puede
   contar así, se salta.
 - Lugares que ya existen en el motor: pueblo, campo, bosque, playa, casa, ciudad, desierto, montaña, espacio,
-  castillo, París, salón, estación y celda. Para una historia que necesite otro lugar, primero se construye ese
+  castillo, París, salón, estación, celda, medieval, sala, ermita, isla, bahia, sanfran y muellesf. Para una historia que necesite otro lugar, primero se construye ese
   lugar con el mismo nivel de detalle que París (ver `src/motor/mundos/rico.ts`).
 
 ## Hechas
@@ -21,11 +21,16 @@ Cada día se hace la primera historia **pendiente**.
    (`entregas/lustig/`) para que el usuario lo suba él mismo.
 2. The Dancing Plague of 1518 (Estrasburgo). Carpeta `src/videos/baile/`. Entregado al usuario el 14-12-2026
    (`entregas/baile/`, con `SUBIR.txt`). Lugares nuevos: medieval, sala, ermita.
+3. The Pig War (San Juan Island, 1859). Carpeta `src/videos/cerdo/`. Entregado al usuario el 14-12-2026
+   (`entregas/cerdo/`). Lugares nuevos: isla (granja) y bahia (campamento y buques). Animal nuevo: cerdo.
+4. Emperor Norton (San Francisco, 1859). Carpeta `src/videos/norton/`. Entregado al usuario el 14-12-2026
+   (`entregas/norton/`). Lugares nuevos: sanfran (calle de 1860) y muellesf (muelle; variante 2 con el puente).
+
+Rechazadas por el usuario (no se hacen): The Great Emu War (Australia, 1932).
 
 ## Pendientes (en orden)
 | # | Historia | Gancho (idea) | Lugares |
 |---|---|---|---|
-| 3 | The Pig War (San Juan Island, 1859) | The US and Britain almost went to war… over a pig. | campo, playa |
 | 4 | The Mechanical Turk (1770) | A chess robot beat Napoleon… and it was a man hiding in a box. | salón, castillo |
 | 5 | Lord Byron's Bear (Cambridge, 1805) | His college banned dogs, so he brought a bear. | castillo, casa |
 | 6 | The War of the Bucket (Modena vs Bologna, 1325) | Two cities went to war over a stolen wooden bucket. | pueblo, castillo |
@@ -34,7 +39,6 @@ Cada día se hace la primera historia **pendiente**.
 | 9 | Jack the Signalman Baboon (South Africa, 1880s) | A baboon ran a railway signal for nine years without a single mistake. | estación |
 | 10 | The London Beer Flood (1814) | A wave of beer flooded a London street. | ciudad |
 | 11 | The Great Moon Hoax (New York, 1835) | A newspaper convinced readers there were bat-people on the Moon. | ciudad, espacio |
-| 12 | Emperor Norton (San Francisco, 1859) | A broke businessman declared himself Emperor of the United States… and the city played along. | ciudad |
 | 13 | The Toledo War (Ohio vs Michigan, 1835) | Two US states went to war over one city; the loser got a better prize. | campo, ciudad |
 | 14 | Tulip Mania (Netherlands, 1637) | A single tulip bulb cost as much as a house. | pueblo |
 | 15 | The Kentucky Meat Shower (1876) | Chunks of meat fell from a clear sky. | campo |

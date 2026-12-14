@@ -97,11 +97,11 @@
    "rasgos": {
     "sombrero": "policia",
     "colorSombrero": "#1f2a44",
-    "chaqueta": "#22305a",
+    "chaqueta": "#2c3d70",
     "pantalon": "#1f2a44",
     "botones": "#e8c45a",
     "cara": "bigote",
-    "colorPelo": "#d9d6d2",
+    "colorPelo": "#6e6660",
     "robusto": true
    }
   },
