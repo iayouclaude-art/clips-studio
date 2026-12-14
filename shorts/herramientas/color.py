@@ -61,6 +61,17 @@ def main():
         mejor = (s, m)
         if m['croma'] >= meta['croma']:
             break
+    if mejor is None:
+        # vídeo ya muy saturado (p. ej. mucho pasto verde): se baja la saturación hasta quedar dentro del límite
+        for s in [1.1, 1.0, 0.9, 0.8, 0.7, 0.6]:
+            d = f'{tmp}/b{s}'
+            os.makedirs(d)
+            for p in sorted(glob.glob(tmp + '/f_*.png')):
+                ff('-i', p, '-vf', f"curves=all='{curva}',eq=saturation={s}", f'{d}/{os.path.basename(p)}')
+            m = medir(d)
+            mejor = (s, m)
+            if m['sat'] <= meta['sat_max'] + 0.01:
+                break
     s, despues = mejor
     filtro = f"curves=all='{curva}',eq=saturation={s}"
     ff('-i', ent, '-vf', filtro, '-c:v', 'libx264', '-crf', '12', '-preset', 'medium', '-pix_fmt', 'yuv420p', sal)
