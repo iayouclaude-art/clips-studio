@@ -65,7 +65,7 @@ const TABLAS_BLANCAS = () =>
   });
 
 /** bandera de EE. UU. de 1859: 13 franjas y 32 estrellas (4 filas de 8) */
-const BANDERA_US = () =>
+export const BANDERA_US = () =>
   ctex('banderaUS1859', 380, 200, (g) => {
     for (let i = 0; i < 13; i++) {
       g.fillStyle = i % 2 ? '#f6f2ea' : '#c3222e';
@@ -132,7 +132,7 @@ const ENSENA = () =>
 
 // ------------------------------------------------------------ piezas
 /** bandera que ondea en un mástil (las tres de arriba) */
-function mastilBandera(M: Mundo, x: number, z: number, h: number, tex: THREE.Texture, ancho = 2.4) {
+export function mastilBandera(M: Mundo, x: number, z: number, h: number, tex: THREE.Texture, ancho = 2.4) {
   const R = M.root;
   const palo = mesh(new THREE.CylinderGeometry(0.06, 0.09, h, 8), col('#e9e2d2'));
   palo.position.set(x, h / 2, z);
@@ -328,7 +328,7 @@ function volcan(R: THREE.Object3D, x: number, z: number, h: number) {
 }
 
 /** buque de guerra británico de 1859: casco negro con franja blanca de troneras, tres palos, chimenea, enseña */
-function fragata(M: Mundo, x: number, z: number, yaw: number, s: number, seed: number, velas: boolean) {
+export function fragata(M: Mundo, x: number, z: number, yaw: number, s: number, seed: number, velas: boolean, mercante = false) {
   const R = M.root;
   const g = new THREE.Group();
   g.position.set(x, 0, z);
@@ -356,7 +356,7 @@ function fragata(M: Mundo, x: number, z: number, yaw: number, s: number, seed: n
     return m;
   };
   casco(4.2, -2.2, '#1d1b22');
-  casco(1.5, 2.0, '#f1ece0', 1.004);
+  casco(1.5, 2.0, mercante ? '#7a4a2a' : '#f1ece0', 1.004);
   casco(1.6, 3.5, '#1d1b22');
   // cubierta
   const cub = mesh(new THREE.ShapeGeometry(sh).rotateX(-Math.PI / 2), lam('cubierta', () => ({ map: rep(planksHD(), 6, 2) })), false);
@@ -364,7 +364,7 @@ function fragata(M: Mundo, x: number, z: number, yaw: number, s: number, seed: n
   g.add(cub);
   // troneras negras en la franja blanca, por los dos costados
   const port = col('#141218');
-  for (const sz of [-1, 1])
+  for (const sz of mercante ? [] : [-1, 1])
     for (let k = 0; k < 13; k++) {
       const px = -L / 2 + 6 + k * 3.4;
       if (px > L * 0.3) continue;
@@ -411,13 +411,15 @@ function fragata(M: Mundo, x: number, z: number, yaw: number, s: number, seed: n
     cofa.position.set(mx, 5 + mh * 0.52, 0);
     g.add(cofa);
   }
-  // chimenea de vapor entre trinquete y mayor
-  const ch = mesh(new THREE.CylinderGeometry(1.2, 1.25, 8, 12), col('#26232a'));
-  ch.position.set(8.5, 9, 0);
-  g.add(ch);
-  const aro = mesh(new THREE.CylinderGeometry(1.32, 1.32, 0.6, 12), col('#c9a046'));
-  aro.position.set(8.5, 12.5, 0);
-  g.add(aro);
+  // chimenea de vapor entre trinquete y mayor (los mercantes de vela no llevan)
+  if (!mercante) {
+    const ch = mesh(new THREE.CylinderGeometry(1.2, 1.25, 8, 12), col('#26232a'));
+    ch.position.set(8.5, 9, 0);
+    g.add(ch);
+    const aro = mesh(new THREE.CylinderGeometry(1.32, 1.32, 0.6, 12), col('#c9a046'));
+    aro.position.set(8.5, 12.5, 0);
+    g.add(aro);
+  }
   // bauprés
   const bp = mesh(new THREE.CylinderGeometry(0.25, 0.4, 18, 6).rotateZ(-Math.PI / 2 + 0.32), madera);
   bp.position.set(L / 2 + 6, 8, 0);
