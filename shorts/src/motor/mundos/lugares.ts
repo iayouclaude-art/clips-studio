@@ -6,6 +6,7 @@ import type { Lugar } from '../tipos';
 import { Mundo } from './base';
 import { carcel, estacion, paris, salon } from './paris';
 import { ermita, plazaMedieval, salaGremio } from './medieval';
+import { bahiaGuerra, islaGranja } from './sanjuan';
 import { cobbleHD, grassHD, rep, stoneHD } from '../skill/paint';
 import {
   ACERA,
@@ -520,7 +521,7 @@ function castillo(M: Mundo, v: number, noche: boolean) {
 /** Construye un lugar (una vez por lugar, variante y si es de noche: las ventanas encendidas cambian) */
 export function crearMundo(lugar: Lugar, variante: number, noche: boolean): Mundo {
   const interior = lugar === 'casa' || lugar === 'salon' || lugar === 'carcel' || lugar === 'sala';
-  const niebla: Record<string, [number, number]> = { bosque: [18, 160], ciudad: [40, 320], paris: [70, 900], estacion: [30, 260], medieval: [60, 700], ermita: [90, 700] };
+  const niebla: Record<string, [number, number]> = { bosque: [18, 160], ciudad: [40, 320], paris: [70, 900], estacion: [30, 260], medieval: [60, 700], ermita: [90, 700], isla: [90, 1200], bahia: [90, 1200] };
   const M = new Mundo({ interior, niebla: niebla[lugar] });
   switch (lugar) {
     case 'pueblo':
@@ -574,6 +575,12 @@ export function crearMundo(lugar: Lugar, variante: number, noche: boolean): Mund
     case 'ermita':
       ermita(M, variante, noche);
       break;
+    case 'isla':
+      islaGranja(M, variante, noche);
+      break;
+    case 'bahia':
+      bahiaGuerra(M, variante, noche);
+      break;
   }
   return M;
 }
@@ -596,4 +603,6 @@ export const LUGARES: { id: Lugar; nombre: string }[] = [
   { id: 'medieval', nombre: 'Plaza medieval con catedral' },
   { id: 'sala', nombre: 'Sala de gremio (interior medieval)' },
   { id: 'ermita', nombre: 'Ermita en una colina' },
+  { id: 'isla', nombre: 'Granja de colono en una isla (1859)' },
+  { id: 'bahia', nombre: 'Bahía con campamento y buques de guerra (1859)' },
 ];

@@ -6,7 +6,7 @@ import type { Rasgos } from './reparto';
 
 export type V3 = [number, number, number];
 
-export type Lugar = 'pueblo' | 'campo' | 'bosque' | 'playa' | 'casa' | 'ciudad' | 'desierto' | 'montana' | 'espacio' | 'castillo' | 'paris' | 'salon' | 'estacion' | 'carcel' | 'medieval' | 'sala' | 'ermita';
+export type Lugar = 'pueblo' | 'campo' | 'bosque' | 'playa' | 'casa' | 'ciudad' | 'desierto' | 'montana' | 'espacio' | 'castillo' | 'paris' | 'salon' | 'estacion' | 'carcel' | 'medieval' | 'sala' | 'ermita' | 'isla' | 'bahia';
 export type Hora = 'dia' | 'atardecer' | 'noche';
 export type Clima = 'despejado' | 'lluvia' | 'nieve' | 'niebla';
 

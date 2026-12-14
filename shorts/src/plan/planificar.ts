@@ -84,7 +84,11 @@ export function planificar(g: GuionEstructurado, o: OpcPlan = {}): Proyecto {
 
   // ---- personajes (fichas fijas: el mismo dibujo en todas las tomas) ----
   const personajes = g.personajes.map((p) => crearPersonaje(p.id, p.nombre, p.papel, p.rasgos));
-  const altoDe = (id: string) => ESTATURA[personajes.find((p) => p.id === id)?.build ?? 'adult'];
+  const altoDe = (id: string) => {
+    const pj = personajes.find((p) => p.id === id);
+    // el cerdo a cuatro patas mide 0,7 m: la cámara lo encuadra a su altura
+    return pj?.rasgos?.especie === 'cochino' ? 0.75 : ESTATURA[pj?.build ?? 'adult'];
+  };
 
   // ---- escenas ----
   const escenas: Escena[] = [];
@@ -249,7 +253,8 @@ export function planificar(g: GuionEstructurado, o: OpcPlan = {}): Proyecto {
         const w = exacta ?? palF.find((p) => IMPACTO.test(p.w)) ?? palF[Math.floor(palF.length * 0.6)];
         const gf = Math.max(a + 2, (w?.a ?? a + 10) - 1);
         golpes.push(gf);
-        const quien = sujetosIds[0];
+        // el impacto sale sobre quien lo recibe (el que cae), si no sobre el protagonista
+        const quien = fr.actuan.find((x) => x.accion === 'caer')?.id ?? sujetosIds[0];
         if (quien) efectos.push({ tipo: 'impacto', f: gf, personaje: quien });
       }
       if (cifra) golpes.push(cifra.f + 1);

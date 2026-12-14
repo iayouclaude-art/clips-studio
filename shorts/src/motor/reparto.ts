@@ -3,7 +3,7 @@
 import type { AnimalKind, Build, HairStyle, Outfit } from './skill/toon';
 import type { Personaje } from './tipos';
 
-export type Especie = 'humano' | 'gato' | 'perro' | 'conejo' | 'oso' | 'raton' | 'zorro' | 'leon' | 'cerdo' | 'mono' | 'dinosaurio' | 'pajaro';
+export type Especie = 'humano' | 'gato' | 'perro' | 'conejo' | 'oso' | 'raton' | 'zorro' | 'leon' | 'cerdo' | 'mono' | 'dinosaurio' | 'pajaro' | 'cochino';
 export type Edad = 'nino' | 'adulto' | 'mayor';
 export type Pelo = 'ninguno' | 'corto' | 'largo' | 'coleta' | 'rizado' | 'pincho' | 'mohicano' | 'mono';
 export type Sombrero =
@@ -95,6 +95,7 @@ const ANIMAL: Record<Exclude<Especie, 'humano'>, AnimalKind> = {
   mono: 'monkey',
   dinosaurio: 'dino',
   pajaro: 'bird',
+  cochino: 'pig',
 };
 
 const mix = (a: string, b: string, t: number) => {
@@ -139,6 +140,7 @@ export function vestuario(r: Rasgos): { outfit: Outfit; build: Build } {
     const fur = r.piel;
     const inner = kind === 'lion' ? mix(fur, '#6a2a10', 0.45) : kind === 'dino' ? mix(fur, '#1a3a1a', 0.35) : kind === 'bird' ? '#e2453c' : mix(fur, '#ffffff', 0.55);
     o.animal = { kind, fur, inner };
+    if (r.especie === 'cochino') o.hair = r.colorPelo;
     if (o.hat === 'hair') o.hat = null;
   }
   return { outfit: o, build };
@@ -205,6 +207,8 @@ export const PAPELES: Record<string, Partial<Rasgos>> = {
   cerdo: { especie: 'cerdo', piel: '#f4a6b0', chaqueta: '#3b5a8a', pelo: 'ninguno', robusto: true },
   mono: { especie: 'mono', piel: '#8a5a3a', chaqueta: '#f2b233', pelo: 'ninguno' },
   dinosaurio: { especie: 'dinosaurio', piel: '#6ab04a', chaqueta: '#6ab04a', pantalon: '#5a9a3a', pelo: 'ninguno' },
+  // cerdo de verdad, a cuatro patas (animales.ts): piel = pelo, colorPelo = calcetines y hocico claros
+  cochino: { especie: 'cochino', piel: '#f2a8b4', pelo: 'ninguno', colorPelo: '#f6d4da', robusto: true },
   pajaro: { especie: 'pajaro', piel: '#4a9ad2', chaqueta: '#4a9ad2', pelo: 'ninguno', edad: 'nino' },
 };
 

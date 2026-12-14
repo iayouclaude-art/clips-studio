@@ -33,6 +33,7 @@ const EFECTOS: Record<Efecto['tipo'], { cw: number; ch: number; dur: number; w: 
 export const XFADE = 6;
 export { ESTATURA } from './reparto';
 import { ESTATURA } from './reparto';
+import { cerdoLado, poseCerdo } from './animales';
 
 const hash = (s: string) => {
   let h = 2166136261;
@@ -340,7 +341,7 @@ export class Motor {
     cam.getWorldDirection(fwd);
     const light = light2D(sun, right);
     const st: Stage = { places: [], fx: [] };
-    type Puesto = { key: string; draw: (pen: Pen) => void; x: number; y: number; z: number; mirror: boolean; roll: number; size: [number, number, number] };
+    type Puesto = { key: string; draw: (pen: Pen) => void; x: number; y: number; z: number; mirror: boolean; roll: number; size: [number, number, number]; escala?: number };
     const puestos: Puesto[] = [];
     const dur = Math.max(1, t.b - t.a);
     const donde = new Map<string, { x: number; z: number; y: number; alto: number }>();
@@ -366,6 +367,17 @@ export class Motor {
       const ladoPantalla = (x - cam.position.x) * right.x + (z - cam.position.z) * right.z >= 0 ? 1 : -1;
       const dir = mueve ? (lat >= 0 ? 1 : -1) : cae ? ladoPantalla : a.mira || 1;
       const deLado = mueve && Math.abs(lat) > 0.55;
+      // cerdo a cuatro patas (animales.ts): su propio dibujo de perfil, sin globos ni boca que habla
+      if (ficha.p.rasgos?.especie === 'cochino' || ficha.p.papel === 'cochino') {
+        const dc = cam.position.distanceTo(new THREE.Vector3(x, 0.4, z));
+        const pc = poseCerdo(a.accion, a.expr, f - t.a, fps, ficha.semilla, dc < 25 ? parpadeo(f, ficha.semilla * 13 + ficha.n * 7) : 0);
+        const colores = { fur: o.animal?.fur ?? '#f2a8b4', points: o.hair ?? '#f6d4da' };
+        const dirC = mueve ? (lat >= 0 ? 1 : -1) : a.mira || 1;
+        puestos.push({ key: `C|${ficha.sig}|${JSON.stringify(pc)}|${light}`, draw: (pen) => cerdoLado(pen, colores, pc, light), x, y: pc.lift, z, mirror: dirC < 0, roll: 0, size: tier(dc), escala: 1.25 });
+        donde.set(a.personaje, { x, z, y: pc.lift, alto: 0.85 });
+        if (pc.alas === 0 && dc < 60) blob(st, sun, x, 0, z, 0.8, 1);
+        continue;
+      }
       const habla = this.hablaEn(p, a, f, ficha.semilla);
       const pose = poseDe({
         accion: a.accion,
@@ -440,7 +452,8 @@ export class Motor {
       c.mesh.castShadow = L.actorShadow !== false;
       c.mesh.position.set(pl.x, pl.y, pl.z);
       c.mesh.rotation.set(0, Math.atan2(cam.position.x - pl.x, cam.position.z - pl.z), -pl.roll);
-      c.mesh.scale.set(pl.mirror ? -1 : 1, 1, 1);
+      const ks = pl.escala ?? 1;
+      c.mesh.scale.set((pl.mirror ? -1 : 1) * ks, ks, 1);
     });
     for (let i = puestos.length; i < esc.actores.length; i++) esc.actores[i].mesh.visible = false;
     let fi = 0;
