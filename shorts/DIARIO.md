@@ -83,8 +83,10 @@ Desde el 13-12-2026 el usuario sube los vídeos a @clumsycenturies. No se public
    - `<id>_subtitulos.mp4` (el que se sube);
    - `<id>.mp4` (sin subtítulos);
    - `<id>_movil.mp4` (más ligero, para pasarlo al móvil);
-   - `SUBIR.txt` con el título (menos de 60 caracteres, en inglés, con gancho), la descripción (resumen, fuentes,
-     crédito de la voz si hace falta, hashtags con #Shorts) y las etiquetas.
+   - `SUBIR.txt` con el título (menos de 60 caracteres, en inglés, con gancho), la descripción y las etiquetas.
+     **La descripción va sin créditos ni fuentes** (lo pidió el usuario el 14-12-2026): 1–2 frases con el gancho y
+     los hashtags con #Shorts. Las fuentes se quedan en `guion.json`. Si la voz es de ElevenLabs gratis, avisar al
+     usuario de que ese plan exige el crédito «Voice: ElevenLabs (elevenlabs.io)» y no permite monetizar.
 2. Enviar los archivos al usuario con `SendUserFile` y pegar en el mensaje el título y la descripción para copiar.
 3. Recordarle que lo suba desde la app de YouTube (botón «+», «Crear un Short» o «Subir vídeo»): en vertical y con
    menos de 3 min, YouTube lo trata como Short.
