@@ -64,14 +64,20 @@ No editar `src/` mientras renderiza: cada trozo vuelve a empaquetar el código.
    - música y efectos 5–10 dB bajo la voz; master −14 LUFS, pico ≤ −1 dBTP.
 2. Subtítulos:
    `$V herramientas/subtitulos.py src/videos/<id>/palabras.json out/<id>/subs.ass --video out/<Comp>_mudo.mp4`
-3. Montaje:
-   `bash herramientas/montar.sh out/<Comp>_mudo.mp4 out/<id>/mezcla.wav out/<id>/subs.ass entregas/<id>`
+3. Color como la referencia (petición del 14-12-2026: «que se parezca al de Ricks Clips»; así no hace falta
+   tocar nada en CapCut):
+   `$V herramientas/color.py out/<Comp>_mudo.mp4 out/<Comp>_mudo_color.mp4`
+   Lleva negros/medios/luces a Y' 0.19 / 0.575 / 0.895 y sube la saturación hasta croma ~34 (sin pasar de 0.45).
+   Mirar un antes/después de 6 cuadros: si una escena de noche queda lavada, repetir con un p50 menor
+   (tercer argumento, p. ej. 0.5).
+4. Montaje (con el mudo ya corregido):
+   `bash herramientas/montar.sh out/<Comp>_mudo_color.mp4 out/<id>/mezcla.wav out/<id>/subs.ass entregas/<id>/<id>`
 
 ## 7. Comprobaciones (no se entrega si alguna falla)
 - `ffmpeg -i <final> -vf mpdecimate -f null -`: 0 cuadros repetidos.
 - `ffmpeg -i <final> -af ebur128 -f null -`: −14 ±0.5 LUFS.
 - `$V ~/.claude/skills/shorts-animados-3d/herramientas/medir_30fps.py <final> out/<id>/medida`: cámara en movimiento
-  más del 80 % del tiempo y brillo cerca de la referencia (0.42).
+  más del 80 % del tiempo y brillo cerca de la referencia (Y' p50 ~0.57 de día).
 - **Fluidez (sin tirones):** en `medidas.csv` la velocidad de cámara (desplazamiento) debe tener p90 ≤ 30 px/cuadro
   y ningún tramo por encima de 45, salvo los cortes. `camara.ts` ya limita los movimientos a 24 px/cuadro.
 - Mirar 8 cuadros repartidos por todo el vídeo y escuchar el principio y el final.
