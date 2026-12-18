@@ -2,7 +2,8 @@
 // Variante % 3 = lo que hay en la mesa: 0 la mesa del limador (monedas viejas recortadas, tijeras, virutas de plata y
 // un lingote) · 1 la ceca (pilas de monedas nuevas con el canto estriado, balanza y saco) · 2 la explicación (una
 // moneda grande de muestra con el canto estriado y otra limada, de pie, girando despacio).
-// Aparte, `mesaPizza`: la mesa con una pizza a la que le falta un mordisco (la comparación del guion).
+// Aparte, `mesaPizza`: la pizza mordida; `mesaMuestra(M, x, z, 'cobre')`: hoy, una moneda estriada y otra lisa.
+// Y `mesaPizza`: la mesa con una pizza a la que le falta un mordisco (la comparación del guion).
 import * as THREE from 'three';
 import { Mundo } from './base';
 import { ctex } from '../skill/paint';
@@ -11,47 +12,76 @@ import { salaGremio } from './medieval';
 
 const TAU = Math.PI * 2;
 
-/** cara de la moneda: busto del rey de perfil con laurel, gráfila de puntos y anillo */
+/** cara de la moneda: corona en el centro, leyenda en latín alrededor, gráfila de puntos y anillo */
 const CARA = () =>
-  ctex('caraMoneda', 256, 256, (g) => {
-    g.fillStyle = '#cfd2d8';
-    g.fillRect(0, 0, 256, 256);
+  ctex('caraMoneda', 512, 512, (g) => {
+    const C = 256;
+    g.fillStyle = '#d4d7dd';
+    g.fillRect(0, 0, 512, 512);
     g.strokeStyle = '#8a8e98';
-    g.lineWidth = 10;
+    g.lineWidth = 18;
     g.beginPath();
-    g.arc(128, 128, 114, 0, TAU);
+    g.arc(C, C, 232, 0, TAU);
     g.stroke();
     g.fillStyle = '#8a8e98';
-    for (let k = 0; k < 52; k++) {
-      const a = (k / 52) * TAU;
+    for (let k = 0; k < 64; k++) {
+      const a = (k / 64) * TAU;
       g.beginPath();
-      g.arc(128 + Math.cos(a) * 98, 128 + Math.sin(a) * 98, 3.2, 0, TAU);
+      g.arc(C + Math.cos(a) * 160, C + Math.sin(a) * 160, 5, 0, TAU);
       g.fill();
     }
-    g.fillStyle = '#a2a6b0';
+    // leyenda en arco: GVLIELMVS III DEI GRA
+    g.fillStyle = '#6f737d';
+    g.font = 'bold 40px serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    const txt = 'GVLIELMVS · III · DEI · GRA · ';
+    for (let i = 0; i < txt.length; i++) {
+      const a = -Math.PI / 2 + ((i - txt.length / 2) / txt.length) * TAU * 0.98;
+      g.save();
+      g.translate(C + Math.cos(a) * 195, C + Math.sin(a) * 195);
+      g.rotate(a + Math.PI / 2);
+      g.fillText(txt[i], 0, 0);
+      g.restore();
+    }
+    // corona: aro, cinco puntas con perlas y cruz en medio
+    g.fillStyle = '#9a9ea8';
+    g.strokeStyle = '#6f737d';
+    g.lineWidth = 6;
     g.beginPath();
-    g.ellipse(122, 112, 33, 40, 0, 0, TAU);
-    g.fill();
-    g.beginPath();
-    g.moveTo(66, 198);
-    g.quadraticCurveTo(122, 128, 182, 198);
+    g.moveTo(C - 95, C + 60);
+    g.lineTo(C - 105, C - 40);
+    g.lineTo(C - 55, C + 5);
+    g.lineTo(C - 28, C - 70);
+    g.lineTo(C, C - 5);
+    g.lineTo(C + 28, C - 70);
+    g.lineTo(C + 55, C + 5);
+    g.lineTo(C + 105, C - 40);
+    g.lineTo(C + 95, C + 60);
     g.closePath();
     g.fill();
-    g.beginPath();
-    g.moveTo(150, 104);
-    g.lineTo(166, 116);
-    g.lineTo(151, 122);
-    g.fill();
-    g.fillStyle = '#7f838d';
-    for (let k = 0; k < 8; k++) {
+    g.stroke();
+    g.fillRect(C - 100, C + 52, 200, 34);
+    g.strokeRect(C - 100, C + 52, 200, 34);
+    for (const [px, py] of [[-105, -40], [-28, -70], [28, -70], [105, -40]]) {
       g.beginPath();
-      g.ellipse(94 + k * 8, 82 - k * 1.5 + (k % 2) * 5, 7, 3.4, -0.5, 0, TAU);
+      g.arc(C + px, C + py - 8, 13, 0, TAU);
+      g.fill();
+      g.stroke();
+    }
+    g.fillRect(C - 8, C - 120, 16, 60);
+    g.fillRect(C - 26, C - 102, 52, 16);
+    for (const dx of [-60, 0, 60]) {
+      g.fillStyle = '#c4c7cf';
+      g.beginPath();
+      g.arc(C + dx, C + 69, 9, 0, TAU);
       g.fill();
     }
-    g.strokeStyle = '#eef0f3';
-    g.lineWidth = 5;
+    // brillo
+    g.strokeStyle = 'rgba(255,255,255,0.55)';
+    g.lineWidth = 10;
     g.beginPath();
-    g.arc(122, 112, 33, Math.PI * 1.05, Math.PI * 1.55);
+    g.arc(C, C, 214, Math.PI * 1.08, Math.PI * 1.42);
     g.stroke();
   });
 
@@ -125,6 +155,17 @@ export function moneda(R: THREE.Object3D, x: number, y: number, z: number, rad: 
   return m;
 }
 
+/** moneda moderna de cobre con el canto liso, tumbada */
+export function monedaCobre(R: THREE.Object3D, x: number, y: number, z: number, rad: number, grosor: number, rot: [number, number, number] = [0, 0, 0]) {
+  const canto = lam('cantoCobreM', () => ({ map: CANTO_LISO(), color: '#e8a070' }));
+  const cara = lam('caraCobreM', () => ({ map: CARA(), color: '#e8a070' }));
+  const m = mesh(new THREE.CylinderGeometry(rad, rad, grosor, 56), [canto, cara, cara], false);
+  m.position.set(x, y + grosor / 2, z);
+  m.rotation.set(rot[0], rot[1], rot[2]);
+  R.add(m);
+  return m;
+}
+
 /** moneda limada: contorno irregular con dos mordiscos, de pie o tumbada */
 export function monedaLimada(R: THREE.Object3D, x: number, y: number, z: number, rad: number, grosor: number, seed: number, rot: [number, number, number] = [0, 0, 0]) {
   const s = new THREE.Shape();
@@ -178,39 +219,39 @@ function tijeras(R: THREE.Object3D, x: number, y: number, z: number, yaw: number
 /** la mesa del limador: monedas viejas limadas, tijeras, virutas de plata, lingote y vela */
 function mesaLimador(R: THREE.Object3D, x: number, z: number) {
   const y = mesaTrabajo(R, x, z);
-  for (let k = 0; k < 9; k++) monedaLimada(R, x - 0.45 + (k % 5) * 0.13, y, z - 0.1 + Math.floor(k / 5) * 0.16, 0.055, 0.012, k + 1, [0, hh(k, 4) * 3, 0]);
-  tijeras(R, x + 0.05, y + 0.005, z + 0.15, -0.4);
+  for (let k = 0; k < 9; k++) monedaLimada(R, x - 0.56 + (k % 3) * 0.2, y, z - 0.2 + Math.floor(k / 3) * 0.2, 0.085, 0.016, k + 1, [0, hh(k, 4) * 3, 0]);
+  tijeras(R, x + 0.02, y + 0.005, z + 0.2, -0.4);
   // montón de virutas de plata
   const viruta = col('#dfe2e8');
-  for (let k = 0; k < 70; k++) {
+  for (let k = 0; k < 110; k++) {
     const a = hh(k, 1) * TAU;
-    const rr = Math.sqrt(hh(k, 2)) * 0.12;
-    const v = mesh(new THREE.BoxGeometry(0.02 + hh(k, 3) * 0.02, 0.006, 0.006), viruta, false);
-    v.position.set(x + 0.32 + Math.cos(a) * rr, y + 0.004 + (0.12 - rr) * 0.25 * hh(k, 5), z + 0.05 + Math.sin(a) * rr);
+    const rr = Math.sqrt(hh(k, 2)) * 0.15;
+    const v = mesh(new THREE.BoxGeometry(0.03 + hh(k, 3) * 0.03, 0.009, 0.009), viruta, false);
+    v.position.set(x + 0.3 + Math.cos(a) * rr, y + 0.005 + (0.15 - rr) * 0.3 * hh(k, 5), z + 0.08 + Math.sin(a) * rr);
     v.rotation.y = hh(k, 6) * 3;
     R.add(v);
   }
   // lingote de plata y vela
-  const lingote = mesh(new THREE.BoxGeometry(0.24, 0.07, 0.1), lam('lingote', () => ({ color: '#e4e7ec' })), false);
-  lingote.position.set(x + 0.55, y + 0.035, z - 0.2);
+  const lingote = mesh(new THREE.BoxGeometry(0.3, 0.09, 0.13), lam('lingote', () => ({ color: '#e4e7ec' })), false);
+  lingote.position.set(x + 0.52, y + 0.045, z - 0.22);
   lingote.rotation.y = 0.3;
   R.add(lingote);
   const vela = mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.16, 8), col('#f4ecd8'), false);
-  vela.position.set(x - 0.6, y + 0.08, z - 0.25);
+  vela.position.set(x - 0.68, y + 0.08, z - 0.33);
   const llama = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.07, 6), glow('#ffd070'));
-  llama.position.set(x - 0.6, y + 0.2, z - 0.25);
+  llama.position.set(x - 0.68, y + 0.2, z - 0.33);
   R.add(vela, llama);
-  halo(R, x - 0.6, y + 0.21, z - 0.22, '#ffc060', 0.9, 0.7);
+  halo(R, x - 0.68, y + 0.21, z - 0.3, '#ffc060', 0.9, 0.7);
 }
 
 /** la ceca: pilas de monedas nuevas, balanza y saco */
 function mesaCeca(R: THREE.Object3D, x: number, z: number) {
   const y = mesaTrabajo(R, x, z);
   for (let p = 0; p < 6; p++) {
-    const px = x - 0.5 + (p % 3) * 0.16;
-    const pz = z - 0.12 + Math.floor(p / 3) * 0.2;
+    const px = x - 0.56 + (p % 3) * 0.2;
+    const pz = z - 0.16 + Math.floor(p / 3) * 0.24;
     const alto = 4 + Math.floor(hh(p, 7) * 6);
-    for (let k = 0; k < alto; k++) moneda(R, px + (hh(k + p * 9, 8) - 0.5) * 0.008, y + k * 0.013, pz, 0.055, 0.012, true);
+    for (let k = 0; k < alto; k++) moneda(R, px + (hh(k + p * 9, 8) - 0.5) * 0.01, y + k * 0.017, pz, 0.08, 0.016, true);
   }
   // balanza: pie, cruz y dos platillos
   const laton = col('#c9a04a');
@@ -234,7 +275,7 @@ function mesaCeca(R: THREE.Object3D, x: number, z: number) {
 }
 
 /** la explicación: moneda grande estriada y otra limada, de pie sobre peanas, girando despacio */
-function mesaMuestra(M: Mundo, x: number, z: number) {
+export function mesaMuestra(M: Mundo, x: number, z: number, segunda: 'limada' | 'cobre' = 'limada') {
   const R = M.root;
   const y = mesaTrabajo(R, x, z);
   const rad = 0.26;
@@ -243,7 +284,7 @@ function mesaMuestra(M: Mundo, x: number, z: number) {
     const G = new THREE.Group();
     G.position.set(x + dx, y + 0.05 + rad, z);
     R.add(G);
-    const m = estriada ? moneda(G, 0, -0.025, 0, rad, 0.05, true, [Math.PI / 2, 0, 0]) : monedaLimada(G, 0, -0.025, 0, rad, 0.05, 2, [Math.PI / 2, 0, 0]);
+    const m = estriada ? moneda(G, 0, -0.025, 0, rad, 0.05, true, [Math.PI / 2, 0, 0]) : segunda === 'cobre' ? monedaCobre(G, 0, -0.025, 0, rad * 0.9, 0.05, [Math.PI / 2, 0, 0]) : monedaLimada(G, 0, -0.025, 0, rad, 0.05, 2, [Math.PI / 2, 0, 0]);
     m.position.set(0, 0, 0);
     const fase = estriada ? 0 : 1.3;
     M.anim.push((t) => {
@@ -265,18 +306,18 @@ export function salaCeca(M: Mundo, v: number, noche: boolean) {
 /** mesa de cocina con una pizza en su tabla a la que le falta un mordisco */
 export function mesaPizza(R: THREE.Object3D, x: number, z: number) {
   const y = mesaTrabajo(R, x, z);
-  const tabla = mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.025, 40), col('#b07a46'), false);
+  const tabla = mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.025, 40), col('#b07a46'), false);
   tabla.position.set(x, y + 0.0125, z);
   R.add(tabla);
   const top = new THREE.Mesh(
-    new THREE.CircleGeometry(0.25, 48).rotateX(-Math.PI / 2),
+    new THREE.CircleGeometry(0.35, 48).rotateX(-Math.PI / 2),
     lam('pizzaTop', () => ({ map: PIZZA(), alphaTest: 0.5, transparent: false })),
   );
   top.position.set(x, y + 0.03, z);
   top.receiveShadow = true;
   R.add(top);
   // borde de la masa: un toro abierto justo donde está el mordisco (a la derecha, +x)
-  const borde = mesh(new THREE.TorusGeometry(0.238, 0.022, 8, 56, TAU - 0.95), col('#e2a24a'), false);
+  const borde = mesh(new THREE.TorusGeometry(0.333, 0.03, 8, 56, TAU - 0.95), col('#e2a24a'), false);
   borde.rotation.x = -Math.PI / 2;
   borde.rotation.z = 0.475;
   borde.position.set(x, y + 0.035, z);

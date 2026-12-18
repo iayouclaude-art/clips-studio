@@ -9,7 +9,7 @@ import { ermita, plazaMedieval, salaGremio } from './medieval';
 import { bahiaGuerra, islaGranja } from './sanjuan';
 import { calleSF, muelleSF } from './sanfrancisco';
 import { salaTurco } from './turco';
-import { mesaPizza, salaCeca } from './ceca';
+import { mesaMuestra, mesaPizza, salaCeca } from './ceca';
 import { cobbleHD, grassHD, rep, stoneHD } from '../skill/paint';
 import {
   ACERA,
@@ -523,7 +523,7 @@ function castillo(M: Mundo, v: number, noche: boolean) {
 
 /** Construye un lugar (una vez por lugar, variante y si es de noche: las ventanas encendidas cambian) */
 export function crearMundo(lugar: Lugar, variante: number, noche: boolean): Mundo {
-  const interior = lugar === 'casa' || lugar === 'salon' || lugar === 'carcel' || lugar === 'sala' || lugar === 'turco' || lugar === 'ceca' || lugar === 'pizza';
+  const interior = lugar === 'casa' || lugar === 'salon' || lugar === 'carcel' || lugar === 'sala' || lugar === 'turco' || lugar === 'ceca' || lugar === 'pizza' || lugar === 'hoy';
   const niebla: Record<string, [number, number]> = { bosque: [18, 160], ciudad: [40, 320], paris: [70, 900], estacion: [30, 260], medieval: [60, 700], ermita: [90, 700], isla: [90, 1200], bahia: [90, 1200], sanfran: [80, 1500], muellesf: [140, 2400] };
   const M = new Mundo({ interior, niebla: niebla[lugar] });
   switch (lugar) {
@@ -566,6 +566,10 @@ export function crearMundo(lugar: Lugar, variante: number, noche: boolean): Mund
     case 'pizza':
       casaInterior(M, variante, noche);
       mesaPizza(M.root, 0, -1.0);
+      break;
+    case 'hoy':
+      casaInterior(M, variante, noche);
+      mesaMuestra(M, 0, -1.0, 'cobre');
       break;
     case 'turco':
       salaTurco(M, variante, noche);
@@ -627,6 +631,7 @@ export const LUGARES: { id: Lugar; nombre: string }[] = [
   { id: 'sanfran', nombre: 'Calle de San Francisco (1860)' },
   { id: 'ceca', nombre: 'Sala de gremio con mesa de monedas (variante %3: 0 limador, 1 ceca, 2 monedas de muestra)' },
   { id: 'pizza', nombre: 'Casa con una pizza mordida en la mesa' },
+  { id: 'hoy', nombre: 'Casa de hoy con una moneda estriada y otra lisa en la mesa' },
   { id: 'turco', nombre: 'Salón de palacio con el Turco ajedrecista (variante %3: 0 cerrado, 1 abierto, 2 en corte)' },
   { id: 'muellesf', nombre: 'Muelle de San Francisco (variante 2: con el puente de la bahía)' },
 ];

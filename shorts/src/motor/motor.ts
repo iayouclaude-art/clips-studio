@@ -33,7 +33,7 @@ const EFECTOS: Record<Efecto['tipo'], { cw: number; ch: number; dur: number; w: 
 export const XFADE = 6;
 export { ESTATURA } from './reparto';
 import { ESTATURA } from './reparto';
-import { cerdoLado, poseCerdo } from './animales';
+import { cerdoLado, perroLado, poseCerdo, posePerro } from './animales';
 
 const hash = (s: string) => {
   let h = 2166136261;
@@ -255,7 +255,7 @@ export class Motor {
     const W = this.W;
     const H = this.H;
     const noche = t.hora === 'noche';
-    const interior = t.lugar === 'salon' || t.lugar === 'carcel' || t.lugar === 'casa' || t.lugar === 'sala' || t.lugar === 'turco' || t.lugar === 'ceca' || t.lugar === 'pizza';
+    const interior = t.lugar === 'salon' || t.lugar === 'carcel' || t.lugar === 'casa' || t.lugar === 'sala' || t.lugar === 'turco' || t.lugar === 'ceca' || t.lugar === 'pizza' || t.lugar === 'hoy';
     const tono = noche ? (interior ? [255, 205, 140] : [190, 210, 255]) : t.hora === 'atardecer' ? [255, 190, 120] : [255, 236, 190];
     g.save();
     g.globalCompositeOperation = 'lighter';
@@ -368,7 +368,7 @@ export class Motor {
       const dir = mueve ? (lat >= 0 ? 1 : -1) : cae ? ladoPantalla : a.mira || 1;
       const deLado = mueve && Math.abs(lat) > 0.55;
       // cerdo a cuatro patas (animales.ts): su propio dibujo de perfil, sin globos ni boca que habla
-      if (ficha.p.rasgos?.especie === 'cochino' || ficha.p.papel === 'cochino') {
+      if (ficha.p.rasgos?.especie === 'cochino' || ficha.p.papel === 'cochino' || ficha.p.rasgos?.especie === 'cerdo') {
         const dc = cam.position.distanceTo(new THREE.Vector3(x, 0.4, z));
         const pc = poseCerdo(a.accion, a.expr, f - t.a, fps, ficha.semilla, dc < 25 ? parpadeo(f, ficha.semilla * 13 + ficha.n * 7) : 0);
         const colores = { fur: o.animal?.fur ?? '#f2a8b4', points: o.hair ?? '#f6d4da' };
@@ -376,6 +376,29 @@ export class Motor {
         puestos.push({ key: `C|${ficha.sig}|${JSON.stringify(pc)}|${light}`, draw: (pen) => cerdoLado(pen, colores, pc, light), x, y: pc.lift, z, mirror: dirC < 0, roll: 0, size: tier(dc), escala: 1.25 });
         donde.set(a.personaje, { x, z, y: pc.lift, alto: 0.85 });
         if (pc.alas === 0 && dc < 60) blob(st, sun, x, 0, z, 0.8, 1);
+        continue;
+      }
+      // perro a cuatro patas (animales.ts): los animales se dibujan como animales, no con cuerpo de persona
+      if (ficha.p.rasgos?.especie === 'perro' || ficha.p.papel === 'perro') {
+        const dc = cam.position.distanceTo(new THREE.Vector3(x, 0.5, z));
+        const pp = posePerro(a.accion, a.expr, f - t.a, fps, ficha.semilla, dc < 25 ? parpadeo(f, ficha.semilla * 13 + ficha.n * 7) : 0);
+        const colores = { fur: o.animal?.fur ?? '#c9965a', collar: ficha.p.rasgos?.chaqueta ?? '#c25a3a' };
+        const dirP = mueve ? (lat >= 0 ? 1 : -1) : a.mira || 1;
+        const kp = 0.7 * (a.escala ?? 1);
+        const yp = pp.lift + (a.alzado ?? 0);
+        puestos.push({ key: `P|${ficha.sig}|${JSON.stringify(pp)}|${light}`, draw: (pen) => perroLado(pen, colores, pp, light), x, y: yp, z, mirror: dirP < 0, roll: 0, size: tier(dc), escala: kp });
+        donde.set(a.personaje, { x, z, y: yp, alto: 1.0 * kp });
+        if (!a.alzado && dc < 60) blob(st, sun, x, 0, z, 0.75, 1);
+        if (a.globo && a.globo !== 'ninguno') {
+          const gf = a.globoF ?? t.a + 4;
+          const k0 = (f - gf) / (0.25 * fps);
+          if (k0 > 0) {
+            const pop = Math.min(1, k0);
+            const sg = (pop < 1 ? 1.25 - 0.25 * pop : 1) * pop;
+            const w = 0.36 * sg;
+            st.fx.push({ key: `globo|${a.globo}`, cw: 256, ch: 256, draw: dibujoGlobo(a.globo), x: x + right.x * 0.3 * dirP, y: yp + 1.25 * kp + Math.sin((f / fps) * 3 + ficha.semilla) * 0.03, z: z + right.z * 0.3 * dirP, w, h: w });
+          }
+        }
         continue;
       }
       const habla = this.hablaEn(p, a, f, ficha.semilla);

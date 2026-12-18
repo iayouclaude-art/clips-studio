@@ -259,3 +259,209 @@ export function cerdoLado(pen: Pen, c: ColoresCerdo, s: PoseCerdo, light: number
   }
   g.restore();
 }
+
+// ───────────────────────────── perro a cuatro patas ─────────────────────────────
+// Mismo estilo y tarjeta que el cerdo; mira hacia +x. Acciones:
+//   quieto / hablar      → de pie, rabo moviéndose, jadea con la lengua fuera si está contento
+//   encogerse / nervous  → culpable: cabeza gacha, orejas atrás, rabo entre las patas, mira de reojo, migas en el morro
+//   asustarse            → cabeza y orejas arriba, saltito
+//   caminar / correr     → trote
+//   celebrar             → saltos moviendo el rabo
+
+export interface ColoresPerro {
+  /** pelo del cuerpo */
+  fur: string;
+  /** collar */
+  collar: string;
+}
+
+export interface PosePerro {
+  cab: number;
+  baja: number;
+  fase: number;
+  amp: number;
+  lift: number;
+  ojos: 'punto' | 'feliz' | 'susto' | 'cerrado' | 'reojo';
+  lengua: boolean;
+  orejas: number;
+  rabo: number;
+  /** 0 = rabo arriba, 1 = rabo entre las patas */
+  metido: number;
+  migas: boolean;
+  tiembla: number;
+}
+
+export function posePerro(accion: Accion, expr: string, fl: number, fps: number, semilla: number, blink: number): PosePerro {
+  const t = fl / fps + semilla * 0.37;
+  const p: PosePerro = { cab: 0, baja: 0, fase: -1, amp: 0, lift: 0, ojos: 'punto', lengua: false, orejas: 0, rabo: 0, metido: 0, migas: false, tiembla: 0 };
+  p.rabo = q(22 * Math.sin(t * 14), 1);
+  const culpable = accion === 'encogerse' || expr === 'nervous' || expr === 'scared' || expr === 'sad';
+  if (culpable && accion !== 'caminar' && accion !== 'correr') {
+    p.cab = q(16 + 2 * Math.sin(t * 2), 0.5);
+    p.baja = 34;
+    p.orejas = 1;
+    p.metido = 1;
+    p.rabo = q(4 * Math.sin(t * 20), 1);
+    p.ojos = 'reojo';
+    p.migas = true;
+    p.tiembla = q(2.5 * Math.sin(t * 40), 0.5);
+  } else
+    switch (accion) {
+      case 'caminar':
+      case 'correr': {
+        p.fase = q(((t * (accion === 'correr' ? 2.8 : 1.9)) % 1 + 1) % 1, 1 / 48);
+        p.amp = accion === 'correr' ? 1 : 0.7;
+        p.cab = q(-3 + 3 * Math.sin(t * 11), 0.5);
+        p.ojos = 'feliz';
+        p.lengua = true;
+        break;
+      }
+      case 'asustarse': {
+        const k = smooth(fl / 6);
+        p.cab = q(-12 * k, 0.5);
+        p.orejas = q(-0.6 * k, 0.05);
+        p.lift = q(0.07 * Math.sin(Math.min(1, fl / 10) * Math.PI), 0.005);
+        p.ojos = 'susto';
+        p.rabo = 0;
+        break;
+      }
+      case 'celebrar': {
+        const ph = ((t * 1.6) % 1 + 1) % 1;
+        p.lift = q(0.12 * Math.sin(ph * Math.PI), 0.005);
+        p.fase = q(ph, 1 / 48);
+        p.amp = 0.5;
+        p.ojos = 'feliz';
+        p.lengua = true;
+        p.cab = -6;
+        break;
+      }
+      default: {
+        const feliz = expr === 'smile' || expr === 'grin' || expr === 'laugh' || expr === 'proud';
+        p.ojos = feliz ? 'feliz' : 'punto';
+        p.lengua = feliz;
+        p.cab = q(2 * Math.sin(t * 1.7), 0.5);
+      }
+    }
+  if (blink > 0.5 && (p.ojos === 'punto' || p.ojos === 'susto' || p.ojos === 'reojo')) p.ojos = 'cerrado';
+  return p;
+}
+
+/** dibuja el perro en la tarjeta (600x1000, pies en y = 975): perro de dibujos, cabezón, patas cortas, orejas caídas */
+export function perroLado(pen: Pen, c: ColoresPerro, s: PosePerro, light: number) {
+  const g = pen.g;
+  const fur = c.fur;
+  const lit = mix(fur, '#ffffff', 0.2);
+  const dark = mix(fur, INK, 0.4);
+  const far = mix(fur, INK, 0.25);
+  const claro = mix(fur, '#ffffff', 0.62);
+  const mancha = mix(fur, '#3a2414', 0.55);
+  const ol = 11;
+  g.save();
+  g.translate(290 + s.tiembla, 975);
+  const agacha = s.metido * 16;
+  const B: P2 = [-15, -215 + agacha];
+  const leg = (x: number, near: boolean, ph: number) => {
+    const col = near ? fur : far;
+    const sw = s.fase < 0 ? 0 : Math.sin(2 * Math.PI * (s.fase + ph)) * 34 * s.amp;
+    const up = s.fase < 0 ? 0 : Math.max(0, Math.cos(2 * Math.PI * (s.fase + ph))) * 26 * s.amp;
+    const hip: P2 = [x, -165 + agacha];
+    const foot: P2 = [x + sw, -24 - up];
+    pen.line([hip, foot], col, near ? 54 : 48);
+    pen.poly(ell(foot[0] + 12, foot[1] + 6, 36, 19, 20), near ? lit : far, 8);
+    if (near) pen.stroke([[foot[0] + 18, foot[1] - 4], [foot[0] + 18, foot[1] + 14]], 4, mix(fur, INK, 0.5));
+  };
+  leg(-95, false, 0.5);
+  leg(120, false, 0);
+  // rabo: grueso, arriba moviéndose; culpable, metido entre las patas
+  {
+    const base: P2 = [-175, -265 + agacha];
+    const a = rad(-70 + s.rabo - s.metido * 150);
+    const a2 = a + rad(22 - s.metido * 40);
+    const mid: P2 = [base[0] + Math.cos(a) * 55 - 8, base[1] + Math.sin(a) * 55];
+    const tip: P2 = [mid[0] + Math.cos(a2) * 50, mid[1] + Math.sin(a2) * 50];
+    pen.line([base, mid], fur, 30);
+    pen.line([mid, tip], fur, 22);
+    pen.dot(tip[0], tip[1], 13, claro);
+  }
+  // cuerpo: alubia redonda con mancha oscura en el lomo y barriga clara
+  const body = ell(B[0], B[1], 178, 102, 52);
+  pen.shadedFill(body, lit, dark, light, 178, 0.45, 0.95, 1.3);
+  pen.clip(body, () => {
+    pen.poly(ell(B[0] + 30, B[1] + 100, 150, 44, 30), claro, 0);
+    pen.poly(ell(B[0] - 50, B[1] - 80, 115, 52, 30), mancha, 0);
+  });
+  pen.poly(body, null, ol);
+  leg(-130, true, 0);
+  leg(88, true, 0.5);
+  // cabeza (gira alrededor del cuello)
+  g.save();
+  const N: P2 = [105, -290 + agacha];
+  g.translate(N[0], N[1] + s.baja);
+  g.rotate(rad(s.cab));
+  g.translate(-N[0], -N[1] + agacha);
+  const H: P2 = [150, -385];
+  const head = ell(H[0], H[1], 100, 90, 44);
+  pen.shadedFill(head, lit, dark, light, 100, 0.45, 0.95, 1.3);
+  pen.poly(head, null, ol);
+  // collar con chapa (asoma bajo la cabeza)
+  pen.line([[62, -330], [112, -282]], c.collar, 20);
+  pen.poly(ell(116, -262, 14, 16, 16), '#f2c94c', 6);
+  pen.dot(116, -262, 3.5, '#b8902a');
+  // hocico claro, nariz grande y boca
+  pen.poly(ell(222, -338, 58, 42, 32), claro, ol);
+  pen.poly(ell(266, -357, 22, 16, 24), INK, 0);
+  pen.dot(260, -362, 5, '#ffffff');
+  pen.stroke([[262, -340], [258, -318]], 5, INK);
+  pen.stroke([[276, -314], [256, -316], [232, -308], [212, -318]], 6, INK);
+  if (s.lengua) {
+    pen.poly([[236, -312], [264, -312], [268, -282], [252, -270], [238, -282]], '#e8707e', 6);
+    pen.stroke([[251, -310], [252, -286]], 4, '#c24a5a');
+  }
+  // migas de pizza en el morro
+  if (s.migas) {
+    for (const [mx, my, mr] of [[270, -320, 7], [250, -310, 6], [282, -336, 5], [232, -304, 5]]) pen.poly(ell(mx, my, mr, mr, 10), '#e2a24a', 3);
+    pen.poly(ell(262, -306, 4.5, 4.5, 10), '#b8372c', 0);
+  }
+  // ojo grande
+  const E: P2 = [176, -410];
+  const blanco = (rx = 21, ry = 24) => pen.poly(ell(E[0], E[1], rx, ry, 28), '#ffffff', 6);
+  switch (s.ojos) {
+    case 'feliz':
+      blanco(20, 16);
+      pen.stroke([[E[0] - 14, E[1] + 6], [E[0], E[1] - 8], [E[0] + 14, E[1] + 6]], 7, INK);
+      break;
+    case 'cerrado':
+      blanco(20, 16);
+      pen.stroke([[E[0] - 14, E[1]], [E[0] + 14, E[1]]], 7, INK);
+      break;
+    case 'susto':
+      blanco(24, 28);
+      pen.dot(E[0] + 4, E[1], 6);
+      break;
+    case 'reojo':
+      // culpable: pupila mirando hacia atrás (al niño) y ceja de pena
+      blanco();
+      pen.dot(E[0] - 8, E[1] + 5, 11);
+      pen.dot(E[0] - 5, E[1], 3, '#ffffff');
+      pen.stroke([[E[0] - 20, E[1] - 26], [E[0] + 16, E[1] - 40]], 7, INK);
+      break;
+    default:
+      blanco();
+      pen.dot(E[0] + 6, E[1] + 2, 11);
+      pen.dot(E[0] + 9, E[1] - 3, 3, '#ffffff');
+      pen.stroke([[E[0] - 16, E[1] - 38], [E[0] + 16, E[1] - 36]], 7, INK);
+  }
+  // oreja larga y caída (culpable: pegada hacia atrás)
+  {
+    g.save();
+    const O: P2 = [112, -455];
+    g.translate(O[0], O[1]);
+    g.rotate(rad(8 + s.orejas * 38));
+    const oreja: P2[] = [[-8, -6], [32, 0], [40, 60], [30, 125], [6, 150], [-22, 128], [-30, 60]];
+    pen.shadedFill(oreja, mancha, mix(mancha, INK, 0.35), light, 60, 0.45, 0.95, 1.3);
+    pen.poly(oreja, null, 9);
+    g.restore();
+  }
+  g.restore();
+  g.restore();
+}

@@ -65,6 +65,10 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
    - lugares vacíos o pobres: si falta detalle, añadir props de `src/motor/mundos/rico.ts`;
    - cifras que se salen del cuadro.
 6. Si un lugar no existe, construirlo con el mismo nivel de detalle que `paris.ts` antes de renderizar.
+7. **Los animales se dibujan como animales** (lo pidió el usuario): nunca un cuerpo de persona con cabeza de animal.
+   Ya hay perro (`papel: perro`) y cerdo (`papel: cochino` o `cerdo`) a cuatro patas en `src/motor/animales.ts`.
+   Para otro animal (gato, caballo…), dibujarlo allí con el mismo estilo antes de usarlo. El animal entero tiene que
+   caber en el cuadro (los de cuatro patas son largos: cámara un poco más lejos).
 
 ## 5. Render (unos 80 min)
 `nohup bash herramientas/render_trozos.sh <Comp> <total> 300 > out/render.log 2>&1 &`
