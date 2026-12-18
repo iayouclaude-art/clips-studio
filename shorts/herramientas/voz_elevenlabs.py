@@ -34,15 +34,22 @@ def main():
     vel = float(sys.argv[3]) if len(sys.argv) > 3 else 1.1
     modelo = sys.argv[4] if len(sys.argv) > 4 else "eleven_multilingual_v2"
     g = json.load(open(os.path.join(carpeta, "guion.json")))
-    tokens = [t for f in g["frases"] for t in f["texto"].split() if t]
+    # con eleven_v3 cada frase puede llevar "voz": el mismo texto con etiquetas de emoción de una palabra
+    # ([excited], [curious], [dramatic]…): se mandan a la API pero no son palabras (ni subtítulos ni tiempos)
+    tokens = [t for f in g["frases"] for t in f.get("voz", f["texto"]).split() if t]
+    es_tag = lambda t: t.startswith("[") and t.endswith("]")
+    palabras_guion = [t for f in g["frases"] for t in f["texto"].split() if t]
+    if [t for t in tokens if not es_tag(t)] != palabras_guion:
+        sys.exit('el campo "voz" de alguna frase no coincide con su "texto" (quitando las etiquetas)')
     texto = " ".join(tokens)
-    cuerpo = {
-        "text": texto,
-        "model_id": modelo,
+    if modelo == "eleven_v3":
+        # v3 actúa las etiquetas; solo admite estabilidad (0 creativa, 0.5 natural, 1 robusta)
+        ajustes = {"stability": float(os.environ.get("ESTABILIDAD", 0.5))}
+    else:
         # narrador expresivo como el de la referencia: poca estabilidad y algo de estilo
-        "voice_settings": {"stability": float(os.environ.get("ESTABILIDAD", 0.38)), "similarity_boost": 0.8,
-                           "style": float(os.environ.get("ESTILO", 0.35)), "use_speaker_boost": True, "speed": vel},
-    }
+        ajustes = {"stability": float(os.environ.get("ESTABILIDAD", 0.38)), "similarity_boost": 0.8,
+                   "style": float(os.environ.get("ESTILO", 0.35)), "use_speaker_boost": True, "speed": vel}
+    cuerpo = {"text": texto, "model_id": modelo, "voice_settings": ajustes}
     tmp = tempfile.mkdtemp()
     # la respuesta se guarda en out/ (con el texto, la voz y los ajustes en el nombre): repetir no gasta créditos
     import hashlib
@@ -74,6 +81,9 @@ def main():
     # palabras: tramos de caracteres entre espacios; el tiempo va de la primera a la última letra (sin puntuación)
     pal, i = [], 0
     for tok in tokens:
+        if es_tag(tok):
+            i += len(tok) + 1
+            continue
         idx = list(range(i, i + len(tok)))
         letras = [k for k in idx if chars[k] not in PUNT] or idx
         pal.append((tok, c0[letras[0]], c1[letras[-1]]))

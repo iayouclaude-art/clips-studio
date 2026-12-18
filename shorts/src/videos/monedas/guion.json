@@ -133,7 +133,8 @@
     }
    ],
    "plano": "medio",
-   "golpe": "crime"
+   "golpe": "crime",
+   "voz": "[excited] The ridges on your coins exist because of a crime…"
   },
   {
    "texto": "and Isaac Newton hunted the criminals.",
@@ -150,7 +151,8 @@
     }
    ],
    "plano": "medio",
-   "corte": true
+   "corte": true,
+   "voz": "[dramatic] and Isaac Newton hunted the criminals."
   },
   {
    "texto": "England, 1690s. Coins are real silver, worth the metal inside.",
@@ -208,7 +210,8 @@
     }
    ],
    "plano": "medio",
-   "corte": true
+   "corte": true,
+   "voz": "One coin? Nobody notices. [excited] A thousand coins? That's a free bar of silver."
   },
   {
    "texto": "Soon, England's coins are missing almost half their silver.",
@@ -230,7 +233,8 @@
     }
    ],
    "plano": "medio",
-   "corte": true
+   "corte": true,
+   "voz": "[shocked] Soon, England's coins are missing almost half their silver."
   },
   {
    "texto": "So England makes new coins: perfectly round, with ridges on the edge. Shave one, and the missing ridges give you away.",
@@ -289,7 +293,8 @@
     "palabra": "twenty-eight"
    },
    "golpe": "unluckily",
-   "corte": true
+   "corte": true,
+   "voz": "[dramatic] Unluckily… it's Isaac Newton. [excited] He goes undercover in London's taverns and gets twenty-eight counterfeiters convicted."
   },
   {
    "texto": "Here's the thing: it's like the crust on a pizza. Take one bite, and everyone notices.",
@@ -311,7 +316,8 @@
     }
    ],
    "plano": "medio",
-   "corte": true
+   "corte": true,
+   "voz": "[curious] Here's the thing: it's like the crust on a pizza. Take one bite, and everyone notices."
   },
   {
    "texto": "Today, coins aren't silver… but the ridges stayed. Now they help blind people tell coins apart.",
@@ -327,7 +333,8 @@
     }
    ],
    "plano": "medio",
-   "corte": true
+   "corte": true,
+   "voz": "[warmly] Today, coins aren't silver… but the ridges stayed. Now they help blind people tell coins apart."
   }
  ]
 }

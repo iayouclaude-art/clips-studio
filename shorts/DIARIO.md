@@ -39,14 +39,20 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
 - `fuentes`: cada dato con su enlace.
 
 ## 3. Voz
-- ElevenLabs. Desde el 18-12-2026 la voz del canal es **Liam** (premade, enérgica, pensada para shorts; el usuario
-  pidió «una voz llamativa»), con poca estabilidad, más estilo y acelerada sin cambiar el tono:
-  `ESTABILIDAD=0.3 ESTILO=0.55 TEMPO=1.1 $V herramientas/voz_elevenlabs.py src/videos/<id> TX3LPaxmHKxFdv7VOQHJ 1.15`
-  (la anterior era Eric, `cjVigY5qzO86Huf0OWal`, a 1.2).
-  Gasta unos 1.000 créditos. Antes mirar los créditos con `curl -s https://api.elevenlabs.io/v1/user/subscription`.
+- ElevenLabs, **Liam con emoción** (modelo `eleven_v3`) desde el 18-12-2026. El usuario pidió «casi la misma voz
+  que Ricks Clips, con emoción»; medido sobre un short suyo: su narrador habla unos 5 semitonos más agudo que nuestro
+  Liam de antes, con más subidas y bajadas (rango ~14 semitonos) y casi sin pausas. Liam en v3 es lo más parecido.
+  1. En `guion.json`, cada frase que lo necesite lleva `"voz"`: el mismo texto con etiquetas de emoción de UNA
+     palabra delante (`[excited]`, `[dramatic]`, `[shocked]`, `[curious]`, `[warmly]`), unas 6–8 por vídeo.
+     Las etiquetas cuestan créditos (cada carácter cuenta) y no salen en subtítulos ni en `palabras.json`.
+  2. `ESTABILIDAD=0.0 PAUSAS=0.6 TEMPO=1.15 $V herramientas/voz_elevenlabs.py src/videos/<id> TX3LPaxmHKxFdv7VOQHJ 1.0 eleven_v3`
+     (v3 habla despacio y con pausas: PAUSAS las acorta y TEMPO acelera sin cambiar el tono; la respuesta queda en
+     caché y repetir con otros PAUSAS/TEMPO no gasta).
+  Antes: Liam v2 (`ESTABILIDAD=0.3 ESTILO=0.55 TEMPO=1.1 … 1.15`), y antes Eric (`cjVigY5qzO86Huf0OWal`).
+  Gasta unos 900 créditos. Antes mirar los créditos con `curl -s https://api.elevenlabs.io/v1/user/subscription`.
   Si el plan es `free`, la descripción lleva «Voice: ElevenLabs (elevenlabs.io)».
 - Si no quedan créditos: `KOKORO_DIR=/opt/voz $V herramientas/voz.py src/videos/<id> am_eric 1.2`.
-- Meta: 3.4–3.8 palabras/s y que ningún silencio pase de 0.35 s.
+- Meta: 3.2–3.8 palabras/s y que ningún silencio pase de 0.35 s.
 
 ## 4. Plan y escenas
 1. Generar el plan:
@@ -84,7 +90,8 @@ No editar `src/` mientras renderiza: cada trozo vuelve a empaquetar el código.
    `$V herramientas/subtitulos.py src/videos/<id>/palabras.json out/<id>/subs.ass --video out/<Comp>_mudo.mp4`
 3. Color como la referencia (petición del 14-12-2026: «que se parezca al de Ricks Clips»; así no hace falta
    tocar nada en CapCut):
-   `$V herramientas/color.py out/<Comp>_mudo.mp4 out/<Comp>_mudo_color.mp4`
+   `$V herramientas/color.py out/<Comp>_mudo.mp4 out/<Comp>_mudo_color.mp4 --vivo` (desde el 18-12-2026: el usuario
+   pidió más brillo y color, como cuando lo mejoraba con CapCut; sin `--vivo` iguala la curva de la referencia)
    Lleva negros/medios/luces a Y' 0.19 / 0.575 / 0.895 y sube la saturación hasta croma ~34 (sin pasar de 0.45).
    Mirar un antes/después de 6 cuadros: si una escena de noche queda lavada, repetir con un p50 menor
    (tercer argumento, p. ej. 0.5).
