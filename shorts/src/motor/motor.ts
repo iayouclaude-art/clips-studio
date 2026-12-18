@@ -394,19 +394,20 @@ export class Motor {
       const d = cam.position.distanceTo(new THREE.Vector3(x, alto * 0.8, z));
       const size = tier(d);
       const blink = d < 25 ? parpadeo(f, ficha.semilla * 13 + ficha.n * 7) : 0;
-      const y = pose.lift;
+      const ks = a.escala ?? 1;
+      const y = pose.lift + (a.alzado ?? 0);
       const px = x + right.x * pose.dx;
       const pz = z + right.z * pose.dx;
-      donde.set(a.personaje, { x: px, z: pz, y, alto });
+      donde.set(a.personaje, { x: px, z: pz, y, alto: alto * ks });
       if (pose.perfil) {
         const opts = { ...pose.side, light, seed: ficha.semilla, blink };
-        puestos.push({ key: `S|${ficha.sig}|${JSON.stringify(opts)}`, draw: (pen) => bodySide(pen, o, opts), x: px, y, z: pz, mirror: dir < 0, roll: pose.roll, size });
+        puestos.push({ key: `S|${ficha.sig}|${JSON.stringify(opts)}`, draw: (pen) => bodySide(pen, o, opts), x: px, y, z: pz, mirror: dir < 0, roll: pose.roll, size, escala: ks });
       } else {
         const opts = { ...pose.front, light, seed: ficha.semilla, blink };
-        puestos.push({ key: `F|${ficha.sig}|${JSON.stringify(opts)}`, draw: (pen) => bodyFront(pen, o, opts), x: px, y, z: pz, mirror: false, roll: pose.roll, size });
+        puestos.push({ key: `F|${ficha.sig}|${JSON.stringify(opts)}`, draw: (pen) => bodyFront(pen, o, opts), x: px, y, z: pz, mirror: false, roll: pose.roll, size, escala: ks });
       }
       // sombra de contacto (blob de la skill) bajo los pies, salvo en el aire o tumbado
-      if (!SIN_CONTACTO.includes(a.accion) && d < 60) blob(st, sun, px, 0, pz, alto / 1.68, 1);
+      if (!SIN_CONTACTO.includes(a.accion) && d < 60 && !a.alzado) blob(st, sun, px, 0, pz, (alto * ks) / 1.68, 1);
       // globo de emoción
       if (a.globo && a.globo !== 'ninguno') {
         const gf = a.globoF ?? t.a + 4;
@@ -416,7 +417,7 @@ export class Motor {
           const s = (pop < 1 ? 1.25 - 0.25 * pop : 1) * pop;
           const w = 0.42 * s;
           const side = pose.perfil ? dir : a.mira || 1;
-          st.fx.push({ key: `globo|${a.globo}`, cw: 256, ch: 256, draw: dibujoGlobo(a.globo), x: px + right.x * 0.2 * side, y: y + alto * 1.08 + Math.sin((f / fps) * 3 + ficha.semilla) * 0.03, z: pz + right.z * 0.2 * side, w, h: w });
+          st.fx.push({ key: `globo|${a.globo}`, cw: 256, ch: 256, draw: dibujoGlobo(a.globo), x: px + right.x * 0.2 * side, y: y + alto * ks * 1.08 + Math.sin((f / fps) * 3 + ficha.semilla) * 0.03, z: pz + right.z * 0.2 * side, w, h: w });
         }
       }
     }

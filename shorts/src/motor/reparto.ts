@@ -24,7 +24,10 @@ export type Sombrero =
   | 'bombero'
   | 'yelmo'
   | 'cofia'
-  | 'militar';
+  | 'militar'
+  | 'turbante'
+  | 'bicornio'
+  | 'tricornio';
 export type Cara = 'nada' | 'bigote' | 'barba' | 'gafas' | 'gafas_sol';
 export type Extra = 'nada' | 'capa' | 'espada' | 'fusil' | 'lanza_escudo';
 
@@ -72,6 +75,9 @@ const HAT: Record<Sombrero, string | null> = {
   yelmo: 'greek',
   cofia: 'bonnet',
   militar: 'shako',
+  turbante: 'turban',
+  bicornio: 'bicorne',
+  tricornio: 'tricorne',
 };
 const HAIR: Record<Pelo, HairStyle | null> = {
   ninguno: null,

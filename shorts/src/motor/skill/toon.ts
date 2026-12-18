@@ -638,7 +638,7 @@ const glassesOn = (p: Pen, o: Outfit, cx: number, cy: number, W: number, facing:
 };
 
 /** sombreros que la skill no trae (casco, vaquero, mago, chef, fiesta, pirata, boina, birrete, policía, bombero, gorro) */
-const GENERIC_HATS = new Set(["helmet", "cowboy", "wizard", "chef", "party", "pirate", "beret", "grad", "police", "fire", "beanie"]);
+const GENERIC_HATS = new Set(["helmet", "cowboy", "wizard", "chef", "party", "pirate", "beret", "grad", "police", "fire", "beanie", "turban", "bicorne", "tricorne"]);
 const hatGeneric = (p: Pen, o: Outfit, H: Blob, cx: number, hc: number, light: number, ow: number, side: boolean) => {
   if (!o.hat || !GENERIC_HATS.has(o.hat)) return;
   const W = 2 * H.a, HH = 2 * H.b, u = W / 100, crown = hc - H.b, col = o.hatColor ?? "#3a3d47", a = H.rot, deg = (a * 180) / Math.PI;
@@ -682,6 +682,33 @@ const hatGeneric = (p: Pen, o: Outfit, H: Blob, cx: number, hc: number, light: n
       const yb = crown + 0.22 * HH;
       fill([[cx - 0.3 * W + sx, yb], [cx - 0.3 * W + sx, yb - 0.25 * HH], [cx + 0.3 * W + sx, yb - 0.25 * HH], [cx + 0.3 * W + sx, yb]], "#f7f5f0", 0.3 * W);
       for (const k of [-1, 0, 1]) { const [bx, by] = R([[cx + k * 0.2 * W + sx, yb - 0.34 * HH]])[0]; p.ell(bx, by, 0.17 * W, 0.15 * HH, "#f7f5f0", ow * 0.8); }
+    } break;
+    case "turban": { // turbante otomano: tela enrollada, joya roja al frente y penacho
+      const c = o.hatColor ?? "#f1ece0", yb = crown + 0.34 * HH, k = mul(c, [0.82, 0.8, 0.78]);
+      const [tx, ty] = R([[cx + sx * 0.6, crown + 0.02 * HH]])[0];
+      p.shadedFill(ellPts(tx, ty, 0.6 * W, 0.4 * HH, 0, 360, deg), c, mul(c, SH_FELT), light, 0.6 * W);
+      p.ell(tx, ty, 0.6 * W, 0.4 * HH, null, ow, 0, 360, deg);
+      fill([[cx - 0.56 * W + sx * 0.6, yb - 0.1 * HH], [cx - 0.5 * W + sx * 0.6, yb], [cx + 0.5 * W + sx * 0.6, yb], [cx + 0.56 * W + sx * 0.6, yb - 0.1 * HH], [cx + sx * 0.6, yb - 0.16 * HH]], c, 0.5 * W);
+      for (const f of [-0.18, 0.0, 0.18]) p.stroke(R([[cx - 0.44 * W + sx * 0.6, crown + (0.02 + f) * HH], [cx + 0.42 * W + sx * 0.6, crown + (-0.1 + f) * HH]]), 2.6 * u, k);
+      const [jx, jy] = R([[cx + sx, crown + 0.06 * HH]])[0];
+      p.ell(jx, jy, 9 * u, 11 * u, "#c0353a", 2.2 * u);
+      p.ell(jx - 2 * u, jy - 3 * u, 3 * u, 3 * u, "#ffd7d0", 0);
+      const pl = R([[cx + sx, crown - 0.02 * HH], [cx + 6 * u + sx, crown - 0.3 * HH], [cx + 16 * u + sx, crown - 0.5 * HH]]);
+      p.stroke(pl, 9 * u, "#2a2530");
+      p.stroke(pl, 5 * u, "#e8c45a");
+    } break;
+    case "bicorne": case "tricorne": { // bicornio de Napoleón (escarapela tricolor) / tricornio del siglo XVIII (galón dorado)
+      const bi = o.hat === "bicorne", yb = crown + 0.24 * HH, c = o.hatColor ?? "#1f1c24";
+      const pts: P2[] = bi
+        ? [[cx - 0.66 * W + sx, yb + 0.02 * HH], [cx - 0.34 * W + sx, yb - 0.3 * HH], [cx + sx, yb - 0.44 * HH], [cx + 0.34 * W + sx, yb - 0.3 * HH], [cx + 0.66 * W + sx, yb + 0.02 * HH]]
+        : [[cx - 0.5 * W + sx, yb], [cx - 0.36 * W + sx, yb - 0.34 * HH], [cx + sx, yb - 0.22 * HH], [cx + 0.36 * W + sx, yb - 0.34 * HH], [cx + 0.5 * W + sx, yb]];
+      fill(pts, c, 0.5 * W);
+      if (bi) {
+        const [bx, by] = R([[cx + sx, yb - 0.2 * HH]])[0];
+        p.ell(bx, by, 12 * u, 12 * u, "#2f4fa8", 1.8 * u);
+        p.ell(bx, by, 8 * u, 8 * u, "#f4efe4", 0);
+        p.ell(bx, by, 4 * u, 4 * u, "#c0353a", 0);
+      } else p.stroke(R(pts.slice(1, 4)), 3 * u, "#e8c45a");
     } break;
     case "pirate": {
       const yb = crown + 0.24 * HH, c = o.hatColor ?? "#1f1c24";

@@ -60,6 +60,10 @@ export interface ActorToma {
   globoF?: number;
   /** la boca se mueve con la voz cuando dice una frase entre comillas */
   habla?: { a: number; b: number }[];
+  /** tamaño de la tarjeta (1 = normal; p. ej. 0.55 para alguien apretujado dentro de una caja) */
+  escala?: number;
+  /** cuánto se eleva sobre el suelo (m), p. ej. sentado sobre algo */
+  alzado?: number;
 }
 
 /** Llave de cámara, igual que en story.ts de la skill: glide = deslizamiento suave (smootherstep) */
