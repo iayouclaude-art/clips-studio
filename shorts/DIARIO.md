@@ -91,6 +91,8 @@ No editar `src/` mientras renderiza: cada trozo vuelve a empaquetar el código.
    - música y efectos 5–10 dB bajo la voz; master −14 LUFS, pico ≤ −1 dBTP.
 2. Subtítulos:
    `$V herramientas/subtitulos.py src/videos/<id>/palabras.json out/<id>/subs.ass --video out/<Comp>_mudo.mp4`
+   El detector solo ve caras humanas: si sale un animal, mirar cuadros de su toma y, si el subtítulo le tapa la
+   cabeza, añadir `--fijo <seg inicio>-<seg fin>:1480` (o 880 para subirlo) y volver a montar.
 3. Color como la referencia (petición del 14-12-2026: «que se parezca al de Ricks Clips»; así no hace falta
    tocar nada en CapCut):
    `$V herramientas/color.py out/<Comp>_mudo.mp4 out/<Comp>_mudo_color.mp4 --vivo` (desde el 18-12-2026: el usuario

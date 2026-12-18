@@ -4,6 +4,8 @@
 # Uso: python3 herramientas/subtitulos.py src/videos/<nombre>/palabras.json out/subs.ass [y=1345] [--video mudo.mp4]
 # Con --video (necesita opencv) mira el vídeo ya renderizado y, si en ese momento hay una cara en la franja del
 # subtítulo (primeros planos), lo baja al pecho o lo sube para no tapar nunca una cara.
+# --fijo t0-t1:y (repetible) pone a mano la altura entre esos segundos: el detector solo ve caras humanas, así que
+# sirve para no tapar la cabeza de un animal (p. ej. el perro de monedas: --fijo 33.6-38.0:1480).
 import json
 import re
 import sys
@@ -12,6 +14,12 @@ arg = [a for a in sys.argv[1:] if not a.startswith('--')]
 VID = sys.argv[sys.argv.index('--video') + 1] if '--video' in sys.argv else None
 if VID:
     arg.remove(VID)
+FIJO = []
+for i, a in enumerate(sys.argv):
+    if a == '--fijo':
+        tr, yy = sys.argv[i + 1].split(':')
+        FIJO.append((*map(float, tr.split('-')), int(yy)))
+        arg.remove(sys.argv[i + 1])
 pal = json.load(open(arg[0]))
 out = arg[1]
 Y = int(arg[2]) if len(arg) > 2 else 1345
@@ -118,6 +126,10 @@ for k, g in enumerate(grupos):
     y = Y
     if caras:
         y, _ = caras.mejor(t0 / 100, t1 / 100, yprev, txt)
+    for fa, fb, fy in FIJO:
+        if t0 / 100 < fb and t1 / 100 > fa:
+            y = fy
+    if caras or FIJO:
         movidos += y != Y
         yprev = y
     pos = '{\\an5\\pos(540,%d)\\fscx90\\fscy90\\t(0,80,\\fscx100\\fscy100)}' % y
