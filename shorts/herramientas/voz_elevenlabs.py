@@ -40,7 +40,8 @@ def main():
         "text": texto,
         "model_id": modelo,
         # narrador expresivo como el de la referencia: poca estabilidad y algo de estilo
-        "voice_settings": {"stability": 0.38, "similarity_boost": 0.8, "style": 0.35, "use_speaker_boost": True, "speed": vel},
+        "voice_settings": {"stability": float(os.environ.get("ESTABILIDAD", 0.38)), "similarity_boost": 0.8,
+                           "style": float(os.environ.get("ESTILO", 0.35)), "use_speaker_boost": True, "speed": vel},
     }
     tmp = tempfile.mkdtemp()
     # la respuesta se guarda en out/ (con el texto, la voz y los ajustes en el nombre): repetir no gasta créditos
@@ -109,6 +110,16 @@ def main():
             return t - sum(min(cb, max(ca, t)) - ca for ca, cb in cortes)
 
         pal = [(tok, mover(a), mover(b)) for tok, a, b in pal]
+    # TEMPO (opcional): acelera la voz sin cambiar el tono (rubberband) cuando el narrador habla despacio
+    tempo = float(os.environ.get("TEMPO", 1.0))
+    if abs(tempo - 1.0) > 1e-3:
+        a_ = os.path.join(tmp, "lento.wav")
+        b_ = os.path.join(tmp, "rapido.wav")
+        sf.write(a_, x, SR_OUT, subtype="FLOAT")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", a_, "-af", f"rubberband=tempo={tempo}:pitchq=quality:window=short",
+                        "-ar", str(SR_OUT), b_], check=True)
+        x, _ = sf.read(b_, dtype="float32")
+        pal = [(tok, a / tempo, b / tempo) for tok, a, b in pal]
     # que la primera palabra empiece en INICIO: recorta o añade silencio al principio
     desp = INICIO - pal[0][1]
     if desp < 0:

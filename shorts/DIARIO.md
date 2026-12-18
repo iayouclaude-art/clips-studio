@@ -12,7 +12,15 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
 3. Comprobar que el tema no está en la lista «Temas que no se usan».
 
 ## 2. Guion (`src/videos/<id>/guion.json`, mismo formato que `src/videos/lustig/guion.json`)
-- 12–16 frases y unas 160–185 palabras, para 45–55 s a 3.4–3.8 palabras/s.
+- **Lo que dijo la auditoría del canal (18-12-2026):** solo el 53 % de las visitas pasaba del primer segundo y se veía
+  el 55 % de cada vídeo (27 s de ~50). Los cuatro primeros vídeos empezaban todos con «In 18xx…».
+  - El gancho **nunca empieza por el año**: la primera palabra ya es el dato absurdo («A chess robot beat
+    Napoleon…»). El año va en la segunda o tercera frase.
+  - Partir el gancho en dos frases con corte (el dato / el giro) para que haya un cambio de plano antes de 2 s.
+  - El primer cuadro es un plano medio-corto con la cara del protagonista y una emoción fuerte (globo de enfado,
+    susto…), con la cámara entrando rápido (`curva: 'salida'`) en los primeros 10 cuadros.
+  - Que el final enlace con el principio (el vídeo se repite solo en Shorts y eso cuenta como más visualización).
+- 12–14 frases y unas **130–145 palabras**, para **36–42 s** a 3.4–3.8 palabras/s.
 - Beats en este orden:
   1. `gancho`: el dato absurdo en una frase.
   2. `lugar`: año, lugar y orgullo.
@@ -31,8 +39,10 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
 - `fuentes`: cada dato con su enlace.
 
 ## 3. Voz
-- ElevenLabs (voz Eric, la del canal):
-  `$V herramientas/voz_elevenlabs.py src/videos/<id> cjVigY5qzO86Huf0OWal 1.2`
+- ElevenLabs. Desde el 18-12-2026 la voz del canal es **Liam** (premade, enérgica, pensada para shorts; el usuario
+  pidió «una voz llamativa»), con poca estabilidad, más estilo y acelerada sin cambiar el tono:
+  `ESTABILIDAD=0.3 ESTILO=0.55 TEMPO=1.1 $V herramientas/voz_elevenlabs.py src/videos/<id> TX3LPaxmHKxFdv7VOQHJ 1.15`
+  (la anterior era Eric, `cjVigY5qzO86Huf0OWal`, a 1.2).
   Gasta unos 1.000 créditos. Antes mirar los créditos con `curl -s https://api.elevenlabs.io/v1/user/subscription`.
   Si el plan es `free`, la descripción lleva «Voice: ElevenLabs (elevenlabs.io)».
 - Si no quedan créditos: `KOKORO_DIR=/opt/voz $V herramientas/voz.py src/videos/<id> am_eric 1.2`.
@@ -44,13 +54,17 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
 2. Registrar la composición en `src/Root.tsx` (copiar la de `Lustig`).
 3. Sacar fotos sueltas de cada toma y mirarlas todas:
    `node herramientas/fotos.mjs <Comp> out/<id>_ <cuadros> 0.5`
-4. Buscar y corregir con `retoques.json` (cámaras con `u` 0..1, `dof`, `zooms`, `variante`, `_personajes`):
+4. Zooms de golpe (estilo referencia) en la palabra clave de cada toma: en `retoques.json`,
+   `"zooms": [{"f": <cuadro de la palabra − 1>, "k": 0.12–0.22}]` (con `hasta` si en la misma toma hay otro).
+   Sacudida (`golpe` en la frase del guion) en los 2–3 impactos más fuertes; `quitarEfectos` si la estrella de
+   impacto cae encima de un personaje.
+5. Buscar y corregir con `retoques.json` (cámaras con `u` 0..1, `dof`, `zooms`, `variante`, `_personajes`):
    - cámaras metidas en paredes;
    - objetos delante de las caras;
    - personajes cortados;
    - lugares vacíos o pobres: si falta detalle, añadir props de `src/motor/mundos/rico.ts`;
    - cifras que se salen del cuadro.
-5. Si un lugar no existe, construirlo con el mismo nivel de detalle que `paris.ts` antes de renderizar.
+6. Si un lugar no existe, construirlo con el mismo nivel de detalle que `paris.ts` antes de renderizar.
 
 ## 5. Render (unos 80 min)
 `nohup bash herramientas/render_trozos.sh <Comp> <total> 300 > out/render.log 2>&1 &`

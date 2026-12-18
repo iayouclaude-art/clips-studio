@@ -8,6 +8,7 @@ import { carcel, estacion, paris, salon } from './paris';
 import { ermita, plazaMedieval, salaGremio } from './medieval';
 import { bahiaGuerra, islaGranja } from './sanjuan';
 import { calleSF, muelleSF } from './sanfrancisco';
+import { salaTurco } from './turco';
 import { cobbleHD, grassHD, rep, stoneHD } from '../skill/paint';
 import {
   ACERA,
@@ -521,7 +522,7 @@ function castillo(M: Mundo, v: number, noche: boolean) {
 
 /** Construye un lugar (una vez por lugar, variante y si es de noche: las ventanas encendidas cambian) */
 export function crearMundo(lugar: Lugar, variante: number, noche: boolean): Mundo {
-  const interior = lugar === 'casa' || lugar === 'salon' || lugar === 'carcel' || lugar === 'sala';
+  const interior = lugar === 'casa' || lugar === 'salon' || lugar === 'carcel' || lugar === 'sala' || lugar === 'turco';
   const niebla: Record<string, [number, number]> = { bosque: [18, 160], ciudad: [40, 320], paris: [70, 900], estacion: [30, 260], medieval: [60, 700], ermita: [90, 700], isla: [90, 1200], bahia: [90, 1200], sanfran: [80, 1500], muellesf: [140, 2400] };
   const M = new Mundo({ interior, niebla: niebla[lugar] });
   switch (lugar) {
@@ -557,6 +558,9 @@ export function crearMundo(lugar: Lugar, variante: number, noche: boolean): Mund
       break;
     case 'paris':
       paris(M, variante, noche);
+      break;
+    case 'turco':
+      salaTurco(M, variante, noche);
       break;
     case 'salon':
       salon(M, variante, noche);
@@ -613,5 +617,6 @@ export const LUGARES: { id: Lugar; nombre: string }[] = [
   { id: 'isla', nombre: 'Granja de colono en una isla (1859)' },
   { id: 'bahia', nombre: 'Bahía con campamento y buques de guerra (1859)' },
   { id: 'sanfran', nombre: 'Calle de San Francisco (1860)' },
+  { id: 'turco', nombre: 'Salón de palacio con el Turco ajedrecista (variante %3: 0 cerrado, 1 abierto, 2 en corte)' },
   { id: 'muellesf', nombre: 'Muelle de San Francisco (variante 2: con el puente de la bahía)' },
 ];

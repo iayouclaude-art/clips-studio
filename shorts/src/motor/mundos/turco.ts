@@ -170,7 +170,7 @@ export function gabineteTurco(R: THREE.Object3D, x: number, z: number, estado: n
       halo(G, -0.1, y0 + H / 2, D / 2, '#ffd890', 0.6, 0.35);
     } else {
       // escondite: asiento corredizo, palancas que bajan del tablero y una vela
-      caja(G, 0.34, 0.05, 0.3, oscura, -0.05, y0 + 0.2, -0.05);
+      caja(G, 0.34, 0.05, 0.3, oscura, -0.05, y0 + 0.07, -0.05);
       for (const px of [-0.25, -0.12, 0.02]) {
         const pal = mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.3, 6), col('#a8a8a0'), false);
         pal.position.set(px, y0 + H - 0.2, -0.12);

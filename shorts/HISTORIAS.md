@@ -25,14 +25,21 @@ Cada día se hace la primera historia **pendiente**.
    (`entregas/cerdo/`). Lugares nuevos: isla (granja) y bahia (campamento y buques). Animal nuevo: cerdo.
 4. Emperor Norton (San Francisco, 1859). Carpeta `src/videos/norton/`. Entregado al usuario el 14-12-2026
    (`entregas/norton/`). Lugares nuevos: sanfran (calle de 1860) y muellesf (muelle; variante 2 con el puente).
+5. The Mechanical Turk (Viena, 1770). Carpeta `src/videos/turco/`. Entregado al usuario el 18-12-2026
+   (`entregas/turco/`). Primer vídeo con lo aprendido en la auditoría del canal: gancho sin año delante, 39 s,
+   voz Liam más enérgica y zooms de golpe en cada palabra clave. Lugar nuevo: turco (salón con el gabinete del
+   autómata; variante %3 = cerrado, abierto con engranajes, en corte con el ajedrecista escondido).
 
 Rechazadas por el usuario (no se hacen): The Great Emu War (Australia, 1932).
 
 ## Pendientes (en orden)
+Desde el 18-12-2026 van primero las que llevan un nombre famoso o un dato muy visual en el gancho.
+
 | # | Historia | Gancho (idea) | Lugares |
 |---|---|---|---|
-| 4 | The Mechanical Turk (1770) | A chess robot beat Napoleon… and it was a man hiding in a box. | salón, castillo |
 | 5 | Lord Byron's Bear (Cambridge, 1805) | His college banned dogs, so he brought a bear. | castillo, casa |
+| 17 | The Cottingley Fairies (1917) | Two girls fooled Sherlock Holmes' creator with paper fairies. | bosque, casa |
+| 18 | The Cadaver Synod (Rome, 897) | A pope put a dead pope on trial. | castillo |
 | 6 | The War of the Bucket (Modena vs Bologna, 1325) | Two cities went to war over a stolen wooden bucket. | pueblo, castillo |
 | 7 | The 1904 Olympic Marathon (St. Louis) | The "winner" rode most of the race in a car. | ciudad, campo |
 | 8 | The Defenestration of Prague (1618) | Three men were thrown out of a castle window… and landed in a pile of manure. | castillo |
@@ -43,8 +50,6 @@ Rechazadas por el usuario (no se hacen): The Great Emu War (Australia, 1932).
 | 14 | Tulip Mania (Netherlands, 1637) | A single tulip bulb cost as much as a house. | pueblo |
 | 15 | The Kentucky Meat Shower (1876) | Chunks of meat fell from a clear sky. | campo |
 | 16 | The Year Without a Summer (1816) | A volcano gave the world snow in July… and the bicycle. | montaña, pueblo |
-| 17 | The Cottingley Fairies (1917) | Two girls fooled Sherlock Holmes' creator with paper fairies. | bosque, casa |
-| 18 | The Cadaver Synod (Rome, 897) | A pope put a dead pope on trial. | castillo |
 | 19 | Charles Ponzi (Boston, 1920) | He promised 50 % profit in 45 days using postage coupons. | ciudad |
 | 20 | The Boston Molasses Flood (1919) | A wave of syrup moved faster than a man could run. | ciudad |
 
