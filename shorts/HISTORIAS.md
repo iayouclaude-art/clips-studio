@@ -29,6 +29,11 @@ Cada día se hace la primera historia **pendiente**.
    (`entregas/turco/`). Primer vídeo con lo aprendido en la auditoría del canal: gancho sin año delante, 39 s,
    voz Liam más enérgica y zooms de golpe en cada palabra clave. Lugar nuevo: turco (salón con el gabinete del
    autómata; variante %3 = cerrado, abierto con engranajes, en corte con el ajedrecista escondido).
+6. Why Coins Have Ridges (Londres, 1690s: los limadores de monedas e Isaac Newton). Carpeta `src/videos/monedas/`.
+   Entregado al usuario el 18-12-2026 (`entregas/monedas/`). Primer tema «por qué / cómo» de un objeto cotidiano.
+   Lugares nuevos: ceca (taller; variante %3 = mesa del limador, la ceca con pilas y balanza, monedas gigantes de
+   muestra), pizza (cocina con la pizza mordida) y hoy (casa con una moneda estriada y otra lisa de cobre). Animal
+   nuevo: perro a cuatro patas (`animales.ts`).
 
 Rechazadas por el usuario (no se hacen): The Great Emu War (Australia, 1932).
 
@@ -48,7 +53,7 @@ Reglas que salen de ahí (sus temas no se copian; ver la lista de abajo):
 
 | # | Historia | Gancho (idea) | Lugares |
 |---|---|---|---|
-| 21 | Why Coins Have Ridges (Isaac Newton y los que limaban monedas, Londres, 1690s) | Isaac Newton hunted criminals… because of the edge of a coin. | ciudad, sala |
+| 21 | ~~Why Coins Have Ridges~~ (hecho, nº 6) | — | — |
 | 22 | The Fake Town That Became Real (Agloe, Nueva York, años 30) | A map company invented a town to catch copycats… then the town appeared. | campo, pueblo |
 | 23 | Why Casino Dice Are See-Through | Casino dice are see-through for one reason: cheaters. | salon |
 | 24 | How Fake Tanks Fooled an Army (Ghost Army, 1944) | An army of balloons held back real tanks. | campo, bosque |
