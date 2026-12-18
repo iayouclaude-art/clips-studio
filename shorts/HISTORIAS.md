@@ -33,7 +33,33 @@ Cada día se hace la primera historia **pendiente**.
 Rechazadas por el usuario (no se hacen): The Great Emu War (Australia, 1932).
 
 ## Pendientes (en orden)
-Desde el 18-12-2026 van primero las que llevan un nombre famoso o un dato muy visual en el gancho.
+**Desde el 18-12-2026 (pedido del usuario: «temas llamativos, mira los vídeos de Ricks Clips»).** Sus Shorts más vistos
+(medidos el 18-12-2026 en @RicksClips3000, pestaña «Popular») no son anécdotas con fecha: son «por qué / cómo
+funciona» con un truco escondido detrás de algo conocido. Ejemplos y visitas: The Ancient Jar That Warned an Empire
+36 M · Why Perfect Railroads Don't Work 34 M · The Job Nobody Wants in Japan 19 M · Why Sailors Carried Storm Oil
+18 M · The Window That Breaks Japan's Gambling Law 16 M · This Shape Saved Roller Coasters 15 M · Why Cashiers Keep
+Winning The Lottery 13 M · How One Cart Stopped an Entire Army 11 M. Sus anécdotas de historia rinden 0,5–2 M.
+Reglas que salen de ahí (sus temas no se copian; ver la lista de abajo):
+- Título de 3–7 palabras, sin año: «Why …», «How …», «The … That …».
+- Un objeto o costumbre que todos conocen (monedas, dados, mapas, trenes, señales) y un truco o razón escondida.
+- Temas que rinden: ejércitos y trucos de guerra, cárceles, apuestas y loterías, Japón, inventos, el cerebro.
+- Cada dato con dos fuentes serias. Nada de leyendas contadas como hechos (p. ej. el bebé en la cuna colgada de un
+  árbol en la batalla de Ransbeek, 1142: es un relato literario posterior).
+
+| # | Historia | Gancho (idea) | Lugares |
+|---|---|---|---|
+| 21 | Why Coins Have Ridges (Isaac Newton y los que limaban monedas, Londres, 1690s) | Isaac Newton hunted criminals… because of the edge of a coin. | ciudad, sala |
+| 22 | The Fake Town That Became Real (Agloe, Nueva York, años 30) | A map company invented a town to catch copycats… then the town appeared. | campo, pueblo |
+| 23 | Why Casino Dice Are See-Through | Casino dice are see-through for one reason: cheaters. | salon |
+| 24 | How Fake Tanks Fooled an Army (Ghost Army, 1944) | An army of balloons held back real tanks. | campo, bosque |
+| 25 | The Corpse That Fooled Hitler (Operation Mincemeat, 1943) | A dead man with a fake letter changed the invasion of Europe. | playa, sala |
+| 26 | The Weird Habit That Keeps Japan's Trains Safe (shisa kanko) | Japanese train drivers point at nothing… and it cuts mistakes by 85 %. | estacion |
+| 27 | Why Stop Signs Have 8 Sides | The more sides a sign has, the more dangerous the road. | ciudad |
+| 28 | The Bear Who Carried Artillery Shells (Wojtek, 1944) | A bear joined the army… and got promoted. | montana, campo |
+| 29 | The Soldier Who Fought for 29 Years After the War (Hiroo Onoda) | He kept fighting World War II until 1974. | bosque |
+| 30 | Why Surgeons Wear Green | Surgeons stopped wearing white because of a trick your eyes play. | casa |
+
+Anécdotas que quedan (rinden menos; solo si falta un tema de arriba):
 
 | # | Historia | Gancho (idea) | Lugares |
 |---|---|---|---|
