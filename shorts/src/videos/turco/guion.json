@@ -148,7 +148,8 @@
     }
    ],
    "plano": "medio",
-   "golpe": "beat"
+   "golpe": "beat",
+   "voz": "[excited] A chess robot beat Napoleon…"
   },
   {
    "texto": "and the robot was a man hiding in a box.",
@@ -169,7 +170,8 @@
     }
    ],
    "plano": "medio",
-   "corte": true
+   "corte": true,
+   "voz": "[dramatic] and the robot was a man hiding in a box."
   },
   {
    "texto": "Vienna, 1769. Wolfgang von Kempelen promises the Empress a trick better than any magician's.",
@@ -227,7 +229,8 @@
     }
    ],
    "plano": "general",
-   "corte": true
+   "corte": true,
+   "voz": "[excited] Six months later, he rolls out the Turk: a machine that plays chess… and wins."
   },
   {
    "texto": "Before every game, he opens the doors. Nothing inside but gears.",
@@ -296,7 +299,8 @@
     }
    ],
    "plano": "medio",
-   "corte": true
+   "corte": true,
+   "voz": "Then it plays Napoleon. [sarcastic] Napoleon cheats."
   },
   {
    "texto": "The Turk shakes its head… and puts the piece back.",
@@ -336,7 +340,8 @@
    ],
    "plano": "primer_plano",
    "golpe": "loses",
-   "corte": true
+   "corte": true,
+   "voz": "[laughs] Napoleon loses anyway."
   },
   {
    "texto": "Luckily, it's just a machine.",
@@ -379,7 +384,8 @@
    ],
    "plano": "medio",
    "corte": true,
-   "golpe": "isn't"
+   "golpe": "isn't",
+   "voz": "[dramatic] Unluckily… it isn't. A chess master hides inside, sliding his seat whenever the doors open."
   },
   {
    "texto": "Here's the thing: it's like a puppet show. Everyone watches the puppet… nobody looks for the hand.",
@@ -410,7 +416,8 @@
     }
    ],
    "plano": "general",
-   "corte": true
+   "corte": true,
+   "voz": "[curious] Here's the thing: it's like a puppet show. Everyone watches the puppet… nobody looks for the hand."
   },
   {
    "texto": "And today, Amazon runs a website where hidden humans do the work computers can't. It's called… Mechanical Turk.",
@@ -431,7 +438,8 @@
     }
    ],
    "plano": "medio",
-   "corte": true
+   "corte": true,
+   "voz": "And today, Amazon runs a website where hidden humans do the work computers can't. It's called… [excited] Mechanical Turk."
   }
  ]
 }
