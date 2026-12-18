@@ -33,7 +33,17 @@ def ff(*a):
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *a], check=True)
 
 
+# Look «vivo» que pidió el usuario (como cuando él lo mejoraba con CapCut): negros más hondos, menos niebla en los
+# medios, más color y algo de nitidez. Se usa con --vivo en lugar de la curva medida contra la referencia.
+VIVO = "curves=all='0/0.02 0.103/0.15 0.241/0.47 0.6/0.8 0.802/0.94 1/1',eq=saturation=1.22:contrast=1.04,unsharp=5:5:0.9:5:5:0.0"
+
+
 def main():
+    if '--vivo' in sys.argv:
+        ent, sal = [a for a in sys.argv[1:] if a != '--vivo'][:2]
+        ff('-i', ent, '-vf', VIVO, '-c:v', 'libx264', '-crf', '12', '-preset', 'medium', '-pix_fmt', 'yuv420p', sal)
+        print(json.dumps({'filtro': VIVO}))
+        return
     ent, sal = sys.argv[1], sys.argv[2]
     meta = dict(META)
     if len(sys.argv) > 3:
