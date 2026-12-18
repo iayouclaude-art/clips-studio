@@ -45,9 +45,12 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
   1. En `guion.json`, cada frase que lo necesite lleva `"voz"`: el mismo texto con etiquetas de emoción de UNA
      palabra delante (`[excited]`, `[dramatic]`, `[shocked]`, `[curious]`, `[warmly]`), unas 6–8 por vídeo.
      Las etiquetas cuestan créditos (cada carácter cuenta) y no salen en subtítulos ni en `palabras.json`.
-  2. `ESTABILIDAD=0.0 PAUSAS=0.6 TEMPO=1.15 $V herramientas/voz_elevenlabs.py src/videos/<id> TX3LPaxmHKxFdv7VOQHJ 1.0 eleven_v3`
+  2. `ESTIRADOR=atempo FUNDIDO=25 ESTABILIDAD=0.0 PAUSAS=0.6 TEMPO=1.15 $V herramientas/voz_elevenlabs.py src/videos/<id> TX3LPaxmHKxFdv7VOQHJ 1.0 eleven_v3`
      (v3 habla despacio y con pausas: PAUSAS las acorta y TEMPO acelera sin cambiar el tono; la respuesta queda en
      caché y repetir con otros PAUSAS/TEMPO no gasta).
+     **No pasar de TEMPO=1.15 ni bajar PAUSAS de 0.6, y siempre con `ESTIRADOR=atempo FUNDIDO=25`**: el 18-12-2026 el
+     Turco con rubberband a 1.3 y PAUSAS 0.45 sonó «robótico» (lo dijo el usuario). Mejor una voz algo más lenta
+     (2.8 palabras/s) que una voz robótica.
   Antes: Liam v2 (`ESTABILIDAD=0.3 ESTILO=0.55 TEMPO=1.1 … 1.15`), y antes Eric (`cjVigY5qzO86Huf0OWal`).
   Gasta unos 900 créditos. Antes mirar los créditos con `curl -s https://api.elevenlabs.io/v1/user/subscription`.
   Si el plan es `free`, la descripción lleva «Voice: ElevenLabs (elevenlabs.io)».

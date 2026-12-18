@@ -99,7 +99,8 @@ def main():
             mid = b + hueco / 2
             cortes.append((mid - exceso / 2, mid + exceso / 2))
     if cortes:
-        fade = int(0.008 * SR_OUT)
+        # FUNDIDO (ms, opcional): fundido en cada silencio acortado; más largo = uniones menos bruscas
+        fade = int(float(os.environ.get("FUNDIDO", 8)) / 1000 * SR_OUT)
         trozos, ult = [], 0
         for ca, cb in cortes:
             ia, ib = int(ca * SR_OUT), int(cb * SR_OUT)
@@ -120,14 +121,17 @@ def main():
             return t - sum(min(cb, max(ca, t)) - ca for ca, cb in cortes)
 
         pal = [(tok, mover(a), mover(b)) for tok, a, b in pal]
-    # TEMPO (opcional): acelera la voz sin cambiar el tono (rubberband) cuando el narrador habla despacio
+    # TEMPO (opcional): acelera la voz sin cambiar el tono cuando el narrador habla despacio.
+    # ESTIRADOR=atempo usa el filtro atempo de ffmpeg (suena más natural en voz que rubberband con ventana corta,
+    # que a 1.3 dejó la voz robótica en el Turco). Mejor no pasar de 1.15.
     tempo = float(os.environ.get("TEMPO", 1.0))
     if abs(tempo - 1.0) > 1e-3:
         a_ = os.path.join(tmp, "lento.wav")
         b_ = os.path.join(tmp, "rapido.wav")
         sf.write(a_, x, SR_OUT, subtype="FLOAT")
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", a_, "-af", f"rubberband=tempo={tempo}:pitchq=quality:window=short",
-                        "-ar", str(SR_OUT), b_], check=True)
+        filtro = (f"atempo={tempo}" if os.environ.get("ESTIRADOR") == "atempo"
+                  else f"rubberband=tempo={tempo}:pitchq=quality:window=short")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", a_, "-af", filtro, "-ar", str(SR_OUT), b_], check=True)
         x, _ = sf.read(b_, dtype="float32")
         pal = [(tok, a / tempo, b / tempo) for tok, a, b in pal]
     # que la primera palabra empiece en INICIO: recorta o añade silencio al principio
