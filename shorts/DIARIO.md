@@ -70,6 +70,9 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
      (2.8 palabras/s) que una voz robótica.
   Antes: Liam v2 (`ESTABILIDAD=0.3 ESTILO=0.55 TEMPO=1.1 … 1.15`), y antes Eric (`cjVigY5qzO86Huf0OWal`).
   Gasta unos 900 créditos. Antes mirar los créditos con `curl -s https://api.elevenlabs.io/v1/user/subscription`.
+  El 19-12-2026 el usuario conectó otra cuenta de ElevenLabs; su clave no tiene el permiso `user_read`, así que esa
+  consulta responde `missing_permissions` aunque la voz funcione. El campo `voz` puede llevar MAYÚSCULAS y `!`
+  (la herramienta compara sin mayúsculas ni puntuación y deja en `palabras.json` el texto del guion).
   Si el plan es `free`, la descripción lleva «Voice: ElevenLabs (elevenlabs.io)».
 - Si no quedan créditos de ElevenLabs, la misma voz (Liam, con etiquetas de emoción) sale por **vidIQ**
   (`vidiq_voiceover_generate`, unos 14 créditos de vidIQ por 800–900 caracteres). Gasta créditos: **pedir antes el sí
@@ -96,6 +99,9 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
 - Meta: 3.2–3.8 palabras/s y que ningún silencio pase de 0.35 s.
 
 ## 4. Plan y escenas
+- En `retoques.json`, `"entrada": "corte"` en una toma del mismo lugar evita que la cámara viaje desde la toma
+  anterior (para saltos de tiempo como «At dawn…»: si no, el planificador alarga el viaje y la cámara pasa segundos
+  mirando una pared).
 1. Generar el plan:
    `npx esbuild herramientas/plan.ts --bundle --platform=node --format=esm --outfile=out/plan.mjs --log-level=warning && node out/plan.mjs src/videos/<id> 7`
 2. Registrar la composición en `src/Root.tsx` (copiar la de `Lustig`).
