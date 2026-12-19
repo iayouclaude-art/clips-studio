@@ -741,28 +741,120 @@ export function monaLisa(p: Pen, cx: number, cy: number, w: number, h: number, u
   p.inkRing(outer, ow * 0.8, thick);
   const ix0 = x0 + fr, iy0 = y0 + fr, ix1 = x1 - fr, iy1 = y1 - fr, iw = ix1 - ix0, ih = iy1 - iy0;
   const inner: P2[] = [[ix0, iy0], [ix1, iy0], [ix1, iy1], [ix0, iy1]];
-  p.clip(inner, () => {
-    // paisaje brumoso verde azulado detrás, cielo claro arriba
-    p.poly(inner, "#7c8a5a");
-    p.poly([[ix0, iy0], [ix1, iy0], [ix1, iy0 + 0.36 * ih], [ix0, iy0 + 0.42 * ih]], "#a9b48a");
-    p.poly([[ix0, iy0 + 0.42 * ih], [ix0 + 0.3 * iw, iy0 + 0.34 * ih], [ix0 + 0.5 * iw, iy0 + 0.46 * ih], [ix0, iy0 + 0.6 * ih]], "#5f6f4a");
-    p.poly([[ix1, iy0 + 0.36 * ih], [ix1 - 0.32 * iw, iy0 + 0.3 * ih], [ix1 - 0.5 * iw, iy0 + 0.44 * ih], [ix1, iy0 + 0.56 * ih]], "#5f6f4a");
-    const fx = cx, fyc = iy0 + 0.33 * ih, fa = 0.2 * iw, fb = 0.15 * ih;
-    // melena oscura a los lados de la cara y cuerpo con vestido oscuro
-    p.ell(fx, fyc + 0.04 * ih, fa * 1.55, fb * 1.5, "#2a1c12");
-    p.poly([[fx - 0.5 * iw, iy1], [fx - 0.34 * iw, fyc + 0.2 * ih], [fx, fyc + 0.14 * ih], [fx + 0.34 * iw, fyc + 0.2 * ih], [fx + 0.5 * iw, iy1]], "#3a2a1a");
-    p.poly([[fx - 0.16 * iw, fyc + 0.15 * ih], [fx + 0.16 * iw, fyc + 0.15 * ih], [fx + 0.1 * iw, fyc + 0.3 * ih], [fx - 0.1 * iw, fyc + 0.3 * ih]], "#d9a774");
-    // manos cruzadas
-    p.ell(fx + 0.06 * iw, iy0 + 0.82 * ih, 0.17 * iw, 0.05 * ih, "#e0b07c", 1.2 * u, 0, 360, -8);
-    p.ell(fx - 0.08 * iw, iy0 + 0.86 * ih, 0.15 * iw, 0.045 * ih, "#d9a774", 1.2 * u, 0, 360, 6);
-    // cara: óvalo cálido, ojos, la sonrisa leve
-    p.ell(fx, fyc, fa, fb, "#e6b884", 1.4 * u);
-    p.dot(fx - 0.42 * fa, fyc - 0.08 * fb, 1.8 * u, "#2a1c12");
-    p.dot(fx + 0.42 * fa, fyc - 0.08 * fb, 1.8 * u, "#2a1c12");
-    p.arc(fx, fyc + 0.28 * fb, 0.32 * fa, 0.16 * fb, 20, 160, 1.4 * u, "#7a4a30");
-    p.ell(fx, fyc - 0.62 * fb, fa * 1.02, fb * 0.5, "#2a1c12", undefined, 180, 360);
-  });
+  // la pintura detallada (monalisa.ts) dentro del marco, con el mismo giro que el torso
+  const g = p.g, rr = p.rot;
+  g.save();
+  if (rr) { const [ang, cx0, cy0] = rr, dx = rr.length > 3 ? rr[3] : 0, dy = rr.length > 4 ? rr[4] : 0; g.translate(cx0 + dx, cy0 + dy); g.rotate(ang); g.translate(-cx0, -cy0); }
+  g.drawImage(lienzoMonaLisa(), ix0, iy0, iw, ih);
+  g.restore();
   p.poly(inner, null, 1.6 * u);
+}
+
+
+// [generador] la Mona Lisa en el estilo de los personajes del vídeo (caricatura, no realista: la versión pintada
+// «daba miedo»): la misma cabeza, ojos y contorno que el reparto, sonrisa cerrada, melena oscura, vestido oscuro con el
+// escote dorado y las manos cruzadas, delante de un paisaje plano de colores con contorno (montañas azules, camino,
+// río y puente, como el original). Se pinta una vez y se usa en la pared, en el baúl y en las manos del ladrón.
+let ML_CACHE: HTMLCanvasElement | null = null;
+export function lienzoMonaLisa(): HTMLCanvasElement {
+  if (ML_CACHE) return ML_CACHE;
+  const W = 720, H = 1040;
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d")!;
+  const p = new Pen(g);
+  /** curva suave (Catmull-Rom) que pasa por los puntos: formas redondeadas como las del reparto */
+  const cr = (pts: P2[], cerrada = true, n = 10): P2[] => {
+    const out: P2[] = [], N = pts.length, m = cerrada ? N : N - 1;
+    for (let i = 0; i < m; i++) {
+      const P0 = pts[(i - 1 + N) % N], P1 = pts[i], P2_ = pts[(i + 1) % N], P3 = pts[(i + 2) % N];
+      const q0 = !cerrada && i === 0 ? P1 : P0, q3 = !cerrada && i + 2 >= N ? P2_ : P3;
+      for (let k = 0; k < n; k++) {
+        const t = k / n, t2 = t * t, t3 = t2 * t;
+        out.push([0, 1].map((j) => 0.5 * (2 * P1[j] + (-q0[j] + P2_[j]) * t + (2 * q0[j] - 5 * P1[j] + 4 * P2_[j] - q3[j]) * t2 + (-q0[j] + 3 * P1[j] - 3 * P2_[j] + q3[j]) * t3)) as P2);
+      }
+    }
+    if (!cerrada) out.push(pts[N - 1]);
+    return out;
+  };
+  const sky = g.createLinearGradient(0, 0, 0, 520);
+  sky.addColorStop(0, "#a9c4a6"); sky.addColorStop(1, "#e8e2b4");
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  // nubes suaves
+  for (const [x, y, rx] of [[120, 90, 70], [560, 70, 90], [380, 140, 50]] as const) p.ell(x, y, rx, rx * 0.32, "#f4f0d6", 0);
+  // montañas azules con contorno, picos irregulares (más bajas a la izquierda, como el original)
+  p.poly([[0, 330], [50, 230], [95, 270], [150, 190], [205, 260], [250, 300], [250, 420], [0, 430]], "#7aa3a8", 5);
+  p.poly([[470, 300], [520, 200], [565, 240], [620, 150], [675, 215], [720, 190], [720, 400], [470, 400]], "#7aa3a8", 5);
+  p.poly(cr([[0, 318], [70, 306], [130, 322], [70, 340], [0, 342]]), "#c9e2dc", 4);
+  // tierra ocre, camino que serpentea a la izquierda y río con puente a la derecha
+  p.poly([[0, 400], [140, 380], [260, 410], [260, 560], [0, 560]], "#b89258", 5);
+  p.poly([[460, 380], [600, 368], [720, 380], [720, 560], [460, 560]], "#b89258", 5);
+  p.line(cr([[30, 545], [110, 505], [70, 465], [150, 432], [210, 405]], false), "#ecd08a", 14);
+  p.line(cr([[715, 390], [640, 418], [690, 448], [600, 482]], false), "#9cc6d6", 16);
+  p.poly([[560, 470], [720, 462], [720, 492], [560, 500]], "#8a5a34", 4);
+  for (let a = 0; a < 4; a++) p.ell(588 + a * 38, 500, 13, 14, "#5a3a20", 3, 180, 360);
+  // abajo, la sombra de la logia (oscura, como el original)
+  const suelo = g.createLinearGradient(0, 600, 0, H);
+  suelo.addColorStop(0, "#5a4a30"); suelo.addColorStop(1, "#2e2416");
+  g.fillStyle = suelo; g.fillRect(0, 600, W, H - 600);
+  // parapeto de la logia y basas de columna en los bordes
+  p.poly([[0, 560], [720, 548], [720, 610], [0, 622]], "#7a6444", 5);
+  for (const x of [0, 690]) p.poly([[x - 10, 470], [x + 40, 470], [x + 40, 560], [x - 10, 560]], "#9a8460", 4);
+  // la figura, dibujada con las piezas del reparto (cabeza de frijol, contorno ciruela, cara de la librería)
+  const light = DEF_LIGHT, thick = thickAngle(light);
+  const H0 = headBlob(7, 128, 0), Wf = 2 * H0.a, u = Wf / 100, ow = 5 * u;
+  const cx = 360, hc = 318;
+  const skin = "#f3cc9c", pelo = "#3a2414", vest = "#3a3c24", manga = "#b07a3a";
+  // pelo detrás: dos cortinas que caen hasta los hombros (raya al medio)
+  for (const s of [-1, 1]) {
+    const hb: P2[] = [[cx + s * 0.55 * H0.a, hc - 0.9 * H0.b], [cx + s * 1.12 * H0.a, hc - 0.2 * H0.b], [cx + s * 1.18 * H0.a, hc + 0.9 * H0.b],
+      [cx + s * 1.3 * H0.a, hc + 1.55 * H0.b], [cx + s * 0.95 * H0.a, hc + 1.7 * H0.b], [cx + s * 0.78 * H0.a, hc + 0.8 * H0.b]];
+    p.poly(cr(hb), pelo, ow);
+    for (let k = 0; k < 3; k++) p.stroke(cr([[cx + s * (0.95 + k * 0.08) * H0.a, hc - 0.1 * H0.b], [cx + s * (1.08 + k * 0.06) * H0.a, hc + 0.7 * H0.b], [cx + s * (1.05 + k * 0.08) * H0.a, hc + 1.45 * H0.b]], false), 2.4 * u, "#5a3a20");
+  }
+  // cuerpo: hombros caídos, vestido oscuro, mangas ocres con pliegues
+  const yS = hc + 1.25 * H0.b;
+  const cuerpo: P2[] = [[cx - 250, H + 20], [cx - 245, yS + 170], [cx - 200, yS + 40], [cx - 110, yS], [cx + 110, yS], [cx + 200, yS + 40], [cx + 245, yS + 170], [cx + 250, H + 20]];
+  const cuerpoS = [cuerpo[0], ...cr(cuerpo.slice(1, -1), false), cuerpo[cuerpo.length - 1]];
+  p.shadedFill(cuerpoS, vest, mul(vest, SH_CLOTH), light, 250);
+  p.inkRing(cuerpoS, ow, thick);
+  for (const s of [-1, 1]) {
+    const m: P2[] = [[cx + s * 200, yS + 45], [cx + s * 250, yS + 190], [cx + s * 240, yS + 360], [cx + s * 150, yS + 430], [cx + s * 20, yS + 420], [cx + s * 30, yS + 360], [cx + s * 150, yS + 320], [cx + s * 165, yS + 160]];
+    const ms = cr(m);
+    p.shadedFill(ms, manga, mul(manga, SH_CLOTH), light, 200);
+    p.inkRing(ms, ow * 0.9, thick);
+    for (let k = 0; k < 4; k++) p.stroke([[cx + s * (215 - k * 6), yS + 200 + k * 40], [cx + s * (175 - k * 10), yS + 225 + k * 40]], 3 * u, mul(manga, [0.7, 0.66, 0.6]));
+  }
+  // escote redondo fruncido con el bordado dorado
+  const esc: P2[] = [];
+  for (let i = 0; i <= 20; i++) { const t = Math.PI * (i / 20); esc.push([cx - 120 * Math.cos(t), yS + 6 + 70 * Math.sin(t)]); }
+  p.poly(esc, skin, 0);
+  p.stroke(esc, 7 * u, INK);
+  p.stroke(esc, 4 * u, "#e0b850");
+  // manos cruzadas, la derecha sobre la izquierda
+  p.ell(cx - 40, yS + 410, 62, 30, skin, ow * 0.8, 0, 360, 8);
+  p.ell(cx + 30, yS + 392, 66, 30, skin, ow * 0.8, 0, 360, -6);
+  for (let k = 0; k < 3; k++) p.stroke([[cx - 20 + k * 14, yS + 378], [cx - 24 + k * 14, yS + 398]], 2.2 * u, mul(skin, [0.7, 0.6, 0.55]));
+  // cuello y cabeza con la sonrisa de lado (la famosa)
+  p.poly([[cx - 36, hc + 0.8 * H0.b], [cx + 36, hc + 0.8 * H0.b], [cx + 44, yS + 30], [cx - 44, yS + 30]], skin, 0);
+  for (const s of [-1, 1]) p.stroke([[cx + s * 36, hc + 0.8 * H0.b], [cx + s * 42, yS + 8]], ow * 0.8, INK);
+  const hp = blobPts(cx, hc, H0);
+  p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H0.a);
+  p.inkRing(hp, ow, thick);
+  // pelo encima: raya al medio y el velo fino
+  for (const s of [-1, 1]) {
+    const top: P2[] = [[cx, hc - 1.0 * H0.b], [cx + s * 0.6 * H0.a, hc - 0.92 * H0.b], [cx + s * 0.98 * H0.a, hc - 0.45 * H0.b], [cx + s * 1.04 * H0.a, hc + 0.1 * H0.b],
+      [cx + s * 0.86 * H0.a, hc + 0.05 * H0.b], [cx + s * 0.62 * H0.a, hc - 0.48 * H0.b], [cx + s * 0.12 * H0.a, hc - 0.7 * H0.b]];
+    p.poly(cr(top), pelo, ow * 0.8);
+  }
+  p.arc(cx, hc - 0.2 * H0.b, 0.95 * H0.a, 0.75 * H0.b, 205, 335, 2.2 * u, "rgba(30,20,10,0.55)");
+  faceFront(p, cx, hc + 0.12 * H0.b, Wf, "smile", 0, 0, 0, false, skin);
+  // barniz cálido muy suave y viñeta ligera (sin oscurecer la cara)
+  g.save(); g.globalCompositeOperation = "multiply"; g.fillStyle = "rgba(240,214,150,0.35)"; g.fillRect(0, 0, W, H); g.restore();
+  const v = g.createRadialGradient(W / 2, H * 0.45, W * 0.4, W / 2, H * 0.5, W * 0.95);
+  v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(40,24,6,0.35)");
+  g.fillStyle = v; g.fillRect(0, 0, W, H);
+  ML_CACHE = c;
+  return c;
 }
 
 // ---------------- bodies ----------------

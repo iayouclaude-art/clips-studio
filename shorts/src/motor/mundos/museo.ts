@@ -9,6 +9,7 @@ import { Mundo } from './base';
 import { ctex, jit } from '../skill/paint';
 import { BOISERIE, CASETONES, DAMASCO, TERCIOPELO2 } from './rico';
 import { caja, col, glow, halo, lam, mesh, rayo } from './kit';
+import { lienzoMonaLisa } from '../skill/toon';
 
 const TAU = Math.PI * 2;
 const U = (r: () => number, a: number, b: number) => a + (b - a) * r();
@@ -182,116 +183,8 @@ const PINTURA = (e: Estilo, cw: number, ch: number) =>
     g.fillRect(0, 0, W, H);
   });
 
-/** La Gioconda de Leonardo (dominio público), simplificada en caricatura: paisaje brumoso, velo, manos cruzadas */
-export const MONALISA = () =>
-  ctex('monalisa', 360, 520, (g, r) => {
-    const W = 360;
-    const H = 520;
-    const gr = g.createLinearGradient(0, 0, 0, H);
-    gr.addColorStop(0, '#b8c09a');
-    gr.addColorStop(0.45, '#7c8a62');
-    gr.addColorStop(1, '#3e3a22');
-    g.fillStyle = gr;
-    g.fillRect(0, 0, W, H);
-    const poly = (pts: number[][], c: string) => {
-      g.fillStyle = c;
-      g.beginPath();
-      pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-      g.closePath();
-      g.fill();
-    };
-    const ell = (x: number, y: number, rx: number, ry: number, c: string, rot = 0, a0 = 0, a1 = TAU) => {
-      g.fillStyle = c;
-      g.beginPath();
-      g.ellipse(x, y, rx, ry, rot, a0, a1);
-      g.fill();
-    };
-    // montañas azuladas y el camino serpenteante
-    poly([[0, 170], [60, 120], [110, 160], [140, 130], [140, 240], [0, 260]], '#8a9a86');
-    poly([[360, 150], [300, 110], [250, 150], [220, 130], [220, 240], [360, 250]], '#8a9a86');
-    g.strokeStyle = '#c8b480';
-    g.lineWidth = 8;
-    g.beginPath();
-    g.moveTo(20, 250);
-    g.bezierCurveTo(70, 230, 40, 210, 90, 195);
-    g.stroke();
-    g.beginPath();
-    g.moveTo(340, 240);
-    g.bezierCurveTo(300, 220, 330, 200, 280, 185);
-    g.stroke();
-    // cuerpo: vestido oscuro, hombros y escote
-    poly([[20, 520], [40, 330], [110, 270], [180, 262], [250, 270], [320, 330], [340, 520]], '#2a2416');
-    poly([[120, 300], [240, 300], [222, 350], [138, 350]], '#d6a676');
-    for (let k = 0; k < 6; k++) {
-      g.strokeStyle = 'rgba(200,160,80,0.45)';
-      g.lineWidth = 2;
-      g.beginPath();
-      g.moveTo(120 + k * 2, 300 + k * 8);
-      g.lineTo(240 - k * 2, 300 + k * 8);
-      g.stroke();
-    }
-    // manos cruzadas
-    ell(200, 448, 62, 24, '#e2b282', -0.15);
-    ell(150, 466, 56, 22, '#d6a676', 0.2);
-    g.strokeStyle = 'rgba(90,50,20,0.5)';
-    g.lineWidth = 2;
-    for (let k = 0; k < 3; k++) {
-      g.beginPath();
-      g.moveTo(222 + k * 9, 436);
-      g.lineTo(240 + k * 9, 456);
-      g.stroke();
-    }
-    // melena oscura, cara, velo
-    ell(180, 190, 82, 112, '#24180e');
-    ell(180, 176, 56, 72, '#e6b884');
-    ell(180, 118, 60, 28, '#24180e', 0, Math.PI, TAU);
-    g.fillStyle = 'rgba(30,20,10,0.35)';
-    g.beginPath();
-    g.ellipse(180, 150, 78, 70, 0, Math.PI, TAU);
-    g.fill();
-    // ojos que te siguen, sin cejas (como el original), la sonrisa leve
-    for (const s of [-1, 1]) {
-      ell(180 + s * 21, 168, 11, 6, '#f4e6cc');
-      ell(180 + s * 21 + 2, 168, 5.5, 5.5, '#3a2414');
-      g.strokeStyle = '#8a5a34';
-      g.lineWidth = 2;
-      g.beginPath();
-      g.ellipse(180 + s * 21, 166, 13, 7, 0, Math.PI * 1.1, Math.PI * 1.9);
-      g.stroke();
-    }
-    g.strokeStyle = '#a86e48';
-    g.lineWidth = 2.5;
-    g.beginPath();
-    g.moveTo(178, 175);
-    g.lineTo(174, 196);
-    g.lineTo(182, 198);
-    g.stroke();
-    g.strokeStyle = '#7a3e2a';
-    g.lineWidth = 3;
-    g.beginPath();
-    g.moveTo(164, 214);
-    g.quadraticCurveTo(181, 222, 198, 212);
-    g.stroke();
-    ell(180, 205, 30, 18, 'rgba(255,220,190,0.16)');
-    // craquelado y barniz amarillento
-    g.strokeStyle = 'rgba(40,30,10,0.12)';
-    g.lineWidth = 1;
-    for (let i = 0; i < 80; i++) {
-      const x = U(r, 0, W);
-      const y = U(r, 0, H);
-      g.beginPath();
-      g.moveTo(x, y);
-      g.lineTo(x + U(r, -14, 14), y + U(r, -14, 14));
-      g.stroke();
-    }
-    g.fillStyle = 'rgba(170,130,40,0.16)';
-    g.fillRect(0, 0, W, H);
-    const v = g.createRadialGradient(W / 2, H / 2, 120, W / 2, H / 2, 340);
-    v.addColorStop(0, 'rgba(0,0,0,0)');
-    v.addColorStop(1, 'rgba(30,20,0,0.5)');
-    g.fillStyle = v;
-    g.fillRect(0, 0, W, H);
-  });
+/** La Gioconda de Leonardo (dominio público) en caricatura, con el estilo del reparto (toon.ts) */
+export const MONALISA = () => ctex('monalisaToon', 720, 1040, (g) => g.drawImage(lienzoMonaLisa(), 0, 0));
 
 /** cuadro con marco dorado tallado (moldura con filo oscuro) colgado de una pared */
 function lienzo(R: THREE.Object3D, x: number, y: number, z: number, yaw: number, w: number, h: number, tex: THREE.Texture, key: string, marco = 0.13) {
