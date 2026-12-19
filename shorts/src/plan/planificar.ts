@@ -180,6 +180,21 @@ export function planificar(g: GuionEstructurado, o: OpcPlan = {}): Proyecto {
           efectos.push({ tipo: 'polvo', f: a + 11, personaje: id });
           efectos.push({ tipo: 'estrellas', f: a + 16, personaje: id });
         }
+        if (ac?.cambios?.length) {
+          const limpia = (x: string) => x.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+          let desde = 0;
+          act.cambios = [];
+          for (const c of ac.cambios) {
+            const k = limpia(c.palabra);
+            const j = palF.findIndex((w, n) => n >= desde && limpia(w.w).startsWith(k));
+            if (j < 0) continue;
+            desde = j + 1;
+            const { palabra: _p, ...resto } = c;
+            void _p;
+            // la cara cambia 2 cuadros antes de la palabra (las reacciones caen 0–3 cuadros antes, regla de la skill)
+            act.cambios.push({ ...resto, f: Math.max(a, palF[j].a - 2) });
+          }
+        }
         if (ac) yaActuo.add(id);
         actores.push(act);
       }

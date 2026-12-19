@@ -23,6 +23,8 @@ export interface ActuaGuion {
   globo?: Globo;
   /** dice en voz alta lo que va entre comillas en la frase */
   habla?: boolean;
+  /** cambios de cara o gesto en una palabra de la frase (de golpe), p. ej. [{"palabra": "plumber", "expr": "shock"}] */
+  cambios?: { palabra: string; expr?: Expr; accion?: Accion; mira?: -1 | 0 | 1 }[];
 }
 
 export interface FraseGuion {

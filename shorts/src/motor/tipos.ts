@@ -64,6 +64,9 @@ export interface ActorToma {
   escala?: number;
   /** cuánto se eleva sobre el suelo (m), p. ej. sentado sobre algo */
   alzado?: number;
+  /** cambios de cara y gesto dentro de la toma, en su palabra (como la referencia: la cara cambia de golpe 2–4 veces
+   *  por frase, ojos que se abren, cejas, boca). Cuadros absolutos; la posición no cambia. */
+  cambios?: { f: number; expr?: Expr; accion?: Accion; mira?: -1 | 0 | 1 }[];
 }
 
 /** Llave de cámara, igual que en story.ts de la skill: glide = deslizamiento suave (smootherstep) */

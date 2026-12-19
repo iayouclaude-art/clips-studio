@@ -505,15 +505,29 @@ export class Motor {
         continue;
       }
       const habla = this.hablaEn(p, a, f, ficha.semilla);
+      // cambios de cara y gesto en su palabra (de golpe, como la referencia); el gesto nuevo arranca de cero
+      let accion = a.accion;
+      let expr = a.expr;
+      let miraC = a.mira;
+      let f0 = t.a;
+      for (const c of a.cambios ?? []) {
+        if (c.f > f) continue;
+        if (c.expr) expr = c.expr;
+        if (c.mira !== undefined) miraC = c.mira;
+        if (c.accion && c.accion !== accion) {
+          accion = c.accion;
+          f0 = c.f;
+        }
+      }
       const pose = poseDe({
-        accion: a.accion,
-        expr: a.expr,
+        accion,
+        expr,
         f,
-        fl: f - t.a,
+        fl: f - f0,
         fps,
         semilla: ficha.semilla + ficha.n * 3,
         habla,
-        mira: mueve && !deLado ? 0 : mueve ? dir : a.mira,
+        mira: mueve && !deLado ? 0 : mueve ? dir : miraC,
         dir,
         deLado,
       });
