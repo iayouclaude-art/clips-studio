@@ -92,6 +92,10 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
    Si el foco es un letrero, k ≤ 0.11 y foco un poco por debajo del letrero para que se vea el contexto.
    Líneas de velocidad (manga) en los 2–3 momentos más fuertes: `"lineas": [{"f": <cuadro>, "d": 18–24}]`.
    Globos `sudor`, `enfado`, `idea`, `exclamacion`… en las reacciones (`actores.<id>.globo` y `globoF`).
+   **Variedad como la referencia:** no todo de día. En `retoques.json`, `"hora": "noche"` en las escenas de secreto,
+   plan o vacío (noche azul con un farol o antorcha encendida) y `"atardecer"` en el final triste o tranquilo.
+   Al menos un plano desde abajo (cámara a ~0.7 m mirando arriba) en el momento de enfado o poder y un picado
+   (cámara a ~3 m mirando abajo) en el de sentirse pequeño. Piel del reparto clara (`piel: #f8f3ee`).
    Sacudida (`golpe` en la frase del guion) en los 2–3 impactos más fuertes; `quitarEfectos` si la estrella de
    impacto cae encima de un personaje.
 5. Buscar y corregir con `retoques.json` (cámaras con `u` 0..1, `dof`, `zooms`, `variante`, `_personajes`):
