@@ -333,7 +333,12 @@ for t in P['tomas']:
     if t.get('zoom'):
         whoosh(t['a'] / FPS + 0.4, 0.7)
     for z in t.get('zooms', []):
-        whoosh(z['f'] / FPS + 0.18, 0.7)
+        # el zoom con foco arranca muy rápido (curva 'salida', ~15 cuadros): el pico del whoosh va a +0.1 s
+        whoosh(z['f'] / FPS + (0.1 if z.get('foco') else 0.18), 0.8 if z.get('foco') else 0.7)
+    for l in t.get('lineas', []):
+        # líneas de velocidad: whoosh corto y golpe seco
+        whoosh(l['f'] / FPS + 0.06, 0.6)
+        impacto(l['f'] / FPS + 0.03, 0.35)
     if t.get('cifra'):
         impacto(t['cifra']['f'] / FPS + 0.03, 0.7)
 

@@ -40,8 +40,11 @@ VIVO = "curves=all='0/0.02 0.103/0.15 0.241/0.47 0.6/0.8 0.802/0.94 1/1',eq=satu
 
 # Medido el 19-12-2026 en un short de la referencia de 1,2 M de visitas: p5 0.15 · p50 0.40 · p95 0.84 · saturación
 # 0.375. «vivo» dejaba nuestro vídeo en p50 0.82 y saturación 0.22 (pálido, lavado): el usuario lo vio «brillante».
-# Con --ref la mediana va a 0.46 (algo más clara que la referencia, que era casi todo interiores de noche).
-META_REF = {'p5': 0.15, 'p50': 0.46, 'p95': 0.86, 'croma': 30.0, 'sat_max': 0.42}
+# El motor ya saca el mundo más oscuro y saturado (LOOK en mundos/base.ts): --ref solo asienta negros y medios
+# (p50 0.50; la referencia baja a 0.40 porque casi todo son interiores de noche) y nunca quita color (sat fija 1.08).
+# Probado en fotos: con la búsqueda de croma de abajo la saturación bajaba a 0.8 y se veía apagado.
+META_REF = {'p5': 0.12, 'p50': 0.50, 'p95': 0.90, 'croma': 0.0, 'sat_max': 9.0}
+SAT_REF = 1.08
 
 
 def main():
@@ -70,7 +73,7 @@ def main():
     pts = [p for i, p in enumerate(pts) if i == 0 or (p[0] > pts[i - 1][0] + 0.02 and p[1] >= pts[i - 1][1])]
     curva = ' '.join(f'{x:.3f}/{y:.3f}' for x, y in pts)
     mejor = None
-    for s in [1.2, 1.35, 1.5, 1.6, 1.7, 1.8, 1.95, 2.1]:
+    for s in ([SAT_REF] if meta is META_REF or meta == META_REF else [1.2, 1.35, 1.5, 1.6, 1.7, 1.8, 1.95, 2.1]):
         d = f'{tmp}/s{s}'
         os.makedirs(d)
         for p in sorted(glob.glob(tmp + '/f_*.png')):
