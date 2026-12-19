@@ -47,6 +47,10 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
 - Lugares nuevos: `museo` (Louvre 1911; variantes 4 con la Mona Lisa, 1 pared vacía con los cuatro ganchos, 2/3 con
   la puerta del almacén entreabierta; de noche, luz de luna azul) y `buhardilla` (cuarto del ladrón con el baúl y la
   Mona Lisa asomando).
+- **Cuadros reales:** la Mona Lisa que sale en la pared, en las manos, en el baúl y en los insertos es la foto del
+  original (dominio público, Wikimedia Commons) en `public/cuadros/monalisa.jpg`; `src/motor/cuadros.ts` la carga antes
+  del primer cuadro. Si el archivo falta, se dibuja la caricatura de `toon.ts`. Al usuario la versión pintada a mano
+  realista le dio miedo: para un cuadro famoso, mejor la foto del original.
 - Personajes con `papel` y `rasgos` de `src/motor/reparto.ts`. Cada protagonista tiene un vestuario reconocible y
   la ropa es de su época.
 - `fuentes`: cada dato con su enlace.
