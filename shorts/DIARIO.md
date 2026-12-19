@@ -54,7 +54,18 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
   Antes: Liam v2 (`ESTABILIDAD=0.3 ESTILO=0.55 TEMPO=1.1 … 1.15`), y antes Eric (`cjVigY5qzO86Huf0OWal`).
   Gasta unos 900 créditos. Antes mirar los créditos con `curl -s https://api.elevenlabs.io/v1/user/subscription`.
   Si el plan es `free`, la descripción lleva «Voice: ElevenLabs (elevenlabs.io)».
-- Si no quedan créditos: `KOKORO_DIR=/opt/voz $V herramientas/voz.py src/videos/<id> am_eric 1.2`.
+- Si no quedan créditos de ElevenLabs, la misma voz (Liam, con etiquetas de emoción) sale por **vidIQ**
+  (`vidiq_voiceover_generate`, unos 14 créditos de vidIQ por 800–900 caracteres). Gasta créditos: **pedir antes el sí
+  del usuario** (primero `vidiq_daily_credits_claim`, que es gratis, y `quoteOnly` para el precio). Así se hizo Agloe
+  el 19-12-2026 («haz la voz como curiosa»):
+  1. `scriptLines`: una línea por frase de `guion.json`, en orden, con sus etiquetas (`[curious]`, `[excited]`…).
+  2. Bajar cada `lines[i].audioUrl` (assets.vidiq.com) a `out/<id>/vidiq/linea_00.mp3`, `linea_01.mp3`, …
+  3. `LINEAS=out/<id>/vidiq ESTIRADOR=atempo FUNDIDO=25 PAUSAS=0.6 TEMPO=1.15 $V herramientas/voz_elevenlabs.py src/videos/<id> TX3LPaxmHKxFdv7VOQHJ 1.0`
+     (no llama a ElevenLabs: los tiempos por palabra salen de `herramientas/alinear.py`, sin red ni créditos; si una
+     palabra no está en su diccionario, añadir sus fonemas en `EXTRA` o el número en `NUM`).
+  4. Si el vídeo ya estaba planificado con otra voz: plan, `remap` de los zooms a la misma palabra, y plan otra vez.
+- Si no hay créditos de nada: `KOKORO_DIR=/opt/voz $V herramientas/voz.py src/videos/<id> am_eric 1.2` (gratis,
+  pero sin emoción).
 - Meta: 3.2–3.8 palabras/s y que ningún silencio pase de 0.35 s.
 
 ## 4. Plan y escenas

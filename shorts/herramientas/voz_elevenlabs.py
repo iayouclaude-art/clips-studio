@@ -42,52 +42,75 @@ def main():
     if [t for t in tokens if not es_tag(t)] != palabras_guion:
         sys.exit('el campo "voz" de alguna frase no coincide con su "texto" (quitando las etiquetas)')
     texto = " ".join(tokens)
-    if modelo == "eleven_v3":
-        # v3 actúa las etiquetas; solo admite estabilidad (0 creativa, 0.5 natural, 1 robusta)
-        ajustes = {"stability": float(os.environ.get("ESTABILIDAD", 0.5))}
-    else:
-        # narrador expresivo como el de la referencia: poca estabilidad y algo de estilo
-        ajustes = {"stability": float(os.environ.get("ESTABILIDAD", 0.38)), "similarity_boost": 0.8,
-                   "style": float(os.environ.get("ESTILO", 0.35)), "use_speaker_boost": True, "speed": vel}
-    cuerpo = {"text": texto, "model_id": modelo, "voice_settings": ajustes}
     tmp = tempfile.mkdtemp()
-    # la respuesta se guarda en out/ (con el texto, la voz y los ajustes en el nombre): repetir no gasta créditos
-    import hashlib
-    clave = hashlib.sha1(json.dumps([cuerpo, voz], sort_keys=True).encode()).hexdigest()[:12]
-    os.makedirs("out/elevenlabs", exist_ok=True)
-    resp = os.path.join("out/elevenlabs", f"{os.path.basename(carpeta.rstrip('/'))}_{clave}.json")
-    if not os.path.exists(resp):
-        req = os.path.join(tmp, "req.json")
-        json.dump(cuerpo, open(req, "w"), ensure_ascii=False)
-        url = f"https://api.elevenlabs.io/v1/text-to-speech/{voz}/with-timestamps?output_format=mp3_44100_128"
-        code = subprocess.run(["curl", "-s", "-m", "180", "-o", resp + ".tmp", "-w", "%{http_code}", "-X", "POST", url,
-                               "-H", "Content-Type: application/json", "--data-binary", "@" + req],
-                              capture_output=True, text=True).stdout
-        d = json.load(open(resp + ".tmp"))
-        if code != "200" or "audio_base64" not in d:
-            sys.exit(f"ElevenLabs respondió {code}: {json.dumps(d)[:400]}")
-        os.replace(resp + ".tmp", resp)
-    d = json.load(open(resp))
-    mp3 = os.path.join(tmp, "voz.mp3")
-    open(mp3, "wb").write(base64.b64decode(d["audio_base64"]))
-    wav = os.path.join(tmp, "voz48.wav")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", mp3, "-ac", "1", "-ar", str(SR_OUT), wav], check=True)
-    x, _ = sf.read(wav, dtype="float32")
+    lineas = os.environ.get("LINEAS")
+    if lineas:
+        # LINEAS=<carpeta>: la voz ya está grabada (p. ej. la de vidIQ), un archivo por frase (linea_00.mp3, …),
+        # en el orden de guion.json. No se llama a la API: los tiempos por palabra salen de alinear.py.
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from alinear import alinear
+        archivos = sorted(f for f in os.listdir(lineas) if f.startswith("linea_"))
+        if len(archivos) != len(g["frases"]):
+            sys.exit(f"{len(archivos)} archivos en {lineas} y {len(g['frases'])} frases en el guion")
+        trozos, pal, t = [], [], 0.0
+        for f, fr in zip(archivos, g["frases"]):
+            y48 = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(lineas, f), "-ac", "1", "-ar", str(SR_OUT),
+                                  "-f", "f32le", "-"], capture_output=True, check=True).stdout
+            y16 = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(lineas, f), "-ac", "1", "-ar", "16000",
+                                  "-f", "f32le", "-"], capture_output=True, check=True).stdout
+            y48, y16 = np.frombuffer(y48, np.float32), np.frombuffer(y16, np.float32)
+            pal += [(w, t + a, t + b) for w, a, b in alinear(y16, fr["texto"].split())]
+            trozos.append(y48)
+            t += len(y48) / SR_OUT
+        x = np.concatenate(trozos).astype(np.float32)
+        texto = " ".join(palabras_guion)
+    else:
+        if modelo == "eleven_v3":
+            # v3 actúa las etiquetas; solo admite estabilidad (0 creativa, 0.5 natural, 1 robusta)
+            ajustes = {"stability": float(os.environ.get("ESTABILIDAD", 0.5))}
+        else:
+            # narrador expresivo como el de la referencia: poca estabilidad y algo de estilo
+            ajustes = {"stability": float(os.environ.get("ESTABILIDAD", 0.38)), "similarity_boost": 0.8,
+                       "style": float(os.environ.get("ESTILO", 0.35)), "use_speaker_boost": True, "speed": vel}
+        cuerpo = {"text": texto, "model_id": modelo, "voice_settings": ajustes}
+        tmp = tempfile.mkdtemp()
+        # la respuesta se guarda en out/ (con el texto, la voz y los ajustes en el nombre): repetir no gasta créditos
+        import hashlib
+        clave = hashlib.sha1(json.dumps([cuerpo, voz], sort_keys=True).encode()).hexdigest()[:12]
+        os.makedirs("out/elevenlabs", exist_ok=True)
+        resp = os.path.join("out/elevenlabs", f"{os.path.basename(carpeta.rstrip('/'))}_{clave}.json")
+        if not os.path.exists(resp):
+            req = os.path.join(tmp, "req.json")
+            json.dump(cuerpo, open(req, "w"), ensure_ascii=False)
+            url = f"https://api.elevenlabs.io/v1/text-to-speech/{voz}/with-timestamps?output_format=mp3_44100_128"
+            code = subprocess.run(["curl", "-s", "-m", "180", "-o", resp + ".tmp", "-w", "%{http_code}", "-X", "POST", url,
+                                   "-H", "Content-Type: application/json", "--data-binary", "@" + req],
+                                  capture_output=True, text=True).stdout
+            d = json.load(open(resp + ".tmp"))
+            if code != "200" or "audio_base64" not in d:
+                sys.exit(f"ElevenLabs respondió {code}: {json.dumps(d)[:400]}")
+            os.replace(resp + ".tmp", resp)
+        d = json.load(open(resp))
+        mp3 = os.path.join(tmp, "voz.mp3")
+        open(mp3, "wb").write(base64.b64decode(d["audio_base64"]))
+        wav = os.path.join(tmp, "voz48.wav")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", mp3, "-ac", "1", "-ar", str(SR_OUT), wav], check=True)
+        x, _ = sf.read(wav, dtype="float32")
 
-    al = d["alignment"]
-    chars, c0, c1 = al["characters"], al["character_start_times_seconds"], al["character_end_times_seconds"]
-    if "".join(chars) != texto:
-        sys.exit("la alineación no coincide con el texto enviado")
-    # palabras: tramos de caracteres entre espacios; el tiempo va de la primera a la última letra (sin puntuación)
-    pal, i = [], 0
-    for tok in tokens:
-        if es_tag(tok):
+        al = d["alignment"]
+        chars, c0, c1 = al["characters"], al["character_start_times_seconds"], al["character_end_times_seconds"]
+        if "".join(chars) != texto:
+            sys.exit("la alineación no coincide con el texto enviado")
+        # palabras: tramos de caracteres entre espacios; el tiempo va de la primera a la última letra (sin puntuación)
+        pal, i = [], 0
+        for tok in tokens:
+            if es_tag(tok):
+                i += len(tok) + 1
+                continue
+            idx = list(range(i, i + len(tok)))
+            letras = [k for k in idx if chars[k] not in PUNT] or idx
+            pal.append((tok, c0[letras[0]], c1[letras[-1]]))
             i += len(tok) + 1
-            continue
-        idx = list(range(i, i + len(tok)))
-        letras = [k for k in idx if chars[k] not in PUNT] or idx
-        pal.append((tok, c0[letras[0]], c1[letras[-1]]))
-        i += len(tok) + 1
     # acortar silencios largos entre palabras: se quita el exceso del centro del hueco (fundido de 8 ms)
     cortes = []
     for k in range(len(pal) - 1):
