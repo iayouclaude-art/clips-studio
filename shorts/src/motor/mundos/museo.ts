@@ -68,8 +68,8 @@ const PARQUET = () =>
 const CLARABOYA = (noche: boolean) =>
   ctex('claraboya' + noche, 512, 512, (g) => {
     const gr = g.createRadialGradient(256, 256, 30, 256, 256, 360);
-    gr.addColorStop(0, noche ? '#3a5488' : '#fffaf0');
-    gr.addColorStop(1, noche ? '#16223e' : '#e6ecf2');
+    gr.addColorStop(0, noche ? '#3e4552' : '#fffaf0');
+    gr.addColorStop(1, noche ? '#1a1d24' : '#e6ecf2');
     g.fillStyle = gr;
     g.fillRect(0, 0, 512, 512);
     g.strokeStyle = noche ? '#0c1222' : '#5a5e66';
@@ -272,7 +272,7 @@ export function museo(M: Mundo, v: number, noche: boolean) {
   caja(R, 9.3, 0.2, 0.3, oro, 0, H - 0.2, 2.2 - 4.6);
   caja(R, 9.3, 0.2, 0.3, oro, 0, H - 0.2, 2.2 + 4.6);
   // luz de la claraboya: rayos que bajan sobre la pared del fondo y un halo grande
-  const tono = noche ? '#8aa6ff' : '#fff2d2';
+  const tono = noche ? '#d6d0e0' : '#fff2d2';
   if (!noche) {
     for (const [rx, k] of [[-3.2, 0.12], [0.6, 0.15], [3.8, 0.1]] as const) rayo(R, rx, H - 2.8, zb + 1.6, 2.2, 5.6, '#fff0c8', k, -0.35, 0.15);
   } else {
