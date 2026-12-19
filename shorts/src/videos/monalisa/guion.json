@@ -102,6 +102,72 @@
         "sombrero": "ninguno",
         "piel": "#f8f3ee"
       }
+    },
+    {
+      "id": "gente1",
+      "nombre": "Gentleman",
+      "papel": "hombre",
+      "rasgos": {
+        "pelo": "corto",
+        "colorPelo": "#3a2a1e",
+        "sombrero": "chistera",
+        "colorSombrero": "#1f1a17",
+        "chaqueta": "#2a2a34",
+        "pantalon": "#2a2a30",
+        "cara": "bigote",
+        "cuello": "#f4efe4",
+        "pajarita": "#1a1a1a",
+        "piel": "#f8f3ee"
+      }
+    },
+    {
+      "id": "gente2",
+      "nombre": "Lady",
+      "papel": "mujer",
+      "rasgos": {
+        "pelo": "mono",
+        "colorPelo": "#4a3020",
+        "sombrero": "cofia",
+        "colorSombrero": "#e8d8b8",
+        "chaqueta": "#3a6a5a",
+        "vestido": true,
+        "piel": "#f8f3ee"
+      }
+    },
+    {
+      "id": "gente3",
+      "nombre": "Boy",
+      "papel": "nino",
+      "rasgos": {
+        "sombrero": "boina",
+        "colorSombrero": "#5a3a2a",
+        "chaqueta": "#8a5a3a",
+        "pantalon": "#3a3a44",
+        "piel": "#f8f3ee"
+      }
+    },
+    {
+      "id": "gente4",
+      "nombre": "Old man",
+      "papel": "abuelo",
+      "rasgos": {
+        "sombrero": "fedora",
+        "colorSombrero": "#5a4a3a",
+        "chaqueta": "#6a5a44",
+        "piel": "#f8f3ee"
+      }
+    },
+    {
+      "id": "gente5",
+      "nombre": "Woman",
+      "papel": "mujer",
+      "rasgos": {
+        "pelo": "coleta",
+        "colorPelo": "#1f1a17",
+        "chaqueta": "#a83a3a",
+        "vestido": true,
+        "piel": "#f8f3ee"
+      }
     }
   ],
   "frases": [
@@ -127,15 +193,23 @@
       ],
       "grafico": {
         "tipo": "cartel",
-        "desde": "world",
+        "titulo": "Mona Lisa",
+        "desde": "Mona",
         "pasos": [
           {
-            "palabra": "world",
+            "palabra": "Mona",
             "texto": "Mona Lisa",
-            "sub": "(meh)"
+            "sub": "by Leonardo da Vinci"
+          },
+          {
+            "palabra": "world",
+            "sello": "MEH",
+            "color": "#c8202a"
           }
-        ]
-      }
+        ],
+        "giro": -6
+      },
+      "voz": "[excited] The Mona Lisa WASN'T world-famous…"
     },
     {
       "texto": "until someone stole it.",
@@ -158,7 +232,8 @@
             }
           ]
         }
-      ]
+      ],
+      "voz": "[mischievously] until someone STOLE it!"
     },
     {
       "texto": "Paris, 1911. A museum worker hides in a closet overnight.",
@@ -183,7 +258,26 @@
             }
           ]
         }
-      ]
+      ],
+      "voz": "[excited] Paris, 1911. A museum worker hides in a CLOSET overnight.",
+      "grafico": {
+        "tipo": "papel",
+        "titulo": "Louvre staff",
+        "desde": "worker",
+        "pasos": [
+          {
+            "palabra": "worker",
+            "texto": "Vincenzo Peruggia",
+            "sub": "Glass fitter"
+          },
+          {
+            "palabra": "closet",
+            "sello": "Hiding",
+            "color": "#2a5aa8"
+          }
+        ],
+        "giro": 6
+      }
     },
     {
       "texto": "At dawn, he lifts it off the wall… and hides it under his smock.",
@@ -207,7 +301,8 @@
           ],
           "lleva": "cuadro"
         }
-      ]
+      ],
+      "voz": "[whispers] At dawn, he lifts it off the wall… [excited] and hides it under his SMOCK!"
     },
     {
       "texto": "The door is locked.",
@@ -226,7 +321,8 @@
           "globo": "exclamacion",
           "lleva": "cuadro_oculto"
         }
-      ]
+      ],
+      "voz": "[dramatic] The door is LOCKED."
     },
     {
       "texto": "So a plumber opens it for him.",
@@ -254,7 +350,8 @@
           ],
           "lleva": "cuadro_oculto"
         }
-      ]
+      ],
+      "voz": "[laughs] So a PLUMBER opens it for him!"
     },
     {
       "texto": "Nobody notices for a whole day.",
@@ -277,7 +374,25 @@
             }
           ]
         }
-      ]
+      ],
+      "voz": "[sarcastic] Nobody notices for a WHOLE day.",
+      "grafico": {
+        "tipo": "papel",
+        "titulo": "Guard report",
+        "desde": "Nobody",
+        "pasos": [
+          {
+            "palabra": "Nobody",
+            "texto": "Nothing unusual",
+            "sub": "Monday"
+          },
+          {
+            "palabra": "day",
+            "sello": "Really?"
+          }
+        ],
+        "giro": -5
+      }
     },
     {
       "texto": "Then the newspapers explode.",
@@ -306,7 +421,8 @@
             "sub": "The thief walked out of the museum"
           }
         ]
-      }
+      },
+      "voz": "[shouts] Then the newspapers EXPLODE!"
     },
     {
       "texto": "Thousands line up… to stare at an empty wall.",
@@ -321,14 +437,71 @@
           "id": "visita",
           "accion": "pensar",
           "expr": "confused",
-          "globo": "interrogacion"
+          "globo": "interrogacion",
+          "cambios": [
+            {
+              "palabra": "empty",
+              "expr": "shock"
+            }
+          ]
+        },
+        {
+          "id": "gente1",
+          "accion": "quieto",
+          "expr": "smile",
+          "cambios": [
+            {
+              "palabra": "empty",
+              "expr": "confused"
+            }
+          ]
+        },
+        {
+          "id": "gente2",
+          "accion": "quieto",
+          "expr": "bored"
+        },
+        {
+          "id": "gente3",
+          "accion": "saltar",
+          "expr": "laugh",
+          "cambios": [
+            {
+              "palabra": "empty",
+              "expr": "sad",
+              "accion": "quieto"
+            }
+          ]
+        },
+        {
+          "id": "gente4",
+          "accion": "quieto",
+          "expr": "tired"
         },
         {
           "id": "guardia",
           "accion": "quieto",
           "expr": "stern"
         }
-      ]
+      ],
+      "voz": "[excited] THOUSANDS line up… to stare at an EMPTY wall.",
+      "grafico": {
+        "tipo": "cartel",
+        "titulo": "Queue",
+        "desde": "Thousands",
+        "pasos": [
+          {
+            "palabra": "Thousands",
+            "texto": "Mona Lisa",
+            "sub": "Queue: 2 hours"
+          },
+          {
+            "palabra": "empty",
+            "sello": "Empty!"
+          }
+        ],
+        "giro": 5
+      }
     },
     {
       "texto": "Police even question Picasso.",
@@ -371,12 +544,13 @@
             "sello": "Suspect"
           }
         ]
-      }
+      },
+      "voz": "[shocked] Police even question PICASSO!"
     },
     {
       "texto": "Luckily, police visit the thief's apartment.",
       "beat": "suerte",
-      "lugar": "casa",
+      "lugar": "buhardilla",
       "hora": "noche",
       "clima": "despejado",
       "plano": "medio",
@@ -398,12 +572,31 @@
             }
           ]
         }
-      ]
+      ],
+      "voz": "[excited] Luckily, police visit the thief's apartment.",
+      "grafico": {
+        "tipo": "papel",
+        "titulo": "Suspect list",
+        "desde": "police",
+        "pasos": [
+          {
+            "palabra": "police",
+            "texto": "V. Peruggia",
+            "sub": "Former Louvre worker"
+          },
+          {
+            "palabra": "apartment",
+            "sello": "Checked",
+            "color": "#2a8a3a"
+          }
+        ],
+        "giro": -6
+      }
     },
     {
-      "texto": "Unluckily, it's hidden in a trunk… in that same apartment.",
+      "texto": "Unluckily, nobody opens the trunk… with the Mona Lisa inside.",
       "beat": "desgracia",
-      "lugar": "casa",
+      "lugar": "buhardilla",
       "hora": "noche",
       "clima": "despejado",
       "plano": "medio",
@@ -419,12 +612,13 @@
           "expr": "nervous",
           "cambios": [
             {
-              "palabra": "same",
+              "palabra": "inside",
               "expr": "grin"
             }
           ]
         }
-      ]
+      ],
+      "voz": "[whispers] Unluckily, nobody opens the trunk… [excited] with the MONA LISA inside!"
     },
     {
       "texto": "Two years later, he tries to sell it in Florence… and gets caught.",
@@ -471,7 +665,8 @@
             "texto": "Mona Lisa found. Thief caught."
           }
         ]
-      }
+      },
+      "voz": "[excited] Two years later, he tries to sell it in Florence… and gets CAUGHT!"
     },
     {
       "texto": "And the painting nobody cared about… is now the most famous in the world.",
@@ -489,11 +684,55 @@
           "globo": "corazon"
         },
         {
+          "id": "gente1",
+          "accion": "celebrar",
+          "expr": "laugh"
+        },
+        {
+          "id": "gente5",
+          "accion": "saltar",
+          "expr": "love"
+        },
+        {
+          "id": "gente3",
+          "accion": "celebrar",
+          "expr": "laugh"
+        },
+        {
           "id": "guardia",
           "accion": "quieto",
-          "expr": "proud"
+          "expr": "proud",
+          "cambios": [
+            {
+              "palabra": "famous",
+              "expr": "shock"
+            }
+          ]
         }
-      ]
+      ],
+      "voz": "[sighs] And the painting nobody cared about… [excited] is now the most FAMOUS in the world.",
+      "grafico": {
+        "tipo": "cartel",
+        "titulo": "Mona Lisa",
+        "desde": "painting",
+        "hasta": "famous",
+        "pasos": [
+          {
+            "palabra": "painting",
+            "texto": "Meh"
+          },
+          {
+            "palabra": "cared",
+            "tachar": true
+          },
+          {
+            "palabra": "famous",
+            "texto": "Most famous",
+            "sub": "painting on Earth"
+          }
+        ],
+        "giro": -6
+      }
     }
   ]
 }

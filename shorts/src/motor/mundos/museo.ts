@@ -493,3 +493,161 @@ export function museo(M: Mundo, v: number, noche: boolean) {
   }
   for (const o of R.children) if ((o as THREE.Mesh).isMesh && (o as THREE.Mesh).geometry.type === 'PlaneGeometry') o.castShadow = false;
 }
+
+/** vista nocturna de París por la ventana: tejados de zinc, chimeneas y ventanas encendidas */
+const TEJADOS = (noche: boolean) =>
+  ctex('tejados' + noche, 512, 384, (g, r) => {
+    const gr = g.createLinearGradient(0, 0, 0, 384);
+    gr.addColorStop(0, noche ? '#0e1834' : '#8fb8e8');
+    gr.addColorStop(1, noche ? '#2a3a6a' : '#e4eef8');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 512, 384);
+    if (noche) {
+      g.fillStyle = '#f4f0d8';
+      g.beginPath();
+      g.arc(400, 70, 26, 0, TAU);
+      g.fill();
+      for (let i = 0; i < 40; i++) g.fillRect(U(r, 0, 512), U(r, 0, 180), 2, 2);
+    }
+    for (let k = 0; k < 7; k++) {
+      const x = k * 80 - 20 + U(r, -10, 10);
+      const y = 200 + U(r, -30, 40);
+      g.fillStyle = noche ? '#1a2240' : '#6a7a92';
+      g.fillRect(x, y, 90, 384 - y);
+      g.beginPath();
+      g.moveTo(x - 6, y);
+      g.lineTo(x + 45, y - 34);
+      g.lineTo(x + 96, y);
+      g.fill();
+      g.fillRect(x + 60, y - 50, 12, 30);
+      for (let j = 0; j < 4; j++) {
+        g.fillStyle = noche ? (r() < 0.6 ? '#ffd27a' : '#2a3050') : '#c8d4e4';
+        g.fillRect(x + 12 + (j % 2) * 40, y + 30 + Math.floor(j / 2) * 60, 18, 26);
+      }
+    }
+  });
+
+/** El cuarto del ladrón (París, 1911): cama de hierro, mesa con quinqué, ventana a los tejados y el baúl con la
+ *  tapa entreabierta… y la Mona Lisa asomando (la policía estuvo aquí y no lo abrió). */
+export function buhardilla(M: Mundo, v: number, noche: boolean) {
+  const R = M.root;
+  const W = 10;
+  const H = 3.6;
+  const zb = -3.2;
+  const zf = 9;
+  const D = zf - zb;
+  const zc = (zb + zf) / 2;
+  const tablas = new THREE.Mesh(new THREE.PlaneGeometry(W, D).rotateX(-Math.PI / 2), lam('tablasBuhardilla', () => {
+    const t = PARQUET().clone();
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(W / 4, D / 4);
+    t.needsUpdate = true;
+    return { map: t, color: '#b89a80' };
+  }));
+  tablas.position.set(0, 0, zc);
+  tablas.receiveShadow = true;
+  R.add(tablas);
+  const papel = lam('papelBuhardilla', () => {
+    const t = DAMASCO('#7e6a48', '#93805a').clone();
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(W / 1.4, H / 1.4);
+    t.needsUpdate = true;
+    return { map: t, side: THREE.DoubleSide };
+  });
+  const muro = (w: number, x: number, z: number, yaw: number) => {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(w, H), papel);
+    p.position.set(x, H / 2, z);
+    p.rotation.y = yaw;
+    p.receiveShadow = true;
+    R.add(p);
+  };
+  muro(W, 0, zb, 0);
+  muro(D, -W / 2, zc, Math.PI / 2);
+  muro(D, W / 2, zc, -Math.PI / 2);
+  muro(W, 0, zf, Math.PI);
+  const madera = col('#5a3a22');
+  caja(R, W, 0.16, 0.05, madera, 0, 0, zb + 0.03);
+  const techo = new THREE.Mesh(new THREE.PlaneGeometry(W, D).rotateX(Math.PI / 2), col('#d8ccb4'));
+  techo.position.set(0, H, zc);
+  R.add(techo);
+  // ventana a los tejados
+  const vista = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.2), new THREE.MeshBasicMaterial({ map: TEJADOS(noche), fog: false }));
+  vista.position.set(-1.0, 2.0, zb + 0.01);
+  R.add(vista);
+  for (const [w, h, x, y] of [[1.7, 0.1, -1.0, 2.62], [1.7, 0.12, -1.0, 1.38], [0.1, 1.3, -1.82, 2.0], [0.1, 1.3, -0.18, 2.0], [0.06, 1.2, -1.0, 2.0], [1.5, 0.05, -1.0, 2.0]] as const) {
+    const m = mesh(new THREE.BoxGeometry(w, h, 0.1), col('#e8e0d0'));
+    m.position.set(x, y, zb + 0.05);
+    R.add(m);
+  }
+  halo(R, -1.0, 2.0, zb + 0.2, noche ? '#7a90d8' : '#fff0d0', 2.2, noche ? 0.3 : 0.4);
+  // cama de hierro con colcha roja
+  const hierro = col('#2a2a30');
+  const BX = -3.2;
+  const BZ = -1.9;
+  caja(R, 1.1, 0.3, 2.0, col('#f0ead8'), BX, 0.42, BZ);
+  caja(R, 1.14, 0.08, 1.4, lam('colcha', () => ({ map: TERCIOPELO2(150, 40, 40) })), BX, 0.72, BZ + 0.3);
+  caja(R, 0.7, 0.14, 0.4, col('#f8f4ea'), BX, 0.72, BZ - 0.72);
+  for (const [dz, hgt] of [[-1.0, 1.15], [1.0, 0.85]] as const) {
+    for (const sx of [-0.55, 0.55]) {
+      const p = mesh(new THREE.CylinderGeometry(0.03, 0.03, hgt, 8), hierro);
+      p.position.set(BX + sx, hgt / 2, BZ + dz);
+      R.add(p);
+    }
+    const barra = mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.1, 8).rotateZ(Math.PI / 2), hierro);
+    barra.position.set(BX, hgt - 0.03, BZ + dz);
+    R.add(barra);
+    for (let k = 0; k < 5; k++) {
+      const b = mesh(new THREE.CylinderGeometry(0.012, 0.012, hgt - 0.45, 6), hierro, false);
+      b.position.set(BX - 0.4 + k * 0.2, 0.45 + (hgt - 0.45) / 2, BZ + dz);
+      R.add(b);
+    }
+  }
+  // mesa con quinqué y una silla
+  const TX = 3.0;
+  const TZ = -2.4;
+  caja(R, 1.1, 0.05, 0.7, col('#7a4e2c'), TX, 0.74, TZ);
+  for (const [sx, sz] of [[-0.48, -0.28], [0.48, -0.28], [-0.48, 0.28], [0.48, 0.28]]) caja(R, 0.05, 0.74, 0.05, madera, TX + sx, 0, TZ + sz);
+  const base = mesh(new THREE.CylinderGeometry(0.06, 0.09, 0.14, 12), col('#b08a3a'));
+  base.position.set(TX - 0.25, 0.86, TZ);
+  const tubo = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 0.2, 12), glow('#ffd890'));
+  tubo.position.set(TX - 0.25, 1.03, TZ);
+  R.add(base, tubo);
+  halo(R, TX - 0.25, 1.05, TZ + 0.1, '#ffb860', 2.2, noche ? 0.85 : 0.4);
+  caja(R, 0.45, 0.05, 0.45, madera, TX + 0.2, 0.46, TZ + 0.6);
+  caja(R, 0.45, 0.6, 0.05, madera, TX + 0.2, 0.48, TZ + 0.82);
+  // el baúl: madera con flejes de hierro, cerradura de latón; la tapa entreabierta deja ver el marco dorado y la cara
+  const KX = 1.25;
+  const KZ = -1.6;
+  const KW = 1.1;
+  const KH = 0.55;
+  const KD = 0.62;
+  const baul = col('#6e4424');
+  const fleje = col('#2e2a28');
+  const laton = col('#d4aa4a');
+  const G = new THREE.Group();
+  G.position.set(KX, 0, KZ);
+  G.rotation.y = -0.25;
+  R.add(G);
+  caja(G, KW, 0.04, KD, baul, 0, 0.02, 0);
+  caja(G, KW, KH, 0.04, baul, 0, 0.02, KD / 2 - 0.02);
+  caja(G, KW, KH, 0.04, baul, 0, 0.02, -KD / 2 + 0.02);
+  for (const s of [-1, 1]) caja(G, 0.04, KH, KD, baul, s * (KW / 2 - 0.02), 0.02, 0);
+  for (const fx of [-0.36, 0.36]) caja(G, 0.07, KH + 0.01, KD + 0.02, fleje, fx, 0.02, 0);
+  caja(G, KW + 0.02, 0.05, KD + 0.02, fleje, 0, KH - 0.03, 0);
+  caja(G, 0.12, 0.12, 0.02, laton, 0, KH - 0.16, KD / 2 + 0.01);
+  // tapa abatida hacia atrás desde la bisagra
+  const bis = new THREE.Group();
+  bis.position.set(0, KH + 0.02, -KD / 2);
+  bis.rotation.x = -1.95;
+  G.add(bis);
+  caja(bis, KW, 0.05, KD, baul, 0, 0, KD / 2);
+  for (const fx of [-0.36, 0.36]) caja(bis, 0.07, 0.06, KD + 0.01, fleje, fx, 0, KD / 2);
+  // la Mona Lisa dentro, inclinada contra la pared del fondo del baúl: la cara asoma por encima del borde
+  const cuadro = lienzo(G, 0.05, KH + 0.05, -0.12, 0, 0.42, 0.6, MONALISA(), 'monalisaBaul', 0.06);
+  cuadro.rotation.x = -0.32;
+  halo(G, 0.05, KH + 0.15, 0.05, '#ffd27a', 1.1, 0.55);
+  // ropa revuelta encima (lo que «tapa» el cuadro)
+  caja(G, 0.5, 0.08, 0.3, col('#e8e0cc'), -0.28, KH - 0.06, 0.12, 0.3);
+  void v;
+  for (const o of R.children) if ((o as THREE.Mesh).isMesh && (o as THREE.Mesh).geometry.type === 'PlaneGeometry') o.castShadow = false;
+}
