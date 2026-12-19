@@ -69,6 +69,18 @@ Reglas que salen de ahí (sus temas no se copian; ver la lista de abajo):
 | 29 | The Soldier Who Fought for 29 Years After the War (Hiroo Onoda) | He kept fighting World War II until 1974. | bosque |
 | 30 | Why Surgeons Wear Green | Surgeons stopped wearing white because of a trick your eyes play. | casa |
 
+**Borrador del siguiente vídeo (nº 23, pedido del usuario el 19-12-2026: «de why, un dato interesante como Ricks
+Clips, con ganchos»).** ~122 palabras; ganchos en la 1.ª frase (la paradoja), la 3.ª (los romanos), la 8.ª (giro a
+mitad: «even the dots cheat») y un final que enlaza con el principio:
+1. Casino dice are see-through… 2. and it's all because of cheaters. 3. Even the Romans hid metal inside their dice.
+4. On a solid die, nobody could tell. 5. So casinos made them clear: hold one to the light… and the weight shows.
+6. Cheaters shaved the sides instead. 7. So the dice are cut square to less than a hair's width.
+8. But here's the thing: even the dots cheat. 9. The six side has more holes, so it's lighter… and lands up slightly
+more often. 10. So casinos fill every dot with paint that weighs exactly what was drilled out.
+11. Luckily, a cheater can still swap in his own dice. 12. Unluckily, each set has a matching serial number.
+13. When they leave the table, the casino drills a hole right through them.
+Gráficos: dado transparente con la pesa dentro, regla «0.0005 in», sello «LOADED», número de serie, «CANCELLED».
+
 Anécdotas que quedan (rinden menos; solo si falta un tema de arriba):
 
 | # | Historia | Gancho (idea) | Lugares |
