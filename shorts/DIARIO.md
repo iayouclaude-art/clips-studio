@@ -37,6 +37,16 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
   - `lugar`, `hora`, `clima`;
   - `actuan`, con `accion` y `expr` de `src/motor/tipos.ts` y `skill/toon.ts`, y opcionalmente `globo`;
   - si hace falta: `plano`, `corte`, `golpe` y `cifra` (`texto`, `sub`, `palabra`).
+- **Movimiento como la referencia (19-12-2026):** la cara y el gesto cambian de golpe 2–4 veces por frase, en su
+  palabra: `"cambios": [{"palabra": "stole", "expr": "grin", "accion": "senalar"}]` dentro de cada actor (también
+  `mira` y `lleva`). Un actor sin cambios en una frase larga se ve congelado.
+- **Objetos en las manos:** `"lleva": "cuadro"` (un cuadro con marco delante del pecho, la Mona Lisa) o
+  `"cuadro_oculto"` (bulto rectangular bajo la ropa con la esquina del marco asomando); `"nada"` lo suelta en un cambio.
+- **Público:** para «miles de personas», 4–6 figurantes en el reparto (`gente1`…`gente5`, ropa de la época), cada uno
+  con su gesto; en los retoques se colocan en fila o en corro.
+- Lugares nuevos: `museo` (Louvre 1911; variantes 4 con la Mona Lisa, 1 pared vacía con los cuatro ganchos, 2/3 con
+  la puerta del almacén entreabierta; de noche, luz de luna azul) y `buhardilla` (cuarto del ladrón con el baúl y la
+  Mona Lisa asomando).
 - Personajes con `papel` y `rasgos` de `src/motor/reparto.ts`. Cada protagonista tiene un vestuario reconocible y
   la ropa es de su época.
 - `fuentes`: cada dato con su enlace.
