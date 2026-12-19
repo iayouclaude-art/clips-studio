@@ -503,8 +503,8 @@ function pantalla(g: G, W: number, H: number, ins: Inserto, f: number) {
   const sw = W * 0.86;
   const sh = H * 0.8;
   const fondo = g.createRadialGradient(W / 2, y0 + sh / 2, 10, W / 2, y0 + sh / 2, sw * 0.8);
-  fondo.addColorStop(0, '#0f3d36');
-  fondo.addColorStop(1, '#03120f');
+  fondo.addColorStop(0, '#16584b');
+  fondo.addColorStop(1, '#041a15');
   g.fillStyle = fondo;
   g.fillRect(x0, y0, sw, sh);
   // rejilla y líneas de barrido
@@ -547,7 +547,7 @@ function pantalla(g: G, W: number, H: number, ins: Inserto, f: number) {
   }
   const cy = y0 + sh * 0.44;
   if (tx.texto) {
-    const a = ajustar(g, tx.texto.toUpperCase(), sw * 0.86, sh * 0.5, (p) => `800 ${p}px ${MONO}`, 260, 1.05);
+    const a = ajustar(g, tx.texto.toUpperCase(), sw * 0.86, sh * 0.5, (p) => `800 ${p}px ${MONO}`, 440, 1.05);
     g.font = `800 ${a.px}px ${MONO}`;
     const ancho = Math.max(...a.lineas.map((l) => g.measureText(l).width));
     bloque(g, a.lineas, a.px, W / 2, cy, f - tx.desde, (l, x, y) =>
