@@ -59,6 +59,8 @@ export interface Rasgos {
   pajarita?: string;
   panuelo?: string;
   delantal?: string;
+  /** guantes (color): p. ej. blancos para el personal de los trenes japoneses */
+  guantes?: string;
 }
 
 /** estatura dibujada por la skill (m) a escala 1, por complexión */
@@ -133,6 +135,7 @@ export function vestuario(r: Rasgos): { outfit: Outfit; build: Build } {
   if (r.pajarita) o.bow = r.pajarita;
   if (r.panuelo) o.pocket = r.panuelo;
   if (r.delantal) o.apron = r.delantal;
+  if (r.guantes) o.gloves = r.guantes;
   const pelo = r.edad === 'mayor' && r.colorPelo === '#4a3426' ? '#d9d6d2' : r.colorPelo;
   const hs = HAIR[r.pelo];
   const hat = HAT[r.sombrero];

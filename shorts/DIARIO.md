@@ -47,6 +47,14 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
 - Lugares nuevos: `museo` (Louvre 1911; variantes 4 con la Mona Lisa, 1 pared vacía con los cuatro ganchos, 2/3 con
   la puerta del almacén entreabierta; de noche, luz de luna azul) y `buhardilla` (cuarto del ladrón con el baúl y la
   Mona Lisa asomando).
+- Lugares de trenes (`src/motor/mundos/tren.ts`, 19-12-2026): `anden` (andén japonés con marquesina, cartel de
+  estación, panel de salidas, máquina expendedora; variante par con un tren de tres coches), `cabina` (variante par:
+  cabina moderna con consola, velocímetro, reloj de bolsillo y horario a la derecha, señal verde en (24, 3.6);
+  impar: locomotora de vapor con fogón, manómetros y semáforo), `metro` (metro de Nueva York con azulejos, el coche
+  con la puerta abierta en x 0 y el tablero de rayas) y `portal` (pasillo de pisos con la puerta azul, la llave y el
+  felpudo). En vertical el campo de visión horizontal es de unos 13–16°: en la cabina la cámara va detrás del hombro
+  mirando a +x, con el maquinista un poco a la izquierda del eje (mirando a +x, la derecha de la pantalla es +z).
+- Rasgo `guantes: "#ffffff"` en `rasgos` dibuja guantes en las manos (maquinistas, revisores, mayordomos).
 - **Cuadros reales:** la Mona Lisa que sale en la pared, en las manos, en el baúl y en los insertos es la foto del
   original (dominio público, Wikimedia Commons) en `public/cuadros/monalisa.jpg`; `src/motor/cuadros.ts` la carga antes
   del primer cuadro. Si el archivo falta, se dibuja la caricatura de `toon.ts`. Al usuario la versión pintada a mano

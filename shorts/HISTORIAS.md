@@ -39,8 +39,17 @@ Cada día se hace la primera historia **pendiente**.
    etiquetas [curious]/[excited]/[whispers]/[sarcastic]/[sad]) y tiempos por palabra con `herramientas/alinear.py`.
    Lugares nuevos: mapas (oficina de cartógrafos con los dos mapas rivales) y agloe (cruce con la tienda; variante
    con la tienda cerrada).
+8. The Theft That Made the Mona Lisa Famous (París, 1911). Carpeta `src/videos/monalisa/`. Entregado al usuario el
+   19-12-2026 (`entregas/monalisa/`). Lugar nuevo: museo (Salon Carré del Louvre de 1911; el cuadro original, de
+   dominio público, en la pared, en las manos, en el baúl y en los insertos).
+9. Why Japanese Train Drivers Point at Nothing (shisa kanko). Carpeta `src/videos/trenes/`. Elegido por el usuario el
+   19-12-2026 («más interesante y como Ricks Clips»). Lugares nuevos (`src/motor/mundos/tren.ts`): anden (andén
+   japonés; variante par con tren), cabina (variante par = cabina moderna con consola, reloj de bolsillo y horario;
+   impar = locomotora de vapor de noche), metro (andén del metro de Nueva York con el tablero de rayas) y portal
+   (pasillo de pisos con la puerta y la llave). Rasgo nuevo del reparto: `guantes` (guantes blancos).
 
-Rechazadas por el usuario (no se hacen): The Great Emu War (Australia, 1932).
+Rechazadas por el usuario (no se hacen): The Great Emu War (Australia, 1932); Why Casino Dice Are See-Through (19-12-2026,
+pidió otro tema «más interesante»).
 
 ## Pendientes (en orden)
 **Desde el 18-12-2026 (pedido del usuario: «temas llamativos, mira los vídeos de Ricks Clips»).** Sus Shorts más vistos
@@ -60,11 +69,11 @@ Reglas que salen de ahí (sus temas no se copian; ver la lista de abajo):
 |---|---|---|---|
 | 21 | ~~Why Coins Have Ridges~~ (hecho, nº 6) | — | — |
 | 22 | ~~The Fake Town That Became Real~~ (hecho, nº 7) | — | — |
-| 31 | The Theft That Made the Mona Lisa Famous (París, 1911) | The Mona Lisa wasn't famous… until someone stole it. (Elegido por el usuario el 19-12-2026 como el siguiente. Datos a comprobar: Vincenzo Peruggia, trabajador del Louvre, se escondió y salió con el cuadro bajo la bata el 21-8-1911; la gente hacía cola para ver el hueco vacío; interrogaron a Picasso y detuvieron a Apollinaire; apareció en Florencia en 1913 cuando intentó venderlo.) | paris, salon (museo), carcel |
-| 23 | Why Casino Dice Are See-Through | Casino dice are see-through for one reason: cheaters. (Datos buscados el 19-12-2026: dados transparentes para ver pesos escondidos y puntos taladrados y rellenos de un compuesto que pesa lo mismo que lo quitado — 58 Pa. Code § 603a.12 (law.cornell.edu) y casino.org/vitalvegas «11 casino dice security measures»; tolerancia ~0,0005 in; juegos con número de serie; se cancelan con un agujero; el seis, con más agujeros, pesa menos y sale algo más — aip.org Inside Science; dado romano con mercurio en Habay-la-Vieille, Bélgica — brusselstimes.com, archaeology.org) | casino nuevo (mesa de dados, noche con luces) |
+| 31 | ~~The Theft That Made the Mona Lisa Famous~~ (hecho, nº 8) | — | — |
+| 23 | ~~Why Casino Dice Are See-Through~~ (rechazada por el usuario el 19-12-2026) | Casino dice are see-through for one reason: cheaters. (Datos buscados el 19-12-2026: dados transparentes para ver pesos escondidos y puntos taladrados y rellenos de un compuesto que pesa lo mismo que lo quitado — 58 Pa. Code § 603a.12 (law.cornell.edu) y casino.org/vitalvegas «11 casino dice security measures»; tolerancia ~0,0005 in; juegos con número de serie; se cancelan con un agujero; el seis, con más agujeros, pesa menos y sale algo más — aip.org Inside Science; dado romano con mercurio en Habay-la-Vieille, Bélgica — brusselstimes.com, archaeology.org) | casino nuevo (mesa de dados, noche con luces) |
 | 24 | How Fake Tanks Fooled an Army (Ghost Army, 1944) | An army of balloons held back real tanks. | campo, bosque |
 | 25 | The Corpse That Fooled Hitler (Operation Mincemeat, 1943) | A dead man with a fake letter changed the invasion of Europe. | playa, sala |
-| 26 | The Weird Habit That Keeps Japan's Trains Safe (shisa kanko) | Japanese train drivers point at nothing… and it cuts mistakes by 85 %. | estacion |
+| 26 | ~~The Weird Habit That Keeps Japan's Trains Safe (shisa kanko)~~ (hecho, nº 9) | Japanese train drivers point at nothing… and it cuts mistakes by 85 %. | estacion |
 | 27 | Why Stop Signs Have 8 Sides | The more sides a sign has, the more dangerous the road. | ciudad |
 | 28 | The Bear Who Carried Artillery Shells (Wojtek, 1944) | A bear joined the army… and got promoted. | montana, campo |
 | 29 | The Soldier Who Fought for 29 Years After the War (Hiroo Onoda) | He kept fighting World War II until 1974. | bosque |

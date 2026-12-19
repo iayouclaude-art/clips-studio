@@ -26,6 +26,8 @@ export type Outfit = {
   // corbata o pajarita, pañuelo de bolsillo, delantal, placa, collar de perlas y bufanda
   collar?: string; lapels?: boolean; tie?: string; bow?: string; pocket?: string; apron?: string; badge?: string;
   necklace?: string; scarf?: string;
+  /** guantes: la mano es un círculo de este color con contorno (los guantes blancos del personal ferroviario japonés) */
+  gloves?: string;
 };
 // [generador] tipos de las extensiones
 export type HairStyle = "short" | "long" | "ponytail" | "curly" | "spiky" | "mohawk" | "bun";
@@ -1069,7 +1071,11 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       arms.push({ pts: [S, E, [E[0] + side * L2 * Math.sin(a2), E[1] + L2 * Math.cos(a2)]], front: !!ap[2] });
     }
   }
-  const drawArm = (a: Arm) => { p.stroke(curve(a.pts[0], a.pts[1], a.pts[2]), 5.2 * u, armCol); p.dot(a.pts[2][0], a.pts[2][1], 5.5 * u); };
+  const drawArm = (a: Arm) => {
+    p.stroke(curve(a.pts[0], a.pts[1], a.pts[2]), 5.2 * u, armCol);
+    if (o.gloves) { p.dot(a.pts[2][0], a.pts[2][1], 8.2 * u); p.dot(a.pts[2][0], a.pts[2][1], 6.2 * u, o.gloves); }
+    else p.dot(a.pts[2][0], a.pts[2][1], 5.5 * u);
+  };
   // behind the body: rifle, sword, arms
   if (rifle && o.spear) {
     p.band([R0, R1], "#8a5a34", 3.8 * u, 1.3 * u, "round");
