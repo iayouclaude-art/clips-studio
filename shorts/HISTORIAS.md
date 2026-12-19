@@ -34,6 +34,11 @@ Cada día se hace la primera historia **pendiente**.
    Lugares nuevos: ceca (taller; variante %3 = mesa del limador, la ceca con pilas y balanza, monedas gigantes de
    muestra), pizza (cocina con la pizza mordida) y hoy (casa con una moneda estriada y otra lisa de cobre). Animal
    nuevo: perro a cuatro patas (`animales.ts`).
+7. The Fake Town That Became Real (Agloe, Nueva York, años 30). Carpeta `src/videos/agloe/`. Entregado al usuario el
+   19-12-2026 (`entregas/agloe/`). Voz «curiosa» de Liam hecha con vidIQ (14 créditos, una línea por frase con
+   etiquetas [curious]/[excited]/[whispers]/[sarcastic]/[sad]) y tiempos por palabra con `herramientas/alinear.py`.
+   Lugares nuevos: mapas (oficina de cartógrafos con los dos mapas rivales) y agloe (cruce con la tienda; variante
+   con la tienda cerrada).
 
 Rechazadas por el usuario (no se hacen): The Great Emu War (Australia, 1932).
 
@@ -54,7 +59,7 @@ Reglas que salen de ahí (sus temas no se copian; ver la lista de abajo):
 | # | Historia | Gancho (idea) | Lugares |
 |---|---|---|---|
 | 21 | ~~Why Coins Have Ridges~~ (hecho, nº 6) | — | — |
-| 22 | The Fake Town That Became Real (Agloe, Nueva York, años 30) | A map company invented a town to catch copycats… then the town appeared. | campo, pueblo |
+| 22 | ~~The Fake Town That Became Real~~ (hecho, nº 7) | — | — |
 | 23 | Why Casino Dice Are See-Through | Casino dice are see-through for one reason: cheaters. | salon |
 | 24 | How Fake Tanks Fooled an Army (Ghost Army, 1944) | An army of balloons held back real tanks. | campo, bosque |
 | 25 | The Corpse That Fooled Hitler (Operation Mincemeat, 1943) | A dead man with a fake letter changed the invasion of Europe. | playa, sala |
