@@ -98,7 +98,7 @@ export const GRADE_OF: Record<Luz, { light: 'day' | 'golden'; amount: number }> 
   space: { light: 'day', amount: 0.5 },
 };
 
-export const INTERIORES: Lugar[] = ['casa', 'salon', 'carcel', 'sala', 'turco', 'ceca', 'pizza', 'hoy'];
+export const INTERIORES: Lugar[] = ['casa', 'salon', 'carcel', 'sala', 'turco', 'ceca', 'pizza', 'hoy', 'mapas'];
 
 export function luzDe(lugar: Lugar, hora: Hora, clima: Clima): Luz {
   if (lugar === 'espacio') return 'space';

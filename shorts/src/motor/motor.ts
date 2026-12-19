@@ -255,7 +255,7 @@ export class Motor {
     const W = this.W;
     const H = this.H;
     const noche = t.hora === 'noche';
-    const interior = t.lugar === 'salon' || t.lugar === 'carcel' || t.lugar === 'casa' || t.lugar === 'sala' || t.lugar === 'turco' || t.lugar === 'ceca' || t.lugar === 'pizza' || t.lugar === 'hoy';
+    const interior = t.lugar === 'salon' || t.lugar === 'carcel' || t.lugar === 'casa' || t.lugar === 'sala' || t.lugar === 'turco' || t.lugar === 'ceca' || t.lugar === 'pizza' || t.lugar === 'hoy' || t.lugar === 'mapas';
     const tono = noche ? (interior ? [255, 205, 140] : [190, 210, 255]) : t.hora === 'atardecer' ? [255, 190, 120] : [255, 236, 190];
     g.save();
     g.globalCompositeOperation = 'lighter';
