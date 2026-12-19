@@ -98,6 +98,26 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
    (cámara a ~3 m mirando abajo) en el de sentirse pequeño. Piel del reparto clara (`piel: #f8f3ee`).
    Sacudida (`golpe` en la frase del guion) en los 2–3 impactos más fuertes; `quitarEfectos` si la estrella de
    impacto cae encima de un personaje.
+   **Planos detalle con gráficos (desde el 19-12-2026, medido en un short de la referencia que mandó el usuario):**
+   la referencia corta cada 1–2 s a un objeto con texto que cambia con la voz (pantalla con cuenta atrás, móvil con
+   «No GPS», radar con «LOCK»). Aquí: **8–10 por vídeo, uno cada 4–6 s**, con `grafico` en la frase de `guion.json`:
+   `"grafico": {"tipo": "mapa", "titulo": "New York State", "desde": "fake", "pasos": [{"palabra": "fake"},
+   {"palabra": "Agloe", "texto": "Agloe", "sub": "(fake town)"}, {"palabra": "stolen", "sello": "STOLEN!"}]}`.
+   - Tipos: `papel` (carta, aviso, expediente), `mapa` (punto rojo con nombre), `periodico` (titular), `telegrama`
+     (máquina de escribir), `cartel` (tablas pintadas) para historias antiguas; `pantalla` (texto verde que brilla,
+     alerta roja con `sello`) para historias modernas o de ciencia.
+   - Cada paso cae en su `palabra`: `texto` (1–5 palabras, entra con un pop), `sello` (cae de golpe y tiembla la
+     cámara: la palabra fuerte), `tachar: true` (raya roja: «fake», «gone», «closed»), `color`.
+   - Corta en `desde` y vuelve a la escena ~1 s después del último paso (o en `hasta`). Mejor en la frase que
+     explica algo (el mapa, la carta, la noticia) y nunca en la reacción de un personaje con zoom a su cara.
+   - **Nunca nombres de marcas o empresas reales** en `titulo` ni en los textos: títulos genéricos («Road Atlas
+     1937», «The Daily Courier»).
+   - A mano en `retoques.json`: `"insertos": [{"a": <cuadro>, "b": <cuadro>, "tipo": "papel", "titulo": "Notice",
+     "pasos": [{"f": <cuadro>, "texto": "..."}, {"f": <cuadro>, "sello": "..."}]}]` (sustituye al del guion).
+   - El sonido: `banda_<id>.py` pone whoosh al entrar, roce de papel, golpe en cada sello y rotulador al tachar
+     (copiar el bloque «planos detalle» de `audio/banda_agloe.py`).
+   **Cámara holandesa** en 2–3 momentos de tensión o desconcierto: `"giro": 6–8` (grados) en las llaves de cámara de
+   `retoques.json`, bajando a 3–4 en la última llave (signo alterno entre tomas).
 5. Buscar y corregir con `retoques.json` (cámaras con `u` 0..1, `dof`, `zooms`, `variante`, `_personajes`):
    - cámaras metidas en paredes;
    - objetos delante de las caras;
