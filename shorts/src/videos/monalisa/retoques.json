@@ -1,0 +1,956 @@
+{
+ "t1": {
+  "variante": 4,
+  "actores": {
+   "visita": {
+    "x": -2.05,
+    "z": -2.5,
+    "mira": 1
+   },
+   "guardia": {
+    "x": -0.7,
+    "z": -2.6,
+    "mira": -1
+   }
+  },
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     -1.4,
+     1.75,
+     -1.55
+    ],
+    "look": [
+     -1.4,
+     1.73,
+     -3.6
+    ],
+    "fov": 40
+   },
+   {
+    "u": 0.45,
+    "pos": [
+     -1.38,
+     1.68,
+     -0.9
+    ],
+    "look": [
+     -1.4,
+     1.65,
+     -3.6
+    ],
+    "fov": 41,
+    "curva": "salida"
+   },
+   {
+    "u": 1,
+    "pos": [
+     -1.3,
+     1.55,
+     1.1
+    ],
+    "look": [
+     -1.35,
+     1.45,
+     -3.0
+    ],
+    "fov": 44
+   }
+  ],
+  "dof": {
+   "cInf": 6,
+   "foco": [
+    -1.4,
+    1.75,
+    -3.55
+   ]
+  },
+  "insertos": [
+   {
+    "a": 37,
+    "b": 68,
+    "tipo": "cartel",
+    "titulo": "Mona Lisa",
+    "giro": -6,
+    "pasos": [
+     {
+      "f": 38,
+      "texto": "Mona Lisa",
+      "sub": "by Leonardo da Vinci"
+     },
+     {
+      "f": 44,
+      "sello": "MEH",
+      "color": "#c8202a"
+     }
+    ]
+   }
+  ]
+ },
+ "t2": {
+  "variante": 4,
+  "actores": {
+   "peruggia": {
+    "x": -0.45,
+    "z": -2.4,
+    "mira": -1
+   }
+  },
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     0.5,
+     0.9,
+     0.4
+    ],
+    "look": [
+     -0.8,
+     1.45,
+     -3.0
+    ],
+    "fov": 40,
+    "giro": 6
+   },
+   {
+    "u": 1,
+    "pos": [
+     0.15,
+     1.0,
+     -0.45
+    ],
+    "look": [
+     -0.75,
+     1.45,
+     -3.0
+    ],
+    "fov": 38,
+    "giro": 4
+   }
+  ],
+  "dof": {
+   "cInf": 7,
+   "foco": [
+    -0.45,
+    1.45,
+    -2.4
+   ]
+  },
+  "zooms": [
+   {
+    "f": 87,
+    "k": 0.18,
+    "foco": "cara:peruggia"
+   }
+  ],
+  "lineas": [
+   {
+    "f": 87,
+    "d": 12
+   }
+  ]
+ },
+ "t3": {
+  "variante": 2,
+  "actores": {
+   "peruggia": {
+    "x": 4.45,
+    "z": -2.8,
+    "mira": 1
+   }
+  },
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     0.0,
+     2.6,
+     8.0
+    ],
+    "look": [
+     0.0,
+     2.3,
+     -3.6
+    ],
+    "fov": 50
+   },
+   {
+    "u": 0.38,
+    "pos": [
+     0.8,
+     2.2,
+     6.0
+    ],
+    "look": [
+     1.4,
+     2.0,
+     -3.6
+    ],
+    "fov": 48,
+    "curva": "salida"
+   },
+   {
+    "u": 1,
+    "pos": [
+     3.7,
+     1.55,
+     0.6
+    ],
+    "look": [
+     5.0,
+     1.3,
+     -3.2
+    ],
+    "fov": 42
+   }
+  ],
+  "dof": {
+   "cInf": 6,
+   "foco": [
+    4.45,
+    1.45,
+    -2.8
+   ]
+  },
+  "insertos": [
+   {
+    "a": 160,
+    "b": 206,
+    "tipo": "papel",
+    "titulo": "Louvre staff",
+    "giro": 6,
+    "pasos": [
+     {
+      "f": 161,
+      "texto": "Vincenzo Peruggia",
+      "sub": "Glass fitter"
+     },
+     {
+      "f": 185,
+      "sello": "Hiding",
+      "color": "#2a5aa8"
+     }
+    ]
+   }
+  ]
+ },
+ "t4": {
+  "variante": 1,
+  "actores": {
+   "peruggia": {
+    "x": -1.4,
+    "z": -2.7,
+    "mira": 0
+   }
+  },
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     -1.2,
+     1.5,
+     0.9
+    ],
+    "look": [
+     -1.4,
+     1.35,
+     -3.0
+    ],
+    "fov": 44
+   },
+   {
+    "u": 1,
+    "pos": [
+     -1.35,
+     1.45,
+     -0.7
+    ],
+    "look": [
+     -1.4,
+     1.35,
+     -3.0
+    ],
+    "fov": 42
+   }
+  ],
+  "dof": {
+   "cInf": 7,
+   "foco": [
+    -1.4,
+    1.3,
+    -2.7
+   ]
+  },
+  "zooms": [
+   {
+    "f": 284,
+    "k": 0.1,
+    "hasta": 309,
+    "foco": "cara:peruggia"
+   },
+   {
+    "f": 319,
+    "k": 0.16,
+    "foco": "cara:peruggia"
+   }
+  ],
+  "lineas": [
+   {
+    "f": 284,
+    "d": 12
+   }
+  ]
+ },
+ "t5": {
+  "variante": 1,
+  "actores": {
+   "peruggia": {
+    "x": 4.6,
+    "z": -2.8,
+    "mira": 1
+   },
+   "fontanero": {
+    "x": -6.5,
+    "z": 4.0,
+    "mira": 1
+   }
+  },
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     3.4,
+     1.5,
+     -0.4
+    ],
+    "look": [
+     5.0,
+     1.3,
+     -3.2
+    ],
+    "fov": 42
+   },
+   {
+    "u": 1,
+    "pos": [
+     3.75,
+     1.45,
+     -1.0
+    ],
+    "look": [
+     5.0,
+     1.3,
+     -3.2
+    ],
+    "fov": 40
+   }
+  ],
+  "dof": {
+   "cInf": 7,
+   "foco": [
+    4.6,
+    1.45,
+    -2.8
+   ]
+  },
+  "zooms": [
+   {
+    "f": 352,
+    "k": 0.2,
+    "foco": "cara:peruggia"
+   }
+  ],
+  "lineas": [
+   {
+    "f": 352,
+    "d": 14
+   }
+  ]
+ },
+ "t6": {
+  "variante": 3,
+  "actores": {
+   "peruggia": {
+    "x": 4.2,
+    "z": -2.5,
+    "mira": 1
+   },
+   "fontanero": {
+    "x": 5.25,
+    "z": -2.95,
+    "mira": -1
+   }
+  },
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     3.5,
+     1.5,
+     0.4
+    ],
+    "look": [
+     4.8,
+     1.3,
+     -3.2
+    ],
+    "fov": 44
+   },
+   {
+    "u": 1,
+    "pos": [
+     3.9,
+     1.45,
+     -0.3
+    ],
+    "look": [
+     4.8,
+     1.3,
+     -3.2
+    ],
+    "fov": 42
+   }
+  ],
+  "dof": {
+   "cInf": 7,
+   "foco": [
+    4.8,
+    1.45,
+    -2.8
+   ]
+  },
+  "zooms": [
+   {
+    "f": 378,
+    "k": 0.16,
+    "hasta": 403,
+    "foco": "cara:fontanero"
+   },
+   {
+    "f": 406,
+    "k": 0.12,
+    "foco": "cara:peruggia"
+   }
+  ]
+ },
+ "t7": {
+  "variante": 1,
+  "actores": {
+   "guardia": {
+    "x": -0.55,
+    "z": -2.6,
+    "mira": 0,
+    "accion": "quieto"
+   }
+  },
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     -0.9,
+     1.45,
+     1.4
+    ],
+    "look": [
+     -1.1,
+     1.4,
+     -3.0
+    ],
+    "fov": 44
+   },
+   {
+    "u": 1,
+    "pos": [
+     -1.0,
+     1.4,
+     0.4
+    ],
+    "look": [
+     -1.1,
+     1.4,
+     -3.0
+    ],
+    "fov": 42
+   }
+  ],
+  "dof": {
+   "cInf": 6,
+   "foco": [
+    -0.55,
+    1.45,
+    -2.6
+   ]
+  },
+  "zooms": [
+   {
+    "f": 423,
+    "k": 0.12,
+    "foco": "cara:guardia"
+   }
+  ],
+  "insertos": [
+   {
+    "a": 435,
+    "b": 476,
+    "tipo": "papel",
+    "titulo": "Guard report",
+    "giro": -5,
+    "pasos": [
+     {
+      "f": 436,
+      "texto": "Nothing unusual",
+      "sub": "Monday"
+     },
+     {
+      "f": 460,
+      "sello": "Really?"
+     }
+    ]
+   }
+  ]
+ },
+ "t8": {
+  "insertos": [
+   {
+    "a": 484,
+    "b": 527,
+    "tipo": "periodico",
+    "titulo": "Le Petit Courrier",
+    "pasos": [
+     {
+      "f": 485,
+      "texto": "Mona Lisa stolen!",
+      "sub": "The thief walked out of the museum"
+     }
+    ]
+   }
+  ]
+ },
+ "t9": {
+  "variante": 1,
+  "actores": {
+   "guardia": {
+    "x": -2.5,
+    "z": -2.7,
+    "mira": 1
+   },
+   "visita": {
+    "x": -1.05,
+    "z": -2.45,
+    "mira": -1
+   },
+   "gente1": {
+    "x": -0.35,
+    "z": -2.05,
+    "mira": -1
+   },
+   "gente2": {
+    "x": 0.35,
+    "z": -1.65,
+    "mira": -1
+   },
+   "gente3": {
+    "x": 1.05,
+    "z": -1.25,
+    "mira": -1
+   },
+   "gente4": {
+    "x": 1.75,
+    "z": -0.85,
+    "mira": -1
+   }
+  },
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     2.8,
+     2.0,
+     3.0
+    ],
+    "look": [
+     -0.6,
+     1.4,
+     -2.8
+    ],
+    "fov": 46
+   },
+   {
+    "u": 1,
+    "pos": [
+     1.8,
+     1.75,
+     1.8
+    ],
+    "look": [
+     -0.9,
+     1.45,
+     -2.9
+    ],
+    "fov": 44
+   }
+  ],
+  "dof": {
+   "cInf": 5,
+   "foco": [
+    -0.35,
+    1.45,
+    -2.05
+   ]
+  },
+  "zooms": [
+   {
+    "f": 546,
+    "k": 0.1
+   }
+  ],
+  "insertos": [
+   {
+    "a": 562,
+    "b": 606,
+    "tipo": "cartel",
+    "titulo": "Queue",
+    "giro": 5,
+    "pasos": [
+     {
+      "f": 563,
+      "texto": "Mona Lisa",
+      "sub": "Queue: 2 hours"
+     },
+     {
+      "f": 585,
+      "sello": "Empty!"
+     }
+    ]
+   }
+  ]
+ },
+ "t10": {
+  "zooms": [
+   {
+    "f": 625,
+    "k": 0.14,
+    "foco": "cara:picasso"
+   }
+  ],
+  "insertos": [
+   {
+    "a": 635,
+    "b": 667,
+    "tipo": "papel",
+    "titulo": "Police report",
+    "pasos": [
+     {
+      "f": 636,
+      "texto": "Pablo Picasso"
+     },
+     {
+      "f": 643,
+      "sello": "Suspect"
+     }
+    ]
+   }
+  ]
+ },
+ "t11": {
+  "actores": {
+   "inspector": {
+    "x": -1.1,
+    "z": -1.2,
+    "mira": 1
+   },
+   "peruggia": {
+    "x": 0.2,
+    "z": -1.7,
+    "mira": -1
+   }
+  },
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     -0.3,
+     1.55,
+     2.6
+    ],
+    "look": [
+     0.1,
+     1.15,
+     -1.6
+    ],
+    "fov": 46
+   },
+   {
+    "u": 1,
+    "pos": [
+     -0.1,
+     1.5,
+     1.8
+    ],
+    "look": [
+     0.15,
+     1.15,
+     -1.6
+    ],
+    "fov": 45
+   }
+  ],
+  "dof": {
+   "cInf": 6,
+   "foco": [
+    -1.1,
+    1.45,
+    -1.2
+   ]
+  },
+  "zooms": [
+   {
+    "f": 677,
+    "k": 0.1,
+    "foco": "cara:inspector"
+   }
+  ],
+  "insertos": [
+   {
+    "a": 684,
+    "b": 715,
+    "tipo": "papel",
+    "titulo": "Suspect list",
+    "giro": -6,
+    "pasos": [
+     {
+      "f": 685,
+      "texto": "V. Peruggia",
+      "sub": "Former Louvre worker"
+     },
+     {
+      "f": 702,
+      "sello": "Checked",
+      "color": "#2a8a3a"
+     }
+    ]
+   }
+  ]
+ },
+ "t12": {
+  "actores": {
+   "inspector": {
+    "x": -0.9,
+    "z": -1.2,
+    "mira": -1
+   },
+   "peruggia": {
+    "x": 0.3,
+    "z": -1.8,
+    "mira": 1
+   }
+  },
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     -0.2,
+     1.5,
+     2.2
+    ],
+    "look": [
+     0.2,
+     1.15,
+     -1.6
+    ],
+    "fov": 46
+   },
+   {
+    "u": 0.55,
+    "pos": [
+     0.1,
+     1.45,
+     1.5
+    ],
+    "look": [
+     0.4,
+     1.1,
+     -1.6
+    ],
+    "fov": 45,
+    "curva": "salida"
+   },
+   {
+    "u": 1,
+    "pos": [
+     1.0,
+     1.05,
+     -0.25
+    ],
+    "look": [
+     1.25,
+     0.65,
+     -1.65
+    ],
+    "fov": 40
+   }
+  ],
+  "dof": {
+   "cInf": 6,
+   "foco": [
+    1.25,
+    0.75,
+    -1.6
+   ]
+  },
+  "zooms": [
+   {
+    "f": 735,
+    "k": 0.1,
+    "hasta": 766,
+    "foco": "cara:inspector"
+   },
+   {
+    "f": 797,
+    "k": 0.12,
+    "foco": [
+     1.25,
+     0.75,
+     -1.6
+    ]
+   }
+  ],
+  "lineas": [
+   {
+    "f": 779,
+    "d": 14
+   }
+  ]
+ },
+ "t13": {
+  "zooms": [
+   {
+    "f": 867,
+    "k": 0.14,
+    "hasta": 894,
+    "foco": "cara:peruggia"
+   }
+  ],
+  "insertos": [
+   {
+    "a": 896,
+    "b": 936,
+    "tipo": "telegrama",
+    "pasos": [
+     {
+      "f": 897,
+      "texto": "Mona Lisa found. Thief caught."
+     }
+    ]
+   }
+  ]
+ },
+ "t14": {
+  "variante": 4,
+  "actores": {
+   "visita": {
+    "x": -2.7,
+    "z": -2.5,
+    "mira": 1
+   },
+   "gente1": {
+    "x": -0.2,
+    "z": -2.4,
+    "mira": -1
+   },
+   "gente5": {
+    "x": -3.4,
+    "z": -1.8,
+    "mira": 1
+   },
+   "gente3": {
+    "x": 0.5,
+    "z": -1.8,
+    "mira": -1
+   },
+   "guardia": {
+    "x": -4.2,
+    "z": -2.8,
+    "mira": 1
+   }
+  },
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     0.8,
+     2.0,
+     3.4
+    ],
+    "look": [
+     -1.2,
+     1.5,
+     -3.2
+    ],
+    "fov": 46
+   },
+   {
+    "u": 0.75,
+    "pos": [
+     -0.6,
+     1.8,
+     0.6
+    ],
+    "look": [
+     -1.35,
+     1.65,
+     -3.4
+    ],
+    "fov": 44,
+    "curva": "salida"
+   },
+   {
+    "u": 1,
+    "pos": [
+     -1.4,
+     1.75,
+     -1.45
+    ],
+    "look": [
+     -1.4,
+     1.73,
+     -3.6
+    ],
+    "fov": 42
+   }
+  ],
+  "dof": {
+   "cInf": 5,
+   "foco": [
+    -1.4,
+    1.75,
+    -3.55
+   ]
+  },
+  "insertos": [
+   {
+    "a": 964,
+    "b": 1032,
+    "tipo": "cartel",
+    "titulo": "Mona Lisa",
+    "giro": -6,
+    "pasos": [
+     {
+      "f": 965,
+      "texto": "Meh"
+     },
+     {
+      "f": 971,
+      "tachar": true
+     },
+     {
+      "f": 1011,
+      "texto": "Most famous",
+      "sub": "painting on Earth"
+     }
+    ]
+   }
+  ]
+ }
+}

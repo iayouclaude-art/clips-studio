@@ -89,7 +89,10 @@ def main():
     tokens = [t for f in g["frases"] for t in f.get("voz", f["texto"]).split() if t]
     es_tag = lambda t: t.startswith("[") and t.endswith("]")
     palabras_guion = [t for f in g["frases"] for t in f["texto"].split() if t]
-    if [t for t in tokens if not es_tag(t)] != palabras_guion:
+    # "voz" puede cambiar MAYÚSCULAS y puntuación («STOLE it!»), no las palabras; en palabras.json va el texto del guion
+    import re
+    norm = lambda t: re.sub(r"[^\w']", "", t.lower())
+    if [norm(t) for t in tokens if not es_tag(t)] != [norm(t) for t in palabras_guion]:
         sys.exit('el campo "voz" de alguna frase no coincide con su "texto" (quitando las etiquetas)')
     texto = " ".join(tokens)
     tmp = tempfile.mkdtemp()
@@ -165,7 +168,7 @@ def main():
                 continue
             idx = list(range(i, i + len(tok)))
             letras = [k for k in idx if chars[k] not in PUNT] or idx
-            pal.append((tok, c0[letras[0]], c1[letras[-1]]))
+            pal.append((palabras_guion[len(pal)], c0[letras[0]], c1[letras[-1]]))
             i += len(tok) + 1
     # acortar silencios largos entre palabras: se quita el exceso del centro del hueco (fundido de 8 ms)
     cortes = []

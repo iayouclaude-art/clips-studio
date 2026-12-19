@@ -29,6 +29,8 @@ GAP = 0.10  # silencio entre oraciones: casi de corrido, como pide la skill
 LECTURA = {
     "1925,": "nineteen-twenty-five,",
     "1925": "nineteen-twenty-five",
+    "1911.": "nineteen-eleven.",
+    "1911,": "nineteen-eleven,",
 }
 LECTURA_ES = {
     "1925,": "mil-novecientos-veinticinco,",
