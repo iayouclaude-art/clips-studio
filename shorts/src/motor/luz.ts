@@ -41,12 +41,12 @@ const INTERIOR_NIGHT: LightPreset = {
   fog: '#2a2230', fogNear: 20, fogFar: 120,
 };
 // el museo cerrado de noche (19-12-2026): con la luna azul de los exteriores el Louvre salía todo azul y al usuario no
-// le gustó; ahora es penumbra neutra, un poco cálida, y las paredes rojas siguen viéndose rojas
+// le gustó; pidió «oscuro, sin luz»: oscuridad neutra (ni azul ni naranja), sin focos, y los personajes legibles
 const MUSEUM_NIGHT: LightPreset = {
   ...LIGHTS.day,
   az: 100, el: 55,
-  lit: [0.95, 0.88, 0.8], shade: [0.2, 0.19, 0.24], lift: [0.04, 0.04, 0.05], term: 0.2,
-  charTint: [1.0, 0.96, 0.9], charShade: 0.85, actorShadow: false,
+  lit: [0.6, 0.58, 0.57], shade: [0.11, 0.11, 0.12], lift: [0.03, 0.03, 0.03], term: 0.2,
+  charTint: [0.94, 0.93, 0.92], charShade: 0.82, actorShadow: false,
   fog: '#2a2628', fogNear: 20, fogFar: 120,
 };
 const STORM: LightPreset = {

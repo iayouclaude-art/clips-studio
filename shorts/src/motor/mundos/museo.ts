@@ -68,8 +68,8 @@ const PARQUET = () =>
 const CLARABOYA = (noche: boolean) =>
   ctex('claraboya' + noche, 512, 512, (g) => {
     const gr = g.createRadialGradient(256, 256, 30, 256, 256, 360);
-    gr.addColorStop(0, noche ? '#3e4552' : '#fffaf0');
-    gr.addColorStop(1, noche ? '#1a1d24' : '#e6ecf2');
+    gr.addColorStop(0, noche ? '#1c1e24' : '#fffaf0');
+    gr.addColorStop(1, noche ? '#0c0d10' : '#e6ecf2');
     g.fillStyle = gr;
     g.fillRect(0, 0, 512, 512);
     g.strokeStyle = noche ? '#0c1222' : '#5a5e66';
@@ -271,15 +271,13 @@ export function museo(M: Mundo, v: number, noche: boolean) {
   R.add(vidrio);
   caja(R, 9.3, 0.2, 0.3, oro, 0, H - 0.2, 2.2 - 4.6);
   caja(R, 9.3, 0.2, 0.3, oro, 0, H - 0.2, 2.2 + 4.6);
-  // luz de la claraboya: rayos que bajan sobre la pared del fondo y un halo grande
-  const tono = noche ? '#d6d0e0' : '#fff2d2';
+  // luz de la claraboya (solo de día): rayos que bajan sobre la pared del fondo y un halo grande. De noche el museo
+  // está a oscuras, sin ninguna luz (pedido del usuario el 19-12-2026: la luna azul lo ponía todo azul)
   if (!noche) {
     for (const [rx, k] of [[-3.2, 0.12], [0.6, 0.15], [3.8, 0.1]] as const) rayo(R, rx, H - 2.8, zb + 1.6, 2.2, 5.6, '#fff0c8', k, -0.35, 0.15);
-  } else {
-    rayo(R, -0.8, H - 2.8, zb + 1.8, 3.0, 5.6, '#7a96ff', 0.08, -0.35, 0.1);
+    halo(R, 0, H - 0.6, 2.2, '#fff2d2', 7, 0.5);
+    halo(R, -1.4, 3.2, zb + 0.3, '#fff2d2', 4.5, 0.22);
   }
-  halo(R, 0, H - 0.6, 2.2, tono, 7, noche ? 0.35 : 0.5);
-  halo(R, -1.4, 3.2, zb + 0.3, tono, 4.5, noche ? 0.18 : 0.22);
 
   // ---- pared del fondo: cuadros de suelo a techo y la Mona Lisa pequeña entre ellos ----
   const MX = -1.4;
@@ -347,7 +345,7 @@ export function museo(M: Mundo, v: number, noche: boolean) {
   const pomo = mesh(new THREE.SphereGeometry(0.04, 10, 8), oro);
   pomo.position.set(PW - 0.12, 1.05, 0.1);
   bis.add(pomo);
-  if (puertaAbierta) halo(R, PX - 0.1, 1.2, zb + 0.4, noche ? '#ffb860' : '#ffe0a0', 1.4, 0.3);
+  if (puertaAbierta && !noche) halo(R, PX - 0.1, 1.2, zb + 0.4, '#ffe0a0', 1.4, 0.3);
 
   // ---- paredes laterales: más cuadros ----
   for (const sx of [-1, 1]) {
@@ -375,14 +373,6 @@ export function museo(M: Mundo, v: number, noche: boolean) {
       l.position.set(bx + lx, 0.18, 2.0 + lz);
       R.add(l);
     }
-  }
-  // de noche: un farol de gas junto a la puerta (la única luz cálida)
-  if (noche) {
-    const farol = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), glow('#ffc870'));
-    farol.position.set(PX + 0.95, 2.3, zb + 0.25);
-    R.add(farol);
-    caja(R, 0.04, 0.3, 0.2, oro, PX + 0.95, 2.05, zb + 0.1);
-    halo(R, PX + 0.95, 2.3, zb + 0.3, '#ffb85a', 2.4, 0.7);
   }
   for (const o of R.children) if ((o as THREE.Mesh).isMesh && (o as THREE.Mesh).geometry.type === 'PlaneGeometry') o.castShadow = false;
 }

@@ -45,8 +45,8 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
 - **Público:** para «miles de personas», 4–6 figurantes en el reparto (`gente1`…`gente5`, ropa de la época), cada uno
   con su gesto; en los retoques se colocan en fila o en corro.
 - Lugares nuevos: `museo` (Louvre 1911; variantes 4 con la Mona Lisa, 1 pared vacía con los cuatro ganchos, 2/3 con
-  la puerta del almacén entreabierta; de noche, penumbra neutra `museum_night`: con luz de luna azul el usuario lo
-  vio «todo azul») y `buhardilla` (cuarto del ladrón con el baúl y la
+  la puerta del almacén entreabierta; de noche, `museum_night`: a oscuras y sin ninguna luz, ni
+  claraboya ni farol; con luz de luna azul el usuario lo vio «todo azul» y pidió «oscuro, sin luz») y `buhardilla` (cuarto del ladrón con el baúl y la
   Mona Lisa asomando).
 - Lugares de trenes (`src/motor/mundos/tren.ts`, 19-12-2026): `anden` (andén japonés con marquesina, cartel de
   estación, panel de salidas, máquina expendedora; variante par con un tren de tres coches), `cabina` (variante par:
