@@ -9,6 +9,9 @@ import { CLOUDS, PRESETS, SKIES, type Luz } from '../luz';
 import type { Clima } from '../tipos';
 import { hh, ponerAgua } from './kit';
 
+/** Aspecto del escenario (no toca a los personajes): luz × mundo, sombras × sombra, saturación × sat */
+export const LOOK = { mundo: 0.72, sombra: 0.85, sat: 1.3 };
+
 const SKY_VS = 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
 const SKY_FS = `uniform vec3 c0, c1, c2, c3, c4; uniform vec4 e; varying vec3 vP;
   void main(){ float el = asin(clamp(normalize(vP).y, -1.0, 1.0));
@@ -169,14 +172,17 @@ export class Mundo {
     sc.updateProjectionMatrix();
     this.sun.shadow.bias = L.bias;
     this.sun.shadow.normalBias = L.normalBias * (R / 12);
-    TONE.uLitCol.value.set(L.lit[0] * k, L.lit[1] * k, L.lit[2] * k);
-    TONE.uShadeCol.value.set(L.shade[0] * k, L.shade[1] * k, L.shade[2] * k);
-    TONE.uShadeLift.value.set(...L.lift);
+    // LOOK: escenario más hondo y con más color, con los personajes igual de claros (medido en la referencia:
+    // brillo mediano 0.40 y saturación 0.375; nosotros 0.59 y 0.33 antes del color final)
+    const km = k * LOOK.mundo;
+    TONE.uLitCol.value.set(L.lit[0] * km, L.lit[1] * km, L.lit[2] * km);
+    TONE.uShadeCol.value.set(L.shade[0] * km * LOOK.sombra, L.shade[1] * km * LOOK.sombra, L.shade[2] * km * LOOK.sombra);
+    TONE.uShadeLift.value.set(L.lift[0] * LOOK.mundo, L.lift[1] * LOOK.mundo, L.lift[2] * LOOK.mundo);
     TONE.uLambert.value = L.lambert;
     TONE.uSideK.value = L.sideK;
     TONE.uTerm.value = L.term;
     TONE.uBounce.value.set(luz === 'golden' ? 0.04 : 0, luz === 'golden' ? 0.02 : 0, 0);
-    TONE.uSat.value = 0.9;
+    TONE.uSat.value = 0.9 * LOOK.sat;
     const kc = Math.min(k, 1.4);
     CHAR.uCharTint.value.set(L.charTint[0] * kc, L.charTint[1] * kc, L.charTint[2] * kc);
     CHAR.uCharShade.value = L.charShade;

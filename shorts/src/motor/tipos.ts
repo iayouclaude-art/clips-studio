@@ -89,6 +89,8 @@ export interface Efecto {
 }
 
 export interface Toma {
+  /** líneas de velocidad (rayas blancas hacia el centro, en pantalla) en los momentos de susto: desde f, d cuadros */
+  lineas?: { f: number; d?: number }[];
   id: string;
   /** cuadros [a, b) */
   a: number;
@@ -107,7 +109,9 @@ export interface Toma {
   golpes?: number[];
   /** zoom de golpe sobre una palabra (estilo referencia): el fov se cierra un k (0..1) en 8 cuadros con curva
    *  'salida' y se mantiene; con `hasta` vuelve suave en 12 cuadros (para tomas que siguen en continuo) */
-  zooms?: { f: number; k: number; hasta?: number }[];
+  /** foco: adónde se lanza la cámara durante el golpe (como la referencia: de plano medio a la cara o al objeto en
+   *  ~15 cuadros). Un punto [x, y, z] del mundo o 'cara:<personaje>' para la cara de un actor de la toma. */
+  zooms?: { f: number; k: number; hasta?: number; foco?: V3 | string }[];
   /** zoom grande de la toma (medido en la referencia: +60…+160 % en ~30 cuadros): 'in' acerca a la cara del foco,
    *  'out' arranca en la cara y abre hasta el plano planeado */
   zoom?: 'in' | 'out';

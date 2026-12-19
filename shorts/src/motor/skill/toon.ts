@@ -638,7 +638,7 @@ const glassesOn = (p: Pen, o: Outfit, cx: number, cy: number, W: number, facing:
 };
 
 /** sombreros que la skill no trae (casco, vaquero, mago, chef, fiesta, pirata, boina, birrete, policía, bombero, gorro) */
-const GENERIC_HATS = new Set(["helmet", "cowboy", "wizard", "chef", "party", "pirate", "beret", "grad", "police", "fire", "beanie", "turban", "bicorne", "tricorne"]);
+const GENERIC_HATS = new Set(["helmet", "cowboy", "wizard", "chef", "party", "pirate", "beret", "grad", "police", "fire", "beanie", "turban", "bicorne", "tricorne", "fedora"]);
 const hatGeneric = (p: Pen, o: Outfit, H: Blob, cx: number, hc: number, light: number, ow: number, side: boolean) => {
   if (!o.hat || !GENERIC_HATS.has(o.hat)) return;
   const W = 2 * H.a, HH = 2 * H.b, u = W / 100, crown = hc - H.b, col = o.hatColor ?? "#3a3d47", a = H.rot, deg = (a * 180) / Math.PI;
@@ -709,6 +709,12 @@ const hatGeneric = (p: Pen, o: Outfit, H: Blob, cx: number, hc: number, light: n
         p.ell(bx, by, 8 * u, 8 * u, "#f4efe4", 0);
         p.ell(bx, by, 4 * u, 4 * u, "#c0353a", 0);
       } else p.stroke(R(pts.slice(1, 4)), 3 * u, "#e8c45a");
+    } break;
+    case "fedora": { // sombrero de fieltro de los años 30: ala media, copa con hendidura y cinta oscura
+      const yb = crown + 0.26 * HH, band = mul(col, [0.42, 0.4, 0.4]);
+      brim(yb, 0.72 * W, 0.08 * HH, mul(col, [0.86, 0.86, 0.86]));
+      fill([[cx - 0.35 * W + sx, yb], [cx - 0.33 * W + sx, yb - 0.34 * HH], [cx - 0.14 * W + sx, yb - 0.42 * HH], [cx + sx, yb - 0.35 * HH], [cx + 0.14 * W + sx, yb - 0.42 * HH], [cx + 0.33 * W + sx, yb - 0.34 * HH], [cx + 0.35 * W + sx, yb]], col, 0.35 * W);
+      fill([[cx - 0.35 * W + sx, yb], [cx - 0.345 * W + sx, yb - 0.1 * HH], [cx + 0.345 * W + sx, yb - 0.1 * HH], [cx + 0.35 * W + sx, yb]], band, 0.35 * W);
     } break;
     case "pirate": {
       const yb = crown + 0.24 * HH, c = o.hatColor ?? "#1f1c24";

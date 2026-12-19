@@ -38,7 +38,17 @@ def ff(*a):
 VIVO = "curves=all='0/0.02 0.103/0.15 0.241/0.47 0.6/0.8 0.802/0.94 1/1',eq=saturation=1.22:contrast=1.04,unsharp=5:5:0.9:5:5:0.0"
 
 
+# Medido el 19-12-2026 en un short de la referencia de 1,2 M de visitas: p5 0.15 · p50 0.40 · p95 0.84 · saturación
+# 0.375. «vivo» dejaba nuestro vídeo en p50 0.82 y saturación 0.22 (pálido, lavado): el usuario lo vio «brillante».
+# Con --ref la mediana va a 0.46 (algo más clara que la referencia, que era casi todo interiores de noche).
+META_REF = {'p5': 0.15, 'p50': 0.46, 'p95': 0.86, 'croma': 30.0, 'sat_max': 0.42}
+
+
 def main():
+    if '--ref' in sys.argv:
+        global META
+        META = META_REF
+        sys.argv = [a for a in sys.argv if a != '--ref']
     if '--vivo' in sys.argv:
         ent, sal = [a for a in sys.argv[1:] if a != '--vivo'][:2]
         ff('-i', ent, '-vf', VIVO, '-c:v', 'libx264', '-crf', '12', '-preset', 'medium', '-pix_fmt', 'yuv420p', sal)

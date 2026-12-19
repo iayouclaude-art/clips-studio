@@ -19,7 +19,11 @@
     "chaqueta": "#34507a",
     "pantalon": "#2a3446",
     "botones": "#d8c8a0",
-    "zapatos": "#1f1a17"
+    "zapatos": "#1f1a17",
+    "cuello": "#f4efe4",
+    "solapas": true,
+    "corbata": "#b8322c",
+    "panuelo": "#f4efe4"
    }
   },
   {
@@ -32,7 +36,12 @@
     "chaqueta": "#8a5a34",
     "pantalon": "#3a3440",
     "botones": "#e8d8b0",
-    "zapatos": "#2a1f18"
+    "zapatos": "#2a1f18",
+    "cuello": "#f4efe4",
+    "solapas": true,
+    "pajarita": "#2a4a7a",
+    "sombrero": "fedora",
+    "colorSombrero": "#5a4632"
    }
   },
   {
@@ -47,7 +56,9 @@
     "pantalon": "#3a5a8a",
     "cara": "bigote",
     "colorPelo": "#5a3a24",
-    "zapatos": "#3a2a1f"
+    "zapatos": "#3a2a1f",
+    "cuello": "#f4efe4",
+    "delantal": "#f1ece0"
    }
   },
   {
@@ -61,7 +72,12 @@
     "pantalon": "#26262c",
     "cara": "bigote",
     "botones": "#e8c45a",
-    "zapatos": "#1a1a1a"
+    "zapatos": "#1a1a1a",
+    "cuello": "#f4efe4",
+    "solapas": true,
+    "corbata": "#2a2a30",
+    "sombrero": "fedora",
+    "colorSombrero": "#2a2a30"
    }
   }
  ],

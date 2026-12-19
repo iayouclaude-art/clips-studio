@@ -77,16 +77,18 @@ export function encuadrar(sujetos: Sujeto[], e: Encuadre): { ini: Omit<ClaveCam,
   const az = Math.max(-38, Math.min(38, e.az));
   const L = e.lado;
   switch (e.mov) {
+    // movimientos dentro de la toma, el doble o el triple que antes: la referencia recorre la escena (acercamientos de
+    // +100 %, órbitas y grúas grandes); el desenfoque de movimiento del motor evita los tirones
     case 'acercar':
-      return { ini: at(az, d * 1.16, camY + 0.08), fin: at(az, d * 0.9, camY - 0.04) };
+      return { ini: at(az, d * 1.55, camY + 0.3), fin: at(az, d * 0.82, camY - 0.08) };
     case 'alejar':
-      return { ini: at(az, d * 0.92, camY - 0.05), fin: at(az, d * 1.18, camY + 0.12) };
+      return { ini: at(az, d * 0.8, camY - 0.1), fin: at(az, d * 1.5, camY + 0.45) };
     case 'orbita':
-      return { ini: at(az - 9 * L, d, camY), fin: at(az + 9 * L, d * 0.96, camY) };
+      return { ini: at(az - 24 * L, d * 1.05, camY + 0.2), fin: at(az + 20 * L, d * 0.92, camY) };
     case 'grua':
-      return { ini: at(az, d * 1.04, camY - 0.45 * L), fin: at(az, d * 0.97, camY + 0.45 * L) };
+      return { ini: at(az, d * 1.15, camY - 0.6 * L), fin: at(az, d * 0.95, camY + 1.3 * L) };
     case 'lateral':
-      return { ini: at(az, d, camY, -0.55 * L, -0.25 * L), fin: at(az, d * 0.95, camY, 0.55 * L, 0.25 * L) };
+      return { ini: at(az, d * 1.05, camY, -1.5 * L, -0.5 * L), fin: at(az, d * 0.9, camY, 1.5 * L, 0.5 * L) };
   }
 }
 

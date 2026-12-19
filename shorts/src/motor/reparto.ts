@@ -27,7 +27,8 @@ export type Sombrero =
   | 'militar'
   | 'turbante'
   | 'bicornio'
-  | 'tricornio';
+  | 'tricornio'
+  | 'fedora';
 export type Cara = 'nada' | 'bigote' | 'barba' | 'gafas' | 'gafas_sol';
 export type Extra = 'nada' | 'capa' | 'espada' | 'fusil' | 'lanza_escudo';
 
@@ -51,6 +52,13 @@ export interface Rasgos {
   colorExtra: string;
   botones?: string;
   cinturon?: string;
+  /** detalle de vestuario (como la referencia): cuello de camisa, solapas, corbata o pajarita, pañuelo, delantal */
+  cuello?: string;
+  solapas?: boolean;
+  corbata?: string;
+  pajarita?: string;
+  panuelo?: string;
+  delantal?: string;
 }
 
 /** estatura dibujada por la skill (m) a escala 1, por complexión */
@@ -78,6 +86,7 @@ const HAT: Record<Sombrero, string | null> = {
   turbante: 'turban',
   bicornio: 'bicorne',
   tricornio: 'tricorne',
+  fedora: 'fedora',
 };
 const HAIR: Record<Pelo, HairStyle | null> = {
   ninguno: null,
@@ -118,6 +127,12 @@ export function vestuario(r: Rasgos): { outfit: Outfit; build: Build } {
   if (r.vestido) o.dress = r.chaqueta;
   if (r.botones) o.buttons = r.botones;
   if (r.cinturon) o.belt = r.cinturon;
+  if (r.cuello) o.collar = r.cuello;
+  if (r.solapas) o.lapels = true;
+  if (r.corbata) o.tie = r.corbata;
+  if (r.pajarita) o.bow = r.pajarita;
+  if (r.panuelo) o.pocket = r.panuelo;
+  if (r.delantal) o.apron = r.delantal;
   const pelo = r.edad === 'mayor' && r.colorPelo === '#4a3426' ? '#d9d6d2' : r.colorPelo;
   const hs = HAIR[r.pelo];
   const hat = HAT[r.sombrero];

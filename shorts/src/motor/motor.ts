@@ -13,7 +13,7 @@ import { bodyFront, bodySide, fxBurst, fxPuff, fxSplash, fxStars, type Pen } fro
 import { Actor, Fx, Pool, blob, light2D, tier, type Stage } from './skill/troop';
 import { NOINK } from './skill/ink';
 import { CadenaSkill } from './post';
-import { camAt } from './camara';
+import { camAt, velPantalla } from './camara';
 import { GRADE_OF, PRESETS, luzDe, solDeToma, type Luz } from './luz';
 import { crearMundo } from './mundos/lugares';
 import type { Mundo } from './mundos/base';
@@ -105,6 +105,9 @@ export interface OpcMotor {
   /** cuántos escenarios guardar construidos */
   cache?: number;
 }
+
+/** tiempo de obturación del desenfoque de movimiento, en cuadros (0.5 = media vuelta, como el cine) */
+const OBTURADOR = 0.5;
 
 export class Motor {
   /** lienzo final (2D): imagen 3D + fundidos + cifra */
@@ -225,17 +228,31 @@ export class Motor {
       return;
     }
     const capas = capasEn(p, f);
-    capas.forEach((c, k) => {
-      this.dibujarToma(p, p.tomas[c.i], f, k);
-      g.save();
-      g.globalAlpha = c.alpha;
-      // color de la referencia (medido): más saturación (.38 → .42) y algo menos de contraste (.21 → .18)
-      g.filter = 'saturate(1.16) contrast(0.93) brightness(1.02)';
-      g.drawImage(this.gl.domElement, 0, 0, this.W, this.H);
-      g.restore();
-    });
+    // desenfoque de movimiento: si la cámara corre, el cuadro es la media de varias tomas dentro del tiempo de
+    // obturación (media vuelta: de f-0.25 a f+0.25), como una cámara de verdad. Así los movimientos rápidos de la
+    // referencia (100–230 px/cuadro) se ven suaves y no a tirones.
+    const n = this.muestras(p.tomas[capas[capas.length - 1].i], f);
+    if (n <= 1) this.dibujarCapas(p, capas, f, g);
+    else {
+      if (!this.acum) {
+        this.acum = document.createElement('canvas');
+        this.acum.width = this.W;
+        this.acum.height = this.H;
+      }
+      const a = this.acum.getContext('2d')!;
+      for (let i = 0; i < n; i++) {
+        const fi = f + (i / (n - 1) - 0.5) * OBTURADOR;
+        a.clearRect(0, 0, this.W, this.H);
+        this.dibujarCapas(p, capas, f, a, fi);
+        g.save();
+        g.globalAlpha = 1 / (i + 1);
+        g.drawImage(this.acum, 0, 0);
+        g.restore();
+      }
+    }
     const top = p.tomas[capas[capas.length - 1].i];
     this.ambiente(top, f);
+    this.lineasVelocidad(top, f);
     const blanco = destelloEn(p, f);
     if (blanco > 0) {
       g.save();
@@ -246,6 +263,64 @@ export class Motor {
     }
     // cifra arriba del cuadro (de la toma que está encima)
     for (const c of capas) this.cifra(p.tomas[c.i], f, c.alpha);
+  }
+
+  private acum: HTMLCanvasElement | null = null;
+
+  /** fc: instante de la cámara (puede ser fraccionario para el desenfoque); el resto del cuadro va con f */
+  private dibujarCapas(p: Proyecto, capas: ReturnType<typeof capasEn>, f: number, g: CanvasRenderingContext2D, fc = f) {
+    capas.forEach((c, k) => {
+      this.dibujarToma(p, p.tomas[c.i], f, k, fc);
+      g.save();
+      g.globalAlpha = c.alpha;
+      // color de la referencia (medido): más saturación (.38 → .42) y algo menos de contraste (.21 → .18)
+      g.filter = 'saturate(1.16) contrast(0.93) brightness(1.02)';
+      g.drawImage(this.gl.domElement, 0, 0, this.W, this.H);
+      g.restore();
+    });
+  }
+
+  /** cuántas muestras de desenfoque de movimiento necesita el cuadro: 1 si la cámara va despacio; hasta 6 si corre */
+  private muestras(t: Toma, f: number): number {
+    const a = camAt(t, f - OBTURADOR / 2);
+    const b = camAt(t, f + OBTURADOR / 2);
+    const v = velPantalla(a, b) / OBTURADOR; // px por cuadro a 1080x1920
+    if (!(v > 7)) return 1;
+    return Math.min(6, Math.max(3, Math.ceil(v / 10) + 1));
+  }
+
+  /** Líneas de velocidad de manga (la referencia las usa cuando alguien se asusta): cuñas blancas finas que entran
+   *  desde los bordes hacia el centro, distintas en cada cuadro (parpadean), con entrada y salida rápidas. */
+  private lineasVelocidad(t: Toma, f: number) {
+    for (const l of t.lineas ?? []) {
+      const d = l.d ?? 22;
+      const u = f - l.f;
+      if (u < 0 || u >= d) continue;
+      const a = Math.min(1, (u + 1) / 3) * Math.min(1, (d - u) / 6);
+      const g = this.ctx;
+      const W = this.W;
+      const H = this.H;
+      const cx = W / 2;
+      const cy = H * 0.42;
+      const R = Math.hypot(W, H);
+      let sem = (f * 9301 + 49297) % 233280;
+      const rnd = () => ((sem = (sem * 9301 + 49297) % 233280) / 233280);
+      g.save();
+      g.fillStyle = `rgba(255,255,255,${0.72 * a})`;
+      const n = 70;
+      for (let k = 0; k < n; k++) {
+        const ang = ((k + rnd() * 0.8) / n) * Math.PI * 2;
+        const r0 = H * (0.3 + rnd() * 0.16);
+        const w = (0.004 + rnd() * 0.01) * (H / 1920) * 1.0;
+        g.beginPath();
+        g.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0);
+        g.lineTo(cx + Math.cos(ang - w * 8) * R, cy + Math.sin(ang - w * 8) * R);
+        g.lineTo(cx + Math.cos(ang + w * 8) * R, cy + Math.sin(ang + w * 8) * R);
+        g.closePath();
+        g.fill();
+      }
+      g.restore();
+    }
   }
 
   /** Brillos y profundidad de la referencia: luz cálida que entra desde arriba, motas de luz desenfocadas a varias
@@ -310,13 +385,13 @@ export class Motor {
     return Math.max(0, 0.35 + 0.65 * s);
   }
 
-  private dibujarToma(p: Proyecto, t: Toma, f: number, capa: number) {
+  private dibujarToma(p: Proyecto, t: Toma, f: number, capa: number, fc = f) {
     const fps = p.fps;
     const esc = this.escenario(t);
     const M = esc.mundo;
     const cam = this.cam;
     // ---- cámara ----
-    const cf = camAt(t, f);
+    const cf = camAt(t, fc);
     cam.position.set(...cf.pos);
     cam.fov = cf.fov;
     cam.aspect = this.W / this.H;
@@ -331,7 +406,7 @@ export class Motor {
     const luz = luzDe(t.lugar, t.hora, t.clima);
     const L = PRESETS[luz];
     const sun = this.sol(t, luz);
-    const foco = new THREE.Vector3(...(t.dof.foco ?? cf.look));
+    const foco = new THREE.Vector3(...(cf.enfoque ?? t.dof.foco ?? cf.look));
     const flash = luz === 'storm' || (t.clima === 'lluvia' && t.hora === 'noche') ? relampago(f, fps) : 0;
     M.aplicar(cam, foco, sun, luz, t.clima, f / fps, flash);
 

@@ -238,14 +238,14 @@ function playa(M: Mundo, v: number) {
   }
 }
 
-function casaInterior(M: Mundo, v: number, noche: boolean) {
+function casaInterior(M: Mundo, v: number, noche: boolean, paredFija?: string) {
   const R = M.root;
   // habitación de 14 x 16 m (grande para que la cámara se mueva dentro); techo a 4 m. Paredes sin sombra: la luz del
   // sol entra como luz de ventana suave y los muebles sí proyectan sombra.
   const W = 14;
   const D = 16;
   const H = 4.2;
-  const pared = ['#e9d8c0', '#d8e4d6', '#e6d2d8', '#d6dce8'][v % 4];
+  const pared = paredFija ?? ['#e9d8c0', '#d8e4d6', '#e6d2d8', '#d6dce8'][v % 4];
   const fl = new THREE.Mesh(new THREE.PlaneGeometry(W, D).rotateX(-Math.PI / 2), lam('sueloMadera', () => ({ map: rep(SUELO_MADERA(), W / 3, D / 3) })));
   fl.position.set(0, 0, 2);
   fl.receiveShadow = true;
@@ -577,7 +577,8 @@ export function crearMundo(lugar: Lugar, variante: number, noche: boolean): Mund
       break;
     case 'mapas':
       // la misma habitación en todas las tomas (pared crema, alfombra azul): solo cambian los muebles de la oficina
-      casaInterior(M, 4, noche);
+      // pared verde oscuro con zócalo de madera (antes crema: el usuario lo vio pálido y vacío al lado de la referencia)
+      casaInterior(M, 4, noche, '#3f5e4c');
       oficinaMapas(M, variante);
       break;
     case 'agloe':

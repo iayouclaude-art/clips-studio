@@ -12,6 +12,7 @@ import { Mundo } from './base';
 import { ctex, grassHD, planksHD, rep } from '../skill/paint';
 import { TIERRA, arbol, arbusto, caja, col, franja, glow, hh, lam, mesh, pino, suelo, valla } from './kit';
 import { tonel } from './medieval';
+import { poner } from '../modelos';
 
 const TAU = Math.PI * 2;
 
@@ -330,6 +331,120 @@ export function oficinaMapas(M: Mundo, v: number) {
     R.add(rollo);
   }
   globo(R, 3.4, 0.78, -3.6);
+  vestirOficina(R);
+  vestirEncuadre(R, e === 0 ? -2.9 : -2.5, e !== 0);
+}
+
+/** lámpara colgante de oficina de los años 30 (pantalla verde esmaltada, bombilla encendida y halo) */
+function lamparaColgante(R: THREE.Object3D, x: number, y: number, z: number) {
+  const cable = mesh(new THREE.CylinderGeometry(0.008, 0.008, 4.3 - y, 6), col('#1a1a1a'), false);
+  cable.position.set(x, (4.3 + y) / 2, z);
+  const pantalla = mesh(new THREE.CylinderGeometry(0.07, 0.3, 0.22, 20, 1, true), lam('pantallaVerde', () => ({ color: '#2f5a3e', side: THREE.DoubleSide })), false);
+  pantalla.position.set(x, y, z);
+  const bombilla = mesh(new THREE.SphereGeometry(0.075, 12, 10), glow('#fff1c8'), false);
+  bombilla.position.set(x, y - 0.1, z);
+  R.add(cable, pantalla, bombilla);
+  halo(R, x, y - 0.12, z, 1.5);
+}
+
+/** reloj de pared redondo */
+function reloj(R: THREE.Object3D, x: number, y: number, z: number, r: number) {
+  const t = ctex('relojAgloe', 256, 256, (g) => {
+    g.fillStyle = '#f6efdc';
+    g.beginPath(); g.arc(128, 128, 124, 0, 7); g.fill();
+    g.strokeStyle = '#2a1f18'; g.lineWidth = 14;
+    g.beginPath(); g.arc(128, 128, 116, 0, 7); g.stroke();
+    g.fillStyle = '#2a1f18';
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * Math.PI * 2;
+      g.fillRect(128 + Math.sin(a) * 92 - 5, 128 - Math.cos(a) * 92 - 5, 10, 10);
+    }
+    g.lineCap = 'round'; g.lineWidth = 10;
+    g.beginPath(); g.moveTo(128, 128); g.lineTo(128 + 50, 128 - 30); g.stroke();
+    g.lineWidth = 6;
+    g.beginPath(); g.moveTo(128, 128); g.lineTo(128 - 20, 128 - 80); g.stroke();
+  });
+  const m = new THREE.Mesh(new THREE.CircleGeometry(r, 32), lam('relojCara', () => ({ map: t })));
+  m.position.set(x, y, z);
+  const aro = mesh(new THREE.CylinderGeometry(r * 1.06, r * 1.06, 0.06, 32).rotateX(Math.PI / 2), col('#5a3a22'), false);
+  aro.position.set(x, y, z - 0.035);
+  R.add(aro, m);
+}
+
+/** lo que de verdad sale en cuadro: la cámara encuadra el tablero (o la mesa) de cerca, así que los muebles van a
+ *  los lados y encima de él, no en las paredes lejanas. zt = z del tablero */
+function vestirEncuadre(R: THREE.Object3D, zt: number, tablero: boolean) {
+  // repisa de madera encima del tablero con libros, globo y rollos
+  if (tablero) {
+  caja(R, 3.5, 0.06, 0.32, col('#5a3a22'), 0, 2.74, zt - 0.1);
+  poner(R, 'furniture/book_set', -1.15, 2.8, zt - 0.1, 0, { alto: 0.36 });
+  poner(R, 'furniture/book_set', 0.95, 2.8, zt - 0.1, 0.2, { alto: 0.32 });
+  globo(R, 0.2, 2.99, zt - 0.1);
+  for (let k = 0; k < 4; k++) {
+    const rollo = mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.7, 10).rotateZ(Math.PI / 2), col(['#f3ead2', '#efe0c0', '#e8d8b0'][k % 3]), false);
+    rollo.position.set(-0.45 + (k % 2) * 0.05, 2.81 + Math.floor(k / 2) * 0.08, zt - 0.1 + (k % 2 ? 0.06 : -0.06));
+    R.add(rollo);
+  }
+  }
+  // reloj grande en la pared del fondo, por encima de la repisa
+  reloj(R, 0, 3.78, -5.9, 0.37);
+  // a los lados del tablero: lámpara de pie encendida y armario bajo con lámpara de mesa
+  poner(R, 'furniture/lamp_standing', -2.3, 0, zt + 0.2, 0, { alto: 2.1 });
+  halo(R, -2.3, 1.95, zt + 0.2, 2.0);
+  poner(R, 'furniture/cabinet_small_decorated', 2.35, 0, zt + 0.05, 0, { alto: 1.4 });
+  poner(R, 'furniture/lamp_table', 2.2, 1.4, zt + 0.15, 0, { alto: 0.7 });
+  halo(R, 2.2, 1.95, zt + 0.15, 1.4);
+  poner(R, 'furniture/cactus_medium_B', -1.95, 0, zt + 0.75, 0, { alto: 0.85 });
+  // dos lámparas colgantes delante del tablero (luz cálida arriba del cuadro, como velas y lámparas en la referencia)
+  lamparaColgante(R, -1.15, 3.15, zt + 0.9);
+  lamparaColgante(R, 1.15, 3.15, zt + 0.9);
+}
+
+/** halo de luz cálida (lámparas): disco aditivo que el bloom convierte en resplandor */
+function halo(R: THREE.Object3D, x: number, y: number, z: number, r: number, hex = '#ffd9a0') {
+  const t = ctex(`halo${hex}`, 128, 128, (g) => {
+    const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, hex);
+    gr.addColorStop(0.35, hex + '88');
+    gr.addColorStop(1, hex + '00');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 128, 128);
+  });
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.55 }));
+  s.position.set(x, y, z);
+  s.scale.setScalar(r);
+  R.add(s);
+}
+
+/** muebles de verdad (modelos 3D CC0) para que la oficina se vea llena como en la referencia: zócalo de madera,
+ *  armarios con libros, estantes, lámparas encendidas, cuadros, alfombra y sillón */
+function vestirOficina(R: THREE.Object3D) {
+  const madera = col('#4a2e1c');
+  // zócalo de madera oscura en las tres paredes que se ven
+  caja(R, 14, 1.15, 0.08, madera, 0, 0, -5.94);
+  caja(R, 0.08, 1.15, 16, madera, -6.94, 0, 2);
+  caja(R, 0.08, 1.15, 16, madera, 6.94, 0, 2);
+  caja(R, 14, 0.08, 0.14, col('#2e1c10'), 0, 1.15, -5.92);
+  // pared del fondo: armario con libros a la derecha del mapa, cuadro y estante arriba a la izquierda
+  poner(R, 'furniture/cabinet_medium_decorated', -5.9, 0, -5.45, 0, { alto: 2.1 });
+  poner(R, 'furniture/pictureframe_large_A', 4.9, 2.2, -5.85, 0, { alto: 1.3 });
+  poner(R, 'furniture/shelf_A_big', 3.2, 3.25, -5.7, 0, { escala: 1 });
+  poner(R, 'furniture/book_set', 2.7, 3.45, -5.65, 0, { alto: 0.4 });
+  // pared izquierda: armario alto, estante con cosas y cuadro
+  poner(R, 'furniture/cabinet_medium_decorated', -6.45, 0, -2.6, Math.PI / 2, { alto: 2.1 });
+  poner(R, 'furniture/shelf_B_large_decorated', -6.7, 2.6, 0.5, Math.PI / 2, { escala: 1.1 });
+  poner(R, 'furniture/pictureframe_medium', -6.85, 2.3, 3.6, Math.PI / 2, { alto: 1.0 });
+  poner(R, 'furniture/lamp_standing', -5.6, 0, -4.4, 0, { alto: 2.0 });
+  halo(R, -5.6, 1.85, -4.4, 2.2);
+  // pared derecha: armario bajo con lámpara de mesa, sillón y planta
+  poner(R, 'furniture/cabinet_small_decorated', 6.4, 0, -2.4, -Math.PI / 2, { alto: 1.6 });
+  poner(R, 'furniture/lamp_table', 6.3, 1.6, -1.6, 0, { alto: 0.8 });
+  halo(R, 6.3, 2.2, -1.6, 1.6);
+  poner(R, 'furniture/armchair', 5.4, 0, 0.6, -Math.PI / 2 - 0.4, { alto: 1.15 });
+  poner(R, 'furniture/cactus_medium_A', -6.2, 0, 2.4, 0, { alto: 0.9 });
+  poner(R, 'furniture/shelf_B_small_decorated', 6.7, 2.4, 2.6, -Math.PI / 2, { escala: 1.1 });
+  // alfombra a rayas bajo la mesa
+  poner(R, 'furniture/rug_rectangle_stripes_A', 0, 0.005, -0.8, 0, { escala: 2.4, sombra: false });
 }
 
 // ------------------------------------------------------------ el cruce de Agloe
@@ -359,11 +474,11 @@ const LETRERO = (txt: string, fondo: string, letra: string, w = 512, h = 128) =>
     });
   });
 
-const tablon = (R: THREE.Object3D, txt: string, fondo: string, letra: string, w: number, h: number, x: number, y: number, z: number, yaw = 0, roll = 0, px = 512) => {
-  const m = mesh(
-    new THREE.BoxGeometry(w, h, 0.05),
-    [col('#5a3a22'), col('#5a3a22'), col('#5a3a22'), col('#5a3a22'), lam(`tab${txt}${fondo}`, () => ({ map: LETRERO(txt, fondo, letra, px, Math.round((px * h) / w)) })), col('#6a4a2e')],
-  );
+const tablon = (R: THREE.Object3D, txt: string, fondo: string, letra: string, w: number, h: number, x: number, y: number, z: number, yaw = 0, roll = 0, px = 512, vivo = false) => {
+  const mapa = () => LETRERO(txt, fondo, letra, px, Math.round((px * h) / w));
+  // vivo: letrero pintado que se ve con su color aunque la fachada quede en sombra (el zoom de golpe va a él)
+  const cara = vivo ? new THREE.MeshBasicMaterial({ map: mapa(), color: '#ececec' }) : lam(`tab${txt}${fondo}`, () => ({ map: mapa() }));
+  const m = mesh(new THREE.BoxGeometry(w, h, 0.05), [col('#5a3a22'), col('#5a3a22'), col('#5a3a22'), col('#5a3a22'), cara, col('#6a4a2e')]);
   m.position.set(x, y, z);
   m.rotation.set(0, yaw, roll);
   R.add(m);
@@ -467,7 +582,7 @@ function tienda(M: Mundo, x: number, z: number, cerrada: boolean) {
   ff.position.set(0, h + 1.15, d / 2 + 0.02);
   G.add(ff);
   caja(G, w + 0.5, 0.16, 0.3, col('#6a4a2e'), 0, h + 2.25, d / 2 + 0.05);
-  const cartel = tablon(G, 'AGLOE|GENERAL STORE', cerrada ? '#4f5a4a' : '#2f5a3a', cerrada ? '#d8ccb0' : '#f6e6b4', 3.6, 1.5, 0, h + 1.1, d / 2 + 0.12, 0, cerrada ? -0.03 : 0, 1024);
+  const cartel = tablon(G, 'AGLOE|GENERAL STORE', cerrada ? '#4f5a4a' : '#2f6a40', cerrada ? '#d8ccb0' : '#ffe9a8', 3.6, 1.5, 0, h + 1.1, d / 2 + 0.12, 0, cerrada ? -0.03 : 0, 1024, true);
   void cartel;
   // porche: tarima, escalón, postes y tejadillo
   const madera = col('#7a5a3e');
@@ -503,7 +618,14 @@ function tienda(M: Mundo, x: number, z: number, cerrada: boolean) {
     // toneles y cajas junto a la puerta
     tonel(G, 2.3, d / 2 + 0.6, 0.9);
     tonel(G, 2.9, d / 2 + 0.45, 0.9);
-    for (let k = 0; k < 3; k++) caja(G, 0.5, 0.4, 0.4, col(['#b08a54', '#9a7444', '#c09a64'][k]), -2.5 + (k % 2) * 0.55, 0.25 + Math.floor(k / 2) * 0.4, d / 2 + 1.2);
+    // cajas de verdura de verdad (modelos 3D) en el porche y un tarro grande
+    poner(G, 'restaurant/crate_potatoes', -2.45, 0.25, d / 2 + 1.25, 0.1, { escala: 0.32 });
+    poner(G, 'restaurant/crate_tomatoes', -1.75, 0.25, d / 2 + 1.35, -0.15, { escala: 0.32 });
+    poner(G, 'restaurant/crate_onions', -2.15, 0.56, d / 2 + 1.25, 0.3, { escala: 0.32 });
+    poner(G, 'restaurant/jar_A_large', 1.7, 0.25, d / 2 + 1.5, 0, { alto: 0.5 });
+    // farol encendido junto a la puerta
+    poner(G, 'halloween/lantern_standing', 1.25, 0.25, d / 2 + 1.7, 0, { alto: 1.35 });
+    halo(G, 1.25, 1.35, d / 2 + 1.7, 1.3, '#ffcf80');
     // macetas con flores
     for (const s of [-3.0, 3.0]) arbusto(G, s, d / 2 + 0.2, 0.45, 7 + s);
   } else {
@@ -523,7 +645,7 @@ function tienda(M: Mundo, x: number, z: number, cerrada: boolean) {
       t.rotation.z = dy * 0.2;
       G.add(t);
     }
-    tablon(G, 'CLOSED', '#f2ead8', '#b8282a', 1.1, 0.42, 0, 2.05, d / 2 + 0.09, 0, 0.1);
+    tablon(G, 'CLOSED', '#f2ead8', '#b8282a', 1.1, 0.42, 0, 2.05, d / 2 + 0.09, 0, 0.1, 512, true);
     // hierbas y un tonel caído
     for (let k = 0; k < 6; k++) arbusto(G, -2.8 + k * 1.1, d / 2 + 2.3 + hh(k, 2) * 0.3, 0.35 + hh(k, 5) * 0.2, 20 + k);
     tonel(G, 3.2, d / 2 + 1.3, 0.9, true);

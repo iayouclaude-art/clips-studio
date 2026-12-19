@@ -85,7 +85,13 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
 3. Sacar fotos sueltas de cada toma y mirarlas todas:
    `node herramientas/fotos.mjs <Comp> out/<id>_ <cuadros> 0.5`
 4. Zooms de golpe (estilo referencia) en la palabra clave de cada toma: en `retoques.json`,
-   `"zooms": [{"f": <cuadro de la palabra − 1>, "k": 0.12–0.22}]` (con `hasta` si en la misma toma hay otro).
+   `"zooms": [{"f": <cuadro de la palabra − 1>, "k": 0.12–0.22, "foco": "cara:<personaje>"}]` (con `hasta` si en la
+   misma toma hay otro). **Siempre con `foco`** (desde el 19-12-2026, el usuario pidió «hazlo igual que Ricks
+   Clips»): la cámara se lanza en ~15 cuadros a la cara del personaje que reacciona o a un objeto `[x, y, z]`
+   (letrero, mapa) y el desenfoque sigue al foco. `camara.ts` multiplica k por 2.4 (tope 0.55 = ×2.2).
+   Si el foco es un letrero, k ≤ 0.11 y foco un poco por debajo del letrero para que se vea el contexto.
+   Líneas de velocidad (manga) en los 2–3 momentos más fuertes: `"lineas": [{"f": <cuadro>, "d": 18–24}]`.
+   Globos `sudor`, `enfado`, `idea`, `exclamacion`… en las reacciones (`actores.<id>.globo` y `globoF`).
    Sacudida (`golpe` en la frase del guion) en los 2–3 impactos más fuertes; `quitarEfectos` si la estrella de
    impacto cae encima de un personaje.
 5. Buscar y corregir con `retoques.json` (cámaras con `u` 0..1, `dof`, `zooms`, `variante`, `_personajes`):
@@ -95,14 +101,23 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
    - lugares vacíos o pobres: si falta detalle, añadir props de `src/motor/mundos/rico.ts`;
    - cifras que se salen del cuadro.
 6. Si un lugar no existe, construirlo con el mismo nivel de detalle que `paris.ts` antes de renderizar.
+   - **Muebles 3D CC0 (KayKit)**: `bash herramientas/modelos.sh` (una vez por sesión, antes de fotos y render) los
+     deja en `public/modelos/`. Se ponen con `poner(R, 'furniture/lamp_standing', x, y, z, giro, {alto})` de
+     `src/motor/modelos.ts` y se añaden a `MODELOS_DE[<lugar>]` para que se precarguen.
+   - **Los muebles van donde mira la cámara** (a los lados y encima de lo que se encuadra, no en paredes lejanas
+     tapadas). Lámparas encendidas con `halo()` para luz cálida en el cuadro, como la referencia.
+   - Vestuario de época en `guion.json` (`rasgos`): `sombrero: fedora`, `cuello`, `solapas`, `corbata`,
+     `pajarita`, `panuelo`, `delantal`. Personajes sin ningún detalle se ven pobres.
 7. **Los animales se dibujan como animales** (lo pidió el usuario): nunca un cuerpo de persona con cabeza de animal.
    Ya hay perro (`papel: perro`) y cerdo (`papel: cochino` o `cerdo`) a cuatro patas en `src/motor/animales.ts`.
    Para otro animal (gato, caballo…), dibujarlo allí con el mismo estilo antes de usarlo. El animal entero tiene que
    caber en el cuadro (los de cuatro patas son largos: cámara un poco más lejos).
 
-## 5. Render (unos 80 min)
-`nohup bash herramientas/render_trozos.sh <Comp> <total> 300 > out/render.log 2>&1 &`
-No editar `src/` mientras renderiza: cada trozo vuelve a empaquetar el código.
+## 5. Render (unas 2–3 h con desenfoque de movimiento)
+Renderizar desde una copia congelada para poder seguir editando `src/` mientras tanto:
+`rm -rf /home/user/render_<id> && mkdir -p /home/user/render_<id> && cp -r src herramientas package.json tsconfig.json /home/user/render_<id>/ && cp -rL public /home/user/render_<id>/ && ln -s $PWD/node_modules /home/user/render_<id>/node_modules`
+`cd /home/user/render_<id> && TEMP=/home/user/tmp TMP=/home/user/tmp nohup bash herramientas/render_trozos.sh <Comp> <total> 300 > out_render.log 2>&1 &`
+Al terminar, copiar `out/<Comp>_mudo.mp4` al proyecto y borrar `/home/user/tmp/remotion-webpack-bundle-*`.
 
 ## 6. Sonido, subtítulos y montaje
 1. Banda sonora original con el kit (`audio/dsp.py`, `instruments.py`, `sfx_gen.py`). Se escribe
@@ -116,8 +131,11 @@ No editar `src/` mientras renderiza: cada trozo vuelve a empaquetar el código.
    cabeza, añadir `--fijo <seg inicio>-<seg fin>:1480` (o 880 para subirlo) y volver a montar.
 3. Color como la referencia (petición del 14-12-2026: «que se parezca al de Ricks Clips»; así no hace falta
    tocar nada en CapCut):
-   `$V herramientas/color.py out/<Comp>_mudo.mp4 out/<Comp>_mudo_color.mp4 --vivo` (desde el 18-12-2026: el usuario
-   pidió más brillo y color, como cuando lo mejoraba con CapCut; sin `--vivo` iguala la curva de la referencia)
+   `$V herramientas/color.py out/<Comp>_mudo.mp4 out/<Comp>_mudo_color.mp4 --ref` (desde el 19-12-2026. `--vivo`
+   dejaba el vídeo lavado: brillo 0.72 y saturación 0.22 contra 0.42/0.38 de un short de la referencia con 1,2 M de
+   visitas; el usuario lo vio «el brillo y todo» mal. El mundo ya sale más oscuro y saturado del motor: `LOOK` en
+   `src/motor/mundos/base.ts`). `bash herramientas/acabar.sh <id> <Comp> <carpeta>` hace color, subtítulos,
+   montaje, versión móvil y comprobaciones de una vez.
    Lleva negros/medios/luces a Y' 0.19 / 0.575 / 0.895 y sube la saturación hasta croma ~34 (sin pasar de 0.45).
    Mirar un antes/después de 6 cuadros: si una escena de noche queda lavada, repetir con un p50 menor
    (tercer argumento, p. ej. 0.5).
@@ -129,8 +147,9 @@ No editar `src/` mientras renderiza: cada trozo vuelve a empaquetar el código.
 - `ffmpeg -i <final> -af ebur128 -f null -`: −14 ±0.5 LUFS.
 - `$V ~/.claude/skills/shorts-animados-3d/herramientas/medir_30fps.py <final> out/<id>/medida`: cámara en movimiento
   más del 80 % del tiempo y brillo cerca de la referencia (Y' p50 ~0.57 de día).
-- **Fluidez (sin tirones):** en `medidas.csv` la velocidad de cámara (desplazamiento) debe tener p90 ≤ 30 px/cuadro
-  y ningún tramo por encima de 45, salvo los cortes. `camara.ts` ya limita los movimientos a 24 px/cuadro.
+- **Fluidez (sin tirones):** desde el 19-12-2026 la cámara va rápida como la referencia (100–230 px/cuadro en los
+  golpes) y el motor promedia 3–6 tomas por cuadro cuando corre (desenfoque de movimiento, `motor.ts`). Lo que se
+  comprueba ahora: 0 cuadros repetidos y, en los cuadros rápidos, que se vea estela y no imagen doble.
 - Mirar 8 cuadros repartidos por todo el vídeo y escuchar el principio y el final.
 - 1080x1920, menos de 60 s, imagen y audio presentes.
 

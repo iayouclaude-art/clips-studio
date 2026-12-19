@@ -23,6 +23,8 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const lerp3 = (a: V3, b: V3, t: number): V3 => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 
 export interface CamFrame {
+  /** punto de enfoque mientras un zoom de golpe va a un foco (el desenfoque sigue a la cara u objeto) */
+  enfoque?: V3;
   pos: V3;
   look: V3;
   fov: number;
@@ -38,7 +40,7 @@ export interface CamFrame {
 // siguiente sin acelerar el tramo siguiente; 2) si no basta, el tramo arranca con un corte ya cerca del destino y
 // llega deslizándose al límite. Así la imagen final de cada llave (la que va con su palabra) no cambia.
 /** px por cuadro (media de la rejilla a 1080x1920) */
-export const VEL_MAX = 24;
+export const VEL_MAX = 110; // con desenfoque de movimiento (motor.ts) ya no hay tirones: la referencia llega a 100–230
 const H2 = 960;
 const REJ: [number, number][] = [];
 for (const x of [-400, 0, 400]) for (const y of [-720, -240, 240, 720]) REJ.push([x, y]);
@@ -135,16 +137,36 @@ export function clavesEfectivas(t: Toma): ClaveCam[] {
   return k;
 }
 
-/** zoom de golpe: dura lo necesario para no pasar de 2,5 %/cuadro (la referencia hace casi todos sus zooms despacio) */
+/** multiplica la fuerza de los zooms de golpe de retoques.json */
+export const ZOOM_K = 2.4;
+/** tope del golpe: fov × (1 − 0,55) = ×2,2 de acercamiento (la referencia llega a +100…+140 %) */
+const ZOOM_TOPE = 0.55;
+
+/** zoom de golpe: dura lo necesario para no pasar de 6 %/cuadro. Antes 2,5 %: sin desenfoque de movimiento más
+ *  rápido se veía a tirones; con el desenfoque (motor.ts) se puede golpear como la referencia (+43 % en 16 cuadros). */
 function durZoom(kz: number): number {
-  let d = 14;
+  let d = 10;
   while (d < 40) {
     let m = 0;
     for (let i = 1; i <= d; i++) m = Math.max(m, (1 - kz * salida((i - 1) / d)) / (1 - kz * salida(i / d)) - 1);
-    if (m <= 0.025) break;
+    if (m <= 0.09) break;
     d += 2;
   }
   return d;
+}
+
+/** punto del mundo al que va un zoom de golpe: [x, y, z] o 'cara:<personaje>' (cabeza del actor en ese cuadro) */
+function focoZoom(t: Toma, foco: V3 | string | undefined, f: number): V3 | null {
+  if (!foco) return null;
+  if (typeof foco !== 'string') return foco;
+  const id = foco.startsWith('cara:') ? foco.slice(5) : foco;
+  const a = t.actores.find((x) => x.personaje === id);
+  if (!a) return null;
+  const u = Math.min(1, Math.max(0, (f - t.a) / Math.max(1, t.b - t.a)));
+  const x = a.hastaX != null ? lerp(a.x, a.hastaX, u) : a.x;
+  const z = a.hastaZ != null ? lerp(a.z, a.hastaZ, u) : a.z;
+  // la cara de un adulto (1,68 m, 3,5 cabezas) está a ~0,85 de su altura
+  return [x, (a.alzado ?? 0) + 1.68 * (a.escala ?? 1) * 0.85, z];
 }
 
 /** Posición de cámara de una toma en un cuadro (fuera de [a, b) se mantiene la última llave, con el acercamiento lento) */
@@ -173,12 +195,22 @@ export function camAt(t: Toma, f: number): CamFrame {
     }
   }
   // zooms de golpe sobre palabras clave
+  let enfoque: V3 | undefined;
   if (t.zooms?.length) {
-    for (const z of t.zooms) {
+    for (const z0 of t.zooms) {
+      // golpes más fuertes que los guardados en retoques (la referencia: +40…+140 %), con tope para no salir de la cara
+      const z = { ...z0, k: Math.min(ZOOM_TOPE, z0.k * ZOOM_K) };
       const d = durZoom(z.k);
       const ent = f < z.f ? 0 : salida((f - z.f) / d);
       const sal = z.hasta != null ? smoother((f - z.hasta) / Math.max(12, d)) : 0;
       fov *= 1 - z.k * ent * (1 - sal);
+      // la cámara gira hacia el foco a la vez que se cierra: entra a la cara o al objeto, no al centro del cuadro
+      const fp = focoZoom(t, z.foco, f);
+      if (fp) {
+        const w = ent * (1 - sal);
+        look = lerp3(look, fp, w * 0.92);
+        if (w > 0.001) enfoque = lerp3(enfoque ?? t.dof?.foco ?? look, fp, w);
+      }
     }
   }
   // sacudidas como la referencia (lanza de v14): la imagen se desplaza ~4,5 px a 1080 y cambia de signo cada cuadro,
@@ -200,7 +232,7 @@ export function camAt(t: Toma, f: number): CamFrame {
       roll = a * 0.0044;
     }
   }
-  return { pos, look, fov, roll };
+  return { pos, look, fov, roll, enfoque };
 }
 
 /** ¿Se mueve la cámara en este cuadro? (para la medición: la meta es más del 80 % de los cuadros) */
