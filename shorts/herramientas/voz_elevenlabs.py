@@ -28,6 +28,56 @@ PAUSA_MAX = {k: v * float(os.environ.get("PAUSAS", "1")) for k, v in PAUSA_MAX.i
 PUNT = ".,;:!?…\"“”«»'’()"
 
 
+def activos(x, umbral=35):
+    """Por cada tramo de 10 ms: True si hay sonido (a menos de `umbral` dB del nivel alto de la voz)."""
+    h = SR_OUT // 100
+    n = len(x) // h
+    e = np.sqrt((x[: n * h].reshape(n, h) ** 2).mean(1) + 1e-12)
+    db = 20 * np.log10(e)
+    return db > np.percentile(db, 99) - umbral
+
+
+def recortar(act, a, b):
+    """Ajusta la palabra [a, b] a su sonido: empieza 10 ms antes del primer tramo con sonido y acaba 30 ms después
+    del último (la cola natural de la palabra)."""
+    ia, ib = int(a * 100), min(len(act), int(np.ceil(b * 100)))
+    idx = np.where(act[ia:ib])[0]
+    if len(idx) == 0:
+        return a, b
+    na = max(a, (ia + idx[0]) / 100 - 0.01)
+    nb = min(b, (ia + idx[-1] + 1) / 100 + 0.03)
+    return (na, nb) if nb - na >= 0.05 else (a, b)
+
+
+def cortes_silencio(act, a, b, maximo, margen=0.03):
+    """Tramos a quitar del hueco [a, b] para que su silencio total no pase de `maximo`. Solo se corta dentro de los
+    tramos callados (del más largo al más corto, por el centro, dejando `margen` a cada lado): una risa, un suspiro
+    o una respiración que caiga en el hueco se queda entera."""
+    ia, ib = int(np.ceil(a * 100)), min(len(act), int(b * 100))
+    if ib - ia <= 0:
+        return []
+    tramos, ini = [], None
+    for i in range(ia, ib):
+        if not act[i] and ini is None:
+            ini = i
+        elif act[i] and ini is not None:
+            tramos.append((ini / 100, i / 100))
+            ini = None
+    if ini is not None:
+        tramos.append((ini / 100, ib / 100))
+    exceso = sum(t1 - t0 for t0, t1 in tramos) + (ia / 100 - a) + (b - ib / 100) - maximo
+    cortes = []
+    for t0, t1 in sorted(tramos, key=lambda t: t[0] - t[1]):
+        if exceso <= 0.02:
+            break
+        quita = min(exceso, (t1 - t0) - 2 * margen)
+        if quita > 0.02:
+            mid = (t0 + t1) / 2
+            cortes.append((mid - quita / 2, mid + quita / 2))
+            exceso -= quita
+    return cortes
+
+
 def main():
     carpeta = sys.argv[1]
     voz = sys.argv[2]
@@ -64,6 +114,12 @@ def main():
             t += len(y48) / SR_OUT
         x = np.concatenate(trozos).astype(np.float32)
         texto = " ".join(palabras_guion)
+        # el alineador estira la última palabra de cada línea hasta el final del archivo (y a veces otras sobre un
+        # silencio): se recorta cada palabra a su sonido real para que el silencio quede en el hueco y se pueda acortar
+        act = activos(x)
+        pal = [(w, *recortar(act, a, b)) for w, a, b in pal]
+        # para los huecos, umbral más estricto: la cola de reverberación (-30…-40 dB) cuenta como silencio
+        act = activos(x, float(os.environ.get("UMBRAL_HUECO", 30)))
     else:
         if modelo == "eleven_v3":
             # v3 actúa las etiquetas; solo admite estabilidad (0 creativa, 0.5 natural, 1 robusta)
@@ -117,10 +173,16 @@ def main():
         tok, a, b = pal[k]
         hueco = pal[k + 1][1] - b
         tipo = "fin" if tok.rstrip("\"”»'").endswith((".", "?", "!", "…")) else "coma" if tok.rstrip("\"”»'").endswith((",", ";", ":")) else "nada"
+        if lineas:
+            # voz con etiquetas ([laughs], [sighs]…): la risa o el suspiro caen en el hueco entre palabras. Solo se
+            # quita silencio de verdad (los tramos callados del hueco, empezando por el más largo), nunca el sonido.
+            cortes += cortes_silencio(act, b, pal[k + 1][1], PAUSA_MAX[tipo])
+            continue
         exceso = hueco - PAUSA_MAX[tipo]
         if exceso > 0.02:
             mid = b + hueco / 2
             cortes.append((mid - exceso / 2, mid + exceso / 2))
+    cortes.sort()
     if cortes:
         # FUNDIDO (ms, opcional): fundido en cada silencio acortado; más largo = uniones menos bruscas
         fade = int(float(os.environ.get("FUNDIDO", 8)) / 1000 * SR_OUT)

@@ -423,7 +423,7 @@ for i in range(nc):
     env[i] = e
 duck = dbg(np.interp(np.arange(N) / SR, np.arange(nc) / ctrl, -3.0 * env))
 mus = mus * duck[None, :]
-mus *= dbg(Lv - 10.0 - integrated(mus))
+mus *= dbg(Lv - 7.0 - integrated(mus))  # más presente: la voz emocionada pide música con energía
 amb = AMB * dbg(Lv - 20.0 - integrated(AMB))
 efx = S * dbg(Lv - 10.0 - integrated(S))
 
@@ -446,7 +446,7 @@ def bajo_voz(x, margen, ventana=0.3):
     return x * dbg(gn)[None, :]
 
 
-mus = bajo_voz(mus, 6.0)
+mus = bajo_voz(mus, 5.0)
 efx = bajo_voz(efx, 4.0)
 efx += amb
 mix0 = VOZ + mus + efx

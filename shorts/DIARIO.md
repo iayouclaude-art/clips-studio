@@ -57,13 +57,23 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
 - Si no quedan créditos de ElevenLabs, la misma voz (Liam, con etiquetas de emoción) sale por **vidIQ**
   (`vidiq_voiceover_generate`, unos 14 créditos de vidIQ por 800–900 caracteres). Gasta créditos: **pedir antes el sí
   del usuario** (primero `vidiq_daily_credits_claim`, que es gratis, y `quoteOnly` para el precio). Así se hizo Agloe
-  el 19-12-2026 («haz la voz como curiosa»):
-  1. `scriptLines`: una línea por frase de `guion.json`, en orden, con sus etiquetas (`[curious]`, `[excited]`…).
+  el 19-12-2026:
+  1. `scriptLines`: una línea por frase de `guion.json`, en orden, con sus etiquetas. **Tono emocionado, no
+     curioso**: con `[curious]` en casi todo, el usuario la encontró «aburrida, no atrae» (él pedía una voz
+     *llamativa*). Lo que se usó después: `[excited]` en casi todas las líneas, `[mischievously]` en la trampa,
+     `[shouts]` en el momento fuerte («CAUGHT RED-HANDED!»), `[laughs]` en «Luckily…», `[whispers]` en «Unluckily…»
+     seguido de `[excited]` en el giro, `[sarcastic]` en la ironía y `[sighs]` antes de la última frase.
+     MAYÚSCULAS en 1–3 palabras clave por línea y «!» en las frases fuertes. **No añadir ni quitar palabras** respecto
+     a `texto` (el alineador usa el texto de `guion.json`): solo etiquetas, mayúsculas y puntuación.
   2. Bajar cada `lines[i].audioUrl` (assets.vidiq.com) a `out/<id>/vidiq/linea_00.mp3`, `linea_01.mp3`, …
-  3. `LINEAS=out/<id>/vidiq ESTIRADOR=atempo FUNDIDO=25 PAUSAS=0.6 TEMPO=1.15 $V herramientas/voz_elevenlabs.py src/videos/<id> TX3LPaxmHKxFdv7VOQHJ 1.0`
+  3. `LINEAS=out/<id>/vidiq ESTIRADOR=atempo FUNDIDO=25 PAUSAS=0.6 TEMPO=1.2 $V herramientas/voz_elevenlabs.py src/videos/<id> TX3LPaxmHKxFdv7VOQHJ 1.0`
      (no llama a ElevenLabs: los tiempos por palabra salen de `herramientas/alinear.py`, sin red ni créditos; si una
-     palabra no está en su diccionario, añadir sus fonemas en `EXTRA` o el número en `NUM`).
-  4. Si el vídeo ya estaba planificado con otra voz: plan, `remap` de los zooms a la misma palabra, y plan otra vez.
+     palabra no está en su diccionario, añadir sus fonemas en `EXTRA` o el número en `NUM`). En este modo cada
+     palabra se recorta a su sonido real y de los huecos solo se quita silencio: la risa y el suspiro se quedan
+     enteros. La voz emocionada habla más despacio (≈2.5 palabras/s en bruto): con atempo 1.2 queda en ≈3.0.
+     (atempo a 1.2 es otra cosa que rubberband a 1.3, que fue lo que sonó robótico; si el usuario dice que suena
+     acelerada, volver a 1.15.)
+  4. Si el vídeo ya estaba planificado con otra voz: plan, `$V herramientas/remap_zooms.py <palabras viejas> <retoques viejos> src/videos/<id>` (con los retoques viejos puestos), y plan otra vez.
 - Si no hay créditos de nada: `KOKORO_DIR=/opt/voz $V herramientas/voz.py src/videos/<id> am_eric 1.2` (gratis,
   pero sin emoción).
 - Meta: 3.2–3.8 palabras/s y que ningún silencio pase de 0.35 s.
