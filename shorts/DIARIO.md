@@ -20,7 +20,10 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
   - El primer cuadro es un plano medio-corto con la cara del protagonista y una emoción fuerte (globo de enfado,
     susto…), con la cámara entrando rápido (`curva: 'salida'`) en los primeros 10 cuadros.
   - Que el final enlace con el principio (el vídeo se repite solo en Shorts y eso cuenta como más visualización).
-- 12–14 frases y unas **130–145 palabras**, para **36–42 s** a 3.4–3.8 palabras/s.
+- 11–13 frases y unas **105–120 palabras**, para **35–40 s**. La voz emocionada (Liam v3 con atempo 1.2) va a
+  ≈3.0 palabras/s: con 140 palabras Agloe salió de 49 s. El 19-12-2026 el canal tenía 4 Shorts con 1,1–1,2 mil
+  visitas cada uno (todos se paran en la primera tanda) y la auditoría daba un 55 % visto: más corto = más % visto
+  y más repeticiones.
 - Beats en este orden:
   1. `gancho`: el dato absurdo en una frase.
   2. `lugar`: año, lugar y orgullo.
