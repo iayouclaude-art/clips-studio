@@ -9,7 +9,7 @@ import { Mundo } from './base';
 import { ctex, jit } from '../skill/paint';
 import { BOISERIE, CASETONES, DAMASCO, TERCIOPELO2 } from './rico';
 import { caja, col, glow, halo, lam, mesh, rayo } from './kit';
-import { lienzoMonaLisa } from '../skill/toon';
+import { hayFotoMonaLisa, lienzoMonaLisa } from '../skill/toon';
 
 const TAU = Math.PI * 2;
 const U = (r: () => number, a: number, b: number) => a + (b - a) * r();
@@ -184,7 +184,7 @@ const PINTURA = (e: Estilo, cw: number, ch: number) =>
   });
 
 /** La Gioconda de Leonardo (dominio público) en caricatura, con el estilo del reparto (toon.ts) */
-export const MONALISA = () => ctex('monalisaToon', 720, 1040, (g) => g.drawImage(lienzoMonaLisa(), 0, 0));
+export const MONALISA = () => ctex(hayFotoMonaLisa() ? 'monalisaFoto' : 'monalisaToon', 720, 1040, (g) => g.drawImage(lienzoMonaLisa(), 0, 0));
 
 /** cuadro con marco dorado tallado (moldura con filo oscuro) colgado de una pared */
 function lienzo(R: THREE.Object3D, x: number, y: number, z: number, yaw: number, w: number, h: number, tex: THREE.Texture, key: string, marco = 0.13) {

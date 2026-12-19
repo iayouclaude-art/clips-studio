@@ -756,11 +756,23 @@ export function monaLisa(p: Pen, cx: number, cy: number, w: number, h: number, u
 // escote dorado y las manos cruzadas, delante de un paisaje plano de colores con contorno (montañas azules, camino,
 // río y puente, como el original). Se pinta una vez y se usa en la pared, en el baúl y en las manos del ladrón.
 let ML_CACHE: HTMLCanvasElement | null = null;
+// [generador] la foto del cuadro original (Leonardo, dominio público) si el vídeo la cargó (cuadros.ts): se usa en vez
+// de la caricatura, recortada para llenar el lienzo
+let ML_FOTO: HTMLImageElement | null = null;
+export function ponerFotoMonaLisa(img: HTMLImageElement) { ML_FOTO = img; ML_CACHE = null; }
+export const hayFotoMonaLisa = () => !!ML_FOTO;
 export function lienzoMonaLisa(): HTMLCanvasElement {
   if (ML_CACHE) return ML_CACHE;
   const W = 720, H = 1040;
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const g = c.getContext("2d")!;
+  if (ML_FOTO) {
+    const iw = ML_FOTO.naturalWidth, ih = ML_FOTO.naturalHeight, k = Math.max(W / iw, H / ih);
+    g.imageSmoothingQuality = "high";
+    g.drawImage(ML_FOTO, (W - iw * k) / 2, (H - ih * k) / 2, iw * k, ih * k);
+    ML_CACHE = c;
+    return c;
+  }
   const p = new Pen(g);
   /** curva suave (Catmull-Rom) que pasa por los puntos: formas redondeadas como las del reparto */
   const cr = (pts: P2[], cerrada = true, n = 10): P2[] => {
@@ -776,82 +788,141 @@ export function lienzoMonaLisa(): HTMLCanvasElement {
     if (!cerrada) out.push(pts[N - 1]);
     return out;
   };
-  const sky = g.createLinearGradient(0, 0, 0, 520);
-  sky.addColorStop(0, "#a9c4a6"); sky.addColorStop(1, "#e8e2b4");
-  g.fillStyle = sky; g.fillRect(0, 0, W, H);
-  // nubes suaves
-  for (const [x, y, rx] of [[120, 90, 70], [560, 70, 90], [380, 140, 50]] as const) p.ell(x, y, rx, rx * 0.32, "#f4f0d6", 0);
-  // montañas azules con contorno, picos irregulares (más bajas a la izquierda, como el original)
-  p.poly([[0, 330], [50, 230], [95, 270], [150, 190], [205, 260], [250, 300], [250, 420], [0, 430]], "#7aa3a8", 5);
-  p.poly([[470, 300], [520, 200], [565, 240], [620, 150], [675, 215], [720, 190], [720, 400], [470, 400]], "#7aa3a8", 5);
-  p.poly(cr([[0, 318], [70, 306], [130, 322], [70, 340], [0, 342]]), "#c9e2dc", 4);
-  // tierra ocre, camino que serpentea a la izquierda y río con puente a la derecha
-  p.poly([[0, 400], [140, 380], [260, 410], [260, 560], [0, 560]], "#b89258", 5);
-  p.poly([[460, 380], [600, 368], [720, 380], [720, 560], [460, 560]], "#b89258", 5);
-  p.line(cr([[30, 545], [110, 505], [70, 465], [150, 432], [210, 405]], false), "#ecd08a", 14);
-  p.line(cr([[715, 390], [640, 418], [690, 448], [600, 482]], false), "#9cc6d6", 16);
-  p.poly([[560, 470], [720, 462], [720, 492], [560, 500]], "#8a5a34", 4);
-  for (let a = 0; a < 4; a++) p.ell(588 + a * 38, 500, 13, 14, "#5a3a20", 3, 180, 360);
-  // abajo, la sombra de la logia (oscura, como el original)
-  const suelo = g.createLinearGradient(0, 600, 0, H);
-  suelo.addColorStop(0, "#5a4a30"); suelo.addColorStop(1, "#2e2416");
-  g.fillStyle = suelo; g.fillRect(0, 600, W, H - 600);
-  // parapeto de la logia y basas de columna en los bordes
-  p.poly([[0, 560], [720, 548], [720, 610], [0, 622]], "#7a6444", 5);
-  for (const x of [0, 690]) p.poly([[x - 10, 470], [x + 40, 470], [x + 40, 560], [x - 10, 560]], "#9a8460", 4);
-  // la figura, dibujada con las piezas del reparto (cabeza de frijol, contorno ciruela, cara de la librería)
+  // Composición del original (Louvre, dominio público): ella girada tres cuartos hacia la izquierda y mirando al que la
+  // ve, sin cejas, sonrisa apenas marcada, raya al medio con velo fino, cuello largo, escote ancho fruncido con bordado,
+  // mangas ocres con pliegues, chal oscuro sobre el hombro derecho del cuadro, manos cruzadas sobre el brazo del sillón.
+  // Detrás, parapeto de la logia y un paisaje verde azulado con el horizonte más bajo a la izquierda que a la derecha:
+  // el camino que serpentea a la izquierda y el puente de arcos a la derecha.
   const light = DEF_LIGHT, thick = thickAngle(light);
-  const H0 = headBlob(7, 128, 0), Wf = 2 * H0.a, u = Wf / 100, ow = 5 * u;
-  const cx = 360, hc = 318;
-  const skin = "#f3cc9c", pelo = "#3a2414", vest = "#3a3c24", manga = "#b07a3a";
-  // pelo detrás: dos cortinas que caen hasta los hombros (raya al medio)
-  for (const s of [-1, 1]) {
-    const hb: P2[] = [[cx + s * 0.55 * H0.a, hc - 0.9 * H0.b], [cx + s * 1.12 * H0.a, hc - 0.2 * H0.b], [cx + s * 1.18 * H0.a, hc + 0.9 * H0.b],
-      [cx + s * 1.3 * H0.a, hc + 1.55 * H0.b], [cx + s * 0.95 * H0.a, hc + 1.7 * H0.b], [cx + s * 0.78 * H0.a, hc + 0.8 * H0.b]];
-    p.poly(cr(hb), pelo, ow);
-    for (let k = 0; k < 3; k++) p.stroke(cr([[cx + s * (0.95 + k * 0.08) * H0.a, hc - 0.1 * H0.b], [cx + s * (1.08 + k * 0.06) * H0.a, hc + 0.7 * H0.b], [cx + s * (1.05 + k * 0.08) * H0.a, hc + 1.45 * H0.b]], false), 2.4 * u, "#5a3a20");
-  }
-  // cuerpo: hombros caídos, vestido oscuro, mangas ocres con pliegues
-  const yS = hc + 1.25 * H0.b;
-  const cuerpo: P2[] = [[cx - 250, H + 20], [cx - 245, yS + 170], [cx - 200, yS + 40], [cx - 110, yS], [cx + 110, yS], [cx + 200, yS + 40], [cx + 245, yS + 170], [cx + 250, H + 20]];
-  const cuerpoS = [cuerpo[0], ...cr(cuerpo.slice(1, -1), false), cuerpo[cuerpo.length - 1]];
-  p.shadedFill(cuerpoS, vest, mul(vest, SH_CLOTH), light, 250);
+  // ---- cielo verdoso con neblina
+  const sky = g.createLinearGradient(0, 0, 0, 600);
+  sky.addColorStop(0, "#86a088"); sky.addColorStop(0.55, "#c3cea6"); sky.addColorStop(1, "#e4e0b6");
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  for (const [x, y, rx] of [[110, 78, 84], [610, 58, 104], [430, 140, 60]] as const) p.ell(x, y, rx, rx * 0.26, "rgba(244,240,212,0.65)", 0);
+  // ---- derecha (horizonte alto): agujas de roca lejanas, lago, rocas cercanas, río y puente
+  p.poly([[430, 340], [462, 262], [488, 286], [520, 180], [546, 224], [578, 158], [612, 236], [644, 192], [690, 252], [720, 214], [720, 340]], "#98b6ad", 3.5);
+  p.poly(cr([[450, 330], [580, 318], [720, 320], [720, 338], [580, 342], [450, 338]]), "#d8e4d4", 0);
+  p.poly([[430, 440], [462, 372], [516, 388], [556, 346], [606, 392], [660, 356], [720, 378], [720, 490], [430, 490]], "#6f907e", 4);
+  p.poly([[430, 470], [560, 452], [720, 458], [720, 570], [430, 570]], "#a98c52", 4);
+  p.line(cr([[720, 404], [650, 430], [700, 456], [610, 478]], false), "#a9cdd8", 15);
+  p.poly([[548, 458], [720, 450], [720, 482], [548, 490]], "#9c6a3a", 4);
+  for (let a = 0; a < 4; a++) p.ell(574 + a * 40, 490, 14, 15, "#4e3420", 3, 180, 360);
+  // ---- izquierda (horizonte bajo): picos lejanos, lago y el camino rojizo que serpentea
+  p.poly([[0, 380], [36, 314], [66, 342], [108, 276], [150, 330], [190, 300], [236, 352], [236, 430], [0, 430]], "#98b6ad", 3.5);
+  p.poly(cr([[0, 424], [120, 418], [228, 426], [206, 438], [60, 442], [0, 440]]), "#d8e4d4", 0);
+  p.poly([[0, 470], [90, 448], [180, 462], [240, 486], [240, 570], [0, 570]], "#8f8a52", 4);
+  p.line(cr([[14, 556], [120, 528], [56, 500], [150, 480], [214, 466]], false), "#d58c4c", 13);
+  // ---- parapeto de la logia, basas de columna y la sombra de abajo
+  p.poly([[0, 556], [720, 546], [720, 606], [0, 614]], "#7a6444", 5);
+  for (const x of [0, 684]) p.poly([[x - 12, 474], [x + 36, 474], [x + 36, 552], [x - 12, 552]], "#9a8460", 4);
+  const suelo = g.createLinearGradient(0, 610, 0, H);
+  suelo.addColorStop(0, "#4e4028"); suelo.addColorStop(1, "#231a10");
+  g.fillStyle = suelo; g.fillRect(0, 610, W, H - 610);
+
+  // ---- la figura, con las piezas del reparto (cabeza de frijol, contorno ciruela, ojos y bocas de la librería)
+  const H0 = headBlob(7, 118, -1), A = H0.a, B = H0.b, Wf = 2 * A, u = Wf / 100, ow = 5 * u;
+  const cx = 318, hc = 304;
+  const skin = "#f1c690", pelo = "#38210f", hebra = "#5c391c", vest = "#3a3820", manga = "#b8893c", chal = "#5b3c1c";
+  const shSkin = mul(skin, SH_SKIN);
+  // cuerpo en pirámide: el hombro derecho del cuadro más cerca y más alto (está girada hacia la izquierda)
+  const cuerpoS = cr([[cx - 266, H + 30], [cx - 238, 860], [cx - 218, 700], [cx - 184, 604], [cx - 122, 532], [cx - 40, 486], [cx + 70, 488],
+    [cx + 196, 524], [cx + 282, 584], [cx + 322, 700], [cx + 346, 860], [cx + 362, H + 30]], false);
+  p.shadedFill(cuerpoS, vest, mul(vest, SH_CLOTH), light, 330);
+  // pecho con luz y el escote ancho y bajo, fruncido
+  const escote = cr([[cx - 150, 566], [cx - 112, 618], [cx - 48, 654], [cx + 22, 664], [cx + 94, 642], [cx + 154, 592], [cx + 182, 542]], false, 10);
+  p.clip(cuerpoS, () => {
+    const pecho: P2[] = [...escote, [cx + 182, 470], [cx - 150, 470]];
+    p.shadedFill(pecho, skin, shSkin, light, 200, 0.5, 1.1, 1.3);
+    for (let i = 2; i < escote.length - 2; i += 3) { // pliegues del fruncido que bajan del escote
+      const [x, y] = escote[i], k = (x - cx) / 180;
+      p.stroke([[x, y + 8], [x + 8 * k, y + 24 + 8 * (1 - Math.abs(k))]], 2 * u, mul(vest, [0.6, 0.6, 0.64]));
+    }
+  });
   p.inkRing(cuerpoS, ow, thick);
-  for (const s of [-1, 1]) {
-    const m: P2[] = [[cx + s * 200, yS + 45], [cx + s * 250, yS + 190], [cx + s * 240, yS + 360], [cx + s * 150, yS + 430], [cx + s * 20, yS + 420], [cx + s * 30, yS + 360], [cx + s * 150, yS + 320], [cx + s * 165, yS + 160]];
-    const ms = cr(m);
-    p.shadedFill(ms, manga, mul(manga, SH_CLOTH), light, 200);
-    p.inkRing(ms, ow * 0.9, thick);
-    for (let k = 0; k < 4; k++) p.stroke([[cx + s * (215 - k * 6), yS + 200 + k * 40], [cx + s * (175 - k * 10), yS + 225 + k * 40]], 3 * u, mul(manga, [0.7, 0.66, 0.6]));
+  p.stroke(escote, 8 * u, INK);
+  p.stroke(escote, 4.5 * u, "#d8b04c");
+  for (let i = 1; i < escote.length - 1; i += 2) { // bordado de lazos entrelazados
+    const [x, y] = escote[i], [x2, y2] = escote[i + 1], ang = Math.atan2(y2 - y, x2 - x) * 180 / Math.PI;
+    p.ell(x, y, 3.6 * u, 1.8 * u, null, 1.3 * u, 0, 360, ang + 35);
   }
-  // escote redondo fruncido con el bordado dorado
-  const esc: P2[] = [];
-  for (let i = 0; i <= 20; i++) { const t = Math.PI * (i / 20); esc.push([cx - 120 * Math.cos(t), yS + 6 + 70 * Math.sin(t)]); }
-  p.poly(esc, skin, 0);
-  p.stroke(esc, 7 * u, INK);
-  p.stroke(esc, 4 * u, "#e0b850");
-  // manos cruzadas, la derecha sobre la izquierda
-  p.ell(cx - 40, yS + 410, 62, 30, skin, ow * 0.8, 0, 360, 8);
-  p.ell(cx + 30, yS + 392, 66, 30, skin, ow * 0.8, 0, 360, -6);
-  for (let k = 0; k < 3; k++) p.stroke([[cx - 20 + k * 14, yS + 378], [cx - 24 + k * 14, yS + 398]], 2.2 * u, mul(skin, [0.7, 0.6, 0.55]));
-  // cuello y cabeza con la sonrisa de lado (la famosa)
-  p.poly([[cx - 36, hc + 0.8 * H0.b], [cx + 36, hc + 0.8 * H0.b], [cx + 44, yS + 30], [cx - 44, yS + 30]], skin, 0);
-  for (const s of [-1, 1]) p.stroke([[cx + s * 36, hc + 0.8 * H0.b], [cx + s * 42, yS + 8]], ow * 0.8, INK);
+  // brazo del sillón abajo a la izquierda, con su balaustre torneado
+  p.poly([[-10, 962], [cx - 40, 956], [cx - 40, 990], [-10, 996]], "#6e4a28", 4);
+  p.ell(cx - 40, 973, 15, 20, "#86592e", 4);
+  for (const x of [46, 126, 206]) p.poly(cr([[x - 9, 996], [x + 9, 996], [x + 15, 1016], [x + 8, 1036], [x + 9, 1060], [x - 9, 1060], [x - 8, 1036], [x - 15, 1016]]), "#5e3e22", 3);
+  // manga izquierda del cuadro: el antebrazo descansa en el sillón
+  const mL = cr([[cx - 202, 630], [cx - 160, 690], [cx - 132, 792], [cx - 82, 872], [cx + 4, 896], [cx + 10, 952], [cx - 140, 972], [cx - 244, 936], [cx - 264, 820], [cx - 242, 700]]);
+  p.shadedFill(mL, manga, mul(manga, SH_CLOTH), light, 190);
+  p.inkRing(mL, ow * 0.9, thick);
+  // mano de abajo (sale de la manga izquierda, apunta a la derecha)
+  const manoA = cr([[cx + 2, 902], [cx + 62, 896], [cx + 108, 912], [cx + 118, 934], [cx + 96, 954], [cx + 34, 960], [cx + 2, 950]]);
+  p.shadedFill(manoA, skin, shSkin, light, 70);
+  p.inkRing(manoA, ow * 0.8, thick);
+  // manga derecha: el antebrazo cruza por encima
+  const mR = cr([[cx + 228, 600], [cx + 298, 650], [cx + 338, 770], [cx + 352, 880], [cx + 302, 940], [cx + 172, 946], [cx + 74, 932], [cx + 64, 886], [cx + 172, 864], [cx + 248, 818], [cx + 232, 700]]);
+  p.shadedFill(mR, manga, mul(manga, SH_CLOTH), light, 190);
+  p.inkRing(mR, ow * 0.9, thick);
+  // pliegues de las mangas (muchos, finos, como la seda del original)
+  const pl = mul(manga, [0.66, 0.6, 0.52]);
+  const plieg: [number, number, number, number, number, number][] = [ // brazo izquierdo y derecho: [x0, y0, x1, y1, x2, y2]
+    [-236, 716, -200, 736, -176, 722], [-246, 780, -214, 806, -170, 800], [-250, 852, -206, 870, -150, 858], [-226, 900, -170, 920, -120, 904],
+    [298, 676, 270, 700, 246, 690], [326, 760, 290, 780, 252, 770], [340, 836, 300, 852, 240, 842], [250, 884, 200, 906, 150, 892]];
+  plieg.forEach(([x0, y0, x1, y1, x2, y2], i) => p.stroke(cr([[cx + x0, y0], [cx + x1, y1], [cx + x2, y2]], false), (i % 2 ? 2.2 : 2.8) * u, pl));
+  // mano de arriba (sale de la manga derecha, los dedos caen sobre la muñeca de la otra)
+  const manoB = cr([[cx + 70, 884], [cx + 72, 930], [cx + 14, 942], [cx - 46, 938], [cx - 74, 922], [cx - 62, 902], [cx - 8, 888]]);
+  p.shadedFill(manoB, skin, shSkin, light, 80);
+  p.inkRing(manoB, ow * 0.8, thick);
+  for (let k = 0; k < 3; k++) p.stroke(cr([[cx - 14 - k * 16, 908 + k], [cx - 22 - k * 16, 922], [cx - 20 - k * 16, 936]], false), 2.2 * u, mul(skin, [0.72, 0.6, 0.55]));
+  p.stroke(cr([[cx + 44, 900], [cx + 24, 908], [cx + 2, 906]], false), 2.2 * u, mul(skin, [0.72, 0.6, 0.55]));
+
+  // pelo largo por detrás: a la izquierda una cortina estrecha pegada a la cara; a la derecha (la nuca) más pelo, que cae
+  // sobre el hombro y el pecho; ondas finas y rizos sueltos al final
+  const cortinaL = cr([[cx - 0.7 * A, hc - 0.86 * B], [cx - 0.78 * A, hc + 0.6 * B], [cx - 0.8 * A, hc + 1.5 * B], [cx - 1.08 * A, hc + 2.05 * B],
+    [cx - 1.34 * A, hc + 1.7 * B], [cx - 1.24 * A, hc + 0.8 * B], [cx - 1.14 * A, hc - 0.2 * B]]);
+  const cortinaR = cr([[cx + 0.3 * A, hc - 1.0 * B], [cx + 1.0 * A, hc - 0.74 * B], [cx + 1.34 * A, hc - 0.04 * B], [cx + 1.44 * A, hc + 0.96 * B],
+    [cx + 1.58 * A, hc + 2.0 * B], [cx + 1.26 * A, hc + 2.42 * B], [cx + 0.86 * A, hc + 1.9 * B], [cx + 0.6 * A, hc + 0.9 * B]]);
+  for (const cort of [cortinaL, cortinaR]) { p.shadedFill(cort, pelo, mul(pelo, [0.7, 0.66, 0.66]), light, 120); p.inkRing(cort, ow * 0.9, thick); }
+  for (let k = 0; k < 4; k++) {
+    const onda = (x0: number, y0: number, y1: number, amp: number) => { const s: P2[] = []; for (let i = 0; i <= 14; i++) { const t = i / 14; s.push([x0 + amp * Math.sin(t * 9 + k), y0 + (y1 - y0) * t]); } return s; };
+    p.stroke(onda(cx - (0.92 + k * 0.08) * A, hc + 0.1 * B, hc + 1.75 * B, 5), 2.2 * u, hebra);
+    p.stroke(onda(cx + (0.98 + k * 0.13) * A, hc + 0.2 * B, hc + 2.05 * B, 6), 2.2 * u, hebra);
+  }
+
+  // cuello largo (algo a la derecha de la cara, por el giro)
+  const cuello: P2[] = [[cx - 14, hc + 0.7 * B], [cx + 66, hc + 0.7 * B], [cx + 74, 500], [cx - 24, 504]];
+  p.shadedFill(cuello, skin, shSkin, light, 60, 0.6);
+  p.stroke(cr([[cx - 14, hc + 0.8 * B], [cx - 18, hc + 1.3 * B], [cx - 30, 500]], false), ow * 0.8, INK);
+  p.stroke(cr([[cx + 66, hc + 0.8 * B], [cx + 70, hc + 1.3 * B], [cx + 86, 498]], false), ow * 0.8, INK);
+  // cabeza
   const hp = blobPts(cx, hc, H0);
-  p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H0.a);
+  p.shadedFill(hp, skin, shSkin, light, A);
   p.inkRing(hp, ow, thick);
-  // pelo encima: raya al medio y el velo fino
-  for (const s of [-1, 1]) {
-    const top: P2[] = [[cx, hc - 1.0 * H0.b], [cx + s * 0.6 * H0.a, hc - 0.92 * H0.b], [cx + s * 0.98 * H0.a, hc - 0.45 * H0.b], [cx + s * 1.04 * H0.a, hc + 0.1 * H0.b],
-      [cx + s * 0.86 * H0.a, hc + 0.05 * H0.b], [cx + s * 0.62 * H0.a, hc - 0.48 * H0.b], [cx + s * 0.12 * H0.a, hc - 0.7 * H0.b]];
-    p.poly(cr(top), pelo, ow * 0.8);
+  // pelo encima: frente alta, raya al medio (un poco a la izquierda por el giro), cae junto a las mejillas
+  const px = cx - 10;
+  const capL = cr([[px, hc - 1.03 * B], [cx - 0.82 * A, hc - 0.78 * B], [cx - 1.07 * A, hc - 0.1 * B], [cx - 1.04 * A, hc + 0.42 * B],
+    [cx - 0.9 * A, hc + 0.36 * B], [cx - 0.82 * A, hc - 0.28 * B], [cx - 0.46 * A, hc - 0.64 * B], [px - 4, hc - 0.72 * B]]);
+  const capR = cr([[px, hc - 1.03 * B], [cx + 0.62 * A, hc - 0.96 * B], [cx + 1.06 * A, hc - 0.4 * B], [cx + 1.12 * A, hc + 0.36 * B],
+    [cx + 0.92 * A, hc + 0.32 * B], [cx + 0.86 * A, hc - 0.32 * B], [cx + 0.46 * A, hc - 0.68 * B], [px + 4, hc - 0.72 * B]]);
+  for (const cap of [capL, capR]) { p.shadedFill(cap, pelo, mul(pelo, [0.7, 0.66, 0.66]), light, 90); p.inkRing(cap, ow * 0.8, thick); }
+  for (let k = 0; k < 3; k++) {
+    p.stroke(cr([[px - 6, hc - 0.92 * B + k * 6], [cx - (0.6 + k * 0.08) * A, hc - (0.74 - k * 0.04) * B], [cx - (0.94 - k * 0.02) * A, hc - 0.1 * B + k * 6]], false), 2 * u, hebra);
+    p.stroke(cr([[px + 6, hc - 0.92 * B + k * 6], [cx + (0.62 + k * 0.08) * A, hc - (0.78 - k * 0.04) * B], [cx + (1.0 - k * 0.02) * A, hc - 0.14 * B + k * 6]], false), 2 * u, hebra);
   }
-  p.arc(cx, hc - 0.2 * H0.b, 0.95 * H0.a, 0.75 * H0.b, 205, 335, 2.2 * u, "rgba(30,20,10,0.55)");
-  faceFront(p, cx, hc + 0.12 * H0.b, Wf, "smile", 0, 0, 0, false, skin);
-  // barniz cálido muy suave y viñeta ligera (sin oscurecer la cara)
-  g.save(); g.globalCompositeOperation = "multiply"; g.fillStyle = "rgba(240,214,150,0.35)"; g.fillRect(0, 0, W, H); g.restore();
-  const v = g.createRadialGradient(W / 2, H * 0.45, W * 0.4, W / 2, H * 0.5, W * 0.95);
-  v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(40,24,6,0.35)");
+  // el velo: una línea fina y transparente sobre la frente y un borde oscuro que cae por fuera del pelo
+  p.stroke(cr([[cx - 0.84 * A, hc - 0.36 * B], [cx - 0.3 * A, hc - 0.6 * B], [cx + 0.4 * A, hc - 0.6 * B], [cx + 0.9 * A, hc - 0.34 * B]], false), 1.8 * u, "rgba(36,22,12,0.45)");
+  // cara: sin cejas, párpados pesados, mira al que la ve (las pupilas hacia la derecha) y la sonrisa apenas marcada
+  const ey = hc + 0.1 * B, fx = cx - 9 * u;
+  for (const side of [-1, 1]) {
+    const x = fx + side * (side < 0 ? 11.5 : 13.5) * u, lx = x + 2.4 * u;
+    p.ell(lx, ey + 0.5 * u, 4 * u, 5.4 * u, INK, 0);
+    p.ell(lx, ey - 6.2 * u, 6 * u, 5 * u, skin, 0);
+    p.stroke(cr([[x - 6.5 * u, ey - 0.6 * u], [x + 1.5 * u, ey - 1.9 * u], [x + 8 * u, ey - 0.8 * u]], false, 6), 2.6 * u);
+  }
+  const mx = cx - 10 * u, my = ey + 21 * u;
+  p.stroke(cr([[mx - 10 * u, my - 1.8 * u], [mx - 4 * u, my + 0.2 * u], [mx + 4 * u, my + 0.1 * u], [mx + 10 * u, my - 2.2 * u]], false, 8), 3.4 * u);
+  // barniz cálido y viñeta suave (sin oscurecer la cara)
+  g.save(); g.globalCompositeOperation = "multiply"; g.fillStyle = "rgba(238,216,152,0.32)"; g.fillRect(0, 0, W, H); g.restore();
+  const v = g.createRadialGradient(W / 2, H * 0.42, W * 0.42, W / 2, H * 0.5, W * 0.95);
+  v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(40,24,6,0.38)");
   g.fillStyle = v; g.fillRect(0, 0, W, H);
   ML_CACHE = c;
   return c;

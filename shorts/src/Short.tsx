@@ -1,9 +1,11 @@
 // Un short: cada cuadro lo dibuja el motor (la cadena de la skill: tinta → desenfoque → bloom → tono NEUTRAL →
 // color, personajes de toon.ts con su sombreado). El audio se junta después con ffmpeg (Remotion deja la pista muda).
-// Antes del primer cuadro se cargan los modelos 3D que usan los lugares del proyecto (modelos.ts).
+// Antes del primer cuadro se cargan los modelos 3D que usan los lugares del proyecto (modelos.ts) y los cuadros
+// reales que salgan (cuadros.ts).
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AbsoluteFill, continueRender, delayRender, useCurrentFrame } from 'remotion';
 import { Motor } from './motor/motor';
+import { precargarCuadros } from './motor/cuadros';
 import { modelosDelProyecto, precargar } from './motor/modelos';
 import type { Proyecto } from './motor/tipos';
 
@@ -23,7 +25,7 @@ export const Short: React.FC<{ proyecto: Proyecto; escala?: number }> = ({ proye
     if (listos.has(proyecto)) return;
     let p = precargas.get(proyecto);
     if (!p) {
-      p = precargar(modelosDelProyecto(proyecto.tomas.map((t) => t.lugar)));
+      p = Promise.all([precargar(modelosDelProyecto(proyecto.tomas.map((t) => t.lugar))), precargarCuadros(proyecto)]).then(() => undefined);
       precargas.set(proyecto, p);
     }
     p.then(() => {
