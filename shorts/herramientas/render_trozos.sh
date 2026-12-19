@@ -22,7 +22,7 @@ done
 mkdir -p out/trozos/v
 : > out/trozos/v/lista.txt
 while read -r _ q; do q=${q//\'/}
-  ffmpeg -y -loglevel error -i "out/trozos/$q" -map 0:v:0 -c copy "out/trozos/v/$q" || { echo "falló quitar audio $q"; exit 1; }
+  ffmpeg -nostdin -y -loglevel error -i "out/trozos/$q" -map 0:v:0 -c copy "out/trozos/v/$q" || { echo "falló quitar audio $q"; exit 1; }
   echo "file '$q'" >> out/trozos/v/lista.txt
 done < out/trozos/lista.txt
 ffmpeg -y -loglevel error -f concat -safe 0 -i out/trozos/v/lista.txt -c copy out/${C}_mudo.mp4 && echo "listo out/${C}_mudo.mp4 $(date +%T)"
