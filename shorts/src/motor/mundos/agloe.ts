@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { Mundo } from './base';
 import { ctex, grassHD, planksHD, rep } from '../skill/paint';
+import { NOINK } from '../skill/ink';
 import { TIERRA, arbol, arbusto, caja, col, franja, glow, hh, lam, mesh, pino, suelo, valla } from './kit';
 import { tonel } from './medieval';
 import { poner } from '../modelos';
@@ -413,6 +414,7 @@ function halo(R: THREE.Object3D, x: number, y: number, z: number, r: number, hex
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.55 }));
   s.position.set(x, y, z);
   s.scale.setScalar(r);
+  s.layers.set(NOINK); // sin tinta: si no, la pasada de contornos dibuja el cuadrado del sprite
   R.add(s);
 }
 
@@ -688,6 +690,14 @@ export function cruceAgloe(M: Mundo, v: number, noche: boolean) {
   tablon(R, 'AGLOE', '#f2ead8', '#1f1a17', 1.05, 0.34, -0.9, 2.35, -1.86, 0, 0, 512);
   tablon(R, 'ROSCOE →', '#e6d6b6', '#3a2a1f', 0.95, 0.24, -0.6, 1.95, -1.86, 0.05, -0.05, 512);
   tablon(R, '← DOWNSVILLE', '#e6d6b6', '#3a2a1f', 1.05, 0.24, -1.15, 1.66, -1.86, -0.05, 0.04, 512);
+  if (noche) {
+    // de noche, un farol encendido al pie del letrero: un punto de luz cálida en la noche azul (como las antorchas)
+    poner(R, 'halloween/lantern_standing', 0.45, 0, -2.4, 0, { alto: 1.1 });
+    const llama = mesh(new THREE.SphereGeometry(0.1, 12, 10), glow('#ffd890'), false);
+    llama.position.set(0.45, 0.55, -2.4);
+    R.add(llama);
+    halo(R, 0.45, 0.55, -2.4, 2.2, '#ffb860');
+  }
   if (e >= 1) tienda(M, 3.0, -5.9, e === 2);
   else {
     // vacío: solo hierba alta y unas rocas donde luego estará la tienda

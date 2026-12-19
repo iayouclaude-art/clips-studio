@@ -23,7 +23,8 @@
     "cuello": "#f4efe4",
     "solapas": true,
     "corbata": "#b8322c",
-    "panuelo": "#f4efe4"
+    "panuelo": "#f4efe4",
+    "piel": "#f8f3ee"
    }
   },
   {
@@ -41,7 +42,8 @@
     "solapas": true,
     "pajarita": "#2a4a7a",
     "sombrero": "fedora",
-    "colorSombrero": "#5a4632"
+    "colorSombrero": "#5a4632",
+    "piel": "#f8f3ee"
    }
   },
   {
@@ -58,7 +60,8 @@
     "colorPelo": "#5a3a24",
     "zapatos": "#3a2a1f",
     "cuello": "#f4efe4",
-    "delantal": "#f1ece0"
+    "delantal": "#f1ece0",
+    "piel": "#f8f3ee"
    }
   },
   {
@@ -77,7 +80,8 @@
     "solapas": true,
     "corbata": "#2a2a30",
     "sombrero": "fedora",
-    "colorSombrero": "#2a2a30"
+    "colorSombrero": "#2a2a30",
+    "piel": "#f8f3ee"
    }
   }
  ],

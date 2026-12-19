@@ -10,8 +10,9 @@ export type Luz = 'day' | 'golden' | 'night' | 'interior' | 'interior_golden' | 
 const NIGHT: LightPreset = {
   ...LIGHTS.day,
   az: 60, el: 38,
-  // noche azul pero con buen brillo (la referencia nunca aplasta los negros): luz de luna fuerte, sombra azul clara
-  lit: [0.98, 1.04, 1.42], shade: [0.2, 0.22, 0.42], lift: [0.05, 0.06, 0.14], lambert: 0.35, sideK: 0.84, term: 0.18,
+  // noche azul violeta (19-12-2026, medida contra las noches de la referencia: el suelo queda azul oscuro, no verde
+  // claro; las caras siguen claras con charTint). Antes lit 0.98/1.04/1.42 y la hierba se veía de día.
+  lit: [0.4, 0.47, 0.9], shade: [0.12, 0.13, 0.32], lift: [0.04, 0.05, 0.12], lambert: 0.35, sideK: 0.84, term: 0.18,
   charTint: [0.88, 0.92, 1.06], charShade: 0.84, charGrad: 0.09, bodyGrad: 0.22, sideTint: [0.86, 0.88, 1.0],
   blob: [0.55, 0.55, 0.7], actorShadow: false,
   top: '#152352', hor: '#3a55a8', fog: '#2e4288', fogNear: 30, fogFar: 260, sunCol: '#b4c4ff', sunI: 1.5,

@@ -182,7 +182,8 @@ export class Mundo {
     TONE.uSideK.value = L.sideK;
     TONE.uTerm.value = L.term;
     TONE.uBounce.value.set(luz === 'golden' ? 0.04 : 0, luz === 'golden' ? 0.02 : 0, 0);
-    TONE.uSat.value = 0.9 * LOOK.sat;
+    // de noche el color de las cosas se apaga (la hierba se ve azul oscura, como en la referencia), no solo baja la luz
+    TONE.uSat.value = 0.9 * LOOK.sat * (luz === 'night' ? 0.5 : 1);
     const kc = Math.min(k, 1.4);
     CHAR.uCharTint.value.set(L.charTint[0] * kc, L.charTint[1] * kc, L.charTint[2] * kc);
     CHAR.uCharShade.value = L.charShade;
