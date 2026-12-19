@@ -259,8 +259,36 @@ export function planificar(g: GuionEstructurado, o: OpcPlan = {}): Proyecto {
       }
       if (cifra) golpes.push(cifra.f + 1);
 
+      // ---- plano detalle con gráfico (inserto) ----
+      let insertos: Toma['insertos'];
+      if (fr.grafico?.pasos.length) {
+        const gr = fr.grafico;
+        const limpia = (x: string) => x.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+        let desdeIdx = 0;
+        const buscar = (w?: string) => {
+          if (!w) return undefined;
+          const c = limpia(w);
+          const j = palF.findIndex((p, n) => n >= desdeIdx && limpia(p.w).startsWith(c));
+          if (j < 0) return undefined;
+          desdeIdx = j + 1;
+          return palF[j];
+        };
+        const w0 = buscar(gr.desde);
+        if (gr.desde) desdeIdx = Math.max(0, palF.indexOf(w0!));
+        const pasos = gr.pasos.map(({ palabra, ...p }) => ({ ...p, f: (buscar(palabra)?.a ?? -1) - 1 }));
+        const ia = Math.max(a + 10, (w0?.a ?? (pasos[0].f >= 0 ? pasos[0].f + 1 : a + 12)) - 3);
+        pasos.forEach((p, n) => {
+          if (p.f < ia) p.f = n === 0 ? ia + 1 : Math.max(ia + 1, pasos[n - 1].f + 8);
+        });
+        const wh = buscar(gr.hasta);
+        const ultimo = pasos[pasos.length - 1].f;
+        const ib = Math.min(b - 5, wh ? wh.b + 3 : ultimo + Math.round(fps * 1.0));
+        if (ib - ia >= 18) insertos = [{ a: ia, b: ib, tipo: gr.tipo, titulo: gr.titulo, pasos, giro: gr.giro }];
+      }
+
       const foco = suj[0];
       tomas.push({
+        insertos,
         id: `t${fi + 1}`,
         a,
         b,

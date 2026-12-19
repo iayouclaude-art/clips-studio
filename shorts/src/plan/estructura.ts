@@ -40,6 +40,20 @@ export interface FraseGuion {
   /** impacto: sacudida de cámara y destello de impacto en el personaje principal */
   /** golpe de cámara e impacto: true (palabra de impacto o al 60 % de la frase) o la palabra exacta, p. ej. "problem" */
   golpe?: boolean | string;
+  /** plano detalle de un objeto con texto (como las pantallas de la referencia): corta al objeto en la palabra
+   *  `desde` (o en la del primer paso) y vuelve a la escena después del último paso. Cada paso cae en su palabra. */
+  grafico?: GraficoGuion;
+}
+
+export interface GraficoGuion {
+  tipo: 'papel' | 'mapa' | 'periodico' | 'telegrama' | 'pantalla' | 'cartel';
+  titulo?: string;
+  /** palabra de la voz en que corta al objeto (por defecto, la del primer paso) */
+  desde?: string;
+  /** palabra después de la cual vuelve a la escena (por defecto, ~1 s después del último paso) */
+  hasta?: string;
+  pasos: { palabra?: string; texto?: string; sub?: string; sello?: string; color?: string; tachar?: boolean }[];
+  giro?: number;
 }
 
 export interface GuionEstructurado {

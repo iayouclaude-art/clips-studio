@@ -1,7 +1,7 @@
 // Gramática de cámara de la skill (story.ts + reglas del 30 fps): llaves {f, pos, look, fov, glide}, deslizamientos
 // simétricos smootherstep, la cámara nunca se queda quieta (acercamiento lento en las pausas) y sacudidas en los
 // impactos que cambian de signo cada cuadro y se apagan en 7.
-import type { ClaveCam, Toma, V3 } from './tipos';
+import type { ClaveCam, Inserto, Toma, V3 } from './tipos';
 
 export const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 export const smooth = (x: number) => {
@@ -171,13 +171,18 @@ function focoZoom(t: Toma, foco: V3 | string | undefined, f: number): V3 | null 
 
 /** Posición de cámara de una toma en un cuadro (fuera de [a, b) se mantiene la última llave, con el acercamiento lento) */
 export function camAt(t: Toma, f: number): CamFrame {
+  const ins = insertoEn(t, f);
+  if (ins) return camInserto(ins, f);
   const k: ClaveCam[] = clavesEfectivas(t);
   let pos: V3;
   let look: V3;
   let fov: number;
+  let giro = 0;
   if (!k.length) return { pos: [0, 1.6, 6], look: [0, 1.2, 0], fov: 40, roll: 0 };
-  if (f <= k[0].f) ({ pos, look, fov } = k[0]);
-  else {
+  if (f <= k[0].f) {
+    ({ pos, look, fov } = k[0]);
+    giro = k[0].giro ?? 0;
+  } else {
     let i = 1;
     while (i < k.length && f > k[i].f) i++;
     if (i >= k.length) {
@@ -186,12 +191,14 @@ export function camAt(t: Toma, f: number): CamFrame {
       const creep = Math.min(0.12, (f - l.f) * 0.0015);
       ({ look, fov } = l);
       pos = lerp3(l.pos, l.look, creep);
+      giro = l.giro ?? 0;
     } else {
       const u = (f - k[i - 1].f) / Math.max(1, k[i].f - k[i - 1].f);
       const tt = k[i].curva === 'salida' ? salida(u) : k[i].glide ? smoother(u) : u;
       pos = lerp3(k[i - 1].pos, k[i].pos, tt);
       look = lerp3(k[i - 1].look, k[i].look, tt);
       fov = lerp(k[i - 1].fov, k[i].fov, tt);
+      giro = lerp(k[i - 1].giro ?? 0, k[i].giro ?? 0, tt);
     }
   }
   // zooms de golpe sobre palabras clave
@@ -232,7 +239,54 @@ export function camAt(t: Toma, f: number): CamFrame {
       roll = a * 0.0044;
     }
   }
+  roll += (giro * Math.PI) / 180;
   return { pos, look, fov, roll, enfoque };
+}
+
+// ------------------------------------------------------------ planos detalle (insertos)
+// La referencia corta cada 1–2 s a un objeto con texto (pantalla con cuenta atrás, móvil con «No GPS», radar con
+// «LOCK»). El inserto vive en su propio escenario (motor.ts → insertos.ts): el objeto mide 1 m de ancho, centrado en
+// el origen y mirando a +z; la cámara llega con un latigazo corto (desenfoque de movimiento), empuja despacio todo el
+// plano, da un empujón en cada cambio de texto y tiembla cuando cae un sello.
+
+/** alto / ancho de cada objeto */
+export const ASPECTO: Record<Inserto['tipo'], number> = { papel: 1.3, mapa: 1.2, periodico: 1.42, telegrama: 0.66, pantalla: 1.12, cartel: 0.56 };
+/** el inserto activo en un cuadro (el cuadro se redondea: las muestras del desenfoque nunca mezclan dos planos) */
+export function insertoEn(t: Toma, f: number): Inserto | null {
+  if (!t.insertos?.length) return null;
+  const n = Math.round(f);
+  for (const i of t.insertos) if (n >= i.a && n < i.b) return i;
+  return null;
+}
+export const FOV_INSERTO = 38;
+export function camInserto(ins: Inserto, f: number): CamFrame {
+  const fov = FOV_INSERTO;
+  // distancia a la que el objeto ocupa el 80 % del ancho del cuadro (9:16)
+  const d0 = 1 / (2 * 0.8 * Math.tan((fov * Math.PI) / 360) * (9 / 16));
+  const k = f - ins.a;
+  const dur = Math.max(1, ins.b - ins.a);
+  const lado = ins.a % 2 ? 1 : -1;
+  const giro = ((ins.giro ?? 6 * lado) * Math.PI) / 180;
+  // latigazo de entrada: 10 cuadros desde más lejos, de lado y más girado
+  const e = salida(k / 10);
+  let push = 0.12 * clamp01(k / dur);
+  for (const p of ins.pasos) if (p.f > ins.a + 2) push += 0.06 * salida((f - p.f) / 8);
+  const d = d0 * (1 - push) * (1 + 0.6 * (1 - e));
+  const x = lado * (0.55 * (1 - e) + 0.05 * clamp01(k / dur));
+  const y = -0.3 * (1 - e) - 0.02;
+  let roll = giro * (1 + 0.8 * (1 - e)) * (1 - 0.35 * clamp01(k / dur));
+  let pos: V3 = [x, y, d];
+  let look: V3 = [x * 0.25, 0.02, 0];
+  // temblor del sello: cambia de signo cada cuadro y se apaga en 7
+  for (const p of ins.pasos) {
+    const j = f - p.f;
+    if (!p.sello || j < 3 || j >= 10) continue;
+    const a = (1 - (j - 3) / 7) * (Math.round(j) % 2 === 0 ? 1 : -1);
+    pos = [pos[0] + a * 0.012, pos[1] + a * 0.008, pos[2]];
+    look = [look[0] + a * 0.012, look[1] + a * 0.008, look[2]];
+    roll += a * 0.006;
+  }
+  return { pos, look, fov, roll, enfoque: [0, 0, 0] };
 }
 
 /** ¿Se mueve la cámara en este cuadro? (para la medición: la meta es más del 80 % de los cuadros) */

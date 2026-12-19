@@ -18,7 +18,7 @@ p.envolvente = env.slice(0, p.total);
 // u = 0..1 dentro de la toma (se convierte a cuadro).
 const rp = join(dir, 'retoques.json');
 if (existsSync(rp)) {
-  const R = JSON.parse(readFileSync(rp, 'utf8')) as Record<string, { variante?: number; hora?: Toma['hora']; zoom?: Toma['zoom']; zooms?: Toma['zooms']; lineas?: Toma['lineas']; camara?: (ClaveCam & { u: number })[]; paso?: number; dof?: Toma['dof']; actores?: Record<string, Partial<ActorToma>>; quitarEfectos?: boolean; efectos?: (Toma['efectos'] extends (infer E)[] | undefined ? Omit<E, 'f'> & { u?: number; f?: number } : never)[] }>;
+  const R = JSON.parse(readFileSync(rp, 'utf8')) as Record<string, { variante?: number; hora?: Toma['hora']; zoom?: Toma['zoom']; zooms?: Toma['zooms']; lineas?: Toma['lineas']; insertos?: Toma['insertos']; camara?: (ClaveCam & { u: number })[]; paso?: number; dof?: Toma['dof']; actores?: Record<string, Partial<ActorToma>>; quitarEfectos?: boolean; efectos?: (Toma['efectos'] extends (infer E)[] | undefined ? Omit<E, 'f'> & { u?: number; f?: number } : never)[] }>;
   // detalle de vestuario por personaje: { "_personajes": { "lustig": { "bow": "#b3262e", ... } } }
   const vest = (R as unknown as { _personajes?: Record<string, Record<string, unknown>> })._personajes ?? {};
   for (const pj of p.personajes) if (vest[pj.id]) Object.assign(pj.outfit, vest[pj.id]);
@@ -33,6 +33,8 @@ if (existsSync(rp)) {
     if (r.hora) t.hora = r.hora;
     if (r.zooms) t.zooms = r.zooms;
     if (r.lineas) t.lineas = r.lineas;
+    // planos detalle puestos a mano (cuadros absolutos); sustituyen a los que salen del guion
+    if (r.insertos) t.insertos = r.insertos;
     if (r.zoom) t.zoom = r.zoom;
     if (r.actores) for (const a of t.actores) if (r.actores[a.personaje]) Object.assign(a, r.actores[a.personaje]);
     // efectos puestos a mano: cuadro absoluto (f) o relativo a la toma (u 0..1)
@@ -49,7 +51,9 @@ for (let f = 0; f < p.total; f++) {
   if (k.length > 1 && f < k[k.length - 1].f) mov++;
 }
 console.log(`total ${p.total} cuadros (${(p.total / p.fps).toFixed(1)} s), ${p.tomas.length} tomas`);
-for (const t of p.tomas) console.log(`${t.id} ${t.a}-${t.b} ${t.lugar}/${t.hora} ${t.entrada ?? 'fundido'} ${t.actores.map((a) => a.personaje + ':' + a.accion).join(',')} ${t.cifra ? 'cifra@' + t.cifra.f : ''}`);
+for (const t of p.tomas) console.log(`${t.id} ${t.a}-${t.b} ${t.lugar}/${t.hora} ${t.entrada ?? 'fundido'} ${t.actores.map((a) => a.personaje + ':' + a.accion).join(',')} ${t.cifra ? 'cifra@' + t.cifra.f : ''}${(t.insertos ?? []).map((i) => ` inserto:${i.tipo}@${i.a}-${i.b}`).join('')}`);
+const nIns = p.tomas.reduce((s, t) => s + (t.insertos?.length ?? 0), 0);
+console.log(`insertos: ${nIns} (meta: uno cada 4–6 s, ${Math.round(p.total / p.fps / 5)} para este vídeo)`);
 
 // ---------------------------------------------------------------- cámara como la referencia (medida con medir_30fps)
 // La referencia hace zooms grandes (+60…+160 % en ~30 cuadros, curva que arranca rápido y frena) y casi no corta.

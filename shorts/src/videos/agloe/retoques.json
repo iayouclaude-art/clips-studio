@@ -199,7 +199,25 @@
     "foco": "cara:lindberg"
    }
   ],
-  "hora": "noche"
+  "hora": "noche",
+  "insertos": [
+   {
+    "a": 252,
+    "b": 292,
+    "tipo": "mapa",
+    "titulo": "New York State",
+    "pasos": [
+     {
+      "f": 253,
+      "texto": "Our map"
+     },
+     {
+      "f": 265,
+      "sello": "COPIED!"
+     }
+    ]
+   }
+  ]
  },
  "t4": {
   "variante": 3,
@@ -275,7 +293,25 @@
     "foco": "cara:lindberg"
    }
   ],
-  "hora": "noche"
+  "hora": "noche",
+  "insertos": [
+   {
+    "a": 345,
+    "b": 398,
+    "tipo": "mapa",
+    "titulo": "New York State",
+    "pasos": [
+     {
+      "f": 346
+     },
+     {
+      "f": 374,
+      "texto": "Agloe",
+      "sub": "(fake town)"
+     }
+    ]
+   }
+  ]
  },
  "t5": {
   "variante": 3,
@@ -401,7 +437,25 @@
     "d": 18
    }
   ],
-  "hora": "noche"
+  "hora": "noche",
+  "insertos": [
+   {
+    "a": 552,
+    "b": 597,
+    "tipo": "mapa",
+    "titulo": "Rival Map Co.",
+    "pasos": [
+     {
+      "f": 553,
+      "texto": "Agloe"
+     },
+     {
+      "f": 578,
+      "sello": "STOLEN!"
+     }
+    ]
+   }
+  ]
  },
  "t7": {
   "variante": 1,
@@ -468,7 +522,24 @@
     "foco": "cara:lindberg"
    }
   ],
-  "quitarEfectos": true
+  "quitarEfectos": true,
+  "insertos": [
+   {
+    "a": 640,
+    "b": 668,
+    "tipo": "mapa",
+    "titulo": "Road Atlas 1937",
+    "pasos": [
+     {
+      "f": 641
+     },
+     {
+      "f": 651,
+      "texto": "Agloe"
+     }
+    ]
+   }
+  ]
  },
  "t8": {
   "variante": 2,
@@ -497,7 +568,8 @@
      1.5,
      -1.6
     ],
-    "fov": 50
+    "fov": 50,
+    "giro": 8.0
    },
    {
     "u": 1,
@@ -511,7 +583,8 @@
      1.45,
      -1.6
     ],
-    "fov": 46
+    "fov": 46,
+    "giro": 4.0
    }
   ],
   "dof": {
@@ -540,6 +613,24 @@
    {
     "f": 697,
     "d": 24
+   }
+  ],
+  "insertos": [
+   {
+    "a": 738,
+    "b": 778,
+    "tipo": "papel",
+    "titulo": "Notice",
+    "pasos": [
+     {
+      "f": 739,
+      "texto": "You copied our fake town!"
+     },
+     {
+      "f": 752,
+      "sello": "We will sue"
+     }
+    ]
    }
   ]
  },
@@ -601,6 +692,24 @@
     "f": 838,
     "k": 0.14,
     "foco": "cara:lindberg"
+   }
+  ],
+  "insertos": [
+   {
+    "a": 812,
+    "b": 852,
+    "tipo": "papel",
+    "titulo": "Case file",
+    "pasos": [
+     {
+      "f": 813,
+      "texto": "Agloe = fake"
+     },
+     {
+      "f": 838,
+      "sello": "Easy case"
+     }
+    ]
    }
   ]
  },
@@ -694,6 +803,21 @@
     "f": 901,
     "d": 20
    }
+  ],
+  "insertos": [
+   {
+    "a": 1022,
+    "b": 1058,
+    "tipo": "mapa",
+    "titulo": "New York State",
+    "pasos": [
+     {
+      "f": 1023,
+      "texto": "Agloe",
+      "sub": "pop. 2"
+     }
+    ]
+   }
   ]
  },
  "t11": {
@@ -786,7 +910,8 @@
      1.15,
      -1.3
     ],
-    "fov": 46
+    "fov": 46,
+    "giro": -7.0
    },
    {
     "u": 1,
@@ -800,7 +925,8 @@
      1.25,
      -1.3
     ],
-    "fov": 44
+    "fov": 44,
+    "giro": -4.0
    }
   ],
   "dof": {
@@ -824,7 +950,22 @@
     "foco": "cara:lindberg"
    }
   ],
-  "hora": "atardecer"
+  "hora": "atardecer",
+  "insertos": [
+   {
+    "a": 1262,
+    "b": 1302,
+    "tipo": "periodico",
+    "titulo": "The Catskill Courier",
+    "pasos": [
+     {
+      "f": 1263,
+      "texto": "Agloe is real!",
+      "sub": "Map company: the town exists now"
+     }
+    ]
+   }
+  ]
  },
  "t13": {
   "variante": 2,
@@ -890,6 +1031,28 @@
     "foco": "cara:tendero"
    }
   ],
-  "hora": "atardecer"
+  "hora": "atardecer",
+  "insertos": [
+   {
+    "a": 1436,
+    "b": 1483,
+    "tipo": "mapa",
+    "titulo": "New York State",
+    "pasos": [
+     {
+      "f": 1437,
+      "texto": "Agloe"
+     },
+     {
+      "f": 1450,
+      "tachar": true
+     },
+     {
+      "f": 1460,
+      "sello": "FAKE"
+     }
+    ]
+   }
+  ]
  }
 }

@@ -76,6 +76,37 @@ export interface ClaveCam {
   /** curva del tramo que llega a esta llave: 'salida' arranca rápido y frena suave (~8–10 cuadros), como la
    *  referencia; sin curva y sin glide = velocidad constante (acercamiento lento que nunca se detiene) */
   curva?: 'salida';
+  /** cámara holandesa: giro sobre su eje en grados (+ = horario), se interpola entre llaves como pos y look */
+  giro?: number;
+}
+
+/** Un paso del contenido de un gráfico: empieza en su cuadro (absoluto) y dura hasta el siguiente paso */
+export interface PasoGrafico {
+  f: number;
+  /** texto grande: titular, palabra de la pantalla, nombre en el mapa, letras del cartel */
+  texto?: string;
+  /** línea pequeña debajo */
+  sub?: string;
+  /** sello que cae de golpe encima (COPIED!, FAKE, APPROVED…) */
+  sello?: string;
+  /** color del texto (pantalla) o del sello */
+  color?: string;
+  /** tacha el texto con una raya roja que se dibuja en 6 cuadros */
+  tachar?: boolean;
+}
+
+/** Plano detalle (inserto) de un objeto con texto, como las pantallas, móviles y radares de la referencia: dentro de
+ *  la toma, la imagen corta a un primer plano del objeto, el contenido cambia con la voz y se vuelve a la escena. */
+export interface Inserto {
+  /** cuadros absolutos [a, b) dentro de la toma (lejos de sus fundidos) */
+  a: number;
+  b: number;
+  tipo: 'papel' | 'mapa' | 'periodico' | 'telegrama' | 'pantalla' | 'cartel';
+  /** rótulo fijo: cabecera del periódico, título del mapa o del documento */
+  titulo?: string;
+  pasos: PasoGrafico[];
+  /** inclinación holandesa (grados); por defecto ±6, alternando */
+  giro?: number;
 }
 
 /** efecto 2D plano dentro de la escena (dibujos fx* de toon.ts) */
@@ -119,6 +150,8 @@ export interface Toma {
    *  destello de 4 cuadros */
   entrada?: 'fundido' | 'continua' | 'destello' | 'corte';
   efectos?: Efecto[];
+  /** planos detalle de objetos con texto animado (papel, mapa, periódico, telegrama, pantalla, cartel) */
+  insertos?: Inserto[];
   /** texto de la narración que cubre la toma (para la ficha de la toma) */
   texto: string;
   /** papel en la fórmula del guion (gancho, lugar, escalada…) */

@@ -341,6 +341,21 @@ for t in P['tomas']:
         impacto(l['f'] / FPS + 0.03, 0.35)
     if t.get('cifra'):
         impacto(t['cifra']['f'] / FPS + 0.03, 0.7)
+    # planos detalle: latigazo de entrada con roce de papel, sello que cae (golpe seco), raya de rotulador
+    for ins in t.get('insertos', []):
+        t0 = ins['a'] / FPS
+        whoosh(t0 + 0.12, 0.75)
+        if ins['tipo'] in ('papel', 'mapa', 'periodico', 'telegrama'):
+            sfx(bp(G.rattle(0.35, r_(), density=30), 900, 7000), t0 + 0.02, 0.15, 0.3)
+        for p_ in ins['pasos']:
+            tp = p_['f'] / FPS
+            if p_.get('sello'):
+                sfx(G.hammer_hit(r_(), big=0.9), tp + 3 / FPS, 0.0, 0.5)
+                impacto(tp + 3 / FPS, 0.45)
+            if p_.get('tachar'):
+                lapiz(tp, 1, 0.55)
+            if p_.get('texto') and p_['f'] > ins['a'] + 3:
+                whoosh(tp + 0.08, 0.35)
 
 # gancho: el lápiz dibuja el pueblo; golpe en «town»; la tienda abre (campanilla y caja) en «store»
 lapiz(0.1, 6, 0.45)

@@ -13,13 +13,14 @@ import { bodyFront, bodySide, fxBurst, fxPuff, fxSplash, fxStars, type Pen } fro
 import { Actor, Fx, Pool, blob, light2D, tier, type Stage } from './skill/troop';
 import { NOINK } from './skill/ink';
 import { CadenaSkill } from './post';
-import { camAt, velPantalla } from './camara';
+import { camAt, insertoEn, velPantalla } from './camara';
+import { EscenaInserto } from './insertos';
 import { GRADE_OF, PRESETS, luzDe, solDeToma, type Luz } from './luz';
 import { crearMundo } from './mundos/lugares';
 import type { Mundo } from './mundos/base';
 import { parpadeo, poseDe, SE_MUEVE, SIN_CONTACTO } from './poses';
 import { dibujoGlobo } from './globos';
-import type { ActorToma, Efecto, Personaje, Proyecto, Toma } from './tipos';
+import type { ActorToma, Efecto, Inserto, Personaje, Proyecto, Toma } from './tipos';
 
 /** efectos planos de toon.ts: tamaño del lienzo, duración (cuadros), ancho en el mundo (m) y altura (× estatura) */
 const EFECTOS: Record<Efecto['tipo'], { cw: number; ch: number; dur: number; w: number; yk: number; y0?: number; loop?: boolean; soft?: boolean; draw: (p: Pen, t: number) => void }> = {
@@ -385,7 +386,34 @@ export class Motor {
     return Math.max(0, 0.35 + 0.65 * s);
   }
 
+  private inserto: EscenaInserto | null = null;
+
+  /** plano detalle: el objeto con su texto en su propio escenario, con la misma cadena de la skill */
+  private dibujarInserto(t: Toma, ins: Inserto, f: number, fc: number) {
+    const st = (this.inserto ??= new EscenaInserto());
+    st.preparar(ins, f, t.hora);
+    const cam = this.cam;
+    const cf = camAt(t, fc);
+    cam.position.set(...cf.pos);
+    cam.fov = cf.fov;
+    cam.aspect = this.W / this.H;
+    cam.near = 0.05;
+    cam.far = 50;
+    cam.up.set(0, 1, 0);
+    cam.lookAt(...cf.look);
+    if (cf.roll) cam.rotateZ(cf.roll);
+    cam.updateProjectionMatrix();
+    cam.updateMatrixWorld();
+    const fwd = new THREE.Vector3();
+    cam.getWorldDirection(fwd);
+    const focus = Math.max(0.3, new THREE.Vector3(0, 0, 0).sub(cam.position).dot(fwd));
+    const gr = GRADE_OF[luzDe(t.lugar, t.hora, t.clima)];
+    this.cadena.render(st.scene, { cInf: 9, focus, grade: gr.light, gradeAmount: gr.amount });
+  }
+
   private dibujarToma(p: Proyecto, t: Toma, f: number, capa: number, fc = f) {
+    const ins = insertoEn(t, f);
+    if (ins) return this.dibujarInserto(t, ins, f, fc);
     const fps = p.fps;
     const esc = this.escenario(t);
     const M = esc.mundo;
@@ -619,6 +647,7 @@ export class Motor {
   dispose() {
     for (const e of this.escenarios.values()) e.mundo.dispose();
     this.escenarios.clear();
+    this.inserto?.dispose();
     this.cadena.dispose();
     this.gl.dispose();
   }
