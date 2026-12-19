@@ -180,6 +180,7 @@ export function planificar(g: GuionEstructurado, o: OpcPlan = {}): Proyecto {
           efectos.push({ tipo: 'polvo', f: a + 11, personaje: id });
           efectos.push({ tipo: 'estrellas', f: a + 16, personaje: id });
         }
+        if (ac?.lleva && ac.lleva !== 'nada') act.lleva = ac.lleva;
         if (ac?.cambios?.length) {
           const limpia = (x: string) => x.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
           let desde = 0;

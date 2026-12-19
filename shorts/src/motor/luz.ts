@@ -99,10 +99,12 @@ export const GRADE_OF: Record<Luz, { light: 'day' | 'golden'; amount: number }> 
   space: { light: 'day', amount: 0.5 },
 };
 
-export const INTERIORES: Lugar[] = ['casa', 'salon', 'carcel', 'sala', 'turco', 'ceca', 'pizza', 'hoy', 'mapas'];
+export const INTERIORES: Lugar[] = ['casa', 'salon', 'carcel', 'sala', 'turco', 'ceca', 'pizza', 'hoy', 'mapas', 'museo'];
 
 export function luzDe(lugar: Lugar, hora: Hora, clima: Clima): Luz {
   if (lugar === 'espacio') return 'space';
+  // el museo de noche, a oscuras: luz de luna azul por la claraboya (el golpe del ladrón), no luz de velas
+  if (lugar === 'museo' && hora === 'noche') return 'night';
   if (INTERIORES.includes(lugar)) return hora === 'noche' ? 'interior_night' : hora === 'atardecer' ? 'interior_golden' : 'interior';
   if (hora === 'noche') return 'night';
   if (clima === 'lluvia') return 'storm';

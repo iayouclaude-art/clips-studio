@@ -733,10 +733,42 @@ const hatGeneric = (p: Pen, o: Outfit, H: Blob, cx: number, hc: number, light: n
   }
 };
 
+/** [generador] la Mona Lisa en miniatura (obra de dominio público, simplificada en caricatura) con su marco dorado */
+export function monaLisa(p: Pen, cx: number, cy: number, w: number, h: number, u: number, ow: number, thick: number, light: number) {
+  const fr = 0.11 * w, x0 = cx - w / 2, y0 = cy - h / 2, x1 = cx + w / 2, y1 = cy + h / 2;
+  const outer: P2[] = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+  p.shadedFill(outer, "#d6ac4c", "#8a6420", light, w);
+  p.inkRing(outer, ow * 0.8, thick);
+  const ix0 = x0 + fr, iy0 = y0 + fr, ix1 = x1 - fr, iy1 = y1 - fr, iw = ix1 - ix0, ih = iy1 - iy0;
+  const inner: P2[] = [[ix0, iy0], [ix1, iy0], [ix1, iy1], [ix0, iy1]];
+  p.clip(inner, () => {
+    // paisaje brumoso verde azulado detrás, cielo claro arriba
+    p.poly(inner, "#7c8a5a");
+    p.poly([[ix0, iy0], [ix1, iy0], [ix1, iy0 + 0.36 * ih], [ix0, iy0 + 0.42 * ih]], "#a9b48a");
+    p.poly([[ix0, iy0 + 0.42 * ih], [ix0 + 0.3 * iw, iy0 + 0.34 * ih], [ix0 + 0.5 * iw, iy0 + 0.46 * ih], [ix0, iy0 + 0.6 * ih]], "#5f6f4a");
+    p.poly([[ix1, iy0 + 0.36 * ih], [ix1 - 0.32 * iw, iy0 + 0.3 * ih], [ix1 - 0.5 * iw, iy0 + 0.44 * ih], [ix1, iy0 + 0.56 * ih]], "#5f6f4a");
+    const fx = cx, fyc = iy0 + 0.33 * ih, fa = 0.2 * iw, fb = 0.15 * ih;
+    // melena oscura a los lados de la cara y cuerpo con vestido oscuro
+    p.ell(fx, fyc + 0.04 * ih, fa * 1.55, fb * 1.5, "#2a1c12");
+    p.poly([[fx - 0.5 * iw, iy1], [fx - 0.34 * iw, fyc + 0.2 * ih], [fx, fyc + 0.14 * ih], [fx + 0.34 * iw, fyc + 0.2 * ih], [fx + 0.5 * iw, iy1]], "#3a2a1a");
+    p.poly([[fx - 0.16 * iw, fyc + 0.15 * ih], [fx + 0.16 * iw, fyc + 0.15 * ih], [fx + 0.1 * iw, fyc + 0.3 * ih], [fx - 0.1 * iw, fyc + 0.3 * ih]], "#d9a774");
+    // manos cruzadas
+    p.ell(fx + 0.06 * iw, iy0 + 0.82 * ih, 0.17 * iw, 0.05 * ih, "#e0b07c", 1.2 * u, 0, 360, -8);
+    p.ell(fx - 0.08 * iw, iy0 + 0.86 * ih, 0.15 * iw, 0.045 * ih, "#d9a774", 1.2 * u, 0, 360, 6);
+    // cara: óvalo cálido, ojos, la sonrisa leve
+    p.ell(fx, fyc, fa, fb, "#e6b884", 1.4 * u);
+    p.dot(fx - 0.42 * fa, fyc - 0.08 * fb, 1.8 * u, "#2a1c12");
+    p.dot(fx + 0.42 * fa, fyc - 0.08 * fb, 1.8 * u, "#2a1c12");
+    p.arc(fx, fyc + 0.28 * fb, 0.32 * fa, 0.16 * fb, 20, 160, 1.4 * u, "#7a4a30");
+    p.ell(fx, fyc - 0.62 * fb, fa * 1.02, fb * 0.5, "#2a1c12", undefined, 180, 360);
+  });
+  p.poly(inner, null, 1.6 * u);
+}
+
 // ---------------- bodies ----------------
 export type Arms = [P2[], P2[]];
 /** held prop; for the hammer the number is the strike 0 (raised) .. 1 (struck) */
-export type Prop = null | "icecream" | "shako" | ["hammer", number] | ["sword", number];
+export type Prop = null | "icecream" | "shako" | ["hammer", number] | ["sword", number] | "painting" | "painting_hidden";
 
 export const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
   adult: { a: 118, torso: 1.1, legs: 1.4, tw: 0.8 },
@@ -837,6 +869,14 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     } else arms.push({ pts: [sh(side), [tcx + side * (1.1 * T.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
   }
   else if (mode === "fall") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.15 * T.a + 12 * u), sh(side)[1] - 0.25 * HH], [tcx + side * (1.3 * T.a + 24 * u), sh(side)[1] - 0.68 * HH]], front: false });
+  else if (prop === "painting" || prop === "painting_hidden") {
+    // [generador] cuadro sujeto con las dos manos delante del pecho, o abrazado bajo el blusón
+    for (const side of [-1, 1] as const) {
+      const S = sh(side);
+      const Hd: P2 = prop === "painting" ? [tcx + side * 0.84 * T.a, S[1] + 0.62 * HH] : [tcx + side * 0.5 * T.a, S[1] + 0.7 * HH];
+      arms.push({ pts: [S, [tcx + side * (1.16 * T.a + 7 * u), S[1] + 0.46 * HH], Hd], front: true });
+    }
+  }
   else {
     arms.push({ pts: prop === "shako" ? hang(-1, 0) : hang(-1, -sw), front: false });
     if (rifle) {
@@ -855,7 +895,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       arms.push({ pts: [S, E, Hd], front: true });
     } else arms.push({ pts: hang(1, sw), front: false });
   }
-  if (opts.arms && mode !== "fall") { // [generador] pose libre de brazos (acciones de la app: señalar, aplaudir…)
+  if (opts.arms && mode !== "fall" && prop !== "painting" && prop !== "painting_hidden") { // [generador] pose libre de brazos (acciones de la app: señalar, aplaudir…)
     const L1 = 0.48 * HH, L2 = 0.48 * HH;
     arms.length = 0;
     for (const side of [-1, 1] as const) {
@@ -962,6 +1002,23 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       p.arc(sx, sy, 0.8 * r, 0.8 * r, 0, 360, 1.6 * u, shade(o.shield, 0.7));
       for (let k = 0; k < 8; k++) { const t = (k / 8) * two; p.stroke([[sx + 0.16 * r * Math.cos(t), sy + 0.16 * r * Math.sin(t)], [sx + 0.55 * r * Math.cos(t), sy + 0.55 * r * Math.sin(t)]], 3 * u, "#f3d57a"); }
       p.dot(sx, sy, 0.15 * r, "#f3d57a");
+    }
+  }
+  // [generador] el cuadro va delante del cuerpo y detrás de las manos
+  if (prop === "painting" || prop === "painting_hidden") {
+    const S = sh(1), w = 1.72 * T.a, hgt = w * 1.42, cy = S[1] + 0.62 * HH;
+    if (prop === "painting") monaLisa(p, tcx, cy, w, hgt, u, ow, thick, light);
+    else {
+      // bulto rectangular bajo el blusón: esquinas duras, pliegues tirantes y una punta del marco asomando
+      const x0 = tcx - 0.98 * T.a, x1 = tcx + 0.98 * T.a, y0 = chin + 0.16 * HH, y1 = y0 + hgt * 0.92;
+      const box: P2[] = [[x0, y0 + 6 * u], [x0 + 6 * u, y0], [x1 - 6 * u, y0], [x1, y0 + 6 * u], [x1 + 2 * u, y1 - 4 * u], [x1 - 4 * u, y1], [x0 + 4 * u, y1], [x0 - 2 * u, y1 - 4 * u]];
+      p.shadedFill(box, o.jacket, mul(o.jacket, SH_CLOTH), light, w);
+      p.inkRing(box, ow, thick);
+      // tela tirante: dos arrugas cortas que salen de las esquinas de arriba
+      for (const s of [-1, 1]) p.stroke([[tcx + s * 0.9 * T.a, y0 + 5 * u], [tcx + s * 0.55 * T.a, y0 + 0.22 * (y1 - y0)]], 1.8 * u, shade(o.jacket, 0.62));
+      const fy = y1 - 2 * u;
+      p.poly([[x0 + 3 * u, fy], [x0 + 26 * u, fy], [x0 + 26 * u, fy + 9 * u], [x0 + 3 * u, fy + 9 * u]], "#d6ac4c", 1.8 * u);
+      p.poly([[x0 + 3 * u, fy], [x0 + 12 * u, fy], [x0 + 12 * u, fy + 20 * u], [x0 + 3 * u, fy + 20 * u]], "#d6ac4c", 1.8 * u);
     }
   }
   // in front of the body: hands holding props

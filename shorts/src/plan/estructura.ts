@@ -1,7 +1,7 @@
 // Guion estructurado: el paso intermedio entre la idea y el proyecto. Lo escribe la IA (opcional) o el analizador
 // local a partir de un guion escrito a mano; el planificador lo convierte en tomas, cámara y tiempos.
 import type { Expr } from '../motor/skill/toon';
-import type { Accion, Clima, Globo, Hora, Lugar } from '../motor/tipos';
+import type { Accion, Clima, Globo, Hora, Lleva, Lugar } from '../motor/tipos';
 import type { Rasgos } from '../motor/reparto';
 
 /** papel de cada frase en la fórmula de la skill (BIBLIA_DE_ESTILO) */
@@ -24,7 +24,9 @@ export interface ActuaGuion {
   /** dice en voz alta lo que va entre comillas en la frase */
   habla?: boolean;
   /** cambios de cara o gesto en una palabra de la frase (de golpe), p. ej. [{"palabra": "plumber", "expr": "shock"}] */
-  cambios?: { palabra: string; expr?: Expr; accion?: Accion; mira?: -1 | 0 | 1 }[];
+  cambios?: { palabra: string; expr?: Expr; accion?: Accion; mira?: -1 | 0 | 1; lleva?: Lleva }[];
+  /** objeto en las manos durante la frase: 'cuadro' (delante del pecho) o 'cuadro_oculto' (bajo la ropa) */
+  lleva?: Lleva;
 }
 
 export interface FraseGuion {
