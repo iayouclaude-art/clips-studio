@@ -60,7 +60,7 @@ Reglas que salen de ahí (sus temas no se copian; ver la lista de abajo):
 |---|---|---|---|
 | 21 | ~~Why Coins Have Ridges~~ (hecho, nº 6) | — | — |
 | 22 | ~~The Fake Town That Became Real~~ (hecho, nº 7) | — | — |
-| 23 | Why Casino Dice Are See-Through | Casino dice are see-through for one reason: cheaters. | salon |
+| 23 | Why Casino Dice Are See-Through | Casino dice are see-through for one reason: cheaters. (Datos buscados el 19-12-2026: dados transparentes para ver pesos escondidos y puntos taladrados y rellenos de un compuesto que pesa lo mismo que lo quitado — 58 Pa. Code § 603a.12 (law.cornell.edu) y casino.org/vitalvegas «11 casino dice security measures»; tolerancia ~0,0005 in; juegos con número de serie; se cancelan con un agujero; el seis, con más agujeros, pesa menos y sale algo más — aip.org Inside Science; dado romano con mercurio en Habay-la-Vieille, Bélgica — brusselstimes.com, archaeology.org) | casino nuevo (mesa de dados, noche con luces) |
 | 24 | How Fake Tanks Fooled an Army (Ghost Army, 1944) | An army of balloons held back real tanks. | campo, bosque |
 | 25 | The Corpse That Fooled Hitler (Operation Mincemeat, 1943) | A dead man with a fake letter changed the invasion of Europe. | playa, sala |
 | 26 | The Weird Habit That Keeps Japan's Trains Safe (shisa kanko) | Japanese train drivers point at nothing… and it cuts mistakes by 85 %. | estacion |
