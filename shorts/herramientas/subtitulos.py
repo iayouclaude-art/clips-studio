@@ -7,6 +7,7 @@
 # --fijo t0-t1:y (repetible) pone a mano la altura entre esos segundos: el detector solo ve caras humanas, así que
 # sirve para no tapar la cabeza de un animal (p. ej. el perro de monedas: --fijo 33.6-38.0:1480).
 import json
+import os
 import re
 import sys
 
@@ -22,6 +23,14 @@ for i, a in enumerate(sys.argv):
         arg.remove(sys.argv[i + 1])
 pal = json.load(open(arg[0]))
 out = arg[1]
+# planos detalle (papel, mapa, pantalla…): el subtítulo va abajo del todo (1480) para no tapar lo que está escrito
+# (19-12-2026: en trenes «forgetting» tapaba «Door locked?»). Se leen de proyecto.json, junto a palabras.json.
+_pj = os.path.join(os.path.dirname(arg[0]), 'proyecto.json')
+if os.path.exists(_pj):
+    _p = json.load(open(_pj))
+    for _t in _p['tomas']:
+        for _i in _t.get('insertos', []):
+            FIJO.append((_i['a'] / _p['fps'], _i['b'] / _p['fps'], 1480))
 Y = int(arg[2]) if len(arg) > 2 else 1345
 # 70 % (como la referencia), un poco más abajo, y si no, encima de la cabeza. Nunca bajo 1480: el 20 % de abajo lo
 # tapan el título y los botones de YouTube Shorts y TikTok.
