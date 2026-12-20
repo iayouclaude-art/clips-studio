@@ -13,6 +13,7 @@ import { mesaMuestra, mesaPizza, salaCeca } from './ceca';
 import { cruceAgloe, oficinaMapas } from './agloe';
 import { buhardilla, museo } from './museo';
 import { anden, cabina, metro, portal } from './tren';
+import { frente, rin } from './ghost';
 import { cobbleHD, grassHD, rep, stoneHD } from '../skill/paint';
 import {
   ACERA,
@@ -527,7 +528,7 @@ function castillo(M: Mundo, v: number, noche: boolean) {
 /** Construye un lugar (una vez por lugar, variante y si es de noche: las ventanas encendidas cambian) */
 export function crearMundo(lugar: Lugar, variante: number, noche: boolean): Mundo {
   const interior = lugar === 'casa' || lugar === 'salon' || lugar === 'carcel' || lugar === 'sala' || lugar === 'turco' || lugar === 'ceca' || lugar === 'pizza' || lugar === 'hoy' || lugar === 'mapas' || lugar === 'museo' || lugar === 'buhardilla' || lugar === 'metro' || lugar === 'portal';
-  const niebla: Record<string, [number, number]> = { bosque: [18, 160], ciudad: [40, 320], paris: [70, 900], estacion: [30, 260], medieval: [60, 700], ermita: [90, 700], isla: [90, 1200], bahia: [90, 1200], sanfran: [80, 1500], muellesf: [140, 2400], anden: [60, 520], cabina: [120, 1400] };
+  const niebla: Record<string, [number, number]> = { bosque: [18, 160], ciudad: [40, 320], paris: [70, 900], estacion: [30, 260], medieval: [60, 700], ermita: [90, 700], isla: [90, 1200], bahia: [90, 1200], sanfran: [80, 1500], muellesf: [140, 2400], anden: [60, 520], cabina: [120, 1400], frente: [70, 700], rin: [70, 600] };
   const M = new Mundo({ interior, niebla: niebla[lugar] });
   switch (lugar) {
     case 'pueblo':
@@ -605,6 +606,12 @@ export function crearMundo(lugar: Lugar, variante: number, noche: boolean): Mund
     case 'cabina':
       cabina(M, variante, noche);
       break;
+    case 'frente':
+      frente(M, variante, noche);
+      break;
+    case 'rin':
+      rin(M, variante, noche);
+      break;
     case 'portal':
       portal(M, variante, noche);
       break;
@@ -659,6 +666,8 @@ export const LUGARES: { id: Lugar; nombre: string }[] = [
   { id: 'metro', nombre: 'Andén del metro de Nueva York con el «zebra board»' },
   { id: 'portal', nombre: 'Rellano con la puerta de casa (cerradura con la llave puesta)' },
   { id: 'cabina', nombre: 'Cabina del maquinista (variante %2: 0 moderna, 1 locomotora de vapor)' },
+  { id: 'frente', nombre: 'Frente de Normandía 1944 (variante %6: tanques de goma, inflando, camión de sonido, radio, tanques que brotan, camino con bicis)' },
+  { id: 'rin', nombre: 'Orilla del Rin 1945 con las divisiones falsas al otro lado' },
   { id: 'carcel', nombre: 'Celda' },
   { id: 'medieval', nombre: 'Plaza medieval con catedral' },
   { id: 'sala', nombre: 'Sala de gremio (interior medieval)' },

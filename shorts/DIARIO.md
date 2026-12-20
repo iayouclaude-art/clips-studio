@@ -56,6 +56,15 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
   felpudo). En vertical el campo de visión horizontal es de unos 13–16°: en la cabina la cámara va detrás del hombro
   mirando a +x, con el maquinista un poco a la izquierda del eje (mirando a +x, la derecha de la pantalla es +z).
 - Rasgo `guantes: "#ffffff"` en `rasgos` dibuja guantes en las manos (maquinistas, revisores, mayordomos).
+- Lugares del Ghost Army (`src/motor/mundos/ghost.ts`, 20-12-2026): `frente` (Normandía 1944: setos, granja,
+  álamos, campanario; variante %6: 0 fila de cinco tanques de goma, 1 tanque que se infla con el compresor (T_INFLA),
+  2 semioruga con la bocina gigante y anillos de sonido, 3 mesa de radio con lámpara junto a la tienda, 4 cinco tanques
+  que aparecen de golpe (T_POP), 5 camino con dos bicis y un tanque levantado a 1,78 m) y `rin` (orilla del Rin de
+  noche con juncos y sacos; al otro lado, tanques falsos, pontones, faroles y el pueblo). La bocina apunta a la
+  izquierda de la cámara: encuadrarla de frente hace que los anillos tapen la toma.
+- **Atardecer en exteriores abiertos:** con el sol bajo a contraluz, las sombras largas de los tanques y casas pintan el
+  suelo de azul (parece agua). Si el suelo queda en sombra, usa `dia`. Las escenas de noche, las justas y con lámparas.
+- Gorra de oficial (de plato): `sombrero: "policia"`; `militar` dibuja un chacó del siglo XIX.
 - **Cuadros reales:** la Mona Lisa que sale en la pared, en las manos, en el baúl y en los insertos es la foto del
   original (dominio público, Wikimedia Commons) en `public/cuadros/monalisa.jpg`; `src/motor/cuadros.ts` la carga antes
   del primer cuadro. Si el archivo falta, se dibuja la caricatura de `toon.ts`. Al usuario la versión pintada a mano
