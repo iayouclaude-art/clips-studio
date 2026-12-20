@@ -20,7 +20,14 @@
     "caben:miniaturas": "mkdir -p caben/salida && node captura.js \"caben.html?mini=a\" 1920 1080 caben/salida/mini-a.png && ffmpeg -loglevel error -y -i caben/salida/mini-a.png -vf scale=1280:720:flags=lanczos -q:v 2 ../entregables/miniatura-mexico-A.jpg && node captura.js \"caben.html?mini=b\" 1920 1080 caben/salida/mini-b.png && ffmpeg -loglevel error -y -i caben/salida/mini-b.png -vf scale=1280:720:flags=lanczos -q:v 2 ../entregables/miniatura-mexico-B.jpg",
     "caben": "npm run web && npm run caben:voz && npm run caben:datos && npm run caben:render && npm run caben:audio && npm run caben:monta && npm run caben:miniaturas && npm run caben:arte",
     "caben:voz-kokoro": "/opt/voz/venv/bin/python caben/voz.py",
-    "caben:arte": "node captura.js \"caben.html?arte=banner\" 2560 1440 ../entregables/banner.png && node captura.js \"caben.html?arte=perfil\" 800 800 ../entregables/foto-perfil.png"
+    "caben:arte": "node captura.js \"caben.html?arte=banner\" 2560 1440 ../entregables/banner.png && node captura.js \"caben.html?arte=perfil\" 800 800 ../entregables/foto-perfil.png",
+    "estados:voz": "PROYECTO=estados /opt/cbx/bin/python caben/voz_cbx.py",
+    "estados:datos": "node estados/prepara.js",
+    "estados:render": "PAGINA=estados.html node render.js --workers 3 --salida estados/salida/video_mudo.mp4 --eventos estados/audio/eventos.json",
+    "estados:audio": "python3 estados/audio.py",
+    "estados:monta": "ffmpeg -loglevel error -y -i estados/salida/video_mudo.mp4 -i estados/salida/mezcla.wav -map 0:v -map 1:a -c:v copy -af \"highpass=f=40,loudnorm=I=-14:TP=-1.5:LRA=11\" -ar 48000 -c:a aac -b:a 192k -movflags +faststart -shortest ../entregables/video-estados.mp4",
+    "estados:miniaturas": "mkdir -p estados/salida && node captura.js \"estados.html?mini=a\" 1920 1080 estados/salida/mini-a.png && ffmpeg -loglevel error -y -i estados/salida/mini-a.png -vf scale=1280:720:flags=lanczos -q:v 2 ../entregables/miniatura-estados-A.jpg && node captura.js \"estados.html?mini=b\" 1920 1080 estados/salida/mini-b.png && ffmpeg -loglevel error -y -i estados/salida/mini-b.png -vf scale=1280:720:flags=lanczos -q:v 2 ../entregables/miniatura-estados-B.jpg",
+    "estados": "npm run web && npm run estados:voz && npm run estados:datos && npm run estados:render && npm run estados:audio && npm run estados:monta && npm run estados:miniaturas"
   },
   "license": "UNLICENSED",
   "dependencies": {

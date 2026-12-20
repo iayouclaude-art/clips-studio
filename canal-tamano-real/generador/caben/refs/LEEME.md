@@ -8,7 +8,7 @@ Chatterbox copia el timbre y el acento de estos audios. El vídeo saca a los per
 | `cl_*` | Google, *Crowdsourced high-quality Chilean Spanish speech data set* (OpenSLR 71) | CC BY-SA 4.0 |
 | `co_*` | Google, *Crowdsourced high-quality Colombian Spanish speech data set* (OpenSLR 72) | CC BY-SA 4.0 |
 | `mx_*`, `es_*` | Voces Piper es_MX-ald, es_MX-claude, es_ES-davefx y es_ES-sharvard (rhasspy/piper-voices) | las de cada voz |
-| `alex`, `santa`, `dora`, `michael`, `siwis`, `nicola` | Kokoro-82M (`refs_kokoro.py`) | Apache 2.0 |
+| `alex`, `santa`, `dora`, `michael`, `siwis`, `nicola`, `george` | Kokoro-82M (`refs_kokoro.py`) | Apache 2.0 |
 | `de_hombre`, `tr_hombre`, `pl_mujer` | Chatterbox hablando alemán, turco y polaco (`refs_acentos.py`) | MIT |
 | `narrador_curiosity` | Chatterbox con `mx_hombre`, la toma de entonación más viva (`refs_acentos.py`) | MIT |
 

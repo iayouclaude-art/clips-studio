@@ -14,3 +14,7 @@ __pycache__/
 caben/audio/*.wav
 web/caben-datos.json
 web/caben-linea.json
+# Vídeo «estados»: voces y datos generados
+estados/audio/*.wav
+web/estados-datos.json
+web/estados-linea.json

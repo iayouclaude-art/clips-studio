@@ -4,6 +4,7 @@ Uso:
   /opt/voz/venv/bin/python caben/refs_kokoro.py           # una vez: timbres sintéticos (inglés, francés, italiano…)
   /opt/cbx/bin/python caben/refs_acentos.py <datos>       # una vez: acentos de cada país + narrador
   /opt/cbx/bin/python caben/voz_cbx.py [ids...]           # voces → caben/audio/<id>.wav + voz.json
+  PROYECTO=estados /opt/cbx/bin/python caben/voz_cbx.py    # otro vídeo: estados/guion.json → estados/audio
 
 Cada personaje usa la referencia y el idioma de guion.json → "voces_cbx" (México con acento
 mexicano, Argentina rioplatense, España castellano, Austria con acento alemán…).
@@ -16,7 +17,10 @@ Sustituye a voz.py (Kokoro) y produce los mismos archivos, así que el resto no 
 - Los tiempos de cada palabra salen de Whisper, alineados con el texto del guion. Sirven para los
   subtítulos y para anclar las animaciones.
 - A los personajes se les sube el tono con remuestreo (voz de dibujo animado, un poco más rápida).
+- "tomas": N hace N tomas buenas de cada frase y se queda la más viva (más melodía y ritmo).
+- "vel": acelera la voz sin cambiar el tono (Rubber Band R3), como un narrador de curiosidades.
 """
+import subprocess, tempfile
 import difflib, json, os, re, sys, time, unicodedata
 from fractions import Fraction
 import numpy as np
@@ -34,8 +38,11 @@ from chatterbox.mtl_tts import ChatterboxMultilingualTTS  # noqa: E402
 from faster_whisper import WhisperModel  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-G = json.load(open(os.path.join(HERE, 'guion.json')))
-OUT = os.path.join(HERE, 'audio')
+# Carpeta del vídeo (guion.json + audio/): por defecto este mismo (caben); PROYECTO=estados para otro.
+PROY = os.path.abspath(os.environ.get('PROYECTO', HERE))
+G = json.load(open(os.path.join(PROY, 'guion.json')))
+OUT = os.path.join(PROY, 'audio')
+os.makedirs(OUT, exist_ok=True)
 REFS = os.path.join(HERE, 'refs')
 SR = 24000
 FPS = 30
@@ -148,6 +155,20 @@ def toma(texto, lang, seed):
     return w.squeeze(0).numpy().astype(np.float32)
 
 
+def viveza(a, texto):
+    """Cuánto «vive» una toma: variación de la melodía (semitonos) y ritmo (letras por segundo)."""
+    try:
+        f0 = librosa.yin(a, fmin=70, fmax=420, sr=SR, frame_length=1024, hop_length=256)
+        rms = librosa.feature.rms(y=a, frame_length=1024, hop_length=256)[0][: len(f0)]
+        f0 = f0[: len(rms)][rms > np.percentile(rms, 40)]
+        st = 12 * np.log2(f0 / np.median(f0))
+        mel = float(np.std(st[np.abs(st) < 12]))
+    except Exception:
+        mel = 0.0
+    ritmo = len(texto) / max(0.5, len(a) / SR)
+    return mel + 0.15 * ritmo
+
+
 def frase(toks, v, q, seed):
     lang = v['lang']
     ex, cfg = v.get('ex', EXA_PERSONAJE[0]), v.get('cfg', EXA_PERSONAJE[1])
@@ -155,8 +176,9 @@ def frase(toks, v, q, seed):
     _cond['cfg'] = cfg
     texto = ' '.join(toks)
     esperado = max(0.8, len(texto) / 13.0)
-    mejor = None
-    for i in range(INTENTOS):
+    tomas = v.get('tomas', 1)
+    cands = []
+    for i in range(INTENTOS + tomas - 1):
         a = toma(texto, lang, seed * 7 + i)
         oidas = escucha(a, lang)
         p = parecido(toks, oidas)
@@ -166,15 +188,27 @@ def frase(toks, v, q, seed):
         if oidas:  # corta lo que suene después de la última palabra (respiraciones, ruidos)
             fin = min(len(a), int((oidas[-1][2] + 0.3) * SR))
             a = a[:fin]
-        if mejor is None or p > mejor[0]:
-            mejor = (p, a, oidas)
-        if p >= ACEPTA:
+        cands.append((p, viveza(a, texto) if tomas > 1 else 0.0, a, oidas))
+        if sum(c[0] >= ACEPTA for c in cands) >= tomas:
             break
-    p, a, oidas = mejor
+    buenas = [c for c in cands if c[0] >= ACEPTA]
+    p, viv, a, oidas = max(buenas, key=lambda c: c[1]) if buenas else max(cands, key=lambda c: c[0])
     a, i0 = recorta(a)
     off = i0 / SR
     oidas = [(w, max(0.0, t0 - off), max(0.0, t1 - off)) for w, t0, t1 in oidas]
-    return a, alinea(toks, oidas, len(a) / SR), p, i + 1
+    return a, alinea(toks, oidas, len(a) / SR), p, len(cands)
+
+
+def acelera(a, vel):
+    """Más ritmo sin cambiar el tono (Rubber Band, motor R3)."""
+    if abs(vel - 1) < 1e-3:
+        return a
+    with tempfile.TemporaryDirectory() as d:
+        i, o = os.path.join(d, 'i.wav'), os.path.join(d, 'o.wav')
+        sf.write(i, a, SR)
+        subprocess.run(['rubberband', '-q', '-3', f'-T{vel}', i, o], check=True, capture_output=True)
+        b, _ = sf.read(o, dtype='float32')
+    return b
 
 
 def tono(a, tiempos, st):
@@ -226,6 +260,12 @@ def segmento(s, n):
         partes.append(np.zeros(int(pz * SR), dtype=np.float32))
         t += pz
     audio = np.concatenate(partes)
+    vel = v.get('vel', 1.0)
+    if abs(vel - 1) > 1e-3:
+        audio = acelera(audio, vel)
+        for w in palabras:
+            if w:
+                w['t0'], w['t1'] = round(w['t0'] / vel, 3), round(w['t1'] / vel, 3)
     pico = np.abs(audio).max()
     if pico > 0:
         audio = audio * (0.9 / pico)
