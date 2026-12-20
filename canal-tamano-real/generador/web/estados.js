@@ -793,7 +793,9 @@ function arenas(t) {
       const it = r.lay.items;
       const zr = r.lay.zr;
       const sy = it.length ? Math.max(150, Math.min(...it.map((x) => x.y - x.h / 2)) - 95) : (zr.y0 + zr.y1) / 2;
-      if (t > tn) { ctx.save(); ctx.globalAlpha = a; sello('¡NADIE!', (zr.x0 + zr.x1) / 2, sy, 0.9, clamp((t - tn) / 0.22)); ctx.restore(); }
+      // con un solo país (el que se salva) el sello va en el hueco entre los dos, arriba
+      const [nx, ny] = it.length === 1 ? [(r.lay.sx + it[0].x) / 2 + 20, 215] : [(zr.x0 + zr.x1) / 2, sy];
+      if (t > tn) { ctx.save(); ctx.globalAlpha = a; sello('¡NADIE!', nx, ny, 0.9, clamp((t - tn) / 0.22)); ctx.restore(); }
     }
   }
 }
