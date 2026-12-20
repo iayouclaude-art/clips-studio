@@ -274,9 +274,15 @@ def efectos():
 
 
 # ------------------------------------------------------------------ voz
-def lee_wav(path):
+# Cadena de locutor: quita graves sucios, da presencia, suaviza las eses y comprime un poco.
+VOZ_FX = ('highpass=f=80,equalizer=f=180:t=q:w=1:g=1.5,equalizer=f=3500:t=q:w=1.2:g=2.5,'
+          'deesser=i=0.35,acompressor=threshold=-20dB:ratio=3:attack=5:release=90:makeup=2')
+
+
+def lee_wav(path, fx=None):
     tmp = path + '.48k.wav'
-    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', path, '-ac', '1', '-ar', str(SR), tmp], check=True)
+    af = ['-af', fx] if fx else []
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', path, *af, '-ac', '1', '-ar', str(SR), tmp], check=True)
     with wave.open(tmp) as w:
         x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float64) / 32768
     os.remove(tmp)
@@ -286,7 +292,11 @@ def lee_wav(path):
 def voz():
     v = np.zeros((2, N))
     for s in LIN['segs']:
-        x = lee_wav(os.path.join(HERE, 'audio', s['audio']))
+        x = lee_wav(os.path.join(HERE, 'audio', s['audio']), VOZ_FX)
+        hab = np.abs(x) > 0.02  # todas las frases al mismo volumen (RMS de lo hablado ≈ -18 dBFS)
+        if hab.any():
+            x = x * (0.125 / (np.sqrt((x[hab] ** 2).mean()) + 1e-9))
+        x = np.tanh(x * 1.1) / np.tanh(1.1)  # limitador suave
         pan = 0.0 if s['q'] == 'n' else (0.12 if s['q'] != 'mx' else -0.08)
         add(v, x, s['t0'], 1.0 if s['q'] == 'n' else 0.92, pan=pan)
     return v

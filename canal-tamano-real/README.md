@@ -37,7 +37,7 @@ Todo está en `generador/caben/` y en `generador/web/caben.*`:
 ```bash
 cd generador
 npm run web               # una vez: mapas, fuentes y banderas
-npm run caben:voz         # voces (narrador + personajes) con Kokoro, sin conexión
+npm run caben:voz         # narrador «curiosity» + cada país con su acento (Chatterbox)
 npm run caben:datos       # rejilla, quién cabe y línea de tiempo → web/caben-*.json
 npm run caben:render      # 1920x1080 a 30 fps (unos 7 min)
 npm run caben:audio       # música, efectos y voces
@@ -50,6 +50,22 @@ El guion (`caben/guion.json`) lleva:
 - `objetivo`: el país que se rellena.
 - `voces`: la voz de cada personaje.
 - Los segmentos: quién habla (`q`), qué dice (`texto`) y las acciones ancladas a palabras (`acc`).
+
+**Voces:** usamos Chatterbox multilingüe (licencia MIT), que corre en la CPU y tarda unos 50 min para todo el vídeo.
+
+- **El narrador tiene estilo curiosity:** intriga, con pausas de suspense y tono natural, y es sintético.
+- **Cada país habla con su acento:** México mexicano, Argentina, Uruguay y Paraguay rioplatense, Chile chileno, Colombia y vecinos colombiano, España castellano, Austria con acento alemán, Azerbaiyán con turco, Ucrania con polaco…
+- Chatterbox copia el timbre y el acento de las referencias de `generador/caben/refs/`. La lista de qué país usa cada una está en `guion.json` → `voces_cbx`, y de dónde sale cada referencia, en `caben/refs/LEEME.md`.
+- Whisper comprueba cada frase: si se come o se inventa palabras, se repite. Whisper también da el tiempo exacto de cada palabra para los subtítulos.
+
+Para instalarlo:
+
+```bash
+python3 -m venv /opt/cbx
+/opt/cbx/bin/pip install chatterbox-tts faster-whisper piper-tts pyarrow soundfile "setuptools<81"
+```
+
+La primera vez descarga los modelos de huggingface.co (unos 4 GB). `npm run caben:voz-kokoro` es la alternativa rápida con Kokoro, con menos calidad.
 
 Para cambiar de país objetivo, cambia `objetivo` y las rondas. Para ver fotogramas sueltos: `PAGINA=caben.html node fotogramas.js /tmp/f 10 60 300`.
 
