@@ -212,6 +212,13 @@ Al terminar, copiar `out/<Comp>_mudo.mp4` al proyecto y borrar `/home/user/tmp/r
 - `ffmpeg -i <final> -af ebur128 -f null -`: −14 ±0.5 LUFS.
 - `$V ~/.claude/skills/shorts-animados-3d/herramientas/medir_30fps.py <final> out/<id>/medida`: cámara en movimiento
   más del 80 % del tiempo y brillo cerca de la referencia (Y' p50 ~0.57 de día).
+- **Cámara lenta que no se mide (Ghost Army, 20-12-2026):** un acercamiento de menos de ~1 m en una toma abierta
+  (cámara a 9–10 m) o en una toma de noche no llega al umbral del medidor y deja cuadros repetidos. Para ~140 cuadros
+  dar al menos 2 m de recorrido y cerrar el fov 4–6 grados. Ojo: una cifra fija arriba («FRANCE, 1944») engaña al
+  medidor (se queda con las letras quietas); para saber si la cámara se mueve debajo, medir también una copia sin la
+  franja de arriba: `ffmpeg -i <id>.mp4 -vf "crop=1080:1440:0:420,pad=1080:1920:0:420" ...`.
+- Si solo cambian unas tomas, renderizar solo sus cuadros (`--frames=a-b`, sumando los 6 cuadros del fundido de la
+  toma siguiente) y empalmarlos en el mudo con `trim` + `concat`.
 - **Fluidez (sin tirones):** desde el 19-12-2026 la cámara va rápida como la referencia (100–230 px/cuadro en los
   golpes) y el motor promedia 3–6 tomas por cuadro cuando corre (desenfoque de movimiento, `motor.ts`). Lo que se
   comprueba ahora: 0 cuadros repetidos y, en los cuadros rápidos, que se vea estela y no imagen doble.
