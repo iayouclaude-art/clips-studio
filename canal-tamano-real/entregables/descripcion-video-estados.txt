@@ -1,0 +1,61 @@
+TÍTULO (principal)
+Si un ESTADO de MÉXICO es más GRANDE que tu PAÍS, DESAPARECE 🇲🇽💥
+
+TÍTULOS ALTERNATIVOS (para test A/B)
+• Los 32 ESTADOS de MÉXICO contra TODOS los países del mundo
+• ¿Tu PAÍS es más PEQUEÑO que un ESTADO de MÉXICO?
+• CHIHUAHUA es más grande que el REINO UNIDO (y no es el único)
+
+MINIATURAS
+• miniatura-estados-A.jpg → "¿SOBREVIVE TU PAÍS?" (va con el título principal)
+• miniatura-estados-B.jpg → Chihuahua > Reino Unido (va con el tercer título)
+
+────────────────────────────────────────
+DESCRIPCIÓN
+────────────────────────────────────────
+32 estados de México contra 194 países del mundo. La regla es simple: si un estado es más grande que tu país, tu país desaparece. 💥 Vamos del estado más chiquito (la Ciudad de México) al más grande (Chihuahua)… y al final llega el jefe final: México completo.
+
+¿Sobrevive tu país? Escríbelo en los comentarios ANTES de que llegue su ronda 👇
+
+CAPÍTULOS
+{CAPITULOS}
+
+CÓMO LO HICIMOS
+Cada ronda, un estado compara su superficie con la de todos los países que siguen vivos, y elimina a los que son más pequeños. Los estados y los países se dibujan con su forma y su tamaño reales, a la misma escala, en una proyección que conserva las superficies. Algunos se salvan por muy poquito: Burundi pierde contra Nayarit por solo 23 km².
+
+FUENTES
+• Contornos: Natural Earth (dominio público).
+• Superficies: INEGI para los estados de México; datos oficiales de cada país (CIA World Factbook y oficinas nacionales de estadística) para el resto.
+• Países: los 193 miembros de la ONU (sin México), más el Vaticano y Palestina.
+• Acentos de las voces: Crowdsourced Latin American Spanish speech data sets de Google (OpenSLR 61 y 72; CC BY-SA 4.0).
+
+Comenta qué país o qué estado se comió al tuyo. 🗺️
+
+#mapas #geografía #méxico #curiosidades
+
+────────────────────────────────────────
+ETIQUETAS
+────────────────────────────────────────
+si un estado es más grande que tu país desaparece, estados de méxico, estados de méxico vs países, méxico vs el mundo, tamaño real de los estados de méxico, chihuahua vs reino unido, qué tan grande es méxico, comparación de países, tamaño real de los países, mapas, geografía, mapa animado, curiosidades de méxico, países del mundo, countryballs
+
+────────────────────────────────────────
+COMENTARIO FIJADO (sin spoiler)
+────────────────────────────────────────
+📌 ¿Qué estado se comió a tu país? 🇲🇽💥 Escribe tu país y el estado que lo borró… o presume si sobrevivió 😎👇
+
+SEGUNDO COMENTARIO (votación del próximo vídeo)
+Publícalo desde el canal y respóndete a ti mismo con una opción por respuesta, para que la gente vote con "me gusta":
+🗳️ ¿Contra quién lanzamos el mundo la próxima vez? Dale like a tu favorito 👇
+  ↳ 🇦🇷 Provincias de Argentina
+  ↳ 🇧🇷 Estados de Brasil
+  ↳ 🇨🇴 Departamentos de Colombia
+  ↳ 🇪🇸 Comunidades de España
+  ↳ 🇺🇸 Estados de Estados Unidos
+
+RESPUESTAS RÁPIDAS (la primera hora, responde a todos)
+• Si dicen su país: "¡Saludos a [país] [bandera]! ¿Te lo esperabas? 👀"
+• Si su país sobrevivió: "¡Superviviente! 😎 Solo quedaron 12 en todo el planeta."
+• Si se quejan de que su país cayó: "Jaja, el que manda es el tamaño 😂 ¿Qué estado te dolió más?"
+• Si comentan un acento: "¿Le atinamos al acento? 😂 ¿De qué país quieres oír la próxima voz?"
+• Si señalan un error: "¡Gracias por avisar! Lo revisamos para el próximo 🙏"
+• Si piden un país: "¡Apuntado! 📝 Si tiene muchos likes, va en el próximo vídeo."
