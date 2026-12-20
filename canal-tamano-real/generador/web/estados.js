@@ -17,7 +17,7 @@ const E = {
   elastic: (t) => (t <= 0 ? 0 : t >= 1 ? 1 : Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * (2 * Math.PI) / 3) + 1),
 };
 const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-const fmtA = (n) => (n < 10 ? n.toFixed(2).replace('.', ',') : fmt(n));
+const fmtA = (n) => (n < 10 ? String(+n.toFixed(2)).replace('.', ',') : fmt(n));
 const NORM = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9ñ]/g, '');
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967295; };
 const COL = { tinta: '#1b2430', verde: '#1fbf5b', rojo: '#ef3b3b', amar: '#ffc928', azul: '#2f7de1', gris: '#5b6575' };
@@ -28,7 +28,9 @@ const esEstado = (q) => q.length === 3;
 let D, L;
 const FL = {}, FCOL = {};
 const PE = {}, PF = {}, PMU = {};
-let PNEUTRA, PMXM, PMXF;
+let PNEUTRA, PMXM, PMXF, PHOY;
+let TX = {}, NE = 32, ORDEN = [];
+const PROY = new URLSearchParams(location.search).get('proy') || 'estados';
 const A = {};
 const EVENTOS = [];
 const POS = {};
@@ -57,7 +59,7 @@ function cargaBandera(k) {
   });
 }
 async function INICIA() {
-  [D, L] = await Promise.all([fetch('estados-datos.json').then((r) => r.json()), fetch('estados-linea.json').then((r) => r.json())]);
+  [D, L] = await Promise.all([fetch(`${PROY}-datos.json`).then((r) => r.json()), fetch(`${PROY}-linea.json`).then((r) => r.json())]);
   await Promise.all([document.fonts.load(LILITA(40)), document.fonts.load(FUENTE(800, 40)), document.fonts.load(FUENTE(900, 40))]);
   await Promise.all([...D.jugadores, 'mx'].map(cargaBandera));
   prepara();
@@ -305,6 +307,10 @@ function prepara() {
   PNEUTRA = new Path2D(); for (const s of D.neutra) PNEUTRA.addPath(new Path2D(s));
   PMXM = new Path2D(D.mxMundo.path);
   PMXF = new Path2D(D.mexico.path);
+  if (D.hoy) PHOY = new Path2D(D.hoy.path);
+  TX = { tit1: 'SI UN ESTADO DE MÉXICO', tit2: 'ES MÁS GRANDE QUE TU PAÍS…', tit3: '¡DESAPARECE!', cifrasA: '32 ESTADOS', cifrasB: '194 PAÍSES', unidad: 'ESTADO', regla: 'LA REGLA: ESTADO MÁS GRANDE = PAÍS FUERA', final1: '¿QUÉ ESTADO SE COMIÓ', final2: 'A TU PAÍS?', jefe: 'MÉXICO', ...(D.textos || {}) };
+  NE = Object.keys(D.estados).length;
+  ORDEN = Object.keys(D.estados).sort((a, b) => D.estados[b].area - D.estados[a].area);
   for (const a of L.acc) (A[a.a] = A[a.a] || []).push(a);
   TE = Object.entries(L.te).map(([p, t]) => ({ p, t })).sort((a, b) => a.t - b.t);
   // México: miniatura (arriba a la izquierda) y grande (despegue)
@@ -326,7 +332,7 @@ function prepara() {
     r.lay.items.forEach((it) => { it.te = te[it.p] ?? null; });
   });
   for (const a of A.adelanto || []) a.lay = disena(a.e, a.paises.map((p) => ({ p })), false);
-  for (const a of A.regla || []) a.lay = disena('tab', [{ p: 'bz' }], false);
+  for (const a of A.regla || []) a.lay = disena(D.regla.e, [{ p: D.regla.p }], false);
   // tramos de mapa oscurecido
   const ov = (t0, t1, nivel) => OV.push({ t0, t1, nivel });
   for (const r of R) ov(r.t, r.fin, 0.86);
@@ -337,14 +343,15 @@ function prepara() {
   for (const a of A.comenta || []) ov(a.t, a.th, 0.6);
   for (const a of A.regla || []) ov(a.t, a.th, 0.86);
   for (const a of A.versus || []) ov(a.t, a.th + 0.3, 0.9);
+  for (const a of A.gancho || []) ov(a.t, a.th, 0.8);
   const jefe = A.jefe && A.jefe[0], ola = A.ola && A.ola[0];
   if (jefe) ov(jefe.t + 0.9, ola ? ola.t : jefe.t + 6, 0.86);
   for (const a of A.hispano || []) ov(a.t, L.total, 0.7);
   for (const a of A.final || []) ov(a.t, L.total, 0.8);
   // sacudidas
   for (const a of A.titulo || []) if (a.t2) SACUDIDAS.push({ t: a.t2, amp: 16, dur: 0.6 });
-  for (const r of R) for (const x of r.elim) if (r.victimas.length >= 9) SACUDIDAS.push({ t: x.t, amp: 4, dur: 0.25 });
-  for (const r of R) if (r.e === 'chh' && r.elim.length) SACUDIDAS.push({ t: r.elim[0].t, amp: 18, dur: 0.8 });
+  for (const r of R) { let ult = -1; for (const x of r.elim) if (r.victimas.length >= 9 && x.t - ult > 0.2) { SACUDIDAS.push({ t: x.t, amp: 4, dur: 0.25 }); ult = x.t; } }
+  for (const r of R) if ((r.e === 'chh' || r.victimas.length >= 25) && r.elim.length) SACUDIDAS.push({ t: r.elim[0].t, amp: 18, dur: 0.8 });
   if (jefe) SACUDIDAS.push({ t: jefe.t + 1.3, amp: 26, dur: 0.9 });
   if (ola) SACUDIDAS.push({ t: ola.t, amp: 9, dur: (ola.th || ola.t + 6) - ola.t });
   // sonidos
@@ -365,6 +372,7 @@ function prepara() {
   for (const a of A.jefeAdelanto || []) ev('hit', a.t + 0.2, { vol: 0.7 });
   for (const a of A.comenta || []) ev('pop', a.t);
   for (const a of A.regla || []) { ev('whoosh', a.t); if (a.t2) ev('pop', a.t2); }
+  for (const a of A.gancho || []) { ev('whoosh', a.t); ev('stamp', a.t + 0.35, { vol: 0.8 }); }
   for (const a of A.like || []) { ev('pop', a.t); ev('click', a.t + 0.7); ev('ding', a.t + 0.75); }
   if (jefe) { ev('riser', jefe.t + 0.3); ev('hit', jefe.t + 1.3); }
   if (ola) { ev('hit', ola.t, { vol: 0.8 }); for (const p of D.victimasMX) ev('pop', L.te[p], { tono: hash(p), vol: 0.55 }); }
@@ -376,17 +384,27 @@ function prepara() {
 }
 
 // Arena: el estado a la izquierda y sus víctimas (+ el que se salva) a la derecha, todos a la misma escala.
-const ZL = { x0: 360, y0: 190, x1: 900, y1: 790 };
-const ZR = { x0: 950, y0: 225, x1: 1880, y1: 905 };
+const ZL0 = { x0: 360, y0: 190, x1: 900, y1: 790 };
+const ZR0 = { x0: 950, y0: 225, x1: 1880, y1: 905 };
+// rondas con muchísimos países: más sitio para las banderas
+const ZLM = { x0: 250, y0: 230, x1: 700, y1: 790 };
+const ZRM = { x0: 740, y0: 205, x1: 1890, y1: 930 };
 function disena(e, items, racha) {
   const st = D.estados[e];
   const sw = st.bbox[2] - st.bbox[0], sh = st.bbox[3] - st.bbox[1];
-  const bolas = items.length > 14;
+  const bolas = items.length > 14, masa = items.length > 40;
+  const ZR = masa ? ZRM : ZR0, ZL = masa ? ZLM : ZL0;
+  let RB = 40;
   const tam = (it, k) => {
     const f = D.paises[it.p].forma;
-    if (bolas) return { w: 80, h: 80, bola: true, wc: 116, rad: 40 };
-    if (!f) return { w: 52, h: 52, bola: true, mini: true, rad: 26 };
-    const ua = D.paises[it.p].area / (D.km * D.km), bw = f.bbox[2] - f.bbox[0], bh = f.bbox[3] - f.bbox[1];
+    if (bolas) return { w: 2 * RB, h: 2 * RB, bola: true, wc: 2 * RB + (masa ? 30 : 36), rad: RB };
+    const ua = D.paises[it.p].area / (D.km * D.km);
+    if (!f || D.paises[it.p].area < 10) {
+      const rad = Math.sqrt(ua / Math.PI) * k;
+      if (rad < 13) return { w: 52, h: 52, bola: true, mini: true, rad: 26 };
+      return { w: 2 * rad, h: 2 * rad, bola: true, rad };
+    }
+    const bw = f.bbox[2] - f.bbox[0], bh = f.bbox[3] - f.bbox[1];
     if (ua / (bw * bh) < 0.14) {
       const rad = Math.sqrt(ua / Math.PI) * k;
       if (rad < 13) return { w: 52, h: 52, bola: true, mini: true, rad: 26 };
@@ -396,7 +414,7 @@ function disena(e, items, racha) {
     if (Math.max(w, h) < 26) return { w: 52, h: 52, bola: true, mini: true, rad: 26 };
     return { w, h, bola: false };
   };
-  const ETQ = bolas ? 54 : 58, GAP = bolas ? 14 : 34;
+  const ETQ = masa ? 30 : bolas ? 54 : 58, GAP = masa ? 8 : bolas ? 14 : 34;
   function empaca(k) {
     const filas = []; let fila = [], ancho = 0;
     for (const it of items) {
@@ -410,6 +428,7 @@ function disena(e, items, racha) {
     return { filas, alto, ok: alto <= ZR.y1 - ZR.y0 };
   }
   let lo = 1e-4, hi = Math.min((ZL.x1 - ZL.x0) / sw, (ZL.y1 - ZL.y0 - 60) / sh);
+  if (bolas) while (RB > 18 && !empaca(hi).ok) RB -= 2;
   if (!empaca(hi).ok) { for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (empaca(m).ok) lo = m; else hi = m; } hi = lo; }
   const k = hi;
   const pk = empaca(k);
@@ -423,7 +442,7 @@ function disena(e, items, racha) {
     y += hf + ETQ + GAP;
   }
   // el estado, centrado en su zona (y apoyado más o menos a la misma altura)
-  return { k, e, sx: (ZL.x0 + ZL.x1) / 2, sy: (ZL.y0 + ZL.y1) / 2, items: out, bolas };
+  return { k, e, sx: (ZL.x0 + ZL.x1) / 2, sy: (ZL.y0 + ZL.y1) / 2, items: out, bolas, masa, zr: ZR };
 }
 
 // ---------------------------------------------------------------- estado del juego en t
@@ -565,19 +584,40 @@ function mapaMexico(T, t, actual, hueco, alfa = 1) {
   const lw = 1 / T.k;
   ctx.save(); ctx.translate(4 * lw, 7 * lw); ctx.fillStyle = 'rgba(5,12,28,0.35)'; ctx.fill(PMXF); ctx.restore();
   const n = actual ? D.estados[actual].n : 0;
-  for (const [k, st] of Object.entries(D.estados)) {
-    if (k === actual && hueco) { ctx.fillStyle = 'rgba(10,20,40,0.75)'; ctx.fill(PE[k]); continue; }
-    ctx.fillStyle = st.n < n ? '#6b7385' : k === actual ? sombraDe(st.color, 1.1) : st.color;
-    ctx.fill(PE[k]);
+  if (D.hoy) { ctx.fillStyle = '#e8dcb8'; ctx.fill(PMXF); }
+  const col = (k) => { const st = D.estados[k]; return st.n < n ? '#6b7385' : k === actual ? sombraDe(st.color, 1.1) : st.color; };
+  for (const k of ORDEN) {
+    if (D.estados[k].anillo || (k === actual && hueco)) continue;
+    ctx.fillStyle = col(k); ctx.fill(PE[k]);
+    if (D.hoy) { ctx.strokeStyle = 'rgba(20,25,35,0.75)'; ctx.lineWidth = 1.1 * lw; ctx.stroke(PE[k]); }
   }
-  ctx.strokeStyle = 'rgba(20,25,35,0.75)'; ctx.lineWidth = 1.1 * lw;
-  for (const k of Object.keys(D.estados)) ctx.stroke(PE[k]);
-  if (actual && !hueco) {
+  if (!D.hoy) { ctx.strokeStyle = 'rgba(20,25,35,0.75)'; ctx.lineWidth = 1.1 * lw; for (const k of ORDEN) ctx.stroke(PE[k]); }
+  if (D.hoy) {
+    // lo que le queda hoy a México, con su bandera
+    const b = D.hoy.bbox;
+    ctx.save(); ctx.clip(PHOY); if (FL.mx) cubre(FL.mx, b[0], b[1], b[2], b[3]); ctx.restore();
+    ctx.strokeStyle = '#151a22'; ctx.lineWidth = 1.8 * lw; ctx.stroke(PHOY);
+  }
+  if (actual && hueco && !D.estados[actual].anillo) { ctx.fillStyle = 'rgba(10,20,40,0.75)'; ctx.fill(PE[actual]); }
+  // islas diminutas: un punto (si no, no se verían)
+  for (const k of ORDEN) {
+    const st = D.estados[k];
+    if (!st.anillo) continue;
+    const x = (st.bbox[0] + st.bbox[2]) / 2, y = (st.bbox[1] + st.bbox[3]) / 2;
+    if (!(k === actual && hueco)) { ctx.beginPath(); ctx.arc(x, y, 5.5 * lw, 0, Math.PI * 2); ctx.fillStyle = col(k); ctx.fill(); ctx.strokeStyle = '#151a22'; ctx.lineWidth = 1.6 * lw; ctx.stroke(); }
+    if (k === actual) {
+      ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5 * lw;
+      if (hueco) { ctx.setLineDash([3 * lw, 3 * lw]); ctx.beginPath(); ctx.arc(x, y, 6 * lw, 0, Math.PI * 2); ctx.stroke(); }
+      else { ctx.lineWidth = 4 * lw; for (let i = 0; i < 3; i++) { const w = (t * 1.2 + i / 3) % 1; ctx.save(); ctx.globalAlpha *= 1 - w; ctx.beginPath(); ctx.arc(x, y, (10 + 46 * w) * lw, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); } }
+      ctx.restore();
+    }
+  }
+  if (actual && !hueco && !D.estados[actual].anillo) {
     const g = 0.5 + 0.5 * Math.sin(t * 9);
     ctx.save(); ctx.globalAlpha *= 0.35 + 0.4 * g; ctx.fillStyle = '#fff'; ctx.fill(PE[actual]); ctx.restore();
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 3.5 * lw; ctx.stroke(PE[actual]);
   }
-  if (hueco) { ctx.save(); ctx.setLineDash([5 * lw, 4 * lw]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * lw; ctx.stroke(PE[actual]); ctx.restore(); }
+  if (hueco && !D.estados[actual].anillo) { ctx.save(); ctx.setLineDash([5 * lw, 4 * lw]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * lw; ctx.stroke(PE[actual]); ctx.restore(); }
   ctx.strokeStyle = '#151a22'; ctx.lineWidth = 2.6 * lw; ctx.stroke(PMXF);
   ctx.restore();
 }
@@ -593,7 +633,7 @@ function inset(t) {
   tarjeta(24, 108, 296, 196, { r: 18, fondo: 'rgba(255,255,255,0.93)' });
   mapaMexico(INSET, t, r.e, true);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  texto(`ESTADO ${D.estados[r.e].n} DE 32`, 172, 296, FUENTE(900, 15), COL.gris, { al: 'center' });
+  texto(`${TX.unidad} ${D.estados[r.e].n} DE ${NE}`, 172, 296, FUENTE(900, 15), COL.gris, { al: 'center' });
   ctx.restore();
 }
 // Devuelve la posición/escala del estado durante el despegue (o null si ya está en la arena)
@@ -634,7 +674,7 @@ function etiquetaEstado(e, x, y, a) {
   const st = D.estados[e];
   ctx.save(); ctx.globalAlpha *= a;
   texto(st.nombre.toUpperCase(), x, y, LILITA(66), '#fff', { al: 'center', borde: COL.tinta, bw: 12, max: 560, sombra: 6 });
-  pastilla(`${fmt(st.area)} km²`, x, y + 44, FUENTE(900, 28), COL.amar, COL.tinta, { al: 'center', h: 50 });
+  pastilla(`${fmtA(st.area)} km²`, x, y + 44, FUENTE(900, 28), COL.amar, COL.tinta, { al: 'center', h: 50 });
   ctx.restore();
 }
 function arena(r, t, lay, o = {}) {
@@ -662,8 +702,9 @@ function arena(r, t, lay, o = {}) {
   ctx.restore();
   // víctimas y el que se salva
   const tIn = r ? r.t + r.tr * 0.78 : (o.tIn ?? -1);
+  const paso = Math.min(0.05, 1.0 / Math.max(1, lay.items.length));
   lay.items.forEach((it, i) => {
-    const ui = clamp((t - tIn - i * 0.05) / 0.35);
+    const ui = clamp((t - tIn - i * paso) / 0.35);
     if (ui <= 0) return;
     const ap = E.back(ui);
     let esc = ap, rot = 0, alfaI = a, rojo = 0;
@@ -708,17 +749,18 @@ function arena(r, t, lay, o = {}) {
     // etiqueta
     ctx.save(); ctx.globalAlpha = a * clamp(ui * 2);
     const muerto = te != null && t >= te + 0.1;
-    const ny = it.base + 30;
+    const ny = it.base + (lay.masa ? 21 : 30);
     const nombre = D.paises[it.p].nombre.toUpperCase();
-    const maxN = Math.max(104, it.wc - 6);
-    texto(nombre, it.x, ny, FUENTE(900, 20), muerto ? '#ff8a8a' : '#fff', { al: 'center', borde: COL.tinta, bw: 6, max: maxN });
-    if (muerto) { ctx.font = FUENTE(900, 20); const w = Math.min(ctx.measureText(nombre).width, maxN); ctx.strokeStyle = COL.rojo; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(it.x - w / 2 - 4, ny - 7); ctx.lineTo(it.x + w / 2 + 4, ny - 7); ctx.stroke(); }
-    else texto(`${fmtA(D.paises[it.p].area)} km²`, it.x, ny + 24, FUENTE(800, 17), '#dfe6f2', { al: 'center', borde: COL.tinta, bw: 5 });
+    const maxN = lay.masa ? it.wc + 4 : Math.max(104, it.wc - 6);
+    const fz = lay.masa ? 15 : 20;
+    texto(nombre, it.x, ny, FUENTE(900, fz), muerto ? '#ff8a8a' : '#fff', { al: 'center', borde: COL.tinta, bw: lay.masa ? 5 : 6, max: maxN });
+    if (muerto) { ctx.font = FUENTE(900, fz); const w = Math.min(ctx.measureText(nombre).width, maxN); ctx.strokeStyle = COL.rojo; ctx.lineWidth = lay.masa ? 3 : 4; ctx.beginPath(); ctx.moveTo(it.x - w / 2 - 4, ny - fz * 0.35); ctx.lineTo(it.x + w / 2 + 4, ny - fz * 0.35); ctx.stroke(); }
+    else if (!lay.masa) texto(`${fmtA(D.paises[it.p].area)} km²`, it.x, ny + 24, FUENTE(800, 17), '#dfe6f2', { al: 'center', borde: COL.tinta, bw: 5 });
     if (it.salva && r && (r.tSalva ? t > r.tSalva : r.elim.length && t > r.elim[r.elim.length - 1].t + 0.4)) {
       const ts = r.tSalva || r.elim[r.elim.length - 1].t + 0.4;
       const u = clamp((t - ts) / 0.3);
       ctx.save(); ctx.translate(it.x, it.base - it.h - 26); const kk = 0.6 + 0.4 * E.back(u); ctx.scale(kk, kk); ctx.globalAlpha *= u;
-      pastilla(`SE SALVA +${fmt(r.dif)} km²`, 0, 0, FUENTE(900, 22), COL.verde, '#fff', { al: 'center', h: 44 });
+      pastilla(`SE SALVA +${fmtA(r.dif)} km²`, 0, 0, FUENTE(900, 22), COL.verde, '#fff', { al: 'center', h: 44 });
       ctx.restore();
     }
     ctx.restore();
@@ -733,7 +775,7 @@ function arena(r, t, lay, o = {}) {
 }
 function versusAlfa(t) {
   let v = 0;
-  for (const a of A.versus || []) if (t >= a.t - 0.05 && t <= a.th + 0.4) v = Math.max(v, Math.min(clamp((t - a.t) / 0.3), 1 - clamp((t - a.th) / 0.35)));
+  for (const a of [...(A.versus || []), ...(A.gancho || [])]) if (t >= a.t - 0.05 && t <= a.th + 0.4) v = Math.max(v, Math.min(clamp((t - a.t) / 0.3), 1 - clamp((t - a.th) / 0.35)));
   return v;
 }
 function arenas(t) {
@@ -749,8 +791,9 @@ function arenas(t) {
     if (r.racha || r.tNadie) {
       const tn = r.tNadie ?? r.t + 0.55;
       const it = r.lay.items;
-      const sy = it.length ? Math.max(150, Math.min(...it.map((x) => x.y - x.h / 2)) - 95) : (ZR.y0 + ZR.y1) / 2;
-      if (t > tn) { ctx.save(); ctx.globalAlpha = a; sello('¡NADIE!', (ZR.x0 + ZR.x1) / 2, sy, 0.9, clamp((t - tn) / 0.22)); ctx.restore(); }
+      const zr = r.lay.zr;
+      const sy = it.length ? Math.max(150, Math.min(...it.map((x) => x.y - x.h / 2)) - 95) : (zr.y0 + zr.y1) / 2;
+      if (t > tn) { ctx.save(); ctx.globalAlpha = a; sello('¡NADIE!', (zr.x0 + zr.x1) / 2, sy, 0.9, clamp((t - tn) / 0.22)); ctx.restore(); }
     }
   }
 }
@@ -766,7 +809,7 @@ function versus(t) {
     // escala común
     const f = pa.forma;
     const ua = pa.area / (D.km * D.km);
-    const circ = ua / ((f.bbox[2] - f.bbox[0]) * (f.bbox[3] - f.bbox[1])) < 0.14;
+    const circ = !f || pa.area < 10 || ua / ((f.bbox[2] - f.bbox[0]) * (f.bbox[3] - f.bbox[1])) < 0.14;
     const rc = Math.sqrt(ua / Math.PI);
     const fw = circ ? 2 * rc : f.bbox[2] - f.bbox[0], fh = circ ? 2 * rc : f.bbox[3] - f.bbox[1];
     const bw = Math.max(st.bbox[2] - st.bbox[0], fw), bh = Math.max(st.bbox[3] - st.bbox[1], fh);
@@ -797,7 +840,7 @@ function versus(t) {
         texto(nom, 600, y + 34, FUENTE(900, 30), '#fff', { al: 'right', borde: COL.tinta, bw: 7, max: 330 });
         rr(625, y, 640 * (ar / mx) * E.out(w), 46, 12); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = COL.tinta; ctx.stroke();
         if (p) { ctx.save(); rr(625, y, 640 * (ar / mx) * E.out(w), 46, 12); ctx.clip(); cubre(FL[p], 625, y, 625 + 640 * (ar / mx), y + 46); ctx.restore(); ctx.lineWidth = 3.5; ctx.strokeStyle = COL.tinta; rr(625, y, 640 * (ar / mx) * E.out(w), 46, 12); ctx.stroke(); }
-        texto(`${fmt(ar * E.out(w))} km²`, 1285, y + 35, FUENTE(900, 30), '#fff', { borde: COL.tinta, bw: 7 });
+        texto(`${fmtA(ar * E.out(w))} km²`, 1285, y + 35, FUENTE(900, 30), '#fff', { borde: COL.tinta, bw: 7 });
       });
     }
     const tr = a.t + 1.25;
@@ -809,7 +852,7 @@ function versus(t) {
       tarjeta(-200, -120, 400, 240, { fondo: sal ? '#e9fff0' : '#ffe9e9', borde: sal ? COL.verde : COL.rojo, bw: 6 });
       texto(sal ? '¡SE SALVA!' : '¡ELIMINADO!', 0, -55, LILITA(52), sal ? COL.verde : COL.rojo, { al: 'center' });
       texto('POR SOLO', 0, -8, FUENTE(900, 26), COL.tinta, { al: 'center' });
-      texto(`${fmt(Math.abs(dif))} km²`, 0, 70, LILITA(84), COL.tinta, { al: 'center', max: 360 });
+      texto(`${fmtA(Math.abs(dif))} km²`, 0, 70, LILITA(84), COL.tinta, { al: 'center', max: 360 });
       ctx.restore();
     }
     ctx.restore();
@@ -842,7 +885,7 @@ function pildoraRonda(t) {
   const a = clamp((t - r.t - r.tr * 0.6) / 0.25) * (1 - clamp((t - j) / 0.4));
   ctx.save(); ctx.globalAlpha = a;
   const st = D.estados[r.e];
-  const t1 = `RONDA ${st.n}/32`;
+  const t1 = `RONDA ${st.n}/${NE}`;
   ctx.font = FUENTE(900, 28); const w1 = ctx.measureText(t1).width + 40;
   ctx.font = FUENTE(900, 28); const t2 = st.nombre.toUpperCase(); const w2 = ctx.measureText(t2).width + 40;
   tarjeta(24, 24, w1 + w2 + 14, 66, { r: 33 });
@@ -860,14 +903,14 @@ function titulo(t) {
     const u = clamp((t - a.t) / 0.5), v = 1 - clamp((t - a.th) / 0.4);
     ctx.save(); ctx.globalAlpha = v;
     ctx.translate(960, 330); const k = 0.6 + 0.4 * E.back(u); ctx.scale(k, k); ctx.rotate(-0.025);
-    texto('SI UN ESTADO DE MÉXICO', 0, 0, LILITA(112), '#fff', { al: 'center', borde: COL.tinta, bw: 20, sombra: 10 });
-    texto('ES MÁS GRANDE QUE TU PAÍS…', 0, 120, LILITA(112), '#fff', { al: 'center', borde: COL.tinta, bw: 20, sombra: 10 });
+    texto(TX.tit1, 0, 0, LILITA(112), '#fff', { al: 'center', max: 1800, borde: COL.tinta, bw: 20, sombra: 10 });
+    texto(TX.tit2, 0, 120, LILITA(112), '#fff', { al: 'center', max: 1800, borde: COL.tinta, bw: 20, sombra: 10 });
     if (a.t2 && t > a.t2) {
       const w = clamp((t - a.t2) / 0.3);
       ctx.save(); ctx.translate(0, 300); const kk = 2.2 - 1.2 * E.out(w); ctx.scale(kk, kk); ctx.globalAlpha *= clamp(w * 3);
       const g = ctx.createLinearGradient(0, -80, 0, 40); g.addColorStop(0, '#ff6b6b'); g.addColorStop(1, '#d0101a');
-      texto('¡DESAPARECE!', 0, 0, LILITA(190), g, { al: 'center', borde: '#fff', bw: 26 });
-      texto('¡DESAPARECE!', 0, 0, LILITA(190), g, { al: 'center', borde: COL.tinta, bw: 10 });
+      texto(TX.tit3, 0, 0, LILITA(190), g, { al: 'center', borde: '#fff', bw: 26 });
+      texto(TX.tit3, 0, 0, LILITA(190), g, { al: 'center', borde: COL.tinta, bw: 10 });
       ctx.restore();
     }
     ctx.restore();
@@ -888,7 +931,7 @@ function cifras(t) {
     T.k = kk * m.a; T.tx = m.e - kk * m.a * (b[0] + b[2]) / 2; T.ty = m.f - 60 * m.a - kk * m.a * (b[1] + b[3]) / 2;
     mapaMexico(T, t, null, false);
     ctx.setTransform(m);
-    texto('32 ESTADOS', 0, 250, LILITA(84), COL.tinta, { al: 'center' });
+    texto(TX.cifrasA, 0, 250, LILITA(84), COL.tinta, { al: 'center' });
     ctx.restore();
     // 194 países
     if (a.t2 && t > a.t2) {
@@ -902,7 +945,7 @@ function cifras(t) {
         const w = clamp((t - a.t2 - 0.15 - i * 0.004) / 0.25);
         if (w > 0) bola(p, x, y, 13 * E.back(w), t, { cara: false, sombra: false });
       });
-      texto('194 PAÍSES', 0, 250, LILITA(84), COL.tinta, { al: 'center' });
+      texto(TX.cifrasB, 0, 250, LILITA(84), COL.tinta, { al: 'center' });
       ctx.restore();
       ctx.save(); ctx.translate(960, 480); const k3 = E.back(clamp((t - a.t2 - 0.2) / 0.35)); ctx.scale(k3, k3);
       ctx.beginPath(); ctx.arc(0, 0, 78, 0, Math.PI * 2); ctx.fillStyle = COL.rojo; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = COL.tinta; ctx.stroke();
@@ -935,6 +978,7 @@ function mexicoGrande(x, y, k, t, o = {}) {
   ctx.save(); ctx.clip(PMXF); cubre(FL.mx, b[0], b[1], b[2], b[3]);
   if (o.oscuro) { ctx.fillStyle = `rgba(10,15,30,${o.oscuro})`; ctx.fillRect(b[0], b[1], b[2] - b[0], b[3] - b[1]); }
   ctx.restore();
+  if (PHOY && !o.oscuro) { ctx.save(); ctx.setLineDash([10 * lw, 7 * lw]); ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 3 * lw; ctx.stroke(PHOY); ctx.restore(); }
   ctx.lineJoin = 'round'; ctx.strokeStyle = '#151a22'; ctx.lineWidth = 4 * lw; ctx.stroke(PMXF);
   if (o.brillo) { ctx.strokeStyle = `rgba(255,214,60,${o.brillo})`; ctx.lineWidth = 12 * lw; ctx.stroke(PMXF); }
   ctx.restore();
@@ -992,7 +1036,7 @@ function regla(t) {
     arena(null, t, lay, { alfa: clamp(u * 2), tIn: a.t + 0.25 });
     ctx.restore();
     ctx.save(); ctx.globalAlpha = v; ctx.translate(960, 150); const k = 0.5 + 0.5 * E.back(u); ctx.scale(k, k);
-    pastilla('LA REGLA: ESTADO MÁS GRANDE = PAÍS FUERA', 0, 0, FUENTE(900, 38), COL.amar, COL.tinta, { al: 'center', h: 76, pad: 70, bw: 5 });
+    pastilla(TX.regla, 0, 0, FUENTE(900, 38), COL.amar, COL.tinta, { al: 'center', h: 76, pad: 70, bw: 5 });
     ctx.restore();
   }
 }
@@ -1017,6 +1061,47 @@ function like(t) {
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 34); ctx.lineTo(9, 26); ctx.lineTo(16, 40); ctx.lineTo(22, 37); ctx.lineTo(15, 24); ctx.lineTo(27, 24); ctx.closePath();
       ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#111'; ctx.stroke(); ctx.restore();
     }
+  }
+}
+
+// ---------------------------------------------------------------- ganchos a mitad de vídeo («¡ojo con el siguiente!»)
+function silueta(e, cx, cy, w, h, t, i) {
+  const st = D.estados[e], b = st.bbox;
+  const k = Math.min(w / (b[2] - b[0]), h / (b[3] - b[1]));
+  ctx.save(); ctx.translate(cx, cy + Math.sin(t * 3 + i) * 6); ctx.scale(k, k); ctx.translate(-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2);
+  const lw = 1 / k;
+  ctx.save(); ctx.translate(6 * lw, 10 * lw); ctx.fillStyle = 'rgba(5,12,28,0.3)'; ctx.fill(PE[e]); ctx.restore();
+  ctx.fillStyle = '#1b2430'; ctx.fill(PE[e]); ctx.lineJoin = 'round'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 5 * lw; ctx.stroke(PE[e]);
+  ctx.restore();
+  texto('?', cx, cy + 36, LILITA(96), COL.amar, { al: 'center', borde: COL.tinta, bw: 10 });
+}
+function gancho(t) {
+  for (const a of A.gancho || []) {
+    if (t < a.t || t > a.th + 0.4) continue;
+    const v = 1 - clamp((t - a.th) / 0.35), u = clamp((t - a.t) / 0.45);
+    ctx.save(); ctx.globalAlpha = v;
+    // rayas de aviso arriba y abajo
+    const sh = (t * 120) % 80;
+    for (const y0 of [0, H - 34]) {
+      ctx.save(); ctx.beginPath(); ctx.rect(0, y0, W, 34); ctx.clip();
+      ctx.fillStyle = COL.amar; ctx.fillRect(0, y0, W, 34);
+      ctx.fillStyle = COL.tinta; for (let x = -80 + sh; x < W + 80; x += 80) { ctx.beginPath(); ctx.moveTo(x, y0 + 34); ctx.lineTo(x + 40, y0); ctx.lineTo(x + 70, y0); ctx.lineTo(x + 30, y0 + 34); ctx.fill(); }
+      ctx.restore();
+    }
+    ctx.translate(960, 510); const k = (0.55 + 0.45 * E.back(u)) * (1 + 0.02 * Math.sin((t - a.t) * 7)); ctx.scale(k, k); ctx.rotate(-0.025);
+    tarjeta(-640, -200, 1280, 400, { fondo: COL.amar, bw: 7 });
+    const es = a.e || [];
+    if (es.length) {
+      const w = es.length > 1 ? 180 : 330;
+      es.forEach((e, i) => silueta(e, -440 + (es.length > 1 ? (i - 0.5) * 200 : 0), -10, w, 270, t, i));
+    } else {
+      ctx.save(); ctx.translate(-440, 0); ctx.beginPath(); ctx.moveTo(0, -120); ctx.lineTo(125, 100); ctx.lineTo(-125, 100); ctx.closePath();
+      ctx.fillStyle = COL.rojo; ctx.fill(); ctx.lineJoin = 'round'; ctx.lineWidth = 8; ctx.strokeStyle = COL.tinta; ctx.stroke();
+      texto('!', 0, 80, LILITA(150), '#fff', { al: 'center' }); ctx.restore();
+    }
+    texto(a.txt || '', 170, -30, LILITA(86), COL.tinta, { al: 'center', max: 760 });
+    texto(a.sub || '', 170, 62, FUENTE(900, 40), COL.tinta, { al: 'center', max: 760 });
+    ctx.restore();
   }
 }
 
@@ -1047,7 +1132,7 @@ function jefe(t) {
       const w = clamp((t - a.t - 1.3) / 0.3);
       ctx.save(); ctx.globalAlpha = w * (1 - clamp((t - t1 + 0.3) / 0.3));
       texto('JEFE FINAL', 960, 175, LILITA(124), COL.amar, { al: 'center', borde: COL.tinta, bw: 16, sombra: 8 });
-      pastilla(`MÉXICO · ${fmt(D.mexico.area)} km²`, 960, 900, FUENTE(900, 38), '#fff', COL.tinta, { al: 'center', h: 72, pad: 60, bw: 5 });
+      pastilla(`${TX.jefe} · ${fmt(D.mexico.area)} km²`, 960, 900, FUENTE(900, 38), '#fff', COL.tinta, { al: 'center', h: 72, pad: 60, bw: 5 });
       ctx.restore();
     }
   }
@@ -1064,7 +1149,7 @@ function sobreviven(t) {
   for (const p of D.sobreviven) if (PMU[p]) { ctx.save(); ctx.strokeStyle = `rgba(255,214,60,${0.6 + 0.4 * Math.sin(t * 5)})`; ctx.lineWidth = 3.5; ctx.stroke(PMU[p]); ctx.restore(); }
   const u = clamp((t - a.t) / 0.4);
   ctx.save(); ctx.translate(960, 150); const k = 0.6 + 0.4 * E.back(u); ctx.scale(k, k);
-  pastilla('SOBREVIVEN SOLO 12', 0, 0, LILITA(58), COL.amar, COL.tinta, { al: 'center', h: 88, pad: 80, bw: 5 });
+  pastilla(`SOBREVIVEN SOLO ${D.sobreviven.length}`, 0, 0, LILITA(58), COL.amar, COL.tinta, { al: 'center', h: 88, pad: 80, bw: 5 });
   ctx.restore();
   const n = D.sobreviven.length, paso = 148, x0 = 960 - (paso * (n - 1)) / 2;
   D.sobreviven.forEach((p, i) => {
@@ -1091,7 +1176,9 @@ function hispano(t) {
   ctx.save(); ctx.translate(960, 500); ctx.rotate(t * 0.3); ctx.globalAlpha *= 0.25 * u;
   for (let i = 0; i < 16; i++) { ctx.rotate(Math.PI / 8); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(900, -90); ctx.lineTo(900, 90); ctx.closePath(); ctx.fillStyle = '#ffe27a'; ctx.fill(); }
   ctx.restore();
-  const otros = ['es', 'co', 'pe', 've', 'cl', 'ec', 'gt', 'cu', 'bo', 'do', 'hn', 'py', 'sv', 'ni', 'cr', 'pa', 'uy', 'gq'];
+  const vivo = D.sobreviven.find((p) => D.paises[p].hispano);
+  const PRI = ['ar', 'es', 'co', 'pe', 've', 'cl', 'ec', 'gt', 'cu', 'bo', 'do', 'hn', 'py', 'sv', 'ni', 'cr', 'pa', 'uy', 'gq'];
+  const otros = PRI.filter((p) => p !== vivo && D.paises[p]);
   otros.forEach((p, i) => {
     const ang = -Math.PI / 2 + (i / otros.length) * Math.PI * 2;
     const w = clamp((t - a.t - 0.1 - i * 0.03) / 0.3);
@@ -1099,12 +1186,18 @@ function hispano(t) {
     bola(p, x, y, 38 * E.back(w), t, { gris: 0.55, est: { tipo: 'triste', sem: hash(p) } });
     if (w > 0.5) { ctx.save(); ctx.strokeStyle = COL.rojo; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - 24, y - 24); ctx.lineTo(x + 24, y + 24); ctx.moveTo(x + 24, y - 24); ctx.lineTo(x - 24, y + 24); ctx.stroke(); ctx.restore(); }
   });
-  const hb = hablando('ar', t);
-  const r = 150 * E.back(u);
-  bola('ar', 960, 500, r, t, { est: { tipo: 'feliz', boca: hb ? hb.boca : null, sem: 0.4, mira: [0, 0.2] } });
-  corona(975, 500 - r * 0.95, r * 1.1, t);
-  POS.ar = { x: 960, y: 470, s: 50, t };
-  texto('EL ÚNICO PAÍS HISPANO QUE SOBREVIVE', 960, 900, LILITA(64), COL.amar, { al: 'center', borde: COL.tinta, bw: 12, max: 1500, sombra: 6 });
+  if (vivo) {
+    const hb = hablando(vivo, t);
+    const r = 150 * E.back(u);
+    bola(vivo, 960, 500, r, t, { est: { tipo: 'feliz', boca: hb ? hb.boca : null, sem: 0.4, mira: [0, 0.2] } });
+    corona(975, 500 - r * 0.95, r * 1.1, t);
+    POS[vivo] = { x: 960, y: 470, s: 50, t };
+  } else {
+    const b = D.mexico.bbox; const k = Math.min(480 / (b[2] - b[0]), 330 / (b[3] - b[1])) * (0.6 + 0.4 * E.back(u));
+    const hd = mexicoGrande(960, 500, k, t, { corona: true, tipo: 'malo', depth: 10, alfa: clamp(u * 2) });
+    POS.mx = { x: hd.x, y: hd.y, s: hd.s, t };
+  }
+  texto(vivo ? 'EL ÚNICO PAÍS HISPANO QUE SOBREVIVE' : 'NINGÚN PAÍS HISPANO SOBREVIVE', 960, 900, LILITA(64), COL.amar, { al: 'center', borde: COL.tinta, bw: 12, max: 1500, sombra: 6 });
   ctx.restore();
 }
 function finalCard(t) {
@@ -1113,9 +1206,9 @@ function finalCard(t) {
   const u = clamp((t - a.t) / 0.5);
   ctx.save();
   ctx.translate(960, 250); const k = 0.5 + 0.5 * E.back(u); ctx.scale(k, k);
-  texto('¿QUÉ ESTADO SE COMIÓ', 0, -20, LILITA(118), '#fff', { al: 'center', borde: COL.tinta, bw: 20, sombra: 8 });
+  texto(TX.final1, 0, -20, LILITA(118), '#fff', { al: 'center', borde: COL.tinta, bw: 20, sombra: 8 });
   const g = ctx.createLinearGradient(0, 0, 0, 120); g.addColorStop(0, '#ffe45c'); g.addColorStop(1, '#ff9d1c');
-  texto('A TU PAÍS?', 0, 112, LILITA(140), g, { al: 'center', borde: COL.tinta, bw: 20, sombra: 8 });
+  texto(TX.final2, 0, 112, LILITA(140), g, { al: 'center', borde: COL.tinta, bw: 20, sombra: 8 });
   ctx.restore();
   // mapa de México con sus 32 estados
   const b = D.mexico.bbox; const kk = Math.min(1000 / (b[2] - b[0]), 400 / (b[3] - b[1]));
@@ -1160,6 +1253,14 @@ function cameo(q, t, b) {
     return hd;
   }
   const muerto = L.te[q] != null && t > L.te[q];
+  const r = rondaEn(t), it = r && muerto && versusAlfa(t) < 0.5 ? r.lay.items.find((x) => x.p === q) : null;
+  if (it) {
+    const rad = clamp(it.rad || Math.max(it.w, it.h) / 2, 40, 80), yy = (it.bola ? it.base - it.rad : it.y) + (1 - E.back(u)) * 60;
+    ctx.save(); ctx.globalAlpha *= Math.min(u, v);
+    bola(q, it.x, yy, rad, t, { gris: 0.4, est: { tipo: 'triste', boca: h ? h.boca : null, sem: hash(q), mira: [-0.6, -0.2] } });
+    ctx.restore();
+    return { x: it.x, y: yy - rad * 0.1, s: rad * 0.4 };
+  }
   bola(q, x, y, 86, t, { gris: muerto ? 0.4 : 0, est: { tipo: muerto ? 'triste' : 'feliz', boca: h ? h.boca : null, sem: hash(q), mira: [-0.6, -0.2] } });
   if (muerto) { ctx.save(); ctx.globalAlpha = 0.9; texto('ELIMINADO', x, y + 122, FUENTE(900, 22), '#fff', { al: 'center', borde: COL.rojo, bw: 8 }); ctx.restore(); }
   return { x, y: y - 10, s: 32 };
@@ -1243,6 +1344,7 @@ function DIBUJA(t) {
   sobreviven(t);
   hispano(t);
   like(t);
+  gancho(t);
   finalCard(t);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   pildoraRonda(t);
@@ -1273,8 +1375,74 @@ function equis(x, y, r) {
   }
   ctx.restore();
 }
+function miniaturaPerdido(v) {
+  const t = 0.35;
+  if (v === 'b') {
+    // B: Texas (que era de México) contra España, a tamaño real
+    fondoMini(960, 560);
+    const st = D.estados.tx, es = D.paises.es.forma;
+    const k = Math.min(720 / Math.max(st.bbox[2] - st.bbox[0], es.bbox[2] - es.bbox[0]), 640 / Math.max(st.bbox[3] - st.bbox[1], es.bbox[3] - es.bbox[1]));
+    const hS = (st.bbox[3] - st.bbox[1]) * k, hE = (es.bbox[3] - es.bbox[1]) * k;
+    formaEstado('tx', 520, 560, k, t, { depth: 26, smax: 90, est: { tipo: 'enfado', sem: 0.31, mira: [0.6, 0] } });
+    explota(1430, 540, 0, 0.42, 'es-mini', FCOL.es, 40, 1.5);
+    formaPais('es', 1430, 560, k, t, { rojo: 0.06, lw: 5, smax: 80, est: { tipo: 'nervioso', sem: 0.2, mira: [-0.6, 0] } });
+    texto('>', 975, 650, LILITA(300), COL.amar, { al: 'center', borde: COL.tinta, bw: 22, sombra: 10 });
+    texto('TEXAS', 520, 560 + hS / 2 + 125, LILITA(110), '#fff', { al: 'center', borde: COL.tinta, bw: 16, sombra: 8 });
+    texto('ESPAÑA', 1430, 560 + hE / 2 + 125, LILITA(110), '#fff', { al: 'center', borde: COL.tinta, bw: 16, sombra: 8 });
+    // «era de México»
+    ctx.save(); ctx.translate(520, 120); ctx.rotate(-0.04);
+    pastilla('ERA DE MÉXICO', 70, 0, LILITA(70), COL.verde, '#fff', { al: 'center', h: 104, pad: 64, bw: 6 });
+    bola('mx', -290, -6, 66, t, { est: { tipo: 'malo', sem: 0.5, mira: [0.6, 0] } });
+    ctx.restore();
+    sello('¡ELIMINADO!', 1450, 330, 0.9, 1);
+    return;
+  }
+  // A: el México de 1822 con lo que perdió (de colores) y lo que le queda hoy: ¿sobrevive tu país?
+  fondoMini(620, 620);
+  const b = D.mexico.bbox, bw = b[2] - b[0], bh = b[3] - b[1];
+  const kk = Math.min(1080 / bw, 850 / bh);
+  const T = { k: kk, tx: 610 - kk * (b[0] + b[2]) / 2, ty: 648 - kk * (b[1] + b[3]) / 2 };
+  ctx.save(); ctx.setTransform(kk, 0, 0, kk, T.tx, T.ty);
+  const lw = 1 / kk;
+  ctx.save(); ctx.translate(24 * lw, 40 * lw); ctx.fillStyle = 'rgba(5,12,28,0.45)'; ctx.fill(PMXF); ctx.restore();
+  for (let d = 24; d > 0; d -= 1.5) { ctx.save(); ctx.translate(d * 0.5 * lw, d * lw); ctx.fillStyle = '#20283a'; ctx.fill(PMXF); ctx.restore(); }
+  ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 16 * lw; ctx.lineJoin = 'round'; ctx.stroke(PMXF);
+  ctx.restore();
+  mapaMexico(T, t, null, false);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const cen = (bb) => [T.k * (bb[0] + bb[2]) / 2 + T.tx, T.k * (bb[1] + bb[3]) / 2 + T.ty];
+  const hx = T.k * D.mexico.cara[0] + T.tx, hy = T.k * D.mexico.cara[1] + T.ty;
+  cara(hx, hy + 20, 64, t, { tipo: 'enfado', sem: 0.31, mira: [0.7, 0.1] });
+  corona(hx + 12, hy - 78, 160, t);
+  const [px, py] = cen(D.estados.per.bbox);
+  ctx.save(); ctx.translate(px - 150, py + 40); ctx.rotate(-0.05);
+  pastilla('LO QUE PERDIÓ', 0, 0, LILITA(64), COL.rojo, '#fff', { al: 'center', h: 96, pad: 50, bw: 6 });
+  ctx.restore();
+  const hb = D.hoy.bbox;
+  const [qx, qy] = cen(hb);
+  ctx.save(); ctx.translate(qx + 60, qy + 140); ctx.rotate(0.03);
+  pastilla('MÉXICO HOY', 0, 0, LILITA(50), COL.verde, '#fff', { al: 'center', h: 78, pad: 40, bw: 5 });
+  ctx.restore();
+  // países hispanos: unos ya cayeron, los demás… ¿?
+  const P = [['es', 1], ['co', 1], ['ar', 0], ['cl', 1], ['pe', 1], ['cu', 1], ['uy', 1], ['ve', 1], ['bo', 1]];
+  P.forEach(([p, x], i) => {
+    const col = i % 3, fil = Math.floor(i / 3);
+    const cx = 1405 + col * 175 + (fil % 2 ? 40 : -20), cy = 380 + fil * 205;
+    bola(p, cx, cy, 78, t, { gris: x ? 0.45 : 0, est: { tipo: x ? 'triste' : 'nervioso', sem: hash(p), mira: [-0.6, 0] } });
+    if (x) equis(cx, cy, 50);
+    else texto('?', cx + 62, cy - 40, LILITA(96), COL.amar, { al: 'center', borde: COL.tinta, bw: 12 });
+  });
+  ctx.save(); ctx.translate(960, 150); ctx.rotate(-0.025);
+  ctx.font = LILITA(150); const w1 = ctx.measureText('¿SOBREVIVE ').width, w2 = ctx.measureText('TU PAÍS?').width;
+  const x0 = -(w1 + w2) / 2;
+  texto('¿SOBREVIVE ', x0, 0, LILITA(150), '#fff', { borde: COL.tinta, bw: 22, sombra: 10 });
+  const g = ctx.createLinearGradient(0, -110, 0, 10); g.addColorStop(0, '#ffe45c'); g.addColorStop(1, '#ff9d1c');
+  texto('TU PAÍS?', x0 + w1, 0, LILITA(150), g, { borde: COL.tinta, bw: 22, sombra: 10 });
+  ctx.restore();
+}
 function miniatura(v) {
   const t = 0.35;
+  if (D.hoy) return miniaturaPerdido(v);
   if (v === 'b') {
     // B: Chihuahua contra Reino Unido, a tamaño real
     fondoMini(960, 560);

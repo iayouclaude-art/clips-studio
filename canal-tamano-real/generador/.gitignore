@@ -18,3 +18,7 @@ web/caben-linea.json
 estados/audio/*.wav
 web/estados-datos.json
 web/estados-linea.json
+# Vídeo «perdido»: voces y datos generados
+perdido/audio/*.wav
+web/perdido-datos.json
+web/perdido-linea.json

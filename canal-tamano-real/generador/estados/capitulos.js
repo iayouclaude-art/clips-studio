@@ -1,11 +1,15 @@
-// Capítulos de YouTube para el vídeo «estados», sacados de la línea de tiempo real (web/estados-linea.json).
-// Uso: node estados/capitulos.js
+// Capítulos de YouTube sacados de la línea de tiempo real (web/<proyecto>-linea.json).
+// Uso: PROYECTO=perdido node estados/capitulos.js   (por defecto PROYECTO=estados)
+// En guion.json, "capitulos": [[momento, título], …] con momento = 0, "<acción>" o "ronda:<territorio>".
 const path = require('path');
-const L = require(path.join(__dirname, '..', 'web', 'estados-linea.json'));
+const PROY = process.env.PROYECTO || 'estados';
+const L = require(path.join(__dirname, '..', 'web', `${PROY}-linea.json`));
+const G = require(path.join(__dirname, '..', PROY, 'guion.json'));
 
-const ronda = (n) => L.rondas.find((r) => r.n === n).t;
+const ronda = (q) => L.rondas.find((r) => r.n === q || r.e === q).t;
 const accion = (a) => L.acc.find((x) => x.a === a).t;
-const CAP = [
+const momento = (m) => (typeof m === 'number' ? m : m.startsWith('ronda:') ? ronda(m.slice(6)) : accion(m));
+const CAP = G.capitulos ? G.capitulos.map(([m, titulo]) => [momento(m), titulo]) : [
   [0, 'Si un estado es más grande que tu país… desaparece'],
   [accion('regla'), 'La regla y la ronda 1: Ciudad de México'],
   [ronda(7), 'Hidalgo y El Salvador, por poquito'],

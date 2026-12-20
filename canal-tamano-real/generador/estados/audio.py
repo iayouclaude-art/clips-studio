@@ -1,16 +1,19 @@
-"""Mezcla de audio de «Si un ESTADO de MÉXICO es más GRANDE que tu PAÍS, DESAPARECE»: voces + música + efectos.
+"""Mezcla de audio de los vídeos de eliminación («… es más GRANDE que tu PAÍS, DESAPARECE»): voces + música + efectos.
 
-Uso: python3 estados/audio.py   -> estados/salida/mezcla.wav (48 kHz estéreo)
-Lee web/estados-linea.json (segmentos de voz) y estados/audio/eventos.json (efectos; lo escribe render.js).
+Uso: PROYECTO=perdido python3 estados/audio.py   -> perdido/salida/mezcla.wav (48 kHz estéreo; por defecto PROYECTO=estados)
+Lee web/<proyecto>-linea.json (segmentos de voz) y <proyecto>/audio/eventos.json (efectos; lo escribe render.js).
 La música y los efectos se generan aquí por código: no hay material de terceros.
 """
 import json, os, subprocess, wave
 import numpy as np
 from scipy.signal import butter, lfilter, sosfilt
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+PROY = os.environ.get('PROYECTO', 'estados')
+GEN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.join(GEN, PROY)
 SR = 48000
-LIN = json.load(open(os.path.join(HERE, '..', 'web', 'estados-linea.json')))
+GUION = json.load(open(os.path.join(HERE, 'guion.json')))
+LIN = json.load(open(os.path.join(GEN, 'web', f'{PROY}-linea.json')))
 EV = json.load(open(os.path.join(HERE, 'audio', 'eventos.json')))
 SEG = {s['id']: s for s in LIN['segs']}
 TOTAL = LIN['total']
@@ -57,16 +60,22 @@ BAR = 4 * BEAT
 CHORDS = [(57, [0, 3, 7]), (53, [0, 4, 7]), (60, [0, 4, 7]), (55, [0, 4, 7])]  # Am F C G
 MELO = [0, 3, 5, 7, 5, 3, 0, -2, 0, 3, 7, 10, 7, 5, 3, 0]
 ACC = {a['a']: a['t'] for a in reversed(LIN['acc'])}   # primera vez de cada acción
-R29 = next(r['t'] for r in LIN['rondas'] if r['n'] == 29)  # Durango: empiezan los gigantes
+SEG_ACC = {a['a']: a['seg'] for a in reversed(LIN['acc'])}
+MUS = GUION.get('musica', {})
+# ronda en la que llegan los gigantes (más energía): Durango (29) en «estados», Texas (9) en «perdido»
+GIG = next(r['t'] for r in LIN['rondas'] if r['n'] == MUS.get('gigantes', 29))
+R1 = LIN['rondas'][0]['t']
+T_SIL = SEG[SEG_ACC['jefe']]['t0']            # «Pero falta uno…»: la música se corta
+T_SOB = ACC.get('sobreviven', ACC['jefe'] + 20)
+GANCHOS = [(a['t'], a.get('th', a['t'] + 3)) for a in LIN['acc'] if a['a'] == 'gancho']
 
 
 def seccion(t):
-    g = lambda k: SEG[k]['t0']
-    if t < g('s07'): return 1          # gancho
-    if t < R29: return 3               # rondas
-    if t < g('s65'): return 4          # los estados gigantes (más energía)
-    if t < ACC['jefe'] - 0.05: return 0  # «Pero falta uno…» silencio de tensión
-    if t < g('s70'): return 5          # jefe final: México arrasa
+    if t < R1: return 1                # gancho inicial
+    if t < GIG: return 3               # rondas
+    if t < T_SIL: return 4             # los gigantes (más energía)
+    if t < ACC['jefe'] - 0.05: return 0  # silencio de tensión
+    if t < T_SOB: return 5             # jefe final: México arrasa
     return 2                           # supervivientes y cierre
 
 
@@ -146,9 +155,14 @@ def musica():
             if sec >= 3:
                 add(m, bajo(midi(root - 24 + (7 if beat == 2 else 0)), BEAT * 0.85), tb, 0.2)
     # silencio de tensión («Pero falta uno…») y vuelta de golpe con el jefe final
-    t1, t2 = SEG['s65']['t0'], ACC['jefe']
+    t1, t2 = T_SIL, ACC['jefe']
     i0, i1 = int((t1 - 1.2) * SR), int(t1 * SR)
     r = np.ones(N); r[i0:i1] = np.linspace(1, 0, i1 - i0); r[i1:int(t2 * SR)] = 0
+    # ganchos a mitad de vídeo: la música baja de golpe (corte que llama la atención) y vuelve con la ronda
+    for g0, g1 in GANCHOS:
+        a0, a1, b1 = int(g0 * SR), int((g0 + 0.08) * SR), int(g1 * SR)
+        r[a0:a1] = np.minimum(r[a0:a1], np.linspace(1, 0.22, a1 - a0)); r[a1:b1] = np.minimum(r[a1:b1], 0.22)
+        b2 = min(N, b1 + int(0.5 * SR)); r[b1:b2] = np.minimum(r[b1:b2], np.linspace(0.22, 1, b2 - b1))
     m *= r
     f0 = int((TOTAL - 4) * SR)
     m[:, f0:] *= np.linspace(1, 0, N - f0) ** 1.5

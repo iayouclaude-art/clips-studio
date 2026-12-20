@@ -1,0 +1,1004 @@
+{
+ "titulo": "Si tu país es más PEQUEÑO que lo que PERDIÓ MÉXICO, DESAPARECE",
+ "formas": "territorios.geojson",
+ "estados": [
+  [
+   "cli",
+   "cli",
+   "Isla Clipperton",
+   1.7,
+   {
+    "cara": [
+     -109.22,
+     10.3
+    ],
+    "anillo": true
+   }
+  ],
+  [
+   "mes",
+   "mes",
+   "La Mesilla",
+   76845
+  ],
+  [
+   "ut",
+   "ut",
+   "Utah",
+   219882
+  ],
+  [
+   "nv",
+   "nv",
+   "Nevada",
+   286380
+  ],
+  [
+   "az",
+   "az",
+   "Arizona",
+   295234
+  ],
+  [
+   "nm",
+   "nm",
+   "Nuevo México",
+   314917
+  ],
+  [
+   "cam",
+   "cam",
+   "Centroamérica",
+   423895
+  ],
+  [
+   "cal",
+   "cal",
+   "California",
+   423970
+  ],
+  [
+   "tx",
+   "tx",
+   "Texas",
+   695662
+  ],
+  [
+   "per",
+   "per",
+   "Lo perdido con EE. UU.",
+   2378539
+  ]
+ ],
+ "jefe": {
+  "id": "imp",
+  "nombre": "México en 1822",
+  "area": 4766809,
+  "cara": [
+   -106.5,
+   37.0
+  ]
+ },
+ "hoy": "mx",
+ "areas": {
+  "us": 9833517,
+  "ec": 256370,
+  "uy": 176215
+ },
+ "nombres": {
+  "us": "Estados Unidos",
+  "sz": "Esuatini",
+  "dj": "Yibuti",
+  "ls": "Lesoto",
+  "sl": "Sierra Leona",
+  "bn": "Brunéi",
+  "qa": "Catar",
+  "gd": "Granada",
+  "bh": "Baréin",
+  "gw": "Guinea-Bisáu",
+  "va": "Vaticano",
+  "ae": "Emiratos Árabes",
+  "kn": "San Cristóbal y Nieves",
+  "vc": "San Vicente",
+  "st": "Santo Tomé",
+  "mk": "Macedonia del Norte",
+  "ba": "Bosnia",
+  "tl": "Timor Oriental",
+  "do": "Rep. Dominicana",
+  "ir": "Irán",
+  "bw": "Botsuana",
+  "cd": "RD del Congo",
+  "sa": "Arabia Saudita",
+  "cf": "Rep. Centroafricana",
+  "ss": "Sudán del Sur",
+  "pg": "Papúa Nueva Guinea",
+  "fm": "Micronesia",
+  "mh": "Islas Marshall",
+  "sb": "Islas Salomón",
+  "ag": "Antigua y Barbuda",
+  "tt": "Trinidad y Tobago",
+  "kg": "Kirguistán",
+  "ci": "Costa de Marfil",
+  "cg": "Congo",
+  "gb": "Reino Unido",
+  "nl": "Países Bajos",
+  "cz": "Chequia",
+  "ro": "Rumanía",
+  "bd": "Bangladés"
+ },
+ "voces_cbx": {
+  "n": {
+   "ref": "narrador_curiosity",
+   "lang": "es",
+   "ex": 0.6,
+   "cfg": 0.38,
+   "st": 0,
+   "tomas": 2,
+   "vel": 1.05
+  },
+  "va": {
+   "ref": "nicola",
+   "lang": "es",
+   "st": 0,
+   "ex": 0.45,
+   "cfg": 0.5
+  },
+  "ch": {
+   "ref": "de_hombre",
+   "lang": "es",
+   "st": 3
+  },
+  "pa": {
+   "ref": "co_mujer3",
+   "lang": "es",
+   "st": 2
+  },
+  "uy": {
+   "ref": "uy_hombre",
+   "lang": "es",
+   "st": 3
+  },
+  "gb": {
+   "ref": "george",
+   "lang": "en",
+   "st": 1
+  },
+  "es": {
+   "ref": "es_hombre",
+   "lang": "es",
+   "st": 2
+  },
+  "us": {
+   "ref": "michael",
+   "lang": "en",
+   "st": 2
+  },
+  "ar": {
+   "ref": "ar_hombre",
+   "lang": "es",
+   "st": 3
+  },
+  "mx": {
+   "ref": "mx_hombre",
+   "lang": "es",
+   "st": 2
+  },
+  "mc": {
+   "ref": "siwis",
+   "lang": "es",
+   "st": 3,
+   "cfg": 0.55
+  },
+  "mes": {
+   "ref": "mx_hombre",
+   "lang": "es",
+   "st": 4
+  },
+  "it": {
+   "ref": "nicola",
+   "lang": "es",
+   "st": 3,
+   "ex": 0.7
+  },
+  "pl": {
+   "ref": "pl_mujer",
+   "lang": "es",
+   "st": 2
+  },
+  "de": {
+   "ref": "de_hombre",
+   "lang": "es",
+   "st": 1
+  },
+  "cal": {
+   "ref": "michael",
+   "lang": "en",
+   "st": 4
+  },
+  "tx": {
+   "ref": "michael",
+   "lang": "en",
+   "st": -1,
+   "ex": 0.7
+  },
+  "co": {
+   "ref": "co_hombre6",
+   "lang": "es",
+   "st": 3
+  },
+  "cl": {
+   "ref": "cl_hombre",
+   "lang": "es",
+   "st": 3
+  },
+  "dz": {
+   "ref": "siwis",
+   "lang": "es",
+   "st": 0,
+   "cfg": 0.55
+  }
+ },
+ "segmentos": [
+  {
+   "id": "s01",
+   "q": "n",
+   "texto": "Si tu país es más pequeño que lo que perdió México… tu país desaparece del mapa.",
+   "acc": [
+    {
+     "a": "titulo",
+     "en": "^",
+     "en2": "desaparece",
+     "hasta": "s02^"
+    }
+   ]
+  },
+  {
+   "id": "s02",
+   "q": "n",
+   "texto": "Diez territorios que México perdió, contra ciento noventa y cuatro países. Del más chiquito al más grande.",
+   "acc": [
+    {
+     "a": "cifras",
+     "en": "Diez",
+     "en2": "ciento",
+     "hasta": "$"
+    }
+   ]
+  },
+  {
+   "id": "s03",
+   "q": "n",
+   "texto": "Spoiler: uno de ellos se come a España. Y otro deja fuera a casi ochenta países de un solo golpe.",
+   "acc": [
+    {
+     "a": "adelanto",
+     "e": "tx",
+     "paises": [
+      "es"
+     ],
+     "en": "uno",
+     "hasta": "Y"
+    },
+    {
+     "a": "adelanto",
+     "e": "mes",
+     "paises": [
+      "ch",
+      "nl",
+      "dk",
+      "pa",
+      "cr",
+      "ie"
+     ],
+     "en": "otro",
+     "hasta": "$",
+     "d2": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s04",
+   "q": "n",
+   "texto": "Y al final llega el jefe final: el México de mil ochocientos veintidós. Y de todos los países que hablan español… no se salva ni uno.",
+   "acc": [
+    {
+     "a": "jefeAdelanto",
+     "en": "jefe",
+     "hasta": "$"
+    }
+   ]
+  },
+  {
+   "id": "s05",
+   "q": "n",
+   "texto": "¿Hasta dónde aguanta tu país? Escríbelo ahorita en los comentarios.",
+   "acc": [
+    {
+     "a": "comenta",
+     "en": "Escríbelo",
+     "hasta": "$"
+    }
+   ]
+  },
+  {
+   "id": "s06",
+   "q": "n",
+   "texto": "La regla es simple: cada territorio vuela a tamaño real. Y si es más grande que tu país… adiós.",
+   "acc": [
+    {
+     "a": "regla",
+     "en": "regla",
+     "en2": "adiós",
+     "hasta": "$"
+    }
+   ]
+  },
+  {
+   "id": "s07",
+   "q": "n",
+   "texto": "Empezamos con lo más chiquito que perdió México: la isla Clipperton, en pleno Pacífico.",
+   "acc": [
+    {
+     "a": "ronda",
+     "e": "cli",
+     "en": "Empezamos"
+    }
+   ]
+  },
+  {
+   "id": "s08",
+   "q": "n",
+   "texto": "En mil novecientos treinta y uno, el rey de Italia hizo de árbitro… y decidió que era de Francia. Tiene apenas uno coma siete kilómetros cuadrados de tierra."
+  },
+  {
+   "id": "s09",
+   "q": "n",
+   "texto": "Y aun así… se lleva al Vaticano.",
+   "acc": [
+    {
+     "a": "elimina",
+     "en": "Vaticano"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "q": "va",
+   "texto": "¿Una isla de pájaros me ganó a mí?"
+  },
+  {
+   "id": "s11",
+   "q": "n",
+   "texto": "Mónaco se salva por apenas cero coma tres kilómetros cuadrados.",
+   "acc": [
+    {
+     "a": "salva",
+     "en": "Mónaco"
+    },
+    {
+     "a": "versus",
+     "e": "cli",
+     "p": "mc",
+     "en": "Mónaco",
+     "hasta": "$"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "q": "mc",
+   "texto": "Oh là là… ¡por un pelito!"
+  },
+  {
+   "id": "s12g",
+   "q": "n",
+   "texto": "Y ojo con el siguiente: parece pequeñito… pero es el que más países borra en todo el vídeo.",
+   "acc": [
+    {
+     "a": "gancho",
+     "en": "^",
+     "hasta": "$",
+     "txt": "¡OJO CON EL SIGUIENTE!",
+     "sub": "ES EL QUE MÁS PAÍSES BORRA",
+     "e": [
+      "mes"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "q": "n",
+   "texto": "Ronda dos: La Mesilla. Santa Anna se la vendió a Estados Unidos en mil ochocientos cincuenta y tres, por diez millones de dólares.",
+   "acc": [
+    {
+     "a": "mundo",
+     "en": "^"
+    },
+    {
+     "a": "ronda",
+     "e": "mes",
+     "en": "Ronda"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "q": "mes",
+   "texto": "¡Diez millones… y ni las gracias!"
+  },
+  {
+   "id": "s15",
+   "q": "n",
+   "texto": "Mide setenta y seis mil kilómetros cuadrados… y borra a setenta y nueve países de golpe. Malta, Singapur, Jamaica, Suiza, Dinamarca, Irlanda… y sí, Mónaco también.",
+   "acc": [
+    {
+     "a": "elimina",
+     "en": "borra"
+    }
+   ]
+  },
+  {
+   "id": "s16",
+   "q": "ch",
+   "texto": "¿Perdón? ¿Y mis Alpes?"
+  },
+  {
+   "id": "s17",
+   "q": "n",
+   "texto": "Panamá cae por solo mil cuatrocientos kilómetros cuadrados.",
+   "acc": [
+    {
+     "a": "versus",
+     "e": "mes",
+     "p": "pa",
+     "en": "Panamá",
+     "hasta": "$"
+    }
+   ]
+  },
+  {
+   "id": "s18",
+   "q": "pa",
+   "texto": "¡Ey, qué xopa! ¿Por tan poquito?"
+  },
+  {
+   "id": "s19",
+   "q": "n",
+   "texto": "Quedan ciento catorce países.",
+   "acc": [
+    {
+     "a": "mundo",
+     "en": "Quedan"
+    }
+   ]
+  },
+  {
+   "id": "s20",
+   "q": "n",
+   "texto": "Ronda tres: Utah. Sí, todo Utah era de México.",
+   "acc": [
+    {
+     "a": "ronda",
+     "e": "ut",
+     "en": "Ronda"
+    }
+   ]
+  },
+  {
+   "id": "s21",
+   "q": "n",
+   "texto": "Doscientos veinte mil kilómetros cuadrados. Y caen treinta y tres: Portugal, Austria, Grecia, Cuba, Guatemala, Honduras, Nicaragua, Uruguay…",
+   "acc": [
+    {
+     "a": "elimina",
+     "en": "caen"
+    }
+   ]
+  },
+  {
+   "id": "s22",
+   "q": "uy",
+   "texto": "¿Utah? ¿Y eso qué es, bo?"
+  },
+  {
+   "id": "s23",
+   "q": "n",
+   "texto": "Laos se salva por casi diecisiete mil. Quedan ochenta y uno.",
+   "acc": [
+    {
+     "a": "salva",
+     "en": "Laos"
+    },
+    {
+     "a": "mundo",
+     "en": "Quedan"
+    }
+   ]
+  },
+  {
+   "id": "s24",
+   "q": "n",
+   "texto": "Ronda cuatro: Nevada, la de Las Vegas. Y se lleva a diez, entre ellos Ecuador, Nueva Zelanda… y el Reino Unido.",
+   "acc": [
+    {
+     "a": "ronda",
+     "e": "nv",
+     "en": "Ronda"
+    },
+    {
+     "a": "elimina",
+     "en": "lleva"
+    }
+   ]
+  },
+  {
+   "id": "s25",
+   "q": "gb",
+   "texto": "Beaten by Las Vegas? Bloody hell."
+  },
+  {
+   "id": "s26",
+   "q": "n",
+   "texto": "Quedan setenta y uno.",
+   "acc": [
+    {
+     "a": "mundo",
+     "en": "Quedan"
+    }
+   ]
+  },
+  {
+   "id": "s26g",
+   "q": "n",
+   "texto": "Y atento a las rondas siete y ocho… porque son dos territorios que miden casi exactamente lo mismo. ¿Adivinas cuáles?",
+   "acc": [
+    {
+     "a": "gancho",
+     "en": "^",
+     "hasta": "$",
+     "txt": "RONDAS 7 Y 8",
+     "sub": "MIDEN CASI LO MISMO… ¿CUÁLES SON?",
+     "e": [
+      "cam",
+      "cal"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s27",
+   "q": "n",
+   "texto": "Ronda cinco: Arizona… y no elimina a nadie. Italia aguanta por seis mil kilómetros cuadrados.",
+   "acc": [
+    {
+     "a": "ronda",
+     "e": "az",
+     "en": "Ronda"
+    },
+    {
+     "a": "nadie",
+     "en": "nadie"
+    },
+    {
+     "a": "versus",
+     "e": "az",
+     "p": "it",
+     "en": "Italia",
+     "hasta": "$"
+    }
+   ]
+  },
+  {
+   "id": "s28",
+   "q": "it",
+   "texto": "¡Mamma mia, qué susto!"
+  },
+  {
+   "id": "s29",
+   "q": "n",
+   "texto": "Ronda seis: Nuevo México. Trescientos quince mil kilómetros cuadrados.",
+   "acc": [
+    {
+     "a": "ronda",
+     "e": "nm",
+     "en": "Ronda"
+    }
+   ]
+  },
+  {
+   "id": "s30",
+   "q": "n",
+   "texto": "Fuera Italia, Omán… y Polonia, por solo dos mil.",
+   "acc": [
+    {
+     "a": "elimina",
+     "en": "Fuera"
+    },
+    {
+     "a": "versus",
+     "e": "nm",
+     "p": "pl",
+     "en": "Polonia",
+     "hasta": "$"
+    }
+   ]
+  },
+  {
+   "id": "s31",
+   "q": "pl",
+   "texto": "¡Nie! ¿Por dos mil?"
+  },
+  {
+   "id": "s32",
+   "q": "n",
+   "texto": "Quedan sesenta y ocho. Y si tu país ya desapareció… dale like. Dicen que así revive.",
+   "acc": [
+    {
+     "a": "mundo",
+     "en": "Quedan"
+    },
+    {
+     "a": "like",
+     "en": "dale",
+     "hasta": "$"
+    }
+   ]
+  },
+  {
+   "id": "s33",
+   "q": "n",
+   "texto": "Ronda siete: Centroamérica. Guatemala, El Salvador, Honduras, Nicaragua y Costa Rica fueron parte de México… hasta mil ochocientos veintitrés.",
+   "acc": [
+    {
+     "a": "ronda",
+     "e": "cam",
+     "en": "Ronda"
+    }
+   ]
+  },
+  {
+   "id": "s34",
+   "q": "n",
+   "texto": "Juntos miden cuatrocientos veinticuatro mil kilómetros cuadrados. Y se llevan a once: Alemania, Japón, Finlandia, Vietnam… y Paraguay.",
+   "acc": [
+    {
+     "a": "elimina",
+     "en": "llevan"
+    }
+   ]
+  },
+  {
+   "id": "s35",
+   "q": "de",
+   "texto": "¿Toda Centroamérica junta? ¡Eso es trampa!"
+  },
+  {
+   "id": "s36",
+   "q": "n",
+   "texto": "Irak se salva por catorce mil. Quedan cincuenta y siete.",
+   "acc": [
+    {
+     "a": "salva",
+     "en": "Irak"
+    },
+    {
+     "a": "mundo",
+     "en": "Quedan"
+    }
+   ]
+  },
+  {
+   "id": "s37",
+   "q": "n",
+   "texto": "Ronda ocho: California. Y aquí pasa algo increíble: California mide casi lo mismo que toda Centroamérica. ¡Setenta y cinco kilómetros cuadrados de diferencia!",
+   "acc": [
+    {
+     "a": "ronda",
+     "e": "cal",
+     "en": "Ronda"
+    }
+   ]
+  },
+  {
+   "id": "s38",
+   "q": "n",
+   "texto": "Así que no elimina a nadie.",
+   "acc": [
+    {
+     "a": "nadie",
+     "en": "nadie"
+    }
+   ]
+  },
+  {
+   "id": "s39",
+   "q": "cal",
+   "texto": "Wait… so I am Central America?"
+  },
+  {
+   "id": "s39g",
+   "q": "n",
+   "texto": "Y ahora sí… el que se come a España.",
+   "acc": [
+    {
+     "a": "gancho",
+     "en": "^",
+     "hasta": "$",
+     "txt": "AHORA SÍ…",
+     "sub": "EL QUE SE COME A ESPAÑA",
+     "e": [
+      "tx"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s40",
+   "q": "n",
+   "texto": "Ronda nueve: Texas. Se independizó en mil ochocientos treinta y seis, y Estados Unidos se la anexó en mil ochocientos cuarenta y cinco.",
+   "acc": [
+    {
+     "a": "ronda",
+     "e": "tx",
+     "en": "Ronda"
+    }
+   ]
+  },
+  {
+   "id": "s41",
+   "q": "tx",
+   "texto": "Everything is bigger in Texas, amigo."
+  },
+  {
+   "id": "s42",
+   "q": "n",
+   "texto": "Seiscientos noventa y cinco mil kilómetros cuadrados. Y caen veinte: Francia, Ucrania, Suecia, Marruecos, Kenia… y España.",
+   "acc": [
+    {
+     "a": "elimina",
+     "en": "caen"
+    }
+   ]
+  },
+  {
+   "id": "s43",
+   "q": "es",
+   "texto": "¿Texas, más grande que España? ¡Venga ya, hombre!"
+  },
+  {
+   "id": "s44",
+   "q": "n",
+   "texto": "Zambia y Chile aguantan. Quedan treinta y siete.",
+   "acc": [
+    {
+     "a": "salva",
+     "en": "Zambia"
+    },
+    {
+     "a": "mundo",
+     "en": "Quedan"
+    }
+   ]
+  },
+  {
+   "id": "s44g",
+   "q": "n",
+   "texto": "Si tu país sigue vivo… no cantes victoria. Lo que viene ahora es enorme.",
+   "acc": [
+    {
+     "a": "gancho",
+     "en": "^",
+     "hasta": "$",
+     "txt": "¿SIGUE VIVO TU PAÍS?",
+     "sub": "LO QUE VIENE AHORA ES ENORME",
+     "e": [
+      "per"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s45",
+   "q": "n",
+   "texto": "Y ahora, todo junto: lo que México perdió con Estados Unidos. Texas, California, Nevada, Utah, Arizona, Nuevo México… y pedazos de otros cuatro estados.",
+   "acc": [
+    {
+     "a": "ronda",
+     "e": "per",
+     "en": "todo"
+    }
+   ]
+  },
+  {
+   "id": "s46",
+   "q": "n",
+   "texto": "Dos millones trescientos setenta y ocho mil kilómetros cuadrados. Más grande que todo el México de hoy."
+  },
+  {
+   "id": "s47",
+   "q": "n",
+   "texto": "Y desaparecen veintisiete: Chile, Colombia, Perú, Venezuela, Bolivia, Egipto, Indonesia, Arabia Saudita y el Congo.",
+   "acc": [
+    {
+     "a": "elimina",
+     "en": "desaparecen"
+    }
+   ]
+  },
+  {
+   "id": "s48",
+   "q": "co",
+   "texto": "¡Ay, no, parce! ¡Qué boleta!"
+  },
+  {
+   "id": "s49",
+   "q": "cl",
+   "texto": "¿Y nosotros qué culpa tenemos, po?"
+  },
+  {
+   "id": "s50",
+   "q": "n",
+   "texto": "Pero Argelia… se salva por apenas tres mil doscientos kilómetros cuadrados. Quedan diez.",
+   "acc": [
+    {
+     "a": "salva",
+     "en": "Argelia"
+    },
+    {
+     "a": "versus",
+     "e": "per",
+     "p": "dz",
+     "en": "Argelia",
+     "hasta": "Quedan"
+    },
+    {
+     "a": "mundo",
+     "en": "Quedan"
+    }
+   ]
+  },
+  {
+   "id": "s51",
+   "q": "dz",
+   "texto": "Ouf… ¡de milagro!"
+  },
+  {
+   "id": "s52",
+   "q": "n",
+   "texto": "Pero falta uno. El jefe final… el México de mil ochocientos veintidós. Con Centroamérica y todo el norte, medía casi cuatro millones ochocientos mil kilómetros cuadrados.",
+   "acc": [
+    {
+     "a": "jefe",
+     "en": "jefe"
+    }
+   ]
+  },
+  {
+   "id": "s53",
+   "q": "mx",
+   "texto": "¿Qué pasó, raza? Ahora me toca a mí."
+  },
+  {
+   "id": "s54",
+   "q": "n",
+   "texto": "Y de un golpe caen Argelia, Kazajistán, Argentina… y la India.",
+   "acc": [
+    {
+     "a": "ola",
+     "en": "golpe",
+     "hasta": "$"
+    }
+   ]
+  },
+  {
+   "id": "s55",
+   "q": "ar",
+   "texto": "¿Cómo que nosotros también? ¡Pará, pará!"
+  },
+  {
+   "id": "s56",
+   "q": "n",
+   "texto": "Solo sobreviven seis países en todo el planeta: Rusia, Canadá, Estados Unidos, China, Brasil y Australia.",
+   "acc": [
+    {
+     "a": "sobreviven",
+     "en": "seis",
+     "hasta": "s58$"
+    }
+   ]
+  },
+  {
+   "id": "s57",
+   "q": "us",
+   "texto": "Nice try, Mexico."
+  },
+  {
+   "id": "s58",
+   "q": "n",
+   "texto": "Y de los países que hablan español… no sobrevive ni uno.",
+   "acc": [
+    {
+     "a": "hispano",
+     "en": "ni"
+    }
+   ]
+  },
+  {
+   "id": "s59",
+   "q": "n",
+   "texto": "Ahora dime: ¿hasta dónde llegó tu país? Te leo en los comentarios. Y si quieres la segunda parte, suscríbete.",
+   "acc": [
+    {
+     "a": "final",
+     "en": "Ahora"
+    },
+    {
+     "a": "suscribe",
+     "en": "suscríbete"
+    }
+   ]
+  }
+ ],
+ "textos": {
+  "tit1": "SI TU PAÍS ES MÁS PEQUEÑO",
+  "tit2": "QUE LO QUE PERDIÓ MÉXICO…",
+  "tit3": "¡DESAPARECE!",
+  "cifrasA": "10 TERRITORIOS",
+  "cifrasB": "194 PAÍSES",
+  "unidad": "TERRITORIO",
+  "regla": "LA REGLA: TERRITORIO MÁS GRANDE = PAÍS FUERA",
+  "final1": "¿HASTA DÓNDE",
+  "final2": "LLEGÓ TU PAÍS?",
+  "jefe": "MÉXICO EN 1822"
+ },
+ "regla": {
+  "e": "ut",
+  "p": "gt"
+ },
+ "musica": {
+  "gigantes": 9
+ },
+ "capitulos": [
+  [
+   0,
+   "Si tu país es más pequeño que lo que perdió México… desaparece"
+  ],
+  [
+   "regla",
+   "La regla y la isla Clipperton"
+  ],
+  [
+   "ronda:mes",
+   "La Mesilla: 79 países de golpe"
+  ],
+  [
+   "ronda:ut",
+   "Utah y Nevada"
+  ],
+  [
+   "ronda:az",
+   "Arizona y Nuevo México"
+  ],
+  [
+   "ronda:cam",
+   "Centroamérica contra California"
+  ],
+  [
+   "ronda:tx",
+   "Texas se come a España"
+  ],
+  [
+   "ronda:per",
+   "Todo lo que perdió con Estados Unidos"
+  ],
+  [
+   "jefe",
+   "Jefe final: el México de 1822"
+  ],
+  [
+   "sobreviven",
+   "Los 6 países que sobreviven"
+  ]
+ ]
+}

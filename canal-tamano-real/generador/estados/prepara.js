@@ -1,23 +1,26 @@
-// Prepara los datos del vídeo «Si un ESTADO de MÉXICO es más GRANDE que tu PAÍS, DESAPARECE».
-//   web/estados-datos.json -> estados (forma real), países (forma a tamaño real + mapamundi), rondas
-//   web/estados-linea.json -> línea de tiempo: voz, subtítulos, bocadillos, acciones y eliminaciones
-// Uso: node estados/prepara.js   (después de: PROYECTO=estados caben/voz_cbx.py)
-// Formas de los estados: Natural Earth 1:10m admin-1 (dominio público), en estados/mx-estados.geojson.
+// Prepara los datos de los vídeos de eliminación («… es más grande que tu país: DESAPARECE»).
+//   web/<proyecto>-datos.json -> retadores (forma real), países (forma a tamaño real + mapamundi), rondas
+//   web/<proyecto>-linea.json -> línea de tiempo: voz, subtítulos, bocadillos, acciones y eliminaciones
+// Uso: PROYECTO=perdido node estados/prepara.js   (por defecto PROYECTO=estados)
+//   (antes: PROYECTO=<proyecto> /opt/cbx/bin/python caben/voz_cbx.py)
+// Formas: Natural Earth 1:10m admin-1 (dominio público), en <proyecto>/<guion.formas>.
 const fs = require('fs');
 const path = require('path');
 const d3 = require('d3-geo');
 const topojson = require('topojson-client');
 const WC = require('world-countries');
 
-const HERE = __dirname;
-const WEB = path.join(HERE, '..', 'web');
+const PROY = process.env.PROYECTO || 'estados';
+const HERE = path.resolve(__dirname, '..', PROY);
+const WEB = path.join(__dirname, '..', 'web');
 const G = JSON.parse(fs.readFileSync(path.join(HERE, 'guion.json'), 'utf8'));
 const VOZ = JSON.parse(fs.readFileSync(process.env.VOZJSON || path.join(HERE, 'audio', 'voz.json'), 'utf8'));
-const MXE = JSON.parse(fs.readFileSync(path.join(HERE, 'mx-estados.geojson'), 'utf8'));
+const MXE = JSON.parse(fs.readFileSync(path.join(HERE, G.formas || 'mx-estados.geojson'), 'utf8'));
+const forma = (id) => MXE.features.find((x) => x.properties.iso === id || x.properties.code === id);
 const R = 6371.0088;
 const CENTRO = [-102, 23.6];
 const r1 = (v) => Math.round(v * 10) / 10;
-const redondea = (s) => s.replace(/-?\d+\.\d+/g, (m) => String(r1(+m)));
+const redondea = (s, dec = 1) => s.replace(/-?\d+\.\d+/g, (m) => String(Math.round(+m * 10 ** dec) / 10 ** dec));
 const NORMAL = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9ñ ]/g, '');
 const norm = (w) => NORMAL(w).replace(/ /g, '');
 
@@ -147,21 +150,30 @@ const mxMundo = { path: redondea(rutaM(fMX)), bbox: rutaM.bounds(fMX).flat().map
 // ------------------------------------------------------------ estados de México
 const PAL = ['#ff6b6b', '#ffa94d', '#ffd43b', '#94d82d', '#38d9a9', '#3bc9db', '#4dabf7', '#748ffc', '#9775fa', '#da77f2', '#f783ac', '#ff8787'];
 const estados = {};
-G.estados.forEach(([k, iso, nombre, area], i) => {
-  const f = MXE.features.find((x) => x.properties.iso === iso);
+G.estados.forEach(([k, iso, nombre, area, extra = {}], i) => {
+  const f = forma(iso);
   if (!f) throw new Error('Falta la forma de ' + iso);
   const g = principal(f.geometry, 0.5);
   const cj = caja(g, ruta);
   const po = polo(g, P);
+  // formas diminutas (Clipperton mide 0,3 unidades): más decimales, o se queda en cuatro puntos
+  const dec = Math.max(cj.w, cj.h) < 20 ? 3 : 1;
+  const bb = ruta.bounds(g);
   estados[k] = {
-    nombre, area, n: i + 1, color: PAL[(i * 5) % PAL.length],
-    path: redondea(ruta(g)), bbox: cj.bbox, cara: po.c, rin: po.r, r: r1(Math.min(cj.w, cj.h)),
+    nombre, area, n: i + 1, color: extra.color || PAL[(i * 5) % PAL.length],
+    path: redondea(ruta(g), dec), bbox: dec > 1 ? bb.flat().map((v) => +v.toFixed(dec)) : cj.bbox, cara: extra.cara ? P(extra.cara).map((v) => +v.toFixed(dec)) : po.c, rin: extra.cara ? +(Math.min(cj.w, cj.h) * 0.3).toFixed(dec) : po.r, r: +Math.min(cj.w, cj.h).toFixed(dec),
   };
+  if (extra.anillo) estados[k].anillo = true;
 });
-const mxForma = principal(fMX.geometry, 0.35);
+// el jefe final: México completo, o la forma que diga el guion (p. ej. el México de 1822)
+const J = G.jefe || { nombre: 'México', area: G.mexico };
+const mxForma = J.id ? principal(forma(J.id).geometry, 1) : principal(fMX.geometry, 0.35);
 const mxCaja = caja(mxForma, ruta);
 const mxPolo = polo(mxForma, P);
-const mexico = { path: redondea(ruta(mxForma)), bbox: mxCaja.bbox, area: G.mexico, cara: P([-104.2, 26.2]).map(r1), rin: mxPolo.r };
+const mexico = { nombre: J.nombre, path: redondea(ruta(mxForma)), bbox: mxCaja.bbox, area: J.area, cara: P(J.cara || [-104.2, 26.2]).map(r1), rin: mxPolo.r };
+// México de hoy dentro del mapa histórico (si lo hay)
+const hoyG = G.hoy ? principal(forma(G.hoy).geometry, 0.35) : null;
+const hoy = hoyG ? { path: redondea(ruta(hoyG)), bbox: caja(hoyG, ruta).bbox } : null;
 
 // ------------------------------------------------------------ rondas (quién elimina a quién)
 let vivos = orden.slice();
@@ -173,13 +185,18 @@ for (const [k] of G.estados) {
   const salva = vivos[0];
   rondas.push({ e: k, victimas, salva, dif: paises[salva].area - a, quedan: vivos.length });
 }
-const victimasMX = vivos.filter((p) => paises[p].area < G.mexico);
-const sobreviven = vivos.filter((p) => paises[p].area >= G.mexico).sort((a, b) => paises[b].area - paises[a].area);
+const victimasMX = vivos.filter((p) => paises[p].area < mexico.area);
+const sobreviven = vivos.filter((p) => paises[p].area >= mexico.area).sort((a, b) => paises[b].area - paises[a].area);
 for (const r of rondas) console.log(`${estados[r.e].nombre.padEnd(20)} -${String(r.victimas.length).padStart(2)}  quedan ${r.quedan}  salva ${paises[r.salva].nombre} (+${r.dif})`);
-console.log(`MÉXICO -${victimasMX.length}  sobreviven ${sobreviven.length}: ${sobreviven.map((p) => paises[p].nombre).join(', ')}`);
+console.log(`${mexico.nombre.toUpperCase()} -${victimasMX.length}  sobreviven ${sobreviven.length}: ${sobreviven.map((p) => paises[p].nombre).join(', ')}`);
+if (process.env.SOLO_RONDAS) {
+  for (const r of rondas) console.log(r.e, r.victimas.map((p) => `${paises[p].nombre} ${paises[p].area}`).join(' | '));
+  console.log('jefe', victimasMX.map((p) => `${paises[p].nombre} ${paises[p].area}`).join(' | '));
+  process.exit(0);
+}
 
-const datos = { km: kmU, jugadores: orden, paises, neutra, mxMundo, estados, mexico, rondas, victimasMX, sobreviven };
-fs.writeFileSync(path.join(WEB, 'estados-datos.json'), JSON.stringify(datos));
+const datos = { km: kmU, jugadores: orden, paises, neutra, mxMundo, estados, mexico, hoy, rondas, victimasMX, sobreviven, textos: G.textos || {}, regla: G.regla || { e: 'tab', p: 'bz' } };
+fs.writeFileSync(path.join(WEB, `${PROY}-datos.json`), JSON.stringify(datos));
 
 // ------------------------------------------------------------ línea de tiempo
 const voz = Object.fromEntries(VOZ.segs.map((s) => [s.id, s]));
@@ -202,7 +219,7 @@ const pendientes = [];
 let t = 0.6;
 for (const s of G.segmentos) {
   const v = voz[s.id];
-  if (!v) throw new Error('Falta la voz de ' + s.id + ' (ejecuta: PROYECTO=estados /opt/cbx/bin/python caben/voz_cbx.py)');
+  if (!v) throw new Error(`Falta la voz de ${s.id} (ejecuta: PROYECTO=${PROY} /opt/cbx/bin/python caben/voz_cbx.py)`);
   const prev = segs[segs.length - 1];
   const t0 = prev ? prev.t1 + (s.q === 'n' && prev.q === 'n' ? PAUSA_N : PAUSA_C) + (s.pre || 0) : t;
   const seg = { id: s.id, q: s.q, t0: +t0.toFixed(3), t1: +(t0 + v.dur).toFixed(3), audio: v.archivo, texto: s.texto, toks: s.texto.match(/\S+/g), pal: v.palabras, boca: v.boca };
@@ -333,5 +350,5 @@ const linea = {
   segs: segs.map(({ id, q, t0, t1, audio }) => ({ id, q, t0, t1, audio })),
   subs, bocadillos, acc: ACC, rondas: R2, te,
 };
-fs.writeFileSync(path.join(WEB, 'estados-linea.json'), JSON.stringify(linea));
+fs.writeFileSync(path.join(WEB, `${PROY}-linea.json`), JSON.stringify(linea));
 console.log(`total ${total.toFixed(1)} s, ${segs.length} segmentos, ${ACC.length} acciones, ${R2.length} rondas, ${Object.keys(te).length} eliminados`);
