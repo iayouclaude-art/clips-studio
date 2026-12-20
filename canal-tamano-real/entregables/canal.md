@@ -67,6 +67,16 @@ Así llega a Latinoamérica una o dos horas antes de su hora punta (de 19:00 a 2
 
 ---
 
+## Vídeo 3: Si tu país es más pequeño que lo que perdió México, desaparece
+
+- Vídeo: `video-perdido.mp4` · Miniaturas: `miniatura-perdido-A.jpg` y `miniatura-perdido-B.jpg`
+- Título, descripción, etiquetas y comentarios: `descripcion-video-perdido.txt`
+- Se sube a la misma hora que el vídeo 1 (15:00, hora de Ciudad de México), una semana después del anterior.
+- Por qué este tema: «si un estado de México es más grande que tu país, desaparece» y «si tu país es más pequeño que X, desaparece» ya están muy hechos. Con los territorios que perdió México no había ningún vídeo de eliminación, solo vídeos de historia.
+- Para rehacerlo: `cd generador && npm run perdido`.
+
+---
+
 ## Siguientes vídeos (misma plantilla: se cambia el país en `generador/caben/guion.json`)
 
 1. ¿Cuántos países caben dentro de ARGENTINA? 🇦🇷
