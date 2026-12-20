@@ -2,7 +2,7 @@
 
 Un canal de YouTube en español sobre el tamaño real de los países. Esta carpeta trae todo lo necesario para lanzarlo y para fabricar vídeos con el mismo estilo.
 
-- `entregables/`: foto de perfil, banner, miniaturas A/B, texto del canal (`canal.md`) y descripción del vídeo con capítulos. El MP4 final (`video-final.mp4`) se genera aquí, pero no se sube a git por su tamaño.
+- `entregables/`: foto de perfil, banner, miniaturas A/B, texto del canal (`canal.md`) y descripciones de los vídeos con capítulos. Los MP4 finales (`video-mexico.mp4`, `video-final.mp4`) se generan aquí, pero no se suben a git por su tamaño.
 - `generador/`: el motor que anima el mapa, pone la voz, la música y los efectos, y exporta el vídeo.
 
 ## Cómo se genera el vídeo
@@ -22,6 +22,36 @@ npm run miniaturas   # miniaturas A y B
 ```
 
 Para revisar fotogramas sueltos sin renderizar todo: `node fotogramas.js /tmp/f 12.5 80 210`.
+
+## Vídeo «¿Cuántos países caben dentro de México?»
+
+Es el formato principal del canal, al estilo de los vídeos de «¿cuántos países caben dentro de X?»:
+
+- El país objetivo se divide en hexágonos de 10.000 km².
+- Los países entran por rondas, con un marcador de % lleno y tarjetas de «¡NO CABE!».
+- Los países son personajes con ojos y voz propia.
+- El gancho inicial pide a la gente que apueste en los comentarios cuántos caben.
+
+Todo está en `generador/caben/` y en `generador/web/caben.*`:
+
+```bash
+cd generador
+npm run web               # una vez: mapas, fuentes y banderas
+npm run caben:voz         # voces (narrador + personajes) con Kokoro, sin conexión
+npm run caben:datos       # rejilla, quién cabe y línea de tiempo → web/caben-*.json
+npm run caben:render      # 1920x1080 a 30 fps (unos 7 min)
+npm run caben:audio       # música, efectos y voces
+npm run caben:monta       # ../entregables/video-mexico.mp4 a -14 LUFS
+npm run caben:miniaturas  # miniatura-mexico-A/B.jpg
+```
+
+El guion (`caben/guion.json`) lleva:
+
+- `objetivo`: el país que se rellena.
+- `voces`: la voz de cada personaje.
+- Los segmentos: quién habla (`q`), qué dice (`texto`) y las acciones ancladas a palabras (`acc`).
+
+Para cambiar de país objetivo, cambia `objetivo` y las rondas. Para ver fotogramas sueltos: `PAGINA=caben.html node fotogramas.js /tmp/f 10 60 300`.
 
 ## Hacer otro vídeo
 

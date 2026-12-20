@@ -16,7 +16,7 @@ async function abre(url) {
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
   page.on('pageerror', (e) => console.log('[error]', e.message));
   page.on('console', (m) => { if (/ERROR/.test(m.text())) console.log('[pág]', m.text()); });
-  await page.goto(`${url}/video.html`);
+  await page.goto(`${url}/${process.env.PAGINA || 'video.html'}`);
   await page.waitForFunction('window.LISTO === true', null, { timeout: 120000 });
   return { browser, page };
 }
@@ -46,8 +46,9 @@ async function trozo(url, k, f0, f1) {
   const { browser, page } = await abre(url);
   const info = await page.evaluate(() => ({ total: window.TOTAL, eventos: window.EVENTOS }));
   await browser.close();
-  fs.mkdirSync(path.join(__dirname, 'audio'), { recursive: true });
-  fs.writeFileSync(path.join(__dirname, 'audio', 'eventos.json'), JSON.stringify(info.eventos, null, 1));
+  const EVF = path.resolve(arg('eventos', path.join(__dirname, 'audio', 'eventos.json')));
+  fs.mkdirSync(path.dirname(EVF), { recursive: true });
+  fs.writeFileSync(EVF, JSON.stringify(info.eventos, null, 1));
   const desde = +arg('desde', 0), hasta = +arg('hasta', info.total);
   const F0 = Math.round(desde * FPS), F1 = Math.round(hasta * FPS);
   console.log(`Render ${desde}–${hasta} s: ${F1 - F0} fotogramas, ${WORKERS} procesos`);

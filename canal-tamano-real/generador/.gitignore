@@ -10,3 +10,7 @@ web/countries-*.json
 # Generados por prepara.js
 web/guion.json
 __pycache__/
+# Vídeo «caben»: voces y datos generados
+caben/audio/*.wav
+web/caben-datos.json
+web/caben-linea.json

@@ -11,12 +11,21 @@
     "monta": "ffmpeg -loglevel error -y -i salida/video_mudo.mp4 -i salida/mezcla.wav -map 0:v -map 1:a -c:v copy -af \"highpass=f=40,loudnorm=I=-14:TP=-1.5:LRA=11\" -ar 48000 -c:a aac -b:a 192k -movflags +faststart -shortest ../entregables/video-final.mp4",
     "marca": "node captura.js \"marca.html?tipo=perfil\" 800 800 ../entregables/foto-perfil.png && node captura.js \"marca.html?tipo=banner\" 2560 1440 ../entregables/banner.png",
     "miniaturas": "node captura.js \"miniatura.html?v=a\" 1280 720 ../entregables/miniatura-A.jpg && node captura.js \"miniatura.html?v=b\" 1280 720 ../entregables/miniatura-B.jpg",
-    "todo": "npm run web && npm run voz && npm run datos && npm run render && npm run audio && npm run monta && npm run miniaturas"
+    "todo": "npm run web && npm run voz && npm run datos && npm run render && npm run audio && npm run monta && npm run miniaturas",
+    "caben:voz": "/opt/voz/venv/bin/python caben/voz.py",
+    "caben:datos": "node caben/prepara.js",
+    "caben:render": "PAGINA=caben.html node render.js --workers 3 --salida caben/salida/video_mudo.mp4 --eventos caben/audio/eventos.json",
+    "caben:audio": "python3 caben/audio.py",
+    "caben:monta": "ffmpeg -loglevel error -y -i caben/salida/video_mudo.mp4 -i caben/salida/mezcla.wav -map 0:v -map 1:a -c:v copy -af \"highpass=f=40,loudnorm=I=-14:TP=-1.5:LRA=11\" -ar 48000 -c:a aac -b:a 192k -movflags +faststart -shortest ../entregables/video-mexico.mp4",
+    "caben:miniaturas": "mkdir -p caben/salida && node captura.js \"caben.html?mini=a\" 1920 1080 caben/salida/mini-a.png && ffmpeg -loglevel error -y -i caben/salida/mini-a.png -vf scale=1280:720:flags=lanczos -q:v 2 ../entregables/miniatura-mexico-A.jpg && node captura.js \"caben.html?mini=b\" 1920 1080 caben/salida/mini-b.png && ffmpeg -loglevel error -y -i caben/salida/mini-b.png -vf scale=1280:720:flags=lanczos -q:v 2 ../entregables/miniatura-mexico-B.jpg",
+    "caben": "npm run web && npm run caben:voz && npm run caben:datos && npm run caben:render && npm run caben:audio && npm run caben:monta && npm run caben:miniaturas"
   },
   "license": "UNLICENSED",
   "dependencies": {
     "@fontsource/anton": "^5.3.1",
+    "@fontsource/fredoka": "^5.3.1",
     "@fontsource/inter": "^5.3.2",
+    "@fontsource/lilita-one": "^5.3.1",
     "@fontsource/montserrat": "^5.3.1",
     "d3-array": "^3.2.5",
     "d3-color": "^3.1.1",
@@ -26,7 +35,8 @@
     "i18n-iso-countries": "^7.14.0",
     "polygon-clipping": "^0.15.7",
     "topojson-client": "^3.1.0",
-    "world-atlas": "^2.0.2"
+    "world-atlas": "^2.0.2",
+    "world-countries": "^5.1.0"
   },
   "private": true
 }

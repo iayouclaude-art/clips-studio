@@ -11,7 +11,7 @@ const { servir } = require('./servidor');
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
   page.on('console', (m) => console.log('[pág]', m.text()));
   page.on('pageerror', (e) => console.log('[error]', e.message));
-  await page.goto(`${url}/video.html`);
+  await page.goto(`${url}/${process.env.PAGINA || 'video.html'}`);
   await page.waitForFunction('window.LISTO === true', null, { timeout: 120000 });
   for (const t of ts) {
     const t0 = Date.now();

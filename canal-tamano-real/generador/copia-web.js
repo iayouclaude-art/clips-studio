@@ -9,7 +9,7 @@ const cp = (src, dst) => { fs.mkdirSync(path.dirname(dst), { recursive: true });
 for (const m of ['d3-array', 'd3-geo', 'd3-color', 'd3-interpolate', 'topojson-client'])
   cp(path.join(NM, m, 'dist', `${m}.min.js`), path.join(DEST, `${m}.min.js`));
 for (const r of ['50m', '110m']) cp(path.join(NM, 'world-atlas', `countries-${r}.json`), path.join(DEST, `countries-${r}.json`));
-const fuentes = [['montserrat', [800, 900]], ['anton', [400]], ['inter', [500, 700]]];
+const fuentes = [['montserrat', [800, 900]], ['anton', [400]], ['inter', [500, 700]], ['lilita-one', [400]]];
 for (const [f, pesos] of fuentes) for (const p of pesos) for (const sub of ['latin', 'latin-ext']) {
   const n = `${f}-${sub}-${p}-normal.woff2`;
   cp(path.join(NM, '@fontsource', f, 'files', n), path.join(DEST, 'fonts', n));

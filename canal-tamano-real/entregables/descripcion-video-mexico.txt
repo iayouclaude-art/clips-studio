@@ -1,0 +1,49 @@
+TÍTULO (principal)
+¿Cuántos PAÍSES CABEN dentro de MÉXICO? 🇲🇽
+
+TÍTULOS ALTERNATIVOS (para test A/B)
+• Metimos 83 PAÍSES dentro de MÉXICO (y aún sobró espacio)
+• ¿Cabe ESPAÑA dentro de MÉXICO? Lo comprobamos
+• Rellenamos MÉXICO con países del mundo… ¿cuántos caben?
+
+MINIATURAS
+• miniatura-mexico-A.jpg → "¿CUÁNTOS CABEN?" (con el título principal)
+• miniatura-mexico-B.jpg → "¿CABE ESPAÑA?" (con el título de España)
+
+────────────────────────────────────────
+DESCRIPCIÓN
+────────────────────────────────────────
+¿Cuántos países caben dentro de México? 🇲🇽 Lo rellenamos casilla a casilla con países de verdad, a su tamaño real: Estados Unidos, Argentina, todo el mundo hispano, media Europa… y en la ronda final, el mundo entero, del más pequeño al más grande.
+
+Antes de verlo: ¿cuántos crees que caben? ¿10? ¿50? ¿100? Escríbelo en los comentarios 👇 y al final vemos quién se acercó más.
+
+CAPÍTULOS
+0:00 ¿Cuántos países caben dentro de México?
+0:40 La regla: 196 hexágonos
+0:55 Ronda 1: Los grandotes
+2:09 Ronda 2: El mundo hispano
+3:22 Ronda 3: Europa
+4:16 Ronda final: El mundo entero
+5:28 Resultado: 83 países
+
+CÓMO LO HICIMOS
+México mide 1.964.375 km². Lo dividimos en 196 hexágonos de 10.000 km² cada uno. Cada país ocupa los hexágonos que le corresponden por su superficie real, y solo entra si queda espacio libre suficiente. Los países se dibujan con su forma y su tamaño reales, en una proyección que conserva las superficies.
+
+FUENTES
+• Contornos: Natural Earth (dominio público).
+• Superficies: datos oficiales de cada país (INEGI para México; CIA World Factbook y oficinas nacionales de estadística para el resto).
+
+Comenta qué país rellenamos en el próximo vídeo. 🗺️
+
+#mapas #geografía #méxico #curiosidades
+
+────────────────────────────────────────
+ETIQUETAS
+────────────────────────────────────────
+cuántos países caben dentro de méxico, países dentro de méxico, tamaño real de méxico, méxico comparado, qué tan grande es méxico, comparación de países, tamaño real de los países, mapas, geografía, mapa animado, curiosidades de méxico, cabe españa en méxico, méxico vs españa, méxico vs estados unidos, países del mundo
+
+────────────────────────────────────────
+COMENTARIO FIJADO
+────────────────────────────────────────
+📌 ¿Cuántos dijiste al principio? 🤔 Caben 83 países y aún sobra un hueco del tamaño de Quintana Roo.
+¿Qué país rellenamos ahora? ¿Brasil? ¿Argentina? ¿Rusia? 👇
