@@ -1,0 +1,12 @@
+node_modules/
+salida/
+audio/*.wav
+audio/*.mp3
+# Copias de node_modules (se regeneran con: npm run web)
+web/flags/
+web/fonts/
+web/*.min.js
+web/countries-*.json
+# Generados por prepara.js
+web/guion.json
+__pycache__/

@@ -1,0 +1,1138 @@
+{
+ "titulo": "Pusimos TU PAÍS encima de EUROPA a tamaño real 🌍 (el mapa te mintió)",
+ "voz": "kokoro em_alex (es-419)",
+ "segmentos": [
+  {
+   "id": "intro1",
+   "tipo": "intro1",
+   "texto": "Este es el mapa que te enseñaron en la escuela. Y te mintió toda tu vida.",
+   "rotulo": {
+    "at": "te mintió",
+    "texto": "EL MAPA TE MINTIÓ"
+   }
+  },
+  {
+   "id": "groenlandia",
+   "tipo": "pais",
+   "pais": "Greenland",
+   "nombre": "Groenlandia",
+   "a2": "gl",
+   "to": [
+    20,
+    3
+   ],
+   "texto": "Mira Groenlandia. Aquí parece tan grande como África. Pero si la ponemos encima de África, a su tamaño real… África es catorce veces más grande.",
+   "moveAt": "si la ponemos",
+   "etiquetas": [
+    {
+     "at": "encima de África",
+     "texto": "ÁFRICA",
+     "lonlat": [
+      18,
+      27
+     ]
+    }
+   ],
+   "tarjeta": {
+    "at": "catorce veces",
+    "tipo": "veces",
+    "filas": [
+     [
+      "África",
+      "30,4 millones km²"
+     ],
+     [
+      "Groenlandia",
+      "2,2 millones km²"
+     ]
+    ],
+    "grande": "×14"
+   },
+   "africaAt": "tan grande como África"
+  },
+  {
+   "id": "mercator",
+   "tipo": "tissot",
+   "texto": "La culpa es de este mapa. Para aplanar una Tierra redonda, estira todo lo que está cerca de los polos. Estos círculos miden exactamente lo mismo en el globo… y mira cómo crecen. Por eso Europa sale enorme… y Latinoamérica sale encogida.",
+   "circulosAt": "Estos círculos",
+   "europaAt": "Europa sale",
+   "latamAt": "Latinoamérica",
+   "estiraAt": "estira todo"
+  },
+  {
+   "id": "gancho",
+   "tipo": "gancho",
+   "texto": "Así que hoy vamos a hacer justicia. Vamos a tomar los veinte países que tienen el español como idioma oficial, más Puerto Rico, y los vamos a poner encima de Europa, a su tamaño real. Y uno de ellos empieza en el sur de España… y termina más allá del Círculo Polar Ártico.",
+   "banderasAt": "los veinte países",
+   "misterioAt": "uno de ellos",
+   "europaAt": "encima de Europa",
+   "polarAt": "Círculo Polar"
+  },
+  {
+   "id": "cta",
+   "tipo": "cta",
+   "texto": "Escríbeme en los comentarios de qué país eres. Vamos del más pequeño al más grande… y el número uno es más grande que nueve países de Europa juntos.",
+   "escaleraAt": "Vamos del",
+   "unoAt": "el número uno"
+  },
+  {
+   "id": "pr",
+   "tipo": "pais",
+   "pais": "Puerto Rico",
+   "nombre": "Puerto Rico",
+   "a2": "pr",
+   "rank": 21,
+   "area": 9104,
+   "to": [
+    3.0,
+    38.72
+   ],
+   "texto": "Número veintiuno: Puerto Rico. Nueve mil kilómetros cuadrados. En el mapa parece un puntito del Caribe… pero ponlo al lado de Mallorca: Puerto Rico es dos veces y media más grande.",
+   "moveAt": "ponlo al lado",
+   "resaltar": [
+    {
+     "at": "Mallorca",
+     "especial": "mallorca",
+     "texto": "Mallorca"
+    }
+   ],
+   "tarjeta": {
+    "at": "dos veces y media",
+    "tipo": "vs",
+    "filas": [
+     [
+      "Puerto Rico",
+      9104
+     ],
+     [
+      "Mallorca",
+      3640
+     ]
+    ]
+   }
+  },
+  {
+   "id": "sv",
+   "tipo": "pais",
+   "pais": "El Salvador",
+   "nombre": "El Salvador",
+   "a2": "sv",
+   "rank": 20,
+   "area": 21041,
+   "to": [
+    14.05,
+    46.12
+   ],
+   "texto": "Número veinte: El Salvador. El país más pequeño de América continental. Y aun así, es más grande que Eslovenia.",
+   "moveAt": "Y aun así",
+   "resaltar": [
+    {
+     "at": "Eslovenia",
+     "paises": [
+      "Slovenia"
+     ],
+     "texto": "Eslovenia"
+    }
+   ],
+   "tarjeta": {
+    "at": "más grande que",
+    "tipo": "vs",
+    "filas": [
+     [
+      "El Salvador",
+      21041
+     ],
+     [
+      "Eslovenia",
+      20273
+     ]
+    ]
+   }
+  },
+  {
+   "id": "gq",
+   "tipo": "pais",
+   "pais": "Eq. Guinea",
+   "nombre": "Guinea Ecuatorial",
+   "a2": "gq",
+   "rank": 19,
+   "area": 28051,
+   "lonMin": 7,
+   "to": [
+    4.4,
+    50.89
+   ],
+   "texto": "Número diecinueve: Guinea Ecuatorial. El único país de África con el español como idioma oficial. Y en Europa, sería casi tan grande como Bélgica.",
+   "moveAt": "Y en Europa",
+   "resaltar": [
+    {
+     "at": "Bélgica",
+     "paises": [
+      "Belgium"
+     ],
+     "texto": "Bélgica"
+    }
+   ],
+   "tarjeta": {
+    "at": "casi tan grande",
+    "tipo": "vs",
+    "filas": [
+     [
+      "Guinea Ecuatorial",
+      28051
+     ],
+     [
+      "Bélgica",
+      30689
+     ]
+    ]
+   }
+  },
+  {
+   "id": "do",
+   "tipo": "pais",
+   "pais": "Dominican Rep.",
+   "nombre": "República Dominicana",
+   "a2": "do",
+   "rank": 18,
+   "area": 48671,
+   "to": [
+    8.46,
+    46.8
+   ],
+   "texto": "Número dieciocho: República Dominicana. Comparte la isla con Haití y se queda con casi dos tercios. La ponemos encima de Suiza… y es más grande.",
+   "moveAt": "La ponemos",
+   "resaltar": [
+    {
+     "at": "Suiza",
+     "paises": [
+      "Switzerland"
+     ],
+     "texto": "Suiza"
+    }
+   ],
+   "tarjeta": {
+    "at": "y es más grande",
+    "tipo": "vs",
+    "filas": [
+     [
+      "República Dominicana",
+      48671
+     ],
+     [
+      "Suiza",
+      41285
+     ]
+    ]
+   }
+  },
+  {
+   "id": "cr",
+   "tipo": "pais",
+   "pais": "Costa Rica",
+   "nombre": "Costa Rica",
+   "a2": "cr",
+   "rank": 17,
+   "area": 51100,
+   "to": [
+    10.54,
+    55.73
+   ],
+   "texto": "Número diecisiete: Costa Rica. Cincuenta y un mil kilómetros cuadrados. Más grande que Dinamarca… y que los Países Bajos.",
+   "moveAt": "Cincuenta y un mil",
+   "resaltar": [
+    {
+     "at": "Dinamarca",
+     "paises": [
+      "Denmark"
+     ],
+     "texto": "Dinamarca"
+    },
+    {
+     "at": "Países Bajos",
+     "paises": [
+      "Netherlands"
+     ],
+     "texto": "Países Bajos"
+    }
+   ],
+   "tarjeta": {
+    "at": "Más grande que",
+    "tipo": "vs",
+    "filas": [
+     [
+      "Costa Rica",
+      51100
+     ],
+     [
+      "Dinamarca",
+      42933
+     ],
+     [
+      "Países Bajos",
+      41543
+     ]
+    ]
+   }
+  },
+  {
+   "id": "pa",
+   "tipo": "pais",
+   "pais": "Panama",
+   "nombre": "Panamá",
+   "a2": "pa",
+   "rank": 16,
+   "area": 75417,
+   "to": [
+    -6.15,
+    53.66
+   ],
+   "texto": "Número dieciséis: Panamá. El país del canal que une dos océanos. Y es más grande que Irlanda.",
+   "moveAt": "Y es más grande",
+   "resaltar": [
+    {
+     "at": "Irlanda",
+     "paises": [
+      "Ireland"
+     ],
+     "texto": "Irlanda"
+    }
+   ],
+   "tarjeta": {
+    "at": "más grande que",
+    "tipo": "vs",
+    "filas": [
+     [
+      "Panamá",
+      75417
+     ],
+     [
+      "Irlanda",
+      70273
+     ]
+    ]
+   }
+  },
+  {
+   "id": "gt",
+   "tipo": "pais",
+   "pais": "Guatemala",
+   "nombre": "Guatemala",
+   "a2": "gt",
+   "rank": 15,
+   "area": 108889,
+   "to": [
+    -8.03,
+    39.86
+   ],
+   "texto": "Número quince: Guatemala. La ponemos encima de Portugal… y Guatemala es más grande.",
+   "moveAt": "La ponemos",
+   "resaltar": [
+    {
+     "at": "Portugal",
+     "paises": [
+      "Portugal"
+     ],
+     "texto": "Portugal"
+    }
+   ],
+   "tarjeta": {
+    "at": "y Guatemala",
+    "tipo": "vs",
+    "filas": [
+     [
+      "Guatemala",
+      108889
+     ],
+     [
+      "Portugal",
+      92212
+     ]
+    ]
+   }
+  },
+  {
+   "id": "cu",
+   "tipo": "pais",
+   "pais": "Cuba",
+   "nombre": "Cuba",
+   "a2": "cu",
+   "rank": 14,
+   "area": 109884,
+   "to": [
+    10.688,
+    48.837
+   ],
+   "texto": "Número catorce: Cuba. Casi igual que Guatemala… pero estirada. De punta a punta mide más de mil cien kilómetros. Puesta en Europa, va de París… hasta pasar Viena.",
+   "moveAt": "Puesta en Europa",
+   "ciudades": [
+    {
+     "at": "París",
+     "nombre": "París",
+     "lonlat": [
+      2.35,
+      48.86
+     ]
+    },
+    {
+     "at": "Viena",
+     "nombre": "Viena",
+     "lonlat": [
+      16.37,
+      48.21
+     ]
+    }
+   ],
+   "tarjeta": {
+    "at": "De punta a punta",
+    "tipo": "largo",
+    "filas": [
+     [
+      "Cuba, de punta a punta",
+      "más de 1.100 km"
+     ],
+     [
+      "París → Viena",
+      "1.033 km"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hn",
+   "tipo": "pais",
+   "pais": "Honduras",
+   "nombre": "Honduras",
+   "a2": "hn",
+   "rank": 13,
+   "area": 112492,
+   "to": [
+    25.46,
+    42.77
+   ],
+   "texto": "Número trece: Honduras. La ponemos encima de Bulgaria… y Honduras es un poco más grande.",
+   "moveAt": "La ponemos",
+   "resaltar": [
+    {
+     "at": "Bulgaria",
+     "paises": [
+      "Bulgaria"
+     ],
+     "texto": "Bulgaria"
+    }
+   ],
+   "tarjeta": {
+    "at": "un poco más grande",
+    "tipo": "vs",
+    "filas": [
+     [
+      "Honduras",
+      112492
+     ],
+     [
+      "Bulgaria",
+      110994
+     ]
+    ]
+   }
+  },
+  {
+   "id": "ni",
+   "tipo": "pais",
+   "pais": "Nicaragua",
+   "nombre": "Nicaragua",
+   "a2": "ni",
+   "rank": 12,
+   "area": 130373,
+   "to": [
+    -1.35,
+    52.35
+   ],
+   "texto": "Número doce: Nicaragua, el país más grande de Centroamérica. ¿Y sabes qué mide casi exactamente lo mismo? Inglaterra.",
+   "moveAt": "¿Y sabes",
+   "etiquetas": [
+    {
+     "at": "Inglaterra",
+     "texto": "INGLATERRA",
+     "lonlat": [
+      -1.6,
+      52.7
+     ]
+    }
+   ],
+   "tarjeta": {
+    "at": "Inglaterra",
+    "tipo": "vs",
+    "filas": [
+     [
+      "Nicaragua",
+      130373
+     ],
+     [
+      "Inglaterra",
+      130279
+     ]
+    ]
+   }
+  },
+  {
+   "id": "uy",
+   "tipo": "pais",
+   "pais": "Uruguay",
+   "nombre": "Uruguay",
+   "a2": "uy",
+   "rank": 11,
+   "area": 176215,
+   "to": [
+    22.71,
+    39.05
+   ],
+   "texto": "Número once: Uruguay. Mucha gente cree que es un país pequeño… y es más grande que Grecia. Y atención, que a partir de aquí empiezan los grandes.",
+   "moveAt": "y es más grande",
+   "resaltar": [
+    {
+     "at": "Grecia",
+     "paises": [
+      "Greece"
+     ],
+     "texto": "Grecia"
+    }
+   ],
+   "tarjeta": {
+    "at": "más grande que Grecia",
+    "tipo": "vs",
+    "filas": [
+     [
+      "Uruguay",
+      176215
+     ],
+     [
+      "Grecia",
+      131957
+     ]
+    ]
+   },
+   "rotulo": {
+    "at": "a partir de aquí",
+    "texto": "AHORA LOS GRANDES"
+   }
+  },
+  {
+   "id": "ec",
+   "tipo": "pais",
+   "pais": "Ecuador",
+   "nombre": "Ecuador",
+   "a2": "ec",
+   "rank": 10,
+   "area": 256370,
+   "lonMin": -85,
+   "to": [
+    -2.01,
+    52.76
+   ],
+   "texto": "Número diez: Ecuador. Lo ponemos encima de Gran Bretaña… y Ecuador es más grande que todo el Reino Unido. Sin contar las islas Galápagos.",
+   "moveAt": "Lo ponemos",
+   "resaltar": [
+    {
+     "at": "Reino Unido",
+     "paises": [
+      "United Kingdom"
+     ],
+     "texto": "Reino Unido"
+    }
+   ],
+   "tarjeta": {
+    "at": "más grande que todo",
+    "tipo": "vs",
+    "filas": [
+     [
+      "Ecuador (sin Galápagos)",
+      248360
+     ],
+     [
+      "Reino Unido",
+      242495
+     ]
+    ]
+   }
+  },
+  {
+   "id": "py",
+   "tipo": "pais",
+   "pais": "Paraguay",
+   "nombre": "Paraguay",
+   "a2": "py",
+   "rank": 9,
+   "area": 406752,
+   "to": [
+    11.86,
+    49.3
+   ],
+   "texto": "Número nueve: Paraguay. No tiene mar, y casi todo el mundo se lo imagina pequeño. Pues Paraguay es más grande que Alemania.",
+   "moveAt": "Pues Paraguay",
+   "resaltar": [
+    {
+     "at": "Alemania",
+     "paises": [
+      "Germany"
+     ],
+     "texto": "Alemania"
+    }
+   ],
+   "tarjeta": {
+    "at": "más grande que",
+    "tipo": "vs",
+    "filas": [
+     [
+      "Paraguay",
+      406752
+     ],
+     [
+      "Alemania",
+      357588
+     ]
+    ]
+   }
+  },
+  {
+   "id": "es",
+   "tipo": "espana",
+   "pais": "Spain",
+   "nombre": "España",
+   "a2": "es",
+   "rank": 8,
+   "area": 505990,
+   "texto": "Número ocho: España. Y aquí hacemos al revés: la llevamos a América. España cabe casi cuatro veces dentro de México… y cinco veces y media dentro de Argentina.",
+   "paradas": [
+    {
+     "at": "la llevamos",
+     "pais": "Mexico",
+     "texto": "México",
+     "veces": "×3,9"
+    },
+    {
+     "at": "y cinco veces",
+     "pais": "Argentina",
+     "texto": "Argentina",
+     "veces": "×5,5"
+    }
+   ]
+  },
+  {
+   "id": "cl",
+   "tipo": "pais",
+   "pais": "Chile",
+   "nombre": "Chile",
+   "a2": "cl",
+   "rank": 7,
+   "area": 756102,
+   "lonMin": -80,
+   "to": [
+    -5.926,
+    56.639
+   ],
+   "texto": "Número siete: Chile. Y este es el que te prometí. Más de cuatro mil doscientos kilómetros de largo. Ponemos su punta sur en Andalucía… cruza la península, pasa por encima de Irlanda… y termina más allá del Círculo Polar Ártico. Más al norte que el último rincón de Noruega.",
+   "moveAt": "Ponemos su punta",
+   "lento": true,
+   "resaltar": [
+    {
+     "at": "Irlanda",
+     "paises": [
+      "Ireland"
+     ],
+     "texto": "Irlanda"
+    }
+   ],
+   "ciudades": [
+    {
+     "at": "Andalucía",
+     "nombre": "Andalucía",
+     "lonlat": [
+      -3.52,
+      36.75
+     ]
+    },
+    {
+     "at": "Noruega",
+     "nombre": "Cabo Norte",
+     "lonlat": [
+      25.78,
+      71.17
+     ]
+    }
+   ],
+   "circuloPolarAt": "Círculo Polar",
+   "tarjeta": {
+    "at": "Más de cuatro mil",
+    "tipo": "largo",
+    "filas": [
+     [
+      "Chile, de norte a sur",
+      "más de 4.200 km"
+     ]
+    ]
+   },
+   "camaras": [
+    {
+     "at": "Andalucía",
+     "caja": [
+      [
+       -16,
+       34
+      ],
+      [
+       8,
+       47
+      ]
+     ],
+     "dur": 1.2
+    },
+    {
+     "at": "Irlanda",
+     "caja": [
+      [
+       -18,
+       47
+      ],
+      [
+       6,
+       60
+      ]
+     ],
+     "dur": 1.6
+    },
+    {
+     "at": "Círculo Polar",
+     "caja": [
+      [
+       -34,
+       60
+      ],
+      [
+       30,
+       77
+      ]
+     ],
+     "dur": 1.8
+    },
+    {
+     "at": "Noruega",
+     "caja": "destino",
+     "dur": 1.6
+    }
+   ]
+  },
+  {
+   "id": "ve",
+   "tipo": "pais",
+   "pais": "Venezuela",
+   "nombre": "Venezuela",
+   "a2": "ve",
+   "rank": 6,
+   "area": 916445,
+   "to": [
+    5.75,
+    50.75
+   ],
+   "texto": "Número seis: Venezuela. La ponemos encima de Alemania… y la tapa casi entera. Venezuela es más grande que Alemania y España juntas.",
+   "moveAt": "La ponemos",
+   "resaltar": [
+    {
+     "at": "Alemania",
+     "paises": [
+      "Germany"
+     ],
+     "texto": "Alemania"
+    }
+   ],
+   "tarjeta": {
+    "at": "Venezuela es más grande",
+    "tipo": "suma",
+    "pais": [
+     "Venezuela",
+     916445
+    ],
+    "filas": [
+     [
+      "Alemania",
+      357588
+     ],
+     [
+      "España",
+      505990
+     ]
+    ]
+   }
+  },
+  {
+   "id": "bo",
+   "tipo": "pais",
+   "pais": "Bolivia",
+   "nombre": "Bolivia",
+   "a2": "bo",
+   "rank": 5,
+   "area": 1098581,
+   "to": [
+    -2.5,
+    42.25
+   ],
+   "texto": "Número cinco: Bolivia. Tampoco tiene mar… y tapa casi toda España. Bolivia es más grande que España y Francia juntas.",
+   "moveAt": "Tampoco tiene",
+   "resaltar": [
+    {
+     "at": "tapa casi toda",
+     "paises": [
+      "Spain"
+     ],
+     "texto": "España"
+    }
+   ],
+   "tarjeta": {
+    "at": "Bolivia es más grande",
+    "tipo": "suma",
+    "pais": [
+     "Bolivia",
+     1098581
+    ],
+    "filas": [
+     [
+      "España",
+      505990
+     ],
+     [
+      "Francia",
+      551695
+     ]
+    ]
+   }
+  },
+  {
+   "id": "co",
+   "tipo": "pais",
+   "pais": "Colombia",
+   "nombre": "Colombia",
+   "a2": "co",
+   "rank": 4,
+   "area": 1141748,
+   "to": [
+    9.5,
+    49
+   ],
+   "texto": "Número cuatro: Colombia. La ponemos en el corazón de Europa… y tapa Suiza, Bélgica y los Países Bajos enteros, casi toda Austria y la mayor parte de Alemania.",
+   "moveAt": "La ponemos",
+   "resaltar": [
+    {
+     "at": "Suiza",
+     "paises": [
+      "Switzerland"
+     ],
+     "texto": "Suiza",
+     "dx": 0,
+     "dy": 35
+    },
+    {
+     "at": "Bélgica",
+     "paises": [
+      "Belgium"
+     ],
+     "texto": "Bélgica",
+     "dx": -140,
+     "dy": 10
+    },
+    {
+     "at": "Países Bajos",
+     "paises": [
+      "Netherlands"
+     ],
+     "texto": "Países Bajos",
+     "dx": -150,
+     "dy": -45
+    },
+    {
+     "at": "Austria",
+     "paises": [
+      "Austria"
+     ],
+     "texto": "Austria",
+     "dx": 70,
+     "dy": 15
+    },
+    {
+     "at": "Alemania",
+     "paises": [
+      "Germany"
+     ],
+     "texto": "Alemania",
+     "dx": 90,
+     "dy": -70
+    }
+   ]
+  },
+  {
+   "id": "pe",
+   "tipo": "pais",
+   "pais": "Peru",
+   "nombre": "Perú",
+   "a2": "pe",
+   "rank": 3,
+   "area": 1285216,
+   "to": [
+    -5,
+    41.5
+   ],
+   "texto": "Número tres: Perú. Más grande que España, Francia, Portugal, Bélgica y los Países Bajos… todos juntos.",
+   "moveAt": "Más grande",
+   "tarjeta": {
+    "at": "Más grande",
+    "tipo": "suma",
+    "pais": [
+     "Perú",
+     1285216
+    ],
+    "filas": [
+     [
+      "España",
+      505990
+     ],
+     [
+      "Francia",
+      551695
+     ],
+     [
+      "Portugal",
+      92212
+     ],
+     [
+      "Bélgica",
+      30689
+     ],
+     [
+      "Países Bajos",
+      41543
+     ]
+    ]
+   },
+   "resaltar": [
+    {
+     "at": "España",
+     "paises": [
+      "Spain"
+     ],
+     "texto": ""
+    },
+    {
+     "at": "Francia",
+     "paises": [
+      "France"
+     ],
+     "texto": ""
+    },
+    {
+     "at": "Portugal",
+     "paises": [
+      "Portugal"
+     ],
+     "texto": ""
+    },
+    {
+     "at": "Bélgica",
+     "paises": [
+      "Belgium"
+     ],
+     "texto": ""
+    },
+    {
+     "at": "Países Bajos",
+     "paises": [
+      "Netherlands"
+     ],
+     "texto": ""
+    }
+   ]
+  },
+  {
+   "id": "mx",
+   "tipo": "pais",
+   "pais": "Mexico",
+   "nombre": "México",
+   "a2": "mx",
+   "rank": 2,
+   "area": 1964375,
+   "to": [
+    8,
+    48
+   ],
+   "texto": "Número dos: México. Casi dos millones de kilómetros cuadrados. Puesto en Europa, va desde Irlanda… hasta Bulgaria. Y es más grande que España, Francia, Alemania, Italia y el Reino Unido… juntos.",
+   "moveAt": "Puesto en Europa",
+   "lento": true,
+   "resaltar": [
+    {
+     "at": "Irlanda",
+     "paises": [
+      "Ireland"
+     ],
+     "texto": "Irlanda"
+    },
+    {
+     "at": "Bulgaria",
+     "paises": [
+      "Bulgaria"
+     ],
+     "texto": "Bulgaria"
+    }
+   ],
+   "tarjeta": {
+    "at": "Y es más grande",
+    "tipo": "suma",
+    "pais": [
+     "México",
+     1964375
+    ],
+    "filas": [
+     [
+      "España",
+      505990
+     ],
+     [
+      "Francia",
+      551695
+     ],
+     [
+      "Alemania",
+      357588
+     ],
+     [
+      "Italia",
+      302073
+     ],
+     [
+      "Reino Unido",
+      242495
+     ]
+    ]
+   }
+  },
+  {
+   "id": "ar",
+   "tipo": "pais",
+   "pais": "Argentina",
+   "nombre": "Argentina",
+   "a2": "ar",
+   "rank": 1,
+   "area": 2780400,
+   "to": [
+    12,
+    52
+   ],
+   "texto": "Y el número uno: Argentina. El octavo país más grande del mundo. Puesta en Europa, va desde el norte de África… hasta Escandinavia. Y es más grande que España, Francia, Alemania, Italia, Reino Unido, Polonia, Rumanía, Grecia y Portugal. Nueve países… juntos.",
+   "moveAt": "Puesta en Europa",
+   "lento": true,
+   "resaltar": [
+    {
+     "at": "norte de África",
+     "paises": [
+      "Tunisia"
+     ],
+     "texto": "Túnez"
+    },
+    {
+     "at": "Escandinavia",
+     "paises": [
+      "Sweden",
+      "Norway"
+     ],
+     "texto": "Escandinavia"
+    }
+   ],
+   "tarjeta": {
+    "at": "Y es más grande",
+    "tipo": "suma",
+    "pais": [
+     "Argentina",
+     2780400
+    ],
+    "filas": [
+     [
+      "España",
+      505990
+     ],
+     [
+      "Francia",
+      551695
+     ],
+     [
+      "Alemania",
+      357588
+     ],
+     [
+      "Italia",
+      302073
+     ],
+     [
+      "Reino Unido",
+      242495
+     ],
+     [
+      "Polonia",
+      312696
+     ],
+     [
+      "Rumanía",
+      238397
+     ],
+     [
+      "Grecia",
+      131957
+     ],
+     [
+      "Portugal",
+      92212
+     ]
+    ]
+   },
+   "camaras": [
+    {
+     "at": "norte de África",
+     "caja": [
+      [
+       0,
+       29
+      ],
+      [
+       26,
+       47
+      ]
+     ],
+     "dur": 1.4
+    },
+    {
+     "at": "Escandinavia",
+     "caja": [
+      [
+       0,
+       50
+      ],
+      [
+       32,
+       72
+      ]
+     ],
+     "dur": 1.8
+    },
+    {
+     "at": "Y es más grande",
+     "caja": "destino",
+     "dur": 1.6
+    }
+   ]
+  },
+  {
+   "id": "outro",
+   "tipo": "outro",
+   "texto": "Así que la próxima vez que veas este mapa, ya lo sabes: tu país es mucho más grande de lo que te enseñaron. ¿Cuál te sorprendió más? Escríbelo en los comentarios… y dime qué país quieres que movamos en el próximo video. Esto es Mapa Justo: aquí cada país mide lo que mide.",
+   "logoAt": "Esto es Mapa Justo",
+   "comentaAt": "¿Cuál te sorprendió"
+  }
+ ],
+ "voz_elevenlabs": "IKne3meq5aSn9XLyUdCD"
+}
