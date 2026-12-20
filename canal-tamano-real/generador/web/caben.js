@@ -51,6 +51,8 @@ async function INICIA() {
   [D, L] = await Promise.all([fetch('caben-datos.json').then((r) => r.json()), fetch('caben-linea.json').then((r) => r.json())]);
   await Promise.all([document.fonts.load(LILITA(40)), document.fonts.load(FUENTE(800, 40)), document.fonts.load(FUENTE(900, 40))]);
   await Promise.all(Object.keys(D.paises).map(cargaBandera));
+  const q0 = new URLSearchParams(location.search);
+  if (q0.has('arte')) await Promise.all(FAVORITOS.filter((k) => !FL[k]).map(cargaBandera));
   prepara();
   window.TOTAL = L.total;
   window.EVENTOS = EVENTOS;
@@ -58,6 +60,7 @@ async function INICIA() {
   const q = new URLSearchParams(location.search);
   if (q.has('t')) DIBUJA(+q.get('t'));
   if (q.has('mini')) miniatura(q.get('mini'));
+  if (q.has('arte')) arte(q.get('arte'));
 }
 window.DIBUJA = DIBUJA;
 
@@ -1124,7 +1127,13 @@ function miniatura(v) {
   }
   // países que salen disparados / esperan
   bola('va', 1000, 150, 44, t, { est: { tipo: 'sorpresa', sem: 0.2, mira: [0.6, -0.4] } });
-  bola('mc', 140, 840, 40, t, { est: { tipo: 'sorpresa', sem: 0.5, mira: [-0.6, 0.3] } });
+  // etiqueta del país, para reconocerlo en el feed
+  ctx.save(); ctx.translate(70, 880); ctx.rotate(-0.04);
+  ctx.font = LILITA(92); const wm = ctx.measureText('MÉXICO').width;
+  tarjeta(0, 0, wm + 200, 128, { r: 64 });
+  banderita('mx', 34, 24, 120, 80);
+  texto('MÉXICO', 176, 101, LILITA(92), COL.tinta);
+  ctx.restore();
   const espera = v === 'b' ? [['us', 1395, 905, 92, 'nervioso'], ['ar', 1580, 930, 84, 'triste'], ['es', 1775, 905, 98, 'enfado']] : [['es', 1395, 905, 92, 'nervioso'], ['ar', 1580, 930, 84, 'triste'], ['us', 1775, 905, 98, 'sorpresa']];
   for (const [p, x, y, r, tipo] of espera) bola(p, x, y, r, t, { est: { tipo, sudor: true, sem: hash(p), mira: [-0.8, -0.2] } });
   // texto
@@ -1137,6 +1146,114 @@ function miniatura(v) {
   texto(l2, 0, 190, LILITA(230), gg, { al: 'center', borde: '#0d1117', bw: 32, max: 880 });
   ctx.restore();
   window.MINI = true;
+}
+
+// ---------------------------------------------------------------- arte del canal: banner (2560x1440) y foto de perfil (800x800)
+const FAVORITOS = ['mx', 'ar', 'es', 'co', 'cl', 'pe', 'us', 'br', 'fr', 'it', 'de', 'jp', 'ca', 'gb', 've', 'cu', 'uy', 'ec', 'bo', 'py', 'kr', 'pt', 'gt', 'do', 'cr', 'pa', 'hn', 'sv', 'ni', 'ch', 'se', 'gr', 'tr', 'ma', 'eg', 'in', 'cn', 'au', 'ng', 'za'];
+function oceano(w, h) {
+  const g = ctx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, '#b6e3fb'); g.addColorStop(1, COL.mar1);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 3;
+  const l = 70, dx = Math.sqrt(3) * l, dy = 1.5 * l;
+  for (let j = -1; j * dy < h + l; j++) for (let i = -1; i * dx < w + dx; i++) {
+    const x = i * dx + (j % 2 ? dx / 2 : 0), y = j * dy;
+    ctx.beginPath(); for (const [vx, vy] of HEXV) ctx.lineTo(x + vx * l, y + vy * l); ctx.closePath(); ctx.stroke();
+  }
+  ctx.restore();
+}
+function mosaico(cx, cy, R, l, sem) {
+  // círculo relleno de hexágonos, cada uno con una bandera
+  // sin repetir hasta agotar la lista, en un orden fijo pero mezclado
+  const banderas = FAVORITOS.filter((k) => FL[k]).sort((a, b) => hash(a + sem) - hash(b + sem));
+  const dx = Math.sqrt(3) * l, dy = 1.5 * l;
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
+  ctx.fillStyle = '#fff'; ctx.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+  let n = 0;
+  for (let j = -Math.ceil(R / dy) - 1; j <= Math.ceil(R / dy) + 1; j++) for (let i = -Math.ceil(R / dx) - 1; i <= Math.ceil(R / dx) + 1; i++) {
+    const x = cx + i * dx + (Math.abs(j) % 2 ? dx / 2 : 0), y = cy + j * dy;
+    if (Math.hypot(x - cx, y - cy) > R + l) continue;
+    const hp = new Path2D(); for (const [vx, vy] of HEXV) hp.lineTo(x + vx * l, y + vy * l); hp.closePath();
+    const k = banderas[n++ % banderas.length];
+    ctx.save(); ctx.clip(hp); cubre(FL[k], x - l * 1.05, y - l, x + l * 1.05, y + l); ctx.restore();
+    ctx.lineWidth = Math.max(2, l * 0.07); ctx.strokeStyle = 'rgba(20,28,40,0.55)'; ctx.stroke(hp);
+  }
+  const g = ctx.createRadialGradient(cx - R * 0.4, cy - R * 0.5, R * 0.1, cx, cy, R * 1.1);
+  g.addColorStop(0, 'rgba(255,255,255,0.4)'); g.addColorStop(0.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,0.25)');
+  ctx.fillStyle = g; ctx.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+  ctx.restore();
+  ctx.lineWidth = Math.max(4, R * 0.055); ctx.strokeStyle = '#151a22'; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+}
+function mexicoLleno(cx, cy, ancho, t) {
+  const b = D.mx.bbox, k = ancho / (b[2] - b[0]);
+  ctx.save();
+  ctx.translate(cx, cy); ctx.rotate(-0.04); ctx.scale(k, k); ctx.translate(-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2);
+  ctx.save(); ctx.translate(6 / k, 10 / k); ctx.fillStyle = 'rgba(20,30,50,0.3)'; ctx.fill(MXP); ctx.restore();
+  ctx.fillStyle = '#fff'; ctx.fill(MXP);
+  ctx.save(); ctx.clip(MXP);
+  for (const pl of L.llenado.filter((x) => x.ronda === 4 && x.cells.length)) trozo(pl, pl.full, null);
+  ctx.strokeStyle = 'rgba(15,20,30,0.3)'; ctx.lineWidth = 1.4 / k; ctx.stroke(GRID);
+  ctx.restore();
+  ctx.lineJoin = 'round'; ctx.strokeStyle = '#151a22'; ctx.lineWidth = 7 / k; ctx.stroke(MXP);
+  ctx.restore();
+  const f = ancho / 1240;
+  const fh = ctx.createRadialGradient(cx - 30 * f, cy - 40 * f, 10, cx - 30 * f, cy - 40 * f, 150 * f);
+  fh.addColorStop(0, 'rgba(255,255,255,0.9)'); fh.addColorStop(0.6, 'rgba(255,255,255,0.5)'); fh.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = fh; ctx.beginPath(); ctx.arc(cx - 30 * f, cy - 40 * f, 150 * f, 0, Math.PI * 2); ctx.fill();
+  cara(cx - 30 * f, cy - 40 * f, 95 * f, t, { tipo: 'feliz', mira: [0.5, -0.1], sem: 0.4 });
+}
+function banner(t) {
+  oceano(W, H);
+  // zona que se ve en todos los dispositivos: x 380–1540, y 381–699 (en ordenador, toda la franja y 381–699)
+  // tele: países flotando arriba y abajo
+  const flotan = [['br', 260, 170, 70], ['jp', 640, 120, 46], ['fr', 1010, 200, 58], ['ca', 1390, 110, 50], ['de', 1760, 190, 62],
+    ['pe', 180, 900, 56], ['it', 560, 960, 64], ['cu', 930, 880, 44], ['gb', 1330, 960, 58], ['uy', 1700, 900, 50]];
+  for (const [p, x, y, r] of flotan) bola(p, x, y, r, t, { est: { tipo: 'feliz', sem: hash(p), mira: [(960 - x) / 900, (540 - y) / 600] } });
+  // franja central
+  ctx.save(); const fr = ctx.createLinearGradient(0, 381, 0, 699);
+  fr.addColorStop(0, 'rgba(255,255,255,0)'); fr.addColorStop(0.5, 'rgba(255,255,255,0.25)'); fr.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = fr; ctx.fillRect(0, 381, W, 318); ctx.restore();
+  mexicoLleno(225, 548, 360, t);
+  // cola de países esperando para entrar (a la derecha)
+  const cola = [['es', 1600, 600, 52, 'nervioso'], ['ar', 1712, 560, 60, 'feliz'], ['co', 1830, 600, 52, 'feliz'], ['us', 1655, 470, 44, 'sorpresa'], ['cl', 1790, 455, 40, 'nervioso']];
+  for (const [p, x, y, r, tipo] of cola) bola(p, x, y, r, t, { est: { tipo, sudor: tipo === 'nervioso', sem: hash(p), mira: [-0.8, -0.1] } });
+  // título
+  ctx.save();
+  ctx.shadowColor = 'rgba(10,30,60,0.35)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8;
+  ctx.font = LILITA(170);
+  const w1 = ctx.measureText('MAPA ').width, w2 = ctx.measureText('JUSTO').width, x0 = 960 - (w1 + w2) / 2;
+  texto('MAPA ', x0, 548, LILITA(170), '#fff', { borde: '#151a22', bw: 26 });
+  const gg = ctx.createLinearGradient(0, 420, 0, 548); gg.addColorStop(0, '#fff06a'); gg.addColorStop(0.5, '#ffc21a'); gg.addColorStop(1, '#ff7a12');
+  texto('JUSTO', x0 + w1, 548, LILITA(170), gg, { borde: '#151a22', bw: 26 });
+  ctx.restore();
+  // lema en píldora
+  ctx.font = LILITA(50); const lw = ctx.measureText('¿CUÁNTOS PAÍSES CABEN?').width;
+  tarjeta(960 - lw / 2 - 40, 576, lw + 80, 76, { r: 38 });
+  texto('¿CUÁNTOS PAÍSES CABEN?', 960, 631, LILITA(50), COL.tinta, { al: 'center' });
+  texto('Países a tamaño real · vídeo nuevo cada semana', 960, 682, FUENTE(800, 26), '#0d3b66', { al: 'center', borde: 'rgba(255,255,255,0.85)', bw: 8 });
+  estrellita(470, 430, 22, COL.amar); estrellita(1455, 615, 18, COL.amar);
+}
+function perfil(t) {
+  const S = 1080;
+  const g = ctx.createRadialGradient(S / 2, S / 2, 80, S / 2, S / 2, S * 0.75);
+  g.addColorStop(0, '#fff3b0'); g.addColorStop(0.55, COL.amar); g.addColorStop(1, '#ff9a1f');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+  ctx.fillStyle = 'rgba(20,30,50,0.25)'; ctx.beginPath(); ctx.ellipse(S / 2 + 20, S / 2 + 375, 300, 52, 0, 0, Math.PI * 2); ctx.fill();
+  mosaico(S / 2, S / 2 - 10, 380, 100, 3);
+  // parche blanco suave para que la cara se lea a tamaño pequeño
+  const fh = ctx.createRadialGradient(S / 2, S / 2 - 30, 40, S / 2, S / 2 - 30, 260);
+  fh.addColorStop(0, 'rgba(255,255,255,0.92)'); fh.addColorStop(0.6, 'rgba(255,255,255,0.6)'); fh.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.save(); ctx.beginPath(); ctx.arc(S / 2, S / 2 - 10, 375, 0, Math.PI * 2); ctx.clip();
+  ctx.fillStyle = fh; ctx.fillRect(0, 0, S, S); ctx.restore();
+  cara(S / 2, S / 2 - 40, 175, t, { tipo: 'feliz', mira: [0.15, 0.05], sem: 0.4 });
+}
+function arte(tipo) {
+  const [w, h, logico] = tipo === 'perfil' ? [800, 800, 1080] : [2560, 1440, 1920];
+  cv.width = w; cv.height = h;
+  const S = w / logico;
+  ctx.setTransform(S, 0, 0, S, 0, 0);
+  if (tipo === 'perfil') perfil(2.1); else banner(2.1);
+  window.ARTE = true;
 }
 
 INICIA();

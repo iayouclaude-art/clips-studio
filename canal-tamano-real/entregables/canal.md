@@ -3,78 +3,74 @@
 ## Identidad
 
 - **Nombre:** Mapa Justo
-- **Identificador:** @MapaJusto. Compruébalo al crear el canal. Si está ocupado, usa @MapaJustoTV o @ElMapaJusto.
-- **Lema:** Tu país, a su tamaño real.
-- **Foto de perfil:** `foto-perfil.png` (800×800). Es un globo con los países hispanohablantes en dorado y un anillo de cinta métrica.
-- **Banner:** `banner.png` (2560×1440). El texto cae dentro de la zona segura que se ve en móvil, TV y ordenador.
-- **Colores:** azul noche `#0A1A2F` y dorado `#FFC83D`.
+- **Identificador:** @MapaJusto. Si está ocupado, usa @MapaJustoTV o @ElMapaJusto.
+- **Lema:** ¿Cuántos países caben?
+- **Foto de perfil:** `foto-perfil.png` (800×800). Una bola llena de banderas en hexágonos, con ojos y sonrisa, sobre fondo amarillo. Se lee bien incluso en tamaño pequeño.
+- **Banner:** `banner.png` (2560×1440). El nombre y el lema caben en la zona segura que se ve en móvil. En ordenador se ve además México lleno de banderas y la cola de países esperando; en la tele, más países flotando.
+- **Estilo:** el mismo de los vídeos: mar azul claro, países con ojos, hexágonos con banderas y letras Lilita One en blanco y amarillo.
 
 ### Descripción del canal (pestaña "Acerca de")
 
-> En Mapa Justo ponemos cada país a su tamaño real.
+> ¿Cuántos países caben dentro de México? ¿Y dentro de Argentina, de Brasil o de la Luna? 🗺️
 >
-> El mapa que te enseñaron en la escuela (la proyección de Mercator) agranda Europa y Norteamérica y encoge Latinoamérica y África. Aquí lo corregimos: movemos países encima de otros para que veas cuánto miden de verdad.
+> En Mapa Justo rellenamos países con otros países a su tamaño real, casilla a casilla, hasta que no cabe ni uno más. Cada país tiene su cara, su acento y su carácter, y no todos tienen la suerte de entrar.
 >
-> Cada semana: tu país sobre Europa, comparaciones que no te esperas, rankings de tamaño y curiosidades de geografía, siempre con datos comprobados.
+> 🌎 Países a tamaño real, sin trampas de mapa.
+> 📏 Superficies oficiales y contornos de Natural Earth.
+> 💬 Antes de cada vídeo, apuesta en los comentarios cuántos caben.
 >
-> 📏 Contornos de Natural Earth y superficies oficiales.
-> 💬 Dinos en los comentarios qué país quieres que movamos.
->
-> Mapa Justo: aquí cada país mide lo que mide.
+> Vídeo nuevo cada semana. Suscríbete y dinos qué país rellenamos después.
 
-**Palabras clave del canal:** mapas, geografía, tamaño real de los países, proyección Mercator, mapa mentiroso, comparación de países, Latinoamérica, Europa, curiosidades, true size
+**Palabras clave del canal** (Studio → Configuración → Canal):
+mapas, mapa animado, geografía, cuántos países caben, países a tamaño real, tamaño real de los países, comparación de países, countryballs, curiosidades del mundo, banderas del mundo, México, Latinoamérica, España
 
 ---
 
-## Primer vídeo
+## Vídeo 1: ¿Cuántos países caben dentro de México?
 
-**Título principal:** Pusimos TU PAÍS encima de EUROPA a tamaño real 🌍 (el mapa te mintió)
+- **Archivo:** `video-mexico.mp4` (5:37, 1080p).
+- **Título:** ¿Cuántos PAÍSES CABEN dentro de MÉXICO? 🇲🇽🗺️
+- **Miniatura:** `miniatura-mexico-A.jpg`. Usa la B (`miniatura-mexico-B.jpg`, "¿CABE ESPAÑA?") en "Probar y comparar".
+- **Descripción, etiquetas y comentario fijado:** en `descripcion-video-mexico.txt`.
 
-Títulos alternativos, por si quieres probar otro:
-1. Los 21 países que hablan español, encima de Europa a tamaño REAL
-2. ¿Tu país en Europa? El tamaño REAL de Latinoamérica
+### Cuándo subirlo
 
-**Miniaturas para el test A/B** (YouTube Studio → "Probar y comparar"):
-- `miniatura-A.jpg`: México sobre Europa, con "EL MAPA TE MINTIÓ".
-- `miniatura-B.jpg`: Argentina de África a Escandinavia, con "¿TAN GRANDE?".
+Publícalo a las **15:00, hora de Ciudad de México**:
 
-**Descripción:** está en `descripcion-video.txt`, con capítulos que se calculan de la duración real.
-
-**Etiquetas:** tamaño real de los países, mapa mercator, países encima de europa, true size, the true size of, geografía, mapas, latinoamérica, países hispanohablantes, argentina, méxico, chile, curiosidades de geografía, el mapa te mintió, comparación de tamaño de países
-
-**Comentario fijado:** ¿De qué país eres? 👇 Y dime qué país movemos en el próximo video (¿Brasil? ¿Estados Unidos? ¿Rusia?)
-
-**Pantalla final:** los últimos 6 segundos dejan espacio para dos tarjetas: "vídeo sugerido" y "suscribirse".
-
----
-
-## Análisis de ganchos
-
-Revisé con NexLev los vídeos de mapas en español que más han crecido en los últimos meses y sus transcripciones.
-
-| Qué funciona | Cómo lo usa este vídeo |
+| País | Hora local |
 |---|---|
-| Repetir la promesa del título en el primer segundo | "Este es el mapa que te enseñaron en la escuela. Y te mintió toda tu vida." El mapa escolar de colores pasa a oscuro con un golpe. |
-| Un dato que impacte en los primeros 10 segundos | Groenlandia encogiéndose dentro de África: ×14. |
-| Explicar el porqué sin aburrir | Globo → mapa plano, flechas "SE ESTIRA" y círculos de Tissot que crecen hacia los polos. |
-| Misterio con promesa | Una silueta va del sur de España hasta pasar el Círculo Polar Ártico, sin decir qué país es. Se revela en el #7 (Chile). |
-| Pedir comentarios pronto | A los 60 s: "Escríbeme de qué país eres." Genera comentarios de todos los países. |
-| Cuenta atrás con final prometido | Del #21 al #1, con escalera de banderas a la derecha. El #1 tiene un "?" y se anuncia como "más grande que 9 países de Europa juntos". |
-| Casi empates que crean tensión | El Salvador +4 % sobre Eslovenia; Nicaragua ≈ Inglaterra; Guinea Ecuatorial casi como Bélgica. |
-| Rivalidad entre países | Sumas en vivo: "Bolivia > España + Francia", "México > 5 países grandes"… Los comentarios se llenan de orgullo nacional. |
-| Ritmo: algo nuevo cada 2–4 s | Vuelo de cámara, bandera que crece o se encoge, resaltes, tarjetas con barras y subtítulos palabra a palabra. |
+| México, Centroamérica | 15:00 |
+| Colombia, Perú, Ecuador | 16:00 |
+| Venezuela, Bolivia | 17:00 |
+| Argentina, Chile, Uruguay, Paraguay | 18:00 |
+| España | 22:00 |
 
-**El mercado:**
-- El formato "¿Cuántos países caben dentro de X?" está saturado: más de 20 canales nuevos en dos semanas. Por eso este vídeo hace otra cosa: países sobre Europa, en cuenta atrás.
-- "El TAMAÑO REAL de los PAÍSES" tiene 11,7 millones de vistas. El tema no caduca y tiene mucho techo.
-- "¿Cabe TU PAÍS dentro del IMPERIO ESPAÑOL?" logró 169.000 vistas en 3 días. El público hispano responde a "tu país" y a compararse con Europa.
+Así llega a Latinoamérica una o dos horas antes de su hora punta (de 19:00 a 22:00), y a España a las 22:00, en plena noche.
 
-**Sobre el millón de vistas.** Nadie puede garantizarlo. El vídeo está hecho para maximizar los clics (título y miniatura) y la retención (ganchos cada pocos segundos). El resto depende del algoritmo, de la hora de publicación y de la constancia. Lo realista es esto: un canal nuevo que publique uno de estos cada semana tiene opciones de que uno se dispare. Cuando pasa, arrastra a los demás.
+- **Hoy domingo 20 de diciembre:** si lo subes ya, publícalo a las 15:00–16:00 de México. Domingo por la tarde, y en vacaciones de Navidad, es muy buen momento.
+- **Si no llegas:** prográmalo para mañana, lunes 21 de diciembre, a las 15:00 de México.
+- **Después:** publica un vídeo a la semana, mismo día y misma hora, para que el público se acostumbre.
 
-## Siguientes vídeos (misma plantilla, solo hay que cambiar `guion.json`)
+### Cómo subirlo (YouTube Studio)
 
-1. Pusimos ESTADOS UNIDOS encima de Sudamérica a tamaño real
-2. BRASIL encima de Europa: ¿cuántos países tapa?
-3. RUSIA a su tamaño real (no es lo que crees)
-4. Tu país encima de ESTADOS UNIDOS
-5. Shorts verticales de este vídeo: "Chile llega al Ártico", "Groenlandia ×14" y "Argentina > 9 países"
+1. Sube `video-mexico.mp4` y pega el título y la descripción.
+2. Pon `miniatura-mexico-A.jpg` como miniatura. Luego, en "Probar y comparar", añade la B.
+3. Audiencia: el vídeo está pensado para todo público, no específicamente para niños. Si lo marcas como "para niños", YouTube desactiva los comentarios y las notificaciones. Elige lo que corresponda según las normas de YouTube.
+4. Mostrar más:
+   - Etiquetas: las de `descripcion-video-mexico.txt`.
+   - Idioma: español (Latinoamérica).
+   - Categoría: Entretenimiento.
+   - Los capítulos salen solos de la descripción.
+5. Pantalla final: los últimos 5 segundos tienen la tarjeta "¿Qué país rellenamos ahora?". Añade los elementos "Suscribirse" y "Vídeo más reciente".
+6. Visibilidad: "Programar" a la hora de arriba, o "Público" si lo publicas ya.
+7. En cuanto esté publicado, pon el comentario fijado y responde a los primeros comentarios: la primera hora cuenta mucho.
+
+---
+
+## Siguientes vídeos (misma plantilla: se cambia el país en `generador/caben/guion.json`)
+
+1. ¿Cuántos países caben dentro de ARGENTINA? 🇦🇷
+2. ¿Cuántos países caben dentro de BRASIL? 🇧🇷
+3. ¿Cuántos países caben dentro de ESPAÑA? 🇪🇸 (spoiler: pocos, y eso genera comentarios)
+4. ¿Cuántos países caben dentro de COLOMBIA? 🇨🇴
+5. ¿Cuántos países caben dentro de ESTADOS UNIDOS? 🇺🇸
