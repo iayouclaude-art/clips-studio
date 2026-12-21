@@ -120,7 +120,17 @@ Anécdotas que quedan (rinden menos; solo si falta un tema de arriba):
 | 19 | Charles Ponzi (Boston, 1920) | He promised 50 % profit in 45 days using postage coupons. | ciudad |
 | 20 | The Boston Molasses Flood (1919) | A wave of syrup moved faster than a man could run. | ciudad |
 
-### Propuestas del 21-12-2026 (a la espera de que el usuario elija)
+### Búsqueda de saturación en YouTube (21-12-2026)
+El usuario pide temas **que nadie haya hecho en este estilo**. Antes de proponer una historia hay que buscarla en
+YouTube y mirar las portadas (`i.ytimg.com/vi/<id>/oar2.jpg`). Resultado:
+- **Elegida: The Town That Celebrates New Year's in August** (Bérchules). Guion en `src/videos/berchules/GUION.md`.
+- Muy hechas, descartadas: las diez propuestas de abajo; palos de impuestos y Parlamento, as de picas, cartas sin
+  sello, margarina rosa, billetes con hojas de Franklin, impuesto a los ladrillos, telégrafo de 1834, perros
+  contrabandistas, ladrillos de vino, radar con lotería (18 M), mimos de Bogotá (34 M), vacas con rayas.
+- Poco hechas pero ya con Shorts en este estilo: cebras de La Paz, estafa del preso español.
+- Hueco en inglés, pero dato sin confirmar: cámara del oro del Banco de España que se inunda.
+
+### Propuestas del 21-12-2026 (descartadas: decenas de Shorts de cada una)
 Pedidas tras enviar tres Shorts del canal de referencia: mismo tipo de historia (un objeto normal que esconde un
 truco), sin repetir ninguna de las suyas. Dos fuentes por historia antes de escribir el guion.
 
