@@ -238,6 +238,15 @@
    "cfg": 0.55
   }
  },
+ "voces_qwen": {
+  "n": {
+   "ref": "narrador_qwen",
+   "lang": "es",
+   "vel": 1.12,
+   "st": 1.0,
+   "tono_min": 150
+  }
+ },
  "segmentos": [
   {
    "id": "s01",
