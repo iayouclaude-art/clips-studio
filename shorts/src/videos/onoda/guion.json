@@ -1,0 +1,583 @@
+{
+ "titulo": "The Soldier Who Fought for 29 Years After the War",
+ "personajes": [
+  {
+   "id": "onoda",
+   "nombre": "Hiroo Onoda",
+   "papel": "hombre",
+   "rasgos": {
+    "sombrero": "gorra",
+    "colorSombrero": "#8a7a4a",
+    "chaqueta": "#867a50",
+    "pantalon": "#746a46",
+    "zapatos": "#3a2a1e",
+    "cinturon": "#5a4024",
+    "cuello": "#958a5e",
+    "piel": "#f8f3ee",
+    "pelo": "corto",
+    "colorPelo": "#1f1a17",
+    "extra": "fusil",
+    "botones": "#c9a24a"
+   }
+  },
+  {
+   "id": "mayor",
+   "nombre": "Major Taniguchi (1944)",
+   "papel": "hombre",
+   "rasgos": {
+    "sombrero": "policia",
+    "colorSombrero": "#6f6a44",
+    "chaqueta": "#7a7048",
+    "pantalon": "#6a6040",
+    "zapatos": "#2a1e14",
+    "cinturon": "#4a3018",
+    "botones": "#e8c45a",
+    "cuello": "#8a8058",
+    "cara": "bigote",
+    "piel": "#f8f3ee",
+    "pelo": "corto",
+    "colorPelo": "#1f1a17",
+    "robusto": true,
+    "extra": "espada",
+    "colorExtra": "#c9ccd2"
+   }
+  },
+  {
+   "id": "librero",
+   "nombre": "Taniguchi the bookseller (1974)",
+   "papel": "hombre",
+   "rasgos": {
+    "edad": "mayor",
+    "pelo": "corto",
+    "colorPelo": "#d9d6d2",
+    "cara": "gafas",
+    "chaqueta": "#7a5a3a",
+    "cuello": "#f4f1ea",
+    "corbata": "#3a4a6a",
+    "pantalon": "#4a4a50",
+    "zapatos": "#2a1e14",
+    "piel": "#f8f3ee",
+    "botones": "#d8c8a0"
+   }
+  },
+  {
+   "id": "suzuki",
+   "nombre": "Norio Suzuki",
+   "papel": "hombre",
+   "rasgos": {
+    "pelo": "rizado",
+    "colorPelo": "#1f1a17",
+    "chaqueta": "#d8a23a",
+    "pantalon": "#3b5a8a",
+    "zapatos": "#6a4a2a",
+    "cuello": "#f4f1ea",
+    "piel": "#f8f3ee"
+   }
+  }
+ ],
+ "frases": [
+  {
+   "texto": "This soldier kept fighting World War Two… until 1974.",
+   "beat": "gancho",
+   "lugar": "selva",
+   "hora": "dia",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "onoda",
+     "accion": "pelear",
+     "expr": "determined",
+     "globo": "enfado",
+     "cambios": [
+      {
+       "palabra": "1974",
+       "expr": "shout",
+       "accion": "senalar"
+      }
+     ]
+    }
+   ],
+   "plano": "primer_plano",
+   "golpe": "1974",
+   "cifra": {
+    "texto": "UNTIL 1974",
+    "palabra": "1974"
+   },
+   "voz": "[excited] This soldier kept FIGHTING World War Two… until 1974!"
+  },
+  {
+   "texto": "Everyone told him. He just didn't believe them.",
+   "beat": "gancho",
+   "lugar": "selva",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "onoda",
+     "accion": "pensar",
+     "expr": "think",
+     "cambios": [
+      {
+       "palabra": "didn't",
+       "expr": "stern",
+       "accion": "quieto",
+       "mira": 0
+      },
+      {
+       "palabra": "believe",
+       "expr": "evil"
+      }
+     ]
+    }
+   ],
+   "plano": "medio",
+   "voz": "[mischievously] Everyone TOLD him. He just didn't believe them."
+  },
+  {
+   "texto": "In 1944, Japan sent Hiroo Onoda to a jungle island. His orders: never surrender.",
+   "beat": "lugar",
+   "lugar": "selva",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "mayor",
+     "accion": "senalar",
+     "expr": "stern",
+     "mira": 1,
+     "cambios": [
+      {
+       "palabra": "orders",
+       "accion": "hablar"
+      },
+      {
+       "palabra": "never",
+       "expr": "shout",
+       "accion": "senalar"
+      }
+     ]
+    },
+    {
+     "id": "onoda",
+     "accion": "saludar",
+     "expr": "proud",
+     "mira": -1,
+     "cambios": [
+      {
+       "palabra": "jungle",
+       "expr": "determined"
+      },
+      {
+       "palabra": "surrender",
+       "expr": "determined",
+       "accion": "quieto"
+      }
+     ]
+    }
+   ],
+   "plano": "general",
+   "cifra": {
+    "texto": "LUBANG ISLAND, 1944",
+    "palabra": "1944"
+   },
+   "grafico": {
+    "tipo": "papel",
+    "titulo": "Orders",
+    "desde": "orders",
+    "pasos": [
+     {
+      "palabra": "orders",
+      "texto": "Lt. Hiroo Onoda",
+      "sub": "Lubang Island"
+     },
+     {
+      "palabra": "never",
+      "sello": "NEVER SURRENDER"
+     }
+    ]
+   },
+   "voz": "[dramatic] In 1944, Japan sent Hiroo Onoda to a JUNGLE island. His orders: NEVER surrender."
+  },
+  {
+   "texto": "In 1945, planes dropped leaflets: the war is over!",
+   "beat": "escalada",
+   "lugar": "selva",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "onoda",
+     "accion": "quieto",
+     "expr": "confused",
+     "globo": "interrogacion",
+     "cambios": [
+      {
+       "palabra": "leaflets",
+       "expr": "shock",
+       "accion": "asustarse"
+      },
+      {
+       "palabra": "over",
+       "expr": "confused",
+       "accion": "pensar"
+      }
+     ]
+    }
+   ],
+   "plano": "general",
+   "voz": "[excited] In 1945, planes dropped leaflets: the war is OVER!"
+  },
+  {
+   "texto": "Onoda studied them… and declared them fake.",
+   "beat": "escalada",
+   "lugar": "selva",
+   "hora": "dia",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "onoda",
+     "accion": "quieto",
+     "expr": "think",
+     "lleva": "carta",
+     "cambios": [
+      {
+       "palabra": "declared",
+       "expr": "stern"
+      },
+      {
+       "palabra": "fake",
+       "expr": "evil",
+       "accion": "senalar",
+       "lleva": "nada"
+      }
+     ]
+    }
+   ],
+   "plano": "primer_plano",
+   "golpe": "fake",
+   "grafico": {
+    "tipo": "papel",
+    "titulo": "Leaflet",
+    "desde": "studied",
+    "hasta": "them",
+    "pasos": [
+     {
+      "palabra": "Onoda",
+      "texto": "THE WAR IS OVER",
+      "sub": "Come down from the mountains!"
+     }
+    ]
+   },
+   "voz": "[mischievously] Onoda studied them… and declared them FAKE."
+  },
+  {
+   "texto": "Then newspapers, then letters and photos from his own family. Fake too.",
+   "beat": "escalada",
+   "lugar": "selva",
+   "hora": "noche",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "onoda",
+     "accion": "quieto",
+     "expr": "think",
+     "lleva": "carta",
+     "cambios": [
+      {
+       "palabra": "family",
+       "expr": "sad"
+      },
+      {
+       "palabra": "Fake",
+       "expr": "stern",
+       "lleva": "nada",
+       "accion": "encogerse"
+      }
+     ]
+    }
+   ],
+   "plano": "medio",
+   "grafico": {
+    "tipo": "periodico",
+    "titulo": "Morning News",
+    "desde": "newspapers",
+    "hasta": "letters",
+    "pasos": [
+     {
+      "palabra": "newspapers",
+      "texto": "WAR IS OVER",
+      "sub": "Japan surrenders"
+     },
+     {
+      "palabra": "then",
+      "sello": "FAKE"
+     }
+    ]
+   },
+   "voz": "[excited] Then newspapers, then letters and photos from his OWN family. [sarcastic] Fake too."
+  },
+  {
+   "texto": "Decades later, a traveler went looking for Onoda, a panda, and the Abominable Snowman.",
+   "beat": "escalada",
+   "lugar": "selva",
+   "hora": "dia",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "suzuki",
+     "accion": "saludar",
+     "expr": "grin",
+     "cambios": [
+      {
+       "palabra": "panda",
+       "expr": "laugh",
+       "accion": "celebrar"
+      },
+      {
+       "palabra": "Snowman",
+       "expr": "grin",
+       "accion": "senalar"
+      }
+     ]
+    }
+   ],
+   "plano": "medio",
+   "cifra": {
+    "texto": "1974",
+    "palabra": "later"
+   },
+   "grafico": {
+    "tipo": "papel",
+    "titulo": "Things to find",
+    "desde": "Onoda",
+    "pasos": [
+     {
+      "palabra": "Onoda",
+      "texto": "Onoda",
+      "sub": "1 of 3"
+     },
+     {
+      "palabra": "panda",
+      "texto": "A panda",
+      "sub": "2 of 3"
+     },
+     {
+      "palabra": "Abominable",
+      "texto": "The Yeti",
+      "sub": "3 of 3"
+     }
+    ]
+   },
+   "voz": "[excited] Decades later, a traveler went looking for Onoda, a PANDA, and the ABOMINABLE Snowman."
+  },
+  {
+   "texto": "Luckily, he found Onoda first.",
+   "beat": "suerte",
+   "lugar": "selva",
+   "hora": "dia",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "suzuki",
+     "accion": "asustarse",
+     "expr": "shock",
+     "globo": "exclamacion",
+     "cambios": [
+      {
+       "palabra": "first",
+       "expr": "grin",
+       "accion": "celebrar"
+      }
+     ]
+    },
+    {
+     "id": "onoda",
+     "accion": "quieto",
+     "expr": "stern",
+     "mira": -1
+    }
+   ],
+   "plano": "medio",
+   "voz": "[laughs] Luckily, he found Onoda FIRST."
+  },
+  {
+   "texto": "Unluckily, Onoda refused. Only his commander could make him stop.",
+   "beat": "desgracia",
+   "lugar": "selva",
+   "hora": "noche",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "onoda",
+     "accion": "quieto",
+     "expr": "stern",
+     "mira": -1,
+     "cambios": [
+      {
+       "palabra": "refused",
+       "expr": "angry",
+       "accion": "senalar"
+      },
+      {
+       "palabra": "commander",
+       "expr": "determined",
+       "accion": "quieto"
+      }
+     ]
+    },
+    {
+     "id": "suzuki",
+     "accion": "hablar",
+     "expr": "nervous",
+     "globo": "sudor",
+     "mira": 1,
+     "cambios": [
+      {
+       "palabra": "refused",
+       "expr": "sad",
+       "accion": "encogerse"
+      }
+     ]
+    }
+   ],
+   "plano": "medio",
+   "voz": "[whispers] Unluckily, Onoda REFUSED. [dramatic] Only his commander could make him stop."
+  },
+  {
+   "texto": "Here's the thing: that commander was now selling books.",
+   "beat": "giro",
+   "lugar": "libreria",
+   "hora": "dia",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "librero",
+     "accion": "saludar",
+     "expr": "smile",
+     "cambios": [
+      {
+       "palabra": "commander",
+       "expr": "proud",
+       "accion": "quieto"
+      },
+      {
+       "palabra": "books",
+       "expr": "grin",
+       "accion": "saludar"
+      }
+     ]
+    }
+   ],
+   "plano": "medio",
+   "voz": "[excited] Here's the thing: that commander was now… SELLING BOOKS."
+  },
+  {
+   "texto": "So Japan flew the bookseller in to read one order: stop fighting.",
+   "beat": "giro",
+   "lugar": "selva",
+   "hora": "dia",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "librero",
+     "accion": "quieto",
+     "expr": "stern",
+     "lleva": "carta",
+     "mira": 1
+    },
+    {
+     "id": "onoda",
+     "accion": "saludar",
+     "expr": "determined",
+     "mira": -1,
+     "cambios": [
+      {
+       "palabra": "stop",
+       "expr": "shock",
+       "accion": "asustarse"
+      },
+      {
+       "palabra": "fighting",
+       "expr": "sad",
+       "accion": "quieto"
+      }
+     ]
+    }
+   ],
+   "plano": "general",
+   "grafico": {
+    "tipo": "papel",
+    "titulo": "Order",
+    "desde": "order",
+    "pasos": [
+     {
+      "palabra": "order",
+      "texto": "All combat",
+      "sub": "to cease at once"
+     },
+     {
+      "palabra": "stop",
+      "sello": "STOP FIGHTING"
+     }
+    ]
+   },
+   "voz": "[excited] So Japan flew the BOOKSELLER in to read one order: [dramatic] STOP fighting."
+  },
+  {
+   "texto": "Onoda handed over his rifle. After 29 years, it still worked perfectly.",
+   "beat": "remate",
+   "lugar": "selva",
+   "hora": "dia",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "onoda",
+     "accion": "quieto",
+     "expr": "proud",
+     "lleva": "fusil_mano",
+     "mira": -1,
+     "cambios": [
+      {
+       "palabra": "years",
+       "expr": "smile_closed"
+      },
+      {
+       "palabra": "perfectly",
+       "expr": "proud"
+      }
+     ]
+    },
+    {
+     "id": "librero",
+     "accion": "quieto",
+     "expr": "smile",
+     "mira": 1,
+     "cambios": [
+      {
+       "palabra": "worked",
+       "expr": "shock",
+       "accion": "asustarse"
+      }
+     ]
+    }
+   ],
+   "plano": "medio",
+   "cifra": {
+    "texto": "29 YEARS",
+    "palabra": "29"
+   },
+   "voz": "[sighs] Onoda handed over his rifle. [excited] After 29 years, it STILL worked PERFECTLY."
+  }
+ ],
+ "fuentes": [
+  "Hiroo Onoda, oficial de inteligencia del ejército japonés, enviado a la isla de Lubang (Filipinas) en diciembre de 1944 con orden de no rendirse ni quitarse la vida; el mayor Yoshimi Taniguchi le prometió volver a por él — https://en.wikipedia.org/wiki/Hiroo_Onoda , https://www.historyhit.com/hiroo-onoda-the-japanese-soldier-who-refused-to-surrender/ , https://news.usni.org/2014/01/17/japanese-soldier-surrendered-29-years-world-war-ii-dies-91",
+  "Octavillas lanzadas en 1945 («The war ended on August 15. Come down from the mountains!»), que Onoda estudió y declaró falsas; después periódicos, cartas y fotos de su familia lanzados desde aviones (1952), que también tomó por trampas — https://en.wikipedia.org/wiki/Hiroo_Onoda , https://www.historyhit.com/hiroo-onoda-the-japanese-soldier-who-refused-to-surrender/ , https://explorersweb.com/great-survival-stories-the-japanese-soldier-who-refused-to-believe-the-war-was-over/",
+  "Norio Suzuki, joven viajero japonés, salió en 1974 a buscar «al teniente Onoda, un panda y el Abominable Hombre de las Nieves, en ese orden» y encontró a Onoda en Lubang — https://en.wikipedia.org/wiki/Norio_Suzuki_(explorer) , https://en.wikipedia.org/wiki/Hiroo_Onoda , https://prabook.com/web/norio.suzuki/2107945",
+  "Onoda se negó a rendirse sin la orden de su superior; el gobierno japonés localizó al mayor Taniguchi, que se había hecho librero, y lo llevó a Lubang, donde el 9 de marzo de 1974 le leyó la orden de cesar todo combate — https://en.wikipedia.org/wiki/Hiroo_Onoda , https://rarehistoricalphotos.com/hiroo-onoda-1974/ , https://www.damninteresting.com/?p=253",
+  "Se rindió con su uniforme, su fusil Arisaka Tipo 99 en perfecto estado, unos 500 cartuchos y varias granadas; 29 años después del fin de la guerra (1945-1974) — https://en.wikipedia.org/wiki/Hiroo_Onoda , https://rarehistoricalphotos.com/hiroo-onoda-1974/ , https://news.usni.org/2014/01/17/japanese-soldier-surrendered-29-years-world-war-ii-dies-91",
+  "Nota: durante esos años murieron unos 30 habitantes de la isla en sus enfrentamientos; el vídeo no hace humor con eso ni lo presenta como un héroe: cuenta lo absurdo de una guerra que siguió por no creer las noticias — https://globalnation.inquirer.net/101899/hiroo-onoda-hero-or-villain , https://en.wikipedia.org/wiki/Hiroo_Onoda"
+ ]
+}

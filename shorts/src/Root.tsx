@@ -13,6 +13,7 @@ import agloe from './videos/agloe/proyecto.json';
 import monalisa from './videos/monalisa/proyecto.json';
 import trenes from './videos/trenes/proyecto.json';
 import ghost from './videos/ghost/proyecto.json';
+import onoda from './videos/onoda/proyecto.json';
 
 const P = lustig as unknown as Proyecto;
 const PES = lustigES as unknown as Proyecto;
@@ -25,6 +26,7 @@ const PA = agloe as unknown as Proyecto;
 const PML = monalisa as unknown as Proyecto;
 const PTR = trenes as unknown as Proyecto;
 const PGH = ghost as unknown as Proyecto;
+const PON = onoda as unknown as Proyecto;
 
 export const Root = () => (
   <>
@@ -39,6 +41,7 @@ export const Root = () => (
     <Composition id="Trenes" component={Short} durationInFrames={PTR.total} fps={PTR.fps} width={1080} height={1920} defaultProps={{ proyecto: PTR, escala: 1 }} />
 
     <Composition id="Ghost" component={Short} durationInFrames={PGH.total} fps={PGH.fps} width={1080} height={1920} defaultProps={{ proyecto: PGH, escala: 1 }} />
+    <Composition id="Onoda" component={Short} durationInFrames={PON.total} fps={PON.fps} width={1080} height={1920} defaultProps={{ proyecto: PON, escala: 1 }} />
     <Composition id="LustigES" component={Short} durationInFrames={PES.total} fps={PES.fps} width={1080} height={1920} defaultProps={{ proyecto: PES, escala: 1 }} />
   </>
 );

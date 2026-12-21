@@ -933,7 +933,7 @@ export function lienzoMonaLisa(): HTMLCanvasElement {
 // ---------------- bodies ----------------
 export type Arms = [P2[], P2[]];
 /** held prop; for the hammer the number is the strike 0 (raised) .. 1 (struck) */
-export type Prop = null | "icecream" | "shako" | ["hammer", number] | ["sword", number] | "painting" | "painting_hidden";
+export type Prop = null | "icecream" | "shako" | ["hammer", number] | ["sword", number] | "painting" | "painting_hidden" | "letter" | "rifle_offer";
 
 export const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
   adult: { a: 118, torso: 1.1, legs: 1.4, tw: 0.8 },
@@ -1022,7 +1022,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const rz = clamp(raise, 0, 1);
   const R0: P2 = lerp2([300 + 47 * u, torsoBot + 0.12 * HH], [300 + 62 * u, chin - 0.12 * HH], rz);
   const R1: P2 = o.spear ? lerp2([300 + 62 * u, 46], [300 + 132 * u, 14], rz) : [300 + 64 * u, crown - 0.32 * HH];
-  const rifle = (!!o.rifle || !!o.spear) && (mode === "march" || mode === "stand" || mode === "stroll") && !opts.arms?.r; // [generador] con pose libre suelta el fusil
+  const dosManos = prop === "painting" || prop === "painting_hidden" || prop === "letter" || prop === "rifle_offer"; // [generador] objetos que se sujetan con las dos manos
+  const rifle = (!!o.rifle || !!o.spear) && (mode === "march" || mode === "stand" || mode === "stroll") && !opts.arms?.r && !dosManos; // [generador] con pose libre suelta el fusil
   type Arm = { pts: [P2, P2, P2]; front: boolean };
   const arms: Arm[] = [];
   if (mode === "sit") for (const side of [-1, 1]) {
@@ -1040,6 +1041,14 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       const S = sh(side);
       const Hd: P2 = prop === "painting" ? [tcx + side * 0.84 * T.a, S[1] + 0.62 * HH] : [tcx + side * 0.5 * T.a, S[1] + 0.7 * HH];
       arms.push({ pts: [S, [tcx + side * (1.16 * T.a + 7 * u), S[1] + 0.46 * HH], Hd], front: true });
+    }
+  }
+  else if (prop === "letter" || prop === "rifle_offer") {
+    // [generador] carta abierta delante del pecho (leyendo) o el fusil en horizontal, ofrecido con las dos manos
+    for (const side of [-1, 1] as const) {
+      const S = sh(side);
+      const Hd: P2 = prop === "letter" ? [tcx + side * 0.62 * T.a, S[1] + 0.5 * HH] : [tcx + side * 0.78 * T.a, S[1] + 0.66 * HH];
+      arms.push({ pts: [S, [tcx + side * (1.14 * T.a + 6 * u), S[1] + 0.44 * HH], Hd], front: true });
     }
   }
   else {
@@ -1060,7 +1069,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       arms.push({ pts: [S, E, Hd], front: true });
     } else arms.push({ pts: hang(1, sw), front: false });
   }
-  if (opts.arms && mode !== "fall" && prop !== "painting" && prop !== "painting_hidden") { // [generador] pose libre de brazos (acciones de la app: señalar, aplaudir…)
+  if (opts.arms && mode !== "fall" && !dosManos) { // [generador] pose libre de brazos (acciones de la app: señalar, aplaudir…)
     const L1 = 0.48 * HH, L2 = 0.48 * HH;
     arms.length = 0;
     for (const side of [-1, 1] as const) {
@@ -1189,6 +1198,25 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       p.poly([[x0 + 3 * u, fy], [x0 + 26 * u, fy], [x0 + 26 * u, fy + 9 * u], [x0 + 3 * u, fy + 9 * u]], "#d6ac4c", 1.8 * u);
       p.poly([[x0 + 3 * u, fy], [x0 + 12 * u, fy], [x0 + 12 * u, fy + 20 * u], [x0 + 3 * u, fy + 20 * u]], "#d6ac4c", 1.8 * u);
     }
+  }
+  if (prop === "letter") {
+    // hoja de papel con renglones escritos a mano, un poco inclinada
+    const S = sh(1), w = 1.3 * T.a, hgt = w * 1.28, cy = S[1] + 0.5 * HH - 0.2 * hgt;
+    const x0 = tcx - w / 2, x1 = tcx + w / 2, y0 = cy - hgt / 2, y1 = cy + hgt / 2;
+    const hoja: P2[] = rotPts([[x0, y0], [x1, y0 + 3 * u], [x1 + 2 * u, y1], [x0 + 1 * u, y1 - 2 * u]], rad(-4), tcx, cy);
+    p.shadedFill(hoja, "#f6f0e0", "#d8cdb2", light, w);
+    p.inkRing(hoja, ow * 0.8, thick);
+    for (let k = 0; k < 6; k++) {
+      const yy = y0 + (0.2 + k * 0.12) * hgt, xa = x0 + 0.14 * w, xb = x1 - (k === 5 ? 0.45 : 0.14) * w;
+      p.stroke(rotPts([[xa, yy], [xb, yy + 1.5 * u]], rad(-4), tcx, cy), 2 * u, "#6a7a9a");
+    }
+  } else if (prop === "rifle_offer") {
+    // fusil en horizontal: culata de madera a la izquierda, cañón gris a la derecha, correa colgando
+    const S = sh(1), yy = S[1] + 0.66 * HH, xa = tcx - 1.55 * T.a, xb = tcx + 1.9 * T.a;
+    p.band([[xa, yy + 3 * u], [tcx + 0.35 * T.a, yy]], "#7a4b2a", 9 * u, 1.6 * u, "round");
+    p.poly([[xa - 4 * u, yy - 3 * u], [xa + 26 * u, yy - 2 * u], [xa + 22 * u, yy + 16 * u], [xa - 6 * u, yy + 14 * u]], "#6a3f22", 1.6 * u);
+    p.band([[tcx + 0.2 * T.a, yy - 1 * u], [xb, yy - 2 * u]], "#8d949c", 4 * u, 1.3 * u, "round");
+    p.stroke([[xa + 30 * u, yy + 6 * u], [tcx + 0.1 * T.a, yy + 22 * u], [tcx + 0.9 * T.a, yy + 4 * u]], 2.2 * u, "#5a4a30");
   }
   // in front of the body: hands holding props
   for (const a of arms) if (a.front) {

@@ -12,7 +12,7 @@ export function precargarCuadros(proyecto: Proyecto): Promise<void> {
     (t) =>
       t.lugar === 'museo' ||
       t.lugar === 'buhardilla' ||
-      t.actores.some((a) => (a.lleva && a.lleva !== 'nada') || a.cambios?.some((c) => c.lleva && c.lleva !== 'nada')),
+      t.actores.some((a) => a.lleva === 'cuadro' || a.lleva === 'cuadro_oculto' || a.cambios?.some((c) => c.lleva === 'cuadro' || c.lleva === 'cuadro_oculto')),
   );
   if (!usa) return Promise.resolve();
   if (!pedida)

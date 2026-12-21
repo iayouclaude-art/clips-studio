@@ -5,7 +5,7 @@ import { LIGHTS, LOOK, type LightPreset, type WorldLook } from './skill/lights';
 import type { Clima, Hora, Lugar, Toma } from './tipos';
 import { camAt } from './camara';
 
-export type Luz = 'day' | 'golden' | 'night' | 'interior' | 'interior_golden' | 'interior_night' | 'museum_night' | 'storm' | 'space';
+export type Luz = 'day' | 'jungle' | 'golden' | 'night' | 'interior' | 'interior_golden' | 'interior_night' | 'museum_night' | 'storm' | 'space';
 
 const NIGHT: LightPreset = {
   ...LIGHTS.day,
@@ -16,6 +16,12 @@ const NIGHT: LightPreset = {
   charTint: [0.88, 0.92, 1.06], charShade: 0.84, charGrad: 0.09, bodyGrad: 0.22, sideTint: [0.86, 0.88, 1.0],
   blob: [0.55, 0.55, 0.7], actorShadow: false,
   top: '#152352', hor: '#3a55a8', fog: '#2e4288', fogNear: 30, fogFar: 260, sunCol: '#b4c4ff', sunI: 1.5,
+};
+// selva de día (21-12-2026): con la sombra fría del día, la sombra de las copas sobre la hojarasca salía azul y parecía
+// agua; bajo el follaje la sombra es verde y templada
+const JUNGLE: LightPreset = {
+  ...LIGHTS.day,
+  shade: [0.27, 0.33, 0.24], lift: [0.05, 0.07, 0.05],
 };
 const INTERIOR: LightPreset = {
   ...LIGHTS.day,
@@ -65,6 +71,7 @@ const SPACE: LightPreset = {
 };
 export const PRESETS: Record<Luz, LightPreset> = {
   day: LIGHTS.day,
+  jungle: JUNGLE,
   golden: LIGHTS.golden,
   night: NIGHT,
   interior: INTERIOR,
@@ -78,6 +85,7 @@ export const PRESETS: Record<Luz, LightPreset> = {
 /** cielo pintado por elevación (5 paradas) para cada luz; las de noche y tormenta no están en la skill */
 export const SKIES: Record<Luz, WorldLook['sky']> = {
   day: LOOK.day.sky,
+  jungle: LOOK.day.sky,
   golden: LOOK.golden.sky,
   night: { c: ['#4a68c0', '#3a55a8', '#2c4290', '#1f3170', '#152352'], e: [0, 4, 10, 22, 45] },
   interior: LOOK.day.sky,
@@ -89,6 +97,7 @@ export const SKIES: Record<Luz, WorldLook['sky']> = {
 };
 export const CLOUDS: Record<Luz, { lit: string; mid: string; shade: string } | null> = {
   day: LOOK.day.cloud,
+  jungle: LOOK.day.cloud,
   golden: LOOK.golden.cloud,
   night: { lit: '#7086c8', mid: '#54689f', shade: '#3c4c84' },
   interior: LOOK.day.cloud,
@@ -102,6 +111,7 @@ export const CLOUDS: Record<Luz, { lit: string; mid: string; shade: string } | n
 /** Etalonaje de la skill (grade.ts solo trae día y atardecer) y cuánto se aplica */
 export const GRADE_OF: Record<Luz, { light: 'day' | 'golden'; amount: number }> = {
   day: { light: 'day', amount: 1 },
+  jungle: { light: 'day', amount: 1 },
   golden: { light: 'golden', amount: 1 },
   night: { light: 'day', amount: 0.8 },
   interior: { light: 'day', amount: 0.85 },
@@ -112,7 +122,7 @@ export const GRADE_OF: Record<Luz, { light: 'day' | 'golden'; amount: number }> 
   space: { light: 'day', amount: 0.5 },
 };
 
-export const INTERIORES: Lugar[] = ['casa', 'salon', 'carcel', 'sala', 'turco', 'ceca', 'pizza', 'hoy', 'mapas', 'museo', 'buhardilla', 'metro', 'portal'];
+export const INTERIORES: Lugar[] = ['casa', 'salon', 'carcel', 'sala', 'turco', 'ceca', 'pizza', 'hoy', 'mapas', 'museo', 'buhardilla', 'metro', 'portal', 'libreria'];
 
 export function luzDe(lugar: Lugar, hora: Hora, clima: Clima): Luz {
   if (lugar === 'espacio') return 'space';
@@ -121,6 +131,7 @@ export function luzDe(lugar: Lugar, hora: Hora, clima: Clima): Luz {
   if (INTERIORES.includes(lugar)) return hora === 'noche' ? 'interior_night' : hora === 'atardecer' ? 'interior_golden' : 'interior';
   if (hora === 'noche') return 'night';
   if (clima === 'lluvia') return 'storm';
+  if (lugar === 'selva' && hora !== 'atardecer') return 'jungle';
   return hora === 'atardecer' ? 'golden' : 'day';
 }
 

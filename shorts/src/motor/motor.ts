@@ -331,7 +331,7 @@ export class Motor {
     const W = this.W;
     const H = this.H;
     const noche = t.hora === 'noche';
-    const interior = t.lugar === 'salon' || t.lugar === 'carcel' || t.lugar === 'casa' || t.lugar === 'sala' || t.lugar === 'turco' || t.lugar === 'ceca' || t.lugar === 'pizza' || t.lugar === 'hoy' || t.lugar === 'mapas' || t.lugar === 'museo' || t.lugar === 'buhardilla' || t.lugar === 'metro' || t.lugar === 'portal';
+    const interior = t.lugar === 'salon' || t.lugar === 'carcel' || t.lugar === 'casa' || t.lugar === 'sala' || t.lugar === 'turco' || t.lugar === 'ceca' || t.lugar === 'pizza' || t.lugar === 'hoy' || t.lugar === 'mapas' || t.lugar === 'museo' || t.lugar === 'buhardilla' || t.lugar === 'metro' || t.lugar === 'portal' || t.lugar === 'libreria';
     const tono = noche ? (interior ? [255, 205, 140] : [190, 210, 255]) : t.hora === 'atardecer' ? [255, 190, 120] : [255, 236, 190];
     g.save();
     g.globalCompositeOperation = 'lighter';
@@ -545,7 +545,7 @@ export class Motor {
         const opts = { ...pose.side, light, seed: ficha.semilla, blink };
         puestos.push({ key: `S|${ficha.sig}|${JSON.stringify(opts)}`, draw: (pen) => bodySide(pen, o, opts), x: px, y, z: pz, mirror: dir < 0, roll: pose.roll, size, escala: ks });
       } else {
-        const opts = { ...pose.front, light, seed: ficha.semilla, blink, ...(lleva !== 'nada' ? { prop: lleva === 'cuadro' ? ('painting' as const) : ('painting_hidden' as const) } : {}) };
+        const opts = { ...pose.front, light, seed: ficha.semilla, blink, ...(lleva !== 'nada' ? { prop: lleva === 'cuadro' ? ('painting' as const) : lleva === 'carta' ? ('letter' as const) : lleva === 'fusil_mano' ? ('rifle_offer' as const) : ('painting_hidden' as const) } : {}) };
         puestos.push({ key: `F|${ficha.sig}|${JSON.stringify(opts)}`, draw: (pen) => bodyFront(pen, o, opts), x: px, y, z: pz, mirror: false, roll: pose.roll, size, escala: ks });
       }
       // sombra de contacto (blob de la skill) bajo los pies, salvo en el aire o tumbado
