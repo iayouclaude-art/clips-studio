@@ -6,7 +6,7 @@ import type { Rasgos } from './reparto';
 
 export type V3 = [number, number, number];
 
-export type Lugar = 'pueblo' | 'campo' | 'bosque' | 'playa' | 'casa' | 'ciudad' | 'desierto' | 'montana' | 'espacio' | 'castillo' | 'paris' | 'salon' | 'estacion' | 'carcel' | 'medieval' | 'sala' | 'ermita' | 'isla' | 'bahia' | 'sanfran' | 'muellesf' | 'turco' | 'ceca' | 'pizza' | 'hoy' | 'mapas' | 'agloe' | 'museo' | 'buhardilla' | 'anden' | 'metro' | 'cabina' | 'portal' | 'frente' | 'rin' | 'selva' | 'libreria';
+export type Lugar = 'pueblo' | 'campo' | 'bosque' | 'playa' | 'casa' | 'ciudad' | 'desierto' | 'montana' | 'espacio' | 'castillo' | 'paris' | 'salon' | 'estacion' | 'carcel' | 'medieval' | 'sala' | 'ermita' | 'isla' | 'bahia' | 'sanfran' | 'muellesf' | 'turco' | 'ceca' | 'pizza' | 'hoy' | 'mapas' | 'agloe' | 'museo' | 'buhardilla' | 'anden' | 'metro' | 'cabina' | 'portal' | 'frente' | 'rin' | 'selva' | 'libreria' | 'patio' | 'corte' | 'taller';
 export type Hora = 'dia' | 'atardecer' | 'noche';
 export type Clima = 'despejado' | 'lluvia' | 'nieve' | 'niebla';
 
@@ -27,7 +27,8 @@ export type Accion =
   | 'tumbado'
   | 'pelear'
   | 'bailar'
-  | 'llorar';
+  | 'llorar'
+  | 'corro';
 
 export type Globo = 'ninguno' | 'exclamacion' | 'interrogacion' | 'corazon' | 'enfado' | 'idea' | 'sudor' | 'zzz' | 'musica' | 'puntos';
 
@@ -67,6 +68,12 @@ export interface ActorToma {
   /** cambios de cara y gesto dentro de la toma, en su palabra (como la referencia: la cara cambia de golpe 2–4 veces
    *  por frase, ojos que se abren, cejas, boca). Cuadros absolutos; la posición no cambia. */
   cambios?: { f: number; expr?: Expr; accion?: Accion; mira?: -1 | 0 | 1; lleva?: Lleva }[];
+  /** gira alrededor de un punto (montado en un carro que da vueltas, empujándolo, o de la mano en corro): centro y
+   *  radio (m) y ángulo en rad (x = cx + r·cos, z = cz + r·sen). Con `a1`, de a0 a a1 durante la toma; con `w`,
+   *  a0 + w·segundos del vídeo (para ir a la par de un objeto del mundo que gira con el tiempo) */
+  orbita?: { cx: number; cz: number; r: number; a0: number; a1?: number; w?: number };
+  /** velocidad de los pasos en 'corro' (1 = andar tranquilo) */
+  paso?: number;
   /** objeto en las manos: un cuadro delante del pecho o escondido bajo la ropa ('nada' lo suelta en un cambio) */
   lleva?: Lleva;
 }

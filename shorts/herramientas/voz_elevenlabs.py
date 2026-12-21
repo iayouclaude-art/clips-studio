@@ -106,16 +106,24 @@ def main():
         if len(archivos) != len(g["frases"]):
             sys.exit(f"{len(archivos)} archivos en {lineas} y {len(g['frases'])} frases en el guion")
         trozos, pal, t = [], [], 0.0
+        # voz de una sola toma partida con partir_voz.py: los tiempos ya vienen de la alineación de corrido
+        tj = os.path.join(lineas, "tiempos.json")
+        previos = json.load(open(tj)) if os.path.exists(tj) else None
         for f, fr in zip(archivos, g["frases"]):
             y48 = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(lineas, f), "-ac", "1", "-ar", str(SR_OUT),
                                   "-f", "f32le", "-"], capture_output=True, check=True).stdout
             y16 = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(lineas, f), "-ac", "1", "-ar", "16000",
                                   "-f", "f32le", "-"], capture_output=True, check=True).stdout
             y48, y16 = np.frombuffer(y48, np.float32), np.frombuffer(y16, np.float32)
-            pal += [(w, t + a, t + b) for w, a, b in alinear(y16, fr["texto"].split())]
+            if previos is None:
+                pal += [(w, t + a, t + b) for w, a, b in alinear(y16, fr["texto"].split())]
             trozos.append(y48)
             t += len(y48) / SR_OUT
         x = np.concatenate(trozos).astype(np.float32)
+        if previos is not None:
+            pal = [tuple(p) for p in previos]
+            if [p[0] for p in pal] != palabras_guion:
+                sys.exit("tiempos.json no coincide con el guion: vuelve a pasar partir_voz.py")
         texto = " ".join(palabras_guion)
         # el alineador estira la última palabra de cada línea hasta el final del archivo (y a veces otras sobre un
         # silencio): se recorta cada palabra a su sonido real para que el silencio quede en el hueco y se pueda acortar

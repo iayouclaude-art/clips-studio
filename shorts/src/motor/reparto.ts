@@ -28,7 +28,10 @@ export type Sombrero =
   | 'turbante'
   | 'bicornio'
   | 'tricornio'
-  | 'fedora';
+  | 'fedora'
+  | 'guan'
+  | 'mian'
+  | 'casco_han';
 export type Cara = 'nada' | 'bigote' | 'barba' | 'gafas' | 'gafas_sol';
 export type Extra = 'nada' | 'capa' | 'espada' | 'fusil' | 'lanza_escudo';
 
@@ -61,6 +64,10 @@ export interface Rasgos {
   delantal?: string;
   /** guantes (color): p. ej. blancos para el personal de los trenes japoneses */
   guantes?: string;
+  /** ropa de la China antigua: tira del cuello cruzado de la túnica, faja y coraza de láminas (color del metal) */
+  cruzado?: string;
+  faja?: string;
+  laminas?: string;
 }
 
 /** estatura dibujada por la skill (m) a escala 1, por complexión */
@@ -89,6 +96,9 @@ const HAT: Record<Sombrero, string | null> = {
   bicornio: 'bicorne',
   tricornio: 'tricorne',
   fedora: 'fedora',
+  guan: 'guan',
+  mian: 'mian',
+  casco_han: 'han_helmet',
 };
 const HAIR: Record<Pelo, HairStyle | null> = {
   ninguno: null,
@@ -136,6 +146,9 @@ export function vestuario(r: Rasgos): { outfit: Outfit; build: Build } {
   if (r.panuelo) o.pocket = r.panuelo;
   if (r.delantal) o.apron = r.delantal;
   if (r.guantes) o.gloves = r.guantes;
+  if (r.cruzado) o.cross = r.cruzado;
+  if (r.faja) o.sash = r.faja;
+  if (r.laminas) o.lamellar = r.laminas;
   const pelo = r.edad === 'mayor' && r.colorPelo === '#4a3426' ? '#d9d6d2' : r.colorPelo;
   const hs = HAIR[r.pelo];
   const hat = HAT[r.sombrero];

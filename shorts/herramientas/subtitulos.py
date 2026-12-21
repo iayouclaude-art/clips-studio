@@ -1,6 +1,8 @@
 # Subtítulos al estilo de la referencia (medidos en el vídeo de ejemplo): una o dos palabras a la vez, tal como se
 # dicen (con su puntuación), letra blanca gruesa con contorno negro fino y sombra suave, a un 70 % de la altura.
 # La skill pide la versión principal sin subtítulos: esta es la versión aparte.
+# Letra: Work Sans Black (licencia OFL, herramientas/fuentes/), la más parecida de 14 comparadas lado a lado con los
+# subtítulos de la referencia (21-12-2026; antes Inter ExtraBold, más fina). montar.sh la carga con fontsdir.
 # Uso: python3 herramientas/subtitulos.py src/videos/<nombre>/palabras.json out/subs.ass [y=1345] [--video mudo.mp4]
 # Con --video (necesita opencv) mira el vídeo ya renderizado y, si en ese momento hay una cara en la franja del
 # subtítulo (primeros planos), lo baja al pecho o lo sube para no tapar nunca una cara.
@@ -31,6 +33,12 @@ if os.path.exists(_pj):
     for _t in _p['tomas']:
         for _i in _t.get('insertos', []):
             FIJO.append((_i['a'] / _p['fps'], _i['b'] / _p['fps'], 1480))
+# piel casi blanca en todo el reparto (guion.json, junto a palabras.json): el detector de caras busca blanco, no beige
+_gj = os.path.join(os.path.dirname(arg[0]), 'guion.json')
+BLANCOS = False
+if os.path.exists(_gj):
+    _pi = [(_c.get('rasgos') or {}).get('piel') for _c in json.load(open(_gj)).get('personajes', [])]
+    BLANCOS = bool(_pi) and all(_x and min(int(_x[_i:_i + 2], 16) for _i in (1, 3, 5)) >= 225 for _x in _pi)
 Y = int(arg[2]) if len(arg) > 2 else 1345
 # 70 % (como la referencia), un poco más abajo, y si no, encima de la cabeza. Nunca bajo 1480: el 20 % de abajo lo
 # tapan el título y los botones de YouTube Shorts y TikTok.
@@ -64,7 +72,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Palabra,Inter ExtraBold,86,&H00FFFFFF,&H00FFFFFF,&H00141414,&H96000000,-1,0,0,0,100,100,0,0,1,5,4,5,40,40,0,1
+Style: Palabra,Clips Sub Black,106,&H00FFFFFF,&H00FFFFFF,&H00141414,&H96000000,0,0,0,0,100,100,0,0,1,6,3,5,40,40,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -96,15 +104,18 @@ class Caras:
             if not ok:
                 break
             h = cv2.cvtColor(cv2.resize(im, (270, 480), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2HSV)
-            m = (h[..., 0] >= 5) & (h[..., 0] <= 22) & (h[..., 1] >= 45) & (h[..., 1] <= 115) & (h[..., 2] >= 140)
+            if BLANCOS:  # caras casi blancas: poca saturación y mucha luz (la piedra y la arena son más amarillas)
+                m = (h[..., 1] <= 30) & (h[..., 2] >= 175)
+            else:
+                m = (h[..., 0] >= 5) & (h[..., 0] <= 22) & (h[..., 1] >= 45) & (h[..., 1] <= 115) & (h[..., 2] >= 140)
             # franja del texto (±70 px de alto, a escala 1/4): fracción de piel por columna
             self.f.append({y: m[max(0, (y - 70) // 4):(y + 70) // 4].mean(axis=0) for y in CAND})
 
     def mejor(self, t0, t1, prev, txt):
         a = min(int(t0 * self.fps), len(self.f) - 1)
         b = max(a + 1, min(int(t1 * self.fps) + 1, len(self.f)))
-        # ancho del texto (~52 px por letra a 86 px de Inter ExtraBold) más un margen de 60 px a cada lado
-        w = len(txt) * 52 + 120
+        # ancho del texto (~40 px por letra, medido en el render) más un margen de 60 px a cada lado
+        w = len(txt) * 40 + 120
         x0, x1 = max(0, (540 - w // 2) // 4), min(270, (540 + w // 2) // 4 + 1)
         nota = {y: max(float(c[y][x0:x1].mean()) for c in self.f[a:b]) for y in CAND}
         libres = [y for y in CAND if nota[y] < 0.03]

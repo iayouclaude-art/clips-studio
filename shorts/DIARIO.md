@@ -73,6 +73,18 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
   la ropa es de su época.
 - `fuentes`: cada dato con su enlace.
 
+- **Gancho y fecha (21-12-2026):** el usuario no quiere la fecha ni el lugar escritos en pantalla (`cifra`): basta con
+  que lo diga la voz. El gancho es una paradoja dicha como un hecho, con la acción ya en marcha en el primer cuadro
+  (el general montado gritando), sin presentación.
+- **Escenarios:** que el fondo cambie con cada idea (patio, salón, noche desde arriba, jardín, taller, campo) y verlos en
+  diagonal, no de frente: al usuario le parecieron pobres los fondos repetidos.
+- China antigua (`src/motor/mundos/wei.ts`, 21-12-2026): `patio` (variantes 1–10, ver el comentario del archivo: el
+  carro gira con el tiempo del vídeo; 9 es un jardín con cerezos y 10 un cruce de caminos con la muralla), `corte` (salón
+  del trono) y `taller` (engranajes). Los tiempos del carro están puestos para ese vídeo: para otro, usar la variante 3
+  (sin carro) o cambiar los cuadros en `escena()`.
+- Rasgos nuevos: `cruzado` (túnica de cuello cruzado, por la rodilla), `faja`, `laminas` (coraza), sombreros `guan`,
+  `mian` y `casco_han`. Acción `corro` (de la mano) y `orbita` (un actor gira alrededor de un punto).
+
 ## 3. Voz
 - ElevenLabs, **Liam con emoción** (modelo `eleven_v3`) desde el 18-12-2026. El usuario pidió «casi la misma voz
   que Ricks Clips, con emoción»; medido sobre un short suyo: su narrador habla unos 5 semitonos más agudo que nuestro
@@ -118,7 +130,14 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
 - Si no hay créditos de nada: `KOKORO_DIR=/opt/voz $V herramientas/voz.py src/videos/<id> am_eric 1.2` (gratis,
   pero sin emoción).
 - Meta: 3.2–3.8 palabras/s y que ningún silencio pase de 0.35 s.
-- Con la voz de vidIQ el vídeo sale a unas **2.5 palabras/s** (Onoda: 121 palabras = 48 s). Para quedar en 35–45 s,
+- **Voz de una sola toma (21-12-2026, la que más se parece a la referencia: 3.7 palabras/s y sin pausas).** En vez de
+  `scriptLines`, todo el guion seguido en `script` (la entonación pasa de una frase a otra), con etiquetas moderadas.
+  1. Guardar el mp3 en `src/videos/<id>/voz_vidiq.mp3`.
+  2. `$V herramientas/partir_voz.py src/videos/<id>/voz_vidiq.mp3 src/videos/<id> out/<id>/vidiq` (la parte por frases y
+     guarda los tiempos por palabra).
+  3. `LINEAS=out/<id>/vidiq ESTIRADOR=atempo FUNDIDO=25 PAUSAS=0.45 TEMPO=1.2 $V herramientas/voz_elevenlabs.py src/videos/<id> TX3LPaxmHKxFdv7VOQHJ 1.0`
+  Carro: 136 palabras = 37 s (3.68 palabras/s, 180 Hz). Con esta voz el guion puede tener 130–140 palabras.
+- Con la voz de vidIQ línea a línea (`scriptLines`) el vídeo sale a unas **2.5 palabras/s** (Onoda: 121 palabras = 48 s). Para quedar en 35–45 s,
   escribir **unas 100–105 palabras**; no subir TEMPO por encima de 1.2 para compensar.
 
 ## 4. Plan y escenas
@@ -183,6 +202,8 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
    Para otro animal (gato, caballo…), dibujarlo allí con el mismo estilo antes de usarlo. El animal entero tiene que
    caber en el cuadro (los de cuatro patas son largos: cámara un poco más lejos).
 
+- `variante: 0` en `retoques.json` no hace nada (se toma como «sin poner»): usar un múltiplo del número de variantes.
+
 ## 5. Render (unas 2–3 h con desenfoque de movimiento)
 Renderizar desde una copia congelada para poder seguir editando `src/` mientras tanto:
 `rm -rf /home/user/render_<id> && mkdir -p /home/user/render_<id> && cp -r src herramientas package.json tsconfig.json /home/user/render_<id>/ && cp -rL public /home/user/render_<id>/ && ln -s $PWD/node_modules /home/user/render_<id>/node_modules`
@@ -197,18 +218,18 @@ Al terminar, copiar `out/<Comp>_mudo.mp4` al proyecto y borrar `/home/user/tmp/r
    - música y efectos 5–10 dB bajo la voz; master −14 LUFS, pico ≤ −1 dBTP.
 2. Subtítulos:
    `$V herramientas/subtitulos.py src/videos/<id>/palabras.json out/<id>/subs.ass --video out/<Comp>_mudo.mp4`
+   Letra: Work Sans Black (`herramientas/fuentes/ClipsSubBlack.ttf`, licencia OFL), la más parecida a la de la
+   referencia; `montar.sh` la carga sola.
    El detector solo ve caras humanas: si sale un animal, mirar cuadros de su toma y, si el subtítulo le tapa la
    cabeza, añadir `--fijo <seg inicio>-<seg fin>:1480` (o 880 para subirlo) y volver a montar.
 3. Color como la referencia (petición del 14-12-2026: «que se parezca al de Ricks Clips»; así no hace falta
    tocar nada en CapCut):
-   `$V herramientas/color.py out/<Comp>_mudo.mp4 out/<Comp>_mudo_color.mp4 --ref` (desde el 19-12-2026. `--vivo`
-   dejaba el vídeo lavado: brillo 0.72 y saturación 0.22 contra 0.42/0.38 de un short de la referencia con 1,2 M de
-   visitas; el usuario lo vio «el brillo y todo» mal. El mundo ya sale más oscuro y saturado del motor: `LOOK` en
-   `src/motor/mundos/base.ts`). `bash herramientas/acabar.sh <id> <Comp> <carpeta>` hace color, subtítulos,
+   `$V herramientas/color.py out/<Comp>_mudo.mp4 out/<Comp>_mudo_color.mp4`. Desde el 21-12-2026 solo mueve la
+   LUMINANCIA (LUT 3D) y no toca el color: la curva por canal de antes quemaba los vídeos (Onoda: 22 % de píxeles con
+   la saturación al tope; referencia, 1 %). El motor ya saca el color bueno: `LOOK` en `src/motor/mundos/base.ts`. `bash herramientas/acabar.sh <id> <Comp> <carpeta>` hace color, subtítulos,
    montaje, versión móvil y comprobaciones de una vez.
-   Lleva negros/medios/luces a Y' 0.19 / 0.575 / 0.895 y sube la saturación hasta croma ~34 (sin pasar de 0.45).
-   Mirar un antes/después de 6 cuadros: si una escena de noche queda lavada, repetir con un p50 menor
-   (tercer argumento, p. ej. 0.5).
+   Lleva negros/medios/luces a Y' 0.105 / 0.38 / 0.77 (con 0.86 en las luces el dorado se volvía crema) y baja la
+   saturación solo si pasa de 0.52. Mirar un antes/después de 6 cuadros; p50 distinto con el tercer argumento.
 4. Montaje (con el mudo ya corregido):
    `bash herramientas/montar.sh out/<Comp>_mudo_color.mp4 out/<id>/mezcla.wav out/<id>/subs.ass entregas/<id>/<id>`
 

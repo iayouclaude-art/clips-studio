@@ -12,10 +12,10 @@ import numpy as np
 from pocketsphinx import Decoder, get_model_path
 
 NUM = {'1930s': 'nineteen thirties', '1769': 'seventeen sixty nine', '1690s': 'sixteen nineties', 'redhanded': 'red handed', '1974': 'nineteen seventy four', '1944': 'nineteen forty four',
-       '1945': 'nineteen forty five', '29': 'twenty nine'}
+       '1945': 'nineteen forty five', '29': 'twenty nine', '235': 'two thirty five'}
 EXTRA = {'mapmakers': 'M AE P M EY K ER Z', 'agloe': 'AE G L OW', 'unluckily': 'AH N L AH K AH L IY',
          'kempelen': 'K EH M P AH L AH N', "magician's": 'M AH JH IH SH AH N Z',
-         'hiroo': 'HH IH R OW', 'onoda': 'OW N OW D AH'}
+         'hiroo': 'HH IH R OW', 'onoda': 'OW N OW D AH', 'jun': 'JH UH N'}
 _m = get_model_path('en-us')
 _dic = set(l.split()[0] for l in open(os.path.join(_m, 'cmudict-en-us.dict')))
 

@@ -7,7 +7,7 @@ V=$1; A=$2; S=$3; O=$4
 # setpts numera los cuadros de nuevo (0, 1/30, 2/30…): así nunca se repite ni se salta uno al pasar a 30 fps fijos.
 X=(-c:v libx264 -crf 19 -preset medium -profile:v high -pix_fmt yuv420p -r 30 -g 60 -maxrate 10M -bufsize 20M)
 ffmpeg -y -loglevel error -i "$V" -i "$A" -map 0:v:0 -map 1:a:0 -vf "setpts=N/30/TB" "${X[@]}" -c:a aac -b:a 256k -ar 48000 -shortest -movflags +faststart "$O.mp4"
-ffmpeg -y -loglevel error -i "$V" -i "$A" -map 0:v:0 -map 1:a:0 -vf "setpts=N/30/TB,ass=$S" "${X[@]}" -c:a aac -b:a 256k -ar 48000 -shortest -movflags +faststart "${O}_subtitulos.mp4"
+ffmpeg -y -loglevel error -i "$V" -i "$A" -map 0:v:0 -map 1:a:0 -vf "setpts=N/30/TB,ass=$S:fontsdir=$(dirname "$0")/fuentes" "${X[@]}" -c:a aac -b:a 256k -ar 48000 -shortest -movflags +faststart "${O}_subtitulos.mp4"
 for f in "$O.mp4" "${O}_subtitulos.mp4"; do
   ffprobe -v error -show_entries stream=codec_type,width,height,duration -of compact=p=0 "$f" | tr '\n' ' '; echo " <- $f"
 done

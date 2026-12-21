@@ -123,9 +123,13 @@ Anécdotas que quedan (rinden menos; solo si falta un tema de arriba):
 ### Búsqueda de saturación en YouTube (21-12-2026)
 El usuario pide temas **que nadie haya hecho en este estilo**. Antes de proponer una historia hay que buscarla en
 YouTube y mirar las portadas (`i.ytimg.com/vi/<id>/oar2.jpg`). Resultado:
-- **Propuesta: Why This Casino Game Repeated Every Morning** (keno de Montreal, 1994). Guion en
+- Keno de Montreal (1994): el usuario la descartó («no el casino»; tampoco más historias de casinos). Guion en
   `src/videos/keno/GUION.md`. Solo cuatro Shorts, ninguno pasa de 1.100 visitas.
 - Bérchules (Nochevieja en agosto): el usuario la descartó por no ser «tipo Ricks Clips». Guion guardado.
+- **Elegida: el carro que apunta al sur** (China, 235). Ya hay algún Short (el mayor visto, 45 mil visitas), pero el
+  usuario la escogió entre las propuestas. Es el vídeo nº 12.
+- **Siguiente candidata: música clásica en el metro de Londres** (la otra opción que aceptó el usuario). También hay
+  Shorts del tema: buscar un ángulo propio antes de escribir el guion.
 - **Lo que tienen en común sus Shorts de más de 10 M:** un objeto o sistema con un truco físico, matemático o
   psicológico (una vasija que avisa, raíles, aceite en el mar, una ventanilla, una celda rosa), alguien que quiere
   ganar, robar o escapar, y la explicación al final. Una costumbre graciosa sin mecanismo no basta.

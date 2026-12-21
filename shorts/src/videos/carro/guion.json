@@ -1,0 +1,665 @@
+{
+ "titulo": "The Cart That Always Points South",
+ "personajes": [
+  {
+   "id": "majun",
+   "nombre": "Ma Jun, inventor del reino de Wei",
+   "papel": "hombre",
+   "rasgos": {
+    "pelo": "mono",
+    "colorPelo": "#1d1a22",
+    "chaqueta": "#1f9a8a",
+    "pantalon": "#3a4a5a",
+    "zapatos": "#2a2024",
+    "vestido": true,
+    "cruzado": "#f3ead6",
+    "faja": "#e2a63a",
+    "piel": "#f8f3ee"
+   }
+  },
+  {
+   "id": "qin",
+   "nombre": "Qin Lang, general de caballería",
+   "papel": "hombre",
+   "rasgos": {
+    "sombrero": "casco_han",
+    "colorSombrero": "#8f97a8",
+    "chaqueta": "#b23a30",
+    "laminas": "#8f97a8",
+    "pantalon": "#4a2a2a",
+    "zapatos": "#241a1c",
+    "cara": "bigote",
+    "pelo": "corto",
+    "colorPelo": "#1d1a22",
+    "robusto": true,
+    "extra": "capa",
+    "colorExtra": "#7a1f2a",
+    "piel": "#f8f3ee"
+   }
+  },
+  {
+   "id": "gao",
+   "nombre": "Gaotang Long, consejero de la corte",
+   "papel": "hombre",
+   "rasgos": {
+    "sombrero": "guan",
+    "colorSombrero": "#23202c",
+    "chaqueta": "#6a3f9c",
+    "pantalon": "#3a2a5a",
+    "zapatos": "#241a1c",
+    "vestido": true,
+    "cruzado": "#efe6f6",
+    "faja": "#d8b04a",
+    "cara": "barba",
+    "pelo": "corto",
+    "colorPelo": "#e6e2ea",
+    "piel": "#f8f3ee"
+   }
+  },
+  {
+   "id": "emperador",
+   "nombre": "Cao Rui, emperador Ming de Wei",
+   "papel": "hombre",
+   "rasgos": {
+    "sombrero": "mian",
+    "colorSombrero": "#1f1a22",
+    "chaqueta": "#d79a22",
+    "pantalon": "#5a2a1a",
+    "zapatos": "#241a1c",
+    "vestido": true,
+    "cruzado": "#a8242c",
+    "faja": "#a8242c",
+    "cara": "bigote",
+    "pelo": "corto",
+    "colorPelo": "#1d1a22",
+    "piel": "#f8f3ee"
+   }
+  }
+ ],
+ "frases": [
+  {
+   "texto": "Spin this cart all you want, the statue always points south!",
+   "beat": "gancho",
+   "lugar": "patio",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "qin",
+     "accion": "asustarse",
+     "expr": "shock",
+     "cambios": [
+      {
+       "palabra": "want",
+       "expr": "dazed"
+      },
+      {
+       "palabra": "statue",
+       "expr": "scared"
+      },
+      {
+       "palabra": "south",
+       "expr": "shock"
+      }
+     ]
+    },
+    {
+     "id": "majun",
+     "accion": "correr",
+     "expr": "evil"
+    }
+   ],
+   "plano": "primer_plano",
+   "golpe": "south"
+  },
+  {
+   "texto": "And there's no magnet inside.",
+   "beat": "gancho",
+   "lugar": "patio",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "majun",
+     "accion": "senalar",
+     "expr": "grin",
+     "cambios": [
+      {
+       "palabra": "magnet",
+       "expr": "laugh",
+       "accion": "encogerse"
+      }
+     ]
+    }
+   ],
+   "plano": "medio"
+  },
+  {
+   "texto": "China, the year 235.",
+   "beat": "lugar",
+   "lugar": "patio",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "qin",
+     "accion": "quieto",
+     "expr": "stern"
+    },
+    {
+     "id": "gao",
+     "accion": "quieto",
+     "expr": "bored"
+    }
+   ],
+   "plano": "general"
+  },
+  {
+   "texto": "Two officials swear a cart like that never existed.",
+   "beat": "lugar",
+   "lugar": "corte",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "gao",
+     "accion": "hablar",
+     "expr": "stern",
+     "cambios": [
+      {
+       "palabra": "cart",
+       "expr": "angry",
+       "accion": "senalar"
+      },
+      {
+       "palabra": "never",
+       "expr": "shout"
+      }
+     ]
+    },
+    {
+     "id": "qin",
+     "accion": "encogerse",
+     "expr": "bored",
+     "cambios": [
+      {
+       "palabra": "cart",
+       "expr": "evil",
+       "accion": "quieto"
+      },
+      {
+       "palabra": "never",
+       "expr": "angry",
+       "accion": "pelear"
+      }
+     ]
+    }
+   ],
+   "plano": "medio"
+  },
+  {
+   "texto": "An inventor named Ma Jun says it did.",
+   "beat": "escalada",
+   "lugar": "corte",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "majun",
+     "accion": "quieto",
+     "expr": "smile",
+     "cambios": [
+      {
+       "palabra": "Ma",
+       "expr": "proud",
+       "accion": "saludar"
+      },
+      {
+       "palabra": "did",
+       "expr": "determined",
+       "accion": "senalar"
+      }
+     ]
+    }
+   ],
+   "plano": "medio"
+  },
+  {
+   "texto": "They laugh at him, they even make fun of his name!",
+   "beat": "escalada",
+   "lugar": "corte",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "qin",
+     "accion": "celebrar",
+     "expr": "laugh",
+     "cambios": [
+      {
+       "palabra": "fun",
+       "expr": "evil",
+       "accion": "senalar"
+      },
+      {
+       "palabra": "name",
+       "expr": "laugh",
+       "accion": "celebrar"
+      }
+     ]
+    },
+    {
+     "id": "gao",
+     "accion": "encogerse",
+     "expr": "laugh",
+     "cambios": [
+      {
+       "palabra": "fun",
+       "expr": "laugh",
+       "accion": "senalar"
+      }
+     ]
+    },
+    {
+     "id": "majun",
+     "accion": "quieto",
+     "expr": "nervous",
+     "globo": "sudor",
+     "cambios": [
+      {
+       "palabra": "even",
+       "expr": "sad"
+      }
+     ]
+    }
+   ],
+   "plano": "medio",
+   "grafico": {
+    "tipo": "papel",
+    "titulo": "Royal guest list",
+    "desde": "fun",
+    "hasta": "name",
+    "pasos": [
+     {
+      "palabra": "fun",
+      "texto": "Ma Jun"
+     },
+     {
+      "palabra": "name",
+      "sello": "HA HA HA"
+     }
+    ]
+   }
+  },
+  {
+   "texto": "So Ma Jun says: stop talking, let's test it.",
+   "beat": "escalada",
+   "lugar": "corte",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "majun",
+     "accion": "quieto",
+     "expr": "stern",
+     "cambios": [
+      {
+       "palabra": "stop",
+       "expr": "angry",
+       "accion": "senalar"
+      },
+      {
+       "palabra": "test",
+       "expr": "determined",
+       "accion": "pelear"
+      }
+     ]
+    }
+   ],
+   "plano": "primer_plano",
+   "golpe": "test"
+  },
+  {
+   "texto": "The emperor hears about it, and orders him to build one.",
+   "beat": "escalada",
+   "lugar": "corte",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "emperador",
+     "accion": "pensar",
+     "expr": "think",
+     "cambios": [
+      {
+       "palabra": "orders",
+       "expr": "stern",
+       "accion": "senalar"
+      },
+      {
+       "palabra": "build",
+       "expr": "shout"
+      }
+     ]
+    }
+   ],
+   "plano": "medio",
+   "grafico": {
+    "tipo": "papel",
+    "titulo": "Order of the Emperor",
+    "desde": "build",
+    "pasos": [
+     {
+      "palabra": "build",
+      "texto": "BUILD IT"
+     },
+     {
+      "palabra": "one",
+      "sello": "OR ELSE"
+     }
+    ]
+   }
+  },
+  {
+   "texto": "And it works!",
+   "beat": "giro",
+   "lugar": "patio",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "majun",
+     "accion": "celebrar",
+     "expr": "laugh"
+    },
+    {
+     "id": "qin",
+     "accion": "asustarse",
+     "expr": "shock"
+    },
+    {
+     "id": "gao",
+     "accion": "asustarse",
+     "expr": "shock"
+    }
+   ],
+   "plano": "medio",
+   "golpe": "works"
+  },
+  {
+   "texto": "Turn left? South.",
+   "beat": "escalada",
+   "lugar": "patio",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "qin",
+     "accion": "pensar",
+     "expr": "confused",
+     "cambios": [
+      {
+       "palabra": "South",
+       "expr": "shock",
+       "accion": "asustarse"
+      }
+     ]
+    }
+   ],
+   "plano": "medio"
+  },
+  {
+   "texto": "Turn right? South.",
+   "beat": "escalada",
+   "lugar": "patio",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "gao",
+     "accion": "pensar",
+     "expr": "think",
+     "cambios": [
+      {
+       "palabra": "South",
+       "expr": "shock",
+       "accion": "asustarse"
+      }
+     ]
+    }
+   ],
+   "plano": "medio"
+  },
+  {
+   "texto": "Full circle? Still south!",
+   "beat": "escalada",
+   "lugar": "patio",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "emperador",
+     "accion": "celebrar",
+     "expr": "laugh"
+    },
+    {
+     "id": "qin",
+     "accion": "asustarse",
+     "expr": "dazed"
+    },
+    {
+     "id": "gao",
+     "accion": "encogerse",
+     "expr": "shock"
+    },
+    {
+     "id": "majun",
+     "accion": "saludar",
+     "expr": "proud"
+    }
+   ],
+   "plano": "general",
+   "golpe": "south"
+  },
+  {
+   "texto": "Wait, how?",
+   "beat": "misterio",
+   "lugar": "patio",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "qin",
+     "accion": "encogerse",
+     "expr": "confused",
+     "cambios": [
+      {
+       "palabra": "how",
+       "expr": "shock"
+      }
+     ]
+    },
+    {
+     "id": "gao",
+     "accion": "pensar",
+     "expr": "confused",
+     "globo": "interrogacion"
+    }
+   ],
+   "plano": "primer_plano"
+  },
+  {
+   "texto": "You see, when a cart turns, the outside wheel travels further.",
+   "beat": "giro",
+   "lugar": "patio",
+   "hora": "noche",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "majun",
+     "accion": "senalar",
+     "expr": "smile"
+    }
+   ],
+   "plano": "general"
+  },
+  {
+   "texto": "Like turning a corner holding hands: the person outside has to run!",
+   "beat": "giro",
+   "lugar": "patio",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "majun",
+     "accion": "corro",
+     "expr": "smile",
+     "cambios": [
+      {
+       "palabra": "person",
+       "expr": "evil"
+      }
+     ]
+    },
+    {
+     "id": "gao",
+     "accion": "corro",
+     "expr": "nervous",
+     "cambios": [
+      {
+       "palabra": "person",
+       "expr": "scared"
+      }
+     ]
+    },
+    {
+     "id": "qin",
+     "accion": "corro",
+     "expr": "grin",
+     "cambios": [
+      {
+       "palabra": "person",
+       "expr": "shock"
+      },
+      {
+       "palabra": "run",
+       "expr": "shout"
+      }
+     ]
+    }
+   ],
+   "plano": "general"
+  },
+  {
+   "texto": "Hidden gears feel that difference, and turn the statue back.",
+   "beat": "giro",
+   "lugar": "taller",
+   "hora": "noche",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "majun",
+     "accion": "senalar",
+     "expr": "proud",
+     "cambios": [
+      {
+       "palabra": "statue",
+       "expr": "grin"
+      }
+     ]
+    }
+   ],
+   "plano": "medio"
+  },
+  {
+   "texto": "But here's the best part: the cart has no idea where south is.",
+   "beat": "remate",
+   "lugar": "patio",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "qin",
+     "accion": "quieto",
+     "expr": "confused",
+     "cambios": [
+      {
+       "palabra": "cart",
+       "expr": "stern"
+      },
+      {
+       "palabra": "idea",
+       "expr": "shock",
+       "accion": "asustarse"
+      }
+     ]
+    },
+    {
+     "id": "gao",
+     "accion": "pensar",
+     "expr": "think",
+     "cambios": [
+      {
+       "palabra": "idea",
+       "expr": "confused",
+       "accion": "encogerse"
+      }
+     ]
+    }
+   ],
+   "plano": "medio"
+  },
+  {
+   "texto": "Somebody has to point it there first.",
+   "beat": "remate",
+   "lugar": "patio",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "majun",
+     "accion": "senalar",
+     "expr": "nervous",
+     "cambios": [
+      {
+       "palabra": "point",
+       "expr": "determined"
+      },
+      {
+       "palabra": "first",
+       "expr": "grin",
+       "accion": "saludar"
+      }
+     ]
+    }
+   ],
+   "plano": "primer_plano"
+  }
+ ],
+ "fuentes": [
+  "En la corte de Wei, el consejero Gaotang Long y el general Qin Lang sostuvieron que el carro que señala al sur nunca existió y que los libros lo inventaron; Ma Jun contestó que existió y que no lo habían pensado bien. Se rieron de él e hicieron un juego de palabras con su nombre (鈞, 德衡). Él respondió: «discutir con palabras vacías no vale lo que una prueba». Se lo contaron al emperador Ming, que le mandó construirlo, y lo consiguió. Texto de Fu Xuan, en las notas del Sanguozhi — https://zh.wikipedia.org/zh-tw/馬鈞 , https://www.wikiwand.com/zh-tw/高堂隆 , https://en.wikipedia.org/wiki/Ma_Jun_(mechanical_engineer)",
+  "Año 235 y diseño de Ma Jun como el más antiguo documentado con seguridad — https://en.wikipedia.org/wiki/South-pointing_chariot , https://en.wikipedia.org/wiki/Ma_Jun_(mechanical_engineer) , https://arxiv.org/pdf/1502.07671 (Needham traduce la crónica: periodo Qinglong, 233–237)",
+  "Sin imán: el carro no detecta el sur; lleva engranajes movidos por las ruedas que giran la figura al contrario que el carro. Alguien la apunta a mano al empezar — https://en.wikipedia.org/wiki/South-pointing_chariot , https://arxiv.org/pdf/1502.07671",
+  "Al girar, la rueda de fuera recorre más camino que la de dentro — https://arxiv.org/pdf/1502.07671 , https://en.wikipedia.org/wiki/Differential_(mechanical_device)",
+  "Nota: el mecanismo exacto de Ma Jun se perdió. Si llevaba diferencial es discutido (Lanchester lo defendió, Needham vio pocas pruebas); por eso la voz dice solo «gears». Los errores se acumulan con el camino.",
+  "Nota: la escena de la prueba delante de la corte (izquierda, derecha, vuelta entera) enseña cómo funciona el carro; la fuente solo dice que lo construyó y funcionó."
+ ]
+}

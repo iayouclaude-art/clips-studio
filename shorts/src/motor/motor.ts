@@ -331,7 +331,7 @@ export class Motor {
     const W = this.W;
     const H = this.H;
     const noche = t.hora === 'noche';
-    const interior = t.lugar === 'salon' || t.lugar === 'carcel' || t.lugar === 'casa' || t.lugar === 'sala' || t.lugar === 'turco' || t.lugar === 'ceca' || t.lugar === 'pizza' || t.lugar === 'hoy' || t.lugar === 'mapas' || t.lugar === 'museo' || t.lugar === 'buhardilla' || t.lugar === 'metro' || t.lugar === 'portal' || t.lugar === 'libreria';
+    const interior = t.lugar === 'salon' || t.lugar === 'carcel' || t.lugar === 'casa' || t.lugar === 'sala' || t.lugar === 'turco' || t.lugar === 'ceca' || t.lugar === 'pizza' || t.lugar === 'hoy' || t.lugar === 'mapas' || t.lugar === 'museo' || t.lugar === 'buhardilla' || t.lugar === 'metro' || t.lugar === 'portal' || t.lugar === 'libreria' || t.lugar === 'corte' || t.lugar === 'taller';
     const tono = noche ? (interior ? [255, 205, 140] : [190, 210, 255]) : t.hora === 'atardecer' ? [255, 190, 120] : [255, 236, 190];
     g.save();
     g.globalCompositeOperation = 'lighter';
@@ -455,14 +455,17 @@ export class Motor {
       const build = ficha.p.build ?? 'adult';
       const alto = ESTATURA[build];
       // posición: los que caminan van de (x,z) a (hastaX,hastaZ) a velocidad constante (siguen durante el fundido)
-      const mueve = SE_MUEVE.includes(a.accion) && (a.hastaX !== undefined || a.hastaZ !== undefined);
+      const orb = a.orbita;
+      const mueve = SE_MUEVE.includes(a.accion) && (a.hastaX !== undefined || a.hastaZ !== undefined || !!orb);
       const u = Math.max(0, (f - t.a) / dur);
       const x1 = a.hastaX ?? a.x;
       const z1 = a.hastaZ ?? a.z;
-      const x = mueve ? a.x + (x1 - a.x) * u : a.x;
-      const z = mueve ? a.z + (z1 - a.z) * u : a.z;
-      const mx = x1 - a.x;
-      const mz = z1 - a.z;
+      const angO = orb ? (orb.w !== undefined ? orb.a0 + orb.w * (f / fps) : orb.a0 + ((orb.a1 ?? orb.a0) - orb.a0) * u) : 0;
+      const girO = orb ? Math.sign(orb.w ?? (orb.a1 ?? orb.a0) - orb.a0) : 0;
+      const x = orb ? orb.cx + orb.r * Math.cos(angO) : mueve ? a.x + (x1 - a.x) * u : a.x;
+      const z = orb ? orb.cz + orb.r * Math.sin(angO) : mueve ? a.z + (z1 - a.z) * u : a.z;
+      const mx = orb ? -Math.sin(angO) * girO : x1 - a.x;
+      const mz = orb ? Math.cos(angO) * girO : z1 - a.z;
       const len = Math.hypot(mx, mz);
       const lat = len > 1e-3 ? (mx * right.x + mz * right.z) / len : 0;
       // al caer o tumbarse, la cabeza va hacia el centro del cuadro (si no, el cuerpo sale de la imagen)
@@ -532,6 +535,7 @@ export class Motor {
         mira: mueve && !deLado ? 0 : mueve ? dir : miraC,
         dir,
         deLado,
+        paso: a.paso,
       });
       const d = cam.position.distanceTo(new THREE.Vector3(x, alto * 0.8, z));
       const size = tier(d);

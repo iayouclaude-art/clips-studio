@@ -57,6 +57,8 @@ export interface EntradaPose {
   /** si se desplaza: hacia qué lado de la pantalla (+1 derecha) y si va sobre todo de lado (perfil) */
   dir: number;
   deLado: boolean;
+  /** velocidad de los pasos en 'corro' */
+  paso?: number;
 }
 
 /** Pose de un personaje en un cuadro */
@@ -189,6 +191,18 @@ export function poseDe(e: EntradaPose): PoseCuadro {
       arms(izq ? { l: punch, r: guard } : { l: guard, r: punch });
       front.tilt = q((izq ? -1 : 1) * 4 * golpe, 0.05);
       out.dx = 0.02 * Math.sin(t * 4.4);
+      break;
+    }
+    case 'corro': {
+      // de la mano con los de al lado: brazos abiertos en cruz y las piernas a su ritmo (el de fuera corre)
+      const k = e.paso ?? 1;
+      front.mode = k > 1.6 ? 'march' : 'stroll';
+      front.phase = q(fr(t * 0.95 * k), 1 / 240);
+      front.lift = 50 + 14 * k;
+      front.look = q(0.4 * mira, 0.02);
+      const b = 4 * Math.sin(t * 5 * k);
+      arms({ l: [84 + b, 92 - b], r: [84 - b, 92 + b] });
+      out.lift = k > 1.6 ? 0.05 * Math.abs(Math.sin(t * 0.95 * k * TAU)) : 0;
       break;
     }
     case 'bailar': {
