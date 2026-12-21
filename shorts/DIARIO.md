@@ -207,7 +207,9 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
 ## 5. Render (unas 2–3 h con desenfoque de movimiento)
 Renderizar desde una copia congelada para poder seguir editando `src/` mientras tanto:
 `rm -rf /home/user/render_<id> && mkdir -p /home/user/render_<id> && cp -r src herramientas package.json tsconfig.json /home/user/render_<id>/ && cp -rL public /home/user/render_<id>/ && ln -s $PWD/node_modules /home/user/render_<id>/node_modules`
-`cd /home/user/render_<id> && TEMP=/home/user/tmp TMP=/home/user/tmp nohup bash herramientas/render_trozos.sh <Comp> <total> 300 > out_render.log 2>&1 &`
+`cd /home/user/render_<id> && TEMP=/home/user/tmp TMP=/home/user/tmp nohup bash herramientas/render_paralelo.sh <Comp> <total> 80 4 > out_render.log 2>&1 &`
+(desde el 21-12-2026: cuatro Chrome a la vez, uno por núcleo. `render_trozos.sh` abre uno solo y su proceso gráfico
+únicamente llena un núcleo de los cuatro).
 Al terminar, copiar `out/<Comp>_mudo.mp4` al proyecto y borrar `/home/user/tmp/remotion-webpack-bundle-*`.
 
 ## 6. Sonido, subtítulos y montaje
