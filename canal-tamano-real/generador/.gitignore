@@ -1,0 +1,24 @@
+node_modules/
+salida/
+audio/*.wav
+audio/*.mp3
+# Copias de node_modules (se regeneran con: npm run web)
+web/flags/
+web/fonts/
+web/*.min.js
+web/countries-*.json
+# Generados por prepara.js
+web/guion.json
+__pycache__/
+# Vídeo «caben»: voces y datos generados
+caben/audio/*.wav
+web/caben-datos.json
+web/caben-linea.json
+# Vídeo «estados»: voces y datos generados
+estados/audio/*.wav
+web/estados-datos.json
+web/estados-linea.json
+# Vídeo «perdido»: voces y datos generados
+perdido/audio/*.wav
+web/perdido-datos.json
+web/perdido-linea.json
