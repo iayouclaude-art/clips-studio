@@ -119,16 +119,14 @@ def viveza(a, texto):
     return mel + 0.15 * ritmo
 
 
-def acelera(a, vel, st=0.0):
-    """Más ritmo sin cambiar el tono (Rubber Band, motor R3). Con «st», además sube el tono esos semitonos
-    conservando los formantes (la voz suena más clara, no a ardilla)."""
-    if abs(vel - 1) < 1e-3 and abs(st) < 1e-3:
+def acelera(a, vel):
+    """Más ritmo sin cambiar el tono (Rubber Band, motor R3)."""
+    if abs(vel - 1) < 1e-3:
         return a
     with tempfile.TemporaryDirectory() as d:
         i, o = os.path.join(d, 'i.wav'), os.path.join(d, 'o.wav')
         sf.write(i, a, SR)
-        tono = [f'-p{st}', '-F'] if abs(st) >= 1e-3 else []
-        subprocess.run(['rubberband', '-q', '-3', f'-T{vel}', *tono, i, o], check=True, capture_output=True)
+        subprocess.run(['rubberband', '-q', '-3', f'-T{vel}', i, o], check=True, capture_output=True)
         b, _ = sf.read(o, dtype='float32')
     return b
 

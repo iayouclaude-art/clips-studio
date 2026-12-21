@@ -22,14 +22,16 @@ if not os.path.isdir(DISENO):
 
 # Narrador de curiosidades: joven, mexicano, tono medio (nada grave), con energía y pausas de intriga.
 INSTRUCCION = ('Young male narrator in his late twenties, native Mexican Spanish accent. Bright, clear, '
-               'medium-pitched voice, not deep at all. Energetic and curious storytelling tone like a popular '
-               'fun-facts YouTube channel, fast pace, expressive intonation with dramatic pauses, friendly and smiling.')
+               'medium-pitched voice, not deep at all. Very natural and human, relaxed but energetic, speaks fast '
+               'with a quick rapid-fire rhythm like a viral fun-facts YouTube Shorts narrator, curious and amazed '
+               'tone, expressive intonation, friendly and smiling.')
 TEXTO = ('¿Sabías que hay un país entero que cabe dentro de una sola ciudad? Pues sí… y no es el que estás pensando. '
          'Hoy vamos a comparar mapas de verdad, a tamaño real. ¡Y el resultado te va a volar la cabeza!')
-SEMILLA = 11  # la toma elegida entre varias: tono medio (~170 Hz), mucha melodía y Whisper la entiende entera
+SEMILLA = 37  # la toma elegida entre varias: tono medio (~170 Hz), la más expresiva, rápida y Whisper la entiende entera
 
 if __name__ == '__main__':
-    m = Qwen3TTSModel.from_pretrained(DISENO, device_map='cpu', dtype=torch.float32)
+    m = Qwen3TTSModel.from_pretrained(DISENO, device_map='cpu', dtype=torch.bfloat16)
+    m.model.speech_tokenizer.model.float()  # el códec que hace la onda, en float32
     torch.manual_seed(SEMILLA)
     w, sr = m.generate_voice_design(text=TEXTO, language='Spanish', instruct=INSTRUCCION)
     sf.write(os.path.join(HERE, 'refs', 'narrador_qwen.wav'), np.asarray(w[0], dtype=np.float32), sr)

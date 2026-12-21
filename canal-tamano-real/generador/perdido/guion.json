@@ -241,10 +241,22 @@
  "voces_qwen": {
   "n": {
    "ref": "narrador_qwen",
+   "lang": "es"
+  },
+  "mes": {
+   "diseno": "Funny young man from Sonora in northern Mexico with a strong norteño Mexican accent, slightly high-pitched cartoonish voice, offended and sarcastic, exaggerated comedic delivery, natural and human.",
    "lang": "es",
-   "vel": 1.12,
-   "st": 1.0,
-   "tono_min": 150
+   "tono": [170, 320]
+  },
+  "es": {
+   "diseno": "Spanish man in his forties from Madrid with a strong Castilian Spanish accent from Spain. Deep, low-pitched male voice. Speaks with ironic disbelief, mocking and amused, not shouting, natural and human.",
+   "lang": "es",
+   "tono": [100, 190]
+  },
+  "mx": {
+   "diseno": "Mexican man in his forties from Mexico City with a strong chilango accent. Male voice, medium pitch. Playful, proud and cocky like a video game final boss, relaxed and smiling, natural and human.",
+   "lang": "es",
+   "tono": [100, 190]
   }
  },
  "segmentos": [

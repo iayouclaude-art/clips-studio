@@ -29,7 +29,7 @@
     "estados:miniaturas": "mkdir -p estados/salida && node captura.js \"estados.html?mini=a\" 1920 1080 estados/salida/mini-a.png && ffmpeg -loglevel error -y -i estados/salida/mini-a.png -vf scale=1280:720:flags=lanczos -q:v 2 ../entregables/miniatura-estados-A.jpg && node captura.js \"estados.html?mini=b\" 1920 1080 estados/salida/mini-b.png && ffmpeg -loglevel error -y -i estados/salida/mini-b.png -vf scale=1280:720:flags=lanczos -q:v 2 ../entregables/miniatura-estados-B.jpg",
     "estados": "npm run web && npm run estados:voz && npm run estados:datos && npm run estados:render && npm run estados:audio && npm run estados:monta && npm run estados:miniaturas",
     "perdido:voz": "PROYECTO=perdido /opt/cbx/bin/python caben/voz_cbx.py && npm run perdido:narrador",
-    "perdido:narrador": "PROYECTO=perdido PYTHONPATH=/opt/qwpk /opt/cbx/bin/python caben/voz_qwen.py",
+    "perdido:narrador": "PROYECTO=perdido PYTHONPATH=/opt/qwpk MALLOC_ARENA_MAX=2 /opt/cbx/bin/python caben/voz_qwen.py",
     "perdido:datos": "PROYECTO=perdido node estados/prepara.js",
     "perdido:render": "PAGINA=\"estados.html?proy=perdido\" node render.js --workers 3 --salida perdido/salida/video_mudo.mp4 --eventos perdido/audio/eventos.json",
     "perdido:audio": "PROYECTO=perdido python3 estados/audio.py",
