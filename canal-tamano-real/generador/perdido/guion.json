@@ -257,6 +257,61 @@
    "diseno": "Mexican man in his forties from Mexico City with a strong chilango accent. Male voice, medium pitch. Playful, proud and cocky like a video game final boss, relaxed and smiling, natural and human.",
    "lang": "es",
    "tono": [100, 190]
+  },
+  "va": {
+   "diseno": "Kind elderly Italian priest from the Vatican speaking Spanish with a strong Italian accent. Low-pitched male voice, not shouting, surprised and offended. Funny character, natural and human, not robotic.",
+   "lang": "es",
+   "tono": [95, 190]
+  },
+  "mc": {
+   "diseno": "Elegant young French woman from Monaco speaking Spanish with a strong French accent. Female voice, dramatic and relieved. Comedic cartoon character, natural and human, not robotic.",
+   "lang": "es",
+   "tono": [170, 380]
+  },
+  "ch": {
+   "diseno": "Swiss man speaking Spanish with a strong Swiss German accent. Low-pitched male voice, not shouting, polite but annoyed. Funny character, natural and human, not robotic.",
+   "lang": "es",
+   "tono": [95, 190]
+  },
+  "gb": {
+   "diseno": "British man from London with a posh English accent. Low-pitched male voice, not shouting, outraged and sarcastic. Funny character, natural and human, not robotic.",
+   "lang": "en",
+   "tono": [95, 190]
+  },
+  "it": {
+   "diseno": "Italian man in his fifties speaking Spanish with a strong Italian accent. Deep, low-pitched male voice, relieved, says it calmly with a big sigh of relief, not shouting. Funny character, natural and human, not robotic.",
+   "lang": "es",
+   "tono": [95, 190]
+  },
+  "pl": {
+   "diseno": "Young Polish woman speaking Spanish with a Polish accent. Female voice, shocked and indignant. Comedic cartoon character, natural and human, not robotic.",
+   "lang": "es",
+   "tono": [170, 380]
+  },
+  "de": {
+   "diseno": "German man speaking Spanish with a strong German accent. Low-pitched male voice, not shouting, strict and indignant. Funny character, natural and human, not robotic.",
+   "lang": "es",
+   "tono": [95, 190]
+  },
+  "cal": {
+   "diseno": "Laid-back young Californian surfer guy with a Californian American accent. Low-pitched male voice, not shouting, confused and surprised. Funny character, natural and human, not robotic.",
+   "lang": "en",
+   "tono": [95, 190]
+  },
+  "tx": {
+   "diseno": "Big confident Texan cowboy with a thick Southern Texas drawl. Deep but friendly male voice, proud and boastful. Comedic cartoon character, natural and human, not robotic.",
+   "lang": "en",
+   "tono": [80, 200]
+  },
+  "dz": {
+   "diseno": "Young Algerian woman speaking Spanish with a North African French accent. Female voice, relieved and amused. Comedic cartoon character, natural and human, not robotic.",
+   "lang": "es",
+   "tono": [170, 380]
+  },
+  "us": {
+   "diseno": "Confident American man with a General American accent. Male voice, smug and teasing. Comedic cartoon character, natural and human, not robotic.",
+   "lang": "en",
+   "tono": [95, 190]
   }
  },
  "segmentos": [

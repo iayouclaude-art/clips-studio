@@ -23,14 +23,14 @@ DESCRIPCIÓN
 CAPÍTULOS
 0:00 Si tu país es más pequeño que lo que perdió México… desaparece
 0:30 La regla y la isla Clipperton
-1:06 La Mesilla: 79 países de golpe
-1:37 Utah y Nevada
-2:14 Arizona y Nuevo México
-2:38 Centroamérica contra California
-3:18 Texas se come a España
-3:51 Todo lo que perdió con Estados Unidos
-4:26 Jefe final: el México de 1822
-4:46 Los 6 países que sobreviven
+1:08 La Mesilla: 79 países de golpe
+1:40 Utah y Nevada
+2:18 Arizona y Nuevo México
+2:44 Centroamérica contra California
+3:27 Texas se come a España
+4:00 Todo lo que perdió con Estados Unidos
+4:36 Jefe final: el México de 1822
+4:55 Los 6 países que sobreviven
 
 CÓMO LO HICIMOS
 Cada ronda, un territorio compara su superficie con la de todos los países que siguen vivos y elimina a los que son más pequeños. Territorios y países se dibujan con su forma y su tamaño reales, a la misma escala, en una proyección que conserva las superficies. Algunos se salvan por muy poquito: Mónaco aguanta contra Clipperton por 0,3 km², y California y Centroamérica se diferencian en solo 75 km².
@@ -48,7 +48,7 @@ FUENTES
 • Contornos: Natural Earth (dominio público). Las fronteras históricas son aproximadas: se dibujan con los estados actuales de EE. UU. y los cursos de los ríos Gila y Arkansas.
 • Superficies: Oficina del Censo de EE. UU. (superficie total de cada estado); INEGI para México; datos oficiales de cada país (CIA World Factbook y oficinas nacionales de estadística) para el resto. Cada fuente da cifras algo distintas para los territorios históricos.
 • Países: los 193 miembros de la ONU (sin México), más el Vaticano y Palestina.
-• Voces sintéticas: narrador, México, La Mesilla y España con Qwen3-TTS (voces diseñadas, Apache 2.0); resto de personajes con Chatterbox y Kokoro-82M. Acentos: Google, Crowdsourced Latin American Spanish speech data sets (OpenSLR 61, 71 y 72; CC BY-SA 4.0).
+• Voces sintéticas: narrador y personajes con Qwen3-TTS (voces diseñadas, Apache 2.0); Argentina, Uruguay, Chile, Colombia y Panamá con Chatterbox (MIT) y acentos de Google, Crowdsourced Latin American Spanish speech data sets (OpenSLR 61, 71 y 72; CC BY-SA 4.0).
 
 Comenta qué territorio se comió a tu país. 🗺️
 
