@@ -22,6 +22,9 @@ muñeco en grande, simple, con expresión graciosa y sobre un color liso (Ricks 
 los vídeos, con bicornio, cara de «uy» y gota de sudor, sobre amarillo anaranjado. Variantes:
 `foto_perfil_sonrisa.png` y `foto_perfil_morado.png`. Versiones anteriores: `perfil_personaje_*.png`,
 `perfil_reloj.png`, `perfil_CC_800.png`.
+Segunda tanda (el usuario pidió otra): `FOTO_PERFIL_rey.png` (rey con corona y bigote, cara de susto, sobre
+azul; la recomendada), `foto_perfil_soldado_mareado.png` (soldado con casco griego y ojos de espiral, sobre verde) y
+`foto_perfil_silbando.png` (tricornio, silbando como si nada, sobre rosa).
 
 ## Descripción del canal
 (21-12-2026; sin fuentes ni créditos, como las descripciones de los vídeos)
