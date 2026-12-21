@@ -15,9 +15,14 @@ Alternativas libres: «True Absurdities» (`@TrueAbsurdities`) y «History Nonse
 Hay canales pequeños con nombres parecidos.
 
 ## Logo (foto de perfil)
-`entregas/canal/perfil_CC_800.png` (21-12-2026, elegido por el usuario: solo las letras «CC», sin personaje):
-800x800, fondo amarillo con rayos, «CC» blanco con contorno ciruela y la segunda C torcida. Se lee bien en el círculo.
-Antes: `logo_1_amarillo.png`, `logo_2_rojo.png` y `logo_3_azul.png`.
+21-12-2026, después de mirar las fotos de perfil de canales de dibujos explicativos como Ricks Clips (Drew Durnil,
+Sam O'Nella Academy, AumSum, Simple History, The Infographics Show, History Matters): o una sola letra grande sobre
+color liso, o la cara del muñeco del canal en grande sobre un color vivo. Propuestas en `entregas/canal/` (800x800):
+- `perfil_personaje_amarillo.png` (recomendada) y `perfil_personaje_azul.png`: la cara de un muñeco del canal con
+  bicornio, sonrisa y gota de sudor («torpe»), dibujado con el motor de los vídeos, sobre fondo liso.
+- `perfil_reloj.png`: un reloj de arena con cara de «¡uy!» que se cae y pierde arena, sobre naranja (History Matters
+  usa un reloj de arena plano sobre verde azulado: por eso aquí es un personaje y otro color).
+- `perfil_CC_800.png`: solo las letras «CC» (primera versión).
 
 ## Descripción del canal
 (21-12-2026; sin fuentes ni créditos, como las descripciones de los vídeos)
