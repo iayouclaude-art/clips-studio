@@ -77,19 +77,49 @@ Style: Palabra,Clips Sub Black,106,&H00FFFFFF,&H00FFFFFF,&H00141414,&H96000000,0
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
-# grupos de 1-2 palabras: se junta una palabra corta con la siguiente si no termina en puntuación y caben
-grupos = []
-i = 0
-while i < len(pal):
-    g = [i]
-    w = pal[i]['w']
-    if i + 1 < len(pal) and not re.search(r'[.,;:?!…]["”]?$', w):
-        nx = pal[i + 1]['w']
-        if (len(w) <= 3 or len(nx) <= 3) and len(w) + 1 + len(nx) <= MAXC and pal[i + 1]['t0'] - pal[i]['t1'] < 0.25:
-            g.append(i + 1)
-    grupos.append(g)
-    i = g[-1] + 1
+# Grupos de 1-2 palabras (como la referencia), eligiendo el reparto que mejor se lee en todo el texto. Molesta: lo que dura
+# menos de 6 cuadros (un parpadeo: «They» duraba 2), partir un nombre («Ma | Jun»), acabar en una palabra que pide la
+# siguiente («swear a | cart»), una palabra muy corta sola y los grupos largos. Tres palabras, solo si evitan un parpadeo.
+PIDE = set("""a an the this these those all no to of in on at his her its their my your our and or but with for from by
+as when like if so el la los las un una de en y o con por para su sus mi tu que al del se""".split())
 
+
+def puntos(i, j):
+    """cuánto molesta el subtítulo con las palabras i..j; None si no puede ser"""
+    ws = [pal[k]['w'] for k in range(i, j + 1)]
+    n, largo = len(ws), len(' '.join(ws))
+    for k in range(i, j):
+        if re.search(r'[.,;:?!…]["”]?$', pal[k]['w']) or pal[k + 1]['t0'] - pal[k]['t1'] >= 0.25:
+            return None
+    if n > 1 and largo > 15:
+        return None
+    dura = (pal[j + 1]['t0'] if j + 1 < len(pal) else pal[j]['t1'] + 0.4) - pal[i]['t0']
+    fin = re.sub(r'\W', '', ws[-1]).lower()
+    cierra = re.search(r'[.,;:?!…]["”]?$', ws[-1])
+    c = 0.5
+    c += 4 + 30 * (0.2 - dura) if dura < 0.2 else 0
+    c += 2.5 if n == 3 else 0
+    c += 1.5 if n > 1 and largo > MAXC else 0
+    c += 1 if n == 1 and len(ws[0]) <= 3 and not cierra else 0
+    c += 1 if n == 2 and min(map(len, ws)) > 3 else 0
+    if j + 1 < len(pal) and not cierra:
+        c += 0.8 if fin in PIDE else 0
+        c += 3 if ws[-1][0].isupper() and pal[j + 1]['w'][0].isupper() and len(fin) > 1 else 0
+    return c
+
+
+mejor = [0.0] + [1e9] * len(pal)
+de = [0] * (len(pal) + 1)
+for j in range(len(pal)):
+    for i in range(max(0, j - 2), j + 1):
+        c = puntos(i, j)
+        if c is not None and mejor[i] + c < mejor[j + 1]:
+            mejor[j + 1], de[j + 1] = mejor[i] + c, i
+grupos = []
+j = len(pal)
+while j:
+    grupos.insert(0, list(range(de[j], j)))
+    j = de[j]
 
 class Caras:
     # Lee el vídeo una sola vez (a 1/4 de tamaño) y guarda, cuadro por cuadro, cuánta piel de personaje (beige cálido,
