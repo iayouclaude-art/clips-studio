@@ -920,7 +920,7 @@
    "acc": [
     {
      "a": "hispano",
-     "en": "ni"
+     "en": "^"
     }
    ]
   },
@@ -937,7 +937,8 @@
      "a": "suscribe",
      "en": "suscríbete"
     }
-   ]
+   ],
+   "pre": 0.6
   }
  ],
  "textos": {

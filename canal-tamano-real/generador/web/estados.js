@@ -323,7 +323,7 @@ function prepara() {
   R.forEach((r, i) => {
     r.tr = r.racha ? TRR : TR;
     const sig = R[i + 1];
-    const otros = [...(A.jefe || [])].map((a) => a.t).filter((x) => x > r.t);
+    const otros = [...(A.jefe || []), ...(A.gancho || [])].map((a) => a.t).filter((x) => x > r.t);
     r.fin = Math.min(r.tMundo ?? 1e9, sig ? sig.t : 1e9, ...otros);
     r.siguiente = sig ? sig.t : 1e9;
     const conSalva = !r.racha || r.tSalva != null || (A.versus || []).some((v) => v.e === r.e);
