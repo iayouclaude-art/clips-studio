@@ -15,13 +15,17 @@ Alternativas libres: «True Absurdities» (`@TrueAbsurdities`) y «History Nonse
 Hay canales pequeños con nombres parecidos.
 
 ## Logo (foto de perfil)
-`entregas/canal/logo_1_amarillo.png`, `logo_2_rojo.png` y `logo_3_azul.png`: 800x800, letras 3D «torcidas».
-Se leen bien en el círculo de YouTube.
+`entregas/canal/perfil_CC_800.png` (21-12-2026, elegido por el usuario: solo las letras «CC», sin personaje):
+800x800, fondo amarillo con rayos, «CC» blanco con contorno ciruela y la segunda C torcida. Se lee bien en el círculo.
+Antes: `logo_1_amarillo.png`, `logo_2_rojo.png` y `logo_3_azul.png`.
 
 ## Descripción del canal
-> Real history that sounds fake. Con men, kings, inventors and disasters, told in under 60 seconds with
-> animated cartoons. Every fact is researched, and the sources are in each video's description.
-> New short every day.
+(21-12-2026; sin fuentes ni créditos, como las descripciones de los vídeos)
+> Real history that sounds fake. Soldiers who never got the memo, fake armies made of balloons, the theft that made
+> a painting famous: true stories from the past, told in under 60 seconds with animated cartoons.
+>
+> Every story is real and researched.
+> New Short every day.
 
 ## Fórmula de cada short (de la skill)
 1. Gancho con el dato absurdo en una frase.
