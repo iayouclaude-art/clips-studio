@@ -126,118 +126,6 @@
   "ro": "Rumanía",
   "bd": "Bangladés"
  },
- "voces_cbx": {
-  "n": {
-   "ref": "narrador_curiosity",
-   "lang": "es",
-   "ex": 0.6,
-   "cfg": 0.38,
-   "st": 0,
-   "tomas": 2,
-   "vel": 1.05
-  },
-  "va": {
-   "ref": "nicola",
-   "lang": "es",
-   "st": 0,
-   "ex": 0.45,
-   "cfg": 0.5
-  },
-  "ch": {
-   "ref": "de_hombre",
-   "lang": "es",
-   "st": 3
-  },
-  "pa": {
-   "ref": "co_mujer3",
-   "lang": "es",
-   "st": 2
-  },
-  "uy": {
-   "ref": "uy_hombre",
-   "lang": "es",
-   "st": 3
-  },
-  "gb": {
-   "ref": "george",
-   "lang": "en",
-   "st": 1
-  },
-  "es": {
-   "ref": "es_hombre",
-   "lang": "es",
-   "st": 2
-  },
-  "us": {
-   "ref": "michael",
-   "lang": "en",
-   "st": 2
-  },
-  "ar": {
-   "ref": "ar_hombre",
-   "lang": "es",
-   "st": 3
-  },
-  "mx": {
-   "ref": "mx_hombre",
-   "lang": "es",
-   "st": 2
-  },
-  "mc": {
-   "ref": "siwis",
-   "lang": "es",
-   "st": 3,
-   "cfg": 0.55
-  },
-  "mes": {
-   "ref": "mx_hombre",
-   "lang": "es",
-   "st": 4
-  },
-  "it": {
-   "ref": "nicola",
-   "lang": "es",
-   "st": 3,
-   "ex": 0.7
-  },
-  "pl": {
-   "ref": "pl_mujer",
-   "lang": "es",
-   "st": 2
-  },
-  "de": {
-   "ref": "de_hombre",
-   "lang": "es",
-   "st": 1
-  },
-  "cal": {
-   "ref": "michael",
-   "lang": "en",
-   "st": 4
-  },
-  "tx": {
-   "ref": "michael",
-   "lang": "en",
-   "st": -1,
-   "ex": 0.7
-  },
-  "co": {
-   "ref": "co_hombre6",
-   "lang": "es",
-   "st": 3
-  },
-  "cl": {
-   "ref": "cl_hombre",
-   "lang": "es",
-   "st": 3
-  },
-  "dz": {
-   "ref": "siwis",
-   "lang": "es",
-   "st": 0,
-   "cfg": 0.55
-  }
- },
  "voces_qwen": {
   "n": {
    "ref": "narrador_qwen",
@@ -311,6 +199,31 @@
   "us": {
    "diseno": "Confident American man with a General American accent. Male voice, smug and teasing. Comedic cartoon character, natural and human, not robotic.",
    "lang": "en",
+   "tono": [95, 190]
+  },
+  "pa": {
+   "diseno": "Young Panamanian woman from Panama City with a strong Panamanian Caribbean Spanish accent. Female voice, cheerful but outraged, fast and funny. Comedic cartoon character, natural and human, not robotic.",
+   "lang": "es",
+   "tono": [170, 380]
+  },
+  "uy": {
+   "diseno": "Uruguayan man from Montevideo with a strong rioplatense Uruguayan accent. Low-pitched male voice, not shouting, relaxed and confused. Funny character, natural and human, not robotic.",
+   "lang": "es",
+   "tono": [95, 190]
+  },
+  "co": {
+   "diseno": "Young man from Medellín, Colombia, with a strong paisa Colombian accent. Male voice, not shouting, embarrassed and dramatic. Funny character, natural and human, not robotic.",
+   "lang": "es",
+   "tono": [95, 190]
+  },
+  "cl": {
+   "diseno": "Chilean man from Santiago with a strong Chilean accent, speaks fast. Low-pitched male voice, not shouting, annoyed and complaining. Funny character, natural and human, not robotic.",
+   "lang": "es",
+   "tono": [95, 190]
+  },
+  "ar": {
+   "diseno": "Argentine man from Buenos Aires with a strong porteño rioplatense accent. Low-pitched male voice, not shouting, outraged and dramatic, gesturing. Funny character, natural and human, not robotic.",
+   "lang": "es",
    "tono": [95, 190]
   }
  },

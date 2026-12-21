@@ -34,6 +34,8 @@ const PROY = new URLSearchParams(location.search).get('proy') || 'estados';
 const A = {};
 const EVENTOS = [];
 const POS = {};
+// Pastillas «SE SALVA» del fotograma: los bocadillos se apartan para no taparlas.
+const TAPAR = [];
 let TE = [];                 // [{p, t}] ordenado
 let OV = [];                 // tramos con el mapa oscurecido
 let SACUDIDAS = [];
@@ -760,8 +762,9 @@ function arena(r, t, lay, o = {}) {
       const ts = r.tSalva || r.elim[r.elim.length - 1].t + 0.4;
       const u = clamp((t - ts) / 0.3);
       ctx.save(); ctx.translate(it.x, it.base - it.h - 26); const kk = 0.6 + 0.4 * E.back(u); ctx.scale(kk, kk); ctx.globalAlpha *= u;
-      pastilla(`SE SALVA +${fmtA(r.dif)} km²`, 0, 0, FUENTE(900, 22), COL.verde, '#fff', { al: 'center', h: 44 });
+      const pw = pastilla(`SE SALVA +${fmtA(r.dif)} km²`, 0, 0, FUENTE(900, 22), COL.verde, '#fff', { al: 'center', h: 44 });
       ctx.restore();
+      TAPAR.push({ t, x0: it.x - pw * 0.55, x1: it.x + pw * 0.55, y0: it.base - it.h - 26 - 27, y1: it.base - it.h - 26 + 27 });
     }
     ctx.restore();
   });
@@ -1279,13 +1282,18 @@ function bocadillos(t) {
     const w = Math.max(...lineas.map((l) => ctx.measureText(l).width)) + 48, h = lineas.length * 44 + 30;
     let bx = pos.x - w / 2, by = pos.y - pos.s * 1.6 - h - 34;
     bx = clamp(bx, 20, W - 20 - w); by = clamp(by, bx + w > 1560 ? 200 : 110, H - h - 150);
+    let punta = Infinity;  // hasta dónde baja el pico
+    for (const p of TAPAR) {
+      if (p.t !== t || bx > p.x1 || bx + w < p.x0 || by > p.y1 || by + h + 24 < p.y0) continue;
+      by = Math.max(110, p.y0 - h - 34); punta = p.y0 - 6;  // encima de la pastilla, sin pisarla
+    }
     const ax = clamp(pos.x, bx + 30, bx + w - 30), ay = pos.y - pos.s * 0.9;
     ctx.save();
     ctx.globalAlpha = Math.min(u, v);
     const k = 0.7 + 0.3 * E.back(u);
     ctx.translate(ax, by + h); ctx.scale(k, k); ctx.translate(-ax, -(by + h));
     ctx.shadowColor = 'rgba(5,12,28,0.35)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 6;
-    const tip = Math.max(by + h + 24, Math.min(ay, by + h + 70));
+    const tip = Math.min(punta, Math.max(by + h + 24, Math.min(ay, by + h + 70)));
     ctx.beginPath(); ctx.roundRect(bx, by, w, h, 22);
     ctx.moveTo(ax - 18, by + h - 2); ctx.lineTo(pos.x, tip); ctx.lineTo(ax + 18, by + h - 2);
     ctx.fillStyle = '#fff'; ctx.fill();
@@ -1297,6 +1305,7 @@ function bocadillos(t) {
     lineas.forEach((l, i) => texto(l, bx + w / 2, by + 52 + i * 44, font, COL.tinta, { al: 'center' }));
     ctx.restore();
   }
+  TAPAR.length = 0;
 }
 function subtitulos(t) {
   const s = L.subs.find((x) => t >= x.t0 - 0.05 && t <= x.t1);
