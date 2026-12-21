@@ -120,6 +120,23 @@ Anécdotas que quedan (rinden menos; solo si falta un tema de arriba):
 | 19 | Charles Ponzi (Boston, 1920) | He promised 50 % profit in 45 days using postage coupons. | ciudad |
 | 20 | The Boston Molasses Flood (1919) | A wave of syrup moved faster than a man could run. | ciudad |
 
+### Propuestas del 21-12-2026 (a la espera de que el usuario elija)
+Pedidas tras enviar tres Shorts del canal de referencia: mismo tipo de historia (un objeto normal que esconde un
+truco), sin repetir ninguna de las suyas. Dos fuentes por historia antes de escribir el guion.
+
+| Título | Gancho (idea) | Ojo con los datos |
+|---|---|---|
+| The Fake Heads That Fooled Alcatraz (1962) | Three prisoners left fake heads in bed, with real human hair. | El FBI dice yeso; otros, jabón y papel. Nunca aparecieron: no afirmar que vivieron ni que murieron. |
+| The Island That Only Moved at Night (1942) | This island only moved at night. It was a warship. | Abraham Crijnssen; la fecha de llegada a Australia varía. |
+| The Lie That Sold You Carrots (1940s) | Carrots don't help you see in the dark. That was a cover story. | No está probado que los alemanes se lo creyeran. |
+| Why France Built a Second Paris (1918) | France built a second Paris so bombers would hit the wrong one. | No se terminó ni se llegó a probar. |
+| The Robber Who Trusted Lemon Juice (1995) | He robbed two banks without a mask because he was wearing lemon juice. | Sin dar el nombre. Dio pie al estudio de Dunning y Kruger (1999). |
+| The Plane Hidden in a Prison Attic (1944) | They built a plane inside a prison. | Colditz; el original nunca voló, la réplica sí. |
+| The Day Sweden Switched Sides (1967) | One Sunday, a whole country changed sides of the road. | Los accidentes bajaron solo un tiempo. |
+| The Bomb Steered by Pigeons (1943) | America paid $25,000 for a bomb steered by pigeons. | Nunca se usó en combate. |
+| The Corpse That Fooled Hitler (1943) | This officer fooled Hitler. He was already dead. | Es la nº 25 de la tabla de arriba. |
+| The Gym Horse That Hid a Tunnel (1943) | Every day they jumped over the same wooden horse. A man was digging inside. | Stalag Luft III. |
+
 Cuando queden menos de 5 pendientes, se añaden historias nuevas con las mismas reglas.
 
 ## Temas que no se usan (ya los hizo el canal de referencia; lista del 13-12-2026)
