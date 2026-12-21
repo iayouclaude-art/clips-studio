@@ -43,7 +43,7 @@ export type Animal = { kind: AnimalKind; fur: string; inner: string };
  *  (positivo = hacia fuera del cuerpo, negativo = cruza por delante), y si la mano va delante del torso */
 /** ángulos del brazo y del antebrazo; el tercero dice por dónde va: true = delante del cuerpo, "encima" = también por encima de la
  *  cabeza ("dedo" y "palma", además, con la mano dibujada), y "cara", "menton", "ojos" y "cruz" llevan la mano a su sitio */
-export type ArmAngles = [number, number, (boolean | "cara" | "menton" | "ojos" | "encima" | "dedo" | "palma" | "cruz")?];
+export type ArmAngles = [number, number, (boolean | "cara" | "menton" | "ojos" | "encima" | "dedo" | "palma" | "cruz" | "punto")?]; // "punto": los dos números son x, y del lienzo donde va la mano
 export type ArmPose = { l?: ArmAngles; r?: ArmAngles };
 type P2 = [number, number];
 
@@ -1299,6 +1299,13 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       }
       if (ap[2] === "cruz") { // brazos cruzados delante del pecho
         arms.push({ pts: [sa(side), [tcx + side * 0.6 * W, S[1] + 0.34 * HH], [tcx - side * 0.24 * W, S[1] + (side < 0 ? 0.2 : 0.33) * HH]], front: true });
+        continue;
+      }
+      if (ap[2] === "punto") { // la mano va a un sitio exacto (cogerse de la mano): codo hacia abajo; si no llega, el brazo se estira
+        const A0 = sa(side), H0 = rotAbout(cabe([ap[0], ap[1]]), -rad(A), [300, hipY]);
+        const dx = H0[0] - A0[0], dy = H0[1] - A0[1], d = Math.hypot(dx, dy) || 1, L = Math.max(L1, d * 0.502), h = Math.sqrt(Math.max(0, L * L - (d * d) / 4));
+        const s = dx < 0 ? -1 : 1; // perpendicular que mira al suelo
+        arms.push({ pts: [A0, [A0[0] + dx / 2 - (s * dy * h) / d, A0[1] + dy / 2 + (s * dx * h) / d], H0], front: false, fuera: side });
         continue;
       }
       const E: P2 = [S[0] + side * L1 * Math.sin(a1), S[1] + L1 * Math.cos(a1)];

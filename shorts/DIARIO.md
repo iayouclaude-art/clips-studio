@@ -214,7 +214,15 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
      `DE[<lugar>]` de `motor/esculturas.ts`. `propia` = luz que da ella (faroles, fuego, noche).
    - Ya hay, para reusar: pino, cerezo, pico, terraza, roca, mata, loto, linterna, león, farol, puerta, pilar, columna con
      dragón, trono, biombo, brasero, llama, escalera, baranda, ruedas, engranajes, banco, estante, flecha y postem (letreros).
-   - Tejados de tejas de verdad: `tejado()` y `tejadillo()` de `mundos/wei.ts`.
+   - Tejados de tejas de verdad: `tejado()` y `tejadillo()` de `mundos/wei.ts` (por debajo, el alero va pintado: `VIENTRE`).
+   - **Dibujo nítido, no colores por vértice** (así se ven los adornos como en la referencia). Hay dos caminos y los dos
+     salen de la misma escultura:
+     - Piezas planas (`PLANAS`: puerta, biombo, ventana): `… esculpir.py puerta --hornear` hace `puerta.jpg` de frente.
+     - Todo lo demás (`TEXTURA`, en puntos por metro): `… esculpir.py <figura> --h 0.0065` desdobla la malla y hornea
+       `<figura>.jpg` (color) y `<figura>_n.jpg` (relieve). **Los tres archivos van siempre juntos** (`.glb`, `.jpg`,
+       `_n.jpg`). Con `--dir out/<video>/tex` se hornean aparte y se copian al final a `public/esculturas/`. Tardan de 4 a
+       55 s cada una. Hace falta `xatlas`: `/opt/voz/venv/bin/pip install xatlas` (contenedor nuevo).
+     - Una figura nueva se apunta en `TEXTURA`: 640–800 si se ve de cerca, 240–420 si es de fondo.
 9. **Nadie atraviesa nada** (norma del usuario). Antes de renderizar, y otra vez si cambia algo:
    `TEMP=/home/user/tmp TMP=/home/user/tmp node herramientas/choques.mjs <Comp> 1` (unos 15 s para todo el vídeo).
    Con la geometría de verdad dice qué pieza 3D o qué personaje corta a cada personaje, en qué cuadros y a qué altura
@@ -236,6 +244,10 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
 14. **Mirar las fotos a tamaño completo** (escala 1) de los primeros planos y no solo la hoja pequeña: las caras borrosas,
     las letras ilegibles y las cejas sobre el casco solo se vieron así. Y contar que nadie salga cortado por la orilla.
 
+- **De la mano** (`accion: corro` + `orbita`): el motor junta solo las manos de cada pareja de vecinos (`manosEnCorro`);
+  el que corre por fuera lleva el brazo libre. En el mapa del suelo, `huellas(..., true)` sigue exactamente los pies.
+- Para que un brazo llegue a un punto justo: tercer valor `"punto"` en `ArmAngles` (`skill/toon.ts`): los dos números son
+  el sitio de la mano en el dibujo, no ángulos.
 - `variante: 0` en `retoques.json` no hace nada (se toma como «sin poner»): usar un múltiplo del número de variantes.
 
 ## 5. Render (unas 2–3 h con desenfoque de movimiento)

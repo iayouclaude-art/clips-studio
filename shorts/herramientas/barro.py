@@ -110,6 +110,28 @@ def espiral(u, v, paso):
     return np.where((r < 0.4) & (r > 0.05), d, paso)
 
 
+def flores(p, cen, nor, rad, giro, grueso=0.02):
+    """flores de cinco pétalos posadas en una superficie: centro, hacia dónde miran, radio y giro de cada una. Devuelve la
+    distancia a la flor más cercana y lo lejos que cae de su centro (0 en el botón, 1 en la punta)"""
+    from scipy.spatial import cKDTree
+
+    pts = np.stack([v.ravel() for v in p], 1)
+    _, i = cKDTree(cen).query(pts)
+    c, m, r = cen[i], nor[i], rad[i]
+    d = pts - c
+    h = (d * m).sum(1)
+    t = d - h[:, None] * m
+    a = np.cross(m, np.where(np.abs(m[:, 1:2]) < 0.9, [[0.0, 1.0, 0.0]], [[1.0, 0.0, 0.0]]))
+    a /= np.linalg.norm(a, axis=1, keepdims=True)
+    ro = np.linalg.norm(t, axis=1)
+    an = np.arctan2((t * np.cross(m, a)).sum(1), (t * a).sum(1)) + giro[i]
+    q = np.abs(np.cos(an * 2.5))
+    borde = r * (0.45 + 0.55 * q ** 0.55 - 0.09 * ss(0.93, 1.0, q))  # la muesca en la punta de cada pétalo
+    lam = np.abs(h - 0.35 * ro * ro / r - 0.3 * grueso) - grueso
+    dd = np.maximum((ro - borde) * 0.6, lam)
+    return np.where(np.linalg.norm(d, axis=1) > 2.2 * r, np.maximum(dd, np.linalg.norm(d, axis=1) - 1.4 * r), dd).reshape(p[0].shape).astype(F), (ro / r).reshape(p[0].shape).astype(F)
+
+
 def motas(p, cen, rad, k=0.12, n=4, lejos=0.6):
     """unión blanda de muchas bolas (copas, matas): solo cuentan las n más cercanas"""
     from scipy.spatial import cKDTree

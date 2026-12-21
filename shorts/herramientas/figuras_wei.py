@@ -1,7 +1,7 @@
 # Esculturas del reino de Wei (vídeo 12): palacio, salón, carro, taller y jardín. Las usa esculpir.py.
 import numpy as np
 
-from barro import F, Pieza, cajar, cap, elip, esf, espiral, motas, perfil, poli2, segm2, smax, ss, tira
+from barro import F, Pieza, cajar, cap, elip, esf, espiral, flores, motas, perfil, poli2, segm2, smax, ss, tira
 
 ORO, LACA, JADE, PIEDRA, MADERA, COBRE, HIERRO, PAPEL, FLOR, TRONCO, AZUL, FUEGO1, FUEGO2, FUEGO3, NUBE, SOL, PAN, OSC, BRONCE, TEJA, PETALO, HOJAV = range(22)
 # cada material: hueco, sombra, medio, luz
@@ -699,19 +699,21 @@ def _copasc():
             C.append((cx + a * q * np.cos(t), cy + h * r.uniform(-0.5, 1.0), cz + 0.9 * a * q * np.sin(t)))
             Rr.append(r.uniform(0.20, 0.32) * (0.7 + 0.3 * a))
     C, Rr = np.array(C, F), np.array(Rr, F)
-    for j in range(900):
+    fN = []
+    for j in range(9000):  # las flores: por fuera de la copa y sin pisarse apenas
         i = r.integers(len(C))
         v = r.normal(size=3)
         v /= np.linalg.norm(v)
-        q = C[i] + v * Rr[i] * 1.02
-        if (np.linalg.norm(C - q, axis=1) - Rr).min() > -0.02:
+        q, a = C[i] + v * Rr[i] * 1.03, r.uniform(0.055, 0.095)
+        if (np.linalg.norm(C - q, axis=1) - Rr).min() > -0.02 and (not fC or (np.linalg.norm(np.array(fC) - q, axis=1) - 0.95 * (np.array(fR) + a)).min() > 0):
             fC.append(q)
-            fR.append(r.uniform(0.035, 0.06))
-    return C, Rr, np.array(fC, F), np.array(fR, F)
+            fR.append(a)
+            fN.append(v)
+    return C, Rr, np.array(fC, F), np.array(fR, F), np.array(fN, F), r.uniform(0, 6.28, len(fC)).astype(F)
 
 
 COPASC = [(-1.05, 2.45, 0.2, 0.95), (1.15, 2.6, 0.1, 1.0), (0.05, 3.35, -0.1, 1.15), (-0.75, 3.2, -0.6, 0.8), (0.9, 3.45, 0.4, 0.75), (0.1, 2.55, 0.85, 0.8), (0.3, 2.5, -0.95, 0.8), (0.0, 4.1, 0.1, 0.7)]
-CZ_C, CZ_R, CZ_FC, CZ_FR = _copasc()
+CZ_C, CZ_R, CZ_FC, CZ_FR, CZ_FN, CZ_FG = _copasc()
 
 
 def cerezo(p):
@@ -727,7 +729,10 @@ def cerezo(p):
         P.mas(tira(p, [(0.02, 1.55, 0), (cx * 0.5, (1.6 + cy) / 2 - 0.05, cz * 0.4), (cx, cy, cz)], [0.12, 0.08, 0.035], 0.03), TRONCO, 0.05)
     fino = 0.022 * np.sin(x * 27 + 2 * np.sin(z * 15)) * np.sin(y * 31 + z * 9) * np.sin(z * 26 + x * 7)
     P.mas(motas(p, CZ_C, CZ_R, 0.05) + fino, FLOR)
-    P.mas(motas(p, CZ_FC, CZ_FR, 0.01, 2, 0.3), PETALO)
+    d, u = flores(p, CZ_FC, CZ_FN, CZ_FR, CZ_FG)
+    P.mas(d, PETALO)
+    P.mas(np.maximum(d, u - 0.30) - 0.004, FLOR)
+    P.mas(np.maximum(d, u - 0.15) - 0.008, ORO)
     return P
 
 

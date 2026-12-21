@@ -113,13 +113,22 @@ def estatua(p):
     P.menos(boca, 0.006, HUECO)
     # antebrazo y mano: grande, para que se lea hacia dónde señala
     zm = 0.12
-    P.mas(cap(p, (0.36, 1.06, 0.14), (0.56, 1.075, zm), 0.036, 0.034), ORO)
+    # (21-12-2026: mano 1,28 veces mayor y dedo el doble de gordo; de lejos la tinta se lo comía y parecía un palito negro)
+    P.mas(cap(p, (0.36, 1.06, 0.14), (0.56, 1.075, zm), 0.038, 0.037), ORO)
+    km = 1.28
+    p0, x0, y0, z0 = p, x, y, z
+    x, y, z = p = ((x - 0.55) / km + 0.55, (y - 1.078) / km + 1.078, (z - zm) / km + zm)
+    M = Pieza(x.shape)
+    P, P0 = M, P
     P.mas(elip(p, (0.605, 1.08, zm), (0.062, 0.052, 0.036)), ORO, 0.02)
-    P.mas(tira(p, [(0.64, 1.108, zm), (0.735, 1.118, zm), (0.86, 1.115, zm)], [0.022, 0.0195, 0.0165], 0.006), ORO, 0.012)
+    P.mas(tira(p, [(0.635, 1.106, zm), (0.71, 1.114, zm), (0.792, 1.113, zm)], [0.030, 0.0285, 0.0255], 0.006), ORO, 0.012)
     for i, yy in enumerate((1.077, 1.051, 1.028)):
         l = 0.67 - 0.007 * i
         P.mas(tira(p, [(0.62, yy, zm + 0.004), (l, yy + 0.002, zm + 0.004), (l - 0.012, yy - 0.003, zm - 0.026), (l - 0.045, yy - 0.002, zm - 0.03)], [0.02, 0.0185, 0.0165, 0.015], 0.004), ORO, 0.003)
-    P.mas(tira(p, [(0.585, 1.115, zm - 0.012), (0.635, 1.137, zm - 0.018), (0.69, 1.134, zm - 0.018)], [0.021, 0.019, 0.0155], 0.006), ORO, 0.007)
+    P.mas(tira(p, [(0.585, 1.115, zm + 0.012), (0.635, 1.128, zm + 0.034), (0.675, 1.112, zm + 0.042)], [0.021, 0.019, 0.0165], 0.006), ORO, 0.007)
+    P = P0
+    P.mas(M.d * km, M.m, 0.01)
+    p, x, y, z = p0, x0, y0, z0
     P.mas(np.hypot(np.sqrt((y - 1.075) ** 2 + (z - zm) ** 2) - 0.039, x - 0.545) - 0.008, JADE, 0.003)
     # --- brazo izquierdo: recogido, con un rollo de bambú
     P.mas(tira(p, [(0.0, 1.035, -0.145), (0.06, 0.86, -0.2), (0.19, 0.86, -0.08)], [0.082, 0.075, 0.062], 0.03), ORO, 0.02)
@@ -624,6 +633,8 @@ def _tarea(a):
 
 
 def campo_par(pool, fn, pts):
+    if pool is None:
+        return campo(fn, pts)
     r = pool.map(_tarea, [(fn, q) for q in np.array_split(pts, 16)])
     return np.concatenate([a for a, _ in r]), np.concatenate([b for _, b in r])
 
@@ -666,8 +677,156 @@ def pintar(pool, fn, v, esc):
     return luz, col
 
 
+def _pinta(a):
+    return pintar(None, *a)
+
+
+def pintar_par(pool, fn, v, esc):
+    """pintar, por trozos y en todos los procesos: para millones de puntos"""
+    r = pool.map(_pinta, [(fn, q, esc) for q in np.array_split(v, max(1, len(v) // 40000))], chunksize=1)
+    return np.concatenate([a for a, _ in r]), np.concatenate([b for _, b in r])
+
+
+def a_srgb(im):
+    return np.where(im <= 0.0031308, im * 12.92, 1.055 * np.maximum(im, 1e-6) ** (1 / 2.4) - 0.055)
+
+
+def texturar(pool, fn, esc, partes, den):
+    """el color y el relieve en dos imágenes a la medida de la malla: se desdobla la malla (xatlas) y cada punto de la imagen
+    se lleva a la superficie de verdad y se pinta allí. Así el dibujo sale nítido con los mismos triángulos.
+    den: puntos por metro. Devuelve las partes con coordenadas de imagen en vez de color, y las dos imágenes."""
+    import xatlas
+    from scipy.ndimage import distance_transform_edt
+
+    at = xatlas.Atlas()
+    for v, n, _, f in partes:
+        at.add_mesh(v.astype(np.float32), f.astype(np.uint32), n.astype(np.float32))
+    po = xatlas.PackOptions()
+    po.texels_per_unit = den
+    po.padding = 4
+    po.bilinear = True
+    at.generate(xatlas.ChartOptions(), po, False)
+    W, H = at.width, at.height
+    P, N, hay = np.zeros((H, W, 3)), np.zeros((H, W, 3)), np.zeros((H, W), bool)
+    sal = []
+    for k, (v, n, _, _) in enumerate(partes):
+        vm, ix, uv = at.get_mesh(k)
+        sal.append((v[vm], n[vm], np.stack([uv[:, 0], 1 - uv[:, 1]], 1), ix))
+        T = uv[ix] * np.array([W, H])
+        lo = np.floor(T.min(1) - 0.5).astype(int)
+        s = (np.ceil(T.max(1) - 0.5).astype(int) - lo).max(1) + 1
+        V, Q = v[vm][ix], n[vm][ix]
+        ant = 0
+        for t in (4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096):
+            q = np.flatnonzero((s > ant) & (s <= t))
+            ant = t
+            for b in np.array_split(q, max(1, q.size * t * t // 3000000)) if q.size else ():
+                gx = lo[b, 0][:, None, None] + np.arange(t)[None, None, :]
+                gy = lo[b, 1][:, None, None] + np.arange(t)[None, :, None]
+                A, B, C = (T[b, j][:, None, None, :] for j in range(3))
+                x, y = gx + 0.5 - A[..., 0], gy + 0.5 - A[..., 1]
+                e1, e2 = B - A, C - A
+                det = e1[..., 0] * e2[..., 1] - e1[..., 1] * e2[..., 0]
+                det = np.where(np.abs(det) < 1e-12, 1e-12, det)
+                l1 = (x * e2[..., 1] - y * e2[..., 0]) / det
+                l2 = (e1[..., 0] * y - e1[..., 1] * x) / det
+                l0 = 1 - l1 - l2
+                g = (l0 > -0.02) & (l1 > -0.02) & (l2 > -0.02) & (gx >= 0) & (gx < W) & (gy >= 0) & (gy < H)
+                i, r, c = np.nonzero(g)
+                l = np.stack([l0[i, r, c], l1[i, r, c], l2[i, r, c]], 1)[..., None]
+                X, Y = (gx + 0 * gy)[i, r, c], (gy + 0 * gx)[i, r, c]
+                P[Y, X] = (V[b[i]] * l).sum(1)
+                N[Y, X] = (Q[b[i]] * l).sum(1)
+                hay[Y, X] = True
+    p, n = P[hay], N[hay]
+    n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9
+    for _ in range(3):  # de la malla reducida a la superficie de verdad
+        d, _ = campo_par(pool, fn, p)
+        p = p - n * np.clip(d, -0.01 * esc, 0.01 * esc)[:, None]
+    luz, col = pintar_par(pool, fn, p, esc)
+    i = distance_transform_edt(~hay, return_distances=False, return_indices=True)  # el margen, del color más cercano
+    ims = []
+    for q in (a_srgb(np.clip(col, 0, 1)), luz * 0.5 + 0.5):
+        im = np.zeros((H, W, 3), np.float32)
+        im[hay] = q
+        ims.append(im[i[0], i[1]])
+    print(f'{fn}: imagen de {W} x {H}, {at.chart_count} trozos, {hay.mean() * 100:.0f} % ocupado', flush=True)
+    return sal, ims
+
+
+# puntos por metro de las esculturas que llevan el dibujo en imagen
+TEXTURA = {'carro': 640, 'carroab': 640, 'rueda': 700, 'estatua': 800, 'trono': 420, 'pilar': 260, 'mensula': 260, 'columna': 260, 'farol': 420, 'farolluz': 420, 'cerezo': 190,
+           'engO22': 420, 'engC14': 420, 'engM20': 240, 'engM16': 240, 'engM11': 240, 'flecha': 420, 'postem': 260, 'leon': 280, 'escalera': 180, 'baranda': 240,
+           'aro': 220, 'chiwen': 260, 'ding': 240, 'brasero': 300, 'banco': 240, 'estante': 240, 'linterna': 240}
+
+
+def hornear(pool, fn, esc, caja, px):
+    """el color de la cara de delante, punto a punto, en una imagen: para tallas planas (puertas, biombo, celosías), donde
+    pintar por vértices no da para tanto detalle. Los huecos ya van oscuros y los cantos de arriba a la izquierda, claros."""
+    from scipy.ndimage import distance_transform_edt
+
+    (x0, y0, z0), (x1, y1, z1) = caja
+    w, h = round((x1 - x0) / px), round((y1 - y0) / px)
+
+    def baja(w, h, zs):
+        """de delante atrás hasta tocar la pieza: último sitio fuera y primero dentro de cada punto. Por columnas, que las
+        figuras hechas de paneles solo calculan los que caen cerca"""
+        gx, gy = np.meshgrid(x0 + (np.arange(w) + 0.5) / w * (x1 - x0), y1 - (np.arange(h) + 0.5) / h * (y1 - y0), indexing='ij')
+        gx, gy = gx.ravel(), gy.ravel()
+        fuera, dentro = np.full(gx.size, z1), np.full(gx.size, np.nan)
+        q = np.arange(gx.size)
+        for dz in zs:
+            z = dz[q] if dz.ndim else np.full(q.size, dz)
+            d, _ = campo_par(pool, fn, np.stack([gx[q], gy[q], z], 1))
+            dentro[q[d < 0]] = z[d < 0]
+            fuera[q[d >= 0]] = z[d >= 0]
+            q = q[d >= 0]
+            if not q.size:
+                break
+        return gx, gy, fuera, dentro
+
+    # primero a saltos, para saber por dónde anda la superficie, y luego fino solo ahí
+    from scipy.ndimage import maximum_filter, minimum_filter
+
+    k = 8
+    wb, hb = -(-w // k), -(-h // k)
+    _, _, _, zb = baja(wb, hb, [np.float64(z) for z in np.linspace(z1, z0, 60)[1:]])
+    zb = np.where(np.isfinite(zb), zb, z0).reshape(wb, hb)
+    ii, jj = np.meshgrid(np.arange(w) * wb // w, np.arange(h) * hb // h, indexing='ij')
+    alto = (maximum_filter(zb, 3) + 0.03)[ii, jj].ravel()
+    bajo = (minimum_filter(zb, 3) - 0.02)[ii, jj].ravel()
+    gx, gy, fuera, dentro = baja(w, h, [alto + (bajo - alto) * u for u in np.linspace(0, 1, 11)])
+    ok = np.flatnonzero(np.isfinite(dentro))
+    a, b = fuera[ok], dentro[ok]
+    for _ in range(6):  # …y afinar
+        m = (a + b) / 2
+        d, _ = campo_par(pool, fn, np.stack([gx[ok], gy[ok], m], 1))
+        a, b = np.where(d >= 0, m, a), np.where(d < 0, m, b)
+    n, c = pintar_par(pool, fn, np.stack([gx[ok], gy[ok], (a + b) / 2], 1), esc)
+    L = np.array([-0.52, 0.62, 0.59])
+    c = np.clip(c * np.clip(1 + 0.95 * (n @ L - L[2]), 0.62, 1.4)[:, None], 0, 1)
+    im = np.zeros((w * h, 3))
+    im[ok] = c
+    im = im.reshape(w, h, 3)
+    hay = np.zeros(w * h, bool)
+    hay[ok] = True
+    if not hay.all():  # fuera de la silueta, el color más cercano: si no, se ve un filo negro
+        i = distance_transform_edt(~hay.reshape(w, h), return_distances=False, return_indices=True)
+        im = im[i[0], i[1]]
+    return a_srgb(im.transpose(1, 0, 2))
+
+
+# caja y tamaño del punto de las piezas planas
+PLANAS = {
+    'puerta': (((-1.2, 0.0, -0.05), (1.2, 5.0, 0.13)), 0.00235),
+    'biombo': (((-3.06, 0.0, -0.3), (3.06, 3.54, 0.52)), 0.003),
+    'ventana': (((-0.715, -0.715, -0.04), (0.715, 0.715, 0.15)), 0.0014),
+}
+
+
 def glb(ruta, partes):
-    """partes: lista de (vértices, normales, colores, caras). Posición y color en 16 y 8 bits para que pese poco."""
+    """partes: lista de (vértices, normales, colores, caras); con dos columnas en vez de tres colores, son las coordenadas
+    de la imagen. Color y normales en 16 y 8 bits para que pese poco."""
     buf = b''
     vistas, acc, prim = [], [], []
 
@@ -682,16 +841,19 @@ def glb(ruta, partes):
     for v, n, c, f in partes:
         i0 = len(acc)
         v = v.astype('<f4')
-        c4 = np.concatenate([np.round(np.clip(c, 0, 1) * 65535).astype('<u2'), np.full((len(c), 1), 65535, '<u2')], 1)
+        uv = c.shape[1] == 2
+        c4 = np.round(np.clip(c, 0, 1) * 65535).astype('<u2')
+        if not uv:
+            c4 = np.concatenate([c4, np.full((len(c), 1), 65535, '<u2')], 1)
         n1 = np.concatenate([np.round(np.clip(n, -1, 1) * 127).astype('i1'), np.zeros((len(n), 1), 'i1')], 1)
         acc.append({'bufferView': pon(v, 34962), 'componentType': 5126, 'count': len(v), 'type': 'VEC3', 'min': v.min(0).tolist(), 'max': v.max(0).tolist()})
         vn = pon(n1, 34962)
         vistas[vn]['byteStride'] = 4
         acc.append({'bufferView': vn, 'componentType': 5120, 'normalized': True, 'count': len(n), 'type': 'VEC3'})
-        acc.append({'bufferView': pon(c4, 34962), 'componentType': 5123, 'normalized': True, 'count': len(c), 'type': 'VEC4'})
+        acc.append({'bufferView': pon(c4, 34962), 'componentType': 5123, 'normalized': True, 'count': len(c), 'type': 'VEC2' if uv else 'VEC4'})
         t = ('<u2', 5123) if len(v) < 65536 else ('<u4', 5125)
         acc.append({'bufferView': pon(f.astype(t[0]).ravel(), 34963), 'componentType': t[1], 'count': f.size, 'type': 'SCALAR'})
-        prim.append({'attributes': {'POSITION': i0, 'NORMAL': i0 + 1, 'COLOR_0': i0 + 2}, 'indices': i0 + 3})
+        prim.append({'attributes': {'POSITION': i0, 'NORMAL': i0 + 1, 'TEXCOORD_0' if uv else 'COLOR_0': i0 + 2}, 'indices': i0 + 3})
     while len(buf) % 4:
         buf += b'\0'
     j = {'asset': {'version': '2.0', 'generator': 'esculpir.py'}, 'extensionsUsed': ['KHR_mesh_quantization'], 'extensionsRequired': ['KHR_mesh_quantization'],
@@ -775,6 +937,16 @@ if __name__ == '__main__':
     t0 = time.time()
     esc = PARTES[fn]['esc']
     partes = []
+    if '--hornear' in sys.argv:  # solo la imagen de la cara de delante (piezas de PLANAS)
+        from PIL import Image
+
+        caja, px = PLANAS[fn]
+        with Pool(4) as pool:
+            im = hornear(pool, fn, esc, caja, px)
+        r = arg('--sal', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'esculturas', fn + '.jpg'))
+        Image.fromarray(np.round(np.clip(im, 0, 1) * 255).astype(np.uint8)).save(r, quality=93, subsampling=0)
+        print(r, im.shape[1], 'x', im.shape[0], os.path.getsize(r) // 1024, 'KB', f'{time.time() - t0:.0f} s')
+        sys.exit()
     with Pool(4) as pool:
         for lo, hi, k, tri in PARTES[fn]['cajas']:
             v, f = malla(pool, fn, lo, hi, h0 * k)
@@ -790,8 +962,16 @@ if __name__ == '__main__':
         ver(arg('--ver', ''), partes, vistas)
         print(f'vista previa {time.time() - t0:.0f} s')
     if '--sin-glb' not in sys.argv:
-        d = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'esculturas')
+        d = arg('--dir', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'esculturas'))
         os.makedirs(d, exist_ok=True)
+        if fn in TEXTURA:
+            from PIL import Image
+
+            with Pool(4) as pool:
+                partes, ims = texturar(pool, fn, esc, partes, TEXTURA[fn])
+            for im, s in zip(ims, ('', '_n')):
+                Image.fromarray(np.round(np.clip(im, 0, 1) * 255).astype(np.uint8)).save(os.path.join(d, f'{fn}{s}.jpg'), quality=92, subsampling=0)
+            print(f'imágenes {time.time() - t0:.0f} s')
         r = os.path.join(d, fn + '.glb')
         glb(r, partes)
         print(r, os.path.getsize(r) // 1024, 'KB')

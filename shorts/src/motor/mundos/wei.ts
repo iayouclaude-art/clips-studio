@@ -188,6 +188,103 @@ const LACA = () =>
       }
     }
   });
+/** vientre del alero (w x d metros): cabios verdes de punta dorada sobre tablas rojas, que salen hacia los cuatro lados, y
+ *  artesones en el centro. Se ve desde abajo en cuanto la cámara se acerca a un pabellón */
+const VIENTRE = (w: number, d: number) => {
+  const E = 105; // puntos por metro
+  return ctex(`vientre${w.toFixed(1)}x${d.toFixed(1)}`, Math.round(w * E), Math.round(d * E), (g) => {
+    const W = w * E;
+    const H = d * E;
+    const V = 1.75 * E; // lo que vuela el alero
+    g.fillStyle = '#a02a24';
+    g.fillRect(0, 0, W, H);
+    const cabio = (l: number) => {
+      // un cabio de l puntos, con la punta en y = 0
+      const a = 0.105 * E;
+      g.fillStyle = '#2a0c18';
+      g.fillRect(-a - 4, 0, 2 * a + 8, l);
+      const q = g.createLinearGradient(-a, 0, a, 0);
+      [['0', '#1c5a52'], ['0.3', '#3f9f7c'], ['0.5', '#8fd8a4'], ['0.72', '#33876c'], ['1', '#164640']].forEach(([k, c]) => q.addColorStop(+k, c));
+      g.fillStyle = q;
+      g.fillRect(-a, 0, 2 * a, l);
+      g.fillStyle = '#2a0c18';
+      g.fillRect(-a, 0.27 * E, 2 * a, 4);
+      g.fillStyle = '#efbf4c';
+      g.fillRect(-a, 0, 2 * a, 0.27 * E);
+      g.fillStyle = '#fff0b8';
+      g.fillRect(-a * 0.35, 0, a * 0.5, 0.27 * E);
+      g.fillStyle = '#efbf4c';
+      g.fillRect(-a, 0.8 * E, 2 * a, 0.09 * E);
+    };
+    const lado = (x: number, y: number, giro: number, largo: number) => {
+      g.save();
+      g.translate(x, y);
+      g.rotate(giro);
+      g.beginPath(); // cada lado acaba en la diagonal de la esquina
+      g.moveTo(0, 0);
+      g.lineTo(largo, 0);
+      g.lineTo(largo - V, V);
+      g.lineTo(V, V);
+      g.closePath();
+      g.clip();
+      const n = Math.round(largo / (0.42 * E));
+      for (let k = 0; k < n; k++) {
+        g.save();
+        g.translate(((k + 0.5) * largo) / n, 0);
+        cabio(V);
+        g.restore();
+      }
+      g.restore();
+    };
+    lado(0, 0, 0, W);
+    lado(W, H, PI, W);
+    lado(W, 0, PI / 2, H);
+    lado(0, H, -PI / 2, H);
+    // las cuatro limas, de azul y oro
+    for (const [x, y, sx, sy] of [[0, 0, 1, 1], [W, 0, -1, 1], [0, H, 1, -1], [W, H, -1, -1]]) {
+      for (const [an, c] of [[0.36, '#2a0c18'], [0.28, '#2f62a8'], [0.08, '#efbf4c']] as const) {
+        g.strokeStyle = c;
+        g.lineWidth = an * E;
+        g.beginPath();
+        g.moveTo(x, y);
+        g.lineTo(x + sx * V, y + sy * V);
+        g.stroke();
+      }
+    }
+    // viga de oro y artesones
+    const x0 = V;
+    const y0 = V;
+    const cw = W - 2 * V;
+    const ch = H - 2 * V;
+    g.fillStyle = '#2a0c18';
+    g.fillRect(x0 - 5, y0 - 5, cw + 10, ch + 10);
+    g.fillStyle = '#e6b23e';
+    g.fillRect(x0, y0, cw, ch);
+    const m = 0.22 * E;
+    const nx = Math.max(1, Math.round((cw - m) / (1.15 * E)));
+    const ny = Math.max(1, Math.round((ch - m) / (1.15 * E)));
+    const lx = (cw - m) / nx;
+    const ly = (ch - m) / ny;
+    for (let i = 0; i < nx; i++)
+      for (let j = 0; j < ny; j++) {
+        const x = x0 + m / 2 + i * lx + 9;
+        const y = y0 + m / 2 + j * ly + 9;
+        const a = lx - 18;
+        const b = ly - 18;
+        g.fillStyle = '#2a0c18';
+        g.fillRect(x - 4, y - 4, a + 8, b + 8);
+        g.fillStyle = (i + j) % 2 ? '#2b8a78' : '#2f62a8';
+        g.fillRect(x, y, a, b);
+        const r = Math.min(a, b) * 0.34;
+        for (const [k, c] of [[1.08, '#2a0c18'], [1, '#efbf4c'], [0.8, '#c0342c'], [0.5, '#efbf4c'], [0.24, '#fff0b8']] as const) {
+          g.fillStyle = c;
+          g.beginPath();
+          g.arc(x + a / 2, y + b / 2, r * k, 0, 7);
+          g.fill();
+        }
+      }
+  });
+};
 /** techo de artesones pintados del salón: cuadrados verdes y azules con su medallón dorado y nubes en las esquinas (2 x 2) */
 const ARTESON = () =>
   ctex('artesonWei', 1024, 1024, (g) => {
@@ -579,6 +676,10 @@ function tejado(R: THREE.Object3D, x: number, y: number, z: number, w: number, d
   for (const s of [-1, 1]) ponerEscultura(G, 'chiwen', s * w * 0.32, h - 0.1, 0, 1.25, s > 0 ? 0 : PI, { luz: 0.4, brillo: '#4a5a4a' });
   caja(R, w * 0.94, 0.34, d * 0.86, col(ROJO_OSC), x, y - 0.42, z);
   caja(R, w * 0.95, 0.12, d * 0.88, col(ORO), x, y - 0.5, z);
+  const vt = VIENTRE(w * 0.95, d * 0.88);
+  const vi = mesh(new THREE.PlaneGeometry(w * 0.95 - 0.12, d * 0.88 - 0.12).rotateX(PI / 2), lam(`vientre${w}x${d}`, () => ({ map: vt, emissive: '#ffffff', emissiveMap: vt, emissiveIntensity: 0.2 })), false);
+  vi.position.set(x, y - 0.504, z);
+  R.add(vi);
 }
 /** tejadillo de una tapia recta de largo w (a lo ancho de x) */
 function tejadillo(R: THREE.Object3D, x: number, y: number, z: number, w: number, yaw = 0, fondo = 0.62) {
@@ -908,7 +1009,8 @@ function escena(M: Mundo, v: number) {
     R.add(L);
   }
   if (v === 3 || v === 9) {
-    if (v === 9) huellas(M, -1.75, -0.2, [1.35, 2.7], ['#ffd25a', '#ff4a36'], -1.0, 1.95, 806, 886);
+    // la vuelta de los actores: de -0.9 a 0.75 rad entre los cuadros 805 y 892; la huella nace 0.1 rad antes y va a su paso
+    if (v === 9) huellas(M, -1.35, -0.2, [1.1, 2.2], ['#ffd25a', '#ff4a36'], -1.0, 1.9, 799.73, 899.9, undefined, true);
     return;
   }
   if (v === 8) {
@@ -984,9 +1086,9 @@ const lineal = (t: number, f0: number, f1: number) => {
   return x < 0.12 ? (x * x) / 0.24 / 0.94 : (x - 0.06) / 0.94;
 };
 /** huellas de luz en el suelo que se van dibujando en arco; `pulso` = cuadros en que late la de fuera (cuando la voz la nombra) */
-function huellas(M: Mundo, cx: number, cz: number, radios: number[], cols: string[], a0: number, da: number, f0: number, f1: number, pulso?: [number, number]) {
+function huellas(M: Mundo, cx: number, cz: number, radios: number[], cols: string[], a0: number, da: number, f0: number, f1: number, pulso?: [number, number], seguido = false) {
   radios.forEach((r, i) => {
-    const n = 120;
+    const n = seguido ? 480 : 120;
     const geo = new THREE.RingGeometry(r - 0.075, r + 0.075, n, 1, a0, da).rotateX(PI / 2);
     const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: cols[i], side: THREE.DoubleSide }));
     m.position.set(cx, 0.025, cz);
@@ -996,11 +1098,11 @@ function huellas(M: Mundo, cx: number, cz: number, radios: number[], cols: strin
     luz.layers.set(NOINK);
     M.root.add(luz);
     M.anim.push((t) => {
-      const k = Math.round(n * lineal(t, f0, f1)) * 6;
+      const k = Math.round(n * (seguido ? Math.max(0, Math.min(1, (t / F - f0) / (f1 - f0))) : lineal(t, f0, f1))) * 6;
       geo.setDrawRange(0, k);
       luz.geometry.setDrawRange(0, k);
       if (pulso && i === radios.length - 1) {
-        const q = (t * F - pulso[0]) / (pulso[1] - pulso[0]);
+        const q = (t / F - pulso[0]) / (pulso[1] - pulso[0]);
         (luz.material as THREE.MeshBasicMaterial).opacity = 0.22 + (q > 0 && q < 1 ? 0.5 * Math.sin(q * PI * 3) ** 2 : 0);
       }
     });

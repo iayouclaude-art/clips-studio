@@ -9,8 +9,8 @@
 //  - la cifra importante va discreta arriba del cuadro (como Marks en Alex.tsx).
 // El mismo código sirve para la vista previa del navegador, la exportación a MP4 y el render de PC con Remotion.
 import * as THREE from 'three';
-import { bodyFront, bodySide, fxBurst, fxPuff, fxSplash, fxStars, type Pen } from './skill/toon';
-import { Actor, Fx, Pool, blob, light2D, tier, type Stage } from './skill/troop';
+import { bodyFront, bodySide, fxBurst, fxPuff, fxSplash, fxStars, type ArmAngles, type FrontOpts, type Pen } from './skill/toon';
+import { Actor, Fx, Pool, SU, blob, light2D, tier, type Stage } from './skill/troop';
 import { NOINK } from './skill/ink';
 import { CadenaSkill } from './post';
 import { camAt, insertoEn, velPantalla } from './camara';
@@ -110,6 +110,48 @@ export interface OpcMotor {
 
 /** tiempo de obturación del desenfoque de movimiento, en cuadros (0.5 = media vuelta, como el cine) */
 const OBTURADOR = 0.5;
+
+/** uno de los que van de la mano: su tarjeta, su distancia al centro de la vuelta y sus opciones de dibujo */
+interface EnCorro {
+  i: number;
+  r: number;
+  opts: FrontOpts;
+  rehacer: () => { key: string; draw: (pen: Pen) => void };
+}
+/** de la mano de verdad: cada pareja de vecinos junta las manos en el punto medio entre sus hombros, algo más abajo cuanto
+ *  más cerca están. El punto se lleva al plano de cada tarjeta por el rayo de la cámara: así coinciden siempre en pantalla. */
+function manosEnCorro(L: EnCorro[], puestos: { x: number; y: number; z: number; escala?: number }[], cam: THREE.PerspectiveCamera) {
+  const HOMBRO = 0.13; // del eje del cuerpo al nacimiento del brazo
+  const ALTO = 1.02;
+  const BRAZOS = 0.85; // los dos brazos estirados
+  const eje = (p: { x: number; z: number }) => {
+    const a = Math.atan2(cam.position.x - p.x, cam.position.z - p.z);
+    return { ux: Math.cos(a), uz: -Math.sin(a), nx: Math.sin(a), nz: Math.cos(a) };
+  };
+  for (let k = 0; k + 1 < L.length; k++) {
+    const A = puestos[L[k].i];
+    const B = puestos[L[k + 1].i];
+    const ea = eje(A);
+    const eb = eje(B);
+    const s = (B.x - A.x) * ea.ux + (B.z - A.z) * ea.uz >= 0 ? 1 : -1; // B queda a la derecha (1) o a la izquierda (-1)
+    const ka = A.escala ?? 1;
+    const kb = B.escala ?? 1;
+    const ha = new THREE.Vector3(A.x + s * HOMBRO * ka * ea.ux, A.y + ALTO * ka, A.z + s * HOMBRO * ka * ea.uz);
+    const hb = new THREE.Vector3(B.x - s * HOMBRO * kb * eb.ux, B.y + ALTO * kb, B.z - s * HOMBRO * kb * eb.uz);
+    const M = ha.clone().add(hb).multiplyScalar(0.5);
+    const lado = Math.abs((hb.x - ha.x) * ea.ux + (hb.z - ha.z) * ea.uz);
+    M.y -= 0.42 * Math.sqrt(Math.max(0.01, BRAZOS * BRAZOS - lado * lado));
+    ([[A, ea, L[k].opts, s], [B, eb, L[k + 1].opts, -s]] as const).forEach(([p, e, o, lp]) => {
+      const u = ((p.x - cam.position.x) * e.nx + (p.z - cam.position.z) * e.nz) / ((M.x - cam.position.x) * e.nx + (M.z - cam.position.z) * e.nz);
+      const q = M.clone().sub(cam.position).multiplyScalar(u).add(cam.position);
+      const esc = SU * (p.escala ?? 1);
+      const X = 300 + ((q.x - p.x) * e.ux + (q.z - p.z) * e.uz) / esc;
+      const Y = 975 - (q.y - p.y) / esc;
+      const mano: ArmAngles = [Math.round(X * 10) / 10, Math.round(Y * 10) / 10, 'punto'];
+      o.arms = lp > 0 ? { ...o.arms, r: mano } : { ...o.arms, l: mano };
+    });
+  }
+}
 
 export class Motor {
   /** lienzo final (2D): imagen 3D + fundidos + cifra */
@@ -464,9 +506,10 @@ export class Motor {
     cam.getWorldDirection(fwd);
     const light = light2D(sun, right);
     const st: Stage = { places: [], fx: [] };
-    type Puesto = { key: string; draw: (pen: Pen) => void; x: number; y: number; z: number; mirror: boolean; roll: number; size: [number, number, number]; escala?: number };
+    type Puesto = { key: string; draw: (pen: Pen) => void; x: number; y: number; z: number; mirror: boolean; roll: number; size: [number, number, number]; escala?: number; deLaMano?: boolean };
     const puestos: Puesto[] = [];
     const dur = Math.max(1, t.b - t.a);
+    const corro: EnCorro[] = [];
     const donde = new Map<string, { x: number; z: number; y: number; alto: number }>();
     for (const a of t.actores) {
       const ficha = this.fichas.get(a.personaje);
@@ -572,8 +615,9 @@ export class Motor {
         const opts = { ...pose.side, light, seed: ficha.semilla, blink, ...conSudor };
         puestos.push({ key: `S|${ficha.sig}|${JSON.stringify(opts)}`, draw: (pen) => bodySide(pen, o, opts), x: px, y, z: pz, mirror: dir < 0, roll: pose.roll, size, escala: ks });
       } else {
-        const opts = { ...pose.front, light, seed: ficha.semilla, blink, ...conSudor, ...(lleva !== 'nada' ? { prop: lleva === 'cuadro' ? ('painting' as const) : lleva === 'carta' ? ('letter' as const) : lleva === 'fusil_mano' ? ('rifle_offer' as const) : ('painting_hidden' as const) } : {}) };
-        puestos.push({ key: `F|${ficha.sig}|${JSON.stringify(opts)}`, draw: (pen) => bodyFront(pen, o, opts), x: px, y, z: pz, mirror: false, roll: pose.roll, size, escala: ks });
+        const opts: FrontOpts = { ...pose.front, light, seed: ficha.semilla, blink, ...conSudor, ...(lleva !== 'nada' ? { prop: lleva === 'cuadro' ? ('painting' as const) : lleva === 'carta' ? ('letter' as const) : lleva === 'fusil_mano' ? ('rifle_offer' as const) : ('painting_hidden' as const) } : {}) };
+        puestos.push({ key: `F|${ficha.sig}|${JSON.stringify(opts)}`, draw: (pen) => bodyFront(pen, o, opts), x: px, y, z: pz, mirror: false, roll: pose.roll, size, escala: ks, deLaMano: accion === 'corro' });
+        if (accion === 'corro') corro.push({ i: puestos.length - 1, r: orb ? orb.r : 0, opts, rehacer: () => ({ key: `F|${ficha.sig}|${JSON.stringify(opts)}`, draw: (pen: Pen) => bodyFront(pen, o, opts) }) });
       }
       // sombra de contacto (blob de la skill) bajo los pies, salvo en el aire o tumbado
       if (!SIN_CONTACTO.includes(a.accion) && d < 60 && !a.alzado) blob(st, sun, px, 0, pz, (alto * ks) / 1.68, 1);
@@ -589,6 +633,11 @@ export class Motor {
           st.fx.push({ key: `globo|${a.globo}`, cw: 256, ch: 256, draw: dibujoGlobo(a.globo), x: px + right.x * 0.2 * side, y: y + alto * ks * 1.08 + Math.sin((f / fps) * 3 + ficha.semilla) * 0.03, z: pz + right.z * 0.2 * side, w, h: w });
         }
       }
+    }
+
+    if (corro.length > 1) {
+      manosEnCorro(corro.sort((a, b) => a.r - b.r), puestos, cam);
+      for (const c of corro) Object.assign(puestos[c.i], c.rehacer());
     }
 
     // ---- efectos 2D de la skill (impacto, polvo, estrellas, chapuzón) ----

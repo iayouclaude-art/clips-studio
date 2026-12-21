@@ -220,8 +220,12 @@ export function poseDe(e: EntradaPose): PoseCuadro {
       front.phase = q(fr(t * 0.95 * k), 1 / 240);
       front.lift = 50 + 14 * k;
       front.look = q(0.4 * mira, 0.02);
-      const b = 4 * Math.sin(t * 5 * k);
-      arms({ l: [84 + b, 92 - b], r: [84 - b, 92 + b] });
+      // los brazos que cogen a otro los pone el motor (manosEnCorro); el que corre lleva el libre en alto, dando aspavientos
+      if (k > 1.6) {
+        const b = Math.sin(t * 0.95 * k * TAU);
+        const libre: ArmAngles = [124 + 10 * b, 184 - 24 * b]; // codo fuera y mano arriba: así cabe entera en el cuadro
+        arms({ l: libre, r: libre });
+      }
       out.lift = k > 1.6 ? 0.05 * Math.abs(Math.sin(t * 0.95 * k * TAU)) : 0;
       break;
     }

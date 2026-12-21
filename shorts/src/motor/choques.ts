@@ -17,6 +17,8 @@ export interface Tarjeta {
   mirror: boolean;
   roll: number;
   escala?: number;
+  /** va de la mano de otro: entre ellos las manos se tocan a propósito */
+  deLaMano?: boolean;
 }
 export interface Choque {
   toma: string;
@@ -199,6 +201,7 @@ export class Choques {
       for (let j = i + 1; j < T.length; j++) {
         const a = T[i];
         const b = T[j];
+        if (a.t.deLaMano && b.t.deLaMano) continue;
         if (Math.hypot(a.t.x - b.t.x, a.t.z - b.t.z) > 1.4) continue;
         const ma = this.mascara(a.t);
         const mb = this.mascara(b.t);
