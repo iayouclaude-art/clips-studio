@@ -60,7 +60,8 @@ Cada día se hace la primera historia **pendiente**.
    21-12-2026; entregado el 21-12-2026 (`entregas/carro/`). Voz de Liam hecha con vidIQ (14 créditos). Lugares nuevos
    (`src/motor/mundos/wei.ts`): patio del palacio (10 variantes; la estatua no gira aunque gire el carro; jardín de
    cerezos y cruce con la Gran Muralla), corte del emperador y taller de engranajes. Primer vídeo sin fecha en
-   pantalla, con la letra de subtítulos Work Sans Black y el color nuevo.
+   pantalla, con la letra de subtítulos Work Sans Black y el color nuevo. **v2 (21-12-2026)**, a petición del usuario:
+   todos los escenarios esculpidos (`public/esculturas/`), sudor real y risa sin hoja.
 
 Rechazadas por el usuario (no se hacen): The Great Emu War (Australia, 1932); Why Casino Dice Are See-Through (19-12-2026,
 pidió otro tema «más interesante»).

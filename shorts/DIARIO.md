@@ -202,6 +202,24 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
    Para otro animal (gato, caballo…), dibujarlo allí con el mismo estilo antes de usarlo. El animal entero tiene que
    caber en el cuadro (los de cuatro patas son largos: cámara un poco más lejos).
 
+8. **Escenarios esculpidos: es el nivel que quiere el usuario** (21-12-2026, sobre el vídeo 12: «hazlo todo como los
+   árboles y los leones»). Nada de cajas, cilindros y bolas lisas a la vista: cada objeto que se ve de cerca es una
+   escultura propia.
+   - Se hacen con `herramientas/esculpir.py` (formas en `figuras_wei.py`, ayudas en `barro.py`):
+     `/opt/voz/venv/bin/python herramientas/esculpir.py <figura> --h 0.0065`. Tardan segundos. Sale un `.glb` en
+     `public/esculturas/` (va en git). Con `--h 0.011 --sin-glb --ver x.png` se mira antes.
+   - Para una figura nueva: una función que devuelve una `Pieza`, su entrada en `FIG` y en `PARTES` (caja, celda,
+     triángulos). `Relieve` sirve para tallar tablas (puertas, biombos, paneles) y `cabezad` pone cabezas de dragón.
+   - En la escena: `ponerEscultura(R, nombre, x, y, z, escala, giro, {luz, propia, brillo, sombra})`, y el nombre en
+     `DE[<lugar>]` de `motor/esculturas.ts`. `propia` = luz que da ella (faroles, fuego, noche).
+   - Ya hay, para reusar: pino, cerezo, pico, terraza, roca, mata, loto, linterna, león, farol, puerta, pilar, columna con
+     dragón, trono, biombo, brasero, llama, escalera, baranda, ruedas, engranajes, banco, estante, flecha y postem (letreros).
+   - Tejados de tejas de verdad: `tejado()` y `tejadillo()` de `mundos/wei.ts`.
+9. **Nadie atraviesa nada**: con objetos que giran o personajes montados, sacar fotos cada 6 cuadros de esa toma.
+10. **El sudor va en la cara** (`globo: 'sudor'` ya lo dibuja en la frente y las sienes, resbalando). Y una risa es una
+    risa: sin insertos de papel ni gráficos que la expliquen.
+11. Los efectos `impacto` tapan el pecho del personaje en los primeros planos: quitarlos con `"quitarEfectos": true`.
+
 - `variante: 0` en `retoques.json` no hace nada (se toma como «sin poner»): usar un múltiplo del número de variantes.
 
 ## 5. Render (unas 2–3 h con desenfoque de movimiento)
