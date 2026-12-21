@@ -10,6 +10,8 @@ const MOUTH = "#5a1e28";
 const TONGUE = "#e86e78";
 type C3 = [number, number, number];
 const SH_SKIN: C3 = [0.96, 0.86, 0.84]; // measured shadow/lit ratio on skin heads
+const SH_PALE: C3 = [0.87, 0.84, 0.95]; // cabezas casi blancas: sombra lila, como la referencia
+const shSkin = (c: string): C3 => { const n = parseInt(c.slice(1), 16); return ((n >> 16) & 255) - (n & 255) < 26 && (n & 255) > 215 ? SH_PALE : SH_SKIN; };
 const SH_CLOTH: C3 = [0.64, 0.66, 0.74]; // torsos: lit side -> far side ~0.65
 const SH_FELT: C3 = [0.62, 0.62, 0.7];
 
@@ -30,6 +32,8 @@ export type Outfit = {
   gloves?: string;
   /** ropa de la China antigua: cuello cruzado de la túnica (color de la tira) y coraza de láminas (color del metal) */
   cross?: string; lamellar?: string;
+  /** cenefa del bajo de la túnica, dibujo bordado de la tela (con su color) y borla de jade en la faja */
+  trim?: string; pattern?: "medallones" | "nubes" | "rombos"; patternCol?: string; pendant?: string;
 };
 // [generador] tipos de las extensiones
 export type HairStyle = "short" | "long" | "ponytail" | "curly" | "spiky" | "mohawk" | "bun";
@@ -37,7 +41,9 @@ export type AnimalKind = "cat" | "dog" | "rabbit" | "bear" | "mouse" | "fox" | "
 export type Animal = { kind: AnimalKind; fur: string; inner: string };
 /** pose libre de un brazo: [ángulo del brazo, ángulo del antebrazo] en grados desde la vertical hacia abajo
  *  (positivo = hacia fuera del cuerpo, negativo = cruza por delante), y si la mano va delante del torso */
-export type ArmAngles = [number, number, boolean?];
+/** ángulos del brazo y del antebrazo; el tercero dice por dónde va: true = delante del cuerpo, "encima" = también por encima de la
+ *  cabeza ("dedo" y "palma", además, con la mano dibujada), y "cara", "menton", "ojos" y "cruz" llevan la mano a su sitio */
+export type ArmAngles = [number, number, (boolean | "cara" | "menton" | "ojos" | "encima" | "dedo" | "palma" | "cruz")?];
 export type ArmPose = { l?: ArmAngles; r?: ArmAngles };
 type P2 = [number, number];
 
@@ -210,6 +216,97 @@ const taper = (p: Pen, a: P2, b: P2, wa: number, wb: number, col = INK) => {
   p.poly([[a[0] + nx * wa / 2, a[1] + ny * wa / 2], [b[0] + nx * wb / 2, b[1] + ny * wb / 2],
     [b[0] - nx * wb / 2, b[1] - ny * wb / 2], [a[0] - nx * wa / 2, a[1] - ny * wa / 2]], col, 0);
   p.dot(a[0], a[1], wa / 2, col); p.dot(b[0], b[1], wb / 2, col);
+};
+
+// ---------------- [generador] acabado de la ropa (21-12-2026) ----------------
+// La referencia nunca deja la ropa lisa: se ve el tejido, los pliegues, una cenefa y un hilo de luz junto al contorno.
+/** trazo de pincel: grosor wa al empezar y wb al acabar, siguiendo una curva */
+const pincel = (p: Pen, pts: P2[], wa: number, wb: number, col: string) => {
+  const n = pts.length, A: P2[] = [], B: P2[] = [];
+  pts.forEach((q, i) => {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l, w = (wa + ((wb - wa) * i) / (n - 1)) / 2;
+    A.push([q[0] + nx * w, q[1] + ny * w]); B.push([q[0] - nx * w, q[1] - ny * w]);
+  });
+  p.poly([...A, ...B.reverse()], col, 0);
+};
+const conAlfa = (p: Pen, a: number, fn: () => void) => { const g = p.g; g.save(); g.globalAlpha *= a; fn(); g.restore(); };
+/** contorno metido h unidades hacia dentro (contornos en el sentido del reloj) */
+const dentro = (pts: P2[], h: number): P2[] => {
+  const n = pts.length;
+  return pts.map((q, i) => {
+    const a = pts[(i + n - 1) % n], b = pts[(i + 1) % n], nx = b[1] - a[1], ny = a[0] - b[0], l = Math.hypot(nx, ny) || 1;
+    return [q[0] - (nx / l) * h, q[1] - (ny / l) * h] as P2;
+  });
+};
+/** hilo de luz por dentro del contorno en el lado iluminado y un rebote cálido, más corto, abajo en el contrario */
+const canto = (p: Pen, pts: P2[], col: string, light: number, u: number, h = 5.6) => {
+  const n = pts.length, inn = dentro(pts, h * u);
+  let cx = 0, cy = 0;
+  for (const [x, y] of pts) { cx += x / n; cy += y / n; }
+  const tramo = (dir: number, abre: number, w: number, c: string, alfa: number) => {
+    const sel = inn.map(([x, y]) => Math.cos(Math.atan2(y - cy, x - cx) - dir) > Math.cos(rad(abre)));
+    const k0 = sel.findIndex((s, i) => s && !sel[(i + n - 1) % n]);
+    if (k0 < 0) return;
+    const run: P2[] = [];
+    for (let i = 0; i < n && sel[(k0 + i) % n]; i++) run.push(inn[(k0 + i) % n]);
+    if (run.length > 2) conAlfa(p, alfa, () => p.stroke(run, w * u, c));
+  };
+  const c = Math.cos(light), sx = Math.abs(c) < 0.15 ? -0.4 : c;
+  tramo(Math.atan2(0.12, sx), 34, 1.7, mix(col, "#ffffff", 0.62), 0.85);
+  tramo(Math.atan2(0.75, -sx), 24, 1.5, mix(col, "#ffc48a", 0.55), 0.6);
+};
+/** tejido fino y pliegues que suben desde el bajo; se llama con el recorte de la prenda ya puesto */
+const tela = (p: Pen, col: string, u: number, cx: number, a: number, y0: number, y1: number, pliegues: [number, number][], trama = 0.15) => {
+  if (trama) conAlfa(p, trama, () => { for (let y = y0; y < y1; y += 3.3 * u) p.stroke([[cx - 1.1 * a, y - 1.6 * u], [cx, y + 1.2 * u], [cx + 1.1 * a, y - 1.6 * u]], 0.9 * u, shade(col, 0.42)); });
+  for (const [k, largo] of pliegues) {
+    const xb = cx + k * a, yt = y1 - largo * (y1 - y0), xt = cx + k * a * 0.66;
+    const c = curve([xb, y1 + 2 * u], [xb * 0.52 + xt * 0.48 + k * 3 * u, (y1 + yt) / 2], [xt, yt], 12);
+    conAlfa(p, 0.3, () => pincel(p, c.map(([x, y]) => [x - 4.2 * u, y] as P2), 6.5 * u, 0.8 * u, mix(col, "#ffffff", 0.42)));
+    conAlfa(p, 0.72, () => pincel(p, c, 3.1 * u, 0.7 * u, shade(col, 0.52)));
+  }
+};
+/** curva del bajo de una túnica: recta en el centro y levantada en las esquinas, a `sube` del borde */
+const bajo = (cx: number, a: number, yb: number, sube: number, u: number): P2[] => {
+  const out: P2[] = [];
+  for (let i = -10; i <= 10; i++) { const t = i / 10; out.push([cx + 1.08 * a * t, yb - sube - 9 * u * t * t * t * t - 1.5 * u * t * t]); }
+  return out;
+};
+/** cenefa del bajo con un hilo claro y rombos bordados */
+const cenefa = (p: Pen, col: string, u: number, cx: number, a: number, yb: number, alto = 10) => {
+  const c = bajo(cx, a, yb, (alto / 2 + 3.4) * u, u), claro = mix(col, "#ffe9b0", 0.62);
+  p.band(c, col, alto * u, 1.1 * u);
+  for (const d of [-0.5, 0.5]) conAlfa(p, 0.9, () => p.stroke(c.map(([x, y]) => [x, y + d * (alto - 3) * u] as P2), 0.9 * u, claro));
+  for (let i = 1; i < c.length - 1; i += 2) { const [x, y] = c[i]; p.poly([[x - 3.4 * u, y], [x, y - 2.4 * u], [x + 3.4 * u, y], [x, y + 2.4 * u]], claro, 0); }
+};
+/** dibujo bordado en la tela, al tresbolillo */
+const estampado = (p: Pen, tipo: NonNullable<Outfit["pattern"]>, col: string, u: number, cx: number, a: number, y0: number, y1: number) => {
+  const dx = (tipo === "rombos" ? 15 : 27) * u, dy = (tipo === "rombos" ? 10 : 19) * u;
+  for (let j = 0, y = y0; y < y1; y += dy, j++) for (let i = -4; i <= 4; i++) {
+    const x = cx + (i + (j % 2 ? 0.5 : 0)) * dx;
+    if (Math.abs(x - cx) > 1.15 * a) continue;
+    if (tipo === "medallones") {
+      p.arc(x, y, 7.2 * u, 7.2 * u, 0, 360, 1.3 * u, col);
+      for (let k = 0; k < 4; k++) p.dot(x + 3.3 * u * Math.cos((k * Math.PI) / 2 + Math.PI / 4), y + 3.3 * u * Math.sin((k * Math.PI) / 2 + Math.PI / 4), 1.7 * u, col);
+      p.dot(x, y, 1.2 * u, col);
+    } else if (tipo === "nubes") {
+      for (const [ex, ey, r] of [[-6, 0, 4.2], [0, -3.2, 5.2], [6.4, 0.2, 4]]) p.dot(x + ex * u, y + ey * u, r * u, col);
+      p.stroke([[x - 9 * u, y + 2.8 * u], [x + 11 * u, y + 2.8 * u]], 2.6 * u, col);
+      const claro = mix(col, "#ffe08a", 0.6);
+      p.arc(x, y - 2.8 * u, 2.6 * u, 2.4 * u, 150, 450, 1.1 * u, claro);
+      p.arc(x - 6 * u, y + 0.2 * u, 1.9 * u, 1.7 * u, 150, 440, 1 * u, claro);
+      p.arc(x + 6.4 * u, y + 0.4 * u, 1.8 * u, 1.6 * u, 100, 390, 1 * u, claro);
+    } else p.poly([[x - 2.6 * u, y], [x, y - 1.9 * u], [x + 2.6 * u, y], [x, y + 1.9 * u]], col, 0);
+  }
+};
+/** mechones claros que siguen la cabeza: el pelo negro liso parecía un casco de plástico */
+const mechones = (p: Pen, cx: number, cy: number, a: number, b: number, u: number, col: string, light: number, k0 = 0.52) => {
+  const c = mix(col, "#a99fc4", 0.42), s = Math.cos(light) < 0 ? -1 : 1;
+  for (const [k, ini, fin, w] of [[0.8, 0.08, 0.6, 1.5], [0.56, 0.02, 0.74, 2.1], [0.3, 0.1, 0.62, 1.4], [-0.34, 0.1, 0.5, 1.2]] as [number, number, number, number][]) {
+    const pts: P2[] = [];
+    for (let i = 0; i <= 8; i++) { const t = ini + ((fin - ini) * i) / 8, q = Math.PI * 0.5 * (1 - t); pts.push([cx + s * k * a * Math.cos(q) * 1.02, cy - b * (0.9 * Math.sin(q) + (1 - k0) * 0.1)]); }
+    conAlfa(p, 0.8, () => pincel(p, pts, w * u, 0.5 * u, c));
+  }
 };
 
 // ---------------- contours ----------------
@@ -443,8 +540,7 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
     p.shadedFill(arc, col, mul(col, SH_FELT), light, H.a, 0.35);
     p.poly(arc, null, ow);
     if (o.hat === "hair") {
-      const s = side ? -1 : facing || 1;
-      p.stroke([[cx + s * 10 * u, cut - 30 * u], [cx + s * 2 * u, cut - 12 * u]], 1.2 * u);
+      p.clip(arc, () => mechones(p, cx, hc, H.a, H.b, u, col, light));
     }
     if (o.hat === "cap") {
       const deg = (a * 180) / Math.PI;
@@ -549,8 +645,16 @@ const hairTop = (p: Pen, o: Outfit, H: Blob, cx: number, hc: number, light: numb
   } else if (o.hairStyle === "mohawk") {
     p.poly([[cx - 14 * u, crown + 14 * u], [cx - 10 * u, crown - 34 * u], [cx + 2 * u, crown - 44 * u], [cx + 12 * u, crown - 30 * u], [cx + 14 * u, crown + 14 * u]], col, ow * 0.7);
   } else if (o.hairStyle === "bun") {
+    // moño de hombre de la China antigua: pasador de madera, brillo y cinta en la base
+    if (o.cross) {
+      p.band([[cx - 33 * u, crown - 9 * u], [cx + 33 * u, crown - 19 * u]], "#c98a4a", 3 * u, 1.4 * u, "round");
+      p.ell(cx + 34 * u, crown - 19 * u, 4 * u, 4 * u, "#e8c45a", 1.4 * u);
+    }
     p.shadedFill(ellPts(cx, crown - 14 * u, 22 * u, 20 * u), col, sh, light, 22 * u);
+    const s = Math.cos(light) < 0 ? -1 : 1;
+    for (const [k, w] of [[0.72, 1.6], [0.44, 2], [0.12, 1.3]]) conAlfa(p, 0.8, () => p.arc(cx, crown - 14 * u, 22 * u * k, 16 * u, s < 0 ? 185 : 275, s < 0 ? 262 : 352, w * u, mix(col, "#a99fc4", 0.42)));
     p.ell(cx, crown - 14 * u, 22 * u, 20 * u, null, ow * 0.75);
+    if (o.cross) p.band([[cx - 13 * u, crown + 3.5 * u], [cx, crown + 1.5 * u], [cx + 13 * u, crown + 3.5 * u]], "#c8322c", 5.4 * u, 1.4 * u, "round");
   }
 };
 
@@ -775,8 +879,12 @@ const hatGeneric = (p: Pen, o: Outfit, H: Blob, cx: number, hc: number, light: n
       p.poly(rotPts([[tx - 5 * u, ty], [tx - 22 * u, ty - 0.2 * HH], [tx - 15 * u, ty - 0.4 * HH], [tx + 4 * u, ty - 0.48 * HH], [tx + 24 * u, ty - 0.36 * HH], [tx + 20 * u, ty - 0.16 * HH], [tx + 5 * u, ty]], a, tx, ty), "#d8323a", ow * 0.85);
       for (const k of [-9, 1, 11]) p.stroke(rotPts([[tx + k * 0.2 * u, ty - 0.05 * HH], [tx + k * u, ty - 0.33 * HH]], a, tx, ty), 1.6 * u, "#8a1a24");
       fill(d, col, H.a);
-      p.clip(R(d), () => { for (const k of [-0.34, -0.12, 0.12, 0.34]) p.stroke(R([[cx + k * 0.3 * W, crown - 0.04 * HH], [cx + k * 1.25 * W, yb]]), 1.8 * u, shade(col, 0.6)); });
+      p.clip(R(d), () => { for (const k of [-0.34, -0.12, 0.12, 0.34]) p.stroke(R([[cx + k * 0.3 * W, crown - 0.04 * HH], [cx + k * 1.25 * W, yb]]), 1.8 * u, shade(col, 0.6));
+        const s = Math.cos(light) < 0 ? -1 : 1;
+        conAlfa(p, 0.7, () => pincel(p, R(curve([cx + s * 0.1 * W, crown + 0.03 * HH], [cx + s * 0.28 * W, crown + 0.09 * HH], [cx + s * 0.4 * W, yb - 0.05 * HH])), 2 * u, 5 * u, mix(col, "#ffffff", 0.68)));
+        conAlfa(p, 0.45, () => pincel(p, R(curve([cx - s * 0.2 * W, crown + 0.06 * HH], [cx - s * 0.33 * W, crown + 0.13 * HH], [cx - s * 0.41 * W, yb - 0.05 * HH])), 1.2 * u, 2.4 * u, mix(col, "#ffffff", 0.5))); });
       p.band(R([[cx - 0.55 * W, yb], [cx + 0.55 * W, yb]]), "#e2b03c", 0.07 * HH, 1.7 * u, "round");
+      for (const k of [-0.46, -0.34, -0.22, 0.22, 0.34, 0.46]) { const [rx, ry] = R([[cx + k * W, yb]])[0]; p.dot(rx, ry, 1.9 * u, "#8a5a1c"); p.dot(rx - 0.5 * u, ry - 0.5 * u, 0.9 * u, "#fff0b8"); }
       const [gx, gy] = R([[cx + sx, yb - 0.01 * HH]])[0];
       p.ell(gx, gy, 8 * u, 7 * u, "#c8322c", 1.7 * u);
       p.ell(tx, ty, 6 * u, 5 * u, "#e8c45a", 1.6 * u);
@@ -1004,6 +1112,31 @@ export const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: 
   kid: { a: 112, torso: 0.85, legs: 1.0, tw: 0.72 },
 };
 
+/** [generador] tela de la túnica: dibujo bordado, pliegues, cenefa del bajo y hilo de luz */
+const faldon = (p: Pen, o: Outfit, dp: P2[], cx: number, a: number, chin: number, yb: number, HH: number, u: number, light: number) => {
+  p.clip(dp, () => {
+    if (o.pattern) estampado(p, o.pattern, o.patternCol ?? mix(o.dress!, "#ffffff", 0.24), u, cx, a, chin + 0.66 * HH, yb - (o.trim ? 17 : 6) * u);
+    tela(p, o.dress!, u, cx, a, chin + 0.3 * HH, yb, [[-0.78, 0.66], [-0.42, 0.4], [0.02, 0.3], [0.42, 0.44], [0.8, 0.7]]);
+    if (o.trim) cenefa(p, o.trim, u, cx, a, yb);
+  });
+  canto(p, dp, o.dress!, light, u);
+};
+
+/** [generador] brazo de trazo: curva suave cuando está casi recto y codo redondo cuando se dobla (la curva sola hacía un pico) */
+const brazo = (S: P2, E: P2, H: P2): P2[] => {
+  const a = curve(S, E, H, 16), v1: P2 = [S[0] - E[0], S[1] - E[1]], v2: P2 = [H[0] - E[0], H[1] - E[1]];
+  const l1 = Math.hypot(v1[0], v1[1]) || 1, l2 = Math.hypot(v2[0], v2[1]) || 1;
+  const d = (v1[0] * v2[0] + v1[1] * v2[1]) / (l1 * l2), k = clamp((d + 0.4) / 0.6, 0, 1), w = k * k * (3 - 2 * k);
+  if (w <= 0) return a;
+  const p1 = lerp2(E, S, 0.62), p2 = lerp2(E, H, 0.62), b: P2[] = [];
+  for (let i = 0; i <= 16; i++) {
+    if (i <= 3) b.push(lerp2(S, p1, i / 3));
+    else if (i >= 13) b.push(lerp2(p2, H, (i - 13) / 3));
+    else { const q = (i - 3) / 10, s = 1 - q; b.push([s * s * p1[0] + 2 * s * q * E[0] + q * q * p2[0], s * s * p1[1] + 2 * s * q * E[1] + q * q * p2[1]]); }
+  }
+  return a.map((c, i) => lerp2(c, b[i], w));
+};
+
 export type FrontOpts = {
   phase?: number; expr?: Expr; mode?: "march" | "stroll" | "stand" | "sit" | "fall"; look?: number; blink?: boolean | number; lift?: number;
   prop?: Prop; tilt?: number; headTilt?: number; wave?: number;
@@ -1033,8 +1166,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const torsoBot = mode === "sit" ? sole - 0.2 * HH : sole - Bd.legs * HH + bob;
   const chin = torsoBot - Bd.torso * HH, hc = chin - H.b, crown = hc - H.b, hipY = torsoBot - 0.12 * HH;
   const thick = thickAngle(light), ow = 5 * u;
-  const legCol = mix(o.pants, INK, 0.55), armCol = mix(o.jacket, INK, 0.5), footCol = o.boots;
-  const legW = 5.8 * u, footW = 7.5 * u;
+  const legCol = mix(o.pants, INK, 0.82), footCol = o.boots;
+  const legW = 6.2 * u, footW = 7.8 * u;
   // ---- legs + feet (not rotated) ----
   p.rot = null;
   if (mode === "sit") {
@@ -1077,10 +1210,11 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     asym: 0.04 * facing, rot: 0, noise: 0.006, seed: seed + 7 };
   const tcx = 300 + 3 * u * facing, tcy = torsoBot - T.b, tp = blobPts(tcx, tcy, T);
   const sh = (side: number): P2 => [tcx + side * 0.85 * T.a, chin + 0.12 * HH];
+  const sa = (side: number): P2 => [tcx + side * (dress ? 0.27 * W : 0.72 * T.a), chin + (dress ? 0.17 : 0.2) * HH];
   const hang = (side: number, fwd: number): [P2, P2, P2] => {
-    const S = sh(side), ex = tcx + side * (1.12 * T.a + 4 * u);
-    const hx = ex + side * 3 * u - side * 6 * u * Math.max(0, fwd) + side * 4 * u * Math.max(0, -fwd);
-    return [S, [ex, S[1] + 0.48 * HH], [hx, chin + 1.04 * HH - Math.abs(fwd) * 9 * u]];
+    const S = sa(side), ex = tcx + side * (dress ? 0.57 * W : 1.24 * T.a + 6 * u);
+    const hx = ex - side * (dress ? 15 : 9) * u - side * 6 * u * Math.max(0, fwd) + side * 4 * u * Math.max(0, -fwd);
+    return [S, [ex, S[1] + 0.4 * HH], [hx, chin + 0.94 * HH - Math.abs(fwd) * 9 * u]];
   };
   const sw = mode === "march" || mode === "stroll" ? Math.sin(two * phase) : 0;
   // rifle at the order: butt by the right hip, held by the hanging right hand, muzzle past the crown
@@ -1089,7 +1223,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const R1: P2 = o.spear ? lerp2([300 + 62 * u, 46], [300 + 132 * u, 14], rz) : [300 + 64 * u, crown - 0.32 * HH];
   const dosManos = prop === "painting" || prop === "painting_hidden" || prop === "letter" || prop === "rifle_offer"; // [generador] objetos que se sujetan con las dos manos
   const rifle = (!!o.rifle || !!o.spear) && (mode === "march" || mode === "stand" || mode === "stroll") && !opts.arms?.r && !dosManos; // [generador] con pose libre suelta el fusil
-  type Arm = { pts: [P2, P2, P2]; front: boolean };
+  type Arm = { pts: [P2, P2, P2]; front: boolean; cara?: boolean; mano?: "dedo" | "palma"; fuera?: number };
   const arms: Arm[] = [];
   if (mode === "sit") for (const side of [-1, 1]) {
     if (side === 1 && Array.isArray(prop)) {
@@ -1135,20 +1269,40 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     } else arms.push({ pts: hang(1, sw), front: false });
   }
   if (opts.arms && mode !== "fall" && !dosManos) { // [generador] pose libre de brazos (acciones de la app: señalar, aplaudir…)
-    const L1 = 0.48 * HH, L2 = 0.48 * HH;
+    const L1 = 0.46 * HH, L2 = 0.46 * HH;
+    // la tarjeta mide 600 de ancho: la mano entera tiene que caber dentro (al señalar salía cortada por el borde)
+    const cabe = (q: P2): P2 => [clamp(q[0], 10.5 * u, 600 - 10.5 * u), q[1]];
     arms.length = 0;
     for (const side of [-1, 1] as const) {
       const ap = side < 0 ? opts.arms.l : opts.arms.r;
       if (!ap) { arms.push({ pts: hang(side, side < 0 ? -sw : sw), front: false }); continue; }
+      // el trazo nace dentro del cuerpo (sa) y el codo y la mano se miden desde el hombro de siempre (sh)
       const S = sh(side), a1 = rad(ap[0]), a2 = rad(ap[1]);
+      if (ap[2] === "cara" || ap[2] === "menton" || ap[2] === "ojos") { // la mano va encima de la cara: mejilla (susto), barbilla (pensar) u ojos (llorar)
+        const larga = !!o.beard && !!o.cross;
+        const Hd: P2 = ap[2] === "cara" ? [300 + side * 0.43 * W, hc + 0.4 * H.b] : ap[2] === "ojos" ? [300 + side * 0.27 * W, hc + 0.2 * H.b] : [300 + side * 0.13 * W, chin + (larga ? 0.16 : -0.03) * HH];
+        arms.push({ pts: [sa(side), ap[2] === "menton" ? [tcx + side * 0.66 * W, S[1] + 0.46 * HH] : [tcx + side * 0.7 * W, S[1] + 0.14 * HH], Hd], front: false, cara: true });
+        continue;
+      }
+      if (ap[2] === "cruz") { // brazos cruzados delante del pecho
+        arms.push({ pts: [sa(side), [tcx + side * 0.6 * W, S[1] + 0.34 * HH], [tcx - side * 0.24 * W, S[1] + (side < 0 ? 0.2 : 0.33) * HH]], front: true });
+        continue;
+      }
       const E: P2 = [S[0] + side * L1 * Math.sin(a1), S[1] + L1 * Math.cos(a1)];
-      arms.push({ pts: [S, E, [E[0] + side * L2 * Math.sin(a2), E[1] + L2 * Math.cos(a2)]], front: !!ap[2] });
+      const mano = ap[2] === "dedo" || ap[2] === "palma" ? ap[2] : undefined, encima = !!mano || ap[2] === "encima";
+      arms.push({ pts: [sa(side), E, cabe([E[0] + side * L2 * Math.sin(a2), E[1] + L2 * Math.cos(a2)])], front: !!ap[2] && !encima, cara: encima, mano, fuera: side });
     }
   }
   const drawArm = (a: Arm) => {
-    p.stroke(curve(a.pts[0], a.pts[1], a.pts[2]), 5.2 * u, armCol);
+    p.stroke(brazo(a.pts[0], a.pts[1], a.pts[2]), 6.4 * u); // trazo negro por delante del cuerpo, como la referencia
     if (o.gloves) { p.dot(a.pts[2][0], a.pts[2][1], 8.2 * u); p.dot(a.pts[2][0], a.pts[2][1], 6.2 * u, o.gloves); }
-    else p.dot(a.pts[2][0], a.pts[2][1], 5.5 * u);
+    else p.dot(a.pts[2][0], a.pts[2][1], (a.mano === "palma" ? 7.4 : 6.4) * u);
+    if (a.mano) { // índice en alto o palma abierta con sus dedos
+      const [, E, M] = a.pts, dir = Math.atan2(M[1] - E[1], M[0] - E[0]);
+      const dedo = (gir: number, l: number, w: number) => { const q = dir + rad(gir) * (a.fuera ?? 1); p.stroke([M, [M[0] + l * u * Math.cos(q), M[1] + l * u * Math.sin(q)]], w * u); };
+      if (a.mano === "dedo") { dedo(0, 17, 5); dedo(-62, 9.5, 4.4); }
+      else { for (const g of [-26, -9, 8, 25]) dedo(g, 16.5, 4.2); dedo(-72, 12.5, 4.4); }
+    }
   };
   // behind the body: rifle, sword, arms
   if (rifle && o.spear) {
@@ -1163,37 +1317,71 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     const S0 = sh(-1), S1 = sh(1), cp: P2[] = [[S0[0] - 8 * u, S0[1] - 4 * u], [S1[0] + 8 * u, S1[1] - 4 * u],
       ...([[1.55, 0.32], [0.4, 0.22], [-0.5, 0.26], [-1.6, 0.34]] as P2[]).map(([kx, ky]): P2 => [tcx + kx * T.a, sole - (ky + (o.lamellar ? 0.5 : 0)) * HH])];
     p.gradFill(cp, o.cape, mul(o.cape, SH_CLOTH), light);
+    const yc = Math.max(cp[2][1], cp[5][1]);
+    p.clip(cp, () => {
+      tela(p, o.cape!, u, tcx, 1.62 * T.a, cp[0][1], yc, [[-0.86, 0.82], [-0.6, 0.6], [-0.22, 0.16], [0.16, 0.18], [0.56, 0.6], [0.84, 0.84]]);
+      p.stroke(cp.slice(2).map(([x, y]) => [x, y - 8.5 * u] as P2), 5.2 * u);
+      p.stroke(cp.slice(2).map(([x, y]) => [x, y - 8.5 * u] as P2), 3 * u, "#e2b03c");
+    });
+    canto(p, cp, o.cape, light, u);
     p.inkRing(cp, ow, thick);
   }
   if (o.sword && mode !== "sit") {
     const s0: P2 = [tcx - 0.75 * T.a, torsoBot - 0.2 * HH];
     p.band([s0, [s0[0] - Math.sin(rad(25)) * 0.8 * HH, s0[1] + Math.cos(rad(25)) * 0.8 * HH]], "#c9ccd2", 3 * u, 1.2 * u, "round");
   }
-  for (const a of arms) if (!a.front) drawArm(a);
+  if (o.shield && arms[0] && !arms[0].front && !arms[0].cara) drawArm(arms[0]);
   // torso / dress: shaded fill -> clothing clipped to it -> thick-thin ink ring
   if (dress) {
     const hem = (o.cross ? 0.8 : 0.35) * HH; // [generador] la túnica cruzada acaba por la rodilla: se ven las piernas
     const D: Blob = { a: 0.5 * W * 0.98, b: 0.5 * ((sole - hem) - (chin - 0.2 * HH)), nTop: 2.0, nBot: 3.0, egg: 0.35, asym: 0.03 * facing, rot: 0, noise: 0.006, seed: seed + 9 };
     const dp = blobPts(300, sole - hem - D.b, D);
     p.gradFill(dp, o.dress!, mul(o.dress!, SH_CLOTH), light);
+    faldon(p, o, dp, 300, D.a, chin, sole - hem, HH, u, light);
     p.inkRing(dp, ow, thick);
     const Sw: Blob = { a: 0.37 * W, b: 0.3 * HH, nTop: 2.2, nBot: 2.4, egg: 0.1, asym: 0, rot: 0, noise: 0.006, seed: seed + 8 };
     const sp = blobPts(300, chin + 0.12 * HH, Sw);
     p.gradFill(sp, o.jacket, mul(o.jacket, SH_CLOTH), light);
+    p.clip(sp, () => tela(p, o.jacket, u, 300, Sw.a, chin - 0.1 * HH, chin + 0.42 * HH, [[-0.72, 0.5], [0.72, 0.5]]));
+    canto(p, sp, o.jacket, light, u);
     p.inkRing(sp, ow * 0.9, thick);
     if (o.cross) { // [generador] túnica cruzada (la tira de arriba baja del hombro derecho de la pantalla) y faja con cabo
       const c = o.cross;
       p.clip(sp, () => {
         p.poly([[300 - 0.16 * W, chin - 0.12 * HH], [300 + 0.16 * W, chin - 0.12 * HH], [300, chin + 0.2 * HH]], mix(c, "#ffffff", 0.6), 0);
-        p.band([[300 - 0.3 * W, chin - 0.14 * HH], [300 + 0.16 * W, chin + 0.36 * HH]], c, 7.5 * u, 1.5 * u);
-        p.band([[300 + 0.3 * W, chin - 0.14 * HH], [300 - 0.18 * W, chin + 0.38 * HH]], c, 7.5 * u, 1.5 * u);
+        const hilo = mix(o.trim ?? o.jacket, INK, 0.25);
+        for (const s of [-1, 1]) {
+          const a0: P2 = [300 + s * 0.3 * W, chin - 0.14 * HH], b0: P2 = [300 - s * 0.17 * W, chin + 0.37 * HH];
+          p.band([a0, b0], c, 9 * u, 1.5 * u);
+          for (const d of [-2.6, 2.6]) p.stroke([[a0[0] + d * u, a0[1]], [b0[0] + d * u, b0[1]]], 1.1 * u, hilo);
+        }
       });
     }
     if (o.sash) {
-      const y = chin + 0.4 * HH;
-      p.clip(dp, () => p.band([[300 - 0.6 * W, y], [300 + 0.6 * W, y]], o.sash!, 0.13 * HH, 1.7 * u));
-      p.poly([[300 - 7 * u, y], [300 + 5 * u, y], [300 + 8 * u, y + 0.6 * HH], [300 - 4 * u, y + 0.62 * HH]], o.sash, 1.6 * u);
-      p.ell(300 - u, y, 6.5 * u, 6 * u, mix(o.sash, "#ffffff", 0.35), 1.6 * u);
+      const y = chin + 0.4 * HH, som = shade(o.sash, 0.68);
+      p.clip(dp, () => {
+        p.band([[300 - 0.6 * W, y], [300 + 0.6 * W, y]], o.sash!, 0.13 * HH, 1.7 * u);
+        for (const d of [-0.026, 0.03]) p.stroke([[300 - 0.6 * W, y + d * HH - 1 * u], [300, y + d * HH + 1 * u], [300 + 0.6 * W, y + d * HH - 1 * u]], 1.1 * u, som);
+        conAlfa(p, 0.55, () => p.stroke([[300 - 0.6 * W, y - 0.05 * HH], [300 + 0.6 * W, y - 0.05 * HH]], 1.3 * u, mix(o.sash!, "#ffffff", 0.6)));
+      });
+      const cabo = (x: number, dx: number, l: number) => { // cabo de la faja con pliegue y flecos
+        p.poly([[x - 6 * u, y], [x + 6 * u, y], [x + 7.5 * u + dx, y + l * HH], [x - 6 * u + dx, y + (l + 0.02) * HH]], o.sash!, 1.6 * u);
+        p.stroke([[x, y + 7 * u], [x + 0.9 * dx + 1.5 * u, y + (l - 0.06) * HH]], 1.2 * u, som);
+        for (const k of [-4, 0, 4]) p.stroke([[x + dx + k * u, y + l * HH], [x + dx + k * 1.15 * u, y + (l + 0.05) * HH]], 1.3 * u, som);
+      };
+      cabo(300 + 6 * u, 7 * u, 0.42);
+      cabo(300 - 3 * u, -2 * u, 0.56);
+      p.ell(300, y, 8.5 * u, 7 * u, mix(o.sash, "#ffffff", 0.22), 1.7 * u);
+      p.stroke([[300 - 3 * u, y - 3.5 * u], [300 + 1 * u, y], [300 - 2 * u, y + 3.5 * u]], 1.2 * u, som);
+      if (o.pendant) { // anilla de jade con su borla, colgada de la faja
+        const x = 300 + 0.25 * W, yp = y + 0.17 * HH;
+        p.stroke([[x, y + 0.05 * HH], [x, yp]], 1.8 * u);
+        p.stroke([[x, yp + 6 * u], [x, yp + 0.24 * HH]], 6.6 * u);
+        p.stroke([[x, yp + 7 * u], [x, yp + 0.235 * HH]], 4 * u, "#c8322c");
+        p.arc(x, yp + 3 * u, 5.4 * u, 5.4 * u, 0, 360, 6.2 * u);
+        p.arc(x, yp + 3 * u, 5.4 * u, 5.4 * u, 0, 360, 3.4 * u, o.pendant);
+        p.stroke([[x - 3.4 * u, yp + 13 * u], [x + 3.4 * u, yp + 13 * u]], 2 * u, "#e8c45a");
+      }
     }
     if (o.necklace) for (let k = 0; k <= 8; k++) {
       const t = k / 8, nx = 300 + (t - 0.5) * 0.5 * W, ny = chin + 0.04 * HH + Math.sin(t * Math.PI) * 0.09 * HH;
@@ -1202,6 +1390,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   } else {
     p.gradFill(tp, o.jacket, mul(o.jacket, SH_CLOTH), light);
     p.clip(tp, () => {
+      if (!o.lamellar) tela(p, o.jacket, u, tcx, T.a, chin - 0.1 * HH, torsoBot, [[-0.74, 0.42], [-0.42, 0.2], [0.46, 0.22], [0.76, 0.46]]);
       // [generador] detalle de vestuario
       const sgn = facing || 1, cx = tcx + 4 * u * facing, y0 = chin - 0.06 * HH, yv = chin + 0.34 * HH, cw = 0.34 * T.a;
       if (o.apron) {
@@ -1247,6 +1436,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
         for (let i = 0; i < n; i++) for (let k = -4; k <= 4; k++) {
           const w = 0.27 * T.a, x = tcx + (k + (i % 2 ? 0.5 : 0)) * w;
           p.poly([[x - w / 2, y0 + i * h], [x + w / 2, y0 + i * h], [x + w / 2, y0 + (i + 0.86) * h], [x, y0 + (i + 1.04) * h], [x - w / 2, y0 + (i + 0.86) * h]], (i + k) % 2 ? L : shade(L, 0.86), 1.2 * u);
+          conAlfa(p, 0.75, () => p.stroke([[x - 0.32 * w, y0 + (i + 0.7) * h], [x - 0.32 * w, y0 + (i + 0.2) * h], [x + 0.12 * w, y0 + (i + 0.2) * h]], 1.1 * u, mix(L, "#ffffff", 0.6)));
+          p.dot(x + 0.24 * w, y0 + (i + 0.26) * h, 1.3 * u, "#7a2a22");
         }
         p.band([[tcx - 1.3 * T.a, torsoBot - 0.36 * HH], [tcx + 1.3 * T.a, torsoBot - 0.36 * HH]], o.jacket, 0.12 * HH, 1.6 * u);
         p.ell(tcx, torsoBot - 0.36 * HH, 7 * u, 6.5 * u, "#e8c45a", 1.6 * u);
@@ -1260,6 +1451,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
         p.dot(tcx + 2 * u * facing, y, 2.2 * u + 0.8 * u, INK); p.dot(tcx + 2 * u * facing, y, 2.2 * u, o.buttons ?? shade(o.jacket, 0.7));
       }
     });
+    canto(p, tp, o.lamellar ?? o.jacket, light, u);
     if (o.sash) { const s = facing || 1; p.poly([[tcx + s * 0.55 * T.a, torsoBot - 0.3 * HH], [tcx + s * 0.75 * T.a, torsoBot + 0.05 * HH], [tcx + s * 0.45 * T.a, torsoBot + 0.02 * HH]], o.sash, 1.6 * u); }
     p.inkRing(tp, ow, thick);
     if (o.shield) { // round hoplite shield on the left arm, a Vergina sun on the face
@@ -1308,6 +1500,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     p.band([[tcx + 0.2 * T.a, yy - 1 * u], [xb, yy - 2 * u]], "#8d949c", 4 * u, 1.3 * u, "round");
     p.stroke([[xa + 30 * u, yy + 6 * u], [tcx + 0.1 * T.a, yy + 22 * u], [tcx + 0.9 * T.a, yy + 4 * u]], 2.2 * u, "#5a4a30");
   }
+  arms.forEach((a, i) => { if (!a.front && !a.cara && !(o.shield && i === 0)) drawArm(a); });
   // in front of the body: hands holding props
   for (const a of arms) if (a.front) {
     drawArm(a);
@@ -1352,12 +1545,13 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       p.inkRing(hb, ow * 0.85, thick);
     }
   }
-  p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
+  p.shadedFill(hp, skin, mul(skin, shSkin(skin)), light, H.a);
   p.inkRing(hp, ow, thick);
   if (o.beard && o.cross) { // [generador] barba larga de sabio, en punta sobre el pecho
     const bx = 300 + 2 * u * facing, y0 = hc + 0.5 * H.b;
     p.poly([[bx - 0.36 * W, y0 - 0.04 * HH], [bx - 0.3 * W, y0 + 0.24 * HH], [bx - 0.17 * W, y0 + 0.5 * HH], [bx + 0.02 * W, y0 + 0.78 * HH], [bx + 0.17 * W, y0 + 0.5 * HH], [bx + 0.3 * W, y0 + 0.24 * HH], [bx + 0.36 * W, y0 - 0.04 * HH], [bx + 0.16 * W, y0 + 0.03 * HH], [bx, y0 - 0.03 * HH], [bx - 0.16 * W, y0 + 0.03 * HH]], o.beard, ow * 0.85);
-    for (const k of [-0.13, 0.02, 0.15]) p.stroke([[bx + k * W, y0 + 0.26 * HH], [bx + k * 0.6 * W, y0 + 0.52 * HH]], 1.7 * u, mix(o.beard, INK, 0.32));
+    for (const [k, a0, a1, w] of [[-0.26, 0.08, 0.24, 1.5], [-0.17, 0.2, 0.46, 2], [-0.07, 0.3, 0.6, 1.6], [0.03, 0.22, 0.68, 2.1], [0.13, 0.28, 0.54, 1.6], [0.2, 0.14, 0.42, 1.9], [0.28, 0.08, 0.22, 1.4]] as [number, number, number, number][])
+      pincel(p, curve([bx + k * W, y0 + a0 * HH], [bx + k * 0.86 * W - 1.5 * u, y0 + ((a0 + a1) / 2) * HH], [bx + k * 0.52 * W + 0.01 * W, y0 + a1 * HH]), w * u, 0.6 * u, mix(o.beard, "#5a5078", 0.42));
   } else if (o.beard) p.ell(300 + 2 * u * facing, hc + 0.88 * H.b, 0.27 * W, 0.2 * HH, o.beard, ow * 0.8);
   hatOn(p, o, hp, H, 300, hc, light, seed, facing, false);
   hairTop(p, o, H, 300, hc, light, ow); // [generador]
@@ -1367,6 +1561,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   snoutOn(p, o, 300, hc, W, facing, false); // [generador]
   glassesOn(p, o, 300, hc, W, facing, false); // [generador]
   if (opts.sweat) sweatOn(p, 300, hc, W, H.b, opts.sweat, false); // [generador]
+  p.rot = A ? [rad(A), 300, hipY] : null;
+  for (const a of arms) if (a.cara) drawArm(a);
   p.rot = null;
 };
 
@@ -1401,7 +1597,7 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
   const W = 2 * H.a, HH = 2 * H.b, u = W / 100, sole = 975, ankY = sole - 4 * u;
   const thick = thickAngle(light), ow = 5 * u;
   const legLen = (Bd.legs + 0.12) * HH - 4 * u, l1 = legLen / 2, l2 = legLen / 2;
-  const nearCol = mix(o.pants, INK, 0.55), farCol = mix(o.pants, INK, 0.75), footCol = o.boots;
+  const nearCol = mix(o.pants, INK, 0.82), farCol = mix(o.pants, INK, 0.7), footCol = o.boots;
   type LegS = { ank: P2; pitch: number; near: boolean };
   const legs: LegS[] = [];
   let hipY = ankY - legLen * 0.995, lean = 0, nearFwd = 0;
@@ -1439,7 +1635,7 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
   for (const L of legs) {
     const knee = mode === "swing" ? ([300 + l1 * 0.98 + (L.near ? 0 : -6 * u), hipY + 6 * u] as P2) : ik(hip, L.ank, l1, l2);
     const hp0: P2 = [300 + (L.near ? 0 : -5 * u), hipY];
-    p.stroke([hp0, knee, L.ank], 5.8 * u, L.near ? nearCol : farCol);
+    p.stroke([hp0, knee, L.ank], 6.2 * u, L.near ? nearCol : farCol);
     const c = Math.cos(L.pitch), s = Math.sin(L.pitch);
     footStroke(p, [L.ank[0] - 3 * u * c, L.ank[1] - 3 * u * s], [L.ank[0] + 13 * u * c, L.ank[1] + 13 * u * s + 0.5 * u],
       7.5 * u, L.near ? footCol : footCol === INK ? INK : shade(footCol, 0.82));
@@ -1449,7 +1645,7 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
   const T: Blob = { a: (o.build === "stout" ? 0.36 : 0.31) * W, b: 0.5 * (torsoBot - (chin - 0.25 * HH)), nTop: 2.2, nBot: 2.5, egg: 0.1, asym: 0.06,
     rot: 0, noise: 0.006, seed: seed + 7 };
   const tcx = 300 + 2 * u, tcy = torsoBot - T.b, tp = blobPts(tcx, tcy, T);
-  const armCol = mix(o.jacket, INK, 0.5), farArm = mix(o.jacket, INK, 0.68);
+  const farArm = mix(o.jacket, INK, 0.82), tunica = !!o.dress && !!o.cross && mode !== "swing";
   const S: P2 = [tcx + 0.05 * T.a, chin + 0.14 * HH], aLen = 0.95 * HH;
   const swingArm = (ang: number): [P2, P2, P2] => {
     const e: P2 = [S[0] + Math.sin(ang) * aLen * 0.5, S[1] + Math.cos(ang) * aLen * 0.5], a2 = ang + rad(16) * Math.sign(ang || 1);
@@ -1472,31 +1668,53 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
     far = [S, [(S[0] + hN[0]) / 2 - 4 * u, (S[1] + hN[1]) / 2 - 0.02 * HH], [hN[0] - 6 * u, hN[1] - 0.08 * HH]];
   } else if (rifle) { near = [S, [S[0] - 4 * u, S[1] + 0.42 * HH], B0]; far = mode === "march" ? swingArm(rad(30) * nearFwd) : swingArm(0); }
   else { near = swingArm(rad(-30) * nearFwd); far = mode === "march" ? swingArm(rad(30) * nearFwd) : null; }
-  if (far) { p.stroke(curve(far[0], far[1], far[2]), 5.2 * u, farArm); p.dot(far[2][0], far[2][1], 5.5 * u); }
-  p.gradFill(tp, o.jacket, mul(o.jacket, SH_CLOTH), light);
-  p.clip(tp, () => {
+  if (far) { p.stroke(curve(far[0], far[1], far[2]), 6.2 * u, farArm); p.dot(far[2][0], far[2][1], 6.2 * u); }
+  let falda: P2[] = tp;
+  if (tunica) { // [generador] la túnica también baja hasta la rodilla de perfil (antes desaparecía al correr)
+    const hem = 0.8 * HH, yb = sole - hem, D: Blob = { a: 0.45 * W, b: 0.5 * (yb - (chin + 0.1 * HH)), nTop: 2.1, nBot: 3.0, egg: 0.32, asym: 0.05, rot: 0, noise: 0.006, seed: seed + 9 };
+    const cxf = 300, dp = blobPts(cxf, yb - D.b, D);
+    falda = dp;
+    p.gradFill(dp, o.dress!, mul(o.dress!, SH_CLOTH), light);
+    faldon(p, o, dp, cxf, D.a, chin, yb, HH, u, light);
+    p.inkRing(dp, ow, thick);
+  }
+  const alto: Blob = { ...T, a: 0.34 * W, b: 0.3 * HH, nBot: 2.4 }, cu = tunica ? blobPts(tcx, chin + 0.12 * HH, alto) : tp;
+  p.gradFill(cu, o.jacket, mul(o.jacket, SH_CLOTH), light);
+  p.clip(cu, () => {
+    if (!o.lamellar) tela(p, o.jacket, u, tcx, T.a, chin - 0.1 * HH, tunica ? chin + 0.42 * HH : torsoBot, [[-0.7, 0.4], [0.3, 0.22]]);
     if (o.belt) p.band([[tcx - 0.65 * T.a, chin - 0.05 * HH], [tcx + 0.75 * T.a, torsoBot - 0.1 * HH]], o.belt!, 5.5 * u, 1.8 * u);
-    if (o.sash) p.band([[tcx - 1.3 * T.a, torsoBot - 0.32 * HH], [tcx + 1.3 * T.a, torsoBot - 0.32 * HH]], o.sash, 0.13 * HH, 1.8 * u);
+    if (o.sash && !tunica) p.band([[tcx - 1.3 * T.a, torsoBot - 0.32 * HH], [tcx + 1.3 * T.a, torsoBot - 0.32 * HH]], o.sash, 0.13 * HH, 1.8 * u);
     if (o.lamellar) for (let i = 0; i < 6; i++) for (let k = -4; k <= 4; k++) {
       const w = 0.3 * T.a, h = 0.19 * HH, x = tcx + (k + (i % 2 ? 0.5 : 0)) * w, y = chin + 0.1 * HH + i * h;
       p.poly([[x - w / 2, y], [x + w / 2, y], [x + w / 2, y + 0.86 * h], [x, y + 1.04 * h], [x - w / 2, y + 0.86 * h]], (i + k) % 2 ? o.lamellar : shade(o.lamellar, 0.86), 1.2 * u);
     }
-    if (o.cross) p.band([[tcx + 0.2 * T.a, chin - 0.1 * HH], [tcx + 0.75 * T.a, chin + 0.36 * HH]], o.cross, 7 * u, 1.5 * u);
+    if (o.cross) { p.band([[tcx + 0.95 * T.a, chin - 0.12 * HH], [tcx + 0.1 * T.a, chin + 0.4 * HH]], o.cross, 9 * u, 1.5 * u); p.band([[tcx + 0.1 * T.a, chin - 0.12 * HH], [tcx + 0.85 * T.a, chin + 0.4 * HH]], o.cross, 9 * u, 1.5 * u); }
     if (!o.dress && !o.lamellar) for (let i = 0; i < 3; i++) { const y = chin + 0.16 * HH + i * 0.24 * HH; p.dot(tcx + 0.8 * T.a, y, 3 * u, INK); p.dot(tcx + 0.8 * T.a, y, 2.2 * u, o.buttons ?? shade(o.jacket, 0.7)); }
   });
-  p.inkRing(tp, ow, thick);
+  canto(p, cu, o.lamellar ?? o.jacket, light, u);
+  p.inkRing(cu, tunica ? ow * 0.9 : ow, thick);
+  if (tunica && o.sash) {
+    const y = chin + 0.4 * HH, som = shade(o.sash, 0.68);
+    p.clip(falda, () => {
+      p.band([[300 - 0.7 * W, y], [300 + 0.7 * W, y]], o.sash!, 0.13 * HH, 1.7 * u);
+      p.stroke([[300 - 0.7 * W, y + 0.02 * HH], [300 + 0.7 * W, y + 0.02 * HH]], 1.1 * u, som);
+    });
+    const x = tcx + 0.5 * T.a;
+    p.poly([[x - 6 * u, y], [x + 6 * u, y], [x - 2 * u, y + 0.46 * HH], [x - 15 * u, y + 0.42 * HH]], o.sash, 1.6 * u);
+    p.ell(x, y, 7.5 * u, 6.5 * u, mix(o.sash, "#ffffff", 0.22), 1.7 * u);
+  }
   if (rifle) {
     p.band([B0, B1], "#7a4b2a", 5 * u, 1.5 * u, "round");
     p.band([lerp2(B0, B1, 0.6), B1], "#8d949c", 2.4 * u, 1.2 * u, "round");
   }
-  p.stroke(curve(near[0], near[1], near[2]), 5.2 * u, armCol); p.dot(near[2][0], near[2][1], 5.5 * u);
+  p.stroke(curve(near[0], near[1], near[2]), 6.4 * u); p.dot(near[2][0], near[2][1], 6.4 * u);
   // ---- head ----
   const hx = 300 + 4 * u;
   hatBehind(p, o, H, hx, hc, light, thick, ow, true);
   hairBack(p, o, H, hx, hc, light, thick, ow, true); // [generador]
   earsBehind(p, o, H, hx, hc, light, thick, ow, true); // [generador]
   const hp = blobPts(hx, hc, H);
-  p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
+  p.shadedFill(hp, skin, mul(skin, shSkin(skin)), light, H.a);
   p.inkRing(hp, ow, thick);
   if (o.beard) p.ell(hx + 22 * u, hc + 0.86 * H.b, 0.2 * W, 0.18 * HH, o.beard, ow * 0.8); // [generador] barba de perfil
   hatOn(p, o, hp, H, hx, hc, light, seed, 1, true);

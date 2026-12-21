@@ -782,7 +782,6 @@ def flecha(p):
     nudo = np.hypot((x - 0.95) * 0.7, y + 0.10)
     veta = np.where(nudo < 0.09, np.abs(np.sin(nudo * 130)), veta)
     P.mas(smax(d, np.abs(z) - 0.05 + 0.010 * ss(0.30, 0.0, veta), 0.014), MADERA)
-    P.menos(np.maximum(segm2(x, y, (1.02, 0.17), (1.40, 0.13)) - 0.007, 0.0 * z - 1), 0.004)
     P.menos(np.maximum(segm2(x, y, (-0.18, -0.02), (0.10, -0.035)) - 0.008, 0.0 * z - 1), 0.004)
     for yy in (-0.12, 0.12):
         P.mas(np.sqrt((x) ** 2 + (y - yy) ** 2 + (np.abs(z) - 0.048) ** 2) - 0.024, HIERRO)

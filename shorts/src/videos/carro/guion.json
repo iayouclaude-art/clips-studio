@@ -14,7 +14,11 @@
     "vestido": true,
     "cruzado": "#f3ead6",
     "faja": "#e2a63a",
-    "piel": "#f8f3ee"
+    "piel": "#f8f3ee",
+    "cenefa": "#14566a",
+    "borla": "#6fd0a4",
+    "estampado": "rombos",
+    "colorEstampado": "#3fc2ae"
    }
   },
   {
@@ -53,7 +57,11 @@
     "cara": "barba",
     "pelo": "corto",
     "colorPelo": "#e6e2ea",
-    "piel": "#f8f3ee"
+    "piel": "#f8f3ee",
+    "cenefa": "#33205e",
+    "estampado": "medallones",
+    "colorEstampado": "#a678dc",
+    "borla": "#8fd6b6"
    }
   },
   {
@@ -72,7 +80,11 @@
     "cara": "bigote",
     "pelo": "corto",
     "colorPelo": "#1d1a22",
-    "piel": "#f8f3ee"
+    "piel": "#f8f3ee",
+    "cenefa": "#8a1c26",
+    "estampado": "nubes",
+    "colorEstampado": "#b8481c",
+    "borla": "#6fd0a4"
    }
   }
  ],
@@ -173,7 +185,7 @@
       {
        "palabra": "cart",
        "expr": "angry",
-       "accion": "senalar"
+       "accion": "dedo"
       },
       {
        "palabra": "never",
@@ -183,13 +195,12 @@
     },
     {
      "id": "qin",
-     "accion": "encogerse",
+     "accion": "cruzar",
      "expr": "bored",
      "cambios": [
       {
        "palabra": "cart",
-       "expr": "evil",
-       "accion": "quieto"
+       "expr": "evil"
       },
       {
        "palabra": "never",
@@ -222,7 +233,7 @@
       {
        "palabra": "did",
        "expr": "determined",
-       "accion": "senalar"
+       "accion": "dedo"
       }
      ]
     }
@@ -297,7 +308,7 @@
       {
        "palabra": "stop",
        "expr": "angry",
-       "accion": "senalar"
+       "accion": "alto"
       },
       {
        "palabra": "test",

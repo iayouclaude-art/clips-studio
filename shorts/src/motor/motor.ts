@@ -304,19 +304,26 @@ export class Motor {
       const cx = W / 2;
       const cy = H * 0.42;
       const R = Math.hypot(W, H);
-      let sem = (f * 9301 + 49297) % 233280;
+      // trazos finos que nacen transparentes y se afilan hacia el centro; el dibujo cambia cada dos cuadros. Antes eran
+      // triángulos blancos enormes que tapaban los pies y parecían cristales rotos.
+      let sem = ((f >> 1) * 9301 + 49297) % 233280;
       const rnd = () => ((sem = (sem * 9301 + 49297) % 233280) / 233280);
       g.save();
-      g.fillStyle = `rgba(255,255,255,${0.72 * a})`;
-      const n = 70;
+      const deg = g.createRadialGradient(cx, cy, H * 0.33, cx, cy, H * 0.66);
+      deg.addColorStop(0, 'rgba(255,255,255,0)');
+      deg.addColorStop(0.45, `rgba(255,255,255,${0.42 * a})`);
+      deg.addColorStop(1, `rgba(255,255,255,${0.88 * a})`);
+      g.fillStyle = deg;
+      const n = 104;
       for (let k = 0; k < n; k++) {
-        const ang = ((k + rnd() * 0.8) / n) * Math.PI * 2;
-        const r0 = H * (0.3 + rnd() * 0.16);
-        const w = (0.004 + rnd() * 0.01) * (H / 1920) * 1.0;
+        const ang = ((k + rnd() * 0.9) / n) * Math.PI * 2;
+        const r0 = H * (0.34 + rnd() * 0.2);
+        const gordo = rnd();
+        const w = 0.0024 + gordo * gordo * gordo * 0.0165; // casi todas finas y alguna más gruesa
         g.beginPath();
         g.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0);
-        g.lineTo(cx + Math.cos(ang - w * 8) * R, cy + Math.sin(ang - w * 8) * R);
-        g.lineTo(cx + Math.cos(ang + w * 8) * R, cy + Math.sin(ang + w * 8) * R);
+        g.lineTo(cx + Math.cos(ang - w) * R, cy + Math.sin(ang - w) * R);
+        g.lineTo(cx + Math.cos(ang + w) * R, cy + Math.sin(ang + w) * R);
         g.closePath();
         g.fill();
       }
@@ -627,9 +634,24 @@ export class Motor {
     for (let i = 0; i < fi; i++) esc.fxs[i].bind();
 
     // ---- cadena de la skill ----
-    const focus = Math.max(0.5, foco.clone().sub(cam.position).dot(fwd));
+    // Zona nítida automática: del personaje más cercano al más lejano de la toma (como mucho 4,5 m de fondo) y lo que pida
+    // `dof.nitido`. Antes se enfocaba un punto fijo y, si un retoque movía a los personajes, salían desenfocados.
+    const prof = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).sub(cam.position).dot(fwd);
+    let cerca = prof(foco.x, foco.y, foco.z), lejos = cerca;
+    if (!cf.enfoque) {
+      const D = puestos.map((q) => prof(q.x, foco.y, q.z)).filter((d) => d > 0.6);
+      if (D.length) {
+        cerca = Math.min(...D);
+        lejos = Math.max(...D.filter((d) => d <= cerca + 4.5));
+      }
+      for (const n of t.dof.nitido ?? []) {
+        const d = prof(...n);
+        cerca = Math.min(cerca, d);
+        lejos = Math.max(lejos, d);
+      }
+    }
     const gr = GRADE_OF[luz];
-    this.cadena.render(M.scene, { cInf: t.dof.cInf, focus, grade: gr.light, gradeAmount: gr.amount });
+    this.cadena.render(M.scene, { cInf: t.dof.cInf, focus: Math.max(0.5, cerca), focusFar: Math.max(0.5, lejos), grade: gr.light, gradeAmount: gr.amount });
   }
 
   /** cifra importante: discreta, arriba del cuadro, sin caja (Marks de Alex.tsx: y 300 de 1920, 88 px + 42 px) */

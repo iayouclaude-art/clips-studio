@@ -2,7 +2,7 @@
 // Todo depende solo del cuadro, la semilla del personaje y la acción: el mismo cuadro sale siempre igual.
 // Los valores se redondean muy fino (fase a 1/240, ángulos a 0,05–0,25°): con pasos gruesos (1/16, 1° y 3°) el cuerpo,
 // la cabeza y los brazos saltaban de golpe cada pocos cuadros y en los primeros planos se veía como vídeo trabado.
-import type { ArmPose, Expr, FrontOpts, SideOpts } from './skill/toon';
+import type { ArmAngles, ArmPose, Expr, FrontOpts, SideOpts } from './skill/toon';
 import type { Accion } from './tipos';
 
 const TAU = Math.PI * 2;
@@ -82,7 +82,7 @@ export function poseDe(e: EntradaPose): PoseCuadro {
   const side: SideOpts = { mode: 'stand', expr: e.expr, talk };
   const out: PoseCuadro = { perfil: false, front, side, lift: 0, roll: 0, dx: 0 };
   const arms = (a: ArmPose) => {
-    const r = (v?: [number, number, boolean?]) => (v ? ([q(v[0], 0.25), q(v[1], 0.25), v[2]] as [number, number, boolean?]) : undefined);
+    const r = (v?: ArmAngles) => (v ? ([q(v[0], 0.25), q(v[1], 0.25), v[2]] as ArmAngles) : undefined);
     front.arms = { l: r(a.l), r: r(a.r) };
   };
 
@@ -91,7 +91,7 @@ export function poseDe(e: EntradaPose): PoseCuadro {
     if (e.habla <= 0.05) return;
     const k = Math.sin(t * 5.3) * 0.5 + e.habla * 0.5;
     const lado = facing < 0 ? 'l' : 'r';
-    arms({ [lado]: [18 + 10 * k, -95 - 35 * k, true] });
+    arms({ [lado]: [32 + 6 * k, -84 - 30 * k, true] });
   };
 
   switch (e.accion) {
@@ -101,7 +101,7 @@ export function poseDe(e: EntradaPose): PoseCuadro {
     case 'hablar': {
       const k = Math.sin(t * 4.1) * 0.5 + 0.5;
       const lado = facing < 0 ? 'l' : 'r';
-      arms({ [lado]: [20 + 12 * k, -90 - 45 * k, true] });
+      arms({ [lado]: [32 + 8 * k, -80 - 36 * k, true] });
       front.tilt = q(3 * Math.sin(t * 2.3), 0.05);
       break;
     }
@@ -149,9 +149,28 @@ export function poseDe(e: EntradaPose): PoseCuadro {
       arms({ [lado]: [20 + 64 * k, 20 + 70 * k] });
       break;
     }
+    case 'dedo': {
+      // índice en alto: afirma u ordena, y lo mueve un poco al hablar
+      const lado = facing < 0 ? 'l' : 'r';
+      const k = smooth(tl / 0.2);
+      arms({ [lado]: [18 + 24 * k, 20 + (150 + 7 * Math.sin(t * 11)) * k, 'dedo'] });
+      front.tilt = q(-2 * k + 1.2 * Math.sin(t * 5.5), 0.05);
+      break;
+    }
+    case 'alto': {
+      // palma abierta: «¡basta!»
+      const lado = facing < 0 ? 'l' : 'r';
+      const k = smooth(tl / 0.16);
+      arms({ [lado]: [20 + 42 * k, 20 + 155 * k, 'palma'] });
+      break;
+    }
+    case 'cruzar':
+      arms({ l: [0, 0, 'cruz'], r: [0, 0, 'cruz'] });
+      front.headTilt = q(3.5 * Math.sin(t * 1.7), 0.05);
+      break;
     case 'pensar': {
       const lado = facing < 0 ? 'l' : 'r';
-      arms({ [lado]: [12, -150, true] });
+      arms({ [lado]: [12, -150, 'menton'] });
       front.headTilt = q(7 + 2 * Math.sin(t * 1.3), 0.05);
       break;
     }
@@ -162,7 +181,7 @@ export function poseDe(e: EntradaPose): PoseCuadro {
       break;
     }
     case 'asustarse': {
-      arms({ l: [38, -150, true], r: [38, -150, true] });
+      arms({ l: [38, -150, 'cara'], r: [38, -150, 'cara'] }); // manos a las mejillas
       out.dx = 0.012 * Math.sin(e.f * 2.7);
       front.tilt = q(-4 + 2 * Math.sin(e.f * 1.9), 0.05);
       break;
@@ -186,8 +205,9 @@ export function poseDe(e: EntradaPose): PoseCuadro {
       const p = fr(t * 2.2);
       const golpe = p < 0.3 ? Math.sin((p / 0.3) * Math.PI) : 0;
       const izq = Math.floor(t * 2.2) % 2 === 0;
-      const guard: [number, number, boolean] = [34, -160, true];
-      const punch: [number, number, boolean] = [34 + 50 * golpe, -160 + 255 * golpe, golpe < 0.5];
+      // guardia con los puños junto a la mandíbula (antes quedaban pegados a los hombros)
+      const guard: ArmAngles = [62, -146, 'encima'];
+      const punch: ArmAngles = [62 + 24 * golpe, 214 - 120 * golpe, 'encima'];
       arms(izq ? { l: punch, r: guard } : { l: guard, r: punch });
       front.tilt = q((izq ? -1 : 1) * 4 * golpe, 0.05);
       out.dx = 0.02 * Math.sin(t * 4.4);
@@ -215,7 +235,7 @@ export function poseDe(e: EntradaPose): PoseCuadro {
       break;
     }
     case 'llorar':
-      arms({ l: [22, -165, true], r: [22, -165, true] });
+      arms({ l: [22, -165, 'ojos'], r: [22, -165, 'ojos'] }); // puños en los ojos
       out.dx = 0.006 * Math.sin(e.f * 1.3);
       front.headTilt = q(-6 + 2 * Math.sin(t * 6), 0.05);
       if (e.expr === 'neutral' || e.expr === 'smile') front.expr = 'cry';

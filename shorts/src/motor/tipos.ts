@@ -28,7 +28,11 @@ export type Accion =
   | 'pelear'
   | 'bailar'
   | 'llorar'
-  | 'corro';
+  | 'corro'
+  /** índice en alto (afirma u ordena), palma de «¡basta!» y brazos cruzados: caben en un primer plano, «senalar» no */
+  | 'dedo'
+  | 'alto'
+  | 'cruzar';
 
 export type Globo = 'ninguno' | 'exclamacion' | 'interrogacion' | 'corazon' | 'enfado' | 'idea' | 'sudor' | 'zzz' | 'musica' | 'puntos';
 
@@ -147,7 +151,12 @@ export interface Toma {
   actores: ActorToma[];
   camara: ClaveCam[];
   /** desenfoque de lente (px a 1080x1920) y punto de enfoque */
-  dof: { cInf: number; foco?: V3 };
+  dof: {
+    cInf: number;
+    foco?: V3;
+    /** puntos que también deben salir nítidos (un objeto importante); los personajes de la toma ya cuentan solos */
+    nitido?: V3[];
+  };
   /** cifra importante: discreta, arriba del cuadro, sin tapar a nadie */
   cifra?: { texto: string; sub?: string; f: number };
   /** golpes de cámara (impactos): cuadros absolutos */

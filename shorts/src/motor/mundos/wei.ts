@@ -188,6 +188,83 @@ const LACA = () =>
       }
     }
   });
+/** techo de artesones pintados del salón: cuadrados verdes y azules con su medallón dorado y nubes en las esquinas (2 x 2) */
+const ARTESON = () =>
+  ctex('artesonWei', 1024, 1024, (g) => {
+    const L = 512;
+    const flor = (x: number, y: number, R: number, n: number, c: string, borde: string) => {
+      for (let k = 0; k < n; k++) {
+        const a = (k / n) * PI * 2;
+        g.save();
+        g.translate(x + Math.cos(a) * R * 0.62, y + Math.sin(a) * R * 0.62);
+        g.rotate(a);
+        g.fillStyle = c;
+        g.strokeStyle = borde;
+        g.lineWidth = 5;
+        g.beginPath();
+        g.ellipse(0, 0, R * 0.42, R * 0.27, 0, 0, 7);
+        g.fill();
+        g.stroke();
+        g.restore();
+      }
+    };
+    for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) {
+      const x = i * L, y = j * L, cx = x + L / 2, cy = y + L / 2, azul = (i + j) % 2 === 0;
+      const campo = azul ? '#1f63b0' : '#12805e', claro = azul ? '#5fa8e8' : '#4cc08e';
+      g.fillStyle = '#b8322a';
+      g.fillRect(x, y, L, L);
+      g.fillStyle = ORO;
+      g.fillRect(x + 30, y + 30, L - 60, L - 60);
+      g.fillStyle = campo;
+      g.fillRect(x + 46, y + 46, L - 92, L - 92);
+      g.strokeStyle = claro;
+      g.lineWidth = 8;
+      g.strokeRect(x + 66, y + 66, L - 132, L - 132);
+      // nubecitas de las esquinas
+      g.strokeStyle = '#f6e3b0';
+      g.lineWidth = 9;
+      g.lineCap = 'round';
+      for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+        const ex = cx + sx * 146, ey = cy + sy * 146;
+        g.beginPath();
+        for (let a = 0; a < 6.4; a += 0.3) {
+          const q = 6 + a * 4.4;
+          const px = ex + sx * Math.cos(a) * q, py = ey + sy * Math.sin(a) * q;
+          if (a === 0) g.moveTo(px, py);
+          else g.lineTo(px, py);
+        }
+        g.stroke();
+      }
+      // medallón: aro dorado, pétalos y botón de jade o rojo
+      g.fillStyle = '#7a1f1c';
+      g.beginPath();
+      g.arc(cx, cy, 134, 0, 7);
+      g.fill();
+      g.strokeStyle = ORO;
+      g.lineWidth = 20;
+      g.stroke();
+      flor(cx, cy, 108, 8, '#f2c14a', '#8a4a14');
+      flor(cx, cy, 58, 6, azul ? '#e8573c' : '#4cc0b0', '#5a2014');
+      g.fillStyle = '#fff0c0';
+      g.beginPath();
+      g.arc(cx, cy, 20, 0, 7);
+      g.fill();
+    }
+  });
+/** peana de la estatua, de abajo arriba: aros dorados con filete claro y cuellos de laca roja (antes, lisa, salía marrón a la sombra) */
+const PEANA = () =>
+  ctex('peanaCarro', 64, 512, (g) => {
+    // el torno reparte la v por puntos: hay 11, uno cada 0.1 (v = 0 abajo)
+    const banda = (v0: number, v1: number, c: string) => {
+      g.fillStyle = c;
+      g.fillRect(0, 512 * (1 - v1), 64, 512 * (v1 - v0) + 1);
+    };
+    banda(0, 1, ORO);
+    banda(0.23, 0.38, ROJO);
+    banda(0.52, 0.68, ROJO);
+    for (const v of [0.23, 0.38, 0.52, 0.68]) banda(v - 0.012, v + 0.012, '#ffe9a0');
+    for (const v of [0.12, 0.45, 0.85]) banda(v - 0.01, v + 0.01, '#b9801e');
+  });
 /** palabra pintada a brocha para un letrero (fondo transparente: la madera es la escultura `flecha`) */
 const LETRERO = (txt: string) =>
   ctex('letrero' + txt, 1024, 320, (g) => {
@@ -197,9 +274,9 @@ const LETRERO = (txt: string) =>
     g.textBaseline = 'middle';
     g.lineJoin = 'round';
     g.strokeStyle = '#ffe8b8';
-    g.lineWidth = 26;
+    g.lineWidth = 20;
     g.strokeText(txt, 500, 172);
-    g.fillStyle = '#7a1f1a';
+    g.fillStyle = '#4a0f08';
     g.fillText(txt, 500, 172);
   });
 /** flecha de madera tallada con su palabra; el clavo queda en el origen y la punta mira a +x (o a -x) */
@@ -208,7 +285,7 @@ function flecha(txt: string, izq = false) {
   const t = escultura('flecha', { luz: 0.35 });
   t.rotation.y = izq ? PI : 0;
   f.add(t);
-  const c = mesh(new THREE.PlaneGeometry(1.24, 0.39), lam('let' + txt, () => ({ map: LETRERO(txt), alphaTest: 0.5 })), false);
+  const c = mesh(new THREE.PlaneGeometry(1.24, 0.39), lam('let' + txt, () => ({ map: LETRERO(txt), alphaTest: 0.5, emissive: '#ffffff', emissiveMap: LETRERO(txt), emissiveIntensity: 0.42 })), false);
   c.position.set(izq ? -0.64 : 0.64, -0.005, 0.066);
   f.add(c);
   return f;
@@ -296,7 +373,7 @@ function carro(R: THREE.Object3D, o: OpcCarro = {}): Carro {
   }
   const alto = o.poste ?? 0.16;
   // peana torneada de la estatua
-  const poste = mesh(new THREE.LatheGeometry(([[0.2, 0], [0.2, 0.05], [0.13, 0.1], [0.085, 0.3], [0.12, 0.42], [0.12, 0.5], [0.08, 0.62], [0.1, 0.85], [0.2, 0.95], [0.2, 1.05], [0, 1.05]] as const).map(([x, y]) => new THREE.Vector2(x, y * alto)), 28), col(ORO));
+  const poste = mesh(new THREE.LatheGeometry(([[0.2, 0], [0.2, 0.05], [0.13, 0.1], [0.085, 0.3], [0.12, 0.42], [0.12, 0.5], [0.08, 0.62], [0.1, 0.85], [0.2, 0.95], [0.2, 1.05], [0, 1.05]] as const).map(([x, y]) => new THREE.Vector2(x, y * alto)), 28), lam('peanaCarro', () => ({ map: PEANA(), emissive: '#ffffff', emissiveMap: PEANA(), emissiveIntensity: 0.28 })));
   poste.position.set(0, y1 + 0.06, 0);
   g.add(poste);
   const st = estatua(o.propia);
@@ -760,7 +837,7 @@ function cruce(M: Mundo) {
   const L = new THREE.Group();
   L.position.set(0.82, 0, -3.4);
   ponerEscultura(L, 'postem', 0, 0, 0, 1.1, 0.4, { luz: 0.35 }).scale.y = 1.4;
-  ([[5.42, false, 0.05, 0.05], [4.92, true, -0.1, -0.07], [4.42, false, -0.12, 0.08], [3.92, true, 0.12, 0.05]] as const).forEach(([y, izq, a, r]) => {
+  ([[5.46, false, 0.05, 0.05], [5.03, true, -0.1, -0.07], [4.6, false, -0.12, 0.08], [4.17, true, 0.12, 0.05]] as const).forEach(([y, izq, a, r]) => {
     const f = flecha('SOUTH?', izq);
     f.position.set(0, y, 0.15);
     f.rotation.set(0, a * 1.2, r);
@@ -810,6 +887,8 @@ function palacio(M: Mundo, v: number, noche: boolean) {
   for (const s of [-1, 1]) leon(R, s * 3.3, -8.6, -s * 0.15, s);
   picos(R, 112, 3);
 }
+/** centro de la curva de la explicación (variante 8): ahí está Ma Jun */
+const ESQUINA: [number, number] = [-1.1, -0.3];
 /** el carro (y el letrero del sur) de cada variante, con su movimiento */
 function escena(M: Mundo, v: number) {
   const R = M.root;
@@ -833,18 +912,31 @@ function escena(M: Mundo, v: number) {
     return;
   }
   if (v === 8) {
-    // en curva alrededor de Ma Jun: la rueda de fuera (roja) recorre mucho más que la de dentro (azul)
+    // en curva alrededor de Ma Jun, que hace de esquina: la rueda de fuera (roja) recorre mucho más que la de dentro (azul).
+    // Ma Jun está a la izquierda para que la curva entera, con las dos ruedas, quepa en el cuadro vertical.
     const C = carro(R, { llantaI: '#3aa0ff', llantaD: '#ff4030', propia: 0.4 });
     const RC = 1.92;
+    const [cx, cz] = ESQUINA;
     const f0 = 722;
     const f1 = 800;
-    const a0 = -2.65;
-    const da = 3.5;
-    huellas(M, 0, 0, [RC - VIA, RC + VIA], ['#58b4ff', '#ff4a36'], a0, da, f0, f1);
+    const a0 = -1.95;
+    const da = 2.75;
+    huellas(M, cx, cz, [RC - VIA, RC + VIA], ['#58b4ff', '#ff4a36'], a0, da, f0, f1, [758, 792]);
+    // el camino entero de cada rueda, a tiza: trazos igual de largos, así se ve de un vistazo que el de fuera es mucho mayor
+    [RC - VIA, RC + VIA].forEach((r, i) => {
+      const n = Math.round((2 * PI * r) / 0.42);
+      for (let k = 0; k < n; k++) {
+        const geo = new THREE.RingGeometry(r - 0.035, r + 0.035, 6, 1, (k / n) * PI * 2, (0.6 / n) * PI * 2).rotateX(PI / 2);
+        const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: i ? '#ffd9d0' : '#d4ecff', side: THREE.DoubleSide, transparent: true, opacity: 0.6, depthWrite: false }));
+        m.position.set(cx, 0.02, cz);
+        m.layers.set(NOINK);
+        R.add(m);
+      }
+    });
     M.anim.push((t) => {
       const u = lineal(t, f0, f1);
       const a = a0 + da * u;
-      C.g.position.set(Math.cos(a) * RC, 0, Math.sin(a) * RC);
+      C.g.position.set(cx + Math.cos(a) * RC, 0, cz + Math.sin(a) * RC);
       C.poner(-a, SUR, (da * u * (RC - VIA)) / RR, (da * u * (RC + VIA)) / RR);
     });
     return;
@@ -886,8 +978,8 @@ const lineal = (t: number, f0: number, f1: number) => {
   const x = Math.max(0, Math.min(1, (t / F - f0) / (f1 - f0)));
   return x < 0.12 ? (x * x) / 0.24 / 0.94 : (x - 0.06) / 0.94;
 };
-/** huellas de luz en el suelo que se van dibujando en arco */
-function huellas(M: Mundo, cx: number, cz: number, radios: number[], cols: string[], a0: number, da: number, f0: number, f1: number) {
+/** huellas de luz en el suelo que se van dibujando en arco; `pulso` = cuadros en que late la de fuera (cuando la voz la nombra) */
+function huellas(M: Mundo, cx: number, cz: number, radios: number[], cols: string[], a0: number, da: number, f0: number, f1: number, pulso?: [number, number]) {
   radios.forEach((r, i) => {
     const n = 120;
     const geo = new THREE.RingGeometry(r - 0.075, r + 0.075, n, 1, a0, da).rotateX(PI / 2);
@@ -902,6 +994,10 @@ function huellas(M: Mundo, cx: number, cz: number, radios: number[], cols: strin
       const k = Math.round(n * lineal(t, f0, f1)) * 6;
       geo.setDrawRange(0, k);
       luz.geometry.setDrawRange(0, k);
+      if (pulso && i === radios.length - 1) {
+        const q = (t * F - pulso[0]) / (pulso[1] - pulso[0]);
+        (luz.material as THREE.MeshBasicMaterial).opacity = 0.22 + (q > 0 && q < 1 ? 0.5 * Math.sin(q * PI * 3) ** 2 : 0);
+      }
     });
   });
 }
@@ -916,9 +1012,12 @@ export function corteWei(M: Mundo, v: number, noche: boolean) {
   for (const s of [-1, 1]) {
     for (let k = 0; k < 6; k++) ponerEscultura(R, 'puertal', s * 8.4, 0, -8.3 + k * 2.42, 1, -s * PI * 0.5, pu).scale.y = 1.28;
   }
-  const techo = mesh(new THREE.BoxGeometry(24, 0.3, 30), col('#1f5a60'), false);
-  techo.position.set(0, 6.5, 2);
+  // techo de artesones: cuadros de 1,3 m entre las vigas, con nervios verdes en relieve
+  const techo = mesh(new THREE.BoxGeometry(23.4, 0.3, 31.2), lam('arteson', () => ({ map: rep(ARTESON(), 9, 12), emissive: '#ffffff', emissiveMap: rep(ARTESON(), 9, 12), emissiveIntensity: 0.2 })), false);
+  techo.position.set(0, 6.5, 2.7);
   R.add(techo);
+  for (let k = -6; k <= 6; k++) caja(R, 0.17, 0.16, 27, col('#1c6a58'), k * 1.3, 6.2, 3);
+  for (let k = 0; k < 19; k++) if (k % 2) caja(R, 17, 0.16, 0.17, col('#1c6a58'), 0, 6.2, -9 + k * 1.3);
   for (let k = 0; k < 7; k++) {
     caja(R, 17, 0.42, 0.42, lam('viga', () => ({ map: rep(LACA(), 8, 1) })), 0, 5.95, -9 + k * 2.6);
   }

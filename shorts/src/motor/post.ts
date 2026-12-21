@@ -21,6 +21,8 @@ export interface PostFrame {
   cInf: number;
   /** distancia de enfoque a lo largo del eje de la cámara (m) */
   focus: number;
+  /** hasta dónde llega la zona nítida (m); sin él, solo el plano de enfoque */
+  focusFar?: number;
   grade: 'day' | 'golden';
   gradeAmount: number;
 }
@@ -69,7 +71,7 @@ export class CadenaSkill {
     const dense = !!fog && fog.isFog && fog.far < 120;
     ink.maskMat.uniforms.fogStart.value = dense ? Math.min(60, fog!.near) : 60;
     ink.compMat.uniforms.fogInk.value = dense ? 1 : 0.3;
-    this.lens.focus = Math.max(0.3, f.focus);
+    this.lens.rango(Math.max(0.3, f.focus), Math.max(0.3, f.focusFar ?? f.focus));
     this.lens.cInf = f.cInf;
     gradeFor(this.grade, f.grade);
     this.grade.amount = f.gradeAmount;
