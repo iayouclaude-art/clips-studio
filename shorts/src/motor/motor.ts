@@ -540,22 +540,25 @@ export class Motor {
       const d = cam.position.distanceTo(new THREE.Vector3(x, alto * 0.8, z));
       const size = tier(d);
       const blink = d < 25 ? parpadeo(f, ficha.semilla * 13 + ficha.n * 7) : 0;
+      // el sudor no es un globo: son gotas que le resbalan por la cara (petición del 21-12-2026)
+      const sudor = a.globo === 'sudor' ? Math.max(0, Math.round(((f - (a.globoF ?? t.a + 4)) / fps) * 1000) / 1000) : 0;
+      const conSudor = sudor > 0 ? { sweat: sudor } : {};
       const ks = a.escala ?? 1;
       const y = pose.lift + (a.alzado ?? 0);
       const px = x + right.x * pose.dx;
       const pz = z + right.z * pose.dx;
       donde.set(a.personaje, { x: px, z: pz, y, alto: alto * ks });
       if (pose.perfil) {
-        const opts = { ...pose.side, light, seed: ficha.semilla, blink };
+        const opts = { ...pose.side, light, seed: ficha.semilla, blink, ...conSudor };
         puestos.push({ key: `S|${ficha.sig}|${JSON.stringify(opts)}`, draw: (pen) => bodySide(pen, o, opts), x: px, y, z: pz, mirror: dir < 0, roll: pose.roll, size, escala: ks });
       } else {
-        const opts = { ...pose.front, light, seed: ficha.semilla, blink, ...(lleva !== 'nada' ? { prop: lleva === 'cuadro' ? ('painting' as const) : lleva === 'carta' ? ('letter' as const) : lleva === 'fusil_mano' ? ('rifle_offer' as const) : ('painting_hidden' as const) } : {}) };
+        const opts = { ...pose.front, light, seed: ficha.semilla, blink, ...conSudor, ...(lleva !== 'nada' ? { prop: lleva === 'cuadro' ? ('painting' as const) : lleva === 'carta' ? ('letter' as const) : lleva === 'fusil_mano' ? ('rifle_offer' as const) : ('painting_hidden' as const) } : {}) };
         puestos.push({ key: `F|${ficha.sig}|${JSON.stringify(opts)}`, draw: (pen) => bodyFront(pen, o, opts), x: px, y, z: pz, mirror: false, roll: pose.roll, size, escala: ks });
       }
       // sombra de contacto (blob de la skill) bajo los pies, salvo en el aire o tumbado
       if (!SIN_CONTACTO.includes(a.accion) && d < 60 && !a.alzado) blob(st, sun, px, 0, pz, (alto * ks) / 1.68, 1);
       // globo de emoción
-      if (a.globo && a.globo !== 'ninguno') {
+      if (a.globo && a.globo !== 'ninguno' && a.globo !== 'sudor') {
         const gf = a.globoF ?? t.a + 4;
         const k0 = (f - gf) / (0.25 * fps);
         if (k0 > 0) {

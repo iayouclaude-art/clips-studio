@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AbsoluteFill, continueRender, delayRender, useCurrentFrame } from 'remotion';
 import { Motor } from './motor/motor';
 import { precargarCuadros } from './motor/cuadros';
+import { precargarEsculturas } from './motor/esculturas';
 import { modelosDelProyecto, precargar } from './motor/modelos';
 import type { Proyecto } from './motor/tipos';
 
@@ -25,7 +26,7 @@ export const Short: React.FC<{ proyecto: Proyecto; escala?: number }> = ({ proye
     if (listos.has(proyecto)) return;
     let p = precargas.get(proyecto);
     if (!p) {
-      p = Promise.all([precargar(modelosDelProyecto(proyecto.tomas.map((t) => t.lugar))), precargarCuadros(proyecto)]).then(() => undefined);
+      p = Promise.all([precargar(modelosDelProyecto(proyecto.tomas.map((t) => t.lugar))), precargarCuadros(proyecto), precargarEsculturas(proyecto.tomas.map((t) => t.lugar))]).then(() => undefined);
       precargas.set(proyecto, p);
     }
     p.then(() => {

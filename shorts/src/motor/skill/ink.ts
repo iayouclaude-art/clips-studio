@@ -79,6 +79,7 @@ void main() {
 const NORMAL_FRAG = /* glsl */ `
 uniform sampler2D tCut;
 uniform float cut;
+uniform float suave;
 varying vec3 vN;
 varying vec3 vV;
 varying vec2 vCut;
@@ -87,6 +88,7 @@ void main() {
   vec3 n;
   if (dot(vN, vN) < 1e-8) n = normalize(cross(dFdx(vV), dFdy(vV)));   // geometry without normals
   else n = normalize(vN) * (gl_FrontFacing ? 1.0 : -1.0);            // back faces of double-sided planes
+  if (suave > 0.0) n = normalize(mix(n, vec3(0.0, 0.0, 1.0), suave)); // [generador]
   gl_FragColor = vec4(n, 1.0);
 }`;
 
@@ -260,7 +262,7 @@ export class InkPass extends Pass {
 
     this.normalMat = new THREE.ShaderMaterial({
       vertexShader: NORMAL_VERT, fragmentShader: NORMAL_FRAG, side: THREE.DoubleSide,
-      uniforms: { tCut: { value: null }, cut: { value: 0 }, cutUv: { value: new THREE.Matrix3() } },
+      uniforms: { tCut: { value: null }, cut: { value: 0 }, cutUv: { value: new THREE.Matrix3() }, suave: { value: 0 } },
     });
     // per object: copy the original material's cut-out (map + alphaTest) so alpha-tested world planes keep their shape
     this.normalMat.onBeforeRender = (_r, _s, _c, _g, object, group) => {
@@ -269,6 +271,7 @@ export class InkPass extends Pass {
       const src = (Array.isArray(mat) ? mat[gi] : mat) as THREE.MeshLambertMaterial;
       const u = this.normalMat.uniforms;
       const map = src && src.alphaTest > 0 ? src.map : null;
+      u.suave.value = (object.userData.tintaSuave as number) ?? 0; // [generador] esculturas: menos rayas en los pliegues
       u.tCut.value = map; u.cut.value = map ? src.alphaTest : 0;
       if (map) { map.updateMatrix(); (u.cutUv.value as THREE.Matrix3).copy(map.matrix); }
       this.normalMat.uniformsNeedUpdate = true;

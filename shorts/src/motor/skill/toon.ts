@@ -632,6 +632,30 @@ const snoutOn = (p: Pen, o: Outfit, cx: number, cy: number, W: number, facing: n
 };
 
 /** gafas (o gafas de sol rellenas) sobre los ojos de la skill */
+/** [generador] sudor de verdad: gotas que brotan en la frente y las sienes, resbalan por la cara y caen de la barbilla */
+const sweatOn = (p: Pen, cx: number, cy: number, W: number, hb: number, t: number, side: boolean) => {
+  // x0,y0 → x1,y1 (en medias cabezas), segundos por gota, retraso y tamaño
+  const D: [number, number, number, number, number, number, number][] = side
+    ? [[0.02, -0.3, -0.05, 0.62, 0.95, 0, 1], [-0.3, -0.12, -0.24, 0.78, 1.15, 0.22, 0.85], [0.34, -0.36, 0.3, 0.12, 0.8, 0.4, 0.7]]
+    : [[-0.72, -0.2, -0.56, 0.72, 1.0, 0, 1.05], [0.7, -0.24, 0.6, 0.66, 1.15, 0.16, 1], [0.12, -0.36, 0.08, -0.08, 0.85, 0.3, 0.72], [-0.44, -0.3, -0.46, -0.1, 0.95, 0.46, 0.72], [0.86, 0.02, 0.72, 0.6, 1.0, 0.62, 0.8]];
+  const g = p.g;
+  for (const [x0, y0, x1, y1, T, d, s] of D) {
+    if (t <= d) continue;
+    const k = ((t - d) / T) % 1;
+    const nace = Math.min(1, k / 0.22), baja = clamp((k - 0.2) / 0.62, 0, 1), cae = clamp((k - 0.82) / 0.18, 0, 1);
+    const q = baja * baja * (3 - 2 * baja);
+    const r = 0.062 * W * s * (0.35 + 0.65 * nace) * (1 - 0.5 * cae);
+    const x = cx + 0.5 * W * (x0 + (x1 - x0) * q), y = cy + hb * (y0 + (y1 - y0) * q + 0.55 * cae * cae);
+    const cola = r * (1.35 + 1.5 * Math.sin(Math.PI * baja));
+    // rastro húmedo por donde ha resbalado
+    if (q > 0.05 && cae < 0.5) p.stroke([[cx + 0.5 * W * (x0 + (x1 - x0) * q * 0.35), cy + hb * (y0 + (y1 - y0) * q * 0.35)], [x, y - r]], r * 0.55, "rgba(150,205,240,0.45)");
+    g.save();
+    g.globalAlpha *= 1 - cae * cae;
+    p.poly([[x, y - cola], [x + r * 0.62, y - r * 0.35], [x + r * 0.92, y + r * 0.35], [x + r * 0.6, y + r * 0.95], [x, y + r * 1.15], [x - r * 0.6, y + r * 0.95], [x - r * 0.92, y + r * 0.35], [x - r * 0.62, y - r * 0.35]], "#a9dcff", Math.max(1.6, 0.012 * W));
+    p.dot(x - r * 0.3, y + r * 0.25, r * 0.27, "#ffffff");
+    g.restore();
+  }
+};
 const glassesOn = (p: Pen, o: Outfit, cx: number, cy: number, W: number, facing: number, side: boolean) => {
   if (!o.glasses && !o.sunglasses) return;
   const u = W / 100, col = o.sunglasses ? "#1d1b22" : null, frame = o.glasses ?? "#2a2530";
@@ -989,6 +1013,8 @@ export type FrontOpts = {
   light?: number; facing?: -1 | 0 | 1; seed?: number;
   /** [generador] apertura de la boca al hablar (0..1) y pose libre de los brazos */
   talk?: number; arms?: ArmPose;
+  /** [generador] segundos que lleva sudando (gotas en la cara) */
+  sweat?: number;
 };
 
 const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
@@ -1340,6 +1366,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout", opts.talk ?? 0);
   snoutOn(p, o, 300, hc, W, facing, false); // [generador]
   glassesOn(p, o, 300, hc, W, facing, false); // [generador]
+  if (opts.sweat) sweatOn(p, 300, hc, W, H.b, opts.sweat, false); // [generador]
   p.rot = null;
 };
 
@@ -1351,6 +1378,8 @@ export type SideOpts = {
   hand?: [number, number];
   /** [generador] apertura de la boca al hablar (0..1) */
   talk?: number;
+  /** [generador] segundos que lleva sudando (gotas en la cara) */
+  sweat?: number;
 };
 
 /** two-bone leg, knee bending forward (+x) */
@@ -1477,6 +1506,7 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
   faceSide(p, hx, hc, W, expr, lid, brim, skin, o.moustache, o.build === "stout", opts.talk ?? 0);
   snoutOn(p, o, hx, hc, W, 1, true); // [generador]
   glassesOn(p, o, hx, hc, W, 1, true); // [generador]
+  if (opts.sweat) sweatOn(p, hx, hc, W, H.b, opts.sweat, true); // [generador]
   p.rot = null;
 };
 

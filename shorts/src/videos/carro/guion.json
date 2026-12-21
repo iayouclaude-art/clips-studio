@@ -279,23 +279,7 @@
      ]
     }
    ],
-   "plano": "medio",
-   "grafico": {
-    "tipo": "papel",
-    "titulo": "Royal guest list",
-    "desde": "fun",
-    "hasta": "name",
-    "pasos": [
-     {
-      "palabra": "fun",
-      "texto": "Ma Jun"
-     },
-     {
-      "palabra": "name",
-      "sello": "HA HA HA"
-     }
-    ]
-   }
+   "plano": "medio"
   },
   {
    "texto": "So Ma Jun says: stop talking, let's test it.",
@@ -351,22 +335,7 @@
      ]
     }
    ],
-   "plano": "medio",
-   "grafico": {
-    "tipo": "papel",
-    "titulo": "Order of the Emperor",
-    "desde": "build",
-    "pasos": [
-     {
-      "palabra": "build",
-      "texto": "BUILD IT"
-     },
-     {
-      "palabra": "one",
-      "sello": "OR ELSE"
-     }
-    ]
-   }
+   "plano": "medio"
   },
   {
    "texto": "And it works!",
