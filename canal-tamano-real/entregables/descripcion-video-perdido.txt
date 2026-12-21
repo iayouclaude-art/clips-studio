@@ -21,7 +21,16 @@ DESCRIPCIÓN
 ¿Hasta dónde llega tu país? Escríbelo en los comentarios ANTES de que llegue su ronda 👇
 
 CAPÍTULOS
-{CAPITULOS}
+0:00 Si tu país es más pequeño que lo que perdió México… desaparece
+0:27 La regla y la isla Clipperton
+1:02 La Mesilla: 79 países de golpe
+1:30 Utah y Nevada
+2:06 Arizona y Nuevo México
+2:27 Centroamérica contra California
+3:07 Texas se come a España
+3:36 Todo lo que perdió con Estados Unidos
+4:09 Jefe final: el México de 1822
+4:28 Los 6 países que sobreviven
 
 CÓMO LO HICIMOS
 Cada ronda, un territorio compara su superficie con la de todos los países que siguen vivos y elimina a los que son más pequeños. Territorios y países se dibujan con su forma y su tamaño reales, a la misma escala, en una proyección que conserva las superficies. Algunos se salvan por muy poquito: Mónaco aguanta contra Clipperton por 0,3 km², y California y Centroamérica se diferencian en solo 75 km².
