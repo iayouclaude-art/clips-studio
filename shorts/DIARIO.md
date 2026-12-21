@@ -215,7 +215,13 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
    - Ya hay, para reusar: pino, cerezo, pico, terraza, roca, mata, loto, linterna, león, farol, puerta, pilar, columna con
      dragón, trono, biombo, brasero, llama, escalera, baranda, ruedas, engranajes, banco, estante, flecha y postem (letreros).
    - Tejados de tejas de verdad: `tejado()` y `tejadillo()` de `mundos/wei.ts`.
-9. **Nadie atraviesa nada**: con objetos que giran o personajes montados, sacar fotos cada 6 cuadros de esa toma.
+9. **Nadie atraviesa nada** (norma del usuario). Antes de renderizar, y otra vez si cambia algo:
+   `TEMP=/home/user/tmp TMP=/home/user/tmp node herramientas/choques.mjs <Comp> 1` (unos 15 s para todo el vídeo).
+   Con la geometría de verdad dice qué pieza 3D o qué personaje corta a cada personaje, en qué cuadros y a qué altura
+   (`choque …`; tiene que decir «sin choques») y quién sale cortado por la orilla (`cortado …`: normal al entrar o salir
+   corriendo; mal si está hablando). En el carro encontró una vara que cruzaba al general y una rueda que cortaba al
+   inventor. No mira pared contra pared ni la hierba. Si un brazo asoma por la orilla antes de que entre su dueño,
+   `"desde": <cuadro>` en ese actor lo esconde hasta entonces.
 10. **El sudor va en la cara** (`globo: 'sudor'` ya lo dibuja en la frente y las sienes, resbalando). Y una risa es una
     risa: sin insertos de papel ni gráficos que la expliquen.
 11. Los efectos `impacto` (estrella de chispas) los pone el planificador solo y caen encima de la cara o del pecho en los
@@ -238,6 +244,9 @@ Renderizar desde una copia congelada para poder seguir editando `src/` mientras 
 `cd /home/user/render_<id> && TEMP=/home/user/tmp TMP=/home/user/tmp nohup bash herramientas/render_paralelo.sh <Comp> <total> 80 4 > out_render.log 2>&1 &`
 (desde el 21-12-2026: cuatro Chrome a la vez, uno por núcleo. `render_trozos.sh` abre uno solo y su proceso gráfico
 únicamente llena un núcleo de los cuatro).
+**Si solo cambian unas tomas**, no repetir todo: en la copia, actualizar `src/`, apartar el paquete viejo
+(`mv out/paquete out/paquete_antes`) y los trozos afectados (`mv out/trozos/<Comp>_00560.mp4 out/trozos_antes/`; ojo con
+los 6 cuadros de fundido de la toma siguiente) y lanzar otra vez `render_paralelo.sh`: dibuja solo lo que falta y junta.
 Al terminar, copiar `out/<Comp>_mudo.mp4` al proyecto y borrar `/home/user/tmp/remotion-webpack-bundle-*`.
 
 ## 6. Sonido, subtítulos y montaje
@@ -280,7 +289,9 @@ Al terminar, copiar `out/<Comp>_mudo.mp4` al proyecto y borrar `/home/user/tmp/r
 - **Fluidez (sin tirones):** desde el 19-12-2026 la cámara va rápida como la referencia (100–230 px/cuadro en los
   golpes) y el motor promedia 3–6 tomas por cuadro cuando corre (desenfoque de movimiento, `motor.ts`). Lo que se
   comprueba ahora: 0 cuadros repetidos y, en los cuadros rápidos, que se vea estela y no imagen doble.
-- Mirar 8 cuadros repartidos por todo el vídeo y escuchar el principio y el final.
+- Mirar la hoja de subtítulos (`out/<id>/hoja_subs.jpg`, la hace `acabar.sh`: un cuadro por cada subtítulo): ninguno
+  puede tapar una cara. Se corrige con `fijo.txt`.
+- Mirar una hoja con 1 de cada 10 cuadros de todo el vídeo y escuchar el principio y el final.
 - 1080x1920, menos de 60 s, imagen y audio presentes.
 
 ## 7b. Portada (la pidió el usuario el 21-12-2026: «una portada como las de Ricks Clips»)

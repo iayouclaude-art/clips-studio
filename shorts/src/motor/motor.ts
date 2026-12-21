@@ -32,6 +32,7 @@ const EFECTOS: Record<Efecto['tipo'], { cw: number; ch: number; dur: number; w: 
 
 /** fundido entre tomas (cuadros), como XFADE de story.ts */
 export const XFADE = 6;
+import { Choques } from './choques';
 export { ESTATURA } from './reparto';
 import { ESTATURA } from './reparto';
 import { cerdoLado, perroLado, poseCerdo, posePerro } from './animales';
@@ -217,6 +218,18 @@ export class Motor {
       this.soles.set(key, s);
     }
     return s;
+  }
+
+  private revision: Choques | null = null;
+  /** ¿alguna pieza del decorado corta a un personaje? No pinta nada: solo coloca el mundo de cada cuadro (choques.ts) */
+  revisarChoques(cada = 1): string[] {
+    const p = this.proyecto;
+    if (!p) return [];
+    this.revision = new Choques();
+    for (const t of p.tomas) for (let f = t.a; f < t.b; f += cada) this.dibujarToma(p, t, f, 0);
+    const r = [...this.revision.resumen(cada), ...this.revision.resumenRecortes(cada)];
+    this.revision = null;
+    return r;
   }
 
   /** dibuja el cuadro f del proyecto en this.canvas */
@@ -596,6 +609,11 @@ export class Motor {
         key: `ef|${ef.tipo}|${q}`, cw: D.cw, ch: D.ch, draw: (pen) => D.draw(pen, q),
         x: base[0] + hacia.x, y: base[1] + alto * D.yk + (D.y0 ?? 0), z: base[2] + hacia.z, w: D.w, h: (D.w * D.ch) / D.cw, soft: D.soft,
       });
+    }
+
+    if (this.revision) {
+      this.revision.mirar(t.id, f, M.scene, cam, puestos);
+      return;
     }
 
     // ---- enlazar tarjetas (pool por capa: durante el fundido las dos tomas no se pisan las texturas) ----

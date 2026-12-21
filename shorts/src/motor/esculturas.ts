@@ -71,6 +71,7 @@ export function escultura(nombre: string, o: OpcEscultura = {}): THREE.Group {
     MATS.set(k, m);
   }
   const G = new THREE.Group();
+  G.name = nombre;
   for (const g of L) {
     const q = new THREE.Mesh(g, m);
     q.castShadow = o.sombra !== false;

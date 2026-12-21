@@ -956,7 +956,7 @@ function escena(M: Mundo, v: number) {
         C.poner(-0.5 + 1.5 * paso(t, 545, 576));
         break;
       case 5:
-        C.poner(-0.2 + (PI * 0.62) * paso(t, 577, 595));
+        C.poner(0.3 + (PI * 0.46) * paso(t, 577, 595)); // arranca a 0.3: la vara no barre el sitio del general
         break;
       case 6:
         C.poner(1.75 - (PI * 0.95) * paso(t, 611, 629));

@@ -15,7 +15,7 @@ let cargado: Proyecto | null = null;
 const precargas = new WeakMap<Proyecto, Promise<void>>();
 const listos = new WeakSet<Proyecto>();
 
-export const Short: React.FC<{ proyecto: Proyecto; escala?: number }> = ({ proyecto, escala = 1 }) => {
+export const Short: React.FC<{ proyecto: Proyecto; escala?: number; choques?: number }> = ({ proyecto, escala = 1, choques }) => {
   const f = useCurrentFrame();
   const ref = useRef<HTMLCanvasElement>(null);
   const W = Math.round(1080 * escala);
@@ -42,10 +42,17 @@ export const Short: React.FC<{ proyecto: Proyecto; escala?: number }> = ({ proye
       motor.cargar(proyecto);
       cargado = proyecto;
     }
+    if (choques) {
+      // herramientas/choques.mjs: no se dibuja, solo se comprueba que nada atraviese a nadie (cada `choques` cuadros)
+      const t0 = performance.now();
+      for (const l of motor.revisarChoques(choques)) console.log('[choque] ' + l);
+      console.log(`[choque] fin ${((performance.now() - t0) / 1000).toFixed(1)} s`);
+      return;
+    }
     motor.dibujar(f);
     const g = ref.current!.getContext('2d')!;
     g.drawImage(motor.canvas, 0, 0, ref.current!.width, ref.current!.height);
-  }, [f, proyecto, W, H, listo]);
+  }, [f, proyecto, W, H, listo, choques]);
   return (
     <AbsoluteFill style={{ backgroundColor: '#000' }}>
       <canvas ref={ref} width={W} height={H} style={{ width: '100%', height: '100%' }} />
