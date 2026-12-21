@@ -895,8 +895,8 @@ function escena(M: Mundo, v: number) {
   // el letrero del sur: solo cuando la estatua señala bien
   if (v !== 10 && v !== 3 && v !== 8 && v !== 9 && v !== 2) {
     const L = new THREE.Group();
-    const alto = v === 1 ? 2.95 : 2.55;
-    L.position.set(1.55, 0, -1.75);
+    const alto = v === 1 ? 2.95 : v === 11 ? 3.08 : 2.55;
+    L.position.set(v === 11 ? 1.46 : 1.55, 0, -1.75);
     L.scale.setScalar(0.84);
     L.rotation.y = -0.12;
     const h = alto / 0.84 + 0.35;
@@ -941,7 +941,9 @@ function escena(M: Mundo, v: number) {
     });
     return;
   }
-  const C = carro(R, { abierto: v === 2, poste: v === 1 ? 0.3 : 0.16, pescante: v === 1 });
+  // variante 11: la portada (carro abierto, con los engranajes a la vista, el letrero y un resplandor que despega la estatua)
+  if (v === 11) halo(R, 0.05, 2.35, -1.2, '#ffe6a0', 3.4, 0.55);
+  const C = carro(R, { abierto: v === 2 || v === 11, poste: v === 1 ? 0.3 : 0.16, pescante: v === 1 });
   M.anim.push((t) => {
     switch (v) {
       case 1:
@@ -961,6 +963,9 @@ function escena(M: Mundo, v: number) {
         break;
       case 7:
         C.poner(-0.4 - PI * 2 * paso(t, 640, 680));
+        break;
+      case 11:
+        C.poner(0.34, SUR, 0.3, -0.3);
         break;
       case 10:
         // la estatua señala mal (a la izquierda y al fondo) hasta que Ma Jun la gira con la mano

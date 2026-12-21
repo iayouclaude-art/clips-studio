@@ -447,17 +447,30 @@ const talkMouth = (p: Pen, mx: number, my: number, u: number, open: number, k = 
   if (open > 0.45) p.clip(ellPts(mx, my + 1.5 * u, rx, ry), () => p.ell(mx + u, my + 1.5 * u + 0.75 * ry, 0.55 * rx, 0.45 * ry, TONGUE, 0));
 };
 
+/** [generador] hasta dónde baja por la frente el pelo o el sombrero (en u sobre los ojos): las cejas van siempre por debajo */
+const frente = (o: Outfit): number =>
+  o.hat === "hair" ? 20 : o.hat === "han_helmet" ? 15 : o.hat === "guan" ? 20 : o.hat === "mian" ? 22 : 99;
+/** [generador] cejas: a su altura de siempre, pero sin pisar el casco ni el flequillo; si no caben (susto con casco), no salen */
+const cejas = (p: Pen, shock: boolean, x: number, ey: number, u: number, brim: boolean, tope: number, a: P2, b: P2, taperDe: (q: P2[]) => void) => {
+  if (shock) {
+    const c = Math.min((brim ? 17 : 20) + 6, tope - 5);
+    if (c >= 13.5) p.arc(x, ey - c * u, 9 * u, 3 * u, 200, 340, 4 * u);
+    return;
+  }
+  const by = ey - Math.min(brim ? 17 : 20, tope - 4) * u, alto = ey - (tope - 1.5) * u;
+  taperDe([[a[0], Math.max(alto, by + a[1] * u)], [b[0], Math.max(alto, by + b[1] * u)]]);
+};
+
 export const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr, facing: number, look: number, lid: number, brim: boolean,
-  skin: string, moustache?: string, stout = false, talk = 0) => {
+  skin: string, moustache?: string, stout = false, talk = 0, tope = 99) => {
   const u = W / 100, F = FACE[expr], fx = cx + 7 * u * facing;
   const ex = (F.eye[0] === "shock" ? 12 : 13) * u, ey = cy;
   for (const side of [-1, 1]) {
     const x = fx + side * ex;
     const kind = eyeKind(F.eye[(facing ? side === facing : side > 0) ? 1 : 0], lid);
     eye(p, kind, x, ey, u, side, look, skin);
-    const [dI, dO] = F.brow, by = ey - (brim ? 17 : 20) * u;
-    if (kind === "shock" || kind === "shockHalf") p.arc(x, by - 6 * u, 9 * u, 3 * u, 200, 340, 4 * u);
-    else taper(p, [x - side * 8.5 * u, by + dI * u], [x + side * 8.5 * u, by + dO * u], 5 * u, 2.5 * u);
+    const [dI, dO] = F.brow;
+    cejas(p, kind === "shock" || kind === "shockHalf", x, ey, u, brim, tope, [x - side * 8.5 * u, dI], [x + side * 8.5 * u, dO], ([a, b]) => taper(p, a, b, 5 * u, 2.5 * u));
   }
   const mx = cx + 8 * u * facing, my = cy + 20 * u;
   if (talk > 0.1) talkMouth(p, mx, my, u, Math.min(1, talk)); else mouth(p, F.mouth, mx, my, u); // [generador] habla
@@ -468,17 +481,17 @@ export const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr,
   if (expr === "scared") p.ell(cx + 40 * u * (facing || 1), cy - 22 * u, 3 * u, 5 * u, "#9fd4ff", 2 * u);
   if (moustache) for (const s of [-1, 1])
     taper(p, [mx + s * 1.5 * u, cy + 12.5 * u], [mx + s * (stout ? 19 : 15) * u, cy + (stout ? 10.5 : 15) * u], stout ? 5.5 * u : 4.5 * u, 1.6 * u, moustache);
-  if (expr === "nervous") p.ell(cx + 40 * u * (facing || 1), cy - 22 * u, 3 * u, 5 * u, "#9fd4ff", 2 * u);
+  // la gota va por la sien, siempre sobre la piel: con flequillo o casco baja un poco
+  if (expr === "nervous") p.ell(cx + (tope < 99 ? 38 : 40) * u * (facing || 1), cy - Math.min(22, tope - 11) * u, 3 * u, 5 * u, "#9fd4ff", 2 * u);
 };
 
 /** profile face (facing screen-right): one eye, brow, nose tick, mouth near the front edge; no skin bump nose, no ear */
-const faceSide = (p: Pen, hx: number, hy: number, W: number, expr: Expr, lid: number, brim: boolean, skin: string, moustache?: string, stout = false, talk = 0) => {
+const faceSide = (p: Pen, hx: number, hy: number, W: number, expr: Expr, lid: number, brim: boolean, skin: string, moustache?: string, stout = false, talk = 0, tope = 99) => {
   const u = W / 100, F = FACE[expr], ex = hx + 27 * u, ey = hy;
   const kind = eyeKind(F.eye[1], lid);
   eye(p, kind, ex, ey, u, 1, 0.6, skin);
-  const by = ey - (brim ? 17 : 20) * u, [dI, dO] = F.brow;
-  if (kind === "shock" || kind === "shockHalf") p.arc(ex, by - 6 * u, 9 * u, 3 * u, 200, 340, 4 * u);
-  else taper(p, [ex + 8 * u, by + dI * u], [ex - 7 * u, by - u + dO * u], 5 * u, 2.5 * u);
+  const [dI, dO] = F.brow;
+  cejas(p, kind === "shock" || kind === "shockHalf", ex, ey, u, brim, tope, [ex + 8 * u, dI], [ex - 7 * u, dO - 1], ([a, b]) => taper(p, a, b, 5 * u, 2.5 * u));
   p.stroke([[hx + 44 * u, hy + 4 * u], [hx + 47.5 * u, hy + 9 * u], [hx + 43 * u, hy + 10 * u]], 3 * u);
   if (talk > 0.1) talkMouth(p, hx + 33 * u, hy + 21 * u, u, Math.min(1, talk), 0.62); else mouth(p, F.mouth, hx + 33 * u, hy + 21 * u, u, 0.62); // [generador] habla
   if (moustache) taper(p, [hx + 41 * u, hy + 13.5 * u], [hx + 25 * u, hy + (stout ? 11.5 : 16) * u], stout ? 5.5 * u : 4.5 * u, 1.6 * u, moustache);
@@ -525,7 +538,7 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
       p.ell(tx, ty, 7 * u, 7 * u, "#2b7a4b", 2.5 * u); // green tuft
     }
   } else if (o.hat === "cap" || o.hat === "hair") {
-    const cut = crown + (o.hat === "cap" ? 0.3 : 0.42) * HH;
+    const cut = crown + (o.hat === "cap" ? 0.3 : 0.27) * HH; // [generador] el flequillo deja ver la frente y las cejas (antes 0.42)
     const keep = (x: number, y: number) => y < cut || (side && o.hat === "hair" && x < cx - 6 * u && y < hc + 0.42 * H.b);
     // start the arc at the first kept point after a dropped one, so the kept run is contiguous and the cut closes it
     const n = hp.length, startIdx = Math.max(0, hp.findIndex(([x, y], i) => keep(x, y) && !keep(hp[(i + n - 1) % n][0], hp[(i + n - 1) % n][1])));
@@ -1557,7 +1570,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   hairTop(p, o, H, 300, hc, light, ow); // [generador]
   hatGeneric(p, o, H, 300, hc, light, ow, false); // [generador]
   const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap" && o.hat !== "beanie";
-  faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout", opts.talk ?? 0);
+  faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout", opts.talk ?? 0, frente(o));
   snoutOn(p, o, 300, hc, W, facing, false); // [generador]
   glassesOn(p, o, 300, hc, W, facing, false); // [generador]
   if (opts.sweat) sweatOn(p, 300, hc, W, H.b, opts.sweat, false); // [generador]
@@ -1721,7 +1734,7 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
   hairTop(p, o, H, hx, hc, light, ow); // [generador]
   hatGeneric(p, o, H, hx, hc, light, ow, true); // [generador]
   const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap" && o.hat !== "beanie";
-  faceSide(p, hx, hc, W, expr, lid, brim, skin, o.moustache, o.build === "stout", opts.talk ?? 0);
+  faceSide(p, hx, hc, W, expr, lid, brim, skin, o.moustache, o.build === "stout", opts.talk ?? 0, frente(o));
   snoutOn(p, o, hx, hc, W, 1, true); // [generador]
   glassesOn(p, o, hx, hc, W, 1, true); // [generador]
   if (opts.sweat) sweatOn(p, hx, hc, W, H.b, opts.sweat, true); // [generador]
