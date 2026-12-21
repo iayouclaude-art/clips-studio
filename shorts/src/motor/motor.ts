@@ -336,13 +336,14 @@ export class Motor {
     });
   }
 
-  /** cuántas muestras de desenfoque de movimiento necesita el cuadro: 1 si la cámara va despacio; hasta 6 si corre */
+  /** cuántas muestras de desenfoque de movimiento necesita el cuadro: 1 si la cámara va despacio; si corre, una cada 2,4 px
+   *  (a la distancia del sujeto). Con 6 como mucho, las juntas del suelo se veían como 5 líneas repetidas y no como estela */
   private muestras(t: Toma, f: number): number {
     const a = camAt(t, f - OBTURADOR / 2);
     const b = camAt(t, f + OBTURADOR / 2);
     const v = velPantalla(a, b) / OBTURADOR; // px por cuadro a 1080x1920
     if (!(v > 7)) return 1;
-    return Math.min(6, Math.max(3, Math.ceil(v / 10) + 1));
+    return Math.min(14, Math.max(3, Math.ceil((v * OBTURADOR) / 2.4) + 1));
   }
 
   /** Líneas de velocidad de manga (la referencia las usa cuando alguien se asusta): cuñas blancas finas que entran

@@ -5,7 +5,7 @@ import { LIGHTS, LOOK, type LightPreset, type WorldLook } from './skill/lights';
 import type { Clima, Hora, Lugar, Toma } from './tipos';
 import { camAt } from './camara';
 
-export type Luz = 'day' | 'jungle' | 'golden' | 'night' | 'interior' | 'interior_golden' | 'interior_night' | 'museum_night' | 'storm' | 'space';
+export type Luz = 'day' | 'jungle' | 'golden' | 'night' | 'interior' | 'interior_golden' | 'interior_night' | 'workshop' | 'museum_night' | 'storm' | 'space';
 
 const NIGHT: LightPreset = {
   ...LIGHTS.day,
@@ -46,6 +46,12 @@ const INTERIOR_NIGHT: LightPreset = {
   charTint: [1.0, 0.85, 0.7], charShade: 0.82, actorShadow: false,
   fog: '#2a2230', fogNear: 20, fogFar: 120,
 };
+// taller de madera a la luz de los faroles (21-12-2026): con la sombra violeta de arriba, las sombras de los engranajes en
+// la pared de tablas parecían manchas de pintura azul; aquí son ciruela cálido y se leen como sombras
+const WORKSHOP: LightPreset = {
+  ...INTERIOR_NIGHT,
+  shade: [0.27, 0.19, 0.2], lift: [0.035, 0.02, 0.035],
+};
 // el museo cerrado de noche (19-12-2026): con la luna azul de los exteriores el Louvre salía todo azul y al usuario no
 // le gustó; pidió «oscuro, sin luz»: oscuridad neutra (ni azul ni naranja), sin focos, y los personajes legibles
 const MUSEUM_NIGHT: LightPreset = {
@@ -77,6 +83,7 @@ export const PRESETS: Record<Luz, LightPreset> = {
   interior: INTERIOR,
   interior_golden: INTERIOR_GOLDEN,
   interior_night: INTERIOR_NIGHT,
+  workshop: WORKSHOP,
   museum_night: MUSEUM_NIGHT,
   storm: STORM,
   space: SPACE,
@@ -91,6 +98,7 @@ export const SKIES: Record<Luz, WorldLook['sky']> = {
   interior: LOOK.day.sky,
   interior_golden: LOOK.golden.sky,
   interior_night: { c: ['#4a68c0', '#3a55a8', '#2c4290', '#1f3170', '#152352'], e: [0, 4, 10, 22, 45] },
+  workshop: { c: ['#4a68c0', '#3a55a8', '#2c4290', '#1f3170', '#152352'], e: [0, 4, 10, 22, 45] },
   museum_night: { c: ['#4a68c0', '#3a55a8', '#2c4290', '#1f3170', '#152352'], e: [0, 4, 10, 22, 45] },
   storm: { c: ['#9aa3ae', '#8a939f', '#77808d', '#656d7b', '#4f5664'], e: [0, 4, 10, 20, 40] },
   space: { c: ['#05060c', '#04050a', '#030409', '#020307', '#010205'], e: [0, 4, 10, 20, 40] },
@@ -103,6 +111,7 @@ export const CLOUDS: Record<Luz, { lit: string; mid: string; shade: string } | n
   interior: LOOK.day.cloud,
   interior_golden: LOOK.golden.cloud,
   interior_night: null,
+  workshop: null,
   museum_night: null,
   storm: { lit: '#b9bec7', mid: '#9aa0ab', shade: '#727986' },
   space: null,
@@ -117,6 +126,7 @@ export const GRADE_OF: Record<Luz, { light: 'day' | 'golden'; amount: number }> 
   interior: { light: 'day', amount: 0.85 },
   interior_golden: { light: 'golden', amount: 0.85 },
   interior_night: { light: 'golden', amount: 0.6 },
+  workshop: { light: 'golden', amount: 0.6 },
   museum_night: { light: 'day', amount: 0.7 },
   storm: { light: 'day', amount: 0.6 },
   space: { light: 'day', amount: 0.5 },
@@ -128,6 +138,7 @@ export function luzDe(lugar: Lugar, hora: Hora, clima: Clima): Luz {
   if (lugar === 'espacio') return 'space';
   // el museo de noche, cerrado y en penumbra (antes luz de luna azul: todo salía azul)
   if (lugar === 'museo' && hora === 'noche') return 'museum_night';
+  if (lugar === 'taller' && hora === 'noche') return 'workshop';
   if (INTERIORES.includes(lugar)) return hora === 'noche' ? 'interior_night' : hora === 'atardecer' ? 'interior_golden' : 'interior';
   if (hora === 'noche') return 'night';
   if (clima === 'lluvia') return 'storm';
