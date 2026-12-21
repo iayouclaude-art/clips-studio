@@ -123,7 +123,16 @@ Anécdotas que quedan (rinden menos; solo si falta un tema de arriba):
 ### Búsqueda de saturación en YouTube (21-12-2026)
 El usuario pide temas **que nadie haya hecho en este estilo**. Antes de proponer una historia hay que buscarla en
 YouTube y mirar las portadas (`i.ytimg.com/vi/<id>/oar2.jpg`). Resultado:
-- **Elegida: The Town That Celebrates New Year's in August** (Bérchules). Guion en `src/videos/berchules/GUION.md`.
+- **Propuesta: Why This Casino Game Repeated Every Morning** (keno de Montreal, 1994). Guion en
+  `src/videos/keno/GUION.md`. Solo cuatro Shorts, ninguno pasa de 1.100 visitas.
+- Bérchules (Nochevieja en agosto): el usuario la descartó por no ser «tipo Ricks Clips». Guion guardado.
+- **Lo que tienen en común sus Shorts de más de 10 M:** un objeto o sistema con un truco físico, matemático o
+  psicológico (una vasija que avisa, raíles, aceite en el mar, una ventanilla, una celda rosa), alguien que quiere
+  ganar, robar o escapar, y la explicación al final. Una costumbre graciosa sin mecanismo no basta.
+- También muy hechas: petardos de vía, testigo de vía única, cerradura con reloj, carrera de Trodmore, fusiles de
+  Galípoli, horo samurái, línea Plimsoll, Q-ships, lotería del 666, carro que apunta al sur, agua bendita de Herón,
+  coche bajo la barrera de Berlín, tren de Deterling, bolas naranjas de Japón, música clásica contra robos, ojos
+  contra ladrones de bicis.
 - Muy hechas, descartadas: las diez propuestas de abajo; palos de impuestos y Parlamento, as de picas, cartas sin
   sello, margarina rosa, billetes con hojas de Franklin, impuesto a los ladrillos, telégrafo de 1834, perros
   contrabandistas, ladrillos de vino, radar con lotería (18 M), mimos de Bogotá (34 M), vacas con rayas.
