@@ -92,6 +92,9 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
   consulta responde `missing_permissions` aunque la voz funcione. El campo `voz` puede llevar MAYÚSCULAS y `!`
   (la herramienta compara sin mayúsculas ni puntuación y deja en `palabras.json` el texto del guion).
   Si el plan es `free`, la descripción lleva «Voice: ElevenLabs (elevenlabs.io)».
+  **El 20-12-2026 se comprobó que la cuenta conectada es el plan gratis (cuota de 10 000 caracteres al mes):** todo
+  vídeo con voz de ElevenLabs lleva «Voice: ElevenLabs (elevenlabs.io)» en la descripción y no se puede monetizar.
+  Con la cuota gastada responde `401 quota_exceeded`: pasar a vidIQ (abajo) con el sí del usuario.
 - Si no quedan créditos de ElevenLabs, la misma voz (Liam, con etiquetas de emoción) sale por **vidIQ**
   (`vidiq_voiceover_generate`, unos 14 créditos de vidIQ por 800–900 caracteres). Gasta créditos: **pedir antes el sí
   del usuario** (primero `vidiq_daily_credits_claim`, que es gratis, y `quoteOnly` para el precio). Así se hizo Agloe
@@ -115,6 +118,8 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
 - Si no hay créditos de nada: `KOKORO_DIR=/opt/voz $V herramientas/voz.py src/videos/<id> am_eric 1.2` (gratis,
   pero sin emoción).
 - Meta: 3.2–3.8 palabras/s y que ningún silencio pase de 0.35 s.
+- Con la voz de vidIQ el vídeo sale a unas **2.5 palabras/s** (Onoda: 121 palabras = 48 s). Para quedar en 35–45 s,
+  escribir **unas 100–105 palabras**; no subir TEMPO por encima de 1.2 para compensar.
 
 ## 4. Plan y escenas
 - En `retoques.json`, `"entrada": "corte"` en una toma del mismo lugar evita que la cámara viaje desde la toma
@@ -241,6 +246,14 @@ Desde el 13-12-2026 el usuario sube los vídeos a @clumsycenturies. No se public
 4. Mover la historia a «Hechas» en `HISTORIAS.md`, hacer commit y push.
 
 ## Errores ya vistos (no repetir)
+- Selva de día (21-12-2026): con la luz `day`, la sombra de las copas sobre la hojarasca salía azul y parecía agua
+  (y un sendero de tierra en sombra, también). Ahora `selva` usa la luz `jungle` (sombra verde templada) y no hay
+  sendero. Lugares nuevos para guerras en la selva o tiendas antiguas: `selva` (variante %4: 0 escondite con cobertizo
+  y fuego, 1 octavillas que caen, 2 campamento con tienda, 3 claro con tronco) y `libreria`. Objetos en la mano:
+  `lleva: 'carta'` y `lleva: 'fusil_mano'` (en horizontal, para entregarlo).
+- Un zoom de golpe (`zooms` con `foco: "cara:<id>"`) gira la cámara hacia esa cara: en un plano de dos personajes
+  deja al otro cortado por la orilla. En planos de dos, sin zoom o con `k` ≤ 0.03, y la cámara a ≥ 4 m con fov ≥ 44
+  para que quepan los dos (personajes en x ±0.55).
 - La alfombra con medallón gigante se ve mal en primeros planos: usar `alfombra()` con campo fino.
 - Interiores demasiado claros y saturados: buscar un brillo de 0.25–0.4.
 - La hora dorada en exteriores pone las sombras violetas.

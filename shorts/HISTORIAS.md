@@ -50,6 +50,12 @@ Cada día se hace la primera historia **pendiente**.
 10. How Fake Tanks Fooled an Army (Ghost Army, Francia 1944 y el Rin 1945). Carpeta `src/videos/ghost/`. Entregado al
    usuario el 20-12-2026 (`entregas/ghost/`). Lugares nuevos (`src/motor/mundos/ghost.ts`): frente (Normandía con
    tanques de goma, compresor, semioruga con bocina, radio, bicis) y rin (orilla del Rin con las divisiones falsas).
+11. The Soldier Who Fought for 29 Years After the War (Hiroo Onoda, Lubang 1944-1974). Carpeta `src/videos/onoda/`.
+   Elegido por el usuario el 20-12-2026 («Onoda, 29 años en guerra»); entregado el 21-12-2026 (`entregas/onoda/`).
+   Voz de Liam hecha con vidIQ (14 créditos: ElevenLabs sin cuota). Lugares nuevos (`src/motor/mundos/onoda.ts`):
+   selva (variante %4 = escondite con cobertizo y fuego, octavillas que caen, campamento de Suzuki con tienda,
+   claro con tronco; de noche luciérnagas y fuego) y libreria (la librería de Taniguchi en 1974). Objetos nuevos en
+   la mano: carta (`lleva: 'carta'`) y fusil ofrecido (`lleva: 'fusil_mano'`). Luz nueva `jungle` (sombra verde).
 
 Rechazadas por el usuario (no se hacen): The Great Emu War (Australia, 1932); Why Casino Dice Are See-Through (19-12-2026,
 pidió otro tema «más interesante»).
@@ -79,7 +85,7 @@ Reglas que salen de ahí (sus temas no se copian; ver la lista de abajo):
 | 26 | ~~The Weird Habit That Keeps Japan's Trains Safe (shisa kanko)~~ (hecho, nº 9) | Japanese train drivers point at nothing… and it cuts mistakes by 85 %. | estacion |
 | 27 | Why Stop Signs Have 8 Sides | The more sides a sign has, the more dangerous the road. | ciudad |
 | 28 | The Bear Who Carried Artillery Shells (Wojtek, 1944) | A bear joined the army… and got promoted. | montana, campo |
-| 29 | The Soldier Who Fought for 29 Years After the War (Hiroo Onoda) | He kept fighting World War II until 1974. | bosque |
+| ~~29~~ | ~~The Soldier Who Fought for 29 Years After the War (Hiroo Onoda)~~ (hecha, nº 11) | He kept fighting World War II until 1974. | bosque |
 | 30 | Why Surgeons Wear Green | Surgeons stopped wearing white because of a trick your eyes play. | casa |
 
 **Borrador del siguiente vídeo (nº 23, pedido del usuario el 19-12-2026: «de why, un dato interesante como Ricks
