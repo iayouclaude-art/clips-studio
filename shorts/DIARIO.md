@@ -223,7 +223,9 @@ Al terminar, copiar `out/<Comp>_mudo.mp4` al proyecto y borrar `/home/user/tmp/r
    Letra: Work Sans Black (`herramientas/fuentes/ClipsSubBlack.ttf`, licencia OFL), la más parecida a la de la
    referencia; `montar.sh` la carga sola.
    El detector solo ve caras humanas: si sale un animal, mirar cuadros de su toma y, si el subtítulo le tapa la
-   cabeza, añadir `--fijo <seg inicio>-<seg fin>:1480` (o 880 para subirlo) y volver a montar.
+   cabeza, añadir `--fijo <seg inicio>-<seg fin>:1480` (o 880 para subirlo) en `src/videos/<id>/fijo.txt` (una
+   sola línea; `acabar.sh` lo lee solo) y volver a montar. Mirar siempre la hoja: las líneas de impacto blancas engañan
+   al detector y mandan el subtítulo al pelo o demasiado arriba.
 3. Color como la referencia (petición del 14-12-2026: «que se parezca al de Ricks Clips»; así no hace falta
    tocar nada en CapCut):
    `$V herramientas/color.py out/<Comp>_mudo.mp4 out/<Comp>_mudo_color.mp4`. Desde el 21-12-2026 solo mueve la
