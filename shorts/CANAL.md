@@ -15,14 +15,13 @@ Alternativas libres: «True Absurdities» (`@TrueAbsurdities`) y «History Nonse
 Hay canales pequeños con nombres parecidos.
 
 ## Logo (foto de perfil)
-21-12-2026, después de mirar las fotos de perfil de canales de dibujos explicativos como Ricks Clips (Drew Durnil,
-Sam O'Nella Academy, AumSum, Simple History, The Infographics Show, History Matters): o una sola letra grande sobre
-color liso, o la cara del muñeco del canal en grande sobre un color vivo. Propuestas en `entregas/canal/` (800x800):
-- `perfil_personaje_amarillo.png` (recomendada) y `perfil_personaje_azul.png`: la cara de un muñeco del canal con
-  bicornio, sonrisa y gota de sudor («torpe»), dibujado con el motor de los vídeos, sobre fondo liso.
-- `perfil_reloj.png`: un reloj de arena con cara de «¡uy!» que se cae y pierde arena, sobre naranja (History Matters
-  usa un reloj de arena plano sobre verde azulado: por eso aquí es un personaje y otro color).
-- `perfil_CC_800.png`: solo las letras «CC» (primera versión).
+21-12-2026, a partir de canales del mismo estilo que Ricks Clips (personajes 2D en escenarios 3D): Luckily
+Unluckily, The Luckily Unluckily, Hey Historically, Chat History y Serious History. Casi todos llevan la cara de su
+muñeco en grande, simple, con expresión graciosa y sobre un color liso (Ricks Clips usa una «R» sobre rojo).
+**Elegida: `entregas/canal/FOTO_PERFIL_buena.png`** (800x800): la cara del muñeco del canal, dibujado con el motor de
+los vídeos, con bicornio, cara de «uy» y gota de sudor, sobre amarillo anaranjado. Variantes:
+`foto_perfil_sonrisa.png` y `foto_perfil_morado.png`. Versiones anteriores: `perfil_personaje_*.png`,
+`perfil_reloj.png`, `perfil_CC_800.png`.
 
 ## Descripción del canal
 (21-12-2026; sin fuentes ni créditos, como las descripciones de los vídeos)
