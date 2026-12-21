@@ -32,7 +32,7 @@ if os.path.exists(_pj):
     _p = json.load(open(_pj))
     for _t in _p['tomas']:
         for _i in _t.get('insertos', []):
-            FIJO.append((_i['a'] / _p['fps'], _i['b'] / _p['fps'], 1480))
+            FIJO.insert(0, (_i['a'] / _p['fps'], _i['b'] / _p['fps'], 1480))  # delante: --fijo manda
 # piel casi blanca en todo el reparto (guion.json, junto a palabras.json): el detector de caras busca blanco, no beige
 _gj = os.path.join(os.path.dirname(arg[0]), 'guion.json')
 BLANCOS = False

@@ -7,7 +7,9 @@ cd "$(dirname "$0")/.."
 mkdir -p out/$ID entregas/$ID
 cp "$SNAP/out/${C}_mudo.mp4" out/${C}_mudo.mp4
 $V herramientas/color.py out/${C}_mudo.mp4 out/${C}_mudo_color.mp4 --ref
-$V herramientas/subtitulos.py src/videos/$ID/palabras.json out/$ID/subs.ass --video out/${C}_mudo.mp4
+# alturas puestas a mano tras mirar la hoja de subtítulos (una línea con --fijo t0-t1:y …), si las hay
+F=$(cat src/videos/$ID/fijo.txt 2>/dev/null || true)
+$V herramientas/subtitulos.py src/videos/$ID/palabras.json out/$ID/subs.ass --video out/${C}_mudo.mp4 $F
 bash herramientas/montar.sh out/${C}_mudo_color.mp4 out/$ID/mezcla.wav out/$ID/subs.ass entregas/$ID/$ID
 ffmpeg -y -loglevel error -i entregas/$ID/${ID}_subtitulos.mp4 -c:v libx264 -crf 23 -preset slow -profile:v high -level 4.1 \
   -pix_fmt yuv420p -maxrate 3.5M -bufsize 7M -c:a aac -b:a 160k -movflags +faststart entregas/$ID/${ID}_movil.mp4
