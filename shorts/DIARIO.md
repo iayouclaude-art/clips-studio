@@ -251,6 +251,8 @@ Desde el 13-12-2026 el usuario sube los vídeos a @clumsycenturies. No se public
   sendero. Lugares nuevos para guerras en la selva o tiendas antiguas: `selva` (variante %4: 0 escondite con cobertizo
   y fuego, 1 octavillas que caen, 2 campamento con tienda, 3 claro con tronco) y `libreria`. Objetos en la mano:
   `lleva: 'carta'` y `lleva: 'fusil_mano'` (en horizontal, para entregarlo).
+- Una llave de cámara que hace dar marcha atrás (acercarse y luego alejarse) deja la cámara quieta en esa llave: sale
+  un cuadro repetido (Onoda, cuadro 1348). Que cada eje vaya siempre en el mismo sentido dentro de la toma.
 - Un zoom de golpe (`zooms` con `foco: "cara:<id>"`) gira la cámara hacia esa cara: en un plano de dos personajes
   deja al otro cortado por la orilla. En planos de dos, sin zoom o con `k` ≤ 0.03, y la cámara a ≥ 4 m con fov ≥ 44
   para que quepan los dos (personajes en x ±0.55).
