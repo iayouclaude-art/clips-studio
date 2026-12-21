@@ -218,7 +218,17 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
 9. **Nadie atraviesa nada**: con objetos que giran o personajes montados, sacar fotos cada 6 cuadros de esa toma.
 10. **El sudor va en la cara** (`globo: 'sudor'` ya lo dibuja en la frente y las sienes, resbalando). Y una risa es una
     risa: sin insertos de papel ni gráficos que la expliquen.
-11. Los efectos `impacto` tapan el pecho del personaje en los primeros planos: quitarlos con `"quitarEfectos": true`.
+11. Los efectos `impacto` (estrella de chispas) los pone el planificador solo y caen encima de la cara o del pecho en los
+    primeros planos: quitarlos con `"quitarEfectos": true` y poner a mano solo los que hagan falta en `"efectos"`.
+12. **Personajes al nivel de la referencia** (21-12-2026; `skill/toon.ts`): telas con dibujo y pliegues, armadura de
+    placas, cinturón con jade, brazos negros por delante del cuerpo. Gestos nuevos (`accion`): `dedo` (el dedo en alto,
+    «una cosa»), `alto` (la palma, «parad») y `cruzar` (brazos cruzados, chulería). Las cejas nunca pisan el casco ni el
+    pelo: si se dibuja un sombrero nuevo, añadir su borde en `frente()`.
+13. **Enfoque automático**: el motor deja nítidos a todos los personajes de la toma. Si además hay un objeto que se tiene
+    que leer (letrero, estatua), añadirlo en `retoques.json`: `"dof": {"cInf": 12, "foco": [x,y,z], "nitido": [[x,y,z]]}`
+    (el objeto entero, porque sustituye al anterior; `cInf: 0` = todo nítido).
+14. **Mirar las fotos a tamaño completo** (escala 1) de los primeros planos y no solo la hoja pequeña: las caras borrosas,
+    las letras ilegibles y las cejas sobre el casco solo se vieron así. Y contar que nadie salga cortado por la orilla.
 
 - `variante: 0` en `retoques.json` no hace nada (se toma como «sin poner»): usar un múltiplo del número de variantes.
 
@@ -273,13 +283,26 @@ Al terminar, copiar `out/<Comp>_mudo.mp4` al proyecto y borrar `/home/user/tmp/r
 - Mirar 8 cuadros repartidos por todo el vídeo y escuchar el principio y el final.
 - 1080x1920, menos de 60 s, imagen y audio presentes.
 
+## 7b. Portada (la pidió el usuario el 21-12-2026: «una portada como las de Ricks Clips»)
+Las portadas de la referencia son como un cuadro del vídeo: dos personajes grandes, uno con una cara muy expresiva, el
+objeto de la historia bien visible y una o dos palabras con la letra de los subtítulos a un 70 % de la altura.
+1. Escribir `src/videos/<id>/portada.json` (modelo: el del carro): `texto` (1–2 palabras que dejen con la duda y que no
+   repitan el título, p. ej. «no magnet?!»), `y`, `tam` y `toma` (lugar, variante, cámara, `dof` y actores).
+2. `TEMP=/home/user/tmp TMP=/home/user/tmp bash herramientas/portada.sh <id> <Comp>` (unos 15 s) →
+   `entregas/<id>/portada.jpg` (1080x1920). Si el vídeo ya tiene su informe de color, sale con la misma luz.
+3. Mirarla también en pequeño (180x320): se tienen que entender la cara, el objeto y la palabra.
+4. Decirle al usuario cómo se pone: en YouTube Studio desde el ordenador (la imagen propia no siempre sale en el móvil);
+   si no le deja, el segundo del vídeo que mejor sirve de portada al subirlo desde la app.
+
 ## 8. Entregar (el usuario lo sube él mismo)
 Desde el 13-12-2026 el usuario sube los vídeos a @clumsycenturies. No se publica con vidIQ.
 1. Dejar en `entregas/<id>/`:
    - `<id>_subtitulos.mp4` (el que se sube);
    - `<id>.mp4` (sin subtítulos);
    - `<id>_movil.mp4` (más ligero, para pasarlo al móvil);
-   - `SUBIR.txt` con el título (menos de 60 caracteres, en inglés, con gancho), la descripción y las etiquetas.
+   - `portada.jpg` (paso 7b);
+   - `SUBIR.txt` con el título (menos de 60 caracteres, en inglés, con gancho), la descripción, las etiquetas, cómo poner
+     la portada y la mejor hora para subirlo.
      **La descripción va sin créditos ni fuentes** (lo pidió el usuario el 14-12-2026): 1–2 frases con el gancho y
      los hashtags con #Shorts. Las fuentes se quedan en `guion.json`. Si la voz es de ElevenLabs gratis, avisar al
      usuario de que ese plan exige el crédito «Voice: ElevenLabs (elevenlabs.io)» y no permite monetizar.
