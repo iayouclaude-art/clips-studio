@@ -69,6 +69,8 @@ export interface ActorToma {
   escala?: number;
   /** cuánto se eleva sobre el suelo (m), p. ej. sentado sobre algo */
   alzado?: number;
+  /** cuadro (absoluto) desde el que se le ve; antes no está en la escena (p. ej. alguien que asoma por detrás) */
+  desde?: number;
   /** cambios de cara y gesto dentro de la toma, en su palabra (como la referencia: la cara cambia de golpe 2–4 veces
    *  por frase, ojos que se abren, cejas, boca). Cuadros absolutos; la posición no cambia. */
   cambios?: { f: number; expr?: Expr; accion?: Accion; mira?: -1 | 0 | 1; lleva?: Lleva }[];

@@ -457,7 +457,7 @@ export class Motor {
     const donde = new Map<string, { x: number; z: number; y: number; alto: number }>();
     for (const a of t.actores) {
       const ficha = this.fichas.get(a.personaje);
-      if (!ficha) continue;
+      if (!ficha || (a.desde !== undefined && f < a.desde)) continue;
       const o = ficha.p.outfit;
       const build = ficha.p.build ?? 'adult';
       const alto = ESTATURA[build];
