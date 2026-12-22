@@ -327,6 +327,8 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
     - **Adornos repetidos de una fachada** (piedras del remate, ventanas): repartidos entre las columnas, nunca cortados por ellas.
       Para cambiar solo un trozo de una talla plana no hace falta hornearla entera: `hornear()` con una caja pequeña y pegar el trozo.
     - Las notas que salen de un altavoz nacen ya separadas de él: pegadas al cono, la tinta del borde les cruza por encima.
+    - Todo lo que en la cámara va cuadro a cuadro (golpes, signos alternos) se calcula con el cuadro redondeado: con las
+      muestras del desenfoque salía un cuadro suelto con las figuras dobles en cada golpe. `parpadeo.py` lo canta.
     - Mirar también los techos y las cosas colgadas: un fresco cortado en diagonal, una varilla que no sujetaba nada, un reloj que
       tapaba una letra del cartel.
     - **Nadie repetido**: en una multitud no puede haber dos iguales juntos (se nota enseguida); variar ropa, pelo y altura.

@@ -251,7 +251,9 @@ export function camAt(t: Toma, f: number): CamFrame {
   if (t.golpes?.length) {
     let a = 0;
     for (const g of t.golpes) {
-      const d = f - g;
+      // el cuadro se redondea: con las muestras del desenfoque (f con decimales) el signo salía mal y el primer cuadro
+      // del golpe mezclaba tres posiciones (figuras dobles, como fantasmas)
+      const d = Math.round(f) - g;
       if (d < 0 || d >= 7) continue;
       a += (1 - d / 7) * (d % 2 === 0 ? 1 : -1);
     }
