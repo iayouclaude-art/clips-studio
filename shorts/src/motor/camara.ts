@@ -77,7 +77,15 @@ export function velPantalla(a: EstadoCam, b: EstadoCam): number {
   }
   return s / n;
 }
-const curvaDe = (k: ClaveCam) => (k.curva === 'salida' ? salida : k.glide ? smoother : (u: number) => clamp01(u));
+/** llave con lo que le queda de velocidad en las puntas del tramo (0 = frena del todo, 1 = velocidad constante) */
+type ClaveEf = ClaveCam & { resto?: number };
+const curvaDe = (k: ClaveEf) => {
+  const c = k.curva === 'salida' ? salida : k.glide ? smoother : clamp01;
+  const r = k.resto ?? 0;
+  return r ? (u: number) => (1 - r) * c(u) + r * clamp01(u) : c;
+};
+/** empujón lento de la referencia en las pausas (0,14 %/cuadro): px por cuadro a 1080x1920 */
+const VEL_MIN = 1.4;
 const mezcla = (a: EstadoCam, b: EstadoCam, t: number): EstadoCam => ({ pos: lerp3(a.pos, b.pos, t), look: lerp3(a.look, b.look, t), fov: lerp(a.fov, b.fov, t) });
 /** velocidad máxima de un tramo de llave a llave (cuadro a cuadro, con su curva) */
 function velTramo(a: ClaveCam, b: ClaveCam): number {
@@ -92,12 +100,28 @@ function velTramo(a: ClaveCam, b: ClaveCam): number {
   }
   return m;
 }
-const efectivas = new WeakMap<ClaveCam[], ClaveCam[]>();
+/** Ningún movimiento frena en seco: las curvas «salida» y «glide» acaban en velocidad cero, la cámara se quedaba clavada de 2
+ *  a 7 cuadros en cada llave (y con los personajes quietos salía un cuadro repetido) y luego arrancaba de golpe. Cada tramo
+ *  conserva lo justo para enlazar con la velocidad del de al lado o, como poco, con el empujón lento de la referencia. */
+function enlazar(k: ClaveEf[]) {
+  const vel = (i: number, final: boolean) => {
+    const d = Math.max(1, k[i].f - k[i - 1].f);
+    return final ? velPantalla(mezcla(k[i - 1], k[i], 1 - 1 / d), k[i]) : velPantalla(k[i - 1], mezcla(k[i - 1], k[i], 1 / d));
+  };
+  const recto = (i: number) => i > 0 && i < k.length && k[i].curva !== 'salida' && !k[i].glide;
+  for (let i = 1; i < k.length; i++) {
+    if (recto(i)) continue;
+    const fin = Math.max(VEL_MIN, recto(i + 1) ? vel(i + 1, false) : 0) / Math.max(0.01, vel(i, true));
+    const ini = Math.max(VEL_MIN, recto(i - 1) ? vel(i - 1, true) : 0) / Math.max(0.01, vel(i, false));
+    k[i].resto = Math.min(0.5, Math.max(fin, ini));
+  }
+}
+const efectivas = new WeakMap<ClaveCam[], ClaveEf[]>();
 /** llaves de la toma con el límite de velocidad aplicado (se calcula una vez por toma) */
-export function clavesEfectivas(t: Toma): ClaveCam[] {
+export function clavesEfectivas(t: Toma): ClaveEf[] {
   const cache = efectivas.get(t.camara);
   if (cache) return cache;
-  const k: ClaveCam[] = t.camara.map((c) => ({ ...c, pos: [...c.pos] as V3, look: [...c.look] as V3 }));
+  const k: ClaveEf[] = t.camara.map((c) => ({ ...c, pos: [...c.pos] as V3, look: [...c.look] as V3 }));
   for (let i = 1; i < k.length; i++) {
     let v = velTramo(k[i - 1], k[i]);
     if (v <= VEL_MAX) continue;
@@ -133,6 +157,7 @@ export function clavesEfectivas(t: Toma): ClaveCam[] {
       i++;
     }
   }
+  enlazar(k);
   efectivas.set(t.camara, k);
   return k;
 }
@@ -173,7 +198,7 @@ function focoZoom(t: Toma, foco: V3 | string | undefined, f: number): V3 | null 
 export function camAt(t: Toma, f: number): CamFrame {
   const ins = insertoEn(t, f);
   if (ins) return camInserto(ins, f);
-  const k: ClaveCam[] = clavesEfectivas(t);
+  const k = clavesEfectivas(t);
   let pos: V3;
   let look: V3;
   let fov: number;
@@ -194,7 +219,7 @@ export function camAt(t: Toma, f: number): CamFrame {
       giro = l.giro ?? 0;
     } else {
       const u = (f - k[i - 1].f) / Math.max(1, k[i].f - k[i - 1].f);
-      const tt = k[i].curva === 'salida' ? salida(u) : k[i].glide ? smoother(u) : u;
+      const tt = curvaDe(k[i])(u);
       pos = lerp3(k[i - 1].pos, k[i].pos, tt);
       look = lerp3(k[i - 1].look, k[i].look, tt);
       fov = lerp(k[i - 1].fov, k[i].fov, tt);

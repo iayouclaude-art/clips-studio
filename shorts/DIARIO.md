@@ -344,6 +344,10 @@ Desde el 13-12-2026 el usuario sube los vídeos a @clumsycenturies. No se public
   ocho radios gordos: con doce, de canto parecían raíces.
 - Al vaciar una figura con `P.menos` (carro abierto), poner tope por los seis lados: sin tope por delante se comía la punta
   de las varas.
+- Cada cambio de cara va tapado por un parpadeo (`parpadeoCara` en `poses.ts`, medido en la referencia); los gestos sí
+  cambian de golpe, en su palabra. El flequillo deja libres las cejas (`toon.ts`, corte a 0.21 de la cabeza).
+- La cámara no se para nunca: las curvas «salida» y «glide» enlazan con la velocidad del tramo de al lado (`enlazar` en
+  `camara.ts`). Antes se quedaba clavada de 2 a 7 cuadros en cada llave y salía algún cuadro repetido.
 - La gota de «nervioso» y «asustado» va siempre sobre la piel (`gotaSien` en `toon.ts`), nunca encima del sombrero; y si ya
   suda de verdad (globo `sudor`), no se dibuja.
 - Selva de día (21-12-2026): con la luz `day`, la sombra de las copas sobre la hojarasca salía azul y parecía agua
