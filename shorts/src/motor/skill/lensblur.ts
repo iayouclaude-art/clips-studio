@@ -11,7 +11,7 @@
 // renormalised by the accepted weights. Fixed sample pattern, no per-pixel noise: no grain, no frame-to-frame flicker.
 // Both passes are CONVOLUTION effects, so R3F's <EffectComposer> gives each its own EffectPass.
 import { Effect, EffectAttribute, BlendFunction } from "postprocessing";
-import { Uniform } from "three";
+import { Uniform, Vector2 } from "three";
 
 const frag = /* glsl */ `
 uniform float focus;      // focus distance along the view axis (m)
@@ -19,6 +19,7 @@ uniform float focusFar;   // [generador] everything between focus and focusFar i
 uniform float cInf;       // blur-disc radius (px at 1080x1920) of things at infinity; 0 = off
 uniform float nearScale;  // extra blur for things in front of the focus plane
 uniform float maxCoC;     // px at 1080x1920
+uniform vec2 sub;         // [generador] pass k of n when the frame is the mean of n camera positions (motion blur); n = 1: the full pattern
 #define GOLDEN 2.39996323
 
 float cocAt(float d, float s) {               // signed CoC radius in output px
@@ -35,10 +36,15 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
   float r0 = abs(cocAt(d0, s));
   float R = r0 * SPREAD;
   vec3 acc = inputColor.rgb; float wsum = 1.0;
+  // [generador] the n passes of a motion-blurred frame are averaged: each one takes fewer taps, turned and shifted along
+  // the radius, so together they cover the disc better than one full pattern (and cost a third)
+  int taps = sub.y < 1.5 ? TAPS : int(clamp(floor(112.0 / sub.y + 0.5), 12.0, 40.0));
+  float giro = sub.x * 1.9416, corre = sub.y < 1.5 ? 0.5 : fract((sub.x + 0.5) * 0.618034);
   if (R > 0.5) {
     for (int i = 0; i < TAPS; i++) {
-      float rr = sqrt((float(i) + 0.5) / float(TAPS)) * R;
-      float a = float(i) * GOLDEN + ROT;
+      if (i >= taps) break;
+      float rr = sqrt((float(i) + corre) / float(taps)) * R;
+      float a = float(i) * GOLDEN + ROT + giro;
       vec2 suv = uv + vec2(cos(a), sin(a)) * rr * texelSize;
       float ds = distAt(suv);
       float rs = abs(cocAt(ds, s)) * SPREAD;
@@ -51,10 +57,12 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
 #if NEAR_TAPS > 0
   float M = maxCoC * s;
   vec3 fg = vec3(0.0); float fw = 0.0, cov = 0.0;
+  int ntaps = sub.y < 1.5 ? NEAR_TAPS : int(clamp(floor(56.0 / sub.y + 0.5), 8.0, 20.0));
   for (int i = 0; i < NEAR_TAPS; i++) {
-    float rr = sqrt((float(i) + 0.5) / float(NEAR_TAPS)) * M;
+    if (i >= ntaps) break;
+    float rr = sqrt((float(i) + corre) / float(ntaps)) * M;
     if (rr <= R) continue;                      // already covered by the disc gather
-    float a = float(i) * GOLDEN + 1.0;
+    float a = float(i) * GOLDEN + 1.0 + giro;
     vec2 suv = uv + vec2(cos(a), sin(a)) * rr * texelSize;
     float ds = distAt(suv);
     if (ds >= d0 * 0.97) continue;              // only things in front of us
@@ -63,7 +71,7 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
     fg += texture2D(inputBuffer, suv).rgb * w; fw += w;
     cov += w * (M * M) / max(rs * rs, 1.0);
   }
-  if (fw > 0.0) col = mix(col, fg / fw, clamp(cov / float(NEAR_TAPS), 0.0, 1.0));
+  if (fw > 0.0) col = mix(col, fg / fw, clamp(cov / float(ntaps), 0.0, 1.0));
 #endif
   outputColor = vec4(col, inputColor.a);
 }`;
@@ -81,7 +89,7 @@ export class LensBlurEffect extends Effect {
         ["TAPS", String(stage.taps)], ["SPREAD", stage.spread.toFixed(4)], ["NEAR_TAPS", String(stage.nearTaps)], ["ROT", stage.rot.toFixed(4)],
       ]),
       uniforms: new Map<string, Uniform>([
-        ["focus", new Uniform(10)], ["focusFar", new Uniform(10)], ["cInf", new Uniform(0)], ["nearScale", new Uniform(nearScale)], ["maxCoC", new Uniform(maxCoC)],
+        ["focus", new Uniform(10)], ["focusFar", new Uniform(10)], ["cInf", new Uniform(0)], ["nearScale", new Uniform(nearScale)], ["maxCoC", new Uniform(maxCoC)], ["sub", new Uniform(new Vector2(0, 1))],
       ]),
     });
   }
@@ -89,6 +97,8 @@ export class LensBlurEffect extends Effect {
   /** [generador] zona nítida: de a a b (m a lo largo del eje de la cámara) */
   rango(a: number, b: number) { this.uniforms.get("focus")!.value = a; this.uniforms.get("focusFar")!.value = Math.max(a, b); }
   get focus() { return this.uniforms.get("focus")!.value as number; }
+  /** [generador] pasada k de n del desenfoque de movimiento */
+  pasada(k: number, n: number) { (this.uniforms.get("sub")!.value as Vector2).set(k, n); }
   set cInf(v: number) { this.uniforms.get("cInf")!.value = v; }
   get cInf() { return this.uniforms.get("cInf")!.value as number; }
 }
@@ -103,6 +113,7 @@ export class LensBlur {
   }
   set focus(v: number) { this.pre.focus = v; this.main.focus = v; }
   rango(a: number, b: number) { this.pre.rango(a, b); this.main.rango(a, b); }
+  pasada(k: number, n: number) { this.main.pasada(k, n); }
   set cInf(v: number) { this.pre.cInf = v; this.main.cInf = v; }
   dispose() { this.pre.dispose(); this.main.dispose(); }
 }

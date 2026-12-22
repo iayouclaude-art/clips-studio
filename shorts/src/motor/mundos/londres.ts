@@ -477,7 +477,7 @@ const NOTA = (k: number) =>
     g.fill();
   });
 /** chorro de notas: nacen en `o`, avanzan hacia `d` (metros en total) ondulando y desaparecen */
-export function notas(M: Mundo, o: P3, d: P3, n: number, seed: number, q: { desde?: number; hasta?: number; tam?: number; periodo?: number; ancho?: number } = {}) {
+export function notas(M: Mundo, de: P3 | ((nace: number) => P3), d: P3, n: number, seed: number, q: { desde?: number; hasta?: number; tam?: number; periodo?: number; ancho?: number } = {}) {
   const { desde = -1, hasta = 1e9, tam = 0.34, periodo = 2.3, ancho = 0.3 } = q;
   const L: THREE.Sprite[] = [];
   for (let i = 0; i < n; i++) {
@@ -495,6 +495,7 @@ export function notas(M: Mundo, o: P3, d: P3, n: number, seed: number, q: { desd
       if (!m.visible) return;
       const a = hh(i, seed + 4) * 6.3;
       const w = ancho * Math.sqrt(s);
+      const o = typeof de === 'function' ? de(nace) : de; // la boca de quien canta puede ir moviéndose
       m.position.set(o[0] + d[0] * s + w * Math.cos(a + t * 2.1), o[1] + d[1] * s + 0.12 * Math.sin(s * 9 + a) + w * 0.6 * Math.sin(a * 2), o[2] + d[2] * s + w * Math.sin(a + t * 2.1));
       const k = tam * (0.3 + 0.7 * uno(s * 4)) * uno((1 - s) * 5);
       m.scale.set(k, k, 1);
@@ -1209,9 +1210,17 @@ export const peldanoEn = (i: number, t: number): [number, number] => {
   return [1.2 - q * HUELLA, q * CONTRA];
 };
 export function escalera(M: Mundo, v: number, noche: boolean) {
-  void v;
   void noche;
   const R = M.root;
+  if (v === 2) {
+    // el agudo de Pavarotti: las notas le salen de la boca mientras baja con el peldaño 7
+    const t0 = dice('and', 2) - 0.1;
+    // (nacen a los lados de la barba: delante de la cara taparían la boca)
+    const boca = (s: number) => (t: number): P3 => [0.34 * s, 1.657 - 0.31 * (t - t0) + 1.62, -1.67 + ESC_V * Math.cos(ESC) * (t - t0) + 0.2];
+    const q = { desde: dice('pavarotti') + 0.1, tam: 0.42, ancho: 0.14, periodo: 1.3 };
+    notas(M, boca(-1), [-1.4, 0.95, 1.7], 6, 13, q);
+    notas(M, boca(1), [1.4, 0.95, 1.7], 6, 31, q);
+  }
   const N = 74; // peldaños por escalera
   const Lr = (N * HUELLA) / Math.cos(ESC); // largo de la rampa
   // un grupo inclinado con el origen al pie de la rampa: en él, −z sube por la escalera

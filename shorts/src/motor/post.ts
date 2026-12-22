@@ -25,6 +25,8 @@ export interface PostFrame {
   focusFar?: number;
   grade: 'day' | 'golden';
   gradeAmount: number;
+  /** pasada k de n cuando el cuadro es la media de varias (desenfoque de movimiento): reparten el trabajo del lente */
+  sub?: { k: number; n: number };
 }
 
 export class CadenaSkill {
@@ -32,6 +34,7 @@ export class CadenaSkill {
   private renderPass: RenderPass;
   private ink: InkPass;
   private lens = new LensBlur({ maxCoC: 24, nearScale: 1.2 });
+  private pre: EffectPass;
   private bloom = makeBloom();
   private tone = new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL });
   private grade = new GradeEffect(GRADES.day, 1);
@@ -48,7 +51,8 @@ export class CadenaSkill {
     this.ink = new InkPass(placeholder, camera);
     this.composer.addPass(this.renderPass);
     this.composer.addPass(this.ink);
-    this.composer.addPass(new EffectPass(camera, this.lens.pre));
+    this.pre = new EffectPass(camera, this.lens.pre);
+    this.composer.addPass(this.pre);
     this.composer.addPass(new EffectPass(camera, this.lens.main));
     this.composer.addPass(new EffectPass(camera, this.bloom, this.tone, this.grade));
   }
@@ -73,6 +77,10 @@ export class CadenaSkill {
     ink.compMat.uniforms.fogInk.value = dense ? 1 : 0.3;
     this.lens.rango(Math.max(0.3, f.focus), Math.max(0.3, f.focusFar ?? f.focus));
     this.lens.cInf = f.cInf;
+    const { k, n } = f.sub ?? { k: 0, n: 1 };
+    this.lens.pasada(k, n);
+    // la pasada previa rellena los huecos entre muestras: con cinco pasadas giradas o más ya no hay huecos
+    this.pre.enabled = n < 5;
     gradeFor(this.grade, f.grade);
     this.grade.amount = f.gradeAmount;
     // la cadena hace su propio mapeo de tono y su propio borrado: todo se deja como estaba al terminar

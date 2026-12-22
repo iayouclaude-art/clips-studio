@@ -299,7 +299,7 @@ export class Motor {
       for (let i = 0; i < n; i++) {
         const fi = f + (i / (n - 1) - 0.5) * OBTURADOR;
         a.clearRect(0, 0, this.W, this.H);
-        this.dibujarCapas(p, capas, f, a, fi);
+        this.dibujarCapas(p, capas, f, a, fi, { k: i, n });
         g.save();
         g.globalAlpha = 1 / (i + 1);
         g.drawImage(this.acum, 0, 0);
@@ -322,9 +322,13 @@ export class Motor {
   }
 
   private acum: HTMLCanvasElement | null = null;
+  private sub = { k: 0, n: 1 };
 
   /** fc: instante de la cámara (puede ser fraccionario para el desenfoque); el resto del cuadro va con f */
-  private dibujarCapas(p: Proyecto, capas: ReturnType<typeof capasEn>, f: number, g: CanvasRenderingContext2D, fc = f) {
+  private dibujarCapas(p: Proyecto, capas: ReturnType<typeof capasEn>, f: number, g: CanvasRenderingContext2D, fc = f, sub = { k: 0, n: 1 }) {
+    // entre pasada y pasada solo se mueve la cámara: las sombras del cuadro se calculan una vez
+    this.gl.shadowMap.autoUpdate = sub.k === 0;
+    this.sub = sub;
     capas.forEach((c, k) => {
       this.dibujarToma(p, p.tomas[c.i], f, k, fc);
       g.save();
@@ -471,7 +475,7 @@ export class Motor {
     cam.getWorldDirection(fwd);
     const focus = Math.max(0.3, new THREE.Vector3(0, 0, 0).sub(cam.position).dot(fwd));
     const gr = GRADE_OF[luzDe(t.lugar, t.hora, t.clima)];
-    this.cadena.render(st.scene, { cInf: 9, focus, grade: gr.light, gradeAmount: gr.amount });
+    this.cadena.render(st.scene, { cInf: 9, focus, grade: gr.light, gradeAmount: gr.amount, sub: this.sub });
   }
 
   private dibujarToma(p: Proyecto, t: Toma, f: number, capa: number, fc = f) {
@@ -763,7 +767,7 @@ export class Motor {
       }
     }
     const gr = GRADE_OF[luz];
-    this.cadena.render(M.scene, { cInf: t.dof.cInf, focus: Math.max(0.5, cerca), focusFar: Math.max(0.5, lejos), grade: gr.light, gradeAmount: gr.amount });
+    this.cadena.render(M.scene, { cInf: t.dof.cInf, focus: Math.max(0.5, cerca), focusFar: Math.max(0.5, lejos), grade: gr.light, gradeAmount: gr.amount, sub: this.sub });
   }
 
   /** cifra importante: discreta, arriba del cuadro, sin caja (Marks de Alex.tsx: y 300 de 1920, 88 px + 42 px) */

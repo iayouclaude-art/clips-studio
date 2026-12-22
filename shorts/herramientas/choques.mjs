@@ -6,7 +6,7 @@ import { bundle } from '@remotion/bundler';
 import { renderStill, selectComposition } from '@remotion/renderer';
 import path from 'node:path';
 import os from 'node:os';
-import { readFileSync } from 'node:fs';
+import { readFileSync, rmSync } from 'node:fs';
 const [id, cada = '1', proyectoJson] = process.argv.slice(2);
 const B = '/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell';
 const chromiumOptions = { gl: 'swangle' };
@@ -21,3 +21,4 @@ const onBrowserLog = (l) => {
 await renderStill({ composition: { ...base, props: inputProps }, serveUrl, frame: 0, output: path.join(os.tmpdir(), 'choques.jpg'), imageFormat: 'jpeg', scale: 0.1, chromiumOptions, inputProps, browserExecutable: B, timeoutInMilliseconds: 280000, onBrowserLog });
 if (!L.some((l) => l.startsWith('choque'))) console.log('sin choques: nada atraviesa a nadie');
 console.log(L.join('\n'));
+rmSync(serveUrl, { recursive: true, force: true }); // copia de public/: si se queda llena el disco

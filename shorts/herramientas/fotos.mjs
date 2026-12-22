@@ -3,7 +3,7 @@
 import { bundle } from '@remotion/bundler';
 import { renderStill, selectComposition } from '@remotion/renderer';
 import path from 'node:path';
-import { readFileSync } from 'node:fs';
+import { readFileSync, rmSync } from 'node:fs';
 const [id, prefix, frames, escala = '0.5', proyectoJson] = process.argv.slice(2);
 const B = '/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell';
 const chromiumOptions = { gl: 'swangle' };
@@ -17,3 +17,5 @@ for (const f of frames.split(',').map(Number)) {
   await renderStill({ composition, serveUrl, frame: f, output: `${prefix}${f}.jpg`, imageFormat: 'jpeg', jpegQuality: 88, scale: Number(escala), chromiumOptions, inputProps, browserExecutable: B, timeoutInMilliseconds: 240000, onBrowserLog });
   console.log('foto', f, ((Date.now() - t0) / 1000).toFixed(1) + 's');
 }
+// el paquete lleva una copia de public/ (cientos de MB): si se queda, en unos días llena el disco
+rmSync(serveUrl, { recursive: true, force: true });

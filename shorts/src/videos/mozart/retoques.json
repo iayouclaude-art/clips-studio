@@ -865,11 +865,11 @@
     "expr": "smile_closed",
     "cambios": [
      {
-      "f": 359,
+      "f": 374,
       "expr": "grin"
      },
      {
-      "f": 374,
+      "f": 389,
       "expr": "evil",
       "accion": "quieto"
      }
@@ -884,7 +884,7 @@
     "accion": "quieto",
     "expr": "smile",
     "mira": 1,
-    "hasta": 374
+    "hasta": 389
    },
    {
     "personaje": "can",
@@ -895,7 +895,7 @@
     "accion": "correr",
     "expr": "smile",
     "mira": -1,
-    "desde": 374
+    "desde": 389
    }
   ]
  },
@@ -987,7 +987,7 @@
     "expr": "confused",
     "cambios": [
      {
-      "f": 427,
+      "f": 442,
       "expr": "agony",
       "accion": "orejas"
      }
@@ -1001,7 +1001,7 @@
     "expr": "shock",
     "cambios": [
      {
-      "f": 424,
+      "f": 439,
       "expr": "agony",
       "accion": "orejas"
      }
@@ -1015,7 +1015,7 @@
     "expr": "shock",
     "cambios": [
      {
-      "f": 430,
+      "f": 445,
       "expr": "agony",
       "accion": "orejas"
      }
@@ -1105,7 +1105,7 @@
     "expr": "furious",
     "cambios": [
      {
-      "f": 495,
+      "f": 510,
       "expr": "agony"
      }
     ]
@@ -1180,7 +1180,7 @@
     "expr": "evil",
     "cambios": [
      {
-      "f": 523,
+      "f": 538,
       "expr": "grin"
      }
     ]
@@ -1256,7 +1256,7 @@
     "expr": "evil",
     "cambios": [
      {
-      "f": 557,
+      "f": 572,
       "expr": "proud"
      }
     ]
@@ -1332,7 +1332,7 @@
     "expr": "evil",
     "cambios": [
      {
-      "f": 607,
+      "f": 622,
       "expr": "laugh"
      }
     ]
@@ -1407,15 +1407,15 @@
     "expr": "confused",
     "cambios": [
      {
-      "f": 646,
+      "f": 661,
       "expr": "furious"
      },
      {
-      "f": 667,
+      "f": 682,
       "expr": "angry"
      },
      {
-      "f": 678,
+      "f": 693,
       "expr": "furious"
      }
     ]
@@ -1429,7 +1429,7 @@
     "expr": "confused",
     "cambios": [
      {
-      "f": 646,
+      "f": 661,
       "expr": "angry"
      }
     ]
@@ -1443,7 +1443,7 @@
     "expr": "angry",
     "cambios": [
      {
-      "f": 667,
+      "f": 682,
       "expr": "furious"
      }
     ]
@@ -1516,14 +1516,14 @@
     "accion": "quieto",
     "expr": "confused",
     "globo": "sudor",
-    "globoF": 706,
+    "globoF": 721,
     "cambios": [
      {
-      "f": 706,
+      "f": 721,
       "expr": "nervous"
      },
      {
-      "f": 733,
+      "f": 748,
       "expr": "shock",
       "accion": "asustarse"
      }
@@ -1538,7 +1538,7 @@
     "expr": "stern",
     "cambios": [
      {
-      "f": 733,
+      "f": 748,
       "expr": "shout"
      }
     ]
@@ -1551,7 +1551,7 @@
     "expr": "stern",
     "cambios": [
      {
-      "f": 733,
+      "f": 748,
       "expr": "angry",
       "accion": "senalar"
      }
@@ -1685,11 +1685,11 @@
     "expr": "laugh",
     "cambios": [
      {
-      "f": 778,
+      "f": 803,
       "expr": "sing"
      },
      {
-      "f": 800,
+      "f": 826,
       "expr": "laugh"
      }
     ]
@@ -1702,7 +1702,7 @@
     "expr": "bored",
     "cambios": [
      {
-      "f": 778,
+      "f": 803,
       "expr": "shock",
       "accion": "asustarse"
      }
@@ -1716,7 +1716,7 @@
     "expr": "confused",
     "cambios": [
      {
-      "f": 805,
+      "f": 831,
       "expr": "bored"
      }
     ]
@@ -1729,7 +1729,7 @@
     "expr": "confused",
     "cambios": [
      {
-      "f": 800,
+      "f": 826,
       "expr": "nervous"
      }
     ]
@@ -1807,7 +1807,7 @@
     "expr": "shock",
     "cambios": [
      {
-      "f": 863,
+      "f": 889,
       "expr": "cry",
       "accion": "llorar"
      }
@@ -2233,7 +2233,7 @@
   ]
  },
  "t20": {
-  "variante": 1,
+  "variante": 2,
   "entrada": "corte",
   "quitarEfectos": true,
   "dof": {
@@ -2268,7 +2268,7 @@
     "fov": 47
    },
    {
-    "u": 0.5,
+    "u": 0.5252525252525253,
     "pos": [
      0.2,
      1.3,
@@ -2282,7 +2282,7 @@
     "fov": 46
    },
    {
-    "u": 0.8,
+    "u": 0.6666666666666666,
     "pos": [
      0.05,
      1.3,
@@ -2300,15 +2300,15 @@
     "u": 1,
     "pos": [
      0.0,
-     1.28,
-     6.5
+     1.33,
+     6.2
     ],
     "look": [
      0.0,
-     1.8,
+     1.72,
      0.6
     ],
-    "fov": 45
+    "fov": 41
    }
   ],
   "actores": {
@@ -2318,8 +2318,8 @@
     "z": -1.6699999999999997,
     "alzado": 1.6569952725742256,
     "hastaX": 0,
-    "hastaZ": -0.3634563408238767,
-    "hastaAlzado": 0.9026619392408923,
+    "hastaZ": 0.10188797614296186,
+    "hastaAlzado": 0.6339952725742257,
     "mira": 0,
     "accion": "opera",
     "expr": "proud",
@@ -2327,12 +2327,12 @@
     "lleva": "panuelo",
     "cambios": [
      {
-      "f": 931,
+      "f": 956,
       "expr": "proud",
       "accion": "quieto"
      },
      {
-      "f": 988,
+      "f": 1013,
       "expr": "sing",
       "accion": "opera"
      }
@@ -2346,11 +2346,11 @@
     "expr": "smile",
     "cambios": [
      {
-      "f": 977,
+      "f": 1003,
       "expr": "confused"
      },
      {
-      "f": 991,
+      "f": 1016,
       "expr": "agony",
       "accion": "orejas"
      }
@@ -2364,11 +2364,11 @@
     "expr": "grin",
     "cambios": [
      {
-      "f": 977,
+      "f": 1003,
       "expr": "nervous"
      },
      {
-      "f": 993,
+      "f": 1018,
       "expr": "agony",
       "accion": "orejas"
      }
@@ -2377,7 +2377,7 @@
   },
   "lineas": [
    {
-    "f": 987,
+    "f": 1012,
     "d": 16
    }
   ]
@@ -2450,11 +2450,11 @@
     "expr": "angry",
     "cambios": [
      {
-      "f": 1045,
+      "f": 1096,
       "expr": "think"
      },
      {
-      "f": 1066,
+      "f": 1117,
       "expr": "evil",
       "accion": "dedo"
      }
@@ -2468,7 +2468,7 @@
     "expr": "bored",
     "cambios": [
      {
-      "f": 1066,
+      "f": 1117,
       "expr": "evil"
      }
     ]
@@ -2481,7 +2481,7 @@
     "expr": "sad",
     "cambios": [
      {
-      "f": 1066,
+      "f": 1117,
       "expr": "evil"
      }
     ]
@@ -2494,7 +2494,7 @@
     "expr": "bored",
     "cambios": [
      {
-      "f": 1073,
+      "f": 1124,
       "expr": "laugh",
       "accion": "celebrar"
      }
@@ -2570,7 +2570,7 @@
     "expr": "evil",
     "cambios": [
      {
-      "f": 1126,
+      "f": 1177,
       "expr": "grin"
      }
     ]
@@ -2670,14 +2670,14 @@
     "alzado": 0.12,
     "accion": "violin",
     "expr": "evil",
-    "desde": 1164,
+    "desde": 1215,
     "cambios": [
      {
-      "f": 1171,
+      "f": 1222,
       "expr": "grin"
      },
      {
-      "f": 1180,
+      "f": 1231,
       "expr": "evil"
      }
     ]
@@ -2690,7 +2690,7 @@
     "expr": "evil",
     "cambios": [
      {
-      "f": 1166,
+      "f": 1217,
       "expr": "shock",
       "accion": "asustarse"
      }
@@ -2704,7 +2704,7 @@
     "expr": "grin",
     "cambios": [
      {
-      "f": 1166,
+      "f": 1217,
       "expr": "shock",
       "accion": "asustarse"
      }
@@ -2718,7 +2718,7 @@
     "expr": "laugh",
     "cambios": [
      {
-      "f": 1166,
+      "f": 1217,
       "expr": "scared",
       "accion": "asustarse"
      }
@@ -2727,7 +2727,7 @@
   },
   "lineas": [
    {
-    "f": 1169,
+    "f": 1220,
     "d": 16
    }
   ]

@@ -535,7 +535,8 @@
     }
    ],
    "plano": "medio",
-   "golpe": "Mozart"
+   "golpe": "Mozart",
+   "pausa": 0.6
   },
   {
    "texto": "No weapons, no dogs.",
@@ -828,7 +829,8 @@
     }
    ],
    "plano": "medio",
-   "golpe": "yours"
+   "golpe": "yours",
+   "pausa": 0.45
   },
   {
    "texto": "Like when your dad plays his favorite songs at your party:",
@@ -995,7 +997,8 @@
     }
    ],
    "plano": "medio",
-   "golpe": "Pavarotti"
+   "golpe": "Pavarotti",
+   "pausa": 0.95
   },
   {
    "texto": "There's just one problem: the music doesn't fix anybody.",
