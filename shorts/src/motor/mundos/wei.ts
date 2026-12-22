@@ -457,6 +457,8 @@ interface OpcCarro {
   poste?: number;
   /** tabla delantera para ir montado */
   pescante?: boolean;
+  /** sin las varas de delante (la portada: asomaba una punta entre los personajes) */
+  sinVaras?: boolean;
   /** luz propia, para las escenas de noche */
   propia?: number;
 }
@@ -473,7 +475,21 @@ function carro(R: THREE.Object3D, o: OpcCarro = {}): Carro {
     return q;
   };
   const L = 1.44;
-  g.add(escultura(o.abierto ? 'carroab' : 'carro', { brillo: '#5a4424', pulido: 24, luz: 0.35, propia: o.propia }));
+  const cuerpo = escultura(o.abierto ? 'carroab' : 'carro', { brillo: '#5a4424', pulido: 24, luz: 0.35, propia: o.propia });
+  g.add(cuerpo);
+  if (o.sinVaras)
+    for (const q of cuerpo.children as THREE.Mesh[]) {
+      const geo = q.geometry.clone();
+      const z = geo.attributes.position;
+      const ix = geo.index!;
+      const deja: number[] = [];
+      for (let i = 0; i < ix.count; i += 3) {
+        const t = [ix.getX(i), ix.getX(i + 1), ix.getX(i + 2)];
+        if (t.every((k) => z.getZ(k) < 0.8 || z.getY(k) > 0.95)) deja.push(...t); // la cornisa también sobresale: se queda
+      }
+      geo.setIndex(deja);
+      q.geometry = geo;
+    }
   // pescante: la tabla de delante, donde va de pie quien monta (lejos de la estatua: nadie la atraviesa)
   if (o.pescante) {
     c(0.96, 0.07, 0.62, lam('pescante', () => ({ map: rep(planksHD(), 0.5, 0.35), color: '#d09a68' })), 0, y0 + 0.15, L / 2 + 0.38);
@@ -1078,7 +1094,7 @@ function escena(M: Mundo, v: number) {
   }
   // variante 11: la portada (carro abierto, con los engranajes a la vista, el letrero y un resplandor que despega la estatua)
   if (v === 11) halo(R, 0.05, 2.35, -1.2, '#ffe6a0', 3.4, 0.55);
-  const C = carro(R, { abierto: v === 2 || v === 11, poste: v === 1 ? 0.3 : 0.16, pescante: v === 1 });
+  const C = carro(R, { abierto: v === 2 || v === 11, poste: v === 1 ? 0.3 : 0.16, pescante: v === 1, sinVaras: v === 11 });
   M.anim.push((t) => {
     switch (v) {
       case 1:
