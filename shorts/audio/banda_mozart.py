@@ -281,6 +281,14 @@ def pizzicato(notas, t0, t1, q=Q, v=0.6, sube=0, bajo=None):
             k += 1
 
 
+def altavoz(notas, t0, t1, q=Q, v=0.5, sube=0):
+    """la misma melodía, con arco y por el altavoz que se ve en la toma (capa «megafonia»)"""
+    for b, d, m in notas:
+        t = t0 + b * q
+        if t < t1 - 0.05:
+            cuerda(t, m + sube, min(d * q * 0.8, t1 - t - 0.02), v, octavas=(0,), capa='megafonia')
+
+
 def redoble(t0, t1, v0, v1):
     for t, v in I.snare_roll(t0, t1, v0, v1, r_(), rate=26):
         M.add('caja', I.snare(v, r_(), dur=0.18, buzz=True), t, 0.12)
@@ -555,8 +563,9 @@ frena(W_WAIT - 0.1, 0.6)
 pizz(W_HOW + 0.14, 64, 0.8, d=0.5)
 pizz(W_HOW + 0.32, 63, 0.8, d=0.5)
 W_THE = dice('music', 0) - 0.12
-pizzicato([(0, 1, 67), (.5, 1, 71), (1, 1, 74), (1.5, 1, 73), (2, 1, 74), (3, 1, 71), (3.5, 1, 68), (4, 1, 69), (4.5, 1, 66), (5, 1, 62)],
-          W_THE, T['t16'] - 0.04, v=0.62, bajo=(43, 50, 43, 50))
+BANCO = [(0, .5, 67), (.5, .5, 71), (1, .5, 74), (1.5, .5, 73), (2, 1, 74), (3, .5, 71), (3.5, .5, 68), (4, .5, 69), (4.5, .5, 66), (5, 1, 62)]
+pizzicato(BANCO, W_THE, T['t16'] - 0.04, v=0.62, bajo=(43, 50, 43, 50))
+altavoz(BANCO, W_THE, T['t16'] - 0.04, v=0.5, sube=12)  # el altavoz que tienen encima del banco
 # el salón de Viena: la sonata en clavecín con cuerda suave; todo se calla en «yours!»
 t_vi = T['t16'] + 0.02
 qv = Q * 0.92
@@ -612,6 +621,7 @@ else:
     tenor(W_PAV + 0.05, [(0.0, 0.16, 66, 'o'), (0.16, max(0.3, T['t21'] - W_PAV - 0.2), 71, 'a')], 0.8)
 # la noche: Sinfonía 40 en pizzicato, a escondidas
 pizzicato(SINF40, T['t21'] + 0.05, T['t22'] - 0.05, q=Q * 0.95, v=0.68, bajo=(43, 50, 43, 50, 43, 50, 43, 50, 41, 48, 39, 46))
+altavoz(SINF40, T['t21'] + 0.05, T['t22'] - 0.05, q=Q * 0.95, v=0.45)  # Mozart, de guardia en la puerta
 k = 0
 while T['t21'] + 0.05 + k * Q * 0.95 / 2 < T['t22'] - 0.1:
     M.add('escobillas', I.brush(0.3 if k % 2 else 0.16, r_()), T['t21'] + 0.05 + k * Q * 0.95 / 2, 0.25)

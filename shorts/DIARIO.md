@@ -267,6 +267,12 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
     halo), `llega` (alcanza su sitio antes de que acabe la toma). Y por toma: `mas` (actores que el guion no nombra) y `quitar`.
 16. Si cambia la voz o una pausa, **planificar dos veces**: los retoques que leen los cuadros de las palabras los cogen del plan
     anterior.
+17. **Repaso del borrador (lo que se escapó en Mozart, 22-12-2026).** Mirar en cada toma:
+    - ¿Hay media pantalla vacía (pared, techo o cielo liso)? Se llena con algo que tenga que ver con lo que dice la voz: el
+      altavoz justo encima del banco cuando se habla de la música, serpentinas en el techo de la fiesta.
+    - ¿Alguien del fondo se ve lavado, como con niebla? Suele ser un `halo()` grande entre la cámara y él: 2–3 m bastan.
+    - De noche, nada de todo azul: luz cálida que sale de puertas y escaparates, y un motivo para mirar (Mozart en la puerta).
+    - Si el plan dice «continua», los personajes que se ven al pasar tienen que estar en las dos tomas (`mas`), o aparecen de golpe.
 
 - **De la mano** (`accion: corro` + `orbita`): el motor junta solo las manos de cada pareja de vecinos (`manosEnCorro`);
   el que corre por fuera lleva el brazo libre. En el mapa del suelo, `huellas(..., true)` sigue exactamente los pies.
@@ -334,6 +340,8 @@ su propia carpeta congelada). Baja también el tamaño con el que dibuja el moto
 - **Fluidez (sin tirones):** desde el 19-12-2026 la cámara va rápida como la referencia (100–230 px/cuadro en los
   golpes) y el motor promedia 3–6 tomas por cuadro cuando corre (desenfoque de movimiento, `motor.ts`). Lo que se
   comprueba ahora: 0 cuadros repetidos y, en los cuadros rápidos, que se vea estela y no imagen doble.
+  Desde el 22-12-2026, en una toma `continua` las dos capas del fundido comparten la cámara de la que entra: antes la que se iba
+  se quedaba quieta y salía doble.
 - Mirar la hoja de subtítulos (`out/<id>/hoja_subs.jpg`, la hace `acabar.sh`: un cuadro por cada subtítulo): ninguno
   puede tapar una cara. Se corrige con `fijo.txt`.
 - Mirar una hoja con 1 de cada 10 cuadros de todo el vídeo y escuchar el principio y el final.

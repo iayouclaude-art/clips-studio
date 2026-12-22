@@ -917,6 +917,19 @@ export function vestibulo(M: Mundo, v: number, noche: boolean) {
       ondas(M, o, [Math.sin(yaw), -0.16, Math.cos(yaw)], i);
     });
   }
+  if (v === 2) {
+    // el altavoz de encima del banco: la banda lo tiene justo sobre la cabeza
+    const [ax, ay, az] = [VX - 0.46, 2.4, 1.0];
+    const a = ponerEscultura(R, 'altavoz', ax, ay, az, 1.2, -PI / 2, { luz: 0.5, brillo: '#5a5a60', pulido: 30 });
+    a.rotation.order = 'YXZ';
+    a.rotation.x = 0.2;
+    M.anim.push((t) => a.scale.setScalar(1.2 * (1 + 0.035 * Math.max(0, Math.sin(t * PI * 4.4)) ** 2)));
+    const o: P3 = [ax - 0.42, ay - 0.1, az];
+    notas(M, o, [-1.7, 0.12, 1.25], 7, 71, { periodo: 2.4, tam: 0.3, ancho: 0.16 });
+    notas(M, o, [-1.7, 0.12, -1.25], 7, 83, { periodo: 2.4, tam: 0.3, ancho: 0.16 });
+    ondas(M, o, [-1, -0.2, 0], 4, -1, 0.95);
+    for (const [c, z] of [[4, -0.42], [2, 2.42]] as const) poner(R, cartel(c), VX - 0.06, 2.15, z, -PI / 2);
+  }
   if (v === 3) pilares(M);
 }
 /** la máquina aporreada: cada mazazo (el último cae en «smashed») la sacude, la tuerce y le saca un chorro de monedas */
@@ -1071,6 +1084,30 @@ export function calleElm(M: Mundo, v: number, noche: boolean) {
     // ventanas y escaparates encendidos
     for (const s of [-1, 1]) halo(R, s * 3.42, 1.7, ZF + 0.5, '#ffcf7a', 3.0, 0.5);
     for (const x of [-4.05, 4.05]) halo(R, x, 4.45, ZF + 0.2, '#ffcf7a', 1.6, 0.4);
+    // los escaparates, con la luz dentro (el mismo relieve, encendido) y las bombillas de la visera
+    for (const s of [-1, 1]) lamina(R, 'estacion', [s * 3.42 - 1.0, s * 3.42 + 1.0], [0.75, 2.05], 1, 1, (u, w) => [u, w, ZF + 0.014], { luz: 0.6, propia: 0.5 });
+    lamina(R, 'estacion', [-2.3, 2.3], [2.89, 3.35], 1, 1, (u, w) => [u, w, ZF + 0.014], { luz: 0.6, propia: 0.42 });
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 2; j++) halo(R, 0.731 * (i - 2), 2.46, ZF + 0.08 + 0.68 * (0.5 + 0.75 * j), '#ffe0a0', 0.62, 0.85);
+    // la luz de la puerta se derrama por la acera
+    const luz = new THREE.PlaneGeometry(1, 1, 16, 16);
+    const P = luz.attributes.position as THREE.BufferAttribute;
+    const co = new Float32Array(P.count * 3);
+    for (let i = 0; i < P.count; i++) {
+      const u = P.getX(i) * 2;
+      const w = 0.5 - P.getY(i);
+      P.setXYZ(i, u * (1.45 + 1.5 * w), 0.02, ZF + 4.45 * w);
+      const k = 0.62 * (1 - w) ** 1.1 * (1 - Math.min(1, Math.max(0, (Math.abs(u) - 0.55) / 0.45)) ** 1.5);
+      co.set([k, k * 0.74, k * 0.36], i * 3);
+    }
+    luz.setAttribute('color', new THREE.BufferAttribute(co, 3));
+    const ml = new THREE.Mesh(luz, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    ml.layers.set(NOINK);
+    R.add(ml);
+  }
+  if (v === 3) {
+    // de noche Mozart sigue de guardia en la puerta: su música sale a la acera
+    notas(M, [0.32, 1.75, ZF + 0.55], [1.3, 1.5, 3.1], 6, 31, { tam: 0.3, ancho: 0.3 });
+    notas(M, [-0.1, 1.85, ZF + 0.55], [-1.5, 1.7, 2.5], 6, 38, { tam: 0.3, ancho: 0.3 });
   }
   // el autobús pasa por delante de la estación cuando la voz dice el sitio
   if (v === 1) {
@@ -1424,7 +1461,7 @@ export function viena(M: Mundo, v: number, noche: boolean) {
   for (const [x, z, k] of [[0, -2.6, 1.35], [-3.6, 2.6, 1.2], [3.6, 2.6, 1.2]] as const) {
     barra(R, [x, H, z], [x, H - 0.6, z], 0.025, oro);
     ponerEscultura(R, 'arana', x, H - 0.55, z, k, 0.2, { luz: 0.6, propia: 0.2, brillo: '#c0a060', pulido: 60, sombra: false });
-    halo(R, x, H - 0.55 - 1.0 * k, z, '#ffdf9a', 5.2 * k, 0.6);
+    halo(R, x, H - 0.55 - 0.75 * k, z, '#ffdf9a', 2.7 * k, 0.5); // ceñido a las velas: con 7 m caía encima de quien estuviera detrás
   }
   for (const [x, z, y] of [[-6.6, -4.2, 0.9], [-6.7, -0.4, 1.3], [6.6, -4.2, -0.9], [6.7, -0.4, -1.3], [-3.1, -5.9, 0.15], [3.1, -5.9, -0.15]] as const) ponerEscultura(R, 'sillav', x, 0, z, 1.05, y, { luz: 0.5, brillo: '#8a6a34', pulido: 30 });
   rayo(R, 3.0, 3.2, -1.0, 3, 7, '#ffe2a0', 0.14, -0.5, 0.5);
@@ -1508,7 +1545,7 @@ export function fiesta(M: Mundo, v: number, noche: boolean) {
       const u = i / 24;
       pts.push(new THREE.Vector3(a[0] + (b[0] - a[0]) * u, a[1] - 0.42 * Math.sin(PI * ((u * 3) % 1)) ** 0.8, a[2] + (b[2] - a[2]) * u));
     }
-    R.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, 0.011, 6), col('#2a2630'), false));
+    for (let c = 0; c < 3; c++) R.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.slice(c * 8, c * 8 + 9)), 30, 0.011, 6), col('#2a2630'), false));
     pts.forEach((p, i) => {
       if (i % 2 === 0 || i === 24) return;
       const m = mesh(new THREE.SphereGeometry(0.05, 12, 10), glow(cs[i % 5]), false);
@@ -1517,13 +1554,58 @@ export function fiesta(M: Mundo, v: number, noche: boolean) {
       halo(R, p.x, p.y - 0.06, p.z, cs[i % 5], 0.75, 0.55);
     });
   }
+  // serpentinas de papel rizado: salen de la bola de espejos y llegan a las paredes, pegadas al techo
+  const SER = 16;
+  for (let i = 0; i < SER; i++) {
+    const a = ((i + 0.5) / SER) * 2 * PI;
+    const c = Math.cos(a);
+    const s = Math.sin(a);
+    const L = Math.min(c > 0 ? (X - 0.1 - 0.1) / c : c < 0 ? -(X - 0.1 + 0.1) / c : 99, s > 0 ? 6.4 / s : s < 0 ? (Z + 0.3) / s : 99);
+    const n = Math.ceil(L * 14);
+    const po = new Float32Array((n + 1) * 6);
+    const ix: number[] = [];
+    for (let k = 0; k <= n; k++) {
+      const d = 0.12 + ((L - 0.12) * k) / n;
+      const g = d * 3.4 + i; // vueltas del papel
+      const w = 0.085;
+      const y = H - 0.1 - 0.1 * Math.sin((PI * k) / n);
+      const [cx, sx] = [Math.cos(g) * w, Math.sin(g) * w * 0.8];
+      po.set([0.1 + c * d - s * cx, y + sx, -0.2 + s * d + c * cx, 0.1 + c * d + s * cx, y - sx, -0.2 + s * d - c * cx], k * 6);
+      if (k < n) ix.push(2 * k, 2 * k + 1, 2 * k + 2, 2 * k + 1, 2 * k + 3, 2 * k + 2);
+    }
+    const ge = new THREE.BufferGeometry();
+    ge.setAttribute('position', new THREE.BufferAttribute(po, 3));
+    ge.setIndex(ix);
+    ge.computeVertexNormals();
+    const co = cs[i % 5];
+    R.add(mesh(ge, lam('serpentina' + (i % 5), () => ({ color: co, emissive: co, emissiveIntensity: 0.16, side: THREE.DoubleSide })), false));
+  }
   // bola de espejos que gira y reparte manchas de luz por las paredes
   const bo = ponerEscultura(R, 'bolaespejos', 0.1, 2.35, -0.2, 0.95, 0, { luz: 0.6, propia: 0.12, brillo: '#ffffff', pulido: 90, sombra: false });
   halo(R, 0.1, 2.3, -0.2, '#ffffff', 1.25, 0.45);
   const man: { m: THREE.Sprite; a: number; y: number }[] = [];
   for (let i = 0; i < 46; i++) man.push({ m: halo(R, 0, 0, 0, cs[i % 5], 0.34 + hh(i, 3) * 0.2, 0.62), a: (i / 46) * 2 * PI + hh(i, 1) * 0.1, y: 0.5 + hh(i, 2) * 2.2 });
+  // y por el techo: manchas alargadas que se alejan de la bola, tumbadas sobre él
+  const mt = (man[0].m.material as THREE.SpriteMaterial).map;
+  const tec = Array.from({ length: 30 }, (_, i) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: mt, color: cs[(i * 2) % 5], transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const r = 0.7 + 4.0 * Math.sqrt(hh(i, 5));
+    m.scale.set(0.34 + r * 0.13, 0.3 + r * 0.05, 1);
+    m.rotation.order = 'YXZ';
+    m.layers.set(NOINK);
+    R.add(m);
+    return { m, r, a: i * 2.4 };
+  });
   M.anim.push((t) => {
     bo.rotation.y = t * 1.1;
+    for (const q of tec) {
+      const a = q.a + t * 0.45;
+      const x = 0.1 + q.r * Math.cos(a);
+      const z = -0.2 + q.r * Math.sin(a);
+      q.m.visible = Math.abs(x) < X - 0.3 && z > Z + 0.3 && z < 6.2;
+      q.m.position.set(x, H - 0.012, z);
+      q.m.rotation.set(PI / 2, -a, 0);
+    }
     for (const q of man) {
       const a = q.a + t * 0.45;
       const c = Math.cos(a);
