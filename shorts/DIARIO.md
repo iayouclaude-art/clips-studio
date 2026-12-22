@@ -296,6 +296,21 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
     - ¿Alguien del fondo se ve lavado, como con niebla? Suele ser un `halo()` grande entre la cámara y él: 2–3 m bastan.
     - De noche, nada de todo azul: luz cálida que sale de puertas y escaparates, y un motivo para mirar (Mozart en la puerta).
     - Si el plan dice «continua», los personajes que se ven al pasar tienen que estar en las dos tomas (`mas`), o aparecen de golpe.
+18. **Repaso a tamaño real (obligatorio: el usuario dijo «está bugeado» de un vídeo que en las hojas pequeñas se veía perfecto).**
+    - Fotos a escala 1 y mirarlas en dos mitades: `bash herramientas/mitades.sh <carpeta de trozos> <salida> <cuadro>…` (cada mitad a
+      1080x960). En una hoja de cuadros pequeños NO se ven: puntos negros sueltos, rayitas claras, texturas pixeladas, un círculo
+      vacío, un poste que atraviesa el techo.
+    - **Tres cuadros seguidos** de cada toma con la cámara rápida: lo que parpadea solo se ve comparando vecinos.
+    - Puntitos o estrellas negras: las pone la tinta del contorno donde una pared toca a otra a escondidas. Para saber de dónde salen,
+      `REMOTION_TINTA=3` delante de `fotos.mjs` enseña solo la tinta (`4` = la imagen sin limpiar, `5` = la tinta en bruto).
+    - **Rendijas entre paredes**: `REMOTION_FONDO=1 … fotos.mjs <Comp> r_ <f,f,…> 1` pinta el fondo de rosa fuerte; después
+      `$V herramientas/rendijas.py r_*.jpg` dice dónde se ve rosa. Todo lo que salga es un agujero (salvo luces de fiesta moradas).
+    - Una pared interior no puede acabar justo en el plano de la fachada: asoma su canto como una rayita que va y viene. Que acabe
+      4 cm antes, y que la moldura monte 1 cm sobre lo que tapa.
+    - Escalones, bordillos y suelos: lo que se hunde en el suelo lleva debajo una caja oscura; si no, se ve el cielo por la junta.
+    - Texturas: `python -I herramientas/densidad.py public/esculturas/*.glb` dice qué pieza tiene menos detalle que el resto.
+    - **Nadie repetido**: en una multitud no puede haber dos iguales juntos (se nota enseguida); variar ropa, pelo y altura.
+    - Lo que está vacío arriba o al fondo se llena con algo del sitio (al final de las escaleras del metro, su letrero).
 
 - **De la mano** (`accion: corro` + `orbita`): el motor junta solo las manos de cada pareja de vecinos (`manosEnCorro`);
   el que corre por fuera lleva el brazo libre. En el mapa del suelo, `huellas(..., true)` sigue exactamente los pies.
@@ -325,11 +340,29 @@ y `python3 herramientas/juntar.py <salida.mp4> <total> <carpeta buena> <carpeta 
 (el 22-12-2026 había 287, 30 GB).
 
 ## 6. Sonido, subtítulos y montaje
-1. Banda sonora original con el kit (`audio/dsp.py`, `instruments.py`, `sfx_gen.py`). Se escribe
-   `audio/banda_<id>.py` tomando `audio/banda_lustig.py` como modelo:
-   - música con secciones que siguen las tomas;
-   - whoosh en los movimientos de cámara, impacto en las cifras y ambiente por lugar;
-   - música y efectos 5–10 dB bajo la voz; master −14 LUFS, pico ≤ −1 dBTP.
+1. **Banda sonora con instrumentos y efectos GRABADOS** (desde el 22-12-2026: al usuario la música sintetizada de Mozart le sonó
+   «bug»; un modelo que escucha la clasificó como «música de videojuego antiguo» en todos los tramos). Se escribe
+   `audio/banda_<id>.py` tomando **`audio/banda_mozart.py`** como modelo (los demás `banda_*.py` son de los de antes: no copiarlos):
+   - `audio/orquesta.py`: `pon` toca notas grabadas (violines, violas, chelos, contrabajos, trompas, trompetas, trombones, tuba,
+     maderas, timbales, xilófono… en arco, salto, pizzicato o trémolo), `golpe` la percusión (bombo, caja, platos, yunque, freno,
+     pandereta…) y `bancos` lo que falte (clavecín 6, acordeón 8:21, coro 52, campanas 14) con el banco libre
+     `MuseScore_General` (`apt-get install -y fluidsynth musescore-general-soundfont`; solo para rellenar: suena más a máquina).
+     Las muestras están en `audio/muestras/` (CC0). Para sacar más: `herramientas/muestras.py`.
+   - `audio/efectos/` (CC0, ver `indice.json`): gritos, sustos, pasos sueltos, llaves, tren, cristales, portazos… Se colocan con
+     `efecto(nombre, segundo, nivel)`. Nada de voces ni silbidos de sintetizador.
+   - **Pocas piezas y largas**, cada una con su compás, que acaban en su cola natural. Prohibido: cortar la música a tijera,
+     frenazos de disco, notas que resbalan, saturar, y bajar la música entre palabra y palabra.
+   - La tonalidad y el compás se eligen para que los golpes caigan en los cortes y en las palabras fuertes (cuentas en el código).
+   - `nivela_voz` iguala la voz frase a frase (en Mozart una frase entera estaba 10 dB más baja y nadie lo había visto) y
+     `aparta` abre hueco a la voz solo en la banda de las consonantes.
+   - Música ~8 dB y efectos ~12 dB bajo la voz; master −14 LUFS, pico ≤ −1 dBTP.
+   - **Revisarla sin oídos** (hay que pasar las tres): `$V herramientas/revisa_banda.py out/<id>/mezcla.wav src/videos/<id>`
+     (0 agujeros, 0 cortes secos, 0 chasquidos, ninguna palabra por debajo de −3 dB); el dictado de la mezcla
+     (`/home/user/oidos/venv/bin/python herramientas/oidos/dicta.py out/<id>/mezcla.wav src/videos/<id>`: tienen que salir todas las
+     palabras) y «qué parece» (`… herramientas/oidos/parece.py musica out/<id>/mezcla_musica.wav src/videos/<id>`: la música no puede
+     salir como «videojuego» ni los efectos como «fallo» o «ruido»). En un contenedor nuevo, antes: `bash herramientas/oidos/instala.sh`.
+     Si una palabra queda tapada, `$V herramientas/quien_tapa.py out/<id>/mezcla src/videos/<id>` dice si es la música o un efecto.
+   - ¿Falta un efecto? `herramientas/sonidos/LEEME.md` explica cómo buscarlo entre 19 873 grabaciones libres.
 2. Subtítulos:
    `$V herramientas/subtitulos.py src/videos/<id>/palabras.json out/<id>/subs.ass --caras out/caras_<Comp>.json`
    **Desde el 22-12-2026 las caras las dice el propio motor**, no un detector de color: `choques.mjs <Comp> 1` deja en
@@ -375,6 +408,10 @@ y `python3 herramientas/juntar.py <salida.mp4> <total> <carpeta buena> <carpeta 
 - Mirar la hoja de subtítulos (`out/<id>/hoja_subs.jpg`, la hace `acabar.sh`: un cuadro por cada subtítulo): ninguno
   puede tapar una cara. Se corrige con `fijo.txt`.
 - Mirar una hoja con 1 de cada 10 cuadros de todo el vídeo y escuchar el principio y el final.
+- **Lo que parpadea** (desde el 22-12-2026): `$V herramientas/parpadeo.py <mudo> src/videos/<id> out/<id>/p1.json 0 330` y otras
+  tres partes a la vez (menos de un minuto). Dice el peor cuadro de cada toma y dónde: mirar esos a tamaño real con sus vecinos.
+- Hojas directamente de los trozos, sin esperar a juntar: `bash herramientas/hojat.sh <trozos> <desde> <hasta> <paso> <columnas>
+  <ancho> <salida.jpg>`. Con 2 cuadros por toma a 480 px de ancho para el conjunto, y `mitades.sh` para el detalle.
 - 1080x1920, menos de 60 s, imagen y audio presentes.
 
 ## 7b. Portada (la pidió el usuario el 21-12-2026: «una portada como las de Ricks Clips»)
@@ -407,6 +444,12 @@ Desde el 13-12-2026 el usuario sube los vídeos a @clumsycenturies. No se public
 4. Mover la historia a «Hechas» en `HISTORIAS.md`, hacer commit y push.
 
 ## Errores ya vistos (no repetir)
+- **«Está bugeado» (Mozart v1, 22-12-2026).** Se dio por bueno mirando hojas pequeñas. Tenía puntos negros que parpadeaban, tres
+  grafiteros iguales, el cristal del autobús pixelado, letras y manos encima de caras, y una música de sintetizador con 4 silencios,
+  3 cortes a tijera y notas que resbalaban. Por eso existen el punto 18 de «Plan y escenas» y las tres revisiones del sonido.
+- Un ambiente grabado nunca se alarga poniéndolo al revés (los grillos parecen un fallo electrónico): `bucle()` lo repite con fundido.
+- A un tren o a un autobús no se le quitan los agudos: se convierte en un bote de spray.
+- Dos efectos importantes no van uno encima de otro: el estruendo de las monedas se apaga antes de que suene el reloj.
 - Cosas finas que se separan del fondo (cuernos, bigotes, cintas, horquillas, dientes sueltos): el contorno negro se las
   come y queda un garabato (22-12-2026, dragón de la escalera, estatua y leones). Esculpirlas gordas, macizas y pegadas a
   lo que tienen detrás, y mirar cada lugar a tamaño real (`junto.py` o recortes) antes del render final. Las ruedas, con

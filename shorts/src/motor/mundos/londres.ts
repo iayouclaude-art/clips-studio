@@ -581,9 +581,15 @@ const NOTA = (k: number) =>
     g.ellipse(tipo === 1 ? 60 : 88, tipo === 1 ? 186 : 182, 9, 6, -0.5, 0, 7);
     g.fill();
   });
-/** chorro de notas: nacen en `o`, avanzan hacia `d` (metros en total) ondulando y desaparecen */
-export function notas(M: Mundo, de: P3 | ((nace: number) => P3), d: P3, n: number, seed: number, q: { desde?: number; hasta?: number; tam?: number; periodo?: number; ancho?: number } = {}) {
-  const { desde = -1, hasta = 1e9, tam = 0.34, periodo = 2.3, ancho = 0.3 } = q;
+/** alto máximo de una nota en pantalla (parte del cuadro): las que venían hacia la cámara llegaban a tapar la imagen entera
+ *  (fallo del 22-12-2026). Y a menos de 2,4 m de la cámara se encogen hasta desaparecer */
+const NOTA_MAX = 0.075;
+/** chorro de notas: nacen en `o`, avanzan hacia `d` (metros en total) ondulando y desaparecen. Con `arco`, suben (o bajan)
+ *  al final del camino y no desde el principio: así salen por debajo de una visera sin cortarse con ella. Con `abanico`
+ *  [lado, arriba, abajo, giro], cada nota sale en su dirección alrededor de la bocina (metros a cada lado; `giro` = hacia dónde
+ *  mira el altavoz): si todas iban hacia la cámara, se veían amontonadas encima de él */
+export function notas(M: Mundo, de: P3 | ((nace: number) => P3), d: P3, n: number, seed: number, q: { desde?: number; hasta?: number; tam?: number; periodo?: number; ancho?: number; arco?: number; abanico?: [number, number, number, number] } = {}) {
+  const { desde = -1, hasta = 1e9, tam = 0.34, periodo = 2.3, ancho = 0.3, arco = 1, abanico } = q;
   const L: THREE.Sprite[] = [];
   for (let i = 0; i < n; i++) {
     const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: NOTA(Math.floor(hh(i, seed) * 15)), alphaTest: 0.4, transparent: false, fog: false }));
@@ -591,7 +597,8 @@ export function notas(M: Mundo, de: P3 | ((nace: number) => P3), d: P3, n: numbe
     M.root.add(m);
     L.push(m);
   }
-  M.anim.push((t) => {
+  M.anim.push((t, cam) => {
+    const alto = 2 * Math.tan((cam.fov * PI) / 360); // alto visible a 1 m de la cámara
     L.forEach((m, i) => {
       const v = t / periodo + i / n;
       const s = v - Math.floor(v);
@@ -601,8 +608,26 @@ export function notas(M: Mundo, de: P3 | ((nace: number) => P3), d: P3, n: numbe
       const a = hh(i, seed + 4) * 6.3;
       const w = ancho * Math.sqrt(s);
       const o = typeof de === 'function' ? de(nace) : de; // la boca de quien canta puede ir moviéndose
-      m.position.set(o[0] + d[0] * s + w * Math.cos(a + t * 2.1), o[1] + d[1] * s + 0.12 * Math.sin(s * 9 + a) + w * 0.6 * Math.sin(a * 2), o[2] + d[2] * s + w * Math.sin(a + t * 2.1));
-      const k = tam * (0.3 + 0.7 * uno(s * 4)) * uno((1 - s) * 5);
+      let lx = 0;
+      let ly = 0;
+      let lz = 0;
+      if (abanico) {
+        const fi = ((i * 0.618 + hh(1, seed)) % 1) * 2 * PI; // repartidas por igual alrededor, sin que dos seguidas vayan juntas
+        const r = s ** 0.75;
+        lx = Math.cos(fi) * abanico[0] * r * Math.cos(abanico[3]);
+        lz = -Math.cos(fi) * abanico[0] * r * Math.sin(abanico[3]);
+        ly = Math.sin(fi) * (Math.sin(fi) > 0 ? abanico[1] : abanico[2]) * r;
+      }
+      m.position.set(o[0] + d[0] * s + w * Math.cos(a + t * 2.1), o[1] + d[1] * s ** arco + 0.12 * Math.sin(s * 9 + a) + w * 0.6 * Math.sin(a * 2), o[2] + d[2] * s + w * Math.sin(a + t * 2.1));
+      m.position.x += lx;
+      m.position.y += ly;
+      m.position.z += lz;
+      const lejos = m.position.distanceTo(cam.position);
+      const k = Math.min(tam * (abanico ? uno(s * 3.2) : 0.3 + 0.7 * uno(s * 4)) * uno((1 - s) * 5), NOTA_MAX * alto * lejos) * uno((lejos - 1.4) / 1.0);
+      if (k < 0.004) {
+        m.visible = false;
+        return;
+      }
       m.scale.set(k, k, 1);
       m.material.rotation = 0.3 * Math.sin(t * 4 + a);
     });
@@ -659,8 +684,8 @@ function tren(R: THREE.Object3D, x: number, zf: number, n: number, abierta = -1)
     }, op);
     if (i !== abierta) lado(T, 'vagon', [0, 5.6], [0, 3.75], d);
     else {
-      lado(T, 'vagonab', [0, 1.98], [0, 3.75], d);
-      lado(T, 'vagonab', [3.62, 5.6], [0, 3.75], d);
+      lado(T, 'vagonab', [0, 1.99], [0, 3.75], d); // (1 cm montados sobre el dintel: por la esquina se colaba un puntito)
+      lado(T, 'vagonab', [3.61, 5.6], [0, 3.75], d);
       lado(T, 'vagonab', [1.98, 3.62], [0, 0.44], d);
       lado(T, 'vagonab', [1.98, 3.62], [2.88, 3.75], d);
       for (const s of [-1, 1]) {
@@ -678,10 +703,9 @@ function tren(R: THREE.Object3D, x: number, zf: number, n: number, abierta = -1)
       const te = new THREE.Shape();
       te.moveTo(-0.06, 0);
       const ss: [number, number][] = [];
-      for (let k = 0; k <= 16; k++) ss.push(perfil(0.44 + (2.86 * k) / 16));
-      const tope = ss.filter(([, y]) => y <= 2.36);
-      for (const [ix, y] of tope) te.lineTo(ix - 0.06, y);
-      for (const [ix, y] of [...tope].reverse()) te.lineTo(-2.54 - ix, y);
+      for (let k = 0; k <= 24; k++) ss.push(perfil(0.44 + (3.31 * k) / 24));
+      for (const [ix, y] of ss) te.lineTo(ix * 0.96 - 0.06, y - 0.03);
+      for (const [ix, y] of [...ss].reverse()) te.lineTo(-2.54 - ix * 0.96, y - 0.03);
       te.closePath();
       const mt = lam('testero', () => ({ color: '#d8cbb0', side: THREE.DoubleSide }));
       for (const s of [-1, 1]) {
@@ -689,7 +713,26 @@ function tren(R: THREE.Object3D, x: number, zf: number, n: number, abierta = -1)
         m.position.z = -(d + 2.8 + s * 1.79);
         T.add(m);
       }
-      for (const s of [-1, 1]) barra(T, [-0.3, 0, -(d + 2.8 + s * 1.05)], [-0.3, 2.4, -(d + 2.8 + s * 1.05)], 0.024, col('#f2c12e'));
+      // forro del techo y de la pared del fondo: la chapa solo tiene cara por fuera, y mirando hacia dentro se veía el andén
+      const dentro = ([ix, y]: [number, number]): [number, number] => [-1.3 + (ix + 1.3) * 0.962, y > 1.35 ? 1.35 + (y - 1.35) * 0.962 : y];
+      const fz: [number, number][] = [];
+      for (let k = 0; k <= 10; k++) fz.push(dentro(perfil(2.88 + (0.87 * k) / 10)));
+      for (let k = 24; k >= 0; k--) {
+        const [ix, y] = dentro(perfil(0.44 + (3.31 * k) / 24));
+        fz.push([-2.6 - ix, y]);
+      }
+      const fp: number[] = [];
+      const fi: number[] = [];
+      fz.forEach(([ix, y], k) => {
+        fp.push(ix, y, -(d + 1.0), ix, y, -(d + 4.6));
+        if (k) fi.push(2 * k - 2, 2 * k - 1, 2 * k, 2 * k - 1, 2 * k + 1, 2 * k);
+      });
+      const fg = new THREE.BufferGeometry();
+      fg.setAttribute('position', new THREE.Float32BufferAttribute(fp, 3));
+      fg.setIndex(fi);
+      fg.computeVertexNormals();
+      T.add(mesh(fg, lam('forrotren', () => ({ color: '#e6dabf', emissive: '#4a4232', side: THREE.DoubleSide })), false));
+      for (const s of [-1, 1]) barra(T, [-0.3, 0, -(d + 2.8 + s * 1.05)], [-0.3, 2.05, -(d + 2.8 + s * 1.05)], 0.024, col('#f2c12e')); // hasta el techo, que ahí baja: antes lo atravesaban
       halo(T, -1.2, 2.0, -(d + 2.8), '#fff0c8', 2.8, 0.5);
     }
     // enganche entre coches
@@ -963,6 +1006,9 @@ export function vestibulo(M: Mundo, v: number, noche: boolean) {
   for (const x of [-3.6, 3.6]) for (const z of [-4.2, 0.6, 5.0]) {
     if (roto && x < 0 && z === 0.6) continue;
     globoLuz(R, x, VH - 0.02, z, 1.05, '#ffe2a4', 0.5);
+    // el taco de madera del que cuelga: sin él el florón asomaba a medias por la cara de la viga, flotando
+    caja(R, 0.42, 0.24, 0.42, viga, x, VH - 0.24, z).castShadow = false;
+    caja(R, 0.3, 0.035, 0.3, oro, x, VH - 0.275, z).castShadow = false;
   }
   letrero(R, 'TO TRAINS', 0, 3.6, VB + 0.1, 2.3, 0.36, { fondo: '#1f3f9a' });
   // rayos de sol por los ventanales
@@ -987,7 +1033,7 @@ export function vestibulo(M: Mundo, v: number, noche: boolean) {
   poner(R, cartel(1), 3.6, 1.95, VB + 0.06);
   if (!roto) ponerEscultura(R, 'papelera', VX - 0.5, 0, 2.4, 1, 0, COSA);
   // reloj colgado en medio
-  ponerEscultura(R, 'relojest', 0, 3.02, v === 3 ? -3.4 : -0.9, 1.1, 0, { luz: 0.55, brillo: '#6a5a3a', pulido: 30 });
+  if (v !== 3) ponerEscultura(R, 'relojest', 0, 3.02, -0.9, 1.1, 0, { luz: 0.55, brillo: '#6a5a3a', pulido: 30 });
   barra(R, [0, 3.7, v === 3 ? -3.4 : -0.9], [0, VH, v === 3 ? -3.4 : -0.9], 0.028, viga);
   for (const { p, yaw } of ALTAVOCES) {
     const a = ponerEscultura(R, 'altavoz', p[0], p[1], p[2], 1.12, yaw, { luz: 0.5, brillo: '#5a5a60', pulido: 30 });
@@ -1018,8 +1064,7 @@ export function vestibulo(M: Mundo, v: number, noche: boolean) {
     ALTAVOCES.forEach(({ p, yaw }, i) => {
       const d: P3 = [Math.sin(yaw) * 0.42 + 0, -0.1, Math.cos(yaw) * 0.42];
       const o: P3 = [p[0] + d[0], p[1] + d[1], p[2] + d[2]];
-      const hacia: P3 = i < 2 ? [-Math.sign(p[0]) * 1.2, -0.9, 5.2] : [Math.sin(yaw) * 4.4, -0.7, Math.cos(yaw) * 4.4 - 0.6];
-      notas(M, o, hacia, 10, 11 + i * 3, { periodo: 2.6, tam: 0.36 });
+      notas(M, o, [Math.sin(yaw) * 1.3, -0.1, Math.cos(yaw) * 1.3], 9, 11 + i * 3, { periodo: 2.8, tam: 0.36, ancho: 0.12, abanico: [1.9, 0.75, 1.25, yaw] });
       ondas(M, o, [Math.sin(yaw), -0.16, Math.cos(yaw)], i);
     });
   }
@@ -1038,15 +1083,73 @@ export function vestibulo(M: Mundo, v: number, noche: boolean) {
   }
   if (v === 3) pilares(M);
 }
-/** la máquina aporreada: cada mazazo (el último cae en «smashed») la sacude, la tuerce y le saca un chorro de monedas */
-export const MAZAZOS = [dice('smashed') - 18.75 / FPS, dice('smashed')];
+/** grieta en estrella con el agujero del mazazo (transparente) */
+const GRIETA = () =>
+  ctex('grieta', 512, 512, (g) => {
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    const rayo1 = (a: number, L: number, w: number, k: number) => {
+      const P: [number, number][] = [[256, 256]];
+      let b = a;
+      for (let i = 1; i <= 5; i++) {
+        b = a + 0.5 * (hh(k * 7 + i, 61) - 0.5);
+        const [x, y] = P[P.length - 1];
+        P.push([x + (L / 5) * Math.cos(b), y + (L / 5) * Math.sin(b)]);
+      }
+      for (const [c, d] of [['#f4fbff', 7], ['#1b1420', 0]] as const) {
+        for (let i = 1; i < P.length; i++) {
+          g.strokeStyle = c;
+          g.lineWidth = w * (1.25 - i / 5) + d;
+          g.beginPath();
+          g.moveTo(...P[i - 1]);
+          g.lineTo(...P[i]);
+          g.stroke();
+        }
+      }
+      return P[3];
+    };
+    const n = 11;
+    const Q = Array.from({ length: n }, (_, i) => rayo1((i / n) * 2 * PI + 0.3 * hh(i, 60), 150 + 95 * hh(i, 62), 15, i));
+    g.strokeStyle = '#1b1420';
+    g.lineWidth = 6;
+    for (let i = 0; i < n; i += i % 3 ? 1 : 2) {
+      g.beginPath();
+      g.moveTo(...Q[i]);
+      g.lineTo(...Q[(i + 1) % n]);
+      g.stroke();
+    }
+    g.beginPath();
+    for (let i = 0; i < 18; i++) {
+      const r = i % 2 ? 40 : 74 + 16 * hh(i, 63);
+      const a = (i / 18) * 2 * PI;
+      g.lineTo(256 + r * Math.cos(a), 256 + r * Math.sin(a));
+    }
+    g.closePath();
+    g.fillStyle = '#1b1420';
+    g.fill();
+    g.strokeStyle = '#f4fbff';
+    g.lineWidth = 5;
+    g.stroke();
+  });
+/** la máquina aporreada: cada mazazo (el último cae en «smashed») la agrieta, la sacude, la tuerce y le saca un chorro de
+ *  monedas del agujero y del cajetín. El mazo toca 1,3 cuadros después de la palabra: antes de eso la máquina no se mueve */
+export const MAZAZOS = [dice('smashed') - 17.45 / FPS, dice('smashed') + 1.3 / FPS];
 function rota(M: Mundo, m: THREE.Object3D) {
   m.rotation.order = 'YXZ';
-  const n = 44;
+  const n = 72;
   const mon = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.06, 0.06, 0.018, 16), col('#ffc93a'), n);
   mon.castShadow = true;
   mon.frustumCulled = false;
   M.root.add(mon);
+  const gr = [[-0.34, 1.13, 0.62], [-0.2, 1.2, 1.05]].map(([x, y, w]) => {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(w, w), new THREE.MeshBasicMaterial({ map: GRIETA(), transparent: true, depthWrite: false }));
+    p.position.set(x, y, 0.262);
+    p.rotation.z = w * 5;
+    p.layers.set(NOINK);
+    p.visible = false;
+    m.add(p);
+    return p;
+  });
   const q = new THREE.Matrix4();
   const e = new THREE.Euler();
   const Q = new THREE.Quaternion();
@@ -1055,63 +1158,70 @@ function rota(M: Mundo, m: THREE.Object3D) {
     let g = 0;
     let s = 0;
     MAZAZOS.forEach((h, i) => {
+      gr[i].visible = t >= h;
       if (t < h) return;
       const d = t - h;
-      g += (i ? 0.16 : 0.05) * rebote(d / 0.3);
-      s += 0.05 * Math.exp(-d * 9) * Math.sin(d * 75);
+      g += (i ? 0.15 : 0.04) * rebote(d / 0.46);
+      s += (i ? 0.045 : 0.03) * Math.exp(-d * 7) * Math.sin(d * 62);
     });
     m.rotation.x = -g * 0.6 + s;
     m.rotation.z = g + s;
     for (let i = 0; i < n; i++) {
-      const d = t - MAZAZOS[i < 12 ? 0 : 1] - 0.13 * hh(i, 13);
+      const caj = i % 3 === 1; // una de cada tres sale a chorro por el cajetín; las demás saltan del agujero
+      const d = t - MAZAZOS[i < 14 ? 0 : 1] - (caj ? 0.04 + 0.4 * hh(i, 13) : 0.05 * hh(i, 13));
       if (d < 0) {
         mon.setMatrixAt(i, q.makeScale(0, 0, 0));
         continue;
       }
-      const vy = 1.2 + 3.4 * hh(i, 5);
-      const y0 = 0.86 + 0.14 * hh(i, 15);
-      const z0 = 0.62 + 0.16 * hh(i, 17);
+      const [y0, z0] = caj ? [0.52, 0.5 + 0.4 * hh(i, 17)] : [1.1 + 0.16 * hh(i, 15), 0.8 + 0.16 * hh(i, 17)];
+      const vy = caj ? 0.5 + 1.1 * hh(i, 5) : 1.3 + 2.9 * hh(i, 5);
       const c = (vy + Math.sqrt(vy * vy + 19.6 * y0)) / 9.8; // cuándo toca el suelo
-      const vx = Math.min(0.8 + 2.6 * hh(i, 3), 2.8 / c);
+      const vx = Math.min(0.9 + 3.2 * hh(i, 3), 3.0 / c);
       // en abanico, pero vistas desde la cámara siempre a la derecha del jefe: una le cruzaba la boca y parecía un puro
-      const [cx, cz] = i < 12 ? [-2.0, 2.0] : [-2.17, 1.91];
-      const a = hh(i, 7);
-      const lado = a < 0.4 ? 0.17 + 0.25 * a : 0.3 + 1.1 * (a - 0.4); // metros a la derecha por metro de lejos, al caer
-      const vz = (cz - z0 - lado * (cx + VX - 0.8 - vx * c)) / c;
+      const [cx, cz] = i < 14 ? [-2.0, 2.0] : [-2.17, 1.91];
+      const lado = 0.2 + 0.52 * hh(i, 7); // metros a la derecha por metro de lejos, al caer
+      const vz = (cz - z0 - lado * (cx + VX - 0.62 - vx * c)) / c;
       const k = Math.min(d, c);
-      e.set(k < c ? d * 14 * hh(i, 9) : 0, i, k < c ? d * 11 * hh(i, 11) : 0);
-      q.compose(new THREE.Vector3(-VX + 0.8 + vx * k, Math.max(0.012, y0 + vy * k - 4.9 * k * k), z0 + vz * k), Q.setFromEuler(e), uno3);
+      const b = Math.min(1, Math.max(0, d - c) / 0.24); // un botecito al caer
+      const h = 0.09 * hh(i, 21) * 4 * b * (1 - b);
+      const vuela = b < 1;
+      e.set(vuela ? d * 16 * (hh(i, 9) - 0.2) : 0, i, vuela ? d * 13 * (hh(i, 11) - 0.3) : 0);
+      q.compose(new THREE.Vector3(-VX + 0.62 + vx * (k + 0.1 * b), Math.max(0.012, y0 + vy * k - 4.9 * k * k) + h, z0 + vz * (k + 0.1 * b)), Q.setFromEuler(e), uno3);
       mon.setMatrixAt(i, q);
     }
     mon.instanceMatrix.needsUpdate = true;
   });
 }
-/** los tres pilares de las cifras: x, tanto por uno que se hunden y la palabra que los empuja */
-export const PILARES: { x: number; z: number; cae: number; img: string; t: number }[] = [
-  { x: -1.75, z: -0.6, cae: 0.33, img: 'medbolso', t: dice('down', 0) },
-  { x: 0, z: -1.1, cae: 0.25, img: 'medpuno', t: dice('down', 1) },
-  { x: 1.75, z: -0.6, cae: 0.37, img: 'medspray', t: dice('down', 2) },
+/** las tres cifras: un pandillero subido en cada pedestal (con la placa de su fechoría), que baja lo que bajaron los casos
+ *  —robos un tercio, agresiones un cuarto, vandalismo un 37 %— cuando lo dice la voz. `caidas`: segundo y parte del
+ *  pedestal que se hunde. Las mismas cuentas están en los retoques del vídeo: quien va encima baja con él */
+export const PILARES: { x: number; z: number; img: string; caidas: [number, number][] }[] = [
+  { x: -2.7, z: -0.6, img: 'medbolso', caidas: [[dice('down', 0), 0.33]] },
+  { x: 0, z: -0.9, img: 'medpuno', caidas: [[dice('down', 1), 0.25]] },
+  { x: 2.7, z: -0.6, img: 'medspray', caidas: [[dice('down', 2), 0.21], [dice('more'), 0.16]] },
 ];
-const PILAR_H = 2.0;
+export const PILAR_H = 1.5;
 function pilares(M: Mundo) {
   const R = M.root;
-  for (const q of PILARES) {
+  for (const p of PILARES) {
     const G = new THREE.Group();
-    G.position.set(q.x, 0, q.z);
+    G.position.set(p.x, 0, p.z);
     R.add(G);
     ponerEscultura(G, 'tambor', 0, PILAR_H - 3, 0, 1, 0.3, { luz: 0.5, brillo: '#4a4a40', pulido: 50 });
-    const m = ponerEscultura(G, q.img, 0, PILAR_H + 0.52, 0, 1.18, 0, { luz: 0.6, propia: 0.08, brillo: '#6a5a3a', pulido: 40 });
-    cil(G, 0.05, 0.07, 0.14, col('#c9973a'), 0, PILAR_H + 0.05, 0);
+    const m = ponerEscultura(G, p.img, 0, PILAR_H - 0.66, 0.66, 0.72, 0, { luz: 0.6, propia: 0.08, brillo: '#6a5a3a', pulido: 40 });
     // aro de latón en el suelo por donde baja
     const a = mesh(new THREE.TorusGeometry(0.66, 0.055, 10, 48).rotateX(PI / 2), col('#d8a63e'));
-    a.position.set(q.x, 0.03, q.z);
+    a.position.set(p.x, 0.03, p.z);
     R.add(a);
-    const h = halo(R, q.x, PILAR_H + 0.5, q.z - 0.1, '#ffe6a0', 1.9, 0.45);
     M.anim.push((t) => {
-      const s = PILAR_H * q.cae * rebote((t - q.t) / 0.42);
+      let s = 0;
+      let v = 0;
+      for (const [t0, k] of p.caidas) {
+        s += PILAR_H * k * rebote((t - t0) / 0.42);
+        if (t > t0) v += Math.exp(-(t - t0) * 6) * Math.sin((t - t0) * 34);
+      }
       G.position.y = -s;
-      h.position.y = PILAR_H + 0.5 - s;
-      m.rotation.y = 0.18 * Math.sin(t * 2.2 + q.x) + 0.5 * Math.exp(-Math.max(0, t - q.t) * 5) * Math.sin((t - q.t) * 26) * (t > q.t ? 1 : 0);
+      m.rotation.z = 0.06 * v;
     });
   }
 }
@@ -1130,6 +1240,8 @@ export function calleElm(M: Mundo, v: number, noche: boolean) {
   lamina(R, 'asfalto', [0, 3.75], [0, LX], 1, 1, (u, w) => [X0 + LX - w, -0.13, 6.0 - u], op);
   const bor = col('#b9b4b8');
   for (let i = 0; i < 52; i++) for (const z of [-1.65, 6.15]) caja(R, 1.18, 0.2, 0.3, bor, X0 + 0.6 + i * 1.2, -0.185, z);
+  // relleno de las juntas, metido por debajo de la acera: por la rendija se veía el cielo
+  for (const z of [-1.65, 6.15]) caja(R, LX, 0.18, 0.6, col('#1b1822'), X0 + LX / 2, -0.19, z + (z < 0 ? -0.165 : 0.165)).castShadow = false;
   // la estación, con la puerta recortada
   const f = new THREE.Shape([new THREE.Vector2(-4.8, 0), new THREE.Vector2(4.8, 0), new THREE.Vector2(4.8, 5.8), new THREE.Vector2(-4.8, 5.8)]);
   f.holes.push(new THREE.Path([new THREE.Vector2(-1.5, 0.001), new THREE.Vector2(-1.5, 2.75), new THREE.Vector2(1.5, 2.75), new THREE.Vector2(1.5, 0.001)]));
@@ -1149,8 +1261,9 @@ export function calleElm(M: Mundo, v: number, noche: boolean) {
   lamina(R, 'suelohall', [0, 6], [0, 7.2], 1, 1, (u, w) => [-3 + u, 0.004, ZF - w], { luz: 0.7, propia: 0.06 });
   const den: OpcEscultura = { luz: 0.8, propia: 0.14 };
   lamina(R, 'murohall', [0, 6], [0, 3.4], 1, 1, (u, w) => [-3 + u, w, Z2], den);
-  for (const s of [-1, 1]) lamina(R, 'murohall', [0, 7.2], [0, 3.4], 1, 1, (u, w) => [s * 3, w, s > 0 ? Z2 + u : ZF - u], den);
-  plano(R, 6, 7.2, glow('#d9ccae'), 0, 3.4, ZF - 3.6, 0, PI / 2);
+  // (acaban 4 cm antes de la fachada: con el canto justo en su plano, asomaba por ella una rayita clara)
+  for (const s of [-1, 1]) lamina(R, 'murohall', [0, 7.16], [0, 3.4], 1, 1, (u, w) => [s * 3, w, s > 0 ? Z2 + u : ZF - 0.04 - u], den);
+  plano(R, 6, 7.16, glow('#d9ccae'), 0, 3.4, ZF - 3.62, 0, PI / 2);
   tornos(R, ZF - 4.4, 5);
   letrero(R, 'TO TRAINS', 0, 2.75, Z2 + 0.1, 2.2, 0.36, { luz: true });
   poner(R, cartel(4), -2.1, 1.75, Z2 + 0.06);
@@ -1167,6 +1280,10 @@ export function calleElm(M: Mundo, v: number, noche: boolean) {
       for (const dx of [1.8, 5.4]) ponerEscultura(R, 'chimenea', x + dx, 8.4, z - s * 1.2, 1, 0, { luz: 0.4 });
     }
   };
+  // detrás de cada junta entre fachadas, un tapajuntas: sin él se colaba el cielo por una rayita clara que parpadeaba
+  for (const s of [-1, 1]) caja(R, 0.3, 5.7, 0.02, col('#4a3a3c'), s * 4.8, 0, ZF - 0.05).castShadow = false;
+  for (let i = 1; i < 4; i++) for (const x of [4.8 + i * 7.2, -4.8 - i * 7.2]) caja(R, 0.3, 8.3, 0.02, col('#4a3a3c'), x, 0, ZF - 0.05).castShadow = false;
+  for (let i = 0; i <= 9; i++) caja(R, 0.3, 8.3, 0.02, col('#4a3a3c'), -31.2 + i * 7.2, 0, 11.15).castShadow = false;
   fila(4.8, 4, ZF, 1);
   fila(-4.8 - 28.8, 4, ZF, 1);
   fila(-31.2, 9, 11.1, -1);
@@ -1230,14 +1347,15 @@ export function calleElm(M: Mundo, v: number, noche: boolean) {
     });
   }
   if (v === 2) {
-    // la música sale por la puerta
-    const t0 = dice('and', 1) - 1;
-    notas(M, [-0.9, 2.1, ZF - 0.6], [-1.6, 1.6, 4.2], 7, 3, { tam: 0.42, desde: t0, ancho: 0.4 });
-    notas(M, [0.9, 2.1, ZF - 0.6], [1.6, 1.6, 4.2], 7, 8, { tam: 0.42, desde: t0, ancho: 0.4 });
+    // la música sale de dos altavoces colgados en las jambas de la puerta, bajo la visera y por encima de las cabezas (los de
+    // encima de la visera quedaban fuera del cuadro; y saliendo por el hueco, la visera y el rótulo cortaban las notas)
     for (const s of [-1, 1]) {
-      const a = ponerEscultura(R, 'altavoz', s * 2.0, 2.98, ZF + 0.55, 0.95, s * 0.35, { luz: 0.5, brillo: '#5a5a60', pulido: 30 });
+      const a = ponerEscultura(R, 'altavoz', s * 1.64, 2.3, ZF + 0.1, 0.72, 0, { luz: 0.5, brillo: '#5a5a60', pulido: 30 });
       a.rotation.order = 'YXZ';
-      a.rotation.x = 0.2;
+      a.rotation.x = 0.1;
+      const o: P3 = [s * 1.64, 2.27, ZF + 0.42];
+      notas(M, o, [s * 0.5, 0.1, 2.0], 8, s < 0 ? 3 : 8, { tam: 0.3, periodo: 2.4, ancho: 0.1, abanico: [1.0, 0.3, 0.7, 0] });
+      ondas(M, o, [0, -0.1, 0.7], s + 1, -1, 0.5);
     }
   }
 }
@@ -1357,6 +1475,93 @@ export const peldanoEn = (i: number, t: number): [number, number] => {
   const q = i + 1 - (s - Math.floor(s));
   return [1.2 - q * HUELLA, q * CONTRA];
 };
+/** el vestíbulo de arriba visto desde el pie: pared de azulejo con su letrero y sus globos (antes, un círculo blanco vacío) */
+const ARRIBA = (r: number, yc: number) =>
+  ctex('arribaesc', 1024, 1024, (g) => {
+    const S = 1024;
+    const p = S / (2 * r);
+    const Y = (y: number) => (r - (y - yc)) * p;
+    const X = (x: number) => (x + r) * p;
+    g.fillStyle = '#efe2c2';
+    g.fillRect(0, 0, S, S);
+    for (let j = 0, y = 0; y < S; j++, y += 0.2 * p)
+      for (let x = (j % 2) * -0.2 * p; x < S; x += 0.4 * p) {
+        g.fillStyle = ['#f3e8cb', '#ecdfbe', '#f7eed6', '#e8d9b4'][Math.floor(hh(j * 31 + Math.round(x), 7) * 4)];
+        g.fillRect(x + 2, y + 2, 0.4 * p - 3, 0.2 * p - 3);
+        g.fillStyle = 'rgba(255,255,255,0.35)';
+        g.fillRect(x + 4, y + 4, 0.4 * p - 8, 3);
+      }
+    // zócalo verde con su cenefa
+    g.fillStyle = '#1c7a52';
+    g.fillRect(0, Y(0.95), S, S);
+    g.fillStyle = '#17653f';
+    for (let y = Y(0.95), j = 0; y < S; y += 0.2 * p, j++) for (let x = (j % 2) * -0.2 * p; x < S; x += 0.4 * p) g.fillRect(x, y, 3, 0.2 * p);
+    g.fillStyle = '#d9a63e';
+    g.fillRect(0, Y(1.04), S, 0.09 * p);
+    // arco de azulejo del borde, como los de la bóveda
+    for (const [d, w, c] of [[0.32, 0.4, '#1c7a52'], [0.52, 0.05, '#d9a63e'], [0.12, 0.05, '#d9a63e']] as const) {
+      g.strokeStyle = c;
+      g.lineWidth = w * p;
+      g.beginPath();
+      g.arc(S / 2, S / 2, (r - d) * p, 0, 7);
+      g.stroke();
+    }
+    // el letrero del metro
+    const cy = Y(2.32);
+    g.fillStyle = 'rgba(70,45,20,0.28)';
+    g.beginPath();
+    g.arc(S / 2 + 6, cy + 10, 1.12 * p, 0, 7);
+    g.fill();
+    g.fillStyle = '#fbf8f0';
+    g.beginPath();
+    g.arc(S / 2, cy, 1.1 * p, 0, 7);
+    g.fill();
+    g.lineWidth = 0.05 * p;
+    g.strokeStyle = '#241726';
+    g.stroke();
+    g.strokeStyle = '#e02033';
+    g.lineWidth = 0.27 * p;
+    g.beginPath();
+    g.arc(S / 2, cy, 0.88 * p, 0, 7);
+    g.stroke();
+    g.fillStyle = '#1f49b8';
+    g.strokeStyle = '#241726';
+    g.lineWidth = 0.05 * p;
+    g.beginPath();
+    g.rect(X(-1.42), cy - 0.24 * p, 2.84 * p, 0.48 * p);
+    g.fill();
+    g.stroke();
+    g.fillStyle = '#ffffff';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = `${0.36 * p}px Cabina`;
+    g.fillText('UNDERGROUND', S / 2, cy + 0.02 * p, 2.62 * p);
+    // globos encendidos a los lados
+    for (const s of [-1, 1]) {
+      const x = X(s * 2.2);
+      const y = Y(2.55);
+      const q = g.createRadialGradient(x, y, 4, x, y, 1.1 * p);
+      q.addColorStop(0, 'rgba(255,244,206,0.95)');
+      q.addColorStop(0.3, 'rgba(255,232,168,0.45)');
+      q.addColorStop(1, 'rgba(255,226,150,0)');
+      g.fillStyle = q;
+      g.fillRect(0, 0, S, S);
+      g.fillStyle = '#fffbe9';
+      g.strokeStyle = '#241726';
+      g.lineWidth = 0.05 * p;
+      g.beginPath();
+      g.arc(x, y, 0.24 * p, 0, 7);
+      g.fill();
+      g.stroke();
+      g.fillStyle = '#c98f2e';
+      g.fillRect(x - 0.13 * p, y + 0.22 * p, 0.26 * p, 0.16 * p);
+    }
+    const q = g.createRadialGradient(S / 2, S / 2, r * 0.5 * p, S / 2, S / 2, r * p); // sombra contra la bóveda
+    q.addColorStop(0, 'rgba(60,40,20,0)');
+    q.addColorStop(1, 'rgba(60,40,20,0.42)');
+    g.fillStyle = q;
+    g.fillRect(0, 0, S, S);
+  });
 export function escalera(M: Mundo, v: number, noche: boolean) {
   void noche;
   const R = M.root;
@@ -1393,6 +1598,9 @@ export function escalera(M: Mundo, v: number, noche: boolean) {
     const a = a0 + u / r;
     return [r * Math.cos(a), alt(u) * Math.cos(ESC) + w0(u) * Math.sin(ESC), ZC + 11 - w];
   }, ob);
+  const ar = new THREE.Mesh(new THREE.CircleGeometry(r, 64), new THREE.MeshBasicMaterial({ map: ARRIBA(r, yc), color: '#d8d0bf', fog: false }));
+  ar.position.set(0, yc, -(Lr + 3.9));
+  I.add(ar);
   const fo = new THREE.Mesh(new THREE.CircleGeometry(6, 40), col('#cfc3a4'));
   fo.position.set(0, 1, ZC + 10.9);
   fo.rotation.y = PI;
@@ -1402,6 +1610,7 @@ export function escalera(M: Mundo, v: number, noche: boolean) {
   for (const s of [-1, 1]) caja(I, 0.1, 0.06, Lr, col('#c9973a'), s * 2.98, 0.25, -Lr / 2).castShadow = false;
   // faldón oscuro que tapa la rendija entre los peldaños y la balaustrada
   for (const x of CARRILES) for (const k of [-1, 1]) caja(I, 0.085, 0.04, Lr, col('#2a2630'), x + k * 0.578, -0.02, -Lr / 2).castShadow = false;
+  caja(I, 7.4, 0.02, Lr + 3, col('#17141c'), 0, -0.52, -(Lr + 3) / 2).castShadow = false; // y el fondo de la máquina, que por los lados se colaba la luz
   // balaustradas de roble y bronce, con sus antorchas
   const nb = Math.ceil(Lr / 1.6);
   for (const x of [-2.7, -0.9, 0.9, 2.7]) {
@@ -1438,7 +1647,8 @@ export function escalera(M: Mundo, v: number, noche: boolean) {
   }
   // peldaños: los esculpidos cerca, y cajas con el mismo color a lo lejos
   const K = 26;
-  const cerca = esculturas(R, 'peldano', K * 3, { luz: 0.45, brillo: '#5a5a60', pulido: 30 });
+  // (uno más por abajo, el −1: el que se está metiendo en el suelo. Sin él, bajo el último peldaño se veía el fondo claro)
+  const cerca = esculturas(R, 'peldano', (K + 1) * 3, { luz: 0.45, brillo: '#5a5a60', pulido: 30 });
   const lejos = new THREE.InstancedMesh(new THREE.BoxGeometry(1.08, CONTRA + 0.03, HUELLA), col('#8d8a96'), (N - K) * 3);
   const filo = new THREE.InstancedMesh(new THREE.BoxGeometry(1.08, 0.04, 0.05), col('#f2c12e'), (N - K) * 3);
   for (const m of [lejos, filo]) {
@@ -1450,9 +1660,9 @@ export function escalera(M: Mundo, v: number, noche: boolean) {
   const q = new THREE.Matrix4();
   M.anim.push((t) => {
     CARRILES.forEach((x, c) => {
-      for (let i = 0; i < N; i++) {
+      for (let i = -1; i < N; i++) {
         const [z, y] = peldanoEn(i, t);
-        if (i < K) for (const m of cerca) m.setMatrixAt(c * K + i, q.makeTranslation(x, y, z));
+        if (i < K) for (const m of cerca) m.setMatrixAt(c * (K + 1) + i + 1, q.makeTranslation(x, y, z));
         else {
           lejos.setMatrixAt(c * (N - K) + i - K, q.makeTranslation(x, y - CONTRA / 2, z));
           filo.setMatrixAt(c * (N - K) + i - K, q.makeTranslation(x, y, z + HUELLA / 2));
@@ -1464,6 +1674,7 @@ export function escalera(M: Mundo, v: number, noche: boolean) {
   // pie de la escalera: rellano de losas y peine amarillo
   lamina(R, 'suelohall', [-3.7, 3.7], [0, 11.4], 1, 1, (u, w) => [u, 0, 12.8 - w], { luz: 0.45, propia: 0.03, brillo: '#5a5a52', pulido: 60 });
   for (const x of CARRILES) caja(R, 1.1, 0.03, 0.5, col('#f2c12e'), x, 0, 1.62);
+  caja(R, 7.4, 0.02, 2.4, col('#17141c'), 0, -0.5, 0.25).castShadow = false; // foso oscuro donde se meten los peldaños
   // carteles en la pared, siguiendo la pendiente
   for (let i = 0; i < 9; i++) for (const s of [-1, 1]) {
     const g = cartel((i * 2 + (s > 0 ? 1 : 0)) % 5, 0.82);

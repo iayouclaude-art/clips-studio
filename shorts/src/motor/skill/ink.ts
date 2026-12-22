@@ -181,7 +181,38 @@ void main() {
   float ink = max(eD, eN) * strength * mix(1.0, farOpacity, t) * (1.0 - smoothstep(fadeNear, fadeFar, zc));
   float f0 = max(fogRange.x, fogStart);
   float fogK = fogRange.y > f0 ? clamp((zc - f0) / (fogRange.y - f0), 0.0, 1.0) : 0.0;
-  gl_FragColor = vec4(ink, fogK, 0.0, 1.0);
+  float g = ink / max(max(eD, eN), 1e-4);
+  gl_FragColor = vec4(ink, fogK, eN * g, eD * g);
+}`;
+
+// [generador 22-12-2026] Puntitos que parpadean: una cara más fina que un píxel (el canto de una moldura, de un bordillo)
+// solo cae en algún píxel suelto, y cada uno pintaba una mota negra que saltaba de sitio en cada cuadro. Aquí se mira si
+// el trazo sigue: la mejor ventana de 20 px, en 16 direcciones, que contiene al píxel. Un trazo de verdad la llena; una
+// fila de motas, no, y se borra. Un redondel de 16 px o más también la llena (la cuerda que cabe en su contorno).
+const LIMPIA_FRAG = /* glsl */ `
+uniform sampler2D tMask;
+uniform vec2 texel;
+uniform float pxScale;
+varying vec2 vUv;
+void main() {
+  vec4 m = textureLod(tMask, vUv, 0.0);
+  if (m.r < 0.02) { gl_FragColor = m; return; }
+  float inv = 1.0 / m.r, mejor = 0.0;
+  float v[21];
+  for (int k = 0; k < 16; k++) {
+    float a = 3.14159265 * float(k) / 16.0;
+    vec2 dir = vec2(cos(a), sin(a)) * texel * pxScale * 2.0;
+    float s = 0.0;
+    for (int j = 0; j < 21; j++) {
+      v[j] = min(1.0, textureLod(tMask, vUv + dir * float(j - 10), 0.0).r * inv);
+      s += v[j];
+      if (j > 10) s -= v[j - 11];
+      if (j >= 10) mejor = max(mejor, s);
+    }
+    if (mejor > 9.6) break;
+  }
+  float queda = smoothstep(0.45, 0.8, mejor / 11.0);
+  gl_FragColor = vec4(m.r * queda, m.g, m.b * queda, m.a * queda);
 }`;
 
 const COMP_FRAG = /* glsl */ `
@@ -201,6 +232,7 @@ void main() {
     + m(1.0, 1.0) + m(-1.0, 1.0) + m(1.0, -1.0) + m(-1.0, -1.0)) / 16.0;   // 1-2-1 tent = anti-aliasing
   vec4 c = texture2D(inputBuffer, vUv);
   if (debug == 1) { gl_FragColor = vec4(vec3(1.0 - a), 1.0); return; }               // mask only
+  if (debug == 3) { vec4 q = texture2D(tMask, vUv); gl_FragColor = vec4(vec3(1.0) - vec3(q.a, q.b, q.r), 1.0); return; } // saltos, pliegues y total
   if (debug == 2) { gl_FragColor = vec4(texture2D(tNormal, vUv).xyz * 0.5 + 0.5, 1.0); return; } // world normals
   // blend in display (gamma) space like Canvas2D does for the character drawings: coverage -> darkness is linear
   // on screen, so the measured line widths equal the coverage widths (a linear-light blend reads ~30 % thinner)
@@ -227,9 +259,11 @@ export class InkPass extends Pass {
   private cam: THREE.PerspectiveCamera;
   private rt: THREE.WebGLRenderTarget;
   private maskRT: THREE.WebGLRenderTarget;
+  private limpiaRT: THREE.WebGLRenderTarget;
   private tmpRT: THREE.WebGLRenderTarget;
   private normalMat: THREE.ShaderMaterial;
   private maskMat: THREE.ShaderMaterial;
+  private limpiaMat: THREE.ShaderMaterial;
   private compMat: THREE.ShaderMaterial;
   private copyMat: THREE.ShaderMaterial;
   private fsScene = new THREE.Scene();
@@ -255,6 +289,7 @@ export class InkPass extends Pass {
       type: THREE.UnsignedByteType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter,
       generateMipmaps: false, depthBuffer: false,
     });
+    this.limpiaRT = this.maskRT.clone();
     this.tmpRT = new THREE.WebGLRenderTarget(1, 1, {
       type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
       generateMipmaps: false, depthBuffer: false,
@@ -288,8 +323,9 @@ export class InkPass extends Pass {
       concaveGain: { value: o.concaveGain }, farOpacity: { value: o.farOpacity },
       fadeNear: { value: o.fadeNear }, fadeFar: { value: o.fadeFar }, strength: { value: o.strength }, useMain: { value: 0 }, pxScale: { value: 1 }, fogRange: { value: new THREE.Vector2(0, 0) }, fogStart: { value: 60 },
     });
+    this.limpiaMat = fs(LIMPIA_FRAG, { tMask: { value: this.maskRT.texture }, texel: { value: texel }, pxScale: this.maskMat.uniforms.pxScale });
     this.compMat = fs(COMP_FRAG, {
-      inputBuffer: { value: null }, tMask: { value: this.maskRT.texture }, tNormal: { value: this.rt.texture },
+      inputBuffer: { value: null }, tMask: { value: this.limpiaRT.texture }, tNormal: { value: this.rt.texture },
       texel: { value: texel }, inkColor: { value: new THREE.Color(o.color) }, debug: { value: 0 },
       fogColor: { value: new THREE.Color() }, fogInk: { value: 0.3 },
     });
@@ -319,6 +355,7 @@ export class InkPass extends Pass {
   override setSize(width: number, height: number) {
     this.rt.setSize(width, height);
     this.maskRT.setSize(width, height);
+    this.limpiaRT.setSize(width, height);
     this.tmpRT.setSize(width, height);
     (this.maskMat.uniforms.texel.value as THREE.Vector2).set(1 / width, 1 / height);
     this.maskMat.uniforms.pxScale.value = height / 1920; // widths are specified at 1080x1920
@@ -356,10 +393,19 @@ export class InkPass extends Pass {
     this.quad.material = this.maskMat;
     renderer.setRenderTarget(this.maskRT);
     renderer.render(this.fsScene, this.fsCam);
+    // 2b) fuera las motas sueltas. REMOTION_TINTA (solo para mirar): 3 = máscara limpia, 4 = sin limpiar, 5 = máscara sin limpiar
+    const ver = Number((globalThis as unknown as { process?: { env?: Record<string, string> } }).process?.env?.REMOTION_TINTA ?? 0);
+    const limpiar = ver !== 4 && ver !== 5;
+    if (limpiar) {
+      this.quad.material = this.limpiaMat;
+      renderer.setRenderTarget(this.limpiaRT);
+      renderer.render(this.fsScene, this.fsCam);
+    }
+    this.compMat.uniforms.tMask.value = limpiar ? this.limpiaRT.texture : this.maskRT.texture;
 
     // 3) composite into a temp target, 4) copy back into the input buffer (colour only; depth untouched)
     this.compMat.uniforms.inputBuffer.value = inputBuffer.texture;
-    this.compMat.uniforms.debug.value = this.debug;
+    this.compMat.uniforms.debug.value = ver === 3 || ver === 5 ? 3 : this.debug;
     this.quad.material = this.compMat;
     renderer.setRenderTarget(this.tmpRT);
     renderer.render(this.fsScene, this.fsCam);
@@ -372,8 +418,8 @@ export class InkPass extends Pass {
 
   override dispose() {
     this.rt.depthTexture?.dispose();
-    this.rt.dispose(); this.maskRT.dispose(); this.tmpRT.dispose();
-    this.normalMat.dispose(); this.maskMat.dispose(); this.compMat.dispose(); this.copyMat.dispose();
+    this.rt.dispose(); this.maskRT.dispose(); this.limpiaRT.dispose(); this.tmpRT.dispose();
+    this.normalMat.dispose(); this.maskMat.dispose(); this.limpiaMat.dispose(); this.compMat.dispose(); this.copyMat.dispose();
     this.quad.geometry.dispose();
   }
 }

@@ -215,8 +215,9 @@ def marquesina(p):
     for i in range(5):
         for j in range(2):
             q = np.hypot(x - 0.85 * (i - 2), z - 0.5 - 0.75 * j)
-            P.mas(np.maximum(np.abs(q - 0.17) - 0.028, np.abs(y + 0.15) - 0.022), BRONCE, 0.004)
-            P.mas(np.maximum(q - 0.155, np.abs(y + 0.145) - 0.018), LUZ, 0.002)
+            # empotradas: si sobresalen, de lejos la tinta las convierte en anillas negras colgando
+            P.mas(np.maximum(np.abs(q - 0.17) - 0.028, np.abs(y + 0.125) - 0.022), BRONCE, 0.004)
+            P.mas(np.maximum(q - 0.155, np.abs(y + 0.128) - 0.018), LUZ, 0.002)
     for s in (-1, 1):
         P.mas(cap(p, (s * 2.14, 0.16, 1.3), (s * 2.14, 0.95, 0.0), 0.028), VERDE, 0.01)
         P.mas(esf(p, (s * 2.14, 0.2, 1.28), 0.06), BRONCE, 0.01)
@@ -265,10 +266,25 @@ def bus(p):
             placa(P, np.abs(q) - 0.035, f, 0.006, 0.02, NEGRO)
             placa(P, q, f, -0.004, 0.012, LUZ, 0.001)
             placa(P, np.maximum(np.abs(y - yy - h * 0.16) - 0.014, q), f, 0.004, 0.014, METAL, 0.001)
-            # pasajeros a contraluz
+            # pasajeros a contraluz, cada uno con lo suyo: gorra, moño, bombín o el periódico abierto; y el reflejo del cristal
+            k = round(c * 7.3 + yy * 3.1)
             if (c * 7.3) % 1 > 0.25:
-                g = np.minimum(np.hypot(x - c + 0.14, (y - yy + 0.10) * 0.95) - 0.13, rect(x, y, c - 0.14, yy - 0.42, 0.36, 0.42, 0.12))
+                u, w2 = x - c + 0.14, y - yy + 0.10
+                g = np.minimum(np.hypot(u, w2 * 0.95) - 0.13, rect(x, y, c - 0.14, yy - 0.42, 0.36, 0.42, 0.12))
+                t = k % 4
+                if t == 0:
+                    g = np.minimum(g, np.minimum(np.maximum(np.hypot(u, w2 - 0.04) - 0.145, 0.05 - w2), np.maximum(np.abs(w2 - 0.06) - 0.016, np.abs(u - 0.10) - 0.13)))
+                elif t == 1:
+                    g = np.minimum(g, np.hypot(u + 0.09, w2 - 0.14) - 0.065)
+                elif t == 2:
+                    g = np.minimum(g, np.minimum(np.maximum(np.hypot(u, w2 - 0.06) - 0.125, 0.07 - w2), np.maximum(np.abs(w2 - 0.08) - 0.016, np.abs(u) - 0.19)))
                 placa(P, np.maximum(g, q + 0.03), f, 0.002, 0.012, PIZARRA, 0.001)
+                if t == 3:
+                    placa(P, np.maximum(rect(x, y, c + 0.16, yy - 0.20, 0.40, 0.30, 0.02), q + 0.03), f, 0.005, 0.012, CREMA3, 0.001)
+                    for m in range(3):
+                        placa(P, np.maximum(rect(x, y, c + 0.16, yy - 0.12 - 0.07 * m, 0.30, 0.016, 0.004), q + 0.03), f, 0.009, 0.01, PIZARRA, 0.0005)
+            for d, g2 in ((0.0, 0.030), (0.11, 0.012)):
+                placa(P, np.maximum(np.abs((x - c - d - 0.20) * 0.82 + (y - yy) * 0.57 * -1.0) - g2, q + 0.05), f, 0.006, 0.010, BLANCO, 0.0008)
     q = rect(x, y, 2.45, 1.45, 0.92, 1.72, 0.06)  # puerta de delante
     placa(P, np.abs(q) - 0.03, f, 0.006, 0.02, NEGRO)
     placa(P, rect(np.abs(x - 2.45), y, 0.22, 1.52, 0.34, 1.46, 0.05), f, -0.002, 0.012, LUZ, 0.001)
@@ -1409,7 +1425,7 @@ PARTES = {
     'puertacasa': {'esc': 1.2, 'cajas': [((-0.62, -0.02, -0.03), (0.62, 2.56, 0.13), 1.5, 26000)]},
     'lampapie': {'esc': 1.1, 'cajas': [((-0.31, -0.02, -0.31), (0.31, 1.72, 0.31), 1.1, 16000)]},
 }
-TEXTURA = {'chimenea': 240, 'marquesina': 240, 'toldo': 300, 'bus': 230, 'cabina': 380, 'buzon': 420, 'farolalon': 360, 'platano': 190, 'mesaof': 480, 'equipo': 760, 'altavozg': 520, 'monitores': 440, 'archivador': 420,
+TEXTURA = {'chimenea': 240, 'marquesina': 240, 'toldo': 300, 'bus': 300, 'cabina': 380, 'buzon': 420, 'farolalon': 360, 'platano': 190, 'mesaof': 480, 'equipo': 760, 'altavozg': 520, 'monitores': 440, 'archivador': 420,
            'peldano': 420, 'balaustra': 360, 'luzesc': 420, 'arana': 360, 'columnav': 260, 'cortinav': 240, 'sillav': 420, 'sofa': 380, 'boombox': 640, 'bolaespejos': 560, 'mesafiesta': 520, 'globos': 340, 'banderines': 420,
            'puertacasa': 420, 'lampapie': 420}
 PLANAS = {

@@ -1614,11 +1614,28 @@ const impertinentes = (p: Pen, cx: number, hc: number, u: number, facing: number
     p.stroke([[fx + s * 13.5 * u - 6 * u, hc - 5 * u], [fx + s * 13.5 * u - 2 * u, hc - 8.5 * u]], 2 * u, "#ffffff");
   }
 };
-/** halo del fantasma (256 x 256, tarjeta suave detrás del cuerpo) */
-export const fxHalo = (p: Pen, col: string) => {
-  const g = p.g, gr = g.createRadialGradient(128, 118, 12, 128, 128, 126);
-  gr.addColorStop(0, col + "c8"); gr.addColorStop(0.45, col + "78"); gr.addColorStop(0.75, col + "26"); gr.addColorStop(1, col + "00");
-  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+/** tarjeta del resplandor de un fantasma: el dibujo de 600 x 1000 con 230 unidades de margen por los lados, 210 por arriba y
+ *  115 por abajo, a escala 0,3 (cw x ch píxeles). `w`, `h` = metros; `y` = altura del centro sobre los pies */
+const RES_K = 0.3, RES_X = 230, RES_Y = 210, RES_H = 1325;
+export const RESPLANDOR = { cw: Math.round((600 + 2 * RES_X) * RES_K), ch: Math.round(RES_H * RES_K), w: (600 + 2 * RES_X) * 0.00216, h: RES_H * 0.00216, y: (975 + RES_Y - RES_H / 2) * 0.00216 };
+let resLienzo: HTMLCanvasElement | null = null;
+/** resplandor del fantasma: su propia silueta teñida y desenfocada (un borde vivo y un aire más ancho), detrás del cuerpo */
+export const fxResplandor = (p: Pen, dibuja: (p: Pen) => void, espejo: boolean, fuerza: number) => {
+  const { cw, ch } = RESPLANDOR, cv = (resLienzo ??= document.createElement("canvas"));
+  cv.width = cw; cv.height = ch; // también lo borra
+  const q = cv.getContext("2d")!;
+  if (espejo) q.setTransform(-RES_K, 0, 0, RES_K, cw - RES_X * RES_K, RES_Y * RES_K);
+  else q.setTransform(RES_K, 0, 0, RES_K, RES_X * RES_K, RES_Y * RES_K);
+  dibuja(new Pen(q));
+  q.setTransform(1, 0, 0, 1, 0, 0);
+  const g = p.g;
+  g.save();
+  for (const [col, blur, alfa, n] of [["#5fc8ff", 17, 0.55, 1], ["#8fe0ff", 7, 0.7, 1], ["#d6f6ff", 2.4, 0.8, 2]] as [string, number, number, number][]) {
+    q.globalCompositeOperation = "source-in"; q.fillStyle = col; q.fillRect(0, 0, cw, ch);
+    g.filter = `blur(${blur}px)`; g.globalAlpha = alfa * fuerza;
+    for (let i = 0; i < n; i++) g.drawImage(cv, 0, 0);
+  }
+  g.restore();
 };
 
 // ---------------- bodies ----------------
@@ -2236,7 +2253,7 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
   const T: Blob = { a: (o.build === "stout" ? 0.36 : 0.31) * W, b: 0.5 * (torsoBot - (chin - 0.25 * HH)), nTop: 2.2, nBot: 2.5, egg: 0.1, asym: 0.06,
     rot: 0, noise: 0.006, seed: seed + 7 };
   const tcx = 300 + 2 * u, tcy = torsoBot - T.b, tp = blobPts(tcx, tcy, T);
-  const farArm = mix(o.jacket, INK, 0.82), tunica = !!o.dress && !!o.cross && mode !== "swing";
+  const farArm = mix(o.jacket, INK, 0.82), tunica = !!o.dress && mode !== "swing", larga = tunica && !o.cross;
   const S: P2 = [tcx + 0.05 * T.a, chin + 0.14 * HH], aLen = 0.95 * HH;
   const swingArm = (ang: number): [P2, P2, P2] => {
     const e: P2 = [S[0] + Math.sin(ang) * aLen * 0.5, S[1] + Math.cos(ang) * aLen * 0.5], a2 = ang + rad(16) * Math.sign(ang || 1);
@@ -2262,8 +2279,22 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
   if (far) { p.stroke(curve(far[0], far[1], far[2]), 6.2 * u, farArm); p.dot(far[2][0], far[2][1], 6.2 * u); }
   let falda: P2[] = tp;
   if (tunica) { // [generador] la túnica también baja hasta la rodilla de perfil (antes desaparecía al correr)
-    const hem = 0.8 * HH, yb = sole - hem, D: Blob = { a: 0.45 * W, b: 0.5 * (yb - (chin + 0.1 * HH)), nTop: 2.1, nBot: 3.0, egg: 0.32, asym: 0.05, rot: 0, noise: 0.006, seed: seed + 9 };
-    const cxf = 300, dp = blobPts(cxf, yb - D.b, D);
+    const hem = 0.8 * HH, yb = larga ? sole - 0.33 * HH : sole - hem, D: Blob = { a: 0.45 * W, b: 0.5 * (yb - (chin + 0.1 * HH)), nTop: 2.1, nBot: 3.0, egg: 0.32, asym: 0.05, rot: 0, noise: 0.006, seed: seed + 9 };
+    let cxf = 300, dp = blobPts(cxf, yb - D.b, D);
+    if (larga) { // vestido largo: hasta los tobillos, y se abre con cada paso (antes de perfil quedaba en una camiseta con las piernas al aire)
+      const k = rad(lean), des = (q: P2): P2 => rotAbout(q, -k, [300, hipY]); // el bajo no se inclina con el cuerpo: cuelga
+      const xs = legs.map((L) => 300 + ((L.ank[0] - 300) * (yb - hipY)) / Math.max(1, L.ank[1] - hipY));
+      const xa = Math.min(300 - 0.33 * W, Math.min(...xs) - 11 * u), xb = Math.max(300 + 0.36 * W, Math.max(...xs) + 13 * u), yc = chin + 0.2 * HH, m = 0.5 * (xa + xb);
+      const lado = (x0: number, x1: number): P2[] => { // cae recto desde la cintura y se abre abajo
+        const q: P2[] = [];
+        for (let i = 0; i <= 14; i++) { const t = i / 14; q.push([x0 + (x1 - x0) * (0.32 * t + 0.68 * t * t), yc + (yb - 9 * u - yc) * t]); }
+        return q;
+      };
+      const der = lado(tcx + 0.92 * T.a, xb), izq = lado(tcx - 0.92 * T.a, xa), bajo: P2[] = [];
+      for (let i = 1; i < 16; i++) { const t = i / 16; bajo.push([xb + (xa - xb) * t, yb - 9 * u * (2 * t - 1) ** 4 + 2.2 * u * Math.sin(t * 9 + 2 * Math.PI * phase)]); }
+      cxf = m; D.a = 0.5 * (xb - xa);
+      dp = [...der, ...bajo, ...izq.reverse()].map(des);
+    }
     falda = dp;
     p.gradFill(dp, o.dress!, mul(o.dress!, SH_CLOTH), light);
     faldon(p, o, dp, cxf, D.a, chin, yb, HH, u, light);

@@ -703,14 +703,35 @@ def texturar(pool, fn, esc, partes, den):
     import xatlas
     from scipy.ndimage import distance_transform_edt
 
-    at = xatlas.Atlas()
-    for v, n, _, f in partes:
-        at.add_mesh(v.astype(np.float32), f.astype(np.uint32), n.astype(np.float32))
-    po = xatlas.PackOptions()
-    po.texels_per_unit = den
-    po.padding = 4
-    po.bilinear = True
-    at.generate(xatlas.ChartOptions(), po, False)
+    def pobre(at):
+        """parte de la superficie que se queda con menos de 0,55 de los puntos pedidos: ahí el dibujo sale pixelado"""
+        mal = todo = 0.0
+        for k, (v, _, _, _) in enumerate(partes):
+            vm, ix, uv = at.get_mesh(k)
+            T, V = uv[ix] * [at.width, at.height], v[vm][ix]
+            s = np.linalg.norm(np.cross(V[:, 1] - V[:, 0], V[:, 2] - V[:, 0]), axis=1) / 2
+            e, g = T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]
+            mal += s[np.sqrt(np.abs(e[:, 0] * g[:, 1] - e[:, 1] * g[:, 0]) / 2 / np.maximum(s, 1e-12)) < 0.55 * den].sum()
+            todo += s.sum()
+        return mal / todo
+
+    # un trozo muy grande y deformado se guarda encogido y sale pixelado (las ventanas de abajo del autobús, 22-12-2026):
+    # si pasa, se desdobla otra vez en trozos más planos
+    for coste in (2.0, 1.0, 0.5):
+        at = xatlas.Atlas()
+        for v, n, _, f in partes:
+            at.add_mesh(v.astype(np.float32), f.astype(np.uint32), n.astype(np.float32))
+        po = xatlas.PackOptions()
+        po.texels_per_unit = den
+        po.padding = 4
+        po.bilinear = True
+        co = xatlas.ChartOptions()
+        co.max_cost = coste
+        at.generate(co, po, False)
+        q = pobre(at)
+        print(f'{fn}: {q * 100:.2f} % de la superficie con poca imagen (coste {coste})', flush=True)
+        if q < 0.004:
+            break
     W, H = at.width, at.height
     P, N, hay = np.zeros((H, W, 3)), np.zeros((H, W, 3)), np.zeros((H, W), bool)
     sal = []

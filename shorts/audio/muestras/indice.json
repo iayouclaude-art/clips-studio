@@ -1,0 +1,11205 @@
+{
+"violines": [
+{
+"archivo": "violines/VlnEns_susVib_A2_v1.ogg",
+"nota": 57,
+"vel": 1,
+"oye": 0.1538,
+"pico": 0.0671,
+"rms": 0.00141,
+"cents": -4.1
+},
+{
+"archivo": "violines/VlnEns_susVib_A2_v2.ogg",
+"nota": 57,
+"vel": 2,
+"oye": 0.136,
+"pico": 0.1194,
+"rms": 0.01337,
+"cents": -0.4
+},
+{
+"archivo": "violines/VlnEns_susVib_A3_v1.ogg",
+"nota": 69,
+"vel": 1,
+"oye": 0.1341,
+"pico": 0.0744,
+"rms": 0.00345,
+"cents": 6.3
+},
+{
+"archivo": "violines/VlnEns_susVib_A3_v2.ogg",
+"nota": 69,
+"vel": 2,
+"oye": 0.0993,
+"pico": 0.143,
+"rms": 0.01997,
+"cents": 3.1
+},
+{
+"archivo": "violines/VlnEns_susVib_B2_v1.ogg",
+"nota": 59,
+"vel": 1,
+"oye": 0.308,
+"pico": 0.0555,
+"rms": 0.00144,
+"cents": -19.9
+},
+{
+"archivo": "violines/VlnEns_susVib_B2_v2.ogg",
+"nota": 59,
+"vel": 2,
+"oye": 0.0718,
+"pico": 0.1546,
+"rms": 0.01315,
+"cents": -0.2
+},
+{
+"archivo": "violines/VlnEns_susVib_B4_v1.ogg",
+"nota": 83,
+"vel": 1,
+"oye": 0.2159,
+"pico": 0.0475,
+"rms": 0.00279,
+"cents": 3.3
+},
+{
+"archivo": "violines/VlnEns_susVib_B4_v2.ogg",
+"nota": 83,
+"vel": 2,
+"oye": 0.2073,
+"pico": 0.1561,
+"rms": 0.02312,
+"cents": 1.1
+},
+{
+"archivo": "violines/VlnEns_susVib_C4_v1.ogg",
+"nota": 72,
+"vel": 1,
+"oye": 0.2488,
+"pico": 0.0794,
+"rms": 0.00732,
+"cents": 2.1
+},
+{
+"archivo": "violines/VlnEns_susVib_C4_v2.ogg",
+"nota": 72,
+"vel": 2,
+"oye": 0.0994,
+"pico": 0.2654,
+"rms": 0.04926,
+"cents": 4.3
+},
+{
+"archivo": "violines/VlnEns_susVib_D3_v1.ogg",
+"nota": 62,
+"vel": 1,
+"oye": 0.2885,
+"pico": 0.0532,
+"rms": 0.0022,
+"cents": 0.7
+},
+{
+"archivo": "violines/VlnEns_susVib_D3_v2.ogg",
+"nota": 62,
+"vel": 2,
+"oye": 0.1685,
+"pico": 0.1156,
+"rms": 0.01507,
+"cents": -1.6
+},
+{
+"archivo": "violines/VlnEns_susVib_D5_v1.ogg",
+"nota": 86,
+"vel": 1,
+"oye": 0.2097,
+"pico": 0.0738,
+"rms": 0.00289,
+"cents": 1.7
+},
+{
+"archivo": "violines/VlnEns_susVib_D5_v2.ogg",
+"nota": 86,
+"vel": 2,
+"oye": 0.1892,
+"pico": 0.248,
+"rms": 0.01905,
+"cents": -3.8
+},
+{
+"archivo": "violines/VlnEns_susVib_E4_v1.ogg",
+"nota": 76,
+"vel": 1,
+"oye": 0.2407,
+"pico": 0.0526,
+"rms": 0.00179,
+"cents": 0.9
+},
+{
+"archivo": "violines/VlnEns_susVib_E4_v2.ogg",
+"nota": 76,
+"vel": 2,
+"oye": 0.1442,
+"pico": 0.1471,
+"rms": 0.01947,
+"cents": -0.5
+},
+{
+"archivo": "violines/VlnEns_susVib_F_3_v1.ogg",
+"nota": 66,
+"vel": 1,
+"oye": 0.3226,
+"pico": 0.0658,
+"rms": 0.00188,
+"cents": 4.6
+},
+{
+"archivo": "violines/VlnEns_susVib_F_3_v2.ogg",
+"nota": 66,
+"vel": 2,
+"oye": 0.1388,
+"pico": 0.1502,
+"rms": 0.0127,
+"cents": -0.9
+},
+{
+"archivo": "violines/VlnEns_susVib_G2_v1.ogg",
+"nota": 55,
+"vel": 1,
+"oye": 0.0708,
+"pico": 0.0489,
+"rms": 0.0019,
+"cents": 1.6
+},
+{
+"archivo": "violines/VlnEns_susVib_G2_v2.ogg",
+"nota": 55,
+"vel": 2,
+"oye": 0.1237,
+"pico": 0.1151,
+"rms": 0.01075,
+"cents": -2.3
+},
+{
+"archivo": "violines/VlnEns_susVib_G4_v1.ogg",
+"nota": 79,
+"vel": 1,
+"oye": 0.206,
+"pico": 0.0678,
+"rms": 0.00244,
+"cents": -3.6
+},
+{
+"archivo": "violines/VlnEns_susVib_G4_v2.ogg",
+"nota": 79,
+"vel": 2,
+"oye": 0.2638,
+"pico": 0.2088,
+"rms": 0.018,
+"cents": -0.2
+}
+],
+"violines_spic": [
+{
+"archivo": "violines_spic/VlnEns_Spic_A2_v1_rr1.ogg",
+"nota": 57,
+"vel": 1,
+"oye": 0.0933,
+"pico": 0.1206,
+"rms": 0.02671,
+"cents": -1.4
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_A2_v1_rr2.ogg",
+"nota": 57,
+"vel": 1,
+"oye": 0.0911,
+"pico": 0.0812,
+"rms": 0.02097,
+"cents": -2.2
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_A2_v2_rr1.ogg",
+"nota": 57,
+"vel": 2,
+"oye": 0.1364,
+"pico": 0.1886,
+"rms": 0.03941,
+"cents": -3.2
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_A2_v2_rr2.ogg",
+"nota": 57,
+"vel": 2,
+"oye": 0.0954,
+"pico": 0.2817,
+"rms": 0.05904,
+"cents": -3.1
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_A3_v1_rr1.ogg",
+"nota": 69,
+"vel": 1,
+"oye": 0.0783,
+"pico": 0.0602,
+"rms": 0.01399,
+"cents": -1.0
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_A3_v1_rr2.ogg",
+"nota": 69,
+"vel": 1,
+"oye": 0.0635,
+"pico": 0.0557,
+"rms": 0.01372,
+"cents": 2.4
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_A3_v2_rr1.ogg",
+"nota": 69,
+"vel": 2,
+"oye": 0.1115,
+"pico": 0.2273,
+"rms": 0.04087,
+"cents": -0.9
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_A3_v2_rr2.ogg",
+"nota": 69,
+"vel": 2,
+"oye": 0.0585,
+"pico": 0.197,
+"rms": 0.04487,
+"cents": 5.7
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_B2_v1_rr1.ogg",
+"nota": 59,
+"vel": 1,
+"oye": 0.1259,
+"pico": 0.187,
+"rms": 0.031,
+"cents": -3.6
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_B2_v1_rr2.ogg",
+"nota": 59,
+"vel": 1,
+"oye": 0.0809,
+"pico": 0.1783,
+"rms": 0.03606,
+"cents": -3.6
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_B2_v2_rr1.ogg",
+"nota": 59,
+"vel": 2,
+"oye": 0.1088,
+"pico": 0.3425,
+"rms": 0.06648,
+"cents": -3.7
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_B2_v2_rr2.ogg",
+"nota": 59,
+"vel": 2,
+"oye": 0.1036,
+"pico": 0.448,
+"rms": 0.08157,
+"cents": -6.4
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_B4_v1_rr1.ogg",
+"nota": 83,
+"vel": 1,
+"oye": 0.0732,
+"pico": 0.1413,
+"rms": 0.02494,
+"cents": 11.1
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_B4_v1_rr2.ogg",
+"nota": 83,
+"vel": 1,
+"oye": 0.0801,
+"pico": 0.1604,
+"rms": 0.02658,
+"cents": -0.7
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_B4_v2_rr1.ogg",
+"nota": 83,
+"vel": 2,
+"oye": 0.1044,
+"pico": 0.4872,
+"rms": 0.07337,
+"cents": -2.4
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_B4_v2_rr2.ogg",
+"nota": 83,
+"vel": 2,
+"oye": 0.0508,
+"pico": 0.3195,
+"rms": 0.06502,
+"cents": 9.4
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_C4_v1_rr1.ogg",
+"nota": 72,
+"vel": 1,
+"oye": 0.0873,
+"pico": 0.1158,
+"rms": 0.02998,
+"cents": 2.7
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_C4_v1_rr2.ogg",
+"nota": 72,
+"vel": 1,
+"oye": 0.0954,
+"pico": 0.101,
+"rms": 0.02073,
+"cents": 3.7
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_C4_v2_rr1.ogg",
+"nota": 72,
+"vel": 2,
+"oye": 0.0998,
+"pico": 0.363,
+"rms": 0.0898,
+"cents": -2.3
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_C4_v2_rr2.ogg",
+"nota": 72,
+"vel": 2,
+"oye": 0.0828,
+"pico": 0.2998,
+"rms": 0.07414,
+"cents": 3.0
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_D3_v1_rr1.ogg",
+"nota": 62,
+"vel": 1,
+"oye": 0.0667,
+"pico": 0.0466,
+"rms": 0.01059,
+"cents": -4.8
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_D3_v1_rr2.ogg",
+"nota": 62,
+"vel": 1,
+"oye": 0.0591,
+"pico": 0.0838,
+"rms": 0.01993,
+"cents": 5.7
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_D3_v2_rr1.ogg",
+"nota": 62,
+"vel": 2,
+"oye": 0.1143,
+"pico": 0.2728,
+"rms": 0.05416,
+"cents": -2.2
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_D3_v2_rr2.ogg",
+"nota": 62,
+"vel": 2,
+"oye": 0.0911,
+"pico": 0.2185,
+"rms": 0.04846,
+"cents": 1.8
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_D5_v1_rr1.ogg",
+"nota": 86,
+"vel": 1,
+"oye": 0.0535,
+"pico": 0.1128,
+"rms": 0.01638,
+"cents": -0.4
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_D5_v1_rr2.ogg",
+"nota": 86,
+"vel": 1,
+"oye": 0.0676,
+"pico": 0.1621,
+"rms": 0.02605,
+"cents": 4.6
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_D5_v2_rr1.ogg",
+"nota": 86,
+"vel": 2,
+"oye": 0.0792,
+"pico": 0.3617,
+"rms": 0.06685,
+"cents": 2.4
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_D5_v2_rr2.ogg",
+"nota": 86,
+"vel": 2,
+"oye": 0.0489,
+"pico": 0.3637,
+"rms": 0.07588,
+"cents": -4.0
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_E4_v1_rr1.ogg",
+"nota": 76,
+"vel": 1,
+"oye": 0.0639,
+"pico": 0.0832,
+"rms": 0.01427,
+"cents": -0.8
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_E4_v1_rr2.ogg",
+"nota": 76,
+"vel": 1,
+"oye": 0.0652,
+"pico": 0.1511,
+"rms": 0.02154,
+"cents": -2.2
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_E4_v2_rr1.ogg",
+"nota": 76,
+"vel": 2,
+"oye": 0.0662,
+"pico": 0.2227,
+"rms": 0.03905,
+"cents": -3.7
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_E4_v2_rr2.ogg",
+"nota": 76,
+"vel": 2,
+"oye": 0.1005,
+"pico": 0.1815,
+"rms": 0.03349,
+"cents": -1.3
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_F_3_v1_rr1.ogg",
+"nota": 66,
+"vel": 1,
+"oye": 0.0299,
+"pico": 0.0546,
+"rms": 0.01381,
+"cents": 1.9
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_F_3_v1_rr2.ogg",
+"nota": 66,
+"vel": 1,
+"oye": 0.0729,
+"pico": 0.0873,
+"rms": 0.01544,
+"cents": 17.0
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_F_3_v2_rr1.ogg",
+"nota": 66,
+"vel": 2,
+"oye": 0.1133,
+"pico": 0.2118,
+"rms": 0.05468,
+"cents": -0.3
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_F_3_v2_rr2.ogg",
+"nota": 66,
+"vel": 2,
+"oye": 0.0901,
+"pico": 0.2057,
+"rms": 0.05037,
+"cents": 0.0
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_G2_v1_rr1.ogg",
+"nota": 55,
+"vel": 1,
+"oye": 0.0895,
+"pico": 0.1128,
+"rms": 0.02391,
+"cents": 0.5
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_G2_v1_rr2.ogg",
+"nota": 55,
+"vel": 1,
+"oye": 0.0786,
+"pico": 0.1075,
+"rms": 0.02494,
+"cents": 2.8
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_G2_v2_rr1.ogg",
+"nota": 55,
+"vel": 2,
+"oye": 0.0636,
+"pico": 0.0724,
+"rms": 0.01621,
+"cents": -1.7
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_G2_v2_rr2.ogg",
+"nota": 55,
+"vel": 2,
+"oye": 0.0948,
+"pico": 0.0999,
+"rms": 0.02366,
+"cents": 1.9
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_G4_v1_rr1.ogg",
+"nota": 79,
+"vel": 1,
+"oye": 0.0811,
+"pico": 0.1602,
+"rms": 0.02283,
+"cents": 3.7
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_G4_v1_rr2.ogg",
+"nota": 79,
+"vel": 1,
+"oye": 0.068,
+"pico": 0.1068,
+"rms": 0.02423,
+"cents": -0.3
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_G4_v2_rr1.ogg",
+"nota": 79,
+"vel": 2,
+"oye": 0.0913,
+"pico": 0.3474,
+"rms": 0.07969,
+"cents": 1.4
+},
+{
+"archivo": "violines_spic/VlnEns_Spic_G4_v2_rr2.ogg",
+"nota": 79,
+"vel": 2,
+"oye": 0.0712,
+"pico": 0.4492,
+"rms": 0.0652,
+"cents": -2.0
+}
+],
+"violines_pizz": [
+{
+"archivo": "violines_pizz/VlnEns_Pizz_A2_v1_rr1.ogg",
+"nota": 57,
+"vel": 1,
+"oye": 0.0158,
+"pico": 0.0299,
+"rms": 0.00459,
+"cents": -2.4
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_A2_v1_rr2.ogg",
+"nota": 57,
+"vel": 1,
+"oye": 0.0509,
+"pico": 0.0413,
+"rms": 0.00678,
+"cents": -9.2
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_A2_v2_rr1.ogg",
+"nota": 57,
+"vel": 2,
+"oye": 0.0232,
+"pico": 0.1338,
+"rms": 0.02912,
+"cents": 2.8
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_A2_v2_rr2.ogg",
+"nota": 57,
+"vel": 2,
+"oye": 0.0321,
+"pico": 0.1726,
+"rms": 0.02686,
+"cents": -6.5
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_A3_v1_rr1.ogg",
+"nota": 69,
+"vel": 1,
+"oye": 0.0114,
+"pico": 0.0502,
+"rms": 0.00951,
+"cents": -1.1
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_A3_v1_rr2.ogg",
+"nota": 69,
+"vel": 1,
+"oye": 0.0134,
+"pico": 0.0543,
+"rms": 0.01006,
+"cents": -6.2
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_A3_v2_rr1.ogg",
+"nota": 69,
+"vel": 2,
+"oye": 0.0832,
+"pico": 0.3212,
+"rms": 0.06836,
+"cents": -6.2
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_A3_v2_rr2.ogg",
+"nota": 69,
+"vel": 2,
+"oye": 0.0239,
+"pico": 0.2879,
+"rms": 0.03761,
+"cents": -3.6
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_B2_v1_rr1.ogg",
+"nota": 59,
+"vel": 1,
+"oye": 0.02,
+"pico": 0.0269,
+"rms": 0.00427,
+"cents": 13.5
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_B2_v1_rr2.ogg",
+"nota": 59,
+"vel": 1,
+"oye": 0.0146,
+"pico": 0.0661,
+"rms": 0.00874,
+"cents": -10.7
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_B2_v2_rr1.ogg",
+"nota": 59,
+"vel": 2,
+"oye": 0.0236,
+"pico": 0.1973,
+"rms": 0.03289,
+"cents": 5.4
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_B2_v2_rr2.ogg",
+"nota": 59,
+"vel": 2,
+"oye": 0.0114,
+"pico": 0.2137,
+"rms": 0.02882,
+"cents": 3.9
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_B4_v1_rr1.ogg",
+"nota": 83,
+"vel": 1,
+"oye": 0.0402,
+"pico": 0.0517,
+"rms": 0.00595,
+"cents": -10.1
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_B4_v1_rr2.ogg",
+"nota": 83,
+"vel": 1,
+"oye": 0.06,
+"pico": 0.0437,
+"rms": 0.00461,
+"cents": -3.1
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_B4_v2_rr1.ogg",
+"nota": 83,
+"vel": 2,
+"oye": 0.0706,
+"pico": 0.4732,
+"rms": 0.04428,
+"cents": -3.2
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_B4_v2_rr2.ogg",
+"nota": 83,
+"vel": 2,
+"oye": 0.0087,
+"pico": 0.3077,
+"rms": 0.04085,
+"cents": -0.2
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_C4_v1_rr1.ogg",
+"nota": 72,
+"vel": 1,
+"oye": 0.0136,
+"pico": 0.2924,
+"rms": 0.04089,
+"cents": -26.3
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_C4_v1_rr2.ogg",
+"nota": 72,
+"vel": 1,
+"oye": 0.0356,
+"pico": 0.21,
+"rms": 0.03051,
+"cents": -9.0
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_C4_v2_rr1.ogg",
+"nota": 72,
+"vel": 2,
+"oye": 0.0148,
+"pico": 0.5372,
+"rms": 0.08775,
+"cents": -0.7
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_C4_v2_rr2.ogg",
+"nota": 72,
+"vel": 2,
+"oye": 0.0105,
+"pico": 0.5264,
+"rms": 0.09738,
+"cents": -2.9
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_D3_v1_rr1.ogg",
+"nota": 62,
+"vel": 1,
+"oye": 0.0214,
+"pico": 0.0289,
+"rms": 0.00685,
+"cents": 5.9
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_D3_v1_rr2.ogg",
+"nota": 62,
+"vel": 1,
+"oye": 0.0176,
+"pico": 0.0362,
+"rms": 0.00805,
+"cents": -2.1
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_D3_v2_rr1.ogg",
+"nota": 62,
+"vel": 2,
+"oye": 0.0212,
+"pico": 0.1974,
+"rms": 0.03522,
+"cents": -3.8
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_D3_v2_rr2.ogg",
+"nota": 62,
+"vel": 2,
+"oye": 0.0418,
+"pico": 0.121,
+"rms": 0.0276,
+"cents": -4.1
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_D5_v1_rr1.ogg",
+"nota": 86,
+"vel": 1,
+"oye": 0.0317,
+"pico": 0.0772,
+"rms": 0.00941,
+"cents": 0.0
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_D5_v1_rr2.ogg",
+"nota": 86,
+"vel": 1,
+"oye": 0.0092,
+"pico": 0.1103,
+"rms": 0.01414,
+"cents": 6.6
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_D5_v2_rr1.ogg",
+"nota": 86,
+"vel": 2,
+"oye": 0.012,
+"pico": 0.3401,
+"rms": 0.03894,
+"cents": -10.1
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_D5_v2_rr2.ogg",
+"nota": 86,
+"vel": 2,
+"oye": 0.0476,
+"pico": 0.3904,
+"rms": 0.04409,
+"cents": -2.3
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_E4_v1_rr1.ogg",
+"nota": 76,
+"vel": 1,
+"oye": 0.0283,
+"pico": 0.0955,
+"rms": 0.01653,
+"cents": -15.6
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_E4_v1_rr2.ogg",
+"nota": 76,
+"vel": 1,
+"oye": 0.0269,
+"pico": 0.1164,
+"rms": 0.02422,
+"cents": -8.7
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_E4_v2_rr1.ogg",
+"nota": 76,
+"vel": 2,
+"oye": 0.0362,
+"pico": 0.3478,
+"rms": 0.04765,
+"cents": -0.6
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_E4_v2_rr2.ogg",
+"nota": 76,
+"vel": 2,
+"oye": 0.0183,
+"pico": 0.2818,
+"rms": 0.04946,
+"cents": -10.4
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_F_3_v1_rr1.ogg",
+"nota": 66,
+"vel": 1,
+"oye": 0.0215,
+"pico": 0.1079,
+"rms": 0.01668,
+"cents": -2.5
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_F_3_v1_rr2.ogg",
+"nota": 66,
+"vel": 1,
+"oye": 0.0295,
+"pico": 0.0717,
+"rms": 0.0123,
+"cents": -5.9
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_F_3_v2_rr1.ogg",
+"nota": 66,
+"vel": 2,
+"oye": 0.0423,
+"pico": 0.2083,
+"rms": 0.04354,
+"cents": -1.5
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_F_3_v2_rr2.ogg",
+"nota": 66,
+"vel": 2,
+"oye": 0.0139,
+"pico": 0.1694,
+"rms": 0.033,
+"cents": -1.3
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_G2_v1_rr1.ogg",
+"nota": 55,
+"vel": 1,
+"oye": 0.0613,
+"pico": 0.0216,
+"rms": 0.00405,
+"cents": 3.4
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_G2_v1_rr2.ogg",
+"nota": 55,
+"vel": 1,
+"oye": 0.0607,
+"pico": 0.0238,
+"rms": 0.00431,
+"cents": -1.7
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_G2_v2_rr1.ogg",
+"nota": 55,
+"vel": 2,
+"oye": 0.019,
+"pico": 0.1138,
+"rms": 0.02524,
+"cents": -6.2
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_G2_v2_rr2.ogg",
+"nota": 55,
+"vel": 2,
+"oye": 0.0163,
+"pico": 0.1388,
+"rms": 0.0326,
+"cents": -7.7
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_G4_v1_rr1.ogg",
+"nota": 79,
+"vel": 1,
+"oye": 0.0203,
+"pico": 0.0263,
+"rms": 0.00476,
+"cents": -4.1
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_G4_v1_rr2.ogg",
+"nota": 79,
+"vel": 1,
+"oye": 0.0234,
+"pico": 0.047,
+"rms": 0.00769,
+"cents": -0.3
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_G4_v2_rr1.ogg",
+"nota": 79,
+"vel": 2,
+"oye": 0.0508,
+"pico": 0.4093,
+"rms": 0.0395,
+"cents": -1.6
+},
+{
+"archivo": "violines_pizz/VlnEns_Pizz_G4_v2_rr2.ogg",
+"nota": 79,
+"vel": 2,
+"oye": 0.0579,
+"pico": 0.3348,
+"rms": 0.04327,
+"cents": 0.0
+}
+],
+"violines_trem": [
+{
+"archivo": "violines_trem/VlnEns_Trem_A2_v1.ogg",
+"nota": 57,
+"vel": 1,
+"oye": 0.133,
+"pico": 0.0219,
+"rms": 0.00146,
+"cents": -1.6
+},
+{
+"archivo": "violines_trem/VlnEns_Trem_A2_v2.ogg",
+"nota": 57,
+"vel": 2,
+"oye": 0.0944,
+"pico": 0.2997,
+"rms": 0.08378,
+"cents": 3.8
+},
+{
+"archivo": "violines_trem/VlnEns_Trem_A3_v1.ogg",
+"nota": 69,
+"vel": 1,
+"oye": 0.1599,
+"pico": 0.0562,
+"rms": 0.00524,
+"cents": 1.1
+},
+{
+"archivo": "violines_trem/VlnEns_Trem_A3_v2.ogg",
+"nota": 69,
+"vel": 2,
+"oye": 0.1003,
+"pico": 0.5754,
+"rms": 0.12479,
+"cents": 0.4
+},
+{
+"archivo": "violines_trem/VlnEns_Trem_B2_v1.ogg",
+"nota": 59,
+"vel": 1,
+"oye": 0.3642,
+"pico": 0.0483,
+"rms": 0.00486,
+"cents": 10.3
+},
+{
+"archivo": "violines_trem/VlnEns_Trem_B2_v2.ogg",
+"nota": 59,
+"vel": 2,
+"oye": 0.1267,
+"pico": 0.3554,
+"rms": 0.08294,
+"cents": 6.1
+},
+{
+"archivo": "violines_trem/VlnEns_Trem_B4_v1.ogg",
+"nota": 83,
+"vel": 1,
+"oye": 0.1197,
+"pico": 0.0634,
+"rms": 0.00447,
+"cents": -2.4
+},
+{
+"archivo": "violines_trem/VlnEns_Trem_B4_v2.ogg",
+"nota": 83,
+"vel": 2,
+"oye": 0.1164,
+"pico": 0.8969,
+"rms": 0.20806,
+"cents": -2.3
+},
+{
+"archivo": "violines_trem/VlnEns_Trem_C4_v1.ogg",
+"nota": 72,
+"vel": 1,
+"oye": 0.0926,
+"pico": 0.0733,
+"rms": 0.01918,
+"cents": -2.0
+},
+{
+"archivo": "violines_trem/VlnEns_Trem_C4_v2.ogg",
+"nota": 72,
+"vel": 2,
+"oye": 0.1544,
+"pico": 0.6346,
+"rms": 0.13118,
+"cents": -2.1
+},
+{
+"archivo": "violines_trem/VlnEns_Trem_D3_v1.ogg",
+"nota": 62,
+"vel": 1,
+"oye": 0.1213,
+"pico": 0.043,
+"rms": 0.00962,
+"cents": 3.3
+},
+{
+"archivo": "violines_trem/VlnEns_Trem_D3_v2.ogg",
+"nota": 62,
+"vel": 2,
+"oye": 0.1034,
+"pico": 0.4703,
+"rms": 0.10946,
+"cents": 8.5
+},
+{
+"archivo": "violines_trem/VlnEns_Trem_D5_v1.ogg",
+"nota": 86,
+"vel": 1,
+"oye": 0.1769,
+"pico": 0.0735,
+"rms": 0.01161,
+"cents": 5.9
+},
+{
+"archivo": "violines_trem/VlnEns_Trem_D5_v2.ogg",
+"nota": 86,
+"vel": 2,
+"oye": 0.0672,
+"pico": 0.4453,
+"rms": 0.11578,
+"cents": -0.9
+},
+{
+"archivo": "violines_trem/VlnEns_Trem_E4_v1.ogg",
+"nota": 76,
+"vel": 1,
+"oye": 0.2093,
+"pico": 0.0406,
+"rms": 0.00452,
+"cents": 8.9
+},
+{
+"archivo": "violines_trem/VlnEns_Trem_E4_v2.ogg",
+"nota": 76,
+"vel": 2,
+"oye": 0.137,
+"pico": 0.3435,
+"rms": 0.08699,
+"cents": -1.2
+},
+{
+"archivo": "violines_trem/VlnEns_Trem_F_3_v1.ogg",
+"nota": 66,
+"vel": 1,
+"oye": 0.0934,
+"pico": 0.0573,
+"rms": 0.0093,
+"cents": -4.2
+},
+{
+"archivo": "violines_trem/VlnEns_Trem_G2_v1.ogg",
+"nota": 55,
+"vel": 1,
+"oye": 0.0301,
+"pico": 0.0286,
+"rms": 0.00212,
+"cents": -4.4
+},
+{
+"archivo": "violines_trem/VlnEns_Trem_G2_v2.ogg",
+"nota": 55,
+"vel": 2,
+"oye": 0.112,
+"pico": 0.413,
+"rms": 0.10847,
+"cents": 6.7
+},
+{
+"archivo": "violines_trem/VlnEns_Trem_G4_v1.ogg",
+"nota": 79,
+"vel": 1,
+"oye": 0.2668,
+"pico": 0.0996,
+"rms": 0.0035,
+"cents": 4.4
+},
+{
+"archivo": "violines_trem/VlnEns_Trem_G4_v2.ogg",
+"nota": 79,
+"vel": 2,
+"oye": 0.0645,
+"pico": 0.725,
+"rms": 0.19044,
+"cents": -1.6
+}
+],
+"violas": [
+{
+"archivo": "violas/ViolaEns_susvib_A3_v1_1.ogg",
+"nota": 69,
+"vel": 1,
+"oye": 0.1359,
+"pico": 0.0393,
+"rms": 0.00692,
+"cents": 0.7
+},
+{
+"archivo": "violas/ViolaEns_susvib_A3_v2_1.ogg",
+"nota": 69,
+"vel": 2,
+"oye": 0.1679,
+"pico": 0.5231,
+"rms": 0.16147,
+"cents": 6.7
+},
+{
+"archivo": "violas/ViolaEns_susvib_B2_v1_1.ogg",
+"nota": 59,
+"vel": 1,
+"oye": 0.1743,
+"pico": 0.0332,
+"rms": 0.00385,
+"cents": 2.7
+},
+{
+"archivo": "violas/ViolaEns_susvib_B2_v2_1.ogg",
+"nota": 59,
+"vel": 2,
+"oye": 0.0697,
+"pico": 0.3963,
+"rms": 0.08578,
+"cents": 4.8
+},
+{
+"archivo": "violas/ViolaEns_susvib_B4_v1_1.ogg",
+"nota": 83,
+"vel": 1,
+"oye": 0.1904,
+"pico": 0.033,
+"rms": 0.0029,
+"cents": 1.4
+},
+{
+"archivo": "violas/ViolaEns_susvib_B4_v2_1.ogg",
+"nota": 83,
+"vel": 2,
+"oye": 0.1298,
+"pico": 0.2419,
+"rms": 0.05871,
+"cents": 2.8
+},
+{
+"archivo": "violas/ViolaEns_susvib_C2_v1_1.ogg",
+"nota": 48,
+"vel": 1,
+"oye": 0.12,
+"pico": 0.0454,
+"rms": 0.00318,
+"cents": -1.8
+},
+{
+"archivo": "violas/ViolaEns_susvib_C2_v2_1.ogg",
+"nota": 48,
+"vel": 2,
+"oye": 0.1392,
+"pico": 0.2662,
+"rms": 0.04911,
+"cents": -2.2
+},
+{
+"archivo": "violas/ViolaEns_susvib_C4_v1_1.ogg",
+"nota": 72,
+"vel": 1,
+"oye": 0.2624,
+"pico": 0.0664,
+"rms": 0.00368,
+"cents": 3.2
+},
+{
+"archivo": "violas/ViolaEns_susvib_C4_v2_1.ogg",
+"nota": 72,
+"vel": 2,
+"oye": 0.1005,
+"pico": 0.3704,
+"rms": 0.09028,
+"cents": -1.6
+},
+{
+"archivo": "violas/ViolaEns_susvib_D2_v1_1.ogg",
+"nota": 50,
+"vel": 1,
+"oye": 0.1074,
+"pico": 0.0497,
+"rms": 0.00459,
+"cents": 5.3
+},
+{
+"archivo": "violas/ViolaEns_susvib_D2_v2_1.ogg",
+"nota": 50,
+"vel": 2,
+"oye": 0.103,
+"pico": 0.3345,
+"rms": 0.06842,
+"cents": -2.7
+},
+{
+"archivo": "violas/ViolaEns_susvib_D3_v1_1.ogg",
+"nota": 62,
+"vel": 1,
+"oye": 0.2853,
+"pico": 0.0495,
+"rms": 0.00091,
+"cents": 1.3
+},
+{
+"archivo": "violas/ViolaEns_susvib_D3_v2_1.ogg",
+"nota": 62,
+"vel": 2,
+"oye": 0.1613,
+"pico": 0.3085,
+"rms": 0.06621,
+"cents": -5.4
+},
+{
+"archivo": "violas/ViolaEns_susvib_D5_v1_1.ogg",
+"nota": 86,
+"vel": 1,
+"oye": 0.2481,
+"pico": 0.0465,
+"rms": 0.00523,
+"cents": 4.4
+},
+{
+"archivo": "violas/ViolaEns_susvib_D5_v2_1.ogg",
+"nota": 86,
+"vel": 2,
+"oye": 0.2093,
+"pico": 0.2631,
+"rms": 0.05872,
+"cents": -0.7
+},
+{
+"archivo": "violas/ViolaEns_susvib_E2_v1_1.ogg",
+"nota": 52,
+"vel": 1,
+"oye": 0.0951,
+"pico": 0.0479,
+"rms": 0.00172,
+"cents": 0.3
+},
+{
+"archivo": "violas/ViolaEns_susvib_E2_v2_1.ogg",
+"nota": 52,
+"vel": 2,
+"oye": 0.0813,
+"pico": 0.3434,
+"rms": 0.07013,
+"cents": 3.9
+},
+{
+"archivo": "violas/ViolaEns_susvib_E4_v1_1.ogg",
+"nota": 76,
+"vel": 1,
+"oye": 0.0576,
+"pico": 0.048,
+"rms": 0.00184,
+"cents": -0.5
+},
+{
+"archivo": "violas/ViolaEns_susvib_E4_v2_1.ogg",
+"nota": 76,
+"vel": 2,
+"oye": 0.1095,
+"pico": 0.3739,
+"rms": 0.06694,
+"cents": -4.0
+},
+{
+"archivo": "violas/ViolaEns_susvib_F3_v1_1.ogg",
+"nota": 65,
+"vel": 1,
+"oye": 0.2178,
+"pico": 0.0479,
+"rms": 0.00163,
+"cents": -2.9
+},
+{
+"archivo": "violas/ViolaEns_susvib_F3_v2_1.ogg",
+"nota": 65,
+"vel": 2,
+"oye": 0.0726,
+"pico": 0.3056,
+"rms": 0.07715,
+"cents": 5.4
+},
+{
+"archivo": "violas/ViolaEns_susvib_G2_v1_1.ogg",
+"nota": 55,
+"vel": 1,
+"oye": 0.1163,
+"pico": 0.0493,
+"rms": 0.00225,
+"cents": -0.5
+},
+{
+"archivo": "violas/ViolaEns_susvib_G2_v2_1.ogg",
+"nota": 55,
+"vel": 2,
+"oye": 0.0976,
+"pico": 0.366,
+"rms": 0.10612,
+"cents": -8.1
+},
+{
+"archivo": "violas/ViolaEns_susvib_G4_v1_1.ogg",
+"nota": 79,
+"vel": 1,
+"oye": 0.195,
+"pico": 0.1237,
+"rms": 0.00288,
+"cents": -0.8
+},
+{
+"archivo": "violas/ViolaEns_susvib_G4_v2_1.ogg",
+"nota": 79,
+"vel": 2,
+"oye": 0.0931,
+"pico": 0.326,
+"rms": 0.09118,
+"cents": -0.2
+}
+],
+"violas_spic": [
+{
+"archivo": "violas_spic/Violas_spic_A3_v1_rr1.ogg",
+"nota": 69,
+"vel": 1,
+"oye": 0.0366,
+"pico": 0.0881,
+"rms": 0.0123,
+"cents": -0.1
+},
+{
+"archivo": "violas_spic/Violas_spic_A3_v1_rr2.ogg",
+"nota": 69,
+"vel": 1,
+"oye": 0.0457,
+"pico": 0.0635,
+"rms": 0.01062,
+"cents": 2.6
+},
+{
+"archivo": "violas_spic/Violas_spic_A3_v2_rr1.ogg",
+"nota": 69,
+"vel": 2,
+"oye": 0.0766,
+"pico": 0.3681,
+"rms": 0.05501,
+"cents": -5.5
+},
+{
+"archivo": "violas_spic/Violas_spic_A3_v2_rr2.ogg",
+"nota": 69,
+"vel": 2,
+"oye": 0.0594,
+"pico": 0.208,
+"rms": 0.04375,
+"cents": -1.0
+},
+{
+"archivo": "violas_spic/Violas_spic_B2_v1_rr1.ogg",
+"nota": 59,
+"vel": 1,
+"oye": 0.0598,
+"pico": 0.0378,
+"rms": 0.00897,
+"cents": 2.8
+},
+{
+"archivo": "violas_spic/Violas_spic_B2_v1_rr2.ogg",
+"nota": 59,
+"vel": 1,
+"oye": 0.0607,
+"pico": 0.0386,
+"rms": 0.00995,
+"cents": 3.7
+},
+{
+"archivo": "violas_spic/Violas_spic_B2_v2_rr1.ogg",
+"nota": 59,
+"vel": 2,
+"oye": 0.0591,
+"pico": 0.2139,
+"rms": 0.05079,
+"cents": 0.3
+},
+{
+"archivo": "violas_spic/Violas_spic_B2_v2_rr2.ogg",
+"nota": 59,
+"vel": 2,
+"oye": 0.0995,
+"pico": 0.1659,
+"rms": 0.04232,
+"cents": -7.1
+},
+{
+"archivo": "violas_spic/Violas_spic_B4_v1_rr1.ogg",
+"nota": 83,
+"vel": 1,
+"oye": 0.02,
+"pico": 0.0481,
+"rms": 0.00773,
+"cents": 3.7
+},
+{
+"archivo": "violas_spic/Violas_spic_B4_v1_rr2.ogg",
+"nota": 83,
+"vel": 1,
+"oye": 0.0301,
+"pico": 0.1138,
+"rms": 0.01256,
+"cents": 1.9
+},
+{
+"archivo": "violas_spic/Violas_spic_B4_v2_rr1.ogg",
+"nota": 83,
+"vel": 2,
+"oye": 0.0324,
+"pico": 0.2674,
+"rms": 0.04349,
+"cents": 3.3
+},
+{
+"archivo": "violas_spic/Violas_spic_B4_v2_rr2.ogg",
+"nota": 83,
+"vel": 2,
+"oye": 0.035,
+"pico": 0.2206,
+"rms": 0.03345,
+"cents": 1.9
+},
+{
+"archivo": "violas_spic/Violas_spic_C2_v1_rr1.ogg",
+"nota": 48,
+"vel": 1,
+"oye": 0.0517,
+"pico": 0.1268,
+"rms": 0.02669,
+"cents": 8.4
+},
+{
+"archivo": "violas_spic/Violas_spic_C2_v1_rr2.ogg",
+"nota": 48,
+"vel": 1,
+"oye": 0.0796,
+"pico": 0.1273,
+"rms": 0.02453,
+"cents": -3.8
+},
+{
+"archivo": "violas_spic/Violas_spic_C2_v2_rr1.ogg",
+"nota": 48,
+"vel": 2,
+"oye": 0.0566,
+"pico": 0.2813,
+"rms": 0.06599,
+"cents": 9.1
+},
+{
+"archivo": "violas_spic/Violas_spic_C2_v2_rr2.ogg",
+"nota": 48,
+"vel": 2,
+"oye": 0.0705,
+"pico": 0.2714,
+"rms": 0.04995,
+"cents": 3.9
+},
+{
+"archivo": "violas_spic/Violas_spic_C4_v1_rr1.ogg",
+"nota": 72,
+"vel": 1,
+"oye": 0.0255,
+"pico": 0.0586,
+"rms": 0.00963,
+"cents": 0.7
+},
+{
+"archivo": "violas_spic/Violas_spic_C4_v1_rr2.ogg",
+"nota": 72,
+"vel": 1,
+"oye": 0.0367,
+"pico": 0.0516,
+"rms": 0.00806,
+"cents": 0.3
+},
+{
+"archivo": "violas_spic/Violas_spic_C4_v2_rr1.ogg",
+"nota": 72,
+"vel": 2,
+"oye": 0.0339,
+"pico": 0.2644,
+"rms": 0.05856,
+"cents": 3.4
+},
+{
+"archivo": "violas_spic/Violas_spic_C4_v2_rr2.ogg",
+"nota": 72,
+"vel": 2,
+"oye": 0.0717,
+"pico": 0.616,
+"rms": 0.09608,
+"cents": -2.2
+},
+{
+"archivo": "violas_spic/Violas_spic_D3_v1_rr1.ogg",
+"nota": 62,
+"vel": 1,
+"oye": 0.0454,
+"pico": 0.0513,
+"rms": 0.00815,
+"cents": 2.3
+},
+{
+"archivo": "violas_spic/Violas_spic_D3_v1_rr2.ogg",
+"nota": 62,
+"vel": 1,
+"oye": 0.0345,
+"pico": 0.0472,
+"rms": 0.01057,
+"cents": 1.9
+},
+{
+"archivo": "violas_spic/Violas_spic_D3_v2_rr1.ogg",
+"nota": 62,
+"vel": 2,
+"oye": 0.0493,
+"pico": 0.2075,
+"rms": 0.04203,
+"cents": 0.4
+},
+{
+"archivo": "violas_spic/Violas_spic_D3_v2_rr2.ogg",
+"nota": 62,
+"vel": 2,
+"oye": 0.0487,
+"pico": 0.1495,
+"rms": 0.0399,
+"cents": -1.3
+},
+{
+"archivo": "violas_spic/Violas_spic_D5_v1_rr1.ogg",
+"nota": 86,
+"vel": 1,
+"oye": 0.033,
+"pico": 0.0562,
+"rms": 0.00836,
+"cents": 1.6
+},
+{
+"archivo": "violas_spic/Violas_spic_D5_v1_rr2.ogg",
+"nota": 86,
+"vel": 1,
+"oye": 0.0914,
+"pico": 0.0699,
+"rms": 0.01005,
+"cents": 1.6
+},
+{
+"archivo": "violas_spic/Violas_spic_D5_v2_rr1.ogg",
+"nota": 86,
+"vel": 2,
+"oye": 0.0602,
+"pico": 0.4325,
+"rms": 0.06757,
+"cents": -4.8
+},
+{
+"archivo": "violas_spic/Violas_spic_D5_v2_rr2.ogg",
+"nota": 86,
+"vel": 2,
+"oye": 0.0667,
+"pico": 0.3063,
+"rms": 0.04941,
+"cents": -3.5
+},
+{
+"archivo": "violas_spic/Violas_spic_E2_v1_rr1.ogg",
+"nota": 52,
+"vel": 1,
+"oye": 0.0201,
+"pico": 0.0289,
+"rms": 0.00593,
+"cents": -7.1
+},
+{
+"archivo": "violas_spic/Violas_spic_E2_v1_rr2.ogg",
+"nota": 52,
+"vel": 1,
+"oye": 0.0429,
+"pico": 0.0288,
+"rms": 0.00555,
+"cents": -9.6
+},
+{
+"archivo": "violas_spic/Violas_spic_E2_v2_rr1.ogg",
+"nota": 52,
+"vel": 2,
+"oye": 0.0503,
+"pico": 0.1282,
+"rms": 0.02928,
+"cents": -5.7
+},
+{
+"archivo": "violas_spic/Violas_spic_E2_v2_rr2.ogg",
+"nota": 52,
+"vel": 2,
+"oye": 0.0361,
+"pico": 0.1109,
+"rms": 0.02589,
+"cents": -10.4
+},
+{
+"archivo": "violas_spic/Violas_spic_E4_v1_rr1.ogg",
+"nota": 76,
+"vel": 1,
+"oye": 0.0441,
+"pico": 0.0491,
+"rms": 0.00742,
+"cents": 3.5
+},
+{
+"archivo": "violas_spic/Violas_spic_E4_v1_rr2.ogg",
+"nota": 76,
+"vel": 1,
+"oye": 0.0325,
+"pico": 0.0652,
+"rms": 0.00909,
+"cents": 4.7
+},
+{
+"archivo": "violas_spic/Violas_spic_E4_v2_rr1.ogg",
+"nota": 76,
+"vel": 2,
+"oye": 0.0749,
+"pico": 0.3829,
+"rms": 0.06567,
+"cents": -0.2
+},
+{
+"archivo": "violas_spic/Violas_spic_E4_v2_rr2.ogg",
+"nota": 76,
+"vel": 2,
+"oye": 0.0619,
+"pico": 0.329,
+"rms": 0.05251,
+"cents": 1.5
+},
+{
+"archivo": "violas_spic/Violas_spic_F3_v1_rr1.ogg",
+"nota": 65,
+"vel": 1,
+"oye": 0.045,
+"pico": 0.0553,
+"rms": 0.00994,
+"cents": 1.6
+},
+{
+"archivo": "violas_spic/Violas_spic_F3_v1_rr2.ogg",
+"nota": 65,
+"vel": 1,
+"oye": 0.0327,
+"pico": 0.0444,
+"rms": 0.00756,
+"cents": -1.8
+},
+{
+"archivo": "violas_spic/Violas_spic_F3_v2_rr1.ogg",
+"nota": 65,
+"vel": 2,
+"oye": 0.051,
+"pico": 0.2758,
+"rms": 0.05478,
+"cents": 5.0
+},
+{
+"archivo": "violas_spic/Violas_spic_F3_v2_rr2.ogg",
+"nota": 65,
+"vel": 2,
+"oye": 0.0375,
+"pico": 0.1506,
+"rms": 0.02566,
+"cents": -0.5
+},
+{
+"archivo": "violas_spic/Violas_spic_G2_v1_rr1.ogg",
+"nota": 55,
+"vel": 1,
+"oye": 0.072,
+"pico": 0.0478,
+"rms": 0.00834,
+"cents": 2.1
+},
+{
+"archivo": "violas_spic/Violas_spic_G2_v1_rr2.ogg",
+"nota": 55,
+"vel": 1,
+"oye": 0.0465,
+"pico": 0.0654,
+"rms": 0.01098,
+"cents": 5.2
+},
+{
+"archivo": "violas_spic/Violas_spic_G2_v2_rr1.ogg",
+"nota": 55,
+"vel": 2,
+"oye": 0.046,
+"pico": 0.2165,
+"rms": 0.04058,
+"cents": 4.5
+},
+{
+"archivo": "violas_spic/Violas_spic_G2_v2_rr2.ogg",
+"nota": 55,
+"vel": 2,
+"oye": 0.0636,
+"pico": 0.2137,
+"rms": 0.03824,
+"cents": 5.4
+},
+{
+"archivo": "violas_spic/Violas_spic_G4_v1_rr1.ogg",
+"nota": 79,
+"vel": 1,
+"oye": 0.0404,
+"pico": 0.103,
+"rms": 0.01464,
+"cents": -1.0
+},
+{
+"archivo": "violas_spic/Violas_spic_G4_v1_rr2.ogg",
+"nota": 79,
+"vel": 1,
+"oye": 0.0515,
+"pico": 0.0789,
+"rms": 0.01585,
+"cents": 3.1
+},
+{
+"archivo": "violas_spic/Violas_spic_G4_v2_rr1.ogg",
+"nota": 79,
+"vel": 2,
+"oye": 0.0513,
+"pico": 0.2923,
+"rms": 0.05748,
+"cents": 5.4
+},
+{
+"archivo": "violas_spic/Violas_spic_G4_v2_rr2.ogg",
+"nota": 79,
+"vel": 2,
+"oye": 0.0616,
+"pico": 0.2954,
+"rms": 0.07442,
+"cents": 2.9
+}
+],
+"violas_pizz": [
+{
+"archivo": "violas_pizz/ViolaEns_pizz_A3_v1_rr1.ogg",
+"nota": 69,
+"vel": 1,
+"oye": 0.0168,
+"pico": 0.0712,
+"rms": 0.01471,
+"cents": 17.0
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_A3_v1_rr2.ogg",
+"nota": 69,
+"vel": 1,
+"oye": 0.0114,
+"pico": 0.1573,
+"rms": 0.02891,
+"cents": -2.6
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_A3_v2_rr1.ogg",
+"nota": 69,
+"vel": 2,
+"oye": 0.0076,
+"pico": 0.3221,
+"rms": 0.04848,
+"cents": -2.3
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_A3_v2_rr2.ogg",
+"nota": 69,
+"vel": 2,
+"oye": 0.0085,
+"pico": 0.5067,
+"rms": 0.07252,
+"cents": -17.1
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_B2_v1_rr1.ogg",
+"nota": 59,
+"vel": 1,
+"oye": 0.02,
+"pico": 0.0715,
+"rms": 0.02312,
+"cents": -14.7
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_B2_v1_rr2.ogg",
+"nota": 59,
+"vel": 1,
+"oye": 0.0356,
+"pico": 0.1066,
+"rms": 0.0269,
+"cents": -3.5
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_B2_v2_rr1.ogg",
+"nota": 59,
+"vel": 2,
+"oye": 0.0436,
+"pico": 0.392,
+"rms": 0.12492,
+"cents": -14.2
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_B2_v2_rr2.ogg",
+"nota": 59,
+"vel": 2,
+"oye": 0.0626,
+"pico": 0.2361,
+"rms": 0.07271,
+"cents": -2.1
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_B4_v1_rr1.ogg",
+"nota": 83,
+"vel": 1,
+"oye": 0.0112,
+"pico": 0.1057,
+"rms": 0.01486,
+"cents": 6.7
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_B4_v1_rr2.ogg",
+"nota": 83,
+"vel": 1,
+"oye": 0.0204,
+"pico": 0.1002,
+"rms": 0.01738,
+"cents": -9.0
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_B4_v2_rr1.ogg",
+"nota": 83,
+"vel": 2,
+"oye": 0.0298,
+"pico": 0.3627,
+"rms": 0.04013,
+"cents": -0.2
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_B4_v2_rr2.ogg",
+"nota": 83,
+"vel": 2,
+"oye": 0.0145,
+"pico": 0.285,
+"rms": 0.03174,
+"cents": -7.9
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_C2_v1_rr1.ogg",
+"nota": 48,
+"vel": 1,
+"oye": 0.0159,
+"pico": 0.0314,
+"rms": 0.0051,
+"cents": 7.3
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_C2_v1_rr2.ogg",
+"nota": 48,
+"vel": 1,
+"oye": 0.0182,
+"pico": 0.0165,
+"rms": 0.00484,
+"cents": -3.2
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_C2_v2_rr1.ogg",
+"nota": 48,
+"vel": 2,
+"oye": 0.0765,
+"pico": 0.2182,
+"rms": 0.04894,
+"cents": -7.0
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_C2_v2_rr2.ogg",
+"nota": 48,
+"vel": 2,
+"oye": 0.0459,
+"pico": 0.2125,
+"rms": 0.04657,
+"cents": -5.1
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_C4_v1_rr1.ogg",
+"nota": 72,
+"vel": 1,
+"oye": 0.0324,
+"pico": 0.1948,
+"rms": 0.03147,
+"cents": 0.3
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_C4_v1_rr2.ogg",
+"nota": 72,
+"vel": 1,
+"oye": 0.036,
+"pico": 0.1815,
+"rms": 0.02514,
+"cents": -1.1
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_C4_v2_rr1.ogg",
+"nota": 72,
+"vel": 2,
+"oye": 0.0161,
+"pico": 0.336,
+"rms": 0.06373,
+"cents": -0.1
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_C4_v2_rr2.ogg",
+"nota": 72,
+"vel": 2,
+"oye": 0.014,
+"pico": 0.3588,
+"rms": 0.05631,
+"cents": 4.2
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_D3_v1_rr1.ogg",
+"nota": 62,
+"vel": 1,
+"oye": 0.049,
+"pico": 0.0654,
+"rms": 0.00967,
+"cents": -2.8
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_D3_v1_rr2.ogg",
+"nota": 62,
+"vel": 1,
+"oye": 0.0154,
+"pico": 0.0951,
+"rms": 0.01473,
+"cents": -4.5
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_D3_v2_rr1.ogg",
+"nota": 62,
+"vel": 2,
+"oye": 0.0282,
+"pico": 0.3892,
+"rms": 0.07194,
+"cents": -3.5
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_D3_v2_rr2.ogg",
+"nota": 62,
+"vel": 2,
+"oye": 0.0559,
+"pico": 0.4422,
+"rms": 0.07054,
+"cents": -6.3
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_D5_v1_rr1.ogg",
+"nota": 86,
+"vel": 1,
+"oye": 0.005,
+"pico": 0.1924,
+"rms": 0.0266,
+"cents": -21.8
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_D5_v1_rr2.ogg",
+"nota": 86,
+"vel": 1,
+"oye": 0.0061,
+"pico": 0.1868,
+"rms": 0.02825,
+"cents": 0.0
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_E2_v1_rr1.ogg",
+"nota": 52,
+"vel": 1,
+"oye": 0.0189,
+"pico": 0.0282,
+"rms": 0.00338,
+"cents": -2.7
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_E2_v1_rr2.ogg",
+"nota": 52,
+"vel": 1,
+"oye": 0.0122,
+"pico": 0.0903,
+"rms": 0.01344,
+"cents": -3.1
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_E2_v2_rr1.ogg",
+"nota": 52,
+"vel": 2,
+"oye": 0.0118,
+"pico": 0.2296,
+"rms": 0.03944,
+"cents": -11.3
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_E2_v2_rr2.ogg",
+"nota": 52,
+"vel": 2,
+"oye": 0.0379,
+"pico": 0.3411,
+"rms": 0.04396,
+"cents": -0.3
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_E4_v1_rr1.ogg",
+"nota": 76,
+"vel": 1,
+"oye": 0.009,
+"pico": 0.0781,
+"rms": 0.01085,
+"cents": 2.8
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_E4_v1_rr2.ogg",
+"nota": 76,
+"vel": 1,
+"oye": 0.0111,
+"pico": 0.064,
+"rms": 0.00919,
+"cents": -0.7
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_E4_v2_rr1.ogg",
+"nota": 76,
+"vel": 2,
+"oye": 0.0172,
+"pico": 0.0982,
+"rms": 0.01187,
+"cents": 1.4
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_E4_v2_rr2.ogg",
+"nota": 76,
+"vel": 2,
+"oye": 0.01,
+"pico": 0.3493,
+"rms": 0.04785,
+"cents": 3.0
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_F3_v1_rr1.ogg",
+"nota": 65,
+"vel": 1,
+"oye": 0.0537,
+"pico": 0.1177,
+"rms": 0.01952,
+"cents": 1.6
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_F3_v1_rr2.ogg",
+"nota": 65,
+"vel": 1,
+"oye": 0.0159,
+"pico": 0.122,
+"rms": 0.02531,
+"cents": -9.8
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_F3_v2_rr1.ogg",
+"nota": 65,
+"vel": 2,
+"oye": 0.0473,
+"pico": 0.295,
+"rms": 0.05864,
+"cents": -5.2
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_F3_v2_rr2.ogg",
+"nota": 65,
+"vel": 2,
+"oye": 0.0165,
+"pico": 0.377,
+"rms": 0.06268,
+"cents": -4.6
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_G2_v1_rr1.ogg",
+"nota": 55,
+"vel": 1,
+"oye": 0.0146,
+"pico": 0.052,
+"rms": 0.00992,
+"cents": -9.1
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_G2_v1_rr2.ogg",
+"nota": 55,
+"vel": 1,
+"oye": 0.0467,
+"pico": 0.0437,
+"rms": 0.00824,
+"cents": -1.1
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_G2_v2_rr1.ogg",
+"nota": 55,
+"vel": 2,
+"oye": 0.0148,
+"pico": 0.2337,
+"rms": 0.04836,
+"cents": 2.6
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_G2_v2_rr2.ogg",
+"nota": 55,
+"vel": 2,
+"oye": 0.02,
+"pico": 0.1673,
+"rms": 0.03521,
+"cents": 7.8
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_G4_v1_rr1.ogg",
+"nota": 79,
+"vel": 1,
+"oye": 0.0079,
+"pico": 0.0714,
+"rms": 0.00993,
+"cents": 0.8
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_G4_v1_rr2.ogg",
+"nota": 79,
+"vel": 1,
+"oye": 0.0122,
+"pico": 0.0795,
+"rms": 0.00976,
+"cents": -10.5
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_G4_v2_rr1.ogg",
+"nota": 79,
+"vel": 2,
+"oye": 0.012,
+"pico": 0.4131,
+"rms": 0.08241,
+"cents": -20.0
+},
+{
+"archivo": "violas_pizz/ViolaEns_pizz_G4_v2_rr2.ogg",
+"nota": 79,
+"vel": 2,
+"oye": 0.0072,
+"pico": 0.3851,
+"rms": 0.04689,
+"cents": 10.2
+}
+],
+"violas_trem": [
+{
+"archivo": "violas_trem/Violas_trem_A3_v1_rr1.ogg",
+"nota": 69,
+"vel": 1,
+"oye": 0.0946,
+"pico": 0.0176,
+"rms": 0.00116,
+"cents": -10.4
+},
+{
+"archivo": "violas_trem/Violas_trem_A3_v2_rr1.ogg",
+"nota": 69,
+"vel": 2,
+"oye": 0.2136,
+"pico": 0.7015,
+"rms": 0.15395,
+"cents": 0.4
+},
+{
+"archivo": "violas_trem/Violas_trem_B2_v1_rr1.ogg",
+"nota": 59,
+"vel": 1,
+"oye": 0.158,
+"pico": 0.0116,
+"rms": 0.00106,
+"cents": -0.8
+},
+{
+"archivo": "violas_trem/Violas_trem_B2_v2_rr1.ogg",
+"nota": 59,
+"vel": 2,
+"oye": 0.1785,
+"pico": 0.5529,
+"rms": 0.14034,
+"cents": 0.9
+},
+{
+"archivo": "violas_trem/Violas_trem_B4_v1_rr1.ogg",
+"nota": 83,
+"vel": 1,
+"oye": 0.0362,
+"pico": 0.0424,
+"rms": 0.00135,
+"cents": -5.0
+},
+{
+"archivo": "violas_trem/Violas_trem_B4_v2_rr1.ogg",
+"nota": 83,
+"vel": 2,
+"oye": 0.1225,
+"pico": 0.5542,
+"rms": 0.12522,
+"cents": -0.0
+},
+{
+"archivo": "violas_trem/Violas_trem_C2_v1_rr1.ogg",
+"nota": 48,
+"vel": 1,
+"oye": 0.0914,
+"pico": 0.0207,
+"rms": 0.00309,
+"cents": -5.0
+},
+{
+"archivo": "violas_trem/Violas_trem_C2_v2_rr1.ogg",
+"nota": 48,
+"vel": 2,
+"oye": 0.1312,
+"pico": 0.612,
+"rms": 0.15477,
+"cents": 6.4
+},
+{
+"archivo": "violas_trem/Violas_trem_C4_v1_rr1.ogg",
+"nota": 72,
+"vel": 1,
+"oye": 0.3577,
+"pico": 0.016,
+"rms": 0.00061,
+"cents": -15.0
+},
+{
+"archivo": "violas_trem/Violas_trem_C4_v2_rr1.ogg",
+"nota": 72,
+"vel": 2,
+"oye": 0.1256,
+"pico": 0.6222,
+"rms": 0.19011,
+"cents": 0.4
+},
+{
+"archivo": "violas_trem/Violas_trem_D3_v1_rr1.ogg",
+"nota": 62,
+"vel": 1,
+"oye": 0.2443,
+"pico": 0.0126,
+"rms": 0.00036,
+"cents": -20.9
+},
+{
+"archivo": "violas_trem/Violas_trem_D3_v2_rr1.ogg",
+"nota": 62,
+"vel": 2,
+"oye": 0.1503,
+"pico": 0.557,
+"rms": 0.13197,
+"cents": -0.2
+},
+{
+"archivo": "violas_trem/Violas_trem_D5_v1_rr1.ogg",
+"nota": 86,
+"vel": 1,
+"oye": 0.19,
+"pico": 0.0194,
+"rms": 0.00049,
+"cents": -5.1
+},
+{
+"archivo": "violas_trem/Violas_trem_D5_v2_rr1.ogg",
+"nota": 86,
+"vel": 2,
+"oye": 0.0985,
+"pico": 0.531,
+"rms": 0.12019,
+"cents": -2.0
+},
+{
+"archivo": "violas_trem/Violas_trem_E2_v1_rr1.ogg",
+"nota": 52,
+"vel": 1,
+"oye": 0.2028,
+"pico": 0.0165,
+"rms": 0.00244,
+"cents": -3.6
+},
+{
+"archivo": "violas_trem/Violas_trem_E2_v2_rr1.ogg",
+"nota": 52,
+"vel": 2,
+"oye": 0.1505,
+"pico": 0.3431,
+"rms": 0.08734,
+"cents": 3.0
+},
+{
+"archivo": "violas_trem/Violas_trem_E4_v1_rr1.ogg",
+"nota": 76,
+"vel": 1,
+"oye": 0.1107,
+"pico": 0.0469,
+"rms": 0.00158,
+"cents": -0.8
+},
+{
+"archivo": "violas_trem/Violas_trem_E4_v2_rr1.ogg",
+"nota": 76,
+"vel": 2,
+"oye": 0.1667,
+"pico": 0.6741,
+"rms": 0.13232,
+"cents": -1.8
+},
+{
+"archivo": "violas_trem/Violas_trem_F3_v1_rr1.ogg",
+"nota": 65,
+"vel": 1,
+"oye": 0.0416,
+"pico": 0.005,
+"rms": 0.0002,
+"cents": -2.8
+},
+{
+"archivo": "violas_trem/Violas_trem_F3_v2_rr1.ogg",
+"nota": 65,
+"vel": 2,
+"oye": 0.1684,
+"pico": 0.6386,
+"rms": 0.13564,
+"cents": 2.5
+},
+{
+"archivo": "violas_trem/Violas_trem_G2_v1_rr1.ogg",
+"nota": 55,
+"vel": 1,
+"oye": 0.1048,
+"pico": 0.0164,
+"rms": 0.00129,
+"cents": -4.0
+},
+{
+"archivo": "violas_trem/Violas_trem_G2_v2_rr1.ogg",
+"nota": 55,
+"vel": 2,
+"oye": 0.0893,
+"pico": 0.4706,
+"rms": 0.11532,
+"cents": 1.2
+},
+{
+"archivo": "violas_trem/Violas_trem_G4_v1_rr1.ogg",
+"nota": 79,
+"vel": 1,
+"oye": 0.0991,
+"pico": 0.0327,
+"rms": 0.00187,
+"cents": -1.5
+},
+{
+"archivo": "violas_trem/Violas_trem_G4_v2_rr1.ogg",
+"nota": 79,
+"vel": 2,
+"oye": 0.1862,
+"pico": 0.5774,
+"rms": 0.16304,
+"cents": 2.4
+}
+],
+"chelos": [
+{
+"archivo": "chelos/susvib_A2_v1_1.ogg",
+"nota": 57,
+"vel": 1,
+"oye": 0.2808,
+"pico": 0.0638,
+"rms": 0.01049,
+"cents": -1.1
+},
+{
+"archivo": "chelos/susvib_A2_v3_1.ogg",
+"nota": 57,
+"vel": 3,
+"oye": 0.0746,
+"pico": 0.5146,
+"rms": 0.11242,
+"cents": -1.7
+},
+{
+"archivo": "chelos/susvib_B1_v1_1.ogg",
+"nota": 47,
+"vel": 1,
+"oye": 0.2786,
+"pico": 0.1009,
+"rms": 0.01301,
+"cents": 2.5
+},
+{
+"archivo": "chelos/susvib_B1_v3_1.ogg",
+"nota": 47,
+"vel": 3,
+"oye": 0.114,
+"pico": 0.5812,
+"rms": 0.16601,
+"cents": -1.1
+},
+{
+"archivo": "chelos/susvib_B3_v1_1.ogg",
+"nota": 71,
+"vel": 1,
+"oye": 0.0596,
+"pico": 0.067,
+"rms": 0.00862,
+"cents": 1.6
+},
+{
+"archivo": "chelos/susvib_B3_v3_1.ogg",
+"nota": 71,
+"vel": 3,
+"oye": 0.0296,
+"pico": 0.4005,
+"rms": 0.07163,
+"cents": 4.6
+},
+{
+"archivo": "chelos/susvib_C1_v1_1.ogg",
+"nota": 36,
+"vel": 1,
+"oye": 0.0764,
+"pico": 0.1424,
+"rms": 0.00612,
+"cents": 3.6
+},
+{
+"archivo": "chelos/susvib_C1_v3_1.ogg",
+"nota": 36,
+"vel": 3,
+"oye": 0.0978,
+"pico": 0.6992,
+"rms": 0.10998,
+"cents": -0.2
+},
+{
+"archivo": "chelos/susvib_C3_v1_1.ogg",
+"nota": 60,
+"vel": 1,
+"oye": 0.152,
+"pico": 0.0881,
+"rms": 0.01005,
+"cents": 4.9
+},
+{
+"archivo": "chelos/susvib_C3_v3_1.ogg",
+"nota": 60,
+"vel": 3,
+"oye": 0.0428,
+"pico": 0.5336,
+"rms": 0.11994,
+"cents": -0.9
+},
+{
+"archivo": "chelos/susvib_D2_v1_1.ogg",
+"nota": 50,
+"vel": 1,
+"oye": 0.1638,
+"pico": 0.1087,
+"rms": 0.00752,
+"cents": 3.8
+},
+{
+"archivo": "chelos/susvib_D2_v3_1.ogg",
+"nota": 50,
+"vel": 3,
+"oye": 0.0571,
+"pico": 0.6465,
+"rms": 0.19246,
+"cents": -1.6
+},
+{
+"archivo": "chelos/susvib_D4_v1_1.ogg",
+"nota": 74,
+"vel": 1,
+"oye": 0.248,
+"pico": 0.056,
+"rms": 0.00544,
+"cents": -1.5
+},
+{
+"archivo": "chelos/susvib_D4_v3_1.ogg",
+"nota": 74,
+"vel": 3,
+"oye": 0.1019,
+"pico": 0.3477,
+"rms": 0.07989,
+"cents": 1.4
+},
+{
+"archivo": "chelos/susvib_E1_v1_1.ogg",
+"nota": 40,
+"vel": 1,
+"oye": 0.0747,
+"pico": 0.0577,
+"rms": 0.0062,
+"cents": 0.8
+},
+{
+"archivo": "chelos/susvib_E1_v1_2.ogg",
+"nota": 40,
+"vel": 1,
+"oye": 0.2639,
+"pico": 0.0686,
+"rms": 0.00613,
+"cents": -0.9
+},
+{
+"archivo": "chelos/susvib_E1_v3_1.ogg",
+"nota": 40,
+"vel": 3,
+"oye": 0.0576,
+"pico": 0.5983,
+"rms": 0.11551,
+"cents": -3.9
+},
+{
+"archivo": "chelos/susvib_E3_v1_1.ogg",
+"nota": 64,
+"vel": 1,
+"oye": 0.0837,
+"pico": 0.1039,
+"rms": 0.01582,
+"cents": -1.4
+},
+{
+"archivo": "chelos/susvib_E3_v3_1.ogg",
+"nota": 64,
+"vel": 3,
+"oye": 0.0776,
+"pico": 0.6889,
+"rms": 0.14833,
+"cents": -0.9
+},
+{
+"archivo": "chelos/susvib_F2_v1_1.ogg",
+"nota": 53,
+"vel": 1,
+"oye": 0.2153,
+"pico": 0.081,
+"rms": 0.00822,
+"cents": 3.6
+},
+{
+"archivo": "chelos/susvib_F2_v3_1.ogg",
+"nota": 53,
+"vel": 3,
+"oye": 0.0581,
+"pico": 0.5351,
+"rms": 0.09509,
+"cents": 1.5
+},
+{
+"archivo": "chelos/susvib_F4_v1_1.ogg",
+"nota": 77,
+"vel": 1,
+"oye": 0.178,
+"pico": 0.0593,
+"rms": 0.00418,
+"cents": 4.7
+},
+{
+"archivo": "chelos/susvib_F4_v3_1.ogg",
+"nota": 77,
+"vel": 3,
+"oye": 0.0788,
+"pico": 0.327,
+"rms": 0.06601,
+"cents": -0.0
+},
+{
+"archivo": "chelos/susvib_G1_v1_1.ogg",
+"nota": 43,
+"vel": 1,
+"oye": 0.1802,
+"pico": 0.1093,
+"rms": 0.01367,
+"cents": -6.7
+},
+{
+"archivo": "chelos/susvib_G1_v3_1.ogg",
+"nota": 43,
+"vel": 3,
+"oye": 0.0651,
+"pico": 0.5687,
+"rms": 0.16472,
+"cents": -1.7
+},
+{
+"archivo": "chelos/susvib_G3_v1_1.ogg",
+"nota": 67,
+"vel": 1,
+"oye": 0.0495,
+"pico": 0.0829,
+"rms": 0.01003,
+"cents": 7.3
+},
+{
+"archivo": "chelos/susvib_G3_v3_1.ogg",
+"nota": 67,
+"vel": 3,
+"oye": 0.0576,
+"pico": 0.5298,
+"rms": 0.13258,
+"cents": -2.4
+}
+],
+"chelos_spic": [
+{
+"archivo": "chelos_spic/spic_A2_v1_RR1.ogg",
+"nota": 57,
+"vel": 1,
+"oye": 0.0655,
+"pico": 0.0603,
+"rms": 0.01515,
+"cents": 2.1
+},
+{
+"archivo": "chelos_spic/spic_A2_v1_RR2.ogg",
+"nota": 57,
+"vel": 1,
+"oye": 0.0393,
+"pico": 0.0877,
+"rms": 0.0208,
+"cents": -3.6
+},
+{
+"archivo": "chelos_spic/spic_A2_v2_RR1.ogg",
+"nota": 57,
+"vel": 2,
+"oye": 0.0955,
+"pico": 0.4726,
+"rms": 0.1039,
+"cents": 4.2
+},
+{
+"archivo": "chelos_spic/spic_A2_v2_RR2.ogg",
+"nota": 57,
+"vel": 2,
+"oye": 0.0695,
+"pico": 0.4933,
+"rms": 0.13159,
+"cents": 2.3
+},
+{
+"archivo": "chelos_spic/spic_B1_v1_RR1.ogg",
+"nota": 47,
+"vel": 1,
+"oye": 0.0592,
+"pico": 0.0834,
+"rms": 0.01817,
+"cents": -2.7
+},
+{
+"archivo": "chelos_spic/spic_B1_v1_RR2.ogg",
+"nota": 47,
+"vel": 1,
+"oye": 0.0642,
+"pico": 0.0842,
+"rms": 0.0199,
+"cents": 2.2
+},
+{
+"archivo": "chelos_spic/spic_B1_v2_RR1.ogg",
+"nota": 47,
+"vel": 2,
+"oye": 0.0413,
+"pico": 0.2916,
+"rms": 0.06016,
+"cents": 9.2
+},
+{
+"archivo": "chelos_spic/spic_B1_v2_RR2.ogg",
+"nota": 47,
+"vel": 2,
+"oye": 0.0538,
+"pico": 0.291,
+"rms": 0.07057,
+"cents": 3.9
+},
+{
+"archivo": "chelos_spic/spic_B3_v1_RR1.ogg",
+"nota": 71,
+"vel": 1,
+"oye": 0.0465,
+"pico": 0.0859,
+"rms": 0.01674,
+"cents": -0.8
+},
+{
+"archivo": "chelos_spic/spic_B3_v1_RR2.ogg",
+"nota": 71,
+"vel": 1,
+"oye": 0.0644,
+"pico": 0.0898,
+"rms": 0.01696,
+"cents": 5.7
+},
+{
+"archivo": "chelos_spic/spic_B3_v2_RR1.ogg",
+"nota": 71,
+"vel": 2,
+"oye": 0.0829,
+"pico": 0.352,
+"rms": 0.08832,
+"cents": -3.4
+},
+{
+"archivo": "chelos_spic/spic_B3_v2_RR2.ogg",
+"nota": 71,
+"vel": 2,
+"oye": 0.0851,
+"pico": 0.3681,
+"rms": 0.06701,
+"cents": 3.3
+},
+{
+"archivo": "chelos_spic/spic_C1_v1_RR1.ogg",
+"nota": 36,
+"vel": 1,
+"oye": 0.0548,
+"pico": 0.0648,
+"rms": 0.01753,
+"cents": 6.5
+},
+{
+"archivo": "chelos_spic/spic_C1_v1_RR2.ogg",
+"nota": 36,
+"vel": 1,
+"oye": 0.0535,
+"pico": 0.0876,
+"rms": 0.01922,
+"cents": 3.1
+},
+{
+"archivo": "chelos_spic/spic_C1_v2_RR1.ogg",
+"nota": 36,
+"vel": 2,
+"oye": 0.0425,
+"pico": 0.4006,
+"rms": 0.10289,
+"cents": 6.0
+},
+{
+"archivo": "chelos_spic/spic_C1_v2_RR2.ogg",
+"nota": 36,
+"vel": 2,
+"oye": 0.0371,
+"pico": 0.4458,
+"rms": 0.10843,
+"cents": 2.3
+},
+{
+"archivo": "chelos_spic/spic_C3_v1_RR1.ogg",
+"nota": 60,
+"vel": 1,
+"oye": 0.0431,
+"pico": 0.1115,
+"rms": 0.01665,
+"cents": 1.8
+},
+{
+"archivo": "chelos_spic/spic_C3_v1_RR2.ogg",
+"nota": 60,
+"vel": 1,
+"oye": 0.0709,
+"pico": 0.1197,
+"rms": 0.02317,
+"cents": 2.8
+},
+{
+"archivo": "chelos_spic/spic_C3_v2_RR1.ogg",
+"nota": 60,
+"vel": 2,
+"oye": 0.0684,
+"pico": 0.3149,
+"rms": 0.05674,
+"cents": 15.1
+},
+{
+"archivo": "chelos_spic/spic_C3_v2_RR2.ogg",
+"nota": 60,
+"vel": 2,
+"oye": 0.0654,
+"pico": 0.316,
+"rms": 0.06542,
+"cents": 10.4
+},
+{
+"archivo": "chelos_spic/spic_D2_v1_RR1.ogg",
+"nota": 50,
+"vel": 1,
+"oye": 0.0375,
+"pico": 0.08,
+"rms": 0.01727,
+"cents": -0.9
+},
+{
+"archivo": "chelos_spic/spic_D2_v1_RR2.ogg",
+"nota": 50,
+"vel": 1,
+"oye": 0.0617,
+"pico": 0.0941,
+"rms": 0.01786,
+"cents": -6.4
+},
+{
+"archivo": "chelos_spic/spic_D2_v2_RR1.ogg",
+"nota": 50,
+"vel": 2,
+"oye": 0.0665,
+"pico": 0.3821,
+"rms": 0.08341,
+"cents": 0.5
+},
+{
+"archivo": "chelos_spic/spic_D2_v2_RR2.ogg",
+"nota": 50,
+"vel": 2,
+"oye": 0.0537,
+"pico": 0.4185,
+"rms": 0.07811,
+"cents": -2.1
+},
+{
+"archivo": "chelos_spic/spic_D4_v1_RR1.ogg",
+"nota": 74,
+"vel": 1,
+"oye": 0.0604,
+"pico": 0.0748,
+"rms": 0.01021,
+"cents": 3.1
+},
+{
+"archivo": "chelos_spic/spic_D4_v1_RR2.ogg",
+"nota": 74,
+"vel": 1,
+"oye": 0.0389,
+"pico": 0.0825,
+"rms": 0.01227,
+"cents": 8.9
+},
+{
+"archivo": "chelos_spic/spic_D4_v2_RR1.ogg",
+"nota": 74,
+"vel": 2,
+"oye": 0.0355,
+"pico": 0.3634,
+"rms": 0.05239,
+"cents": 6.1
+},
+{
+"archivo": "chelos_spic/spic_D4_v2_RR2.ogg",
+"nota": 74,
+"vel": 2,
+"oye": 0.0456,
+"pico": 0.4286,
+"rms": 0.05287,
+"cents": -0.9
+},
+{
+"archivo": "chelos_spic/spic_E1_v1_RR1.ogg",
+"nota": 40,
+"vel": 1,
+"oye": 0.0369,
+"pico": 0.069,
+"rms": 0.01207,
+"cents": 6.3
+},
+{
+"archivo": "chelos_spic/spic_E1_v1_RR2.ogg",
+"nota": 40,
+"vel": 1,
+"oye": 0.058,
+"pico": 0.0863,
+"rms": 0.01202,
+"cents": 5.5
+},
+{
+"archivo": "chelos_spic/spic_E1_v2_RR1.ogg",
+"nota": 40,
+"vel": 2,
+"oye": 0.0399,
+"pico": 0.3258,
+"rms": 0.0566,
+"cents": -3.8
+},
+{
+"archivo": "chelos_spic/spic_E1_v2_RR2.ogg",
+"nota": 40,
+"vel": 2,
+"oye": 0.0399,
+"pico": 0.3662,
+"rms": 0.06399,
+"cents": 9.3
+},
+{
+"archivo": "chelos_spic/spic_E3_v1_RR1.ogg",
+"nota": 64,
+"vel": 1,
+"oye": 0.0337,
+"pico": 0.0717,
+"rms": 0.01248,
+"cents": -2.9
+},
+{
+"archivo": "chelos_spic/spic_E3_v1_RR2.ogg",
+"nota": 64,
+"vel": 1,
+"oye": 0.0325,
+"pico": 0.0733,
+"rms": 0.01439,
+"cents": 1.8
+},
+{
+"archivo": "chelos_spic/spic_E3_v2_RR1.ogg",
+"nota": 64,
+"vel": 2,
+"oye": 0.0513,
+"pico": 0.3207,
+"rms": 0.07478,
+"cents": -2.6
+},
+{
+"archivo": "chelos_spic/spic_E3_v2_RR2.ogg",
+"nota": 64,
+"vel": 2,
+"oye": 0.0941,
+"pico": 0.3485,
+"rms": 0.08569,
+"cents": 4.5
+},
+{
+"archivo": "chelos_spic/spic_F2_v1_RR1.ogg",
+"nota": 53,
+"vel": 1,
+"oye": 0.0566,
+"pico": 0.1012,
+"rms": 0.01765,
+"cents": 4.0
+},
+{
+"archivo": "chelos_spic/spic_F2_v1_RR2.ogg",
+"nota": 53,
+"vel": 1,
+"oye": 0.0663,
+"pico": 0.1001,
+"rms": 0.0149,
+"cents": 5.6
+},
+{
+"archivo": "chelos_spic/spic_F2_v2_RR1.ogg",
+"nota": 53,
+"vel": 2,
+"oye": 0.0745,
+"pico": 0.395,
+"rms": 0.06792,
+"cents": 2.6
+},
+{
+"archivo": "chelos_spic/spic_F2_v2_RR2.ogg",
+"nota": 53,
+"vel": 2,
+"oye": 0.0592,
+"pico": 0.4042,
+"rms": 0.05955,
+"cents": 2.9
+},
+{
+"archivo": "chelos_spic/spic_F4_v1_RR1.ogg",
+"nota": 77,
+"vel": 1,
+"oye": 0.0364,
+"pico": 0.0844,
+"rms": 0.014,
+"cents": 6.9
+},
+{
+"archivo": "chelos_spic/spic_F4_v1_RR2.ogg",
+"nota": 77,
+"vel": 1,
+"oye": 0.008,
+"pico": 0.1083,
+"rms": 0.0126,
+"cents": -0.5
+},
+{
+"archivo": "chelos_spic/spic_F4_v2_RR1.ogg",
+"nota": 77,
+"vel": 2,
+"oye": 0.0487,
+"pico": 0.2909,
+"rms": 0.04456,
+"cents": 4.5
+},
+{
+"archivo": "chelos_spic/spic_F4_v2_RR2.ogg",
+"nota": 77,
+"vel": 2,
+"oye": 0.0601,
+"pico": 0.3338,
+"rms": 0.0574,
+"cents": 2.9
+},
+{
+"archivo": "chelos_spic/spic_G1_v1_RR1.ogg",
+"nota": 43,
+"vel": 1,
+"oye": 0.0271,
+"pico": 0.0763,
+"rms": 0.01749,
+"cents": 12.6
+},
+{
+"archivo": "chelos_spic/spic_G1_v1_RR2.ogg",
+"nota": 43,
+"vel": 1,
+"oye": 0.0454,
+"pico": 0.0721,
+"rms": 0.01721,
+"cents": -2.2
+},
+{
+"archivo": "chelos_spic/spic_G1_v2_RR1.ogg",
+"nota": 43,
+"vel": 2,
+"oye": 0.0368,
+"pico": 0.2615,
+"rms": 0.05863,
+"cents": -0.7
+},
+{
+"archivo": "chelos_spic/spic_G1_v2_RR2.ogg",
+"nota": 43,
+"vel": 2,
+"oye": 0.0612,
+"pico": 0.3487,
+"rms": 0.0707,
+"cents": 1.0
+},
+{
+"archivo": "chelos_spic/spic_G3_v1_RR1.ogg",
+"nota": 67,
+"vel": 1,
+"oye": 0.0521,
+"pico": 0.1448,
+"rms": 0.02868,
+"cents": -4.3
+},
+{
+"archivo": "chelos_spic/spic_G3_v1_RR2.ogg",
+"nota": 67,
+"vel": 1,
+"oye": 0.0638,
+"pico": 0.1471,
+"rms": 0.02531,
+"cents": -1.5
+},
+{
+"archivo": "chelos_spic/spic_G3_v2_RR1.ogg",
+"nota": 67,
+"vel": 2,
+"oye": 0.0864,
+"pico": 0.5092,
+"rms": 0.11664,
+"cents": -11.3
+},
+{
+"archivo": "chelos_spic/spic_G3_v2_RR2.ogg",
+"nota": 67,
+"vel": 2,
+"oye": 0.0924,
+"pico": 0.5169,
+"rms": 0.10683,
+"cents": -6.4
+}
+],
+"chelos_pizz": [
+{
+"archivo": "chelos_pizz/pizzT_A2_v1_RR1.ogg",
+"nota": 57,
+"vel": 1,
+"oye": 0.0376,
+"pico": 0.1046,
+"rms": 0.02806,
+"cents": 5.8
+},
+{
+"archivo": "chelos_pizz/pizzT_A2_v1_RR2.ogg",
+"nota": 57,
+"vel": 1,
+"oye": 0.0473,
+"pico": 0.1065,
+"rms": 0.0283,
+"cents": -1.4
+},
+{
+"archivo": "chelos_pizz/pizzT_A2_v2_RR1.ogg",
+"nota": 57,
+"vel": 2,
+"oye": 0.0154,
+"pico": 0.2731,
+"rms": 0.05597,
+"cents": 0.5
+},
+{
+"archivo": "chelos_pizz/pizzT_A2_v2_RR2.ogg",
+"nota": 57,
+"vel": 2,
+"oye": 0.0246,
+"pico": 0.3194,
+"rms": 0.08234,
+"cents": 2.7
+},
+{
+"archivo": "chelos_pizz/pizzT_B1_v1_RR1.ogg",
+"nota": 47,
+"vel": 1,
+"oye": 0.0147,
+"pico": 0.0748,
+"rms": 0.01937,
+"cents": -12.0
+},
+{
+"archivo": "chelos_pizz/pizzT_B1_v1_RR2.ogg",
+"nota": 47,
+"vel": 1,
+"oye": 0.0487,
+"pico": 0.0534,
+"rms": 0.01747,
+"cents": -3.0
+},
+{
+"archivo": "chelos_pizz/pizzT_B1_v2_RR1.ogg",
+"nota": 47,
+"vel": 2,
+"oye": 0.0254,
+"pico": 0.2244,
+"rms": 0.04914,
+"cents": -6.0
+},
+{
+"archivo": "chelos_pizz/pizzT_B1_v2_RR2.ogg",
+"nota": 47,
+"vel": 2,
+"oye": 0.0255,
+"pico": 0.2135,
+"rms": 0.05009,
+"cents": -8.9
+},
+{
+"archivo": "chelos_pizz/pizzT_B3_v1_RR1.ogg",
+"nota": 71,
+"vel": 1,
+"oye": 0.0846,
+"pico": 0.0439,
+"rms": 0.00986,
+"cents": -1.2
+},
+{
+"archivo": "chelos_pizz/pizzT_B3_v1_RR2.ogg",
+"nota": 71,
+"vel": 1,
+"oye": 0.0351,
+"pico": 0.0806,
+"rms": 0.0162,
+"cents": -0.3
+},
+{
+"archivo": "chelos_pizz/pizzT_B3_v2_RR1.ogg",
+"nota": 71,
+"vel": 2,
+"oye": 0.047,
+"pico": 0.1647,
+"rms": 0.02479,
+"cents": 2.3
+},
+{
+"archivo": "chelos_pizz/pizzT_B3_v2_RR2.ogg",
+"nota": 71,
+"vel": 2,
+"oye": 0.0443,
+"pico": 0.3141,
+"rms": 0.04801,
+"cents": 8.4
+},
+{
+"archivo": "chelos_pizz/pizzT_C1_v1_RR1.ogg",
+"nota": 36,
+"vel": 1,
+"oye": 0.0379,
+"pico": 0.0729,
+"rms": 0.01617,
+"cents": 1.9
+},
+{
+"archivo": "chelos_pizz/pizzT_C1_v1_RR2.ogg",
+"nota": 36,
+"vel": 1,
+"oye": 0.0383,
+"pico": 0.0704,
+"rms": 0.01491,
+"cents": -2.8
+},
+{
+"archivo": "chelos_pizz/pizzT_C1_v2_RR1.ogg",
+"nota": 36,
+"vel": 2,
+"oye": 0.0223,
+"pico": 0.2439,
+"rms": 0.06671,
+"cents": -2.0
+},
+{
+"archivo": "chelos_pizz/pizzT_C1_v2_RR2.ogg",
+"nota": 36,
+"vel": 2,
+"oye": 0.0356,
+"pico": 0.2836,
+"rms": 0.04686,
+"cents": -0.1
+},
+{
+"archivo": "chelos_pizz/pizzT_C3_v1_RR1.ogg",
+"nota": 60,
+"vel": 1,
+"oye": 0.0518,
+"pico": 0.1032,
+"rms": 0.02225,
+"cents": 12.1
+},
+{
+"archivo": "chelos_pizz/pizzT_C3_v1_RR2.ogg",
+"nota": 60,
+"vel": 1,
+"oye": 0.0508,
+"pico": 0.1396,
+"rms": 0.02829,
+"cents": 8.4
+},
+{
+"archivo": "chelos_pizz/pizzT_C3_v2_RR1.ogg",
+"nota": 60,
+"vel": 2,
+"oye": 0.0426,
+"pico": 0.4067,
+"rms": 0.0717,
+"cents": 2.9
+},
+{
+"archivo": "chelos_pizz/pizzT_C3_v2_RR2.ogg",
+"nota": 60,
+"vel": 2,
+"oye": 0.0513,
+"pico": 0.4152,
+"rms": 0.05681,
+"cents": 0.0
+},
+{
+"archivo": "chelos_pizz/pizzT_D2_v1_RR1.ogg",
+"nota": 50,
+"vel": 1,
+"oye": 0.0199,
+"pico": 0.0456,
+"rms": 0.00883,
+"cents": 3.3
+},
+{
+"archivo": "chelos_pizz/pizzT_D2_v1_RR2.ogg",
+"nota": 50,
+"vel": 1,
+"oye": 0.0196,
+"pico": 0.1277,
+"rms": 0.02697,
+"cents": -3.8
+},
+{
+"archivo": "chelos_pizz/pizzT_D2_v2_RR1.ogg",
+"nota": 50,
+"vel": 2,
+"oye": 0.03,
+"pico": 0.4126,
+"rms": 0.07078,
+"cents": -1.3
+},
+{
+"archivo": "chelos_pizz/pizzT_D2_v2_RR2.ogg",
+"nota": 50,
+"vel": 2,
+"oye": 0.0321,
+"pico": 0.2243,
+"rms": 0.03282,
+"cents": 0.6
+},
+{
+"archivo": "chelos_pizz/pizzT_D4_v1_RR1.ogg",
+"nota": 74,
+"vel": 1,
+"oye": 0.0346,
+"pico": 0.0688,
+"rms": 0.01147,
+"cents": 0.0
+},
+{
+"archivo": "chelos_pizz/pizzT_D4_v1_RR2.ogg",
+"nota": 74,
+"vel": 1,
+"oye": 0.0174,
+"pico": 0.119,
+"rms": 0.01418,
+"cents": 42.8
+},
+{
+"archivo": "chelos_pizz/pizzT_D4_v2_RR1.ogg",
+"nota": 74,
+"vel": 2,
+"oye": 0.0171,
+"pico": 0.252,
+"rms": 0.04048,
+"cents": 21.3
+},
+{
+"archivo": "chelos_pizz/pizzT_D4_v2_RR2.ogg",
+"nota": 74,
+"vel": 2,
+"oye": 0.0298,
+"pico": 0.3212,
+"rms": 0.0445,
+"cents": 11.3
+},
+{
+"archivo": "chelos_pizz/pizzT_E1_v1_RR1.ogg",
+"nota": 40,
+"vel": 1,
+"oye": 0.075,
+"pico": 0.0423,
+"rms": 0.00832,
+"cents": 25.4
+},
+{
+"archivo": "chelos_pizz/pizzT_E1_v1_RR2.ogg",
+"nota": 40,
+"vel": 1,
+"oye": 0.029,
+"pico": 0.0467,
+"rms": 0.01213,
+"cents": 30.2
+},
+{
+"archivo": "chelos_pizz/pizzT_E1_v2_RR1.ogg",
+"nota": 40,
+"vel": 2,
+"oye": 0.0245,
+"pico": 0.1438,
+"rms": 0.02664,
+"cents": 4.5
+},
+{
+"archivo": "chelos_pizz/pizzT_E1_v2_RR2.ogg",
+"nota": 40,
+"vel": 2,
+"oye": 0.0238,
+"pico": 0.1481,
+"rms": 0.0297,
+"cents": 8.5
+},
+{
+"archivo": "chelos_pizz/pizzT_E3_v1_RR1.ogg",
+"nota": 64,
+"vel": 1,
+"oye": 0.0198,
+"pico": 0.1034,
+"rms": 0.01805,
+"cents": 0.8
+},
+{
+"archivo": "chelos_pizz/pizzT_E3_v1_RR2.ogg",
+"nota": 64,
+"vel": 1,
+"oye": 0.0267,
+"pico": 0.2745,
+"rms": 0.03381,
+"cents": 0.0
+},
+{
+"archivo": "chelos_pizz/pizzT_E3_v2_RR1.ogg",
+"nota": 64,
+"vel": 2,
+"oye": 0.0139,
+"pico": 0.3401,
+"rms": 0.05891,
+"cents": 1.2
+},
+{
+"archivo": "chelos_pizz/pizzT_E3_v2_RR2.ogg",
+"nota": 64,
+"vel": 2,
+"oye": 0.0187,
+"pico": 0.4038,
+"rms": 0.07159,
+"cents": 2.4
+},
+{
+"archivo": "chelos_pizz/pizzT_F2_v1_RR1.ogg",
+"nota": 53,
+"vel": 1,
+"oye": 0.0158,
+"pico": 0.0792,
+"rms": 0.01877,
+"cents": -3.6
+},
+{
+"archivo": "chelos_pizz/pizzT_F2_v1_RR2.ogg",
+"nota": 53,
+"vel": 1,
+"oye": 0.08,
+"pico": 0.0817,
+"rms": 0.01256,
+"cents": 11.3
+},
+{
+"archivo": "chelos_pizz/pizzT_F2_v2_RR1.ogg",
+"nota": 53,
+"vel": 2,
+"oye": 0.0157,
+"pico": 0.2473,
+"rms": 0.05229,
+"cents": 2.3
+},
+{
+"archivo": "chelos_pizz/pizzT_F2_v2_RR2.ogg",
+"nota": 53,
+"vel": 2,
+"oye": 0.0274,
+"pico": 0.2579,
+"rms": 0.04487,
+"cents": 11.7
+},
+{
+"archivo": "chelos_pizz/pizzT_F4_v1_RR1.ogg",
+"nota": 77,
+"vel": 1,
+"oye": 0.0144,
+"pico": 0.0514,
+"rms": 0.00607,
+"cents": 28.5
+},
+{
+"archivo": "chelos_pizz/pizzT_F4_v1_RR2.ogg",
+"nota": 77,
+"vel": 1,
+"oye": 0.0124,
+"pico": 0.1627,
+"rms": 0.01867,
+"cents": 16.5
+},
+{
+"archivo": "chelos_pizz/pizzT_F4_v2_RR1.ogg",
+"nota": 77,
+"vel": 2,
+"oye": 0.0288,
+"pico": 0.3802,
+"rms": 0.05037,
+"cents": 11.5
+},
+{
+"archivo": "chelos_pizz/pizzT_F4_v2_RR2.ogg",
+"nota": 77,
+"vel": 2,
+"oye": 0.0219,
+"pico": 0.387,
+"rms": 0.04571,
+"cents": 28.3
+},
+{
+"archivo": "chelos_pizz/pizzT_G1_v1_RR1.ogg",
+"nota": 43,
+"vel": 1,
+"oye": 0.029,
+"pico": 0.0923,
+"rms": 0.02593,
+"cents": -7.6
+},
+{
+"archivo": "chelos_pizz/pizzT_G1_v1_RR2.ogg",
+"nota": 43,
+"vel": 1,
+"oye": 0.0628,
+"pico": 0.123,
+"rms": 0.03297,
+"cents": -37.4
+},
+{
+"archivo": "chelos_pizz/pizzT_G1_v2_RR1.ogg",
+"nota": 43,
+"vel": 2,
+"oye": 0.0378,
+"pico": 0.2271,
+"rms": 0.06342,
+"cents": -5.3
+},
+{
+"archivo": "chelos_pizz/pizzT_G1_v2_RR2.ogg",
+"nota": 43,
+"vel": 2,
+"oye": 0.0237,
+"pico": 0.158,
+"rms": 0.03196,
+"cents": -8.8
+},
+{
+"archivo": "chelos_pizz/pizzT_G3_v1_RR1.ogg",
+"nota": 67,
+"vel": 1,
+"oye": 0.0144,
+"pico": 0.1133,
+"rms": 0.02681,
+"cents": -2.5
+},
+{
+"archivo": "chelos_pizz/pizzT_G3_v1_RR2.ogg",
+"nota": 67,
+"vel": 1,
+"oye": 0.0266,
+"pico": 0.1754,
+"rms": 0.04857,
+"cents": 0.3
+},
+{
+"archivo": "chelos_pizz/pizzT_G3_v2_RR1.ogg",
+"nota": 67,
+"vel": 2,
+"oye": 0.0286,
+"pico": 0.2589,
+"rms": 0.05954,
+"cents": 1.3
+},
+{
+"archivo": "chelos_pizz/pizzT_G3_v2_RR2.ogg",
+"nota": 67,
+"vel": 2,
+"oye": 0.0268,
+"pico": 0.3629,
+"rms": 0.07123,
+"cents": 1.9
+}
+],
+"chelos_trem": [
+{
+"archivo": "chelos_trem/trem_A2_v1_1.ogg",
+"nota": 57,
+"vel": 1,
+"oye": 0.1523,
+"pico": 0.0232,
+"rms": 0.0041,
+"cents": -1.6
+},
+{
+"archivo": "chelos_trem/trem_A2_v2_1.ogg",
+"nota": 57,
+"vel": 2,
+"oye": 0.1334,
+"pico": 0.9118,
+"rms": 0.19033,
+"cents": -0.7
+},
+{
+"archivo": "chelos_trem/trem_B1_v1_1.ogg",
+"nota": 47,
+"vel": 1,
+"oye": 0.1329,
+"pico": 0.0344,
+"rms": 0.00481,
+"cents": 2.2
+},
+{
+"archivo": "chelos_trem/trem_B2_v2_1.ogg",
+"nota": 59,
+"vel": 2,
+"oye": 0.0605,
+"pico": 0.6833,
+"rms": 0.16673,
+"cents": 19.3
+},
+{
+"archivo": "chelos_trem/trem_B3_v1_1.ogg",
+"nota": 71,
+"vel": 1,
+"oye": 0.146,
+"pico": 0.0152,
+"rms": 0.00305,
+"cents": -2.1
+},
+{
+"archivo": "chelos_trem/trem_B3_v2_1.ogg",
+"nota": 71,
+"vel": 2,
+"oye": 0.1061,
+"pico": 0.6552,
+"rms": 0.14392,
+"cents": -0.1
+},
+{
+"archivo": "chelos_trem/trem_C1_v2_1.ogg",
+"nota": 36,
+"vel": 2,
+"oye": 0.1298,
+"pico": 1.0002,
+"rms": 0.34732,
+"cents": -4.9
+},
+{
+"archivo": "chelos_trem/trem_C3_v1_1.ogg",
+"nota": 60,
+"vel": 1,
+"oye": 0.1346,
+"pico": 0.0263,
+"rms": 0.00538,
+"cents": -0.4
+},
+{
+"archivo": "chelos_trem/trem_C3_v2_1.ogg",
+"nota": 60,
+"vel": 2,
+"oye": 0.1204,
+"pico": 0.9759,
+"rms": 0.22357,
+"cents": -3.3
+},
+{
+"archivo": "chelos_trem/trem_D2_v1_1.ogg",
+"nota": 50,
+"vel": 1,
+"oye": 0.1093,
+"pico": 0.02,
+"rms": 0.00432,
+"cents": -15.0
+},
+{
+"archivo": "chelos_trem/trem_D2_v2_1.ogg",
+"nota": 50,
+"vel": 2,
+"oye": 0.1319,
+"pico": 1.0042,
+"rms": 0.29766,
+"cents": 1.8
+},
+{
+"archivo": "chelos_trem/trem_D4_v1_1.ogg",
+"nota": 74,
+"vel": 1,
+"oye": 0.0352,
+"pico": 0.0102,
+"rms": 0.00208,
+"cents": -4.3
+},
+{
+"archivo": "chelos_trem/trem_D4_v2_1.ogg",
+"nota": 74,
+"vel": 2,
+"oye": 0.1292,
+"pico": 0.6858,
+"rms": 0.1401,
+"cents": -6.2
+},
+{
+"archivo": "chelos_trem/trem_E1_v1_1.ogg",
+"nota": 40,
+"vel": 1,
+"oye": 0.0516,
+"pico": 0.0098,
+"rms": 0.00152,
+"cents": 15.8
+},
+{
+"archivo": "chelos_trem/trem_E1_v2_1.ogg",
+"nota": 40,
+"vel": 2,
+"oye": 0.0821,
+"pico": 0.7175,
+"rms": 0.15525,
+"cents": 1.1
+},
+{
+"archivo": "chelos_trem/trem_E3_v1_1.ogg",
+"nota": 64,
+"vel": 1,
+"oye": 0.0953,
+"pico": 0.0279,
+"rms": 0.00752,
+"cents": 1.9
+},
+{
+"archivo": "chelos_trem/trem_E3_v2_1.ogg",
+"nota": 64,
+"vel": 2,
+"oye": 0.0698,
+"pico": 0.9443,
+"rms": 0.27958,
+"cents": -0.3
+},
+{
+"archivo": "chelos_trem/trem_F2_v1_1.ogg",
+"nota": 53,
+"vel": 1,
+"oye": 0.0945,
+"pico": 0.0314,
+"rms": 0.00711,
+"cents": -1.2
+},
+{
+"archivo": "chelos_trem/trem_F2_v2_1.ogg",
+"nota": 53,
+"vel": 2,
+"oye": 0.1017,
+"pico": 0.6776,
+"rms": 0.18501,
+"cents": -2.0
+},
+{
+"archivo": "chelos_trem/trem_F4_v1_1.ogg",
+"nota": 77,
+"vel": 1,
+"oye": 0.1255,
+"pico": 0.0176,
+"rms": 0.0044,
+"cents": -9.1
+},
+{
+"archivo": "chelos_trem/trem_F4_v2_1.ogg",
+"nota": 77,
+"vel": 2,
+"oye": 0.148,
+"pico": 0.6667,
+"rms": 0.13434,
+"cents": -7.1
+},
+{
+"archivo": "chelos_trem/trem_G1_v1_1.ogg",
+"nota": 43,
+"vel": 1,
+"oye": 0.0659,
+"pico": 0.021,
+"rms": 0.00468,
+"cents": -3.0
+},
+{
+"archivo": "chelos_trem/trem_G1_v2_1.ogg",
+"nota": 43,
+"vel": 2,
+"oye": 0.115,
+"pico": 0.9725,
+"rms": 0.2533,
+"cents": -0.2
+},
+{
+"archivo": "chelos_trem/trem_G3_v1_1.ogg",
+"nota": 67,
+"vel": 1,
+"oye": 0.1405,
+"pico": 0.0145,
+"rms": 0.00225,
+"cents": -0.4
+},
+{
+"archivo": "chelos_trem/trem_G3_v2_1.ogg",
+"nota": 67,
+"vel": 2,
+"oye": 0.169,
+"pico": 0.8885,
+"rms": 0.18308,
+"cents": -7.1
+}
+],
+"bajos": [
+{
+"archivo": "bajos/BKCtbss_SusVib_A_0_v1_rr1.ogg",
+"nota": 34,
+"vel": 1,
+"oye": 0.1571,
+"pico": 0.0421,
+"rms": 0.01201,
+"cents": -3.4
+},
+{
+"archivo": "bajos/BKCtbss_SusVib_A_0_v3_rr1.ogg",
+"nota": 34,
+"vel": 3,
+"oye": 0.0661,
+"pico": 0.1401,
+"rms": 0.03894,
+"cents": 0.8
+},
+{
+"archivo": "bajos/BKCtbss_SusVib_A1_v1_rr1.ogg",
+"nota": 45,
+"vel": 1,
+"oye": 0.2243,
+"pico": 0.1033,
+"rms": 0.02175,
+"cents": 1.3
+},
+{
+"archivo": "bajos/BKCtbss_SusVib_A1_v3_rr1.ogg",
+"nota": 45,
+"vel": 3,
+"oye": 0.2433,
+"pico": 0.2532,
+"rms": 0.05348,
+"cents": 3.0
+},
+{
+"archivo": "bajos/BKCtbss_SusVib_B2_v1_rr1.ogg",
+"nota": 59,
+"vel": 1,
+"oye": 0.1531,
+"pico": 0.0465,
+"rms": 0.0095,
+"cents": 6.5
+},
+{
+"archivo": "bajos/BKCtbss_SusVib_B2_v3_rr1.ogg",
+"nota": 59,
+"vel": 3,
+"oye": 0.1534,
+"pico": 0.2081,
+"rms": 0.06055,
+"cents": -4.0
+},
+{
+"archivo": "bajos/BKCtbss_SusVib_C_2_v1_rr1.ogg",
+"nota": 49,
+"vel": 1,
+"oye": 0.1113,
+"pico": 0.0401,
+"rms": 0.00736,
+"cents": 1.1
+},
+{
+"archivo": "bajos/BKCtbss_SusVib_C_2_v3_rr1.ogg",
+"nota": 49,
+"vel": 3,
+"oye": 0.0565,
+"pico": 0.0909,
+"rms": 0.02053,
+"cents": 3.4
+},
+{
+"archivo": "bajos/BKCtbss_SusVib_C1_v1_rr1.ogg",
+"nota": 36,
+"vel": 1,
+"oye": 0.0716,
+"pico": 0.0347,
+"rms": 0.00895,
+"cents": 2.0
+},
+{
+"archivo": "bajos/BKCtbss_SusVib_C1_v3_rr1.ogg",
+"nota": 36,
+"vel": 3,
+"oye": 0.0473,
+"pico": 0.1196,
+"rms": 0.04435,
+"cents": -0.1
+},
+{
+"archivo": "bajos/BKCtbss_SusVib_D1_v1_rr1.ogg",
+"nota": 38,
+"vel": 1,
+"oye": 0.0778,
+"pico": 0.0168,
+"rms": 0.00527,
+"cents": 0.4
+},
+{
+"archivo": "bajos/BKCtbss_SusVib_D1_v3_rr1.ogg",
+"nota": 38,
+"vel": 3,
+"oye": 0.1066,
+"pico": 0.1012,
+"rms": 0.02916,
+"cents": -0.7
+},
+{
+"archivo": "bajos/BKCtbss_SusVib_E1_v1_rr1.ogg",
+"nota": 40,
+"vel": 1,
+"oye": 0.1445,
+"pico": 0.0121,
+"rms": 0.00188,
+"cents": 1.2
+},
+{
+"archivo": "bajos/BKCtbss_SusVib_E1_v3_rr1.ogg",
+"nota": 40,
+"vel": 3,
+"oye": 0.0335,
+"pico": 0.0755,
+"rms": 0.01304,
+"cents": -0.9
+},
+{
+"archivo": "bajos/BKCtbss_SusVib_E2_v1_rr1.ogg",
+"nota": 52,
+"vel": 1,
+"oye": 0.0909,
+"pico": 0.0371,
+"rms": 0.00803,
+"cents": -0.4
+},
+{
+"archivo": "bajos/BKCtbss_SusVib_E2_v3_rr1.ogg",
+"nota": 52,
+"vel": 3,
+"oye": 0.0561,
+"pico": 0.0826,
+"rms": 0.01718,
+"cents": 4.1
+},
+{
+"archivo": "bajos/BKCtbss_SusVib_F_0_v1_rr1.ogg",
+"nota": 30,
+"vel": 1,
+"oye": 0.0769,
+"pico": 0.0215,
+"rms": 0.00593,
+"cents": -0.3
+},
+{
+"archivo": "bajos/BKCtbss_SusVib_F_0_v3_rr1.ogg",
+"nota": 30,
+"vel": 3,
+"oye": 0.0566,
+"pico": 0.1047,
+"rms": 0.02756,
+"cents": 0.1
+},
+{
+"archivo": "bajos/BKCtbss_SusVib_F_1_v1_rr1.ogg",
+"nota": 42,
+"vel": 1,
+"oye": 0.2555,
+"pico": 0.03,
+"rms": 0.00279,
+"cents": -6.1
+},
+{
+"archivo": "bajos/BKCtbss_SusVib_F_1_v3_rr1.ogg",
+"nota": 42,
+"vel": 3,
+"oye": 0.1342,
+"pico": 0.0768,
+"rms": 0.02274,
+"cents": 0.5
+},
+{
+"archivo": "bajos/BKCtbss_SusVib_G_1_v1_rr1.ogg",
+"nota": 44,
+"vel": 1,
+"oye": 0.2055,
+"pico": 0.0417,
+"rms": 0.0083,
+"cents": -4.1
+},
+{
+"archivo": "bajos/BKCtbss_SusVib_G_1_v3_rr1.ogg",
+"nota": 44,
+"vel": 3,
+"oye": 0.0863,
+"pico": 0.2287,
+"rms": 0.08547,
+"cents": -1.8
+},
+{
+"archivo": "bajos/BKCtbss_SusVib_G_2_v1_rr1.ogg",
+"nota": 56,
+"vel": 1,
+"oye": 0.0755,
+"pico": 0.0513,
+"rms": 0.00901,
+"cents": 2.4
+},
+{
+"archivo": "bajos/BKCtbss_SusVib_G_2_v3_rr1.ogg",
+"nota": 56,
+"vel": 3,
+"oye": 0.2099,
+"pico": 0.1444,
+"rms": 0.02237,
+"cents": -9.7
+},
+{
+"archivo": "bajos/BKCtbss_SusVib_G0_v1_rr1.ogg",
+"nota": 31,
+"vel": 1,
+"oye": 0.0735,
+"pico": 0.0163,
+"rms": 0.00342,
+"cents": -13.5
+},
+{
+"archivo": "bajos/BKCtbss_SusVib_G0_v3_rr1.ogg",
+"nota": 31,
+"vel": 3,
+"oye": 0.0356,
+"pico": 0.0768,
+"rms": 0.02139,
+"cents": -0.9
+}
+],
+"bajos_spic": [
+{
+"archivo": "bajos_spic/BKCtbss_Spic_A_0_v1_rr1.ogg",
+"nota": 34,
+"vel": 1,
+"oye": 0.0862,
+"pico": 0.0494,
+"rms": 0.01626,
+"cents": 9.1
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_A_0_v1_rr2.ogg",
+"nota": 34,
+"vel": 1,
+"oye": 0.0725,
+"pico": 0.0458,
+"rms": 0.01477,
+"cents": 16.2
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_A_0_v3_rr1.ogg",
+"nota": 34,
+"vel": 3,
+"oye": 0.1076,
+"pico": 0.1854,
+"rms": 0.06122,
+"cents": 6.5
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_A_0_v3_rr2.ogg",
+"nota": 34,
+"vel": 3,
+"oye": 0.1045,
+"pico": 0.1941,
+"rms": 0.0624,
+"cents": 4.4
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_A1_v1_rr1.ogg",
+"nota": 45,
+"vel": 1,
+"oye": 0.0771,
+"pico": 0.124,
+"rms": 0.02578,
+"cents": 11.3
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_A1_v1_rr2.ogg",
+"nota": 45,
+"vel": 1,
+"oye": 0.0762,
+"pico": 0.0985,
+"rms": 0.0266,
+"cents": 6.3
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_B2_v1_rr1.ogg",
+"nota": 59,
+"vel": 1,
+"oye": 0.0643,
+"pico": 0.0504,
+"rms": 0.01095,
+"cents": -2.0
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_B2_v1_rr2.ogg",
+"nota": 59,
+"vel": 1,
+"oye": 0.0731,
+"pico": 0.0779,
+"rms": 0.01829,
+"cents": 0.0
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_C_2_v1_rr1.ogg",
+"nota": 49,
+"vel": 1,
+"oye": 0.0499,
+"pico": 0.071,
+"rms": 0.01137,
+"cents": 13.7
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_C_2_v1_rr2.ogg",
+"nota": 49,
+"vel": 1,
+"oye": 0.0742,
+"pico": 0.093,
+"rms": 0.01652,
+"cents": 7.7
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_C1_v1_rr1.ogg",
+"nota": 36,
+"vel": 1,
+"oye": 0.0485,
+"pico": 0.0495,
+"rms": 0.01283,
+"cents": 8.4
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_C1_v1_rr2.ogg",
+"nota": 36,
+"vel": 1,
+"oye": 0.0624,
+"pico": 0.0404,
+"rms": 0.0096,
+"cents": 18.1
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_C1_v3_rr1.ogg",
+"nota": 36,
+"vel": 3,
+"oye": 0.0335,
+"pico": 0.1403,
+"rms": 0.03359,
+"cents": 17.9
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_C1_v3_rr2.ogg",
+"nota": 36,
+"vel": 3,
+"oye": 0.0961,
+"pico": 0.1388,
+"rms": 0.04268,
+"cents": 9.0
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_D1_v1_rr1.ogg",
+"nota": 38,
+"vel": 1,
+"oye": 0.0625,
+"pico": 0.0415,
+"rms": 0.01248,
+"cents": -2.4
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_D1_v1_rr2.ogg",
+"nota": 38,
+"vel": 1,
+"oye": 0.0718,
+"pico": 0.048,
+"rms": 0.01567,
+"cents": -1.0
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_D1_v3_rr1.ogg",
+"nota": 38,
+"vel": 3,
+"oye": 0.063,
+"pico": 0.1114,
+"rms": 0.03716,
+"cents": -5.5
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_D1_v3_rr2.ogg",
+"nota": 38,
+"vel": 3,
+"oye": 0.1136,
+"pico": 0.1169,
+"rms": 0.03332,
+"cents": -9.1
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_E0_v1_rr1.ogg",
+"nota": 28,
+"vel": 1,
+"oye": 0.0534,
+"pico": 0.0257,
+"rms": 0.00493,
+"cents": -11.7
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_E0_v1_rr2.ogg",
+"nota": 28,
+"vel": 1,
+"oye": 0.0329,
+"pico": 0.0349,
+"rms": 0.00909,
+"cents": -2.1
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_E0_v3_rr1.ogg",
+"nota": 28,
+"vel": 3,
+"oye": 0.0519,
+"pico": 0.1354,
+"rms": 0.03693,
+"cents": 5.2
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_E0_v3_rr2.ogg",
+"nota": 28,
+"vel": 3,
+"oye": 0.0925,
+"pico": 0.1165,
+"rms": 0.0289,
+"cents": -0.4
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_E1_v1_rr1.ogg",
+"nota": 40,
+"vel": 1,
+"oye": 0.0321,
+"pico": 0.0274,
+"rms": 0.00511,
+"cents": -9.0
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_E1_v1_rr2.ogg",
+"nota": 40,
+"vel": 1,
+"oye": 0.0536,
+"pico": 0.0222,
+"rms": 0.00525,
+"cents": 5.0
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_E1_v3_rr1.ogg",
+"nota": 40,
+"vel": 3,
+"oye": 0.0529,
+"pico": 0.0936,
+"rms": 0.01829,
+"cents": 1.6
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_E1_v3_rr2.ogg",
+"nota": 40,
+"vel": 3,
+"oye": 0.0417,
+"pico": 0.1088,
+"rms": 0.02297,
+"cents": 2.9
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_E2_v1_rr1.ogg",
+"nota": 52,
+"vel": 1,
+"oye": 0.084,
+"pico": 0.0465,
+"rms": 0.00927,
+"cents": 6.0
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_E2_v1_rr2.ogg",
+"nota": 52,
+"vel": 1,
+"oye": 0.0434,
+"pico": 0.0375,
+"rms": 0.00743,
+"cents": 15.1
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_F_0_v1_rr1.ogg",
+"nota": 30,
+"vel": 1,
+"oye": 0.0547,
+"pico": 0.034,
+"rms": 0.00903,
+"cents": -22.5
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_F_0_v1_rr2.ogg",
+"nota": 30,
+"vel": 1,
+"oye": 0.119,
+"pico": 0.0435,
+"rms": 0.01206,
+"cents": -1.3
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_F_0_v3_rr1.ogg",
+"nota": 30,
+"vel": 3,
+"oye": 0.0768,
+"pico": 0.1142,
+"rms": 0.02511,
+"cents": -2.8
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_F_0_v3_rr2.ogg",
+"nota": 30,
+"vel": 3,
+"oye": 0.0821,
+"pico": 0.1071,
+"rms": 0.03118,
+"cents": 0.1
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_F_1_v1_rr1.ogg",
+"nota": 42,
+"vel": 1,
+"oye": 0.0473,
+"pico": 0.0491,
+"rms": 0.01272,
+"cents": -1.8
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_F_1_v1_rr2.ogg",
+"nota": 42,
+"vel": 1,
+"oye": 0.0371,
+"pico": 0.054,
+"rms": 0.01264,
+"cents": 13.6
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_G_1_v1_rr1.ogg",
+"nota": 44,
+"vel": 1,
+"oye": 0.0959,
+"pico": 0.1296,
+"rms": 0.04177,
+"cents": -6.7
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_G_1_v1_rr2.ogg",
+"nota": 44,
+"vel": 1,
+"oye": 0.0819,
+"pico": 0.1677,
+"rms": 0.05096,
+"cents": -6.7
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_G_2_v1_rr1.ogg",
+"nota": 56,
+"vel": 1,
+"oye": 0.0467,
+"pico": 0.0541,
+"rms": 0.01084,
+"cents": 0.5
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_G_2_v1_rr2.ogg",
+"nota": 56,
+"vel": 1,
+"oye": 0.074,
+"pico": 0.071,
+"rms": 0.01692,
+"cents": 3.1
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_G0_v1_rr1.ogg",
+"nota": 31,
+"vel": 1,
+"oye": 0.069,
+"pico": 0.0464,
+"rms": 0.01224,
+"cents": 19.9
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_G0_v1_rr2.ogg",
+"nota": 31,
+"vel": 1,
+"oye": 0.068,
+"pico": 0.0512,
+"rms": 0.01297,
+"cents": 21.6
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_G0_v3_rr1.ogg",
+"nota": 31,
+"vel": 3,
+"oye": 0.077,
+"pico": 0.1334,
+"rms": 0.03473,
+"cents": 20.9
+},
+{
+"archivo": "bajos_spic/BKCtbss_Spic_G0_v3_rr2.ogg",
+"nota": 31,
+"vel": 3,
+"oye": 0.1006,
+"pico": 0.1488,
+"rms": 0.0329,
+"cents": 9.0
+}
+],
+"bajos_pizz": [
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_A_0_v1_rr1.ogg",
+"nota": 34,
+"vel": 1,
+"oye": 0.0325,
+"pico": 0.0274,
+"rms": 0.00828,
+"cents": 5.5
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_A_0_v1_rr2.ogg",
+"nota": 34,
+"vel": 1,
+"oye": 0.0337,
+"pico": 0.0397,
+"rms": 0.01073,
+"cents": 3.8
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_A_0_v3_rr1.ogg",
+"nota": 34,
+"vel": 3,
+"oye": 0.0341,
+"pico": 0.1213,
+"rms": 0.03538,
+"cents": 5.6
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_A_0_v3_rr2.ogg",
+"nota": 34,
+"vel": 3,
+"oye": 0.0314,
+"pico": 0.0902,
+"rms": 0.02126,
+"cents": 1.7
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_A1_v1_rr1.ogg",
+"nota": 45,
+"vel": 1,
+"oye": 0.0332,
+"pico": 0.0786,
+"rms": 0.01942,
+"cents": 21.1
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_A1_v1_rr2.ogg",
+"nota": 45,
+"vel": 1,
+"oye": 0.0344,
+"pico": 0.0764,
+"rms": 0.019,
+"cents": 22.3
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_B2_v1_rr1.ogg",
+"nota": 59,
+"vel": 1,
+"oye": 0.012,
+"pico": 0.0165,
+"rms": 0.00462,
+"cents": -17.9
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_B2_v1_rr2.ogg",
+"nota": 59,
+"vel": 1,
+"oye": 0.0102,
+"pico": 0.0244,
+"rms": 0.00646,
+"cents": -3.6
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_C_2_v1_rr1.ogg",
+"nota": 49,
+"vel": 1,
+"oye": 0.0131,
+"pico": 0.052,
+"rms": 0.0103,
+"cents": 2.3
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_C_2_v1_rr2.ogg",
+"nota": 49,
+"vel": 1,
+"oye": 0.0121,
+"pico": 0.0567,
+"rms": 0.01136,
+"cents": -24.5
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_C1_v1_rr1.ogg",
+"nota": 36,
+"vel": 1,
+"oye": 0.0301,
+"pico": 0.0334,
+"rms": 0.00967,
+"cents": 6.8
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_C1_v1_rr2.ogg",
+"nota": 36,
+"vel": 1,
+"oye": 0.0444,
+"pico": 0.0534,
+"rms": 0.01522,
+"cents": -2.0
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_C1_v3_rr1.ogg",
+"nota": 36,
+"vel": 3,
+"oye": 0.0284,
+"pico": 0.0836,
+"rms": 0.02058,
+"cents": -3.9
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_C1_v3_rr2.ogg",
+"nota": 36,
+"vel": 3,
+"oye": 0.0299,
+"pico": 0.0713,
+"rms": 0.01897,
+"cents": -5.0
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_D1_v1_rr1.ogg",
+"nota": 38,
+"vel": 1,
+"oye": 0.0444,
+"pico": 0.0276,
+"rms": 0.01231,
+"cents": 2.4
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_D1_v1_rr2.ogg",
+"nota": 38,
+"vel": 1,
+"oye": 0.0426,
+"pico": 0.0351,
+"rms": 0.01464,
+"cents": -3.7
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_E0_v1_rr1.ogg",
+"nota": 28,
+"vel": 1,
+"oye": 0.0215,
+"pico": 0.0103,
+"rms": 0.00315,
+"cents": -4.0
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_E0_v1_rr2.ogg",
+"nota": 28,
+"vel": 1,
+"oye": 0.0127,
+"pico": 0.0162,
+"rms": 0.00502,
+"cents": -13.3
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_E0_v3_rr1.ogg",
+"nota": 28,
+"vel": 3,
+"oye": 0.0291,
+"pico": 0.116,
+"rms": 0.02884,
+"cents": -3.6
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_E0_v3_rr2.ogg",
+"nota": 28,
+"vel": 3,
+"oye": 0.0252,
+"pico": 0.0918,
+"rms": 0.02215,
+"cents": -3.3
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_E1_v1_rr1.ogg",
+"nota": 40,
+"vel": 1,
+"oye": 0.03,
+"pico": 0.0186,
+"rms": 0.00489,
+"cents": -54.0
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_E1_v1_rr2.ogg",
+"nota": 40,
+"vel": 1,
+"oye": 0.0278,
+"pico": 0.0293,
+"rms": 0.00724,
+"cents": -13.0
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_E1_v3_rr1.ogg",
+"nota": 40,
+"vel": 3,
+"oye": 0.017,
+"pico": 0.0844,
+"rms": 0.02088,
+"cents": -4.0
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_E1_v3_rr2.ogg",
+"nota": 40,
+"vel": 3,
+"oye": 0.0272,
+"pico": 0.114,
+"rms": 0.02174,
+"cents": -0.7
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_E2_v1_rr1.ogg",
+"nota": 52,
+"vel": 1,
+"oye": 0.0113,
+"pico": 0.0359,
+"rms": 0.00643,
+"cents": 2.6
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_E2_v1_rr2.ogg",
+"nota": 52,
+"vel": 1,
+"oye": 0.01,
+"pico": 0.0402,
+"rms": 0.00707,
+"cents": 0.6
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_F_0_v1_rr1.ogg",
+"nota": 30,
+"vel": 1,
+"oye": 0.058,
+"pico": 0.0069,
+"rms": 0.00205,
+"cents": -14.4
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_F_0_v1_rr2.ogg",
+"nota": 30,
+"vel": 1,
+"oye": 0.0488,
+"pico": 0.0097,
+"rms": 0.00338,
+"cents": -17.5
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_F_0_v3_rr1.ogg",
+"nota": 30,
+"vel": 3,
+"oye": 0.0277,
+"pico": 0.0614,
+"rms": 0.01588,
+"cents": -3.1
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_F_0_v3_rr2.ogg",
+"nota": 30,
+"vel": 3,
+"oye": 0.0183,
+"pico": 0.0723,
+"rms": 0.02036,
+"cents": -3.5
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_F_1_v1_rr1.ogg",
+"nota": 42,
+"vel": 1,
+"oye": 0.0133,
+"pico": 0.0348,
+"rms": 0.01002,
+"cents": 10.0
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_F_1_v1_rr2.ogg",
+"nota": 42,
+"vel": 1,
+"oye": 0.0239,
+"pico": 0.0283,
+"rms": 0.00923,
+"cents": -15.7
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_G_1_v1_rr1.ogg",
+"nota": 44,
+"vel": 1,
+"oye": 0.0357,
+"pico": 0.0734,
+"rms": 0.02539,
+"cents": 11.4
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_G_1_v1_rr2.ogg",
+"nota": 44,
+"vel": 1,
+"oye": 0.0398,
+"pico": 0.057,
+"rms": 0.01822,
+"cents": 7.1
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_G_2_v1_rr1.ogg",
+"nota": 56,
+"vel": 1,
+"oye": 0.0096,
+"pico": 0.0198,
+"rms": 0.00564,
+"cents": -9.9
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_G_2_v1_rr2.ogg",
+"nota": 56,
+"vel": 1,
+"oye": 0.0133,
+"pico": 0.0193,
+"rms": 0.00612,
+"cents": -4.2
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_G0_v1_rr1.ogg",
+"nota": 31,
+"vel": 1,
+"oye": 0.0335,
+"pico": 0.0099,
+"rms": 0.00226,
+"cents": -17.0
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_G0_v1_rr2.ogg",
+"nota": 31,
+"vel": 1,
+"oye": 0.0337,
+"pico": 0.0236,
+"rms": 0.00473,
+"cents": -22.8
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_G0_v3_rr1.ogg",
+"nota": 31,
+"vel": 3,
+"oye": 0.0303,
+"pico": 0.0698,
+"rms": 0.01476,
+"cents": -0.8
+},
+{
+"archivo": "bajos_pizz/BKCtbss_Pizz_G0_v3_rr2.ogg",
+"nota": 31,
+"vel": 3,
+"oye": 0.0345,
+"pico": 0.0946,
+"rms": 0.01871,
+"cents": -2.9
+}
+],
+"trompa": [
+{
+"archivo": "trompa/MOHorn_sus_A_1_v1_1.ogg",
+"nota": 46,
+"vel": 1,
+"oye": 0.0944,
+"pico": 0.037,
+"rms": 0.00693,
+"cents": 5.6
+},
+{
+"archivo": "trompa/MOHorn_sus_A_1_v2_1.ogg",
+"nota": 46,
+"vel": 2,
+"oye": 0.114,
+"pico": 0.0353,
+"rms": 0.00842,
+"cents": -9.9
+},
+{
+"archivo": "trompa/MOHorn_sus_A_1_v3_1.ogg",
+"nota": 46,
+"vel": 3,
+"oye": 0.0363,
+"pico": 0.0841,
+"rms": 0.02255,
+"cents": -4.0
+},
+{
+"archivo": "trompa/MOHorn_sus_A0_v1_1.ogg",
+"nota": 33,
+"vel": 1,
+"oye": 0.1476,
+"pico": 0.0926,
+"rms": 0.02141,
+"cents": -22.8
+},
+{
+"archivo": "trompa/MOHorn_sus_A2_v1_1.ogg",
+"nota": 57,
+"vel": 1,
+"oye": 0.0671,
+"pico": 0.0739,
+"rms": 0.02359,
+"cents": -5.6
+},
+{
+"archivo": "trompa/MOHorn_sus_A2_v2_1.ogg",
+"nota": 57,
+"vel": 2,
+"oye": 0.0506,
+"pico": 0.1215,
+"rms": 0.04682,
+"cents": -0.4
+},
+{
+"archivo": "trompa/MOHorn_sus_A2_v3_1.ogg",
+"nota": 57,
+"vel": 3,
+"oye": 0.0533,
+"pico": 0.2848,
+"rms": 0.08755,
+"cents": -4.0
+},
+{
+"archivo": "trompa/MOHorn_sus_C1_v1_1.ogg",
+"nota": 36,
+"vel": 1,
+"oye": 0.0954,
+"pico": 0.081,
+"rms": 0.01882,
+"cents": -5.0
+},
+{
+"archivo": "trompa/MOHorn_sus_C1_v2_1.ogg",
+"nota": 36,
+"vel": 2,
+"oye": 0.0569,
+"pico": 0.1304,
+"rms": 0.02959,
+"cents": -0.8
+},
+{
+"archivo": "trompa/MOHorn_sus_C1_v3_1.ogg",
+"nota": 36,
+"vel": 3,
+"oye": 0.0568,
+"pico": 0.1665,
+"rms": 0.03292,
+"cents": -1.2
+},
+{
+"archivo": "trompa/MOHorn_sus_C3_v1_1.ogg",
+"nota": 60,
+"vel": 1,
+"oye": 0.119,
+"pico": 0.0751,
+"rms": 0.02637,
+"cents": -2.1
+},
+{
+"archivo": "trompa/MOHorn_sus_C3_v2_1.ogg",
+"nota": 60,
+"vel": 2,
+"oye": 0.0852,
+"pico": 0.1032,
+"rms": 0.03541,
+"cents": -7.1
+},
+{
+"archivo": "trompa/MOHorn_sus_C3_v3_1.ogg",
+"nota": 60,
+"vel": 3,
+"oye": 0.0812,
+"pico": 0.1455,
+"rms": 0.05322,
+"cents": -3.0
+},
+{
+"archivo": "trompa/MOHorn_sus_C3_v4_1.ogg",
+"nota": 60,
+"vel": 4,
+"oye": 0.0507,
+"pico": 0.2717,
+"rms": 0.11429,
+"cents": -11.3
+},
+{
+"archivo": "trompa/MOHorn_sus_D_1_v1_1.ogg",
+"nota": 39,
+"vel": 1,
+"oye": 0.0693,
+"pico": 0.0738,
+"rms": 0.02153,
+"cents": -8.7
+},
+{
+"archivo": "trompa/MOHorn_sus_D_1_v2_1.ogg",
+"nota": 39,
+"vel": 2,
+"oye": 0.0571,
+"pico": 0.1706,
+"rms": 0.0326,
+"cents": -3.4
+},
+{
+"archivo": "trompa/MOHorn_sus_D_1_v3_1.ogg",
+"nota": 39,
+"vel": 3,
+"oye": 0.0868,
+"pico": 0.2398,
+"rms": 0.06596,
+"cents": 3.6
+},
+{
+"archivo": "trompa/MOHorn_sus_D2_v1_1.ogg",
+"nota": 50,
+"vel": 1,
+"oye": 0.1733,
+"pico": 0.0143,
+"rms": 0.00385,
+"cents": 9.8
+},
+{
+"archivo": "trompa/MOHorn_sus_D2_v2_1.ogg",
+"nota": 50,
+"vel": 2,
+"oye": 0.0556,
+"pico": 0.0383,
+"rms": 0.01352,
+"cents": -10.7
+},
+{
+"archivo": "trompa/MOHorn_sus_D2_v3_1.ogg",
+"nota": 50,
+"vel": 3,
+"oye": 0.0971,
+"pico": 0.1381,
+"rms": 0.03865,
+"cents": -3.1
+},
+{
+"archivo": "trompa/MOHorn_sus_D2_v4_1.ogg",
+"nota": 50,
+"vel": 4,
+"oye": 0.0786,
+"pico": 0.293,
+"rms": 0.06763,
+"cents": 3.5
+},
+{
+"archivo": "trompa/MOHorn_sus_D4_v1_1.ogg",
+"nota": 74,
+"vel": 1,
+"oye": 0.049,
+"pico": 0.381,
+"rms": 0.11621,
+"cents": 0.8
+},
+{
+"archivo": "trompa/MOHorn_sus_F2_v1_1.ogg",
+"nota": 53,
+"vel": 1,
+"oye": 0.0687,
+"pico": 0.0351,
+"rms": 0.01233,
+"cents": -5.2
+},
+{
+"archivo": "trompa/MOHorn_sus_F2_v2_1.ogg",
+"nota": 53,
+"vel": 2,
+"oye": 0.0503,
+"pico": 0.0656,
+"rms": 0.02071,
+"cents": -7.4
+},
+{
+"archivo": "trompa/MOHorn_sus_F2_v3_1.ogg",
+"nota": 53,
+"vel": 3,
+"oye": 0.2073,
+"pico": 0.1691,
+"rms": 0.04631,
+"cents": -4.6
+},
+{
+"archivo": "trompa/MOHorn_sus_F4_v1_1.ogg",
+"nota": 77,
+"vel": 1,
+"oye": 0.1024,
+"pico": 0.2804,
+"rms": 0.11025,
+"cents": -0.4
+},
+{
+"archivo": "trompa/MOHorn_sus_G1_v1_1.ogg",
+"nota": 43,
+"vel": 1,
+"oye": 0.0931,
+"pico": 0.0634,
+"rms": 0.0098,
+"cents": -11.0
+},
+{
+"archivo": "trompa/MOHorn_sus_G1_v2_1.ogg",
+"nota": 43,
+"vel": 2,
+"oye": 0.0455,
+"pico": 0.1259,
+"rms": 0.03275,
+"cents": -15.5
+},
+{
+"archivo": "trompa/MOHorn_sus_G1_v3_1.ogg",
+"nota": 43,
+"vel": 3,
+"oye": 0.0514,
+"pico": 0.2042,
+"rms": 0.05017,
+"cents": 0.0
+}
+],
+"trompa_stac": [
+{
+"archivo": "trompa_stac/MOHorn_stac_A_1_v1_rr1.ogg",
+"nota": 46,
+"vel": 1,
+"oye": 0.1126,
+"pico": 0.0218,
+"rms": 0.00544,
+"cents": 0.8
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_A_1_v2_rr1.ogg",
+"nota": 46,
+"vel": 2,
+"oye": 0.0908,
+"pico": 0.0336,
+"rms": 0.00712,
+"cents": 0.5
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_A_1_v2_rr2.ogg",
+"nota": 46,
+"vel": 2,
+"oye": 0.1409,
+"pico": 0.035,
+"rms": 0.00824,
+"cents": 2.2
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_A_1_v3_rr1.ogg",
+"nota": 46,
+"vel": 3,
+"oye": 0.066,
+"pico": 0.0757,
+"rms": 0.01585,
+"cents": 4.0
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_A_1_v3_rr2.ogg",
+"nota": 46,
+"vel": 3,
+"oye": 0.0417,
+"pico": 0.09,
+"rms": 0.02075,
+"cents": 2.6
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_A0_v1_rr1.ogg",
+"nota": 33,
+"vel": 1,
+"oye": 0.0745,
+"pico": 0.0472,
+"rms": 0.00969,
+"cents": -10.3
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_A0_v1_rr2.ogg",
+"nota": 33,
+"vel": 1,
+"oye": 0.0582,
+"pico": 0.0501,
+"rms": 0.00944,
+"cents": -4.2
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_A2_v1_rr1.ogg",
+"nota": 57,
+"vel": 1,
+"oye": 0.063,
+"pico": 0.0915,
+"rms": 0.02142,
+"cents": -0.6
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_A2_v1_rr2.ogg",
+"nota": 57,
+"vel": 1,
+"oye": 0.0601,
+"pico": 0.1112,
+"rms": 0.01678,
+"cents": 1.4
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_A2_v2_rr1.ogg",
+"nota": 57,
+"vel": 2,
+"oye": 0.0326,
+"pico": 0.2247,
+"rms": 0.04737,
+"cents": -0.9
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_A2_v2_rr2.ogg",
+"nota": 57,
+"vel": 2,
+"oye": 0.028,
+"pico": 0.2464,
+"rms": 0.04759,
+"cents": -2.2
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_A2_v3_rr1.ogg",
+"nota": 57,
+"vel": 3,
+"oye": 0.03,
+"pico": 0.4739,
+"rms": 0.10817,
+"cents": -0.3
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_A2_v3_rr2.ogg",
+"nota": 57,
+"vel": 3,
+"oye": 0.0276,
+"pico": 0.482,
+"rms": 0.1102,
+"cents": -1.7
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_C1_v1_rr1.ogg",
+"nota": 36,
+"vel": 1,
+"oye": 0.0783,
+"pico": 0.0436,
+"rms": 0.0076,
+"cents": 2.3
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_C1_v1_rr2.ogg",
+"nota": 36,
+"vel": 1,
+"oye": 0.0816,
+"pico": 0.0457,
+"rms": 0.00843,
+"cents": 6.6
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_C1_v2_rr1.ogg",
+"nota": 36,
+"vel": 2,
+"oye": 0.041,
+"pico": 0.0777,
+"rms": 0.0136,
+"cents": -33.5
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_C1_v2_rr2.ogg",
+"nota": 36,
+"vel": 2,
+"oye": 0.0388,
+"pico": 0.0801,
+"rms": 0.01266,
+"cents": -6.8
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_C3_v1_rr1.ogg",
+"nota": 60,
+"vel": 1,
+"oye": 0.0639,
+"pico": 0.0764,
+"rms": 0.02049,
+"cents": 5.5
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_C3_v1_rr2.ogg",
+"nota": 60,
+"vel": 1,
+"oye": 0.0555,
+"pico": 0.0987,
+"rms": 0.02416,
+"cents": 0.4
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_C3_v2_rr1.ogg",
+"nota": 60,
+"vel": 2,
+"oye": 0.0378,
+"pico": 0.2023,
+"rms": 0.05101,
+"cents": 3.8
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_C3_v2_rr2.ogg",
+"nota": 60,
+"vel": 2,
+"oye": 0.0379,
+"pico": 0.2108,
+"rms": 0.05808,
+"cents": 6.9
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_C3_v3_rr1.ogg",
+"nota": 60,
+"vel": 3,
+"oye": 0.0366,
+"pico": 0.4346,
+"rms": 0.14381,
+"cents": 2.3
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_C3_v3_rr2.ogg",
+"nota": 60,
+"vel": 3,
+"oye": 0.0366,
+"pico": 0.439,
+"rms": 0.12059,
+"cents": 3.9
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_D_1_v1_rr1.ogg",
+"nota": 39,
+"vel": 1,
+"oye": 0.0493,
+"pico": 0.1055,
+"rms": 0.02279,
+"cents": -2.8
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_D_1_v1_rr2.ogg",
+"nota": 39,
+"vel": 1,
+"oye": 0.0437,
+"pico": 0.1241,
+"rms": 0.02757,
+"cents": -3.8
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_D_1_v2_rr1.ogg",
+"nota": 39,
+"vel": 2,
+"oye": 0.0465,
+"pico": 0.1468,
+"rms": 0.03327,
+"cents": -1.5
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_D_1_v2_rr2.ogg",
+"nota": 39,
+"vel": 2,
+"oye": 0.0441,
+"pico": 0.1551,
+"rms": 0.03566,
+"cents": -2.2
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_D2_v1_rr1.ogg",
+"nota": 50,
+"vel": 1,
+"oye": 0.0859,
+"pico": 0.0383,
+"rms": 0.0077,
+"cents": -0.8
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_D2_v1_rr2.ogg",
+"nota": 50,
+"vel": 1,
+"oye": 0.0721,
+"pico": 0.0441,
+"rms": 0.00799,
+"cents": 3.3
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_D2_v2_rr1.ogg",
+"nota": 50,
+"vel": 2,
+"oye": 0.0496,
+"pico": 0.0873,
+"rms": 0.02194,
+"cents": 0.0
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_D2_v2_rr2.ogg",
+"nota": 50,
+"vel": 2,
+"oye": 0.1187,
+"pico": 0.1102,
+"rms": 0.02345,
+"cents": -1.8
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_D2_v3_rr1.ogg",
+"nota": 50,
+"vel": 3,
+"oye": 0.0356,
+"pico": 0.1701,
+"rms": 0.03688,
+"cents": -1.0
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_D2_v3_rr2.ogg",
+"nota": 50,
+"vel": 3,
+"oye": 0.0556,
+"pico": 0.2048,
+"rms": 0.04587,
+"cents": -0.7
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_D4_v1_rr1.ogg",
+"nota": 74,
+"vel": 1,
+"oye": 0.0253,
+"pico": 0.4472,
+"rms": 0.09851,
+"cents": 7.6
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_D4_v1_rr2.ogg",
+"nota": 74,
+"vel": 1,
+"oye": 0.0217,
+"pico": 0.5996,
+"rms": 0.13944,
+"cents": 0.2
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_D4_v2_rr1.ogg",
+"nota": 74,
+"vel": 2,
+"oye": 0.0165,
+"pico": 0.9016,
+"rms": 0.2029,
+"cents": 0.5
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_D4_v2_rr2.ogg",
+"nota": 74,
+"vel": 2,
+"oye": 0.0175,
+"pico": 0.9252,
+"rms": 0.21136,
+"cents": 2.9
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_D4_v3_rr1.ogg",
+"nota": 74,
+"vel": 3,
+"oye": 0.0353,
+"pico": 0.858,
+"rms": 0.21259,
+"cents": -1.7
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_D4_v3_rr2.ogg",
+"nota": 74,
+"vel": 3,
+"oye": 0.0338,
+"pico": 1.0035,
+"rms": 0.24495,
+"cents": -0.7
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_F2_v1_rr1.ogg",
+"nota": 53,
+"vel": 1,
+"oye": 0.0338,
+"pico": 0.0626,
+"rms": 0.0147,
+"cents": 1.2
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_F2_v1_rr2.ogg",
+"nota": 53,
+"vel": 1,
+"oye": 0.0523,
+"pico": 0.0655,
+"rms": 0.0135,
+"cents": 2.5
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_F2_v2_rr1.ogg",
+"nota": 53,
+"vel": 2,
+"oye": 0.031,
+"pico": 0.1304,
+"rms": 0.03416,
+"cents": -0.3
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_F2_v2_rr2.ogg",
+"nota": 53,
+"vel": 2,
+"oye": 0.0768,
+"pico": 0.1601,
+"rms": 0.04348,
+"cents": 0.7
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_F2_v3_rr1.ogg",
+"nota": 53,
+"vel": 3,
+"oye": 0.0419,
+"pico": 0.3256,
+"rms": 0.08416,
+"cents": 0.9
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_F2_v3_rr2.ogg",
+"nota": 53,
+"vel": 3,
+"oye": 0.0647,
+"pico": 0.3306,
+"rms": 0.08425,
+"cents": 0.6
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_F4_v1_rr1.ogg",
+"nota": 77,
+"vel": 1,
+"oye": 0.022,
+"pico": 0.6475,
+"rms": 0.18268,
+"cents": 1.0
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_F4_v1_rr2.ogg",
+"nota": 77,
+"vel": 1,
+"oye": 0.0163,
+"pico": 0.6572,
+"rms": 0.14603,
+"cents": -2.2
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_F4_v2_rr1.ogg",
+"nota": 77,
+"vel": 2,
+"oye": 0.017,
+"pico": 0.9388,
+"rms": 0.25987,
+"cents": -2.0
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_F4_v2_rr2.ogg",
+"nota": 77,
+"vel": 2,
+"oye": 0.0259,
+"pico": 1.0019,
+"rms": 0.26753,
+"cents": -3.3
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_F4_v3_rr1.ogg",
+"nota": 77,
+"vel": 3,
+"oye": 0.0187,
+"pico": 1.0099,
+"rms": 0.33273,
+"cents": -1.2
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_G1_v1_rr1.ogg",
+"nota": 43,
+"vel": 1,
+"oye": 0.0433,
+"pico": 0.0773,
+"rms": 0.01239,
+"cents": 2.6
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_G1_v1_rr2.ogg",
+"nota": 43,
+"vel": 1,
+"oye": 0.0547,
+"pico": 0.0882,
+"rms": 0.01602,
+"cents": -2.6
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_G1_v2_rr1.ogg",
+"nota": 43,
+"vel": 2,
+"oye": 0.048,
+"pico": 0.1554,
+"rms": 0.02843,
+"cents": -1.7
+},
+{
+"archivo": "trompa_stac/MOHorn_stac_G1_v2_rr2.ogg",
+"nota": 43,
+"vel": 2,
+"oye": 0.0339,
+"pico": 0.1895,
+"rms": 0.03944,
+"cents": 1.1
+}
+],
+"trompeta": [
+{
+"archivo": "trompeta/Sum_SHTrumpet_susvib_A_3_v1_rr1.ogg",
+"nota": 70,
+"vel": 1,
+"oye": 0.0245,
+"pico": 0.1085,
+"rms": 0.02359,
+"cents": 1.1
+},
+{
+"archivo": "trompeta/Sum_SHTrumpet_susvib_A_3_v2_rr1.ogg",
+"nota": 70,
+"vel": 2,
+"oye": 0.0262,
+"pico": 0.1418,
+"rms": 0.03532,
+"cents": -1.9
+},
+{
+"archivo": "trompeta/Sum_SHTrumpet_susvib_A2_v1_rr1.ogg",
+"nota": 57,
+"vel": 1,
+"oye": 0.0453,
+"pico": 0.0584,
+"rms": 0.01213,
+"cents": -4.0
+},
+{
+"archivo": "trompeta/Sum_SHTrumpet_susvib_A2_v2_rr1.ogg",
+"nota": 57,
+"vel": 2,
+"oye": 0.0273,
+"pico": 0.069,
+"rms": 0.01387,
+"cents": -7.1
+},
+{
+"archivo": "trompeta/Sum_SHTrumpet_susvib_A4_v1_rr1.ogg",
+"nota": 81,
+"vel": 1,
+"oye": 0.0368,
+"pico": 0.0685,
+"rms": 0.02729,
+"cents": 0.8
+},
+{
+"archivo": "trompeta/Sum_SHTrumpet_susvib_A4_v2_rr1.ogg",
+"nota": 81,
+"vel": 2,
+"oye": 0.0211,
+"pico": 0.2358,
+"rms": 0.05533,
+"cents": 6.9
+},
+{
+"archivo": "trompeta/Sum_SHTrumpet_susvib_C3_v1_rr1.ogg",
+"nota": 60,
+"vel": 1,
+"oye": 0.0272,
+"pico": 0.0504,
+"rms": 0.0131,
+"cents": -8.2
+},
+{
+"archivo": "trompeta/Sum_SHTrumpet_susvib_C3_v2_rr1.ogg",
+"nota": 60,
+"vel": 2,
+"oye": 0.0307,
+"pico": 0.12,
+"rms": 0.02115,
+"cents": 1.6
+},
+{
+"archivo": "trompeta/Sum_SHTrumpet_susvib_C5_v1_rr1.ogg",
+"nota": 84,
+"vel": 1,
+"oye": 0.0722,
+"pico": 0.1384,
+"rms": 0.03933,
+"cents": -0.1
+},
+{
+"archivo": "trompeta/Sum_SHTrumpet_susvib_C5_v2_rr1.ogg",
+"nota": 84,
+"vel": 2,
+"oye": 0.0727,
+"pico": 0.176,
+"rms": 0.06338,
+"cents": -5.6
+},
+{
+"archivo": "trompeta/Sum_SHTrumpet_susvib_D_3_v1_rr1.ogg",
+"nota": 63,
+"vel": 1,
+"oye": 0.04,
+"pico": 0.0457,
+"rms": 0.01246,
+"cents": -1.6
+},
+{
+"archivo": "trompeta/Sum_SHTrumpet_susvib_D_3_v2_rr1.ogg",
+"nota": 63,
+"vel": 2,
+"oye": 0.0371,
+"pico": 0.1051,
+"rms": 0.02273,
+"cents": 12.2
+},
+{
+"archivo": "trompeta/Sum_SHTrumpet_susvib_D4_v1_rr1.ogg",
+"nota": 74,
+"vel": 1,
+"oye": 0.0359,
+"pico": 0.0712,
+"rms": 0.02082,
+"cents": -7.0
+},
+{
+"archivo": "trompeta/Sum_SHTrumpet_susvib_D4_v2_rr1.ogg",
+"nota": 74,
+"vel": 2,
+"oye": 0.0348,
+"pico": 0.2538,
+"rms": 0.06167,
+"cents": -7.9
+},
+{
+"archivo": "trompeta/Sum_SHTrumpet_susvib_F2_v1_rr1.ogg",
+"nota": 53,
+"vel": 1,
+"oye": 0.0291,
+"pico": 0.0566,
+"rms": 0.01365,
+"cents": -11.7
+},
+{
+"archivo": "trompeta/Sum_SHTrumpet_susvib_F2_v2_rr1.ogg",
+"nota": 53,
+"vel": 2,
+"oye": 0.028,
+"pico": 0.0853,
+"rms": 0.01648,
+"cents": -6.3
+},
+{
+"archivo": "trompeta/Sum_SHTrumpet_susvib_F3_v1_rr1.ogg",
+"nota": 65,
+"vel": 1,
+"oye": 0.0268,
+"pico": 0.0929,
+"rms": 0.02386,
+"cents": 6.0
+},
+{
+"archivo": "trompeta/Sum_SHTrumpet_susvib_F3_v2_rr1.ogg",
+"nota": 65,
+"vel": 2,
+"oye": 0.0381,
+"pico": 0.2867,
+"rms": 0.04294,
+"cents": 11.0
+},
+{
+"archivo": "trompeta/Sum_SHTrumpet_susvib_F4_v1_rr1.ogg",
+"nota": 77,
+"vel": 1,
+"oye": 0.0345,
+"pico": 0.0496,
+"rms": 0.01639,
+"cents": 0.8
+},
+{
+"archivo": "trompeta/Sum_SHTrumpet_susvib_F4_v2_rr1.ogg",
+"nota": 77,
+"vel": 2,
+"oye": 0.0242,
+"pico": 0.2152,
+"rms": 0.05379,
+"cents": -0.2
+},
+{
+"archivo": "trompeta/Sum_SHTrumpet_susvib_G3_v1_rr1.ogg",
+"nota": 67,
+"vel": 1,
+"oye": 0.0269,
+"pico": 0.0216,
+"rms": 0.00849,
+"cents": -6.8
+},
+{
+"archivo": "trompeta/Sum_SHTrumpet_susvib_G3_v2_rr1.ogg",
+"nota": 67,
+"vel": 2,
+"oye": 0.0349,
+"pico": 0.1366,
+"rms": 0.03462,
+"cents": 1.0
+}
+],
+"trompeta_stac": [
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_A_3_v1_rr1.ogg",
+"nota": 70,
+"vel": 1,
+"oye": 0.0345,
+"pico": 0.0329,
+"rms": 0.00624,
+"cents": -2.5
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_A_3_v1_rr2.ogg",
+"nota": 70,
+"vel": 1,
+"oye": 0.0287,
+"pico": 0.0255,
+"rms": 0.00455,
+"cents": 0.7
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_A_3_v2_rr1.ogg",
+"nota": 70,
+"vel": 2,
+"oye": 0.028,
+"pico": 0.1042,
+"rms": 0.0169,
+"cents": -0.9
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_A_3_v2_rr2.ogg",
+"nota": 70,
+"vel": 2,
+"oye": 0.0363,
+"pico": 0.153,
+"rms": 0.01888,
+"cents": 1.1
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_A_3_v3_rr1.ogg",
+"nota": 70,
+"vel": 3,
+"oye": 0.0203,
+"pico": 0.1833,
+"rms": 0.03999,
+"cents": 6.0
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_A_3_v3_rr2.ogg",
+"nota": 70,
+"vel": 3,
+"oye": 0.0319,
+"pico": 0.3474,
+"rms": 0.04594,
+"cents": 13.1
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_A2_v1_rr1.ogg",
+"nota": 57,
+"vel": 1,
+"oye": 0.0532,
+"pico": 0.0155,
+"rms": 0.00147,
+"cents": -30.0
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_A2_v1_rr2.ogg",
+"nota": 57,
+"vel": 1,
+"oye": 0.0435,
+"pico": 0.0211,
+"rms": 0.00276,
+"cents": -2.4
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_A2_v2_rr1.ogg",
+"nota": 57,
+"vel": 2,
+"oye": 0.0325,
+"pico": 0.0414,
+"rms": 0.00715,
+"cents": 1.6
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_A2_v2_rr2.ogg",
+"nota": 57,
+"vel": 2,
+"oye": 0.0546,
+"pico": 0.0543,
+"rms": 0.00768,
+"cents": -1.9
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_A2_v3_rr1.ogg",
+"nota": 57,
+"vel": 3,
+"oye": 0.0373,
+"pico": 0.1105,
+"rms": 0.01596,
+"cents": -18.7
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_A2_v3_rr2.ogg",
+"nota": 57,
+"vel": 3,
+"oye": 0.0274,
+"pico": 0.1006,
+"rms": 0.01502,
+"cents": 6.6
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_A4_v1_rr1.ogg",
+"nota": 81,
+"vel": 1,
+"oye": 0.0518,
+"pico": 0.1132,
+"rms": 0.02657,
+"cents": -5.3
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_A4_v1_rr2.ogg",
+"nota": 81,
+"vel": 1,
+"oye": 0.0369,
+"pico": 0.115,
+"rms": 0.02925,
+"cents": 1.6
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_A4_v2_rr1.ogg",
+"nota": 81,
+"vel": 2,
+"oye": 0.0229,
+"pico": 0.1244,
+"rms": 0.03659,
+"cents": 0.5
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_A4_v2_rr2.ogg",
+"nota": 81,
+"vel": 2,
+"oye": 0.0269,
+"pico": 0.1595,
+"rms": 0.03601,
+"cents": -4.5
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_A4_v3_rr1.ogg",
+"nota": 81,
+"vel": 3,
+"oye": 0.018,
+"pico": 0.3235,
+"rms": 0.06002,
+"cents": 4.9
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_A4_v3_rr2.ogg",
+"nota": 81,
+"vel": 3,
+"oye": 0.0187,
+"pico": 0.4256,
+"rms": 0.06815,
+"cents": 3.2
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_C3_v1_rr1.ogg",
+"nota": 60,
+"vel": 1,
+"oye": 0.0901,
+"pico": 0.017,
+"rms": 0.00206,
+"cents": 2.0
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_C3_v1_rr2.ogg",
+"nota": 60,
+"vel": 1,
+"oye": 0.0691,
+"pico": 0.0073,
+"rms": 0.00129,
+"cents": 7.7
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_C3_v2_rr1.ogg",
+"nota": 60,
+"vel": 2,
+"oye": 0.0386,
+"pico": 0.0557,
+"rms": 0.00794,
+"cents": 3.9
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_C3_v2_rr2.ogg",
+"nota": 60,
+"vel": 2,
+"oye": 0.0323,
+"pico": 0.0422,
+"rms": 0.00611,
+"cents": 1.9
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_C3_v3_rr1.ogg",
+"nota": 60,
+"vel": 3,
+"oye": 0.0212,
+"pico": 0.1154,
+"rms": 0.01942,
+"cents": 29.1
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_C3_v3_rr2.ogg",
+"nota": 60,
+"vel": 3,
+"oye": 0.0292,
+"pico": 0.1215,
+"rms": 0.01904,
+"cents": 3.6
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_C5_v1_rr1.ogg",
+"nota": 84,
+"vel": 1,
+"oye": 0.0352,
+"pico": 0.1542,
+"rms": 0.04646,
+"cents": -0.8
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_C5_v1_rr2.ogg",
+"nota": 84,
+"vel": 1,
+"oye": 0.0245,
+"pico": 0.1474,
+"rms": 0.02824,
+"cents": -1.7
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_C5_v2_rr1.ogg",
+"nota": 84,
+"vel": 2,
+"oye": 0.0162,
+"pico": 0.295,
+"rms": 0.04577,
+"cents": -0.9
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_C5_v2_rr2.ogg",
+"nota": 84,
+"vel": 2,
+"oye": 0.0187,
+"pico": 0.3119,
+"rms": 0.04875,
+"cents": 2.8
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_C5_v3_rr1.ogg",
+"nota": 84,
+"vel": 3,
+"oye": 0.0226,
+"pico": 0.5941,
+"rms": 0.09741,
+"cents": 0.6
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_C5_v3_rr2.ogg",
+"nota": 84,
+"vel": 3,
+"oye": 0.0208,
+"pico": 0.3651,
+"rms": 0.07755,
+"cents": -2.2
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_D_3_v1_rr1.ogg",
+"nota": 63,
+"vel": 1,
+"oye": 0.0528,
+"pico": 0.0161,
+"rms": 0.00251,
+"cents": -4.1
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_D_3_v1_rr2.ogg",
+"nota": 63,
+"vel": 1,
+"oye": 0.0485,
+"pico": 0.0253,
+"rms": 0.00399,
+"cents": -4.8
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_D_3_v2_rr1.ogg",
+"nota": 63,
+"vel": 2,
+"oye": 0.0335,
+"pico": 0.0568,
+"rms": 0.01054,
+"cents": 1.1
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_D_3_v2_rr2.ogg",
+"nota": 63,
+"vel": 2,
+"oye": 0.0299,
+"pico": 0.0492,
+"rms": 0.01103,
+"cents": -2.4
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_D_3_v3_rr1.ogg",
+"nota": 63,
+"vel": 3,
+"oye": 0.0344,
+"pico": 0.1805,
+"rms": 0.02837,
+"cents": 1.9
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_D_3_v3_rr2.ogg",
+"nota": 63,
+"vel": 3,
+"oye": 0.022,
+"pico": 0.158,
+"rms": 0.02502,
+"cents": 0.7
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_D4_v1_rr1.ogg",
+"nota": 74,
+"vel": 1,
+"oye": 0.024,
+"pico": 0.0699,
+"rms": 0.01222,
+"cents": 1.0
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_D4_v1_rr2.ogg",
+"nota": 74,
+"vel": 1,
+"oye": 0.032,
+"pico": 0.0445,
+"rms": 0.00947,
+"cents": -7.9
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_D4_v2_rr1.ogg",
+"nota": 74,
+"vel": 2,
+"oye": 0.0238,
+"pico": 0.1314,
+"rms": 0.03068,
+"cents": 0.6
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_D4_v2_rr2.ogg",
+"nota": 74,
+"vel": 2,
+"oye": 0.0237,
+"pico": 0.1197,
+"rms": 0.02169,
+"cents": 1.3
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_D4_v3_rr1.ogg",
+"nota": 74,
+"vel": 3,
+"oye": 0.0224,
+"pico": 0.4626,
+"rms": 0.06298,
+"cents": 6.4
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_D4_v3_rr2.ogg",
+"nota": 74,
+"vel": 3,
+"oye": 0.0298,
+"pico": 0.3112,
+"rms": 0.04907,
+"cents": 1.1
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_F2_v1_rr1.ogg",
+"nota": 53,
+"vel": 1,
+"oye": 0.0397,
+"pico": 0.0125,
+"rms": 0.00178,
+"cents": 7.1
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_F2_v1_rr2.ogg",
+"nota": 53,
+"vel": 1,
+"oye": 0.0438,
+"pico": 0.0102,
+"rms": 0.00158,
+"cents": -1.3
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_F2_v2_rr1.ogg",
+"nota": 53,
+"vel": 2,
+"oye": 0.0739,
+"pico": 0.0247,
+"rms": 0.00379,
+"cents": 26.8
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_F2_v2_rr2.ogg",
+"nota": 53,
+"vel": 2,
+"oye": 0.0342,
+"pico": 0.023,
+"rms": 0.00419,
+"cents": 13.8
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_F2_v3_rr1.ogg",
+"nota": 53,
+"vel": 3,
+"oye": 0.0346,
+"pico": 0.047,
+"rms": 0.00902,
+"cents": 11.9
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_F2_v3_rr2.ogg",
+"nota": 53,
+"vel": 3,
+"oye": 0.0278,
+"pico": 0.0406,
+"rms": 0.00677,
+"cents": 61.2
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_F3_v1_rr1.ogg",
+"nota": 65,
+"vel": 1,
+"oye": 0.0359,
+"pico": 0.0167,
+"rms": 0.00345,
+"cents": -3.5
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_F3_v1_rr2.ogg",
+"nota": 65,
+"vel": 1,
+"oye": 0.0468,
+"pico": 0.02,
+"rms": 0.00412,
+"cents": -7.0
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_F3_v2_rr1.ogg",
+"nota": 65,
+"vel": 2,
+"oye": 0.0355,
+"pico": 0.0547,
+"rms": 0.00875,
+"cents": -0.3
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_F3_v2_rr2.ogg",
+"nota": 65,
+"vel": 2,
+"oye": 0.0328,
+"pico": 0.0338,
+"rms": 0.00666,
+"cents": -0.4
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_F3_v3_rr1.ogg",
+"nota": 65,
+"vel": 3,
+"oye": 0.0275,
+"pico": 0.063,
+"rms": 0.01146,
+"cents": 1.5
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_F3_v3_rr2.ogg",
+"nota": 65,
+"vel": 3,
+"oye": 0.0307,
+"pico": 0.0503,
+"rms": 0.01161,
+"cents": -5.0
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_F4_v1_rr1.ogg",
+"nota": 77,
+"vel": 1,
+"oye": 0.0305,
+"pico": 0.0479,
+"rms": 0.01048,
+"cents": 0.3
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_F4_v1_rr2.ogg",
+"nota": 77,
+"vel": 1,
+"oye": 0.0318,
+"pico": 0.0516,
+"rms": 0.01162,
+"cents": 4.4
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_F4_v2_rr1.ogg",
+"nota": 77,
+"vel": 2,
+"oye": 0.0264,
+"pico": 0.1618,
+"rms": 0.02851,
+"cents": 0.5
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_F4_v2_rr2.ogg",
+"nota": 77,
+"vel": 2,
+"oye": 0.0379,
+"pico": 0.1315,
+"rms": 0.03131,
+"cents": -1.9
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_F4_v3_rr1.ogg",
+"nota": 77,
+"vel": 3,
+"oye": 0.0203,
+"pico": 0.3425,
+"rms": 0.0752,
+"cents": 9.1
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_F4_v3_rr2.ogg",
+"nota": 77,
+"vel": 3,
+"oye": 0.0209,
+"pico": 0.4262,
+"rms": 0.07961,
+"cents": 9.5
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_G3_v1_rr1.ogg",
+"nota": 67,
+"vel": 1,
+"oye": 0.0237,
+"pico": 0.0191,
+"rms": 0.00428,
+"cents": 2.4
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_G3_v1_rr2.ogg",
+"nota": 67,
+"vel": 1,
+"oye": 0.0242,
+"pico": 0.0232,
+"rms": 0.00479,
+"cents": 4.0
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_G3_v2_rr1.ogg",
+"nota": 67,
+"vel": 2,
+"oye": 0.0379,
+"pico": 0.0475,
+"rms": 0.01071,
+"cents": -0.1
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_G3_v2_rr2.ogg",
+"nota": 67,
+"vel": 2,
+"oye": 0.0282,
+"pico": 0.053,
+"rms": 0.01082,
+"cents": 3.0
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_G3_v3_rr1.ogg",
+"nota": 67,
+"vel": 3,
+"oye": 0.0263,
+"pico": 0.1237,
+"rms": 0.02382,
+"cents": -3.8
+},
+{
+"archivo": "trompeta_stac/Sum_SHTrumpet_stac_G3_v3_rr2.ogg",
+"nota": 67,
+"vel": 3,
+"oye": 0.0297,
+"pico": 0.1622,
+"rms": 0.03096,
+"cents": -1.9
+}
+],
+"flauta": [
+{
+"archivo": "flauta/LDFlute_susvib_A3_v1_1.ogg",
+"nota": 69,
+"vel": 1,
+"oye": 0.0822,
+"pico": 0.1249,
+"rms": 0.02921,
+"cents": -1.7
+},
+{
+"archivo": "flauta/LDFlute_susvib_A4_v1_1.ogg",
+"nota": 81,
+"vel": 1,
+"oye": 0.0375,
+"pico": 0.173,
+"rms": 0.05262,
+"cents": 1.2
+},
+{
+"archivo": "flauta/LDFlute_susvib_A5_v1_1.ogg",
+"nota": 93,
+"vel": 1,
+"oye": 0.0291,
+"pico": 0.5421,
+"rms": 0.09144,
+"cents": -2.0
+},
+{
+"archivo": "flauta/LDFlute_susvib_C3_v1_1.ogg",
+"nota": 60,
+"vel": 1,
+"oye": 0.1668,
+"pico": 0.0606,
+"rms": 0.01058,
+"cents": 0.5
+},
+{
+"archivo": "flauta/LDFlute_susvib_C4_v1_1.ogg",
+"nota": 72,
+"vel": 1,
+"oye": 0.0346,
+"pico": 0.1006,
+"rms": 0.02921,
+"cents": 1.2
+},
+{
+"archivo": "flauta/LDFlute_susvib_C4_v1_2.ogg",
+"nota": 72,
+"vel": 1,
+"oye": 0.0476,
+"pico": 0.1276,
+"rms": 0.03416,
+"cents": 2.2
+},
+{
+"archivo": "flauta/LDFlute_susvib_C5_v1_1.ogg",
+"nota": 84,
+"vel": 1,
+"oye": 0.0431,
+"pico": 0.3057,
+"rms": 0.10431,
+"cents": -1.0
+},
+{
+"archivo": "flauta/LDFlute_susvib_C6_v1_1.ogg",
+"nota": 96,
+"vel": 1,
+"oye": 0.0443,
+"pico": 0.7059,
+"rms": 0.27442,
+"cents": -3.6
+},
+{
+"archivo": "flauta/LDFlute_susvib_E3_v1_1.ogg",
+"nota": 64,
+"vel": 1,
+"oye": 0.1709,
+"pico": 0.0856,
+"rms": 0.01797,
+"cents": -1.4
+},
+{
+"archivo": "flauta/LDFlute_susvib_E4_v1_1.ogg",
+"nota": 76,
+"vel": 1,
+"oye": 0.0585,
+"pico": 0.1678,
+"rms": 0.04782,
+"cents": 1.5
+},
+{
+"archivo": "flauta/LDFlute_susvib_E4_v1_2.ogg",
+"nota": 76,
+"vel": 1,
+"oye": 0.0569,
+"pico": 0.1846,
+"rms": 0.05915,
+"cents": 1.8
+},
+{
+"archivo": "flauta/LDFlute_susvib_E5_v1_1.ogg",
+"nota": 88,
+"vel": 1,
+"oye": 0.0271,
+"pico": 0.3535,
+"rms": 0.11099,
+"cents": 1.9
+},
+{
+"archivo": "flauta/LDFlute_susvib_E5_v1_2.ogg",
+"nota": 88,
+"vel": 1,
+"oye": 0.0321,
+"pico": 0.3233,
+"rms": 0.11592,
+"cents": 3.2
+}
+],
+"flauta_stac": [
+{
+"archivo": "flauta_stac/LDFlute_stac_A3_v1_rr1.ogg",
+"nota": 69,
+"vel": 1,
+"oye": 0.0802,
+"pico": 0.0277,
+"rms": 0.00487,
+"cents": -4.9
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_A3_v1_rr2.ogg",
+"nota": 69,
+"vel": 1,
+"oye": 0.04,
+"pico": 0.0299,
+"rms": 0.00594,
+"cents": -1.2
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_A3_v2_rr1.ogg",
+"nota": 69,
+"vel": 2,
+"oye": 0.0498,
+"pico": 0.0383,
+"rms": 0.00767,
+"cents": -7.3
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_A3_v2_rr2.ogg",
+"nota": 69,
+"vel": 2,
+"oye": 0.0903,
+"pico": 0.0384,
+"rms": 0.00729,
+"cents": -6.6
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_A3_v3_rr1.ogg",
+"nota": 69,
+"vel": 3,
+"oye": 0.0682,
+"pico": 0.0558,
+"rms": 0.01087,
+"cents": -1.2
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_A3_v3_rr2.ogg",
+"nota": 69,
+"vel": 3,
+"oye": 0.0745,
+"pico": 0.0559,
+"rms": 0.01132,
+"cents": -10.1
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_A4_v1_rr1.ogg",
+"nota": 81,
+"vel": 1,
+"oye": 0.0407,
+"pico": 0.0369,
+"rms": 0.0062,
+"cents": -3.4
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_A4_v1_rr2.ogg",
+"nota": 81,
+"vel": 1,
+"oye": 0.0474,
+"pico": 0.0433,
+"rms": 0.00899,
+"cents": 3.4
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_A4_v2_rr1.ogg",
+"nota": 81,
+"vel": 2,
+"oye": 0.035,
+"pico": 0.082,
+"rms": 0.01773,
+"cents": -3.5
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_A4_v2_rr2.ogg",
+"nota": 81,
+"vel": 2,
+"oye": 0.0477,
+"pico": 0.0831,
+"rms": 0.01783,
+"cents": -1.7
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_A4_v3_rr1.ogg",
+"nota": 81,
+"vel": 3,
+"oye": 0.0384,
+"pico": 0.1094,
+"rms": 0.02402,
+"cents": -2.0
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_A4_v3_rr2.ogg",
+"nota": 81,
+"vel": 3,
+"oye": 0.0283,
+"pico": 0.115,
+"rms": 0.02521,
+"cents": -2.5
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_A5_v1_rr1.ogg",
+"nota": 93,
+"vel": 1,
+"oye": 0.0554,
+"pico": 0.0944,
+"rms": 0.01604,
+"cents": -0.0
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_A5_v1_rr2.ogg",
+"nota": 93,
+"vel": 1,
+"oye": 0.0548,
+"pico": 0.0987,
+"rms": 0.01896,
+"cents": -1.6
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_A5_v2_rr1.ogg",
+"nota": 93,
+"vel": 2,
+"oye": 0.0305,
+"pico": 0.216,
+"rms": 0.05118,
+"cents": -0.2
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_A5_v2_rr2.ogg",
+"nota": 93,
+"vel": 2,
+"oye": 0.0332,
+"pico": 0.272,
+"rms": 0.05943,
+"cents": -2.2
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_A5_v3_rr1.ogg",
+"nota": 93,
+"vel": 3,
+"oye": 0.0238,
+"pico": 0.4145,
+"rms": 0.09261,
+"cents": -2.9
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_A5_v3_rr2.ogg",
+"nota": 93,
+"vel": 3,
+"oye": 0.0238,
+"pico": 0.5403,
+"rms": 0.10892,
+"cents": 0.4
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_C4_v1_rr1.ogg",
+"nota": 72,
+"vel": 1,
+"oye": 0.0403,
+"pico": 0.0409,
+"rms": 0.00957,
+"cents": 4.6
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_C4_v1_rr2.ogg",
+"nota": 72,
+"vel": 1,
+"oye": 0.0479,
+"pico": 0.0427,
+"rms": 0.01061,
+"cents": -0.1
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_C4_v2_rr1.ogg",
+"nota": 72,
+"vel": 2,
+"oye": 0.0563,
+"pico": 0.0556,
+"rms": 0.01183,
+"cents": -0.5
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_C4_v2_rr2.ogg",
+"nota": 72,
+"vel": 2,
+"oye": 0.0539,
+"pico": 0.061,
+"rms": 0.01314,
+"cents": -0.2
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_C4_v3_rr1.ogg",
+"nota": 72,
+"vel": 3,
+"oye": 0.0352,
+"pico": 0.0709,
+"rms": 0.01649,
+"cents": -4.2
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_C4_v3_rr2.ogg",
+"nota": 72,
+"vel": 3,
+"oye": 0.0477,
+"pico": 0.0716,
+"rms": 0.01636,
+"cents": -7.9
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_C4_v4_rr1.ogg",
+"nota": 72,
+"vel": 4,
+"oye": 0.0482,
+"pico": 0.0801,
+"rms": 0.01859,
+"cents": -5.7
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_C4_v4_rr2.ogg",
+"nota": 72,
+"vel": 4,
+"oye": 0.0541,
+"pico": 0.0876,
+"rms": 0.019,
+"cents": -10.2
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_C5_v1_rr1.ogg",
+"nota": 84,
+"vel": 1,
+"oye": 0.038,
+"pico": 0.081,
+"rms": 0.01763,
+"cents": -3.7
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_C5_v1_rr2.ogg",
+"nota": 84,
+"vel": 1,
+"oye": 0.0275,
+"pico": 0.0979,
+"rms": 0.0217,
+"cents": -2.4
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_C5_v2_rr1.ogg",
+"nota": 84,
+"vel": 2,
+"oye": 0.0269,
+"pico": 0.1947,
+"rms": 0.04116,
+"cents": -2.3
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_C5_v2_rr2.ogg",
+"nota": 84,
+"vel": 2,
+"oye": 0.0277,
+"pico": 0.1996,
+"rms": 0.04058,
+"cents": -2.1
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_C5_v3_rr1.ogg",
+"nota": 84,
+"vel": 3,
+"oye": 0.0246,
+"pico": 0.1566,
+"rms": 0.03388,
+"cents": 3.3
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_C5_v3_rr2.ogg",
+"nota": 84,
+"vel": 3,
+"oye": 0.0258,
+"pico": 0.2247,
+"rms": 0.04164,
+"cents": -3.2
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_C6_v1_rr1.ogg",
+"nota": 96,
+"vel": 1,
+"oye": 0.0661,
+"pico": 0.09,
+"rms": 0.01461,
+"cents": -2.5
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_C6_v1_rr2.ogg",
+"nota": 96,
+"vel": 1,
+"oye": 0.0619,
+"pico": 0.1265,
+"rms": 0.02108,
+"cents": -4.2
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_C6_v2_rr1.ogg",
+"nota": 96,
+"vel": 2,
+"oye": 0.0501,
+"pico": 0.4792,
+"rms": 0.11496,
+"cents": 0.7
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_C6_v2_rr2.ogg",
+"nota": 96,
+"vel": 2,
+"oye": 0.0476,
+"pico": 0.484,
+"rms": 0.12138,
+"cents": 0.7
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_E4_v1_rr1.ogg",
+"nota": 76,
+"vel": 1,
+"oye": 0.1211,
+"pico": 0.0213,
+"rms": 0.00461,
+"cents": -7.2
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_E4_v1_rr2.ogg",
+"nota": 76,
+"vel": 1,
+"oye": 0.1187,
+"pico": 0.0245,
+"rms": 0.00546,
+"cents": -11.0
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_E4_v2_rr1.ogg",
+"nota": 76,
+"vel": 2,
+"oye": 0.062,
+"pico": 0.059,
+"rms": 0.01516,
+"cents": -0.9
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_E4_v2_rr2.ogg",
+"nota": 76,
+"vel": 2,
+"oye": 0.0516,
+"pico": 0.0647,
+"rms": 0.01823,
+"cents": -0.9
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_E4_v3_rr1.ogg",
+"nota": 76,
+"vel": 3,
+"oye": 0.0753,
+"pico": 0.0809,
+"rms": 0.02113,
+"cents": -4.1
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_E4_v3_rr2.ogg",
+"nota": 76,
+"vel": 3,
+"oye": 0.0473,
+"pico": 0.0813,
+"rms": 0.02038,
+"cents": -1.5
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_E5_v1_rr1.ogg",
+"nota": 88,
+"vel": 1,
+"oye": 0.0552,
+"pico": 0.099,
+"rms": 0.01984,
+"cents": -1.2
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_E5_v1_rr2.ogg",
+"nota": 88,
+"vel": 1,
+"oye": 0.0323,
+"pico": 0.1207,
+"rms": 0.02858,
+"cents": -3.3
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_E5_v2_rr1.ogg",
+"nota": 88,
+"vel": 2,
+"oye": 0.0274,
+"pico": 0.1777,
+"rms": 0.04523,
+"cents": -7.5
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_E5_v2_rr2.ogg",
+"nota": 88,
+"vel": 2,
+"oye": 0.0377,
+"pico": 0.2279,
+"rms": 0.0454,
+"cents": -9.4
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_E5_v3_rr1.ogg",
+"nota": 88,
+"vel": 3,
+"oye": 0.0259,
+"pico": 0.2505,
+"rms": 0.05376,
+"cents": -3.1
+},
+{
+"archivo": "flauta_stac/LDFlute_stac_E5_v3_rr2.ogg",
+"nota": 88,
+"vel": 3,
+"oye": 0.0271,
+"pico": 0.2506,
+"rms": 0.0716,
+"cents": -0.3
+}
+],
+"clarinete": [
+{
+"archivo": "clarinete/DCClar_susLong_A_2_v1_rr1_sum.ogg",
+"nota": 58,
+"vel": 1,
+"oye": 0.1368,
+"pico": 0.0363,
+"rms": 0.01459,
+"cents": -0.3
+},
+{
+"archivo": "clarinete/DCClar_susLong_A_2_v2_rr1_sum.ogg",
+"nota": 58,
+"vel": 2,
+"oye": 0.1358,
+"pico": 0.0698,
+"rms": 0.02208,
+"cents": 0.7
+},
+{
+"archivo": "clarinete/DCClar_susLong_A_2_v3_rr1_sum.ogg",
+"nota": 58,
+"vel": 3,
+"oye": 0.1187,
+"pico": 0.1212,
+"rms": 0.0302,
+"cents": 0.9
+},
+{
+"archivo": "clarinete/DCClar_susLong_A_3_v1_rr1_sum.ogg",
+"nota": 70,
+"vel": 1,
+"oye": 0.2158,
+"pico": 0.0809,
+"rms": 0.03322,
+"cents": 3.1
+},
+{
+"archivo": "clarinete/DCClar_susLong_A_3_v2_rr1_sum.ogg",
+"nota": 70,
+"vel": 2,
+"oye": 0.1327,
+"pico": 0.1583,
+"rms": 0.06662,
+"cents": 2.9
+},
+{
+"archivo": "clarinete/DCClar_susLong_A_3_v3_rr1_sum.ogg",
+"nota": 70,
+"vel": 3,
+"oye": 0.0738,
+"pico": 0.2837,
+"rms": 0.09883,
+"cents": 3.3
+},
+{
+"archivo": "clarinete/DCClar_susLong_A_4_v1_rr1_sum.ogg",
+"nota": 82,
+"vel": 1,
+"oye": 0.0952,
+"pico": 0.0989,
+"rms": 0.03316,
+"cents": 3.0
+},
+{
+"archivo": "clarinete/DCClar_susLong_A_4_v2_rr1_sum.ogg",
+"nota": 82,
+"vel": 2,
+"oye": 0.051,
+"pico": 0.1533,
+"rms": 0.05222,
+"cents": 5.3
+},
+{
+"archivo": "clarinete/DCClar_susLong_A_4_v3_rr1_sum.ogg",
+"nota": 82,
+"vel": 3,
+"oye": 0.0312,
+"pico": 0.2541,
+"rms": 0.0751,
+"cents": 5.6
+},
+{
+"archivo": "clarinete/DCClar_susLong_D2_v1_rr1_sum.ogg",
+"nota": 50,
+"vel": 1,
+"oye": 0.1371,
+"pico": 0.0578,
+"rms": 0.01561,
+"cents": 2.5
+},
+{
+"archivo": "clarinete/DCClar_susLong_D2_v2_rr1_sum.ogg",
+"nota": 50,
+"vel": 2,
+"oye": 0.1919,
+"pico": 0.1287,
+"rms": 0.01273,
+"cents": 3.2
+},
+{
+"archivo": "clarinete/DCClar_susLong_D2_v3_rr1_sum.ogg",
+"nota": 50,
+"vel": 3,
+"oye": 0.1608,
+"pico": 0.2225,
+"rms": 0.03411,
+"cents": 4.9
+},
+{
+"archivo": "clarinete/DCClar_susLong_D3_v1_rr1_sum.ogg",
+"nota": 62,
+"vel": 1,
+"oye": 0.1844,
+"pico": 0.0729,
+"rms": 0.02862,
+"cents": 0.3
+},
+{
+"archivo": "clarinete/DCClar_susLong_D3_v2_rr1_sum.ogg",
+"nota": 62,
+"vel": 2,
+"oye": 0.0813,
+"pico": 0.1499,
+"rms": 0.04438,
+"cents": 4.7
+},
+{
+"archivo": "clarinete/DCClar_susLong_D3_v3_rr1_sum.ogg",
+"nota": 62,
+"vel": 3,
+"oye": 0.0881,
+"pico": 0.2298,
+"rms": 0.05711,
+"cents": 2.4
+},
+{
+"archivo": "clarinete/DCClar_susLong_D4_v1_rr1_sum.ogg",
+"nota": 74,
+"vel": 1,
+"oye": 0.2143,
+"pico": 0.1006,
+"rms": 0.02908,
+"cents": 2.4
+},
+{
+"archivo": "clarinete/DCClar_susLong_D4_v2_rr1_sum.ogg",
+"nota": 74,
+"vel": 2,
+"oye": 0.0698,
+"pico": 0.1582,
+"rms": 0.05214,
+"cents": 3.7
+},
+{
+"archivo": "clarinete/DCClar_susLong_D4_v3_rr1_sum.ogg",
+"nota": 74,
+"vel": 3,
+"oye": 0.0635,
+"pico": 0.2612,
+"rms": 0.08481,
+"cents": 2.3
+},
+{
+"archivo": "clarinete/DCClar_susLong_D5_v1_rr1_sum.ogg",
+"nota": 86,
+"vel": 1,
+"oye": 0.0367,
+"pico": 0.3778,
+"rms": 0.1773,
+"cents": 3.0
+},
+{
+"archivo": "clarinete/DCClar_susLong_D5_v2_rr1_sum.ogg",
+"nota": 86,
+"vel": 2,
+"oye": 0.0501,
+"pico": 0.3044,
+"rms": 0.13971,
+"cents": 5.8
+},
+{
+"archivo": "clarinete/DCClar_susLong_D5_v3_rr1_sum.ogg",
+"nota": 86,
+"vel": 3,
+"oye": 0.0243,
+"pico": 0.5414,
+"rms": 0.21835,
+"cents": 1.5
+},
+{
+"archivo": "clarinete/DCClar_susLong_F_5_v1_rr1_sum.ogg",
+"nota": 90,
+"vel": 1,
+"oye": 0.0755,
+"pico": 0.216,
+"rms": 0.07024,
+"cents": 0.0
+},
+{
+"archivo": "clarinete/DCClar_susLong_F_5_v2_rr1_sum.ogg",
+"nota": 90,
+"vel": 2,
+"oye": 0.0399,
+"pico": 0.3219,
+"rms": 0.0997,
+"cents": 0.0
+},
+{
+"archivo": "clarinete/DCClar_susLong_F_5_v3_rr1_sum.ogg",
+"nota": 90,
+"vel": 3,
+"oye": 0.0659,
+"pico": 0.5536,
+"rms": 0.16162,
+"cents": 0.0
+},
+{
+"archivo": "clarinete/DCClar_susLong_F2_v1_rr1_sum.ogg",
+"nota": 53,
+"vel": 1,
+"oye": 0.1667,
+"pico": 0.0475,
+"rms": 0.00869,
+"cents": 0.3
+},
+{
+"archivo": "clarinete/DCClar_susLong_F2_v2_rr1_sum.ogg",
+"nota": 53,
+"vel": 2,
+"oye": 0.1345,
+"pico": 0.1068,
+"rms": 0.02605,
+"cents": 1.1
+},
+{
+"archivo": "clarinete/DCClar_susLong_F2_v3_rr1_sum.ogg",
+"nota": 53,
+"vel": 3,
+"oye": 0.1337,
+"pico": 0.1577,
+"rms": 0.02743,
+"cents": 2.7
+},
+{
+"archivo": "clarinete/DCClar_susLong_F3_v1_rr1_sum.ogg",
+"nota": 65,
+"vel": 1,
+"oye": 0.0743,
+"pico": 0.0678,
+"rms": 0.03337,
+"cents": 1.4
+},
+{
+"archivo": "clarinete/DCClar_susLong_F3_v2_rr1_sum.ogg",
+"nota": 65,
+"vel": 2,
+"oye": 0.0632,
+"pico": 0.1125,
+"rms": 0.04389,
+"cents": 5.9
+},
+{
+"archivo": "clarinete/DCClar_susLong_F3_v3_rr1_sum.ogg",
+"nota": 65,
+"vel": 3,
+"oye": 0.0532,
+"pico": 0.1501,
+"rms": 0.06176,
+"cents": 2.4
+},
+{
+"archivo": "clarinete/DCClar_susLong_F4_v1_rr1_sum.ogg",
+"nota": 77,
+"vel": 1,
+"oye": 0.1174,
+"pico": 0.0793,
+"rms": 0.02703,
+"cents": 1.3
+},
+{
+"archivo": "clarinete/DCClar_susLong_F4_v2_rr1_sum.ogg",
+"nota": 77,
+"vel": 2,
+"oye": 0.2439,
+"pico": 0.1157,
+"rms": 0.01672,
+"cents": 6.6
+},
+{
+"archivo": "clarinete/DCClar_susLong_F4_v3_rr1_sum.ogg",
+"nota": 77,
+"vel": 3,
+"oye": 0.0627,
+"pico": 0.2471,
+"rms": 0.07397,
+"cents": 3.1
+}
+],
+"clarinete_stac": [
+{
+"archivo": "clarinete_stac/DCClar_stac_A_2_v1_rr1_sum.ogg",
+"nota": 58,
+"vel": 1,
+"oye": 0.0736,
+"pico": 0.0404,
+"rms": 0.00739,
+"cents": -18.4
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_A_2_v1_rr2_sum.ogg",
+"nota": 58,
+"vel": 1,
+"oye": 0.0644,
+"pico": 0.0383,
+"rms": 0.00743,
+"cents": -17.1
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_A_2_v2_rr1_sum.ogg",
+"nota": 58,
+"vel": 2,
+"oye": 0.056,
+"pico": 0.1127,
+"rms": 0.01706,
+"cents": -38.6
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_A_2_v2_rr2_sum.ogg",
+"nota": 58,
+"vel": 2,
+"oye": 0.0722,
+"pico": 0.1073,
+"rms": 0.01736,
+"cents": -33.2
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_A_2_v3_rr1_sum.ogg",
+"nota": 58,
+"vel": 3,
+"oye": 0.0363,
+"pico": 0.2006,
+"rms": 0.02871,
+"cents": -40.7
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_A_2_v3_rr2_sum.ogg",
+"nota": 58,
+"vel": 3,
+"oye": 0.0458,
+"pico": 0.1819,
+"rms": 0.02568,
+"cents": -37.8
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_A_3_v1_rr1_sum.ogg",
+"nota": 70,
+"vel": 1,
+"oye": 0.0604,
+"pico": 0.0605,
+"rms": 0.01345,
+"cents": 0.0
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_A_3_v1_rr2_sum.ogg",
+"nota": 70,
+"vel": 1,
+"oye": 0.0577,
+"pico": 0.0705,
+"rms": 0.01587,
+"cents": 10.1
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_A_3_v2_rr1_sum.ogg",
+"nota": 70,
+"vel": 2,
+"oye": 0.0541,
+"pico": 0.2478,
+"rms": 0.04442,
+"cents": -15.7
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_A_3_v2_rr2_sum.ogg",
+"nota": 70,
+"vel": 2,
+"oye": 0.0407,
+"pico": 0.1926,
+"rms": 0.03912,
+"cents": -11.3
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_A_3_v3_rr1_sum.ogg",
+"nota": 70,
+"vel": 3,
+"oye": 0.0336,
+"pico": 0.343,
+"rms": 0.06912,
+"cents": -15.5
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_A_3_v3_rr2_sum.ogg",
+"nota": 70,
+"vel": 3,
+"oye": 0.028,
+"pico": 0.389,
+"rms": 0.07783,
+"cents": -22.1
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_A_4_v1_rr1_sum.ogg",
+"nota": 82,
+"vel": 1,
+"oye": 0.0434,
+"pico": 0.0952,
+"rms": 0.0146,
+"cents": -8.7
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_A_4_v1_rr2_sum.ogg",
+"nota": 82,
+"vel": 1,
+"oye": 0.0318,
+"pico": 0.1645,
+"rms": 0.02401,
+"cents": -20.2
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_A_4_v2_rr1_sum.ogg",
+"nota": 82,
+"vel": 2,
+"oye": 0.0247,
+"pico": 0.2724,
+"rms": 0.04835,
+"cents": -9.9
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_A_4_v2_rr2_sum.ogg",
+"nota": 82,
+"vel": 2,
+"oye": 0.025,
+"pico": 0.2639,
+"rms": 0.04312,
+"cents": -8.1
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_A_4_v3_rr1_sum.ogg",
+"nota": 82,
+"vel": 3,
+"oye": 0.0214,
+"pico": 0.5547,
+"rms": 0.10555,
+"cents": -6.3
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_A_4_v3_rr2_sum.ogg",
+"nota": 82,
+"vel": 3,
+"oye": 0.0221,
+"pico": 0.5813,
+"rms": 0.0959,
+"cents": -9.8
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_D2_v1_rr1_sum.ogg",
+"nota": 50,
+"vel": 1,
+"oye": 0.0602,
+"pico": 0.1277,
+"rms": 0.01698,
+"cents": -32.7
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_D2_v1_rr2_sum.ogg",
+"nota": 50,
+"vel": 1,
+"oye": 0.0601,
+"pico": 0.1038,
+"rms": 0.01564,
+"cents": -34.5
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_D2_v2_rr1_sum.ogg",
+"nota": 50,
+"vel": 2,
+"oye": 0.0689,
+"pico": 0.1336,
+"rms": 0.02014,
+"cents": -32.3
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_D2_v2_rr2_sum.ogg",
+"nota": 50,
+"vel": 2,
+"oye": 0.0553,
+"pico": 0.1758,
+"rms": 0.024,
+"cents": -33.2
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_D2_v3_rr1_sum.ogg",
+"nota": 50,
+"vel": 3,
+"oye": 0.047,
+"pico": 0.2891,
+"rms": 0.04118,
+"cents": -21.8
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_D2_v3_rr2_sum.ogg",
+"nota": 50,
+"vel": 3,
+"oye": 0.0458,
+"pico": 0.272,
+"rms": 0.03581,
+"cents": -23.9
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_D3_v1_rr1_sum.ogg",
+"nota": 62,
+"vel": 1,
+"oye": 0.0516,
+"pico": 0.0919,
+"rms": 0.01763,
+"cents": -23.0
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_D3_v1_rr2_sum.ogg",
+"nota": 62,
+"vel": 1,
+"oye": 0.0718,
+"pico": 0.0869,
+"rms": 0.01635,
+"cents": -21.0
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_D3_v2_rr1_sum.ogg",
+"nota": 62,
+"vel": 2,
+"oye": 0.0412,
+"pico": 0.184,
+"rms": 0.03075,
+"cents": -35.8
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_D3_v2_rr2_sum.ogg",
+"nota": 62,
+"vel": 2,
+"oye": 0.052,
+"pico": 0.1658,
+"rms": 0.03063,
+"cents": -32.0
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_D3_v3_rr1_sum.ogg",
+"nota": 62,
+"vel": 3,
+"oye": 0.0355,
+"pico": 0.3225,
+"rms": 0.05266,
+"cents": -32.0
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_D3_v3_rr2_sum.ogg",
+"nota": 62,
+"vel": 3,
+"oye": 0.0291,
+"pico": 0.2748,
+"rms": 0.05081,
+"cents": -32.3
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_D4_v1_rr1_sum.ogg",
+"nota": 74,
+"vel": 1,
+"oye": 0.0473,
+"pico": 0.092,
+"rms": 0.01471,
+"cents": -3.3
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_D4_v1_rr2_sum.ogg",
+"nota": 74,
+"vel": 1,
+"oye": 0.0563,
+"pico": 0.0868,
+"rms": 0.01466,
+"cents": -8.4
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_D4_v2_rr1_sum.ogg",
+"nota": 74,
+"vel": 2,
+"oye": 0.055,
+"pico": 0.1455,
+"rms": 0.02195,
+"cents": -16.0
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_D4_v2_rr2_sum.ogg",
+"nota": 74,
+"vel": 2,
+"oye": 0.0336,
+"pico": 0.2355,
+"rms": 0.0356,
+"cents": -15.6
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_D4_v3_rr1_sum.ogg",
+"nota": 74,
+"vel": 3,
+"oye": 0.0296,
+"pico": 0.3644,
+"rms": 0.05687,
+"cents": -15.7
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_D4_v3_rr2_sum.ogg",
+"nota": 74,
+"vel": 3,
+"oye": 0.0284,
+"pico": 0.4193,
+"rms": 0.0597,
+"cents": -11.0
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_D5_v2_rr1_sum.ogg",
+"nota": 86,
+"vel": 2,
+"oye": 0.0262,
+"pico": 0.2544,
+"rms": 0.04402,
+"cents": -4.1
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_D5_v2_rr2_sum.ogg",
+"nota": 86,
+"vel": 2,
+"oye": 0.0207,
+"pico": 0.2785,
+"rms": 0.05606,
+"cents": -10.8
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_D5_v3_rr1_sum.ogg",
+"nota": 86,
+"vel": 3,
+"oye": 0.0225,
+"pico": 0.4429,
+"rms": 0.0848,
+"cents": -8.2
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_D5_v3_rr2_sum.ogg",
+"nota": 86,
+"vel": 3,
+"oye": 0.0219,
+"pico": 0.4299,
+"rms": 0.09379,
+"cents": -12.1
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_F2_v1_rr1_sum.ogg",
+"nota": 53,
+"vel": 1,
+"oye": 0.044,
+"pico": 0.0351,
+"rms": 0.00583,
+"cents": -23.8
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_F2_v1_rr2_sum.ogg",
+"nota": 53,
+"vel": 1,
+"oye": 0.0424,
+"pico": 0.0517,
+"rms": 0.00733,
+"cents": 1.5
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_F2_v2_rr1_sum.ogg",
+"nota": 53,
+"vel": 2,
+"oye": 0.054,
+"pico": 0.1458,
+"rms": 0.01843,
+"cents": -31.3
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_F2_v2_rr2_sum.ogg",
+"nota": 53,
+"vel": 2,
+"oye": 0.0477,
+"pico": 0.1477,
+"rms": 0.01918,
+"cents": -27.4
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_F2_v3_rr1_sum.ogg",
+"nota": 53,
+"vel": 3,
+"oye": 0.0462,
+"pico": 0.1789,
+"rms": 0.02375,
+"cents": -24.6
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_F2_v3_rr2_sum.ogg",
+"nota": 53,
+"vel": 3,
+"oye": 0.0539,
+"pico": 0.2244,
+"rms": 0.02935,
+"cents": -22.8
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_F3_v1_rr1_sum.ogg",
+"nota": 65,
+"vel": 1,
+"oye": 0.0741,
+"pico": 0.0666,
+"rms": 0.01493,
+"cents": -35.7
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_F3_v1_rr2_sum.ogg",
+"nota": 65,
+"vel": 1,
+"oye": 0.0654,
+"pico": 0.0619,
+"rms": 0.0143,
+"cents": -38.0
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_F3_v2_rr1_sum.ogg",
+"nota": 65,
+"vel": 2,
+"oye": 0.0471,
+"pico": 0.1228,
+"rms": 0.03107,
+"cents": -29.2
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_F3_v2_rr2_sum.ogg",
+"nota": 65,
+"vel": 2,
+"oye": 0.0503,
+"pico": 0.107,
+"rms": 0.02758,
+"cents": -25.2
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_F3_v3_rr1_sum.ogg",
+"nota": 65,
+"vel": 3,
+"oye": 0.0264,
+"pico": 0.1872,
+"rms": 0.04149,
+"cents": -44.8
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_F3_v3_rr2_sum.ogg",
+"nota": 65,
+"vel": 3,
+"oye": 0.0257,
+"pico": 0.2537,
+"rms": 0.04746,
+"cents": -57.8
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_F4_v1_rr1_sum.ogg",
+"nota": 77,
+"vel": 1,
+"oye": 0.045,
+"pico": 0.1014,
+"rms": 0.01356,
+"cents": -3.5
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_F4_v1_rr2_sum.ogg",
+"nota": 77,
+"vel": 1,
+"oye": 0.0469,
+"pico": 0.1272,
+"rms": 0.01801,
+"cents": -11.5
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_F4_v2_rr1_sum.ogg",
+"nota": 77,
+"vel": 2,
+"oye": 0.0394,
+"pico": 0.3179,
+"rms": 0.04684,
+"cents": -20.0
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_F4_v2_rr2_sum.ogg",
+"nota": 77,
+"vel": 2,
+"oye": 0.0575,
+"pico": 0.2564,
+"rms": 0.03377,
+"cents": -18.1
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_F4_v3_rr1_sum.ogg",
+"nota": 77,
+"vel": 3,
+"oye": 0.0289,
+"pico": 0.4811,
+"rms": 0.05781,
+"cents": -14.0
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_F4_v3_rr2_sum.ogg",
+"nota": 77,
+"vel": 3,
+"oye": 0.0311,
+"pico": 0.5946,
+"rms": 0.08125,
+"cents": -16.7
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_F5_v1_rr1_sum.ogg",
+"nota": 89,
+"vel": 1,
+"oye": 0.0404,
+"pico": 0.1258,
+"rms": 0.02026,
+"cents": -4.6
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_F5_v1_rr2_sum.ogg",
+"nota": 89,
+"vel": 1,
+"oye": 0.0359,
+"pico": 0.1515,
+"rms": 0.02395,
+"cents": -14.0
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_F5_v2_rr1_sum.ogg",
+"nota": 89,
+"vel": 2,
+"oye": 0.0331,
+"pico": 0.1289,
+"rms": 0.02021,
+"cents": -3.0
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_F5_v2_rr2_sum.ogg",
+"nota": 89,
+"vel": 2,
+"oye": 0.0331,
+"pico": 0.1742,
+"rms": 0.0227,
+"cents": -8.2
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_F5_v3_rr1_sum.ogg",
+"nota": 89,
+"vel": 3,
+"oye": 0.0311,
+"pico": 0.4349,
+"rms": 0.06445,
+"cents": 3.1
+},
+{
+"archivo": "clarinete_stac/DCClar_stac_F5_v3_rr2_sum.ogg",
+"nota": 89,
+"vel": 3,
+"oye": 0.0353,
+"pico": 0.442,
+"rms": 0.07636,
+"cents": -2.4
+}
+],
+"fagot_stac": [
+{
+"archivo": "fagot_stac/PSBassoon_A_0_v2_rr1.ogg",
+"nota": 34,
+"vel": 2,
+"oye": 0.0505,
+"pico": 0.2806,
+"rms": 0.04918,
+"cents": 0.8
+},
+{
+"archivo": "fagot_stac/PSBassoon_A_0_v2_rr2.ogg",
+"nota": 34,
+"vel": 2,
+"oye": 0.0526,
+"pico": 0.2713,
+"rms": 0.04508,
+"cents": 1.2
+},
+{
+"archivo": "fagot_stac/PSBassoon_A1_v1_rr1.ogg",
+"nota": 45,
+"vel": 1,
+"oye": 0.0373,
+"pico": 0.237,
+"rms": 0.05002,
+"cents": -1.2
+},
+{
+"archivo": "fagot_stac/PSBassoon_A1_v1_rr2.ogg",
+"nota": 45,
+"vel": 1,
+"oye": 0.0267,
+"pico": 0.2929,
+"rms": 0.05758,
+"cents": -2.0
+},
+{
+"archivo": "fagot_stac/PSBassoon_A1_v2_rr1.ogg",
+"nota": 45,
+"vel": 2,
+"oye": 0.0229,
+"pico": 0.3792,
+"rms": 0.09725,
+"cents": -0.2
+},
+{
+"archivo": "fagot_stac/PSBassoon_A1_v2_rr2.ogg",
+"nota": 45,
+"vel": 2,
+"oye": 0.0253,
+"pico": 0.3455,
+"rms": 0.08615,
+"cents": -1.0
+},
+{
+"archivo": "fagot_stac/PSBassoon_A2_v1_rr1.ogg",
+"nota": 57,
+"vel": 1,
+"oye": 0.028,
+"pico": 0.2446,
+"rms": 0.05711,
+"cents": 0.1
+},
+{
+"archivo": "fagot_stac/PSBassoon_A2_v1_rr2.ogg",
+"nota": 57,
+"vel": 1,
+"oye": 0.0317,
+"pico": 0.2786,
+"rms": 0.06053,
+"cents": 0.6
+},
+{
+"archivo": "fagot_stac/PSBassoon_A2_v2_rr1.ogg",
+"nota": 57,
+"vel": 2,
+"oye": 0.0385,
+"pico": 0.324,
+"rms": 0.11299,
+"cents": 0.1
+},
+{
+"archivo": "fagot_stac/PSBassoon_A2_v2_rr2.ogg",
+"nota": 57,
+"vel": 2,
+"oye": 0.0234,
+"pico": 0.4,
+"rms": 0.13545,
+"cents": 0.2
+},
+{
+"archivo": "fagot_stac/PSBassoon_C2_v1_rr1.ogg",
+"nota": 48,
+"vel": 1,
+"oye": 0.0352,
+"pico": 0.1713,
+"rms": 0.0469,
+"cents": 0.5
+},
+{
+"archivo": "fagot_stac/PSBassoon_C2_v1_rr2.ogg",
+"nota": 48,
+"vel": 1,
+"oye": 0.0385,
+"pico": 0.1592,
+"rms": 0.04332,
+"cents": -3.3
+},
+{
+"archivo": "fagot_stac/PSBassoon_C2_v2_rr1.ogg",
+"nota": 48,
+"vel": 2,
+"oye": 0.0314,
+"pico": 0.2986,
+"rms": 0.09217,
+"cents": 0.3
+},
+{
+"archivo": "fagot_stac/PSBassoon_C2_v2_rr2.ogg",
+"nota": 48,
+"vel": 2,
+"oye": 0.0283,
+"pico": 0.3024,
+"rms": 0.08877,
+"cents": 0.6
+},
+{
+"archivo": "fagot_stac/PSBassoon_C3_v1_rr1.ogg",
+"nota": 60,
+"vel": 1,
+"oye": 0.0609,
+"pico": 0.2615,
+"rms": 0.08758,
+"cents": -1.1
+},
+{
+"archivo": "fagot_stac/PSBassoon_C3_v1_rr2.ogg",
+"nota": 60,
+"vel": 1,
+"oye": 0.0874,
+"pico": 0.1979,
+"rms": 0.06678,
+"cents": -2.6
+},
+{
+"archivo": "fagot_stac/PSBassoon_C3_v2_rr1.ogg",
+"nota": 60,
+"vel": 2,
+"oye": 0.0464,
+"pico": 0.4411,
+"rms": 0.15531,
+"cents": -1.4
+},
+{
+"archivo": "fagot_stac/PSBassoon_C3_v2_rr2.ogg",
+"nota": 60,
+"vel": 2,
+"oye": 0.0327,
+"pico": 0.5096,
+"rms": 0.16485,
+"cents": -0.2
+},
+{
+"archivo": "fagot_stac/PSBassoon_C4_v1_rr1.ogg",
+"nota": 72,
+"vel": 1,
+"oye": 0.0821,
+"pico": 0.225,
+"rms": 0.05636,
+"cents": 3.1
+},
+{
+"archivo": "fagot_stac/PSBassoon_C4_v1_rr2.ogg",
+"nota": 72,
+"vel": 1,
+"oye": 0.0886,
+"pico": 0.1971,
+"rms": 0.05229,
+"cents": 0.8
+},
+{
+"archivo": "fagot_stac/PSBassoon_C4_v2_rr1.ogg",
+"nota": 72,
+"vel": 2,
+"oye": 0.0377,
+"pico": 0.3067,
+"rms": 0.09682,
+"cents": 0.1
+},
+{
+"archivo": "fagot_stac/PSBassoon_C4_v2_rr2.ogg",
+"nota": 72,
+"vel": 2,
+"oye": 0.0324,
+"pico": 0.3432,
+"rms": 0.09446,
+"cents": -0.3
+},
+{
+"archivo": "fagot_stac/PSBassoon_D_2_v2_rr1.ogg",
+"nota": 51,
+"vel": 2,
+"oye": 0.0273,
+"pico": 0.3884,
+"rms": 0.10282,
+"cents": -0.0
+},
+{
+"archivo": "fagot_stac/PSBassoon_D_2_v2_rr2.ogg",
+"nota": 51,
+"vel": 2,
+"oye": 0.0303,
+"pico": 0.3751,
+"rms": 0.10008,
+"cents": 0.1
+},
+{
+"archivo": "fagot_stac/PSBassoon_D1_v2_rr1.ogg",
+"nota": 38,
+"vel": 2,
+"oye": 0.0475,
+"pico": 0.2387,
+"rms": 0.06435,
+"cents": -0.5
+},
+{
+"archivo": "fagot_stac/PSBassoon_D1_v2_rr2.ogg",
+"nota": 38,
+"vel": 2,
+"oye": 0.0365,
+"pico": 0.2715,
+"rms": 0.06506,
+"cents": -2.4
+},
+{
+"archivo": "fagot_stac/PSBassoon_E2_v1_rr1.ogg",
+"nota": 52,
+"vel": 1,
+"oye": 0.0327,
+"pico": 0.2016,
+"rms": 0.03881,
+"cents": -0.9
+},
+{
+"archivo": "fagot_stac/PSBassoon_E2_v1_rr2.ogg",
+"nota": 52,
+"vel": 1,
+"oye": 0.0303,
+"pico": 0.2029,
+"rms": 0.03569,
+"cents": 0.5
+},
+{
+"archivo": "fagot_stac/PSBassoon_E2_v2_rr1.ogg",
+"nota": 52,
+"vel": 2,
+"oye": 0.0253,
+"pico": 0.3155,
+"rms": 0.07851,
+"cents": -1.7
+},
+{
+"archivo": "fagot_stac/PSBassoon_E2_v2_rr2.ogg",
+"nota": 52,
+"vel": 2,
+"oye": 0.0225,
+"pico": 0.3135,
+"rms": 0.07334,
+"cents": -1.3
+},
+{
+"archivo": "fagot_stac/PSBassoon_E3_v1_rr1.ogg",
+"nota": 64,
+"vel": 1,
+"oye": 0.079,
+"pico": 0.1982,
+"rms": 0.06571,
+"cents": 0.2
+},
+{
+"archivo": "fagot_stac/PSBassoon_E3_v1_rr2.ogg",
+"nota": 64,
+"vel": 1,
+"oye": 0.0732,
+"pico": 0.183,
+"rms": 0.06374,
+"cents": -2.6
+},
+{
+"archivo": "fagot_stac/PSBassoon_E3_v2_rr1.ogg",
+"nota": 64,
+"vel": 2,
+"oye": 0.0422,
+"pico": 0.2549,
+"rms": 0.10553,
+"cents": -1.1
+},
+{
+"archivo": "fagot_stac/PSBassoon_E3_v2_rr2.ogg",
+"nota": 64,
+"vel": 2,
+"oye": 0.0393,
+"pico": 0.2524,
+"rms": 0.09843,
+"cents": 0.1
+},
+{
+"archivo": "fagot_stac/PSBassoon_F1_v1_rr1.ogg",
+"nota": 41,
+"vel": 1,
+"oye": 0.0434,
+"pico": 0.2236,
+"rms": 0.05863,
+"cents": 0.2
+},
+{
+"archivo": "fagot_stac/PSBassoon_F1_v1_rr2.ogg",
+"nota": 41,
+"vel": 1,
+"oye": 0.0434,
+"pico": 0.2079,
+"rms": 0.04797,
+"cents": 0.5
+},
+{
+"archivo": "fagot_stac/PSBassoon_F1_v2_rr1.ogg",
+"nota": 41,
+"vel": 2,
+"oye": 0.0351,
+"pico": 0.355,
+"rms": 0.11508,
+"cents": 0.1
+},
+{
+"archivo": "fagot_stac/PSBassoon_F1_v2_rr2.ogg",
+"nota": 41,
+"vel": 2,
+"oye": 0.038,
+"pico": 0.3575,
+"rms": 0.12084,
+"cents": 0.1
+},
+{
+"archivo": "fagot_stac/PSBassoon_G2_v1_rr1.ogg",
+"nota": 55,
+"vel": 1,
+"oye": 0.0403,
+"pico": 0.1958,
+"rms": 0.05234,
+"cents": 0.7
+},
+{
+"archivo": "fagot_stac/PSBassoon_G2_v1_rr2.ogg",
+"nota": 55,
+"vel": 1,
+"oye": 0.0462,
+"pico": 0.1786,
+"rms": 0.04179,
+"cents": 0.9
+},
+{
+"archivo": "fagot_stac/PSBassoon_G2_v2_rr1.ogg",
+"nota": 55,
+"vel": 2,
+"oye": 0.032,
+"pico": 0.2233,
+"rms": 0.08285,
+"cents": -0.5
+},
+{
+"archivo": "fagot_stac/PSBassoon_G2_v2_rr2.ogg",
+"nota": 55,
+"vel": 2,
+"oye": 0.0227,
+"pico": 0.2416,
+"rms": 0.0948,
+"cents": 0.7
+},
+{
+"archivo": "fagot_stac/PSBassoon_G3_v1_rr1.ogg",
+"nota": 67,
+"vel": 1,
+"oye": 0.0694,
+"pico": 0.2685,
+"rms": 0.08067,
+"cents": -0.9
+},
+{
+"archivo": "fagot_stac/PSBassoon_G3_v1_rr2.ogg",
+"nota": 67,
+"vel": 1,
+"oye": 0.0579,
+"pico": 0.2592,
+"rms": 0.0729,
+"cents": -0.6
+},
+{
+"archivo": "fagot_stac/PSBassoon_G3_v2_rr1.ogg",
+"nota": 67,
+"vel": 2,
+"oye": 0.068,
+"pico": 0.3494,
+"rms": 0.11942,
+"cents": 0.2
+},
+{
+"archivo": "fagot_stac/PSBassoon_G3_v2_rr2.ogg",
+"nota": 67,
+"vel": 2,
+"oye": 0.0388,
+"pico": 0.3903,
+"rms": 0.14258,
+"cents": 0.1
+}
+],
+"oboe": [
+{
+"archivo": "oboe/Oboe_Vib_A_2_v1_Main.ogg",
+"nota": 58,
+"vel": 1,
+"oye": 0.09,
+"pico": 0.0975,
+"rms": 0.02191,
+"cents": 4.6
+},
+{
+"archivo": "oboe/Oboe_Vib_A_2_v3_Main.ogg",
+"nota": 58,
+"vel": 3,
+"oye": 0.0446,
+"pico": 0.1112,
+"rms": 0.02465,
+"cents": -0.6
+},
+{
+"archivo": "oboe/Oboe_Vib_A_3_v1_Main.ogg",
+"nota": 70,
+"vel": 1,
+"oye": 0.0789,
+"pico": 0.0491,
+"rms": 0.01836,
+"cents": -3.2
+},
+{
+"archivo": "oboe/Oboe_Vib_A_3_v3_Main.ogg",
+"nota": 70,
+"vel": 3,
+"oye": 0.0486,
+"pico": 0.1353,
+"rms": 0.04748,
+"cents": -1.9
+},
+{
+"archivo": "oboe/Oboe_Vib_A_4_v1_Main.ogg",
+"nota": 82,
+"vel": 1,
+"oye": 0.0264,
+"pico": 0.0598,
+"rms": 0.02019,
+"cents": 2.4
+},
+{
+"archivo": "oboe/Oboe_Vib_A_4_v3_Main.ogg",
+"nota": 82,
+"vel": 3,
+"oye": 0.0215,
+"pico": 0.063,
+"rms": 0.01895,
+"cents": -7.8
+},
+{
+"archivo": "oboe/Oboe_Vib_D3_v1_Main.ogg",
+"nota": 62,
+"vel": 1,
+"oye": 0.0337,
+"pico": 0.0984,
+"rms": 0.01998,
+"cents": -5.5
+},
+{
+"archivo": "oboe/Oboe_Vib_D3_v3_Main.ogg",
+"nota": 62,
+"vel": 3,
+"oye": 0.0305,
+"pico": 0.0941,
+"rms": 0.03035,
+"cents": 4.2
+},
+{
+"archivo": "oboe/Oboe_Vib_D4_v1_Main.ogg",
+"nota": 74,
+"vel": 1,
+"oye": 0.0427,
+"pico": 0.0345,
+"rms": 0.00889,
+"cents": 1.2
+},
+{
+"archivo": "oboe/Oboe_Vib_D4_v3_Main.ogg",
+"nota": 74,
+"vel": 3,
+"oye": 0.046,
+"pico": 0.1457,
+"rms": 0.02139,
+"cents": -0.1
+},
+{
+"archivo": "oboe/Oboe_Vib_D5_v1_Main.ogg",
+"nota": 86,
+"vel": 1,
+"oye": 0.1123,
+"pico": 0.0664,
+"rms": 0.01764,
+"cents": 6.0
+},
+{
+"archivo": "oboe/Oboe_Vib_D5_v3_Main.ogg",
+"nota": 86,
+"vel": 3,
+"oye": 0.0616,
+"pico": 0.1213,
+"rms": 0.04358,
+"cents": -12.4
+},
+{
+"archivo": "oboe/Oboe_Vib_F3_v1_Main.ogg",
+"nota": 65,
+"vel": 1,
+"oye": 0.0483,
+"pico": 0.1097,
+"rms": 0.02655,
+"cents": 0.7
+},
+{
+"archivo": "oboe/Oboe_Vib_F3_v3_Main.ogg",
+"nota": 65,
+"vel": 3,
+"oye": 0.0271,
+"pico": 0.136,
+"rms": 0.04765,
+"cents": 0.9
+},
+{
+"archivo": "oboe/Oboe_Vib_F4_v1_Main.ogg",
+"nota": 77,
+"vel": 1,
+"oye": 0.0507,
+"pico": 0.1257,
+"rms": 0.03683,
+"cents": 4.1
+},
+{
+"archivo": "oboe/Oboe_Vib_F4_v3_Main.ogg",
+"nota": 77,
+"vel": 3,
+"oye": 0.023,
+"pico": 0.1852,
+"rms": 0.07994,
+"cents": -0.4
+},
+{
+"archivo": "oboe/Oboe_Vib_F5_v1_Main.ogg",
+"nota": 89,
+"vel": 1,
+"oye": 0.0388,
+"pico": 0.1094,
+"rms": 0.02552,
+"cents": 0.2
+},
+{
+"archivo": "oboe/Oboe_Vib_F5_v3_Main.ogg",
+"nota": 89,
+"vel": 3,
+"oye": 0.0387,
+"pico": 0.1424,
+"rms": 0.03457,
+"cents": -7.0
+}
+],
+"timbales": [
+{
+"archivo": "timbales/Timpani1_Hit_v1_rr1_Sum.ogg",
+"nota": 42,
+"vel": 1,
+"oye": 0.0178,
+"pico": 0.0012,
+"rms": 0.00031,
+"cents": -23.7
+},
+{
+"archivo": "timbales/Timpani1_Hit_v1_rr2_Sum.ogg",
+"nota": 42,
+"vel": 1,
+"oye": 0.0205,
+"pico": 0.0029,
+"rms": 0.00075,
+"cents": -27.8
+},
+{
+"archivo": "timbales/Timpani1_Hit_v3_rr1_Sum.ogg",
+"nota": 41,
+"vel": 3,
+"oye": 0.0105,
+"pico": 0.0282,
+"rms": 0.00735,
+"cents": 40.1
+},
+{
+"archivo": "timbales/Timpani1_Hit_v3_rr2_Sum.ogg",
+"nota": 40,
+"vel": 3,
+"oye": 0.0103,
+"pico": 0.0647,
+"rms": 0.01565,
+"cents": -28.5
+},
+{
+"archivo": "timbales/Timpani2_Hit_v1_rr1_Sum.ogg",
+"nota": 35,
+"vel": 1,
+"oye": 0.0121,
+"pico": 0.014,
+"rms": 0.0027,
+"cents": -39.9
+},
+{
+"archivo": "timbales/Timpani2_Hit_v1_rr2_Sum.ogg",
+"nota": 35,
+"vel": 1,
+"oye": 0.0105,
+"pico": 0.0209,
+"rms": 0.00333,
+"cents": -27.8
+},
+{
+"archivo": "timbales/Timpani2_Hit_v3_rr1_Sum.ogg",
+"nota": 34,
+"vel": 3,
+"oye": 0.0085,
+"pico": 0.1904,
+"rms": 0.02497,
+"cents": 40.9
+},
+{
+"archivo": "timbales/Timpani2_Hit_v3_rr2_Sum.ogg",
+"nota": 34,
+"vel": 3,
+"oye": 0.0091,
+"pico": 0.1763,
+"rms": 0.02499,
+"cents": 16.3
+},
+{
+"archivo": "timbales/Timpani2_Hit_v4_rr1_Sum.ogg",
+"nota": 34,
+"vel": 4,
+"oye": 0.0086,
+"pico": 0.3407,
+"rms": 0.04959,
+"cents": 15.4
+},
+{
+"archivo": "timbales/Timpani2_Hit_v4_rr2_Sum.ogg",
+"nota": 34,
+"vel": 4,
+"oye": 0.0081,
+"pico": 0.4663,
+"rms": 0.05874,
+"cents": 22.6
+},
+{
+"archivo": "timbales/Timpani3_Hit_v1_rr1_Sum.ogg",
+"nota": 37,
+"vel": 1,
+"oye": 0.0132,
+"pico": 0.0245,
+"rms": 0.00498,
+"cents": 43.4
+},
+{
+"archivo": "timbales/Timpani3_Hit_v1_rr2_Sum.ogg",
+"nota": 37,
+"vel": 1,
+"oye": 0.0109,
+"pico": 0.0224,
+"rms": 0.00484,
+"cents": 40.9
+},
+{
+"archivo": "timbales/Timpani3_Hit_v3_rr1_Sum.ogg",
+"nota": 37,
+"vel": 3,
+"oye": 0.0114,
+"pico": 0.0847,
+"rms": 0.01787,
+"cents": 33.3
+},
+{
+"archivo": "timbales/Timpani3_Hit_v3_rr2_Sum.ogg",
+"nota": 37,
+"vel": 3,
+"oye": 0.0113,
+"pico": 0.0747,
+"rms": 0.01664,
+"cents": 33.8
+},
+{
+"archivo": "timbales/Timpani3_Hit_v4_rr1_Sum.ogg",
+"nota": 37,
+"vel": 4,
+"oye": 0.0108,
+"pico": 0.3154,
+"rms": 0.04933,
+"cents": 46.2
+},
+{
+"archivo": "timbales/Timpani3_Hit_v4_rr2_Sum.ogg",
+"nota": 38,
+"vel": 4,
+"oye": 0.0107,
+"pico": 0.282,
+"rms": 0.04849,
+"cents": -47.8
+},
+{
+"archivo": "timbales/Timpani4_Hit_v1_rr1_Sum.ogg",
+"nota": 40,
+"vel": 1,
+"oye": 0.0137,
+"pico": 0.0161,
+"rms": 0.00289,
+"cents": -1.4
+},
+{
+"archivo": "timbales/Timpani4_Hit_v1_rr2_Sum.ogg",
+"nota": 52,
+"vel": 1,
+"oye": 0.0137,
+"pico": 0.019,
+"rms": 0.00312,
+"cents": -28.8
+},
+{
+"archivo": "timbales/Timpani4_Hit_v3_rr1_Sum.ogg",
+"nota": 40,
+"vel": 3,
+"oye": 0.0113,
+"pico": 0.1084,
+"rms": 0.01889,
+"cents": 7.9
+},
+{
+"archivo": "timbales/Timpani4_Hit_v3_rr2_Sum.ogg",
+"nota": 40,
+"vel": 3,
+"oye": 0.011,
+"pico": 0.1119,
+"rms": 0.01722,
+"cents": 7.9
+},
+{
+"archivo": "timbales/Timpani4_Hit_v4_rr1_Sum.ogg",
+"nota": 41,
+"vel": 4,
+"oye": 0.0103,
+"pico": 0.3824,
+"rms": 0.06004,
+"cents": -0.7
+},
+{
+"archivo": "timbales/Timpani4_Hit_v4_rr2_Sum.ogg",
+"nota": 41,
+"vel": 4,
+"oye": 0.0102,
+"pico": 0.3703,
+"rms": 0.05606,
+"cents": -37.6
+},
+{
+"archivo": "timbales/Timpani5_Hit_v1_rr1_Sum.ogg",
+"nota": 54,
+"vel": 1,
+"oye": 0.017,
+"pico": 0.003,
+"rms": 0.00032,
+"cents": -1.7
+},
+{
+"archivo": "timbales/Timpani5_Hit_v1_rr2_Sum.ogg",
+"nota": 55,
+"vel": 1,
+"oye": 0.017,
+"pico": 0.0031,
+"rms": 0.00033,
+"cents": -42.1
+},
+{
+"archivo": "timbales/Timpani5_Hit_v3_rr1_Sum.ogg",
+"nota": 42,
+"vel": 3,
+"oye": 0.0117,
+"pico": 0.0807,
+"rms": 0.01291,
+"cents": 27.8
+},
+{
+"archivo": "timbales/Timpani5_Hit_v3_rr2_Sum.ogg",
+"nota": 42,
+"vel": 3,
+"oye": 0.0122,
+"pico": 0.0813,
+"rms": 0.01463,
+"cents": 48.7
+},
+{
+"archivo": "timbales/Timpani5_Hit_v4_rr1_Sum.ogg",
+"nota": 42,
+"vel": 4,
+"oye": 0.0101,
+"pico": 0.2154,
+"rms": 0.02791,
+"cents": 3.7
+},
+{
+"archivo": "timbales/Timpani5_Hit_v4_rr2_Sum.ogg",
+"nota": 43,
+"vel": 4,
+"oye": 0.0103,
+"pico": 0.2673,
+"rms": 0.03165,
+"cents": -49.6
+}
+],
+"timbales_redoble": [
+{
+"archivo": "timbales_redoble/Timpani1_Roll_v3_rr1_Sum.ogg",
+"nota": 42,
+"vel": 3,
+"oye": 0.0258,
+"pico": 0.0444,
+"rms": 0.01161,
+"cents": -43.0
+},
+{
+"archivo": "timbales_redoble/Timpani1_Roll_v5_rr1_Sum.ogg",
+"nota": 42,
+"vel": 5,
+"oye": 0.0112,
+"pico": 0.144,
+"rms": 0.03595,
+"cents": 12.4
+},
+{
+"archivo": "timbales_redoble/Timpani2_Roll_v3_rr1_Sum.ogg",
+"nota": 47,
+"vel": 3,
+"oye": 0.0933,
+"pico": 0.0727,
+"rms": 0.01381,
+"cents": 20.4
+},
+{
+"archivo": "timbales_redoble/Timpani2_Roll_v5_rr1_Sum.ogg",
+"nota": 36,
+"vel": 5,
+"oye": 0.0126,
+"pico": 0.2786,
+"rms": 0.06522,
+"cents": -36.9
+},
+{
+"archivo": "timbales_redoble/Timpani3_Roll_v3_rr1_Sum.ogg",
+"nota": 49,
+"vel": 3,
+"oye": 0.016,
+"pico": 0.0749,
+"rms": 0.01996,
+"cents": -2.9
+},
+{
+"archivo": "timbales_redoble/Timpani3_Roll_v5_rr1_Sum.ogg",
+"nota": 48,
+"vel": 5,
+"oye": 0.0147,
+"pico": 0.3104,
+"rms": 0.06323,
+"cents": 6.8
+},
+{
+"archivo": "timbales_redoble/Timpani4_Roll_v3_rr1_Sum.ogg",
+"nota": 49,
+"vel": 3,
+"oye": 0.0154,
+"pico": 0.1061,
+"rms": 0.02237,
+"cents": -10.0
+},
+{
+"archivo": "timbales_redoble/Timpani4_Roll_v5_rr1_Sum.ogg",
+"nota": 52,
+"vel": 5,
+"oye": 0.0156,
+"pico": 0.2755,
+"rms": 0.05954,
+"cents": -48.7
+},
+{
+"archivo": "timbales_redoble/Timpani5_Roll_v3_rr1_Sum.ogg",
+"nota": 53,
+"vel": 3,
+"oye": 0.0123,
+"pico": 0.0771,
+"rms": 0.01096,
+"cents": -31.0
+},
+{
+"archivo": "timbales_redoble/Timpani5_Roll_v4_rr1_Sum.ogg",
+"nota": 52,
+"vel": 4,
+"oye": 0.0112,
+"pico": 0.1526,
+"rms": 0.02792,
+"cents": 20.5
+}
+],
+"glock": [
+{
+"archivo": "glock/glock_medium_C5.ogg",
+"nota": 84,
+"vel": 1,
+"oye": 0.0088,
+"pico": 0.0476,
+"rms": 0.00699,
+"cents": -13.8
+},
+{
+"archivo": "glock/glock_medium_C6.ogg",
+"nota": 96,
+"vel": 1,
+"oye": 0.0085,
+"pico": 0.047,
+"rms": 0.00542,
+"cents": -35.5
+},
+{
+"archivo": "glock/glock_medium_C7.ogg",
+"nota": 108,
+"vel": 1,
+"oye": 0.0083,
+"pico": 0.0484,
+"rms": 0.00329,
+"cents": 23.9
+},
+{
+"archivo": "glock/glock_medium_G4.ogg",
+"nota": 79,
+"vel": 1,
+"oye": 0.0115,
+"pico": 0.0488,
+"rms": 0.0066,
+"cents": -61.9
+},
+{
+"archivo": "glock/glock_medium_G5.ogg",
+"nota": 91,
+"vel": 1,
+"oye": 0.0086,
+"pico": 0.048,
+"rms": 0.00615,
+"cents": -7.9
+},
+{
+"archivo": "glock/glock_medium_G6.ogg",
+"nota": 103,
+"vel": 1,
+"oye": 0.0086,
+"pico": 0.0471,
+"rms": 0.00642,
+"cents": 15.6
+}
+],
+"tuba": [
+{
+"archivo": "tuba/Tuba3_sus_A_0_v1_rr1_Mid.ogg",
+"nota": 34,
+"vel": 1,
+"oye": 0.0415,
+"pico": 0.0697,
+"rms": 0.01434,
+"cents": -7.5
+},
+{
+"archivo": "tuba/Tuba3_sus_A_0_v2_rr1_Mid.ogg",
+"nota": 34,
+"vel": 2,
+"oye": 0.0756,
+"pico": 0.0813,
+"rms": 0.01899,
+"cents": 1.4
+},
+{
+"archivo": "tuba/Tuba3_sus_A_0_v3_rr1_Mid.ogg",
+"nota": 34,
+"vel": 3,
+"oye": 0.0761,
+"pico": 0.2925,
+"rms": 0.03804,
+"cents": 5.2
+},
+{
+"archivo": "tuba/Tuba3_sus_A_1_v1_rr1_Mid.ogg",
+"nota": 46,
+"vel": 1,
+"oye": 0.0573,
+"pico": 0.0249,
+"rms": 0.00776,
+"cents": -7.2
+},
+{
+"archivo": "tuba/Tuba3_sus_A_1_v2_rr1_Mid.ogg",
+"nota": 46,
+"vel": 2,
+"oye": 0.0592,
+"pico": 0.0814,
+"rms": 0.02588,
+"cents": 4.7
+},
+{
+"archivo": "tuba/Tuba3_sus_A_1_v3_rr1_Mid.ogg",
+"nota": 46,
+"vel": 3,
+"oye": 0.0733,
+"pico": 0.3407,
+"rms": 0.0735,
+"cents": -3.2
+},
+{
+"archivo": "tuba/Tuba3_sus_A_2_v1_rr1_Mid.ogg",
+"nota": 58,
+"vel": 1,
+"oye": 0.0578,
+"pico": 0.0526,
+"rms": 0.02458,
+"cents": -5.4
+},
+{
+"archivo": "tuba/Tuba3_sus_A_2_v2_rr1_Mid.ogg",
+"nota": 58,
+"vel": 2,
+"oye": 0.0473,
+"pico": 0.1645,
+"rms": 0.07609,
+"cents": 12.9
+},
+{
+"archivo": "tuba/Tuba3_sus_A_2_v3_rr1_Mid.ogg",
+"nota": 58,
+"vel": 3,
+"oye": 0.0718,
+"pico": 0.288,
+"rms": 0.08826,
+"cents": 2.4
+},
+{
+"archivo": "tuba/Tuba3_sus_D_1_v1_rr1_Mid.ogg",
+"nota": 39,
+"vel": 1,
+"oye": 0.0393,
+"pico": 0.0514,
+"rms": 0.01256,
+"cents": 0.4
+},
+{
+"archivo": "tuba/Tuba3_sus_D_1_v2_rr1_Mid.ogg",
+"nota": 39,
+"vel": 2,
+"oye": 0.0822,
+"pico": 0.0949,
+"rms": 0.02557,
+"cents": 3.8
+},
+{
+"archivo": "tuba/Tuba3_sus_D_1_v3_rr1_Mid.ogg",
+"nota": 39,
+"vel": 3,
+"oye": 0.1179,
+"pico": 0.2857,
+"rms": 0.04147,
+"cents": -1.1
+},
+{
+"archivo": "tuba/Tuba3_sus_D2_v1_rr1_Mid.ogg",
+"nota": 50,
+"vel": 1,
+"oye": 0.1046,
+"pico": 0.0116,
+"rms": 0.00427,
+"cents": -1.4
+},
+{
+"archivo": "tuba/Tuba3_sus_D2_v2_rr1_Mid.ogg",
+"nota": 50,
+"vel": 2,
+"oye": 0.0517,
+"pico": 0.0717,
+"rms": 0.02322,
+"cents": -9.2
+},
+{
+"archivo": "tuba/Tuba3_sus_D2_v3_rr1_Mid.ogg",
+"nota": 50,
+"vel": 3,
+"oye": 0.1056,
+"pico": 0.3231,
+"rms": 0.06165,
+"cents": -4.3
+},
+{
+"archivo": "tuba/Tuba3_sus_D3_v1_rr1_Mid.ogg",
+"nota": 62,
+"vel": 1,
+"oye": 0.0473,
+"pico": 0.0367,
+"rms": 0.01443,
+"cents": -2.6
+},
+{
+"archivo": "tuba/Tuba3_sus_F0_v1_rr1_Mid.ogg",
+"nota": 29,
+"vel": 1,
+"oye": 0.0485,
+"pico": 0.0821,
+"rms": 0.01254,
+"cents": -37.2
+},
+{
+"archivo": "tuba/Tuba3_sus_F1_v1_rr1_Mid.ogg",
+"nota": 41,
+"vel": 1,
+"oye": 0.0537,
+"pico": 0.0293,
+"rms": 0.00786,
+"cents": -11.2
+},
+{
+"archivo": "tuba/Tuba3_sus_F1_v2_rr1_Mid.ogg",
+"nota": 41,
+"vel": 2,
+"oye": 0.0593,
+"pico": 0.1604,
+"rms": 0.03795,
+"cents": -1.6
+},
+{
+"archivo": "tuba/Tuba3_sus_F1_v3_rr1_Mid.ogg",
+"nota": 41,
+"vel": 3,
+"oye": 0.1412,
+"pico": 0.4478,
+"rms": 0.07012,
+"cents": -0.5
+},
+{
+"archivo": "tuba/Tuba3_sus_F2_v1_rr1_Mid.ogg",
+"nota": 53,
+"vel": 1,
+"oye": 0.062,
+"pico": 0.0248,
+"rms": 0.00985,
+"cents": 0.2
+},
+{
+"archivo": "tuba/Tuba3_sus_F2_v2_rr1_Mid.ogg",
+"nota": 53,
+"vel": 2,
+"oye": 0.0552,
+"pico": 0.1012,
+"rms": 0.03165,
+"cents": -3.1
+},
+{
+"archivo": "tuba/Tuba3_sus_F2_v3_rr1_Mid.ogg",
+"nota": 53,
+"vel": 3,
+"oye": 0.0856,
+"pico": 0.5295,
+"rms": 0.13247,
+"cents": -2.0
+}
+],
+"tuba_stac": [
+{
+"archivo": "tuba_stac/Tuba3_stac_A_0_v1_rr1_Sum.ogg",
+"nota": 34,
+"vel": 1,
+"oye": 0.0342,
+"pico": 0.0344,
+"rms": 0.00726,
+"cents": 3.5
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_A_0_v1_rr2_Sum.ogg",
+"nota": 34,
+"vel": 1,
+"oye": 0.0387,
+"pico": 0.049,
+"rms": 0.00858,
+"cents": -2.7
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_A_0_v1_rr3_Sum.ogg",
+"nota": 34,
+"vel": 1,
+"oye": 0.0695,
+"pico": 0.0545,
+"rms": 0.01067,
+"cents": -2.8
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_A_0_v1_rr4_Sum.ogg",
+"nota": 34,
+"vel": 1,
+"oye": 0.0385,
+"pico": 0.0537,
+"rms": 0.01106,
+"cents": -11.4
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_A_0_v2_rr1_Sum.ogg",
+"nota": 34,
+"vel": 2,
+"oye": 0.0475,
+"pico": 0.0851,
+"rms": 0.01728,
+"cents": -16.6
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_A_0_v2_rr2_Sum.ogg",
+"nota": 34,
+"vel": 2,
+"oye": 0.0685,
+"pico": 0.0832,
+"rms": 0.01294,
+"cents": -14.5
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_A_0_v2_rr3_Sum.ogg",
+"nota": 34,
+"vel": 2,
+"oye": 0.0723,
+"pico": 0.084,
+"rms": 0.01152,
+"cents": 0.0
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_A_0_v2_rr4_Sum.ogg",
+"nota": 34,
+"vel": 2,
+"oye": 0.0517,
+"pico": 0.0997,
+"rms": 0.01504,
+"cents": -36.2
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_A_1_v1_rr1_Sum.ogg",
+"nota": 46,
+"vel": 1,
+"oye": 0.0238,
+"pico": 0.0319,
+"rms": 0.00817,
+"cents": -56.6
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_A_1_v1_rr2_Sum.ogg",
+"nota": 46,
+"vel": 1,
+"oye": 0.0489,
+"pico": 0.0482,
+"rms": 0.00998,
+"cents": -33.5
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_A_1_v1_rr3_Sum.ogg",
+"nota": 46,
+"vel": 1,
+"oye": 0.0366,
+"pico": 0.057,
+"rms": 0.01099,
+"cents": -25.4
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_A_1_v1_rr4_Sum.ogg",
+"nota": 46,
+"vel": 1,
+"oye": 0.0348,
+"pico": 0.064,
+"rms": 0.01266,
+"cents": -9.8
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_A_1_v2_rr1_Sum.ogg",
+"nota": 46,
+"vel": 2,
+"oye": 0.0537,
+"pico": 0.168,
+"rms": 0.02948,
+"cents": -8.3
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_A_1_v2_rr2_Sum.ogg",
+"nota": 46,
+"vel": 2,
+"oye": 0.0457,
+"pico": 0.1383,
+"rms": 0.02516,
+"cents": -4.9
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_A_1_v2_rr3_Sum.ogg",
+"nota": 46,
+"vel": 2,
+"oye": 0.0609,
+"pico": 0.1537,
+"rms": 0.03092,
+"cents": -4.0
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_A_1_v2_rr4_Sum.ogg",
+"nota": 46,
+"vel": 2,
+"oye": 0.0446,
+"pico": 0.1492,
+"rms": 0.02706,
+"cents": -5.5
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_A_2_v1_rr1_Sum.ogg",
+"nota": 58,
+"vel": 1,
+"oye": 0.0366,
+"pico": 0.0699,
+"rms": 0.02104,
+"cents": -21.0
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_A_2_v1_rr2_Sum.ogg",
+"nota": 58,
+"vel": 1,
+"oye": 0.0507,
+"pico": 0.0791,
+"rms": 0.02592,
+"cents": -14.9
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_A_2_v1_rr3_Sum.ogg",
+"nota": 58,
+"vel": 1,
+"oye": 0.0573,
+"pico": 0.076,
+"rms": 0.02323,
+"cents": -6.5
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_A_2_v1_rr4_Sum.ogg",
+"nota": 58,
+"vel": 1,
+"oye": 0.0423,
+"pico": 0.0787,
+"rms": 0.02196,
+"cents": -21.7
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_A_2_v2_rr1_Sum.ogg",
+"nota": 58,
+"vel": 2,
+"oye": 0.0729,
+"pico": 0.0995,
+"rms": 0.03263,
+"cents": -8.1
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_A_2_v2_rr2_Sum.ogg",
+"nota": 58,
+"vel": 2,
+"oye": 0.0577,
+"pico": 0.1049,
+"rms": 0.03572,
+"cents": -2.6
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_A_2_v2_rr3_Sum.ogg",
+"nota": 58,
+"vel": 2,
+"oye": 0.0673,
+"pico": 0.1072,
+"rms": 0.03683,
+"cents": -2.0
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_A_2_v2_rr4_Sum.ogg",
+"nota": 58,
+"vel": 2,
+"oye": 0.0676,
+"pico": 0.1131,
+"rms": 0.03462,
+"cents": -9.2
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_D_1_v1_rr1_Sum.ogg",
+"nota": 39,
+"vel": 1,
+"oye": 0.0285,
+"pico": 0.0394,
+"rms": 0.00794,
+"cents": -14.5
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_D_1_v1_rr2_Sum.ogg",
+"nota": 39,
+"vel": 1,
+"oye": 0.0301,
+"pico": 0.0405,
+"rms": 0.0072,
+"cents": 12.5
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_D_1_v1_rr3_Sum.ogg",
+"nota": 39,
+"vel": 1,
+"oye": 0.0427,
+"pico": 0.0477,
+"rms": 0.00804,
+"cents": -16.2
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_D_1_v1_rr4_Sum.ogg",
+"nota": 39,
+"vel": 1,
+"oye": 0.0525,
+"pico": 0.0484,
+"rms": 0.00919,
+"cents": -6.9
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_D_1_v2_rr1_Sum.ogg",
+"nota": 39,
+"vel": 2,
+"oye": 0.0332,
+"pico": 0.119,
+"rms": 0.02356,
+"cents": -1.4
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_D_1_v2_rr2_Sum.ogg",
+"nota": 39,
+"vel": 2,
+"oye": 0.0431,
+"pico": 0.1119,
+"rms": 0.02412,
+"cents": 1.1
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_D_1_v2_rr3_Sum.ogg",
+"nota": 39,
+"vel": 2,
+"oye": 0.0332,
+"pico": 0.1285,
+"rms": 0.02519,
+"cents": -9.9
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_D_1_v2_rr4_Sum.ogg",
+"nota": 39,
+"vel": 2,
+"oye": 0.0487,
+"pico": 0.1086,
+"rms": 0.02134,
+"cents": -0.5
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_D2_v1_rr1_Sum.ogg",
+"nota": 50,
+"vel": 1,
+"oye": 0.0332,
+"pico": 0.0169,
+"rms": 0.00435,
+"cents": -19.9
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_D2_v1_rr2_Sum.ogg",
+"nota": 50,
+"vel": 1,
+"oye": 0.0342,
+"pico": 0.0188,
+"rms": 0.00582,
+"cents": -4.7
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_D2_v1_rr3_Sum.ogg",
+"nota": 50,
+"vel": 1,
+"oye": 0.0222,
+"pico": 0.0182,
+"rms": 0.00592,
+"cents": -10.6
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_D2_v1_rr4_Sum.ogg",
+"nota": 50,
+"vel": 1,
+"oye": 0.029,
+"pico": 0.0229,
+"rms": 0.00705,
+"cents": -6.5
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_D2_v2_rr1_Sum.ogg",
+"nota": 50,
+"vel": 2,
+"oye": 0.0284,
+"pico": 0.0615,
+"rms": 0.01563,
+"cents": -5.9
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_D2_v2_rr2_Sum.ogg",
+"nota": 50,
+"vel": 2,
+"oye": 0.0229,
+"pico": 0.0592,
+"rms": 0.01422,
+"cents": -8.3
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_D2_v2_rr3_Sum.ogg",
+"nota": 50,
+"vel": 2,
+"oye": 0.029,
+"pico": 0.0526,
+"rms": 0.01496,
+"cents": -11.5
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_D2_v2_rr4_Sum.ogg",
+"nota": 50,
+"vel": 2,
+"oye": 0.0283,
+"pico": 0.0633,
+"rms": 0.01842,
+"cents": -0.1
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_D3_v1_rr1_Sum.ogg",
+"nota": 62,
+"vel": 1,
+"oye": 0.0437,
+"pico": 0.0481,
+"rms": 0.01555,
+"cents": 3.4
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_D3_v1_rr2_Sum.ogg",
+"nota": 62,
+"vel": 1,
+"oye": 0.0417,
+"pico": 0.0529,
+"rms": 0.01468,
+"cents": 4.3
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_D3_v1_rr3_Sum.ogg",
+"nota": 62,
+"vel": 1,
+"oye": 0.0457,
+"pico": 0.0482,
+"rms": 0.01555,
+"cents": 4.0
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_D3_v1_rr4_Sum.ogg",
+"nota": 62,
+"vel": 1,
+"oye": 0.0419,
+"pico": 0.0529,
+"rms": 0.01468,
+"cents": 4.2
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_D3_v2_rr1_Sum.ogg",
+"nota": 62,
+"vel": 2,
+"oye": 0.0476,
+"pico": 0.1291,
+"rms": 0.03521,
+"cents": 1.3
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_D3_v2_rr2_Sum.ogg",
+"nota": 62,
+"vel": 2,
+"oye": 0.0613,
+"pico": 0.141,
+"rms": 0.03255,
+"cents": -4.6
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_D3_v2_rr3_Sum.ogg",
+"nota": 62,
+"vel": 2,
+"oye": 0.0479,
+"pico": 0.1914,
+"rms": 0.03863,
+"cents": -4.0
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_D3_v2_rr4_Sum.ogg",
+"nota": 62,
+"vel": 2,
+"oye": 0.059,
+"pico": 0.1879,
+"rms": 0.04053,
+"cents": -5.7
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_F1_v1_rr1_Sum.ogg",
+"nota": 41,
+"vel": 1,
+"oye": 0.0524,
+"pico": 0.0269,
+"rms": 0.00724,
+"cents": -46.9
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_F1_v1_rr2_Sum.ogg",
+"nota": 41,
+"vel": 1,
+"oye": 0.0664,
+"pico": 0.0287,
+"rms": 0.00758,
+"cents": -2.0
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_F1_v1_rr3_Sum.ogg",
+"nota": 41,
+"vel": 1,
+"oye": 0.0493,
+"pico": 0.0299,
+"rms": 0.00723,
+"cents": -7.5
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_F1_v1_rr4_Sum.ogg",
+"nota": 41,
+"vel": 1,
+"oye": 0.0579,
+"pico": 0.0373,
+"rms": 0.00792,
+"cents": -0.1
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_F1_v2_rr1_Sum.ogg",
+"nota": 41,
+"vel": 2,
+"oye": 0.0303,
+"pico": 0.0932,
+"rms": 0.01808,
+"cents": -4.9
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_F1_v2_rr2_Sum.ogg",
+"nota": 41,
+"vel": 2,
+"oye": 0.0311,
+"pico": 0.075,
+"rms": 0.01397,
+"cents": -5.8
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_F1_v2_rr3_Sum.ogg",
+"nota": 41,
+"vel": 2,
+"oye": 0.0342,
+"pico": 0.1116,
+"rms": 0.01911,
+"cents": 3.8
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_F1_v2_rr4_Sum.ogg",
+"nota": 41,
+"vel": 2,
+"oye": 0.043,
+"pico": 0.1204,
+"rms": 0.01966,
+"cents": 4.5
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_F2_v1_rr1_Sum.ogg",
+"nota": 53,
+"vel": 1,
+"oye": 0.0413,
+"pico": 0.0415,
+"rms": 0.0085,
+"cents": -6.6
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_F2_v1_rr2_Sum.ogg",
+"nota": 53,
+"vel": 1,
+"oye": 0.0463,
+"pico": 0.0396,
+"rms": 0.00789,
+"cents": -10.5
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_F2_v1_rr3_Sum.ogg",
+"nota": 53,
+"vel": 1,
+"oye": 0.0584,
+"pico": 0.0439,
+"rms": 0.00865,
+"cents": -9.7
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_F2_v1_rr4_Sum.ogg",
+"nota": 53,
+"vel": 1,
+"oye": 0.0496,
+"pico": 0.0483,
+"rms": 0.00947,
+"cents": -5.6
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_F2_v2_rr1_Sum.ogg",
+"nota": 53,
+"vel": 2,
+"oye": 0.0541,
+"pico": 0.1494,
+"rms": 0.03275,
+"cents": -6.7
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_F2_v2_rr2_Sum.ogg",
+"nota": 53,
+"vel": 2,
+"oye": 0.0431,
+"pico": 0.1361,
+"rms": 0.02683,
+"cents": -8.5
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_F2_v2_rr3_Sum.ogg",
+"nota": 53,
+"vel": 2,
+"oye": 0.0368,
+"pico": 0.1419,
+"rms": 0.02745,
+"cents": -6.8
+},
+{
+"archivo": "tuba_stac/Tuba3_stac_F2_v2_rr4_Sum.ogg",
+"nota": 53,
+"vel": 2,
+"oye": 0.0503,
+"pico": 0.1623,
+"rms": 0.03349,
+"cents": -2.6
+}
+],
+"trombon": [
+{
+"archivo": "trombon/tenortbn_sus_A_0_v1_1.ogg",
+"nota": 34,
+"vel": 1,
+"oye": 0.0742,
+"pico": 0.0189,
+"rms": 0.00302,
+"cents": 0.6
+},
+{
+"archivo": "trombon/tenortbn_sus_A_0_v2_1.ogg",
+"nota": 34,
+"vel": 2,
+"oye": 0.042,
+"pico": 0.0653,
+"rms": 0.00579,
+"cents": 0.5
+},
+{
+"archivo": "trombon/tenortbn_sus_A_1_v1_1.ogg",
+"nota": 46,
+"vel": 1,
+"oye": 0.0576,
+"pico": 0.0111,
+"rms": 0.00151,
+"cents": -1.4
+},
+{
+"archivo": "trombon/tenortbn_sus_A_1_v2_1.ogg",
+"nota": 46,
+"vel": 2,
+"oye": 0.0502,
+"pico": 0.0522,
+"rms": 0.00854,
+"cents": -0.2
+},
+{
+"archivo": "trombon/tenortbn_sus_A_1_v3_1.ogg",
+"nota": 46,
+"vel": 3,
+"oye": 0.0344,
+"pico": 0.137,
+"rms": 0.01561,
+"cents": -0.2
+},
+{
+"archivo": "trombon/tenortbn_sus_C_1_v1_1.ogg",
+"nota": 37,
+"vel": 1,
+"oye": 0.0445,
+"pico": 0.0165,
+"rms": 0.00381,
+"cents": 0.0
+},
+{
+"archivo": "trombon/tenortbn_sus_C_1_v2_1.ogg",
+"nota": 37,
+"vel": 2,
+"oye": 0.0503,
+"pico": 0.0325,
+"rms": 0.00586,
+"cents": -0.1
+},
+{
+"archivo": "trombon/tenortbn_sus_C_3_v1_1.ogg",
+"nota": 61,
+"vel": 1,
+"oye": 0.0985,
+"pico": 0.0154,
+"rms": 0.00474,
+"cents": -0.2
+},
+{
+"archivo": "trombon/tenortbn_sus_C_3_v2_1.ogg",
+"nota": 61,
+"vel": 2,
+"oye": 0.0797,
+"pico": 0.052,
+"rms": 0.01182,
+"cents": 0.2
+},
+{
+"archivo": "trombon/tenortbn_sus_C_3_v3_1.ogg",
+"nota": 61,
+"vel": 3,
+"oye": 0.0728,
+"pico": 0.115,
+"rms": 0.03008,
+"cents": -0.4
+},
+{
+"archivo": "trombon/tenortbn_sus_C3_v1_1.ogg",
+"nota": 60,
+"vel": 1,
+"oye": 0.092,
+"pico": 0.0098,
+"rms": 0.00264,
+"cents": 1.0
+},
+{
+"archivo": "trombon/tenortbn_sus_C3_v2_1.ogg",
+"nota": 60,
+"vel": 2,
+"oye": 0.0837,
+"pico": 0.0533,
+"rms": 0.01226,
+"cents": -0.2
+},
+{
+"archivo": "trombon/tenortbn_sus_C3_v3_1.ogg",
+"nota": 60,
+"vel": 3,
+"oye": 0.0612,
+"pico": 0.1337,
+"rms": 0.0193,
+"cents": 0.2
+},
+{
+"archivo": "trombon/tenortbn_sus_D_1_v1_1.ogg",
+"nota": 39,
+"vel": 1,
+"oye": 0.0198,
+"pico": 0.0113,
+"rms": 0.00186,
+"cents": 4.5
+},
+{
+"archivo": "trombon/tenortbn_sus_D_1_v2_1.ogg",
+"nota": 39,
+"vel": 2,
+"oye": 0.0689,
+"pico": 0.0316,
+"rms": 0.00312,
+"cents": 0.9
+},
+{
+"archivo": "trombon/tenortbn_sus_D_1_v3_1.ogg",
+"nota": 39,
+"vel": 3,
+"oye": 0.043,
+"pico": 0.054,
+"rms": 0.00881,
+"cents": 0.2
+},
+{
+"archivo": "trombon/tenortbn_sus_D_3_v1_1.ogg",
+"nota": 63,
+"vel": 1,
+"oye": 0.1312,
+"pico": 0.009,
+"rms": 0.0025,
+"cents": 0.2
+},
+{
+"archivo": "trombon/tenortbn_sus_D_3_v2_1.ogg",
+"nota": 63,
+"vel": 2,
+"oye": 0.0539,
+"pico": 0.0379,
+"rms": 0.00766,
+"cents": 0.5
+},
+{
+"archivo": "trombon/tenortbn_sus_D_3_v3_1.ogg",
+"nota": 63,
+"vel": 3,
+"oye": 0.054,
+"pico": 0.1003,
+"rms": 0.02694,
+"cents": -0.2
+},
+{
+"archivo": "trombon/tenortbn_sus_D2_v1_1.ogg",
+"nota": 50,
+"vel": 1,
+"oye": 0.0901,
+"pico": 0.0054,
+"rms": 0.00133,
+"cents": -0.3
+},
+{
+"archivo": "trombon/tenortbn_sus_D2_v2_1.ogg",
+"nota": 50,
+"vel": 2,
+"oye": 0.0778,
+"pico": 0.0192,
+"rms": 0.00348,
+"cents": 0.1
+},
+{
+"archivo": "trombon/tenortbn_sus_D2_v3_1.ogg",
+"nota": 50,
+"vel": 3,
+"oye": 0.0666,
+"pico": 0.049,
+"rms": 0.01273,
+"cents": -0.4
+},
+{
+"archivo": "trombon/tenortbn_sus_F1_v1_1.ogg",
+"nota": 41,
+"vel": 1,
+"oye": 0.028,
+"pico": 0.0131,
+"rms": 0.0019,
+"cents": 0.3
+},
+{
+"archivo": "trombon/tenortbn_sus_F1_v2_1.ogg",
+"nota": 41,
+"vel": 2,
+"oye": 0.0489,
+"pico": 0.0294,
+"rms": 0.00486,
+"cents": -0.4
+},
+{
+"archivo": "trombon/tenortbn_sus_F1_v3_1.ogg",
+"nota": 41,
+"vel": 3,
+"oye": 0.0576,
+"pico": 0.0523,
+"rms": 0.01102,
+"cents": -0.7
+},
+{
+"archivo": "trombon/tenortbn_sus_F2_v1_1.ogg",
+"nota": 53,
+"vel": 1,
+"oye": 0.0688,
+"pico": 0.0066,
+"rms": 0.00192,
+"cents": 0.1
+},
+{
+"archivo": "trombon/tenortbn_sus_F2_v2_1.ogg",
+"nota": 53,
+"vel": 2,
+"oye": 0.0482,
+"pico": 0.0407,
+"rms": 0.00707,
+"cents": -0.1
+},
+{
+"archivo": "trombon/tenortbn_sus_F2_v3_1.ogg",
+"nota": 53,
+"vel": 3,
+"oye": 0.0719,
+"pico": 0.0809,
+"rms": 0.01697,
+"cents": -0.5
+},
+{
+"archivo": "trombon/tenortbn_sus_F3_v1_1.ogg",
+"nota": 65,
+"vel": 1,
+"oye": 0.0808,
+"pico": 0.0266,
+"rms": 0.00716,
+"cents": 0.9
+},
+{
+"archivo": "trombon/tenortbn_sus_F3_v2_1.ogg",
+"nota": 65,
+"vel": 2,
+"oye": 0.0719,
+"pico": 0.1045,
+"rms": 0.0289,
+"cents": 0.0
+},
+{
+"archivo": "trombon/tenortbn_sus_F3_v3_1.ogg",
+"nota": 65,
+"vel": 3,
+"oye": 0.0646,
+"pico": 0.1858,
+"rms": 0.04704,
+"cents": -0.4
+}
+],
+"trombon_stac": [
+{
+"archivo": "trombon_stac/tenortbn_stac_A_0_v1_rr1.ogg",
+"nota": 34,
+"vel": 1,
+"oye": 0.0538,
+"pico": 0.0203,
+"rms": 0.00251,
+"cents": 1.8
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_A_0_v1_rr2.ogg",
+"nota": 34,
+"vel": 1,
+"oye": 0.0227,
+"pico": 0.0207,
+"rms": 0.00256,
+"cents": -8.0
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_A_0_v2_rr1.ogg",
+"nota": 34,
+"vel": 2,
+"oye": 0.091,
+"pico": 0.0307,
+"rms": 0.00337,
+"cents": -1.6
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_A_0_v2_rr2.ogg",
+"nota": 34,
+"vel": 2,
+"oye": 0.1063,
+"pico": 0.0313,
+"rms": 0.00284,
+"cents": 13.8
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_A_0_v3_rr1.ogg",
+"nota": 34,
+"vel": 3,
+"oye": 0.063,
+"pico": 0.0397,
+"rms": 0.00362,
+"cents": -8.8
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_A_0_v3_rr2.ogg",
+"nota": 34,
+"vel": 3,
+"oye": 0.0746,
+"pico": 0.0425,
+"rms": 0.00443,
+"cents": -8.2
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_A_0_v4_rr1.ogg",
+"nota": 34,
+"vel": 4,
+"oye": 0.1295,
+"pico": 0.0876,
+"rms": 0.01035,
+"cents": 7.0
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_A_0_v4_rr2.ogg",
+"nota": 34,
+"vel": 4,
+"oye": 0.1153,
+"pico": 0.1008,
+"rms": 0.01095,
+"cents": 14.1
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_A_1_v1_rr1.ogg",
+"nota": 46,
+"vel": 1,
+"oye": 0.062,
+"pico": 0.0206,
+"rms": 0.00204,
+"cents": -1.0
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_A_1_v1_rr2.ogg",
+"nota": 46,
+"vel": 1,
+"oye": 0.0346,
+"pico": 0.0257,
+"rms": 0.00253,
+"cents": 3.2
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_A_1_v2_rr1.ogg",
+"nota": 46,
+"vel": 2,
+"oye": 0.0402,
+"pico": 0.0821,
+"rms": 0.00866,
+"cents": -3.0
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_A_1_v2_rr2.ogg",
+"nota": 46,
+"vel": 2,
+"oye": 0.0321,
+"pico": 0.0871,
+"rms": 0.00908,
+"cents": -0.7
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_A_1_v3_rr1.ogg",
+"nota": 46,
+"vel": 3,
+"oye": 0.0379,
+"pico": 0.2851,
+"rms": 0.0235,
+"cents": 1.2
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_A_1_v3_rr2.ogg",
+"nota": 46,
+"vel": 3,
+"oye": 0.0448,
+"pico": 0.3209,
+"rms": 0.02528,
+"cents": 2.0
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_A_1_v4_rr1.ogg",
+"nota": 46,
+"vel": 4,
+"oye": 0.0602,
+"pico": 0.6282,
+"rms": 0.04078,
+"cents": 3.9
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_A_1_v4_rr2.ogg",
+"nota": 46,
+"vel": 4,
+"oye": 0.0276,
+"pico": 0.7239,
+"rms": 0.05011,
+"cents": 6.5
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_A_2_v1_rr1.ogg",
+"nota": 58,
+"vel": 1,
+"oye": 0.0402,
+"pico": 0.0432,
+"rms": 0.00622,
+"cents": -0.6
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_A_2_v1_rr2.ogg",
+"nota": 58,
+"vel": 1,
+"oye": 0.0373,
+"pico": 0.0468,
+"rms": 0.00626,
+"cents": 3.0
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_A_2_v2_rr1.ogg",
+"nota": 58,
+"vel": 2,
+"oye": 0.04,
+"pico": 0.125,
+"rms": 0.01794,
+"cents": 1.7
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_A_2_v2_rr2.ogg",
+"nota": 58,
+"vel": 2,
+"oye": 0.0396,
+"pico": 0.1393,
+"rms": 0.02341,
+"cents": 1.2
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_A_2_v3_rr1.ogg",
+"nota": 58,
+"vel": 3,
+"oye": 0.039,
+"pico": 0.2042,
+"rms": 0.02457,
+"cents": 1.1
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_A_2_v3_rr2.ogg",
+"nota": 58,
+"vel": 3,
+"oye": 0.0327,
+"pico": 0.216,
+"rms": 0.02507,
+"cents": -0.7
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_A_2_v4_r2.ogg",
+"nota": 58,
+"vel": 4,
+"oye": 0.0354,
+"pico": 0.7735,
+"rms": 0.05209,
+"cents": -0.6
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_A_2_v4_rr1.ogg",
+"nota": 58,
+"vel": 4,
+"oye": 0.0299,
+"pico": 0.7315,
+"rms": 0.06132,
+"cents": -1.5
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_D3_v1_rr1.ogg",
+"nota": 62,
+"vel": 1,
+"oye": 0.0512,
+"pico": 0.026,
+"rms": 0.00542,
+"cents": -3.5
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_D3_v1_rr2.ogg",
+"nota": 62,
+"vel": 1,
+"oye": 0.037,
+"pico": 0.0276,
+"rms": 0.00591,
+"cents": -2.6
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_D3_v2_rr1.ogg",
+"nota": 62,
+"vel": 2,
+"oye": 0.0438,
+"pico": 0.0656,
+"rms": 0.01433,
+"cents": -2.8
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_D3_v2_rr2.ogg",
+"nota": 62,
+"vel": 2,
+"oye": 0.0463,
+"pico": 0.0662,
+"rms": 0.01413,
+"cents": -2.5
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_D3_v3_rr1.ogg",
+"nota": 62,
+"vel": 3,
+"oye": 0.0398,
+"pico": 0.0938,
+"rms": 0.01839,
+"cents": 0.9
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_D3_v3_rr2.ogg",
+"nota": 62,
+"vel": 3,
+"oye": 0.0432,
+"pico": 0.0977,
+"rms": 0.01866,
+"cents": 0.1
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_D3_v4_rr1.ogg",
+"nota": 62,
+"vel": 4,
+"oye": 0.0339,
+"pico": 0.4674,
+"rms": 0.04893,
+"cents": -1.1
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_D3_v4_rr2.ogg",
+"nota": 62,
+"vel": 4,
+"oye": 0.0288,
+"pico": 0.5445,
+"rms": 0.05145,
+"cents": -2.1
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_F1_v1_rr1.ogg",
+"nota": 41,
+"vel": 1,
+"oye": 0.0359,
+"pico": 0.0287,
+"rms": 0.00365,
+"cents": 0.7
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_F1_v1_rr2.ogg",
+"nota": 41,
+"vel": 1,
+"oye": 0.0358,
+"pico": 0.0299,
+"rms": 0.0039,
+"cents": 1.6
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_F1_v2_rr1.ogg",
+"nota": 41,
+"vel": 2,
+"oye": 0.0477,
+"pico": 0.0785,
+"rms": 0.00869,
+"cents": 6.3
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_F1_v2_rr2.ogg",
+"nota": 41,
+"vel": 2,
+"oye": 0.027,
+"pico": 0.0878,
+"rms": 0.00919,
+"cents": -1.4
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_F1_v3_rr1.ogg",
+"nota": 41,
+"vel": 3,
+"oye": 0.0506,
+"pico": 0.109,
+"rms": 0.00973,
+"cents": -1.7
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_F1_v3_rr2.ogg",
+"nota": 41,
+"vel": 3,
+"oye": 0.0312,
+"pico": 0.1093,
+"rms": 0.0112,
+"cents": 1.0
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_F1_v4_rr1.ogg",
+"nota": 41,
+"vel": 4,
+"oye": 0.0315,
+"pico": 0.1664,
+"rms": 0.01532,
+"cents": 13.6
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_F1_v4_rr2.ogg",
+"nota": 41,
+"vel": 4,
+"oye": 0.0318,
+"pico": 0.2131,
+"rms": 0.01845,
+"cents": 11.9
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_F2_v1_rr1.ogg",
+"nota": 53,
+"vel": 1,
+"oye": 0.0385,
+"pico": 0.0142,
+"rms": 0.00257,
+"cents": 2.1
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_F2_v1_rr2.ogg",
+"nota": 53,
+"vel": 1,
+"oye": 0.0351,
+"pico": 0.0147,
+"rms": 0.00321,
+"cents": -0.9
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_F2_v2_rr1.ogg",
+"nota": 53,
+"vel": 2,
+"oye": 0.0457,
+"pico": 0.0602,
+"rms": 0.01091,
+"cents": 3.2
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_F2_v2_rr2.ogg",
+"nota": 53,
+"vel": 2,
+"oye": 0.0337,
+"pico": 0.0615,
+"rms": 0.01053,
+"cents": 0.8
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_F2_v3_rr1.ogg",
+"nota": 53,
+"vel": 3,
+"oye": 0.0393,
+"pico": 0.0722,
+"rms": 0.01175,
+"cents": 0.7
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_F2_v3_rr2.ogg",
+"nota": 53,
+"vel": 3,
+"oye": 0.0328,
+"pico": 0.0774,
+"rms": 0.01165,
+"cents": -0.2
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_F2_v4_rr1.ogg",
+"nota": 53,
+"vel": 4,
+"oye": 0.0327,
+"pico": 0.3142,
+"rms": 0.03028,
+"cents": -0.1
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_F2_v4_rr2.ogg",
+"nota": 53,
+"vel": 4,
+"oye": 0.0434,
+"pico": 0.4392,
+"rms": 0.03074,
+"cents": -0.1
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_F3_v1_rr1.ogg",
+"nota": 65,
+"vel": 1,
+"oye": 0.0369,
+"pico": 0.0638,
+"rms": 0.0106,
+"cents": -0.4
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_F3_v1_rr2.ogg",
+"nota": 65,
+"vel": 1,
+"oye": 0.0348,
+"pico": 0.0722,
+"rms": 0.01345,
+"cents": 0.7
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_F3_v2_rr1.ogg",
+"nota": 65,
+"vel": 2,
+"oye": 0.0422,
+"pico": 0.1096,
+"rms": 0.01576,
+"cents": -1.7
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_F3_v2_rr2.ogg",
+"nota": 65,
+"vel": 2,
+"oye": 0.0441,
+"pico": 0.1276,
+"rms": 0.01893,
+"cents": -0.7
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_F3_v3_rr1.ogg",
+"nota": 65,
+"vel": 3,
+"oye": 0.0448,
+"pico": 0.1638,
+"rms": 0.02549,
+"cents": -1.3
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_F3_v3_rr2.ogg",
+"nota": 65,
+"vel": 3,
+"oye": 0.0359,
+"pico": 0.2299,
+"rms": 0.02689,
+"cents": -1.2
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_F3_v4_rr1.ogg",
+"nota": 65,
+"vel": 4,
+"oye": 0.0493,
+"pico": 0.588,
+"rms": 0.05012,
+"cents": -0.8
+},
+{
+"archivo": "trombon_stac/tenortbn_stac_F3_v4_rr2.ogg",
+"nota": 65,
+"vel": 4,
+"oye": 0.043,
+"pico": 0.6563,
+"rms": 0.05484,
+"cents": -0.3
+}
+],
+"xilo": [
+{
+"archivo": "xilo/Xylo_Medium_C4_ff_01_far.ogg",
+"nota": 72,
+"vel": 1,
+"oye": 0.0077,
+"pico": 0.6422,
+"rms": 0.07904,
+"cents": 8.0
+},
+{
+"archivo": "xilo/Xylo_Medium_C5_ff_01_far.ogg",
+"nota": 84,
+"vel": 1,
+"oye": 0.0081,
+"pico": 0.4499,
+"rms": 0.08341,
+"cents": 14.9
+},
+{
+"archivo": "xilo/Xylo_Medium_C6_ff_01_far.ogg",
+"nota": 96,
+"vel": 1,
+"oye": 0.0069,
+"pico": 0.3475,
+"rms": 0.05323,
+"cents": 16.1
+},
+{
+"archivo": "xilo/Xylo_Medium_C7_ff_01_far.ogg",
+"nota": 108,
+"vel": 1,
+"oye": 0.0079,
+"pico": 0.3776,
+"rms": 0.04445,
+"cents": 18.0
+},
+{
+"archivo": "xilo/Xylo_Medium_G3_ff_01_far.ogg",
+"nota": 67,
+"vel": 1,
+"oye": 0.007,
+"pico": 0.5834,
+"rms": 0.06257,
+"cents": 1.4
+},
+{
+"archivo": "xilo/Xylo_Medium_G4_ff_01_far.ogg",
+"nota": 79,
+"vel": 1,
+"oye": 0.0079,
+"pico": 0.5523,
+"rms": 0.12312,
+"cents": 15.4
+},
+{
+"archivo": "xilo/Xylo_Medium_G5_ff_01_far.ogg",
+"nota": 91,
+"vel": 1,
+"oye": 0.0075,
+"pico": 0.5419,
+"rms": 0.06303,
+"cents": 3.6
+},
+{
+"archivo": "xilo/Xylo_Medium_G6_ff_01_far.ogg",
+"nota": 103,
+"vel": 1,
+"oye": 0.0082,
+"pico": 0.2994,
+"rms": 0.04316,
+"cents": 18.4
+}
+],
+"golpe_bombo": [
+{
+"archivo": "golpes/bombo_BDrumNewhit_v1_rr1_Sum.ogg",
+"vel": 1,
+"oye": 0.0258,
+"pico": 0.0149
+},
+{
+"archivo": "golpes/bombo_BDrumNewhit_v1_rr2_Sum.ogg",
+"vel": 1,
+"oye": 0.0234,
+"pico": 0.0166
+},
+{
+"archivo": "golpes/bombo_BDrumNewhit_v2_rr1_Sum.ogg",
+"vel": 2,
+"oye": 0.0234,
+"pico": 0.0777
+},
+{
+"archivo": "golpes/bombo_BDrumNewhit_v2_rr2_Sum.ogg",
+"vel": 2,
+"oye": 0.0246,
+"pico": 0.0647
+},
+{
+"archivo": "golpes/bombo_BDrumNewhit_v3_rr1_Sum.ogg",
+"vel": 3,
+"oye": 0.0149,
+"pico": 0.1412
+},
+{
+"archivo": "golpes/bombo_BDrumNewhit_v3_rr2_Sum.ogg",
+"vel": 3,
+"oye": 0.0232,
+"pico": 0.1183
+},
+{
+"archivo": "golpes/bombo_BDrumNewhit_v4_rr1_Sum.ogg",
+"vel": 4,
+"oye": 0.0066,
+"pico": 0.2723
+},
+{
+"archivo": "golpes/bombo_BDrumNewhit_v4_rr2_Sum.ogg",
+"vel": 4,
+"oye": 0.01,
+"pico": 0.1963
+},
+{
+"archivo": "golpes/bombo_BDrumNewhit_v5_rr1_Sum.ogg",
+"vel": 5,
+"oye": 0.0054,
+"pico": 0.3299
+},
+{
+"archivo": "golpes/bombo_BDrumNewhit_v5_rr2_Sum.ogg",
+"vel": 5,
+"oye": 0.0061,
+"pico": 0.303
+},
+{
+"archivo": "golpes/bombo_BDrumNewhit_v6_rr1_Sum.ogg",
+"vel": 6,
+"oye": 0.0047,
+"pico": 0.5122
+},
+{
+"archivo": "golpes/bombo_BDrumNewhit_v6_rr2_Sum.ogg",
+"vel": 6,
+"oye": 0.0045,
+"pico": 0.5237
+},
+{
+"archivo": "golpes/bombo_BDrumNewhit_v7_rr1_Sum.ogg",
+"vel": 7,
+"oye": 0.0048,
+"pico": 0.5969
+},
+{
+"archivo": "golpes/bombo_BDrumNewhit_v7_rr2_Sum.ogg",
+"vel": 7,
+"oye": 0.0047,
+"pico": 0.6274
+}
+],
+"golpe_caja": [
+{
+"archivo": "golpes/caja_Snare2_HitSN_v1_rr1_Sum.ogg",
+"vel": 1,
+"oye": 0.0039,
+"pico": 0.0072
+},
+{
+"archivo": "golpes/caja_Snare2_HitSN_v1_rr2_Sum.ogg",
+"vel": 1,
+"oye": 0.0038,
+"pico": 0.0072
+},
+{
+"archivo": "golpes/caja_Snare2_HitSN_v3_rr1_Sum.ogg",
+"vel": 3,
+"oye": 0.0038,
+"pico": 0.0285
+},
+{
+"archivo": "golpes/caja_Snare2_HitSN_v3_rr2_Sum.ogg",
+"vel": 3,
+"oye": 0.004,
+"pico": 0.0325
+},
+{
+"archivo": "golpes/caja_Snare2_HitSN_v5_rr1_Sum.ogg",
+"vel": 5,
+"oye": 0.0028,
+"pico": 0.129
+},
+{
+"archivo": "golpes/caja_Snare2_HitSN_v5_rr2_Sum.ogg",
+"vel": 5,
+"oye": 0.0033,
+"pico": 0.1204
+},
+{
+"archivo": "golpes/caja_Snare2_HitSN_v7_rr1_Sum.ogg",
+"vel": 7,
+"oye": 0.0033,
+"pico": 0.623
+},
+{
+"archivo": "golpes/caja_Snare2_HitSN_v7_rr2_Sum.ogg",
+"vel": 7,
+"oye": 0.0032,
+"pico": 0.5325
+},
+{
+"archivo": "golpes/caja_Snare2_HitSN_v9_rr1_Sum.ogg",
+"vel": 9,
+"oye": 0.0032,
+"pico": 0.8422
+},
+{
+"archivo": "golpes/caja_Snare2_HitSN_v9_rr2_Sum.ogg",
+"vel": 9,
+"oye": 0.0032,
+"pico": 0.801
+}
+],
+"golpe_caja_redoble": [
+{
+"archivo": "golpes/caja_redoble_Snare2_rollSN_v1_rr1_Sum.ogg",
+"vel": 1,
+"oye": 0.0,
+"pico": 0.011
+},
+{
+"archivo": "golpes/caja_redoble_Snare2_rollSN_v3_rr1_Sum.ogg",
+"vel": 3,
+"oye": 0.0,
+"pico": 0.1227
+},
+{
+"archivo": "golpes/caja_redoble_Snare2_rollSN_v5_rr1_Sum.ogg",
+"vel": 5,
+"oye": 0.0,
+"pico": 0.3206
+}
+],
+"golpe_plato": [
+{
+"archivo": "golpes/plato_cymbal_crash1_ff_rr1.ogg",
+"vel": 7,
+"oye": 0.0294,
+"pico": 0.9081
+},
+{
+"archivo": "golpes/plato_cymbal_crash1_ff_rr2.ogg",
+"vel": 7,
+"oye": 0.0152,
+"pico": 0.6747
+},
+{
+"archivo": "golpes/plato_cymbal_crash1_mf_rr1.ogg",
+"vel": 5,
+"oye": 0.0164,
+"pico": 0.5625
+},
+{
+"archivo": "golpes/plato_cymbal_crash1_mf_rr2.ogg",
+"vel": 5,
+"oye": 0.023,
+"pico": 0.6289
+},
+{
+"archivo": "golpes/plato_cymbal_crash1_mp_rr1.ogg",
+"vel": 4,
+"oye": 0.022,
+"pico": 0.3395
+},
+{
+"archivo": "golpes/plato_cymbal_crash1_mp_rr2.ogg",
+"vel": 4,
+"oye": 0.0215,
+"pico": 0.3505
+},
+{
+"archivo": "golpes/plato_cymbal_crash1_pp_rr1.ogg",
+"vel": 2,
+"oye": 0.0193,
+"pico": 0.1247
+},
+{
+"archivo": "golpes/plato_cymbal_crash1_pp_rr2.ogg",
+"vel": 2,
+"oye": 0.0181,
+"pico": 0.1447
+}
+],
+"golpe_plato_corto": [
+{
+"archivo": "golpes/plato_corto_cymbal_crashshort_v1.ogg",
+"vel": 1,
+"oye": 0.011,
+"pico": 0.7675
+}
+],
+"golpe_platillo_crece": [
+{
+"archivo": "golpes/platillo_crece_susCymb1_cresc_Short_v1.ogg",
+"vel": 1,
+"oye": 0.9419,
+"pico": 0.3691
+}
+],
+"golpe_platillo_crece_medio": [
+{
+"archivo": "golpes/platillo_crece_medio_susCymb1_cresc_Median_v1.ogg",
+"vel": 1,
+"oye": 3.1523,
+"pico": 0.3187
+}
+],
+"golpe_platillo_palo": [
+{
+"archivo": "golpes/platillo_palo_susCymb1_hitstick_f_rr1.ogg",
+"vel": 6,
+"oye": 0.0049,
+"pico": 0.1604
+},
+{
+"archivo": "golpes/platillo_palo_susCymb1_hitstick_f_rr2.ogg",
+"vel": 6,
+"oye": 0.0047,
+"pico": 0.12
+},
+{
+"archivo": "golpes/platillo_palo_susCymb1_hitstick_fff_rr1.ogg",
+"vel": 8,
+"oye": 0.0067,
+"pico": 0.2424
+},
+{
+"archivo": "golpes/platillo_palo_susCymb1_hitstick_fff_rr2.ogg",
+"vel": 8,
+"oye": 0.009,
+"pico": 0.2214
+},
+{
+"archivo": "golpes/platillo_palo_susCymb1_hitstick_mp_rr1.ogg",
+"vel": 4,
+"oye": 0.0049,
+"pico": 0.0531
+},
+{
+"archivo": "golpes/platillo_palo_susCymb1_hitstick_mp_rr2.ogg",
+"vel": 4,
+"oye": 0.0049,
+"pico": 0.0606
+},
+{
+"archivo": "golpes/platillo_palo_susCymb1_hitstick_pp_rr1.ogg",
+"vel": 2,
+"oye": 0.0019,
+"pico": 0.0206
+},
+{
+"archivo": "golpes/platillo_palo_susCymb1_hitstick_pp_rr2.ogg",
+"vel": 2,
+"oye": 0.0016,
+"pico": 0.0172
+}
+],
+"golpe_pandereta": [
+{
+"archivo": "golpes/pandereta_Tamb1_Hit_v1_rr1_Sum.ogg",
+"vel": 1,
+"oye": 0.0234,
+"pico": 0.0309
+},
+{
+"archivo": "golpes/pandereta_Tamb1_Hit_v1_rr2_Sum.ogg",
+"vel": 1,
+"oye": 0.0238,
+"pico": 0.0295
+},
+{
+"archivo": "golpes/pandereta_Tamb1_Hit_v2_rr1_Sum.ogg",
+"vel": 2,
+"oye": 0.0068,
+"pico": 0.0951
+},
+{
+"archivo": "golpes/pandereta_Tamb1_Hit_v2_rr2_Sum.ogg",
+"vel": 2,
+"oye": 0.0053,
+"pico": 0.1244
+}
+],
+"golpe_pandereta_agita": [
+{
+"archivo": "golpes/pandereta_agita_Tamb1_Shake_v1_rr1_Sum.ogg",
+"vel": 1,
+"oye": 0.118,
+"pico": 0.0351
+},
+{
+"archivo": "golpes/pandereta_agita_Tamb1_Shake_v1_rr2_Sum.ogg",
+"vel": 1,
+"oye": 0.0577,
+"pico": 0.047
+}
+],
+"golpe_pandereta_redoble": [
+{
+"archivo": "golpes/pandereta_redoble_Tamb1_Roll_v1_rr1_Sum.ogg",
+"vel": 1,
+"oye": 0.0,
+"pico": 0.0062
+},
+{
+"archivo": "golpes/pandereta_redoble_Tamb1_Roll_v2_rr1_Sum.ogg",
+"vel": 2,
+"oye": 0.0,
+"pico": 0.0279
+},
+{
+"archivo": "golpes/pandereta_redoble_Tamb1_Roll_v3_rr1_Sum.ogg",
+"vel": 3,
+"oye": 0.0,
+"pico": 0.0858
+}
+],
+"golpe_triangulo": [
+{
+"archivo": "golpes/triangulo_Triangle6_Hit_v1_rr1_Sum.ogg",
+"vel": 1,
+"oye": 0.0019,
+"pico": 0.0132
+},
+{
+"archivo": "golpes/triangulo_Triangle6_Hit_v1_rr2_Sum.ogg",
+"vel": 1,
+"oye": 0.002,
+"pico": 0.0198
+},
+{
+"archivo": "golpes/triangulo_Triangle6_Hit_v2_rr1_Sum.ogg",
+"vel": 2,
+"oye": 0.0018,
+"pico": 0.0965
+},
+{
+"archivo": "golpes/triangulo_Triangle6_Hit_v2_rr2_Sum.ogg",
+"vel": 2,
+"oye": 0.0019,
+"pico": 0.0953
+}
+],
+"golpe_yunque": [
+{
+"archivo": "golpes/yunque_Anvil_Hit1_v1_Sum.ogg",
+"vel": 1,
+"oye": 0.0024,
+"pico": 0.0079
+},
+{
+"archivo": "golpes/yunque_Anvil_Hit1_v2_Sum.ogg",
+"vel": 2,
+"oye": 0.0023,
+"pico": 0.07
+},
+{
+"archivo": "golpes/yunque_Anvil_Hit1_v3_Sum.ogg",
+"vel": 3,
+"oye": 0.0024,
+"pico": 0.2202
+}
+],
+"golpe_freno": [
+{
+"archivo": "golpes/freno_BrakeDrum1_Hammer_v1_Sum.ogg",
+"vel": 1,
+"oye": 0.006,
+"pico": 0.0819
+},
+{
+"archivo": "golpes/freno_BrakeDrum1_Hammer_v2_Sum.ogg",
+"vel": 2,
+"oye": 0.005,
+"pico": 0.2523
+},
+{
+"archivo": "golpes/freno_BrakeDrum1_Hammer_v3_Sum.ogg",
+"vel": 3,
+"oye": 0.0031,
+"pico": 0.4268
+}
+],
+"golpe_cencerro": [
+{
+"archivo": "golpes/cencerro_Cowbell1_Hit_v1_rr1_Sum.ogg",
+"vel": 1,
+"oye": 0.0023,
+"pico": 0.0231
+},
+{
+"archivo": "golpes/cencerro_Cowbell1_Hit_v1_rr2_Sum.ogg",
+"vel": 1,
+"oye": 0.0023,
+"pico": 0.0306
+},
+{
+"archivo": "golpes/cencerro_Cowbell1_Hit_v2_rr1_Sum.ogg",
+"vel": 2,
+"oye": 0.0023,
+"pico": 0.1136
+},
+{
+"archivo": "golpes/cencerro_Cowbell1_Hit_v2_rr2_Sum.ogg",
+"vel": 2,
+"oye": 0.0022,
+"pico": 0.1112
+},
+{
+"archivo": "golpes/cencerro_Cowbell1_Hit_v3_rr1_Sum.ogg",
+"vel": 3,
+"oye": 0.0021,
+"pico": 0.2109
+},
+{
+"archivo": "golpes/cencerro_Cowbell1_Hit_v3_rr2_Sum.ogg",
+"vel": 3,
+"oye": 0.0023,
+"pico": 0.3059
+},
+{
+"archivo": "golpes/cencerro_Cowbell1_Hit_v4_rr1_Sum.ogg",
+"vel": 4,
+"oye": 0.0032,
+"pico": 0.386
+},
+{
+"archivo": "golpes/cencerro_Cowbell1_Hit_v4_rr2_Sum.ogg",
+"vel": 4,
+"oye": 0.0027,
+"pico": 0.3348
+}
+],
+"golpe_claves": [
+{
+"archivo": "golpes/claves_Claves1_Hit_v1_rr1_Sum.ogg",
+"vel": 1,
+"oye": 0.0023,
+"pico": 0.0147
+},
+{
+"archivo": "golpes/claves_Claves1_Hit_v1_rr2_Sum.ogg",
+"vel": 1,
+"oye": 0.0023,
+"pico": 0.011
+},
+{
+"archivo": "golpes/claves_Claves1_Hit_v2_rr1_Sum.ogg",
+"vel": 2,
+"oye": 0.0018,
+"pico": 0.0894
+},
+{
+"archivo": "golpes/claves_Claves1_Hit_v2_rr2_Sum.ogg",
+"vel": 2,
+"oye": 0.0018,
+"pico": 0.0838
+},
+{
+"archivo": "golpes/claves_Claves1_Hit_v3_rr1_Sum.ogg",
+"vel": 3,
+"oye": 0.0019,
+"pico": 0.282
+},
+{
+"archivo": "golpes/claves_Claves1_Hit_v3_rr2_Sum.ogg",
+"vel": 3,
+"oye": 0.0019,
+"pico": 0.2212
+}
+],
+"golpe_conga": [
+{
+"archivo": "golpes/conga_Conga_HitN_v1_rr1_Sum.ogg",
+"vel": 1,
+"oye": 0.0061,
+"pico": 0.0196
+},
+{
+"archivo": "golpes/conga_Conga_HitN_v1_rr2_Sum.ogg",
+"vel": 1,
+"oye": 0.0068,
+"pico": 0.0355
+},
+{
+"archivo": "golpes/conga_Conga_HitN_v2_rr1_Sum.ogg",
+"vel": 2,
+"oye": 0.0056,
+"pico": 0.0977
+},
+{
+"archivo": "golpes/conga_Conga_HitN_v2_rr2_Sum.ogg",
+"vel": 2,
+"oye": 0.0065,
+"pico": 0.1112
+},
+{
+"archivo": "golpes/conga_Conga_HitN_v3_rr1_Sum.ogg",
+"vel": 3,
+"oye": 0.0063,
+"pico": 0.1557
+},
+{
+"archivo": "golpes/conga_Conga_HitN_v3_rr2_Sum.ogg",
+"vel": 3,
+"oye": 0.004,
+"pico": 0.143
+}
+],
+"golpe_tumba": [
+{
+"archivo": "golpes/tumba_Tumba_HitN_v1_rr1_Sum.ogg",
+"vel": 1,
+"oye": 0.0074,
+"pico": 0.0013
+},
+{
+"archivo": "golpes/tumba_Tumba_HitN_v1_rr2_Sum.ogg",
+"vel": 1,
+"oye": 0.0082,
+"pico": 0.0183
+},
+{
+"archivo": "golpes/tumba_Tumba_HitN_v2_rr1_Sum.ogg",
+"vel": 2,
+"oye": 0.0057,
+"pico": 0.0306
+},
+{
+"archivo": "golpes/tumba_Tumba_HitN_v2_rr2_Sum.ogg",
+"vel": 2,
+"oye": 0.0072,
+"pico": 0.0338
+},
+{
+"archivo": "golpes/tumba_Tumba_HitN_v3_rr1_Sum.ogg",
+"vel": 3,
+"oye": 0.0049,
+"pico": 0.0573
+},
+{
+"archivo": "golpes/tumba_Tumba_HitN_v3_rr2_Sum.ogg",
+"vel": 3,
+"oye": 0.0051,
+"pico": 0.0517
+}
+],
+"golpe_carraca": [
+{
+"archivo": "golpes/carraca_Ratchet1_Fast_v1_rr1_Sum.ogg",
+"vel": 1,
+"oye": 0.0,
+"pico": 0.1694
+}
+],
+"golpe_gong": [
+{
+"archivo": "golpes/gong_gongHit_f.ogg",
+"vel": 6,
+"oye": 0.0074,
+"pico": 0.3376
+},
+{
+"archivo": "golpes/gong_gongHit_fff.ogg",
+"vel": 8,
+"oye": 0.0241,
+"pico": 0.4983
+},
+{
+"archivo": "golpes/gong_gongHit_mf.ogg",
+"vel": 5,
+"oye": 0.0123,
+"pico": 0.1809
+},
+{
+"archivo": "golpes/gong_gongHit_p.ogg",
+"vel": 3,
+"oye": 0.0117,
+"pico": 0.0471
+}
+],
+"golpe_cascabeles": [
+{
+"archivo": "golpes/cascabeles_Sleighbells_Hit_v1_rr1_Mid.ogg",
+"vel": 1,
+"oye": 0.0188,
+"pico": 0.0824
+},
+{
+"archivo": "golpes/cascabeles_Sleighbells_Hit_v1_rr2_Mid.ogg",
+"vel": 1,
+"oye": 0.0066,
+"pico": 0.0773
+}
+],
+"golpe_tambor_grave": [
+{
+"archivo": "golpes/tambor_grave_LogDrumLo_MedM_v1_rr1_Sum.ogg",
+"vel": 1,
+"oye": 0.0047,
+"pico": 0.0353
+},
+{
+"archivo": "golpes/tambor_grave_LogDrumLo_MedM_v1_rr2_Sum.ogg",
+"vel": 1,
+"oye": 0.0042,
+"pico": 0.0387
+},
+{
+"archivo": "golpes/tambor_grave_LogDrumLo_MedM_v2_rr1_Sum.ogg",
+"vel": 2,
+"oye": 0.0045,
+"pico": 0.0819
+},
+{
+"archivo": "golpes/tambor_grave_LogDrumLo_MedM_v2_rr2_Sum.ogg",
+"vel": 2,
+"oye": 0.0044,
+"pico": 0.0728
+},
+{
+"archivo": "golpes/tambor_grave_LogDrumLo_MedM_v3_rr1_Sum.ogg",
+"vel": 3,
+"oye": 0.0045,
+"pico": 0.1403
+},
+{
+"archivo": "golpes/tambor_grave_LogDrumLo_MedM_v3_rr2_Sum.ogg",
+"vel": 3,
+"oye": 0.0042,
+"pico": 0.2389
+}
+],
+"flautin_stac": [
+{
+"archivo": "flautin_stac/piccolo_A_4_staccato1.ogg",
+"nota": 82,
+"vel": 1,
+"oye": 0.0344,
+"pico": 0.1071,
+"rms": 0.02699,
+"cents": -25.0
+},
+{
+"archivo": "flautin_stac/piccolo_A_5_staccato1.ogg",
+"nota": 94,
+"vel": 1,
+"oye": 0.0207,
+"pico": 0.3118,
+"rms": 0.07823,
+"cents": -10.8
+},
+{
+"archivo": "flautin_stac/piccolo_A_6_staccato1.ogg",
+"nota": 106,
+"vel": 1,
+"oye": 0.0361,
+"pico": 0.9064,
+"rms": 0.16114,
+"cents": -15.1
+},
+{
+"archivo": "flautin_stac/piccolo_G5_staccato1.ogg",
+"nota": 91,
+"vel": 1,
+"oye": 0.0421,
+"pico": 0.1533,
+"rms": 0.03004,
+"cents": -14.1
+},
+{
+"archivo": "flautin_stac/piccolo_G6_staccato1.ogg",
+"nota": 103,
+"vel": 1,
+"oye": 0.0263,
+"pico": 0.2548,
+"rms": 0.06636,
+"cents": -7.3
+}
+]
+}

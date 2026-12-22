@@ -147,6 +147,12 @@ export function poseDe(e: EntradaPose): PoseCuadro {
       front.mode = 'sit';
       gesto();
       break;
+    case 'sentado_cruzar': // enfadado en el banco: brazos cruzados, da con el pie y resopla (con las manos en las rodillas, los brazos de tres sentados juntos salían enganchados como eslabones)
+      front.mode = 'sit';
+      arms({ l: [0, 0, 'cruz'], r: [0, 0, 'cruz'] });
+      front.headTilt = q(3.2 * Math.sin(t * 2.3), 0.05);
+      front.tilt = q(1.6 * Math.sin(t * 4.6), 0.05);
+      break;
     case 'celebrar': {
       const a = 150 + 12 * Math.sin(t * 9);
       const b = 150 + 12 * Math.sin(t * 9 + 2);

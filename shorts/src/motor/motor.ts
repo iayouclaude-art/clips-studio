@@ -9,7 +9,7 @@
 //  - la cifra importante va discreta arriba del cuadro (como Marks en Alex.tsx).
 // El mismo código sirve para la vista previa del navegador, la exportación a MP4 y el render de PC con Remotion.
 import * as THREE from 'three';
-import { BUILD, bodyFront, bodySide, fxBurst, fxHalo, fxPuff, fxSplash, fxStars, type ArmAngles, type FrontOpts, type Objeto, type Pen } from './skill/toon';
+import { BUILD, bodyFront, bodySide, fxBurst, fxPuff, fxResplandor, RESPLANDOR, fxSplash, fxStars, type ArmAngles, type FrontOpts, type Objeto, type Pen } from './skill/toon';
 import { Actor, Fx, Pool, SU, blob, light2D, pideTarjeta, tier, type Stage } from './skill/troop';
 import { NOINK } from './skill/ink';
 import { CadenaSkill } from './post';
@@ -45,6 +45,16 @@ const hash = (s: string) => {
 const smooth = (x: number) => {
   const t = Math.max(0, Math.min(1, x));
   return t * t * (3 - 2 * t);
+};
+/** punto de un camino por llaves en el cuadro f */
+const enRuta = (r: NonNullable<ActorToma['ruta']>, f: number) => {
+  const i = r.findIndex((k) => k.f >= f);
+  if (i < 0) return r[r.length - 1];
+  if (i === 0) return r[0];
+  const [p, q] = [r[i - 1], r[i]];
+  const v = (f - p.f) / (q.f - p.f);
+  const k = q.recto ? v : smooth(v);
+  return { x: p.x + (q.x - p.x) * k, z: p.z + (q.z - p.z) * k, alzado: p.alzado + (q.alzado - p.alzado) * k };
 };
 
 interface Escenario {
@@ -345,13 +355,14 @@ export class Motor {
   }
 
   /** cuántas muestras de desenfoque de movimiento necesita el cuadro: 1 si la cámara va despacio; si corre, una cada 2,4 px
-   *  (a la distancia del sujeto). Con 6 como mucho, las juntas del suelo se veían como 5 líneas repetidas y no como estela */
+   *  (a la distancia del sujeto). Con 6 como mucho, las juntas del suelo se veían como 5 líneas repetidas y no como estela;
+   *  con 14, en los barridos de más de 65 px por cuadro los contornos aún salían repetidos en escalones (22-12-2026) */
   private muestras(t: Toma, f: number): number {
     const a = camAt(t, f - OBTURADOR / 2);
     const b = camAt(t, f + OBTURADOR / 2);
     const v = velPantalla(a, b) / OBTURADOR; // px por cuadro a 1080x1920
     if (!(v > 7)) return 1;
-    return Math.min(14, Math.max(3, Math.ceil((v * OBTURADOR) / 2.4) + 1));
+    return Math.min(32, Math.max(3, Math.ceil((v * OBTURADOR) / 2.4) + 1));
   }
 
   /** Líneas de velocidad de manga (la referencia las usa cuando alguien se asusta): cuñas blancas finas que entran
@@ -525,12 +536,14 @@ export class Motor {
     for (const a of t.actores) {
       const ficha = this.fichas.get(a.personaje);
       if (!ficha || (a.desde !== undefined && f < a.desde) || (a.hasta !== undefined && f >= a.hasta)) continue;
-      const o = ficha.p.outfit;
+      const o = a.ropa ? { ...ficha.p.outfit, ...a.ropa } : ficha.p.outfit;
+      const sig = a.ropa ? `${ficha.sig}+${JSON.stringify(a.ropa)}` : ficha.sig;
+      const semilla = a.semilla ?? ficha.semilla;
       const build = ficha.p.build ?? 'adult';
       const alto = ESTATURA[build];
       // posición: los que caminan van de (x,z) a (hastaX,hastaZ) a velocidad constante (siguen durante el fundido)
       const orb = a.orbita;
-      const mueve = SE_MUEVE.includes(a.accion) && (a.hastaX !== undefined || a.hastaZ !== undefined || !!orb);
+      const mueve = !a.ruta && SE_MUEVE.includes(a.accion) && (a.hastaX !== undefined || a.hastaZ !== undefined || !!orb);
       // `llega`: con curva suave alcanza su sitio antes de que acabe la toma (el que entra y se queda)
       const uu = Math.max(0, (f - t.a) / dur);
       const u = a.llega ? smooth(uu / a.llega) : uu;
@@ -538,9 +551,10 @@ export class Motor {
       const z1 = a.hastaZ ?? a.z;
       const angO = orb ? (orb.w !== undefined ? orb.a0 + orb.w * (f / fps) : orb.a0 + ((orb.a1 ?? orb.a0) - orb.a0) * u) : 0;
       const girO = orb ? Math.sign(orb.w ?? (orb.a1 ?? orb.a0) - orb.a0) : 0;
-      const x = orb ? orb.cx + orb.r * Math.cos(angO) : mueve ? a.x + (x1 - a.x) * u : a.x;
-      const z = orb ? orb.cz + orb.r * Math.sin(angO) : mueve ? a.z + (z1 - a.z) * u : a.z;
-      const suelo = (a.alzado ?? 0) + (mueve && a.hastaAlzado !== undefined ? (a.hastaAlzado - (a.alzado ?? 0)) * u : 0);
+      const via = a.ruta ? enRuta(a.ruta, f) : null;
+      const x = via ? via.x : orb ? orb.cx + orb.r * Math.cos(angO) : mueve ? a.x + (x1 - a.x) * u : a.x;
+      const z = via ? via.z : orb ? orb.cz + orb.r * Math.sin(angO) : mueve ? a.z + (z1 - a.z) * u : a.z;
+      const suelo = via ? via.alzado : (a.alzado ?? 0) + (mueve && a.hastaAlzado !== undefined ? (a.hastaAlzado - (a.alzado ?? 0)) * u : 0);
       const mx = orb ? -Math.sin(angO) * girO : x1 - a.x;
       const mz = orb ? Math.cos(angO) * girO : z1 - a.z;
       const len = Math.hypot(mx, mz);
@@ -556,10 +570,10 @@ export class Motor {
       // cerdo a cuatro patas (animales.ts): su propio dibujo de perfil, sin globos ni boca que habla
       if (ficha.p.rasgos?.especie === 'cochino' || ficha.p.papel === 'cochino' || ficha.p.rasgos?.especie === 'cerdo') {
         const dc = cam.position.distanceTo(new THREE.Vector3(x, 0.4, z));
-        const pc = poseCerdo(a.accion, a.expr, f - t.a, fps, ficha.semilla, dc < 25 ? parpadeo(f, ficha.semilla * 13 + ficha.n * 7) : 0);
+        const pc = poseCerdo(a.accion, a.expr, f - t.a, fps, semilla, dc < 25 ? parpadeo(f, semilla * 13 + ficha.n * 7) : 0);
         const colores = { fur: o.animal?.fur ?? '#f2a8b4', points: o.hair ?? '#f6d4da' };
         const dirC = mueve ? (lat >= 0 ? 1 : -1) : a.mira || 1;
-        puestos.push({ key: `C|${ficha.sig}|${JSON.stringify(pc)}|${light}`, draw: (pen) => cerdoLado(pen, colores, pc, light), x, y: pc.lift, z, mirror: dirC < 0, roll: 0, size: tier(dc), escala: 1.25 });
+        puestos.push({ key: `C|${sig}|${JSON.stringify(pc)}|${light}`, draw: (pen) => cerdoLado(pen, colores, pc, light), x, y: pc.lift, z, mirror: dirC < 0, roll: 0, size: tier(dc), escala: 1.25 });
         donde.set(a.personaje, { x, z, y: pc.lift, alto: 0.85 });
         if (pc.alas === 0 && dc < 60) blob(st, sun, x, 0, z, 0.8, 1);
         continue;
@@ -567,12 +581,12 @@ export class Motor {
       // perro a cuatro patas (animales.ts): los animales se dibujan como animales, no con cuerpo de persona
       if (ficha.p.rasgos?.especie === 'perro' || ficha.p.papel === 'perro') {
         const dc = cam.position.distanceTo(new THREE.Vector3(x, 0.5, z));
-        const pp = posePerro(a.accion, a.expr, f - t.a, fps, ficha.semilla, dc < 25 ? parpadeo(f, ficha.semilla * 13 + ficha.n * 7) : 0);
+        const pp = posePerro(a.accion, a.expr, f - t.a, fps, semilla, dc < 25 ? parpadeo(f, semilla * 13 + ficha.n * 7) : 0);
         const colores = { fur: o.animal?.fur ?? '#c9965a', collar: ficha.p.rasgos?.chaqueta ?? '#c25a3a' };
         const dirP = mueve ? (lat >= 0 ? 1 : -1) : a.mira || 1;
         const kp = 0.7 * (a.escala ?? 1);
         const yp = pp.lift + (a.alzado ?? 0);
-        puestos.push({ key: `P|${ficha.sig}|${JSON.stringify(pp)}|${light}`, draw: (pen) => perroLado(pen, colores, pp, light), x, y: yp, z, mirror: dirP < 0, roll: 0, size: tier(dc), escala: kp });
+        puestos.push({ key: `P|${sig}|${JSON.stringify(pp)}|${light}`, draw: (pen) => perroLado(pen, colores, pp, light), x, y: yp, z, mirror: dirP < 0, roll: 0, size: tier(dc), escala: kp });
         donde.set(a.personaje, { x, z, y: yp, alto: 1.0 * kp });
         if (!a.alzado && dc < 60) blob(st, sun, x, 0, z, 0.75, 1);
         if (a.globo && a.globo !== 'ninguno') {
@@ -582,12 +596,12 @@ export class Motor {
             const pop = Math.min(1, k0);
             const sg = (pop < 1 ? 1.25 - 0.25 * pop : 1) * pop;
             const w = 0.36 * sg;
-            st.fx.push({ key: `globo|${a.globo}`, cw: 256, ch: 256, draw: dibujoGlobo(a.globo), x: x + right.x * 0.3 * dirP, y: yp + 1.25 * kp + Math.sin((f / fps) * 3 + ficha.semilla) * 0.03, z: z + right.z * 0.3 * dirP, w, h: w });
+            st.fx.push({ key: `globo|${a.globo}`, cw: 256, ch: 256, draw: dibujoGlobo(a.globo), x: x + right.x * 0.3 * dirP, y: yp + 1.25 * kp + Math.sin((f / fps) * 3 + semilla) * 0.03, z: z + right.z * 0.3 * dirP, w, h: w });
           }
         }
         continue;
       }
-      const habla = this.hablaEn(p, a, f, ficha.semilla);
+      const habla = this.hablaEn(p, a, f, semilla);
       // cambios de cara y gesto en su palabra (de golpe, como la referencia); el gesto nuevo arranca de cero
       let accion = a.accion;
       let expr = a.expr;
@@ -616,7 +630,7 @@ export class Motor {
         f,
         fl: f - f0,
         fps,
-        semilla: ficha.semilla + ficha.n * 3,
+        semilla: semilla + ficha.n * 3,
         habla,
         mira: mueve && !deLado ? 0 : mueve ? dir : miraC,
         dir,
@@ -624,13 +638,13 @@ export class Motor {
         paso: a.paso,
         fantasma: !!o.ghost,
       });
-      if (accion === 'sentado' && a.asiento) {
+      if ((accion === 'sentado' || accion === 'sentado_cruzar') && a.asiento) {
         pose.front.asiento = (a.asiento * (1 + BUILD[build].torso + BUILD[build].legs)) / alto;
         pose.front.reloj = Math.round((f / fps) * 100) / 100;
       }
       const d = cam.position.distanceTo(new THREE.Vector3(x, alto * 0.8, z));
       const size = tier(d);
-      const blink = d < 25 ? parpadeoCara(f, ficha.semilla * 13 + ficha.n * 7, caras) : 0;
+      const blink = d < 25 ? parpadeoCara(f, semilla * 13 + ficha.n * 7, caras) : 0;
       // el sudor no es un globo: son gotas que le resbalan por la cara (petición del 21-12-2026)
       const sudor = a.globo === 'sudor' ? Math.max(0, Math.round(((f - (a.globoF ?? t.a + 4)) / fps) * 1000) / 1000) : 0;
       const conSudor = sudor > 0 ? { sweat: sudor } : {};
@@ -656,22 +670,27 @@ export class Motor {
       if (objeto) lleva = 'nada';
       donde.set(a.personaje, { x: px, z: pz, y, alto: alto * ks });
       if (pose.perfil) {
-        const opts = { ...pose.side, light, seed: ficha.semilla, blink, ...conSudor, ...conObjeto };
-        puestos.push({ key: `S|${ficha.sig}|${JSON.stringify(opts)}`, draw: (pen) => bodySide(pen, o, opts), x: px, y, z: pz, mirror: dir < 0, roll: pose.roll, size, escala: ks });
+        const opts = { ...pose.side, light, seed: semilla, blink, ...conSudor, ...conObjeto };
+        puestos.push({ key: `S|${sig}|${JSON.stringify(opts)}`, draw: (pen) => bodySide(pen, o, opts), x: px, y, z: pz, mirror: dir < 0, roll: pose.roll, size, escala: ks });
       } else {
-        const opts: FrontOpts = { ...pose.front, light, seed: ficha.semilla, blink, ...conSudor, ...conObjeto, ...(lleva !== 'nada' ? { prop: lleva === 'cuadro' ? ('painting' as const) : lleva === 'carta' ? ('letter' as const) : lleva === 'fusil_mano' ? ('rifle_offer' as const) : ('painting_hidden' as const) } : {}) };
-        puestos.push({ key: `F|${ficha.sig}|${JSON.stringify(opts)}`, draw: (pen) => bodyFront(pen, o, opts), x: px, y, z: pz, mirror: false, roll: pose.roll, size, escala: ks, deLaMano: accion === 'corro' });
-        if (accion === 'corro') corro.push({ i: puestos.length - 1, r: orb ? orb.r : 0, opts, rehacer: () => ({ key: `F|${ficha.sig}|${JSON.stringify(opts)}`, draw: (pen: Pen) => bodyFront(pen, o, opts) }) });
+        const opts: FrontOpts = { ...pose.front, light, seed: semilla, blink, ...conSudor, ...conObjeto, ...(lleva !== 'nada' ? { prop: lleva === 'cuadro' ? ('painting' as const) : lleva === 'carta' ? ('letter' as const) : lleva === 'fusil_mano' ? ('rifle_offer' as const) : ('painting_hidden' as const) } : {}) };
+        puestos.push({ key: `F|${sig}|${JSON.stringify(opts)}`, draw: (pen) => bodyFront(pen, o, opts), x: px, y, z: pz, mirror: false, roll: pose.roll, size, escala: ks, deLaMano: accion === 'corro' });
+        if (accion === 'corro') corro.push({ i: puestos.length - 1, r: orb ? orb.r : 0, opts, rehacer: () => ({ key: `F|${sig}|${JSON.stringify(opts)}`, draw: (pen: Pen) => bodyFront(pen, o, opts) }) });
       }
       // sombra de contacto (blob de la skill) bajo los pies, salvo en el aire o tumbado
       if (o.ghost) {
-        // halo azulado detrás del fantasma, que late despacio
+        // resplandor azulado que sigue su contorno y late despacio. Antes era un óvalo de 2,5 m que blanqueaba lo de detrás:
+        // el reloj, los rótulos, los altavoces y medio túnel (22-12-2026)
         const hx = px - cam.position.x;
         const hz = pz - cam.position.z;
         const hl = Math.hypot(hx, hz) || 1;
-        const pul = 1 + 0.05 * Math.sin((f / fps) * 3.1 + ficha.semilla);
-        const au = a.aura ?? 1;
-        if (au > 0 && (t.actores.length < 9 || a === t.actores[0])) st.fx.push({ key: `halo|${o.ghost}`, cw: 256, ch: 256, draw: (pen) => fxHalo(pen, '#9fe6ff'), x: px + (hx / hl) * 0.12, y: y + 1.0 * ks, z: pz + (hz / hl) * 0.12, w: 2.5 * ks * pul * au, h: 2.9 * ks * pul * (0.4 + 0.6 * au), soft: true });
+        const au = Math.round((a.aura ?? 1) * (0.86 + 0.14 * Math.sin((f / fps) * 3.1 + semilla)) * 40) / 40;
+        const yo = puestos[puestos.length - 1];
+        if (au > 0 && (t.actores.length < 9 || a === t.actores[0]))
+          st.fx.push({
+            key: `luz|${au}|${yo.mirror}|${yo.key}`, cw: RESPLANDOR.cw, ch: RESPLANDOR.ch, draw: (pen) => fxResplandor(pen, yo.draw, yo.mirror, au),
+            x: px + (hx / hl) * 0.06, y: y + RESPLANDOR.y * ks, z: pz + (hz / hl) * 0.06, w: RESPLANDOR.w * ks, h: RESPLANDOR.h * ks, soft: true,
+          });
         if (d < 60) blob(st, sun, px, suelo, pz, (0.62 * alto * ks) / 1.68, 0.55, false);
       } else if (!SIN_CONTACTO.includes(a.accion) && d < 60) blob(st, sun, px, suelo, pz, (alto * ks) / 1.68, 1, !suelo);
       // globo de emoción
@@ -683,7 +702,7 @@ export class Motor {
           const s = (pop < 1 ? 1.25 - 0.25 * pop : 1) * pop;
           const w = 0.42 * s;
           const side = pose.perfil ? dir : a.mira || 1;
-          st.fx.push({ key: `globo|${a.globo}`, cw: 256, ch: 256, draw: dibujoGlobo(a.globo), x: px + right.x * 0.2 * side, y: y + alto * ks * 1.08 + Math.sin((f / fps) * 3 + ficha.semilla) * 0.03, z: pz + right.z * 0.2 * side, w, h: w });
+          st.fx.push({ key: `globo|${a.globo}`, cw: 256, ch: 256, draw: dibujoGlobo(a.globo), x: px + right.x * 0.2 * side, y: y + alto * ks * 1.08 + Math.sin((f / fps) * 3 + semilla) * 0.03, z: pz + right.z * 0.2 * side, w, h: w });
         }
       }
     }

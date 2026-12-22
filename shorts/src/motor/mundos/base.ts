@@ -70,7 +70,7 @@ export class Mundo {
   private wxU = { uT: { value: 0 }, uCam: { value: new THREE.Vector3() }, uPx: { value: 1000 }, uSnow: { value: 0 } };
   private fog = new THREE.Fog('#b8d0ec', 25, 300);
   /** se llama en cada cuadro con el tiempo del mundo (agua, banderas, aspas…) */
-  anim: ((t: number) => void)[] = [];
+  anim: ((t: number, cam: THREE.PerspectiveCamera) => void)[] = [];
 
   constructor(readonly opc: OpcMundo = {}) {
     const S = this.scene;
@@ -225,6 +225,11 @@ export class Mundo {
     this.fog.far = clima === 'niebla' ? 38 : clima === 'lluvia' || clima === 'nieve' ? Math.min(nb[1], 140) : nb[1];
     this.scene.fog = luz === 'space' ? null : this.fog;
     this.scene.background = this.sky ? null : this.fog.color;
+    // para buscar rendijas entre paredes: REMOTION_FONDO=1 quita el cielo y pinta el fondo de magenta (ver herramientas/rendijas.py)
+    if ((globalThis as unknown as { process?: { env?: Record<string, string> } }).process?.env?.REMOTION_FONDO === '1') {
+      if (this.sky) this.sky.visible = false;
+      this.scene.background = new THREE.Color('#ff00ff');
+    }
     // lluvia y nieve alrededor de la cámara
     if (this.wx) {
       this.wx.visible = !this.opc.interior && (clima === 'lluvia' || clima === 'nieve');
@@ -233,7 +238,7 @@ export class Mundo {
       this.wxU.uCam.value.copy(cam.position);
     }
     ponerAgua(luz, t);
-    for (const a of this.anim) a(t);
+    for (const a of this.anim) a(t, cam);
   }
 
   dispose() {

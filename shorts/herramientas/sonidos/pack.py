@@ -1,0 +1,58 @@
+# recorta los efectos elegidos (todos CC0) y los guarda en el proyecto: audio/efectos/<nombre>.ogg (mono, 48 kHz) + indice.json
+# Para añadir uno: una línea en P con (número, desde, hasta, entrada, salida). Los que ya no están en P se apartan, no se borran.
+# Ojo: rehace indice.json; después hay que pasar cantante.py, que añade la nota afinada del tenor.
+import json, os, sys
+import numpy as np, soundfile as sf
+from scipy import signal
+D = '/home/user/sonidos_cc0/elegidos/'
+AQUI = os.path.dirname(os.path.abspath(__file__))
+O = os.path.join(AQUI, '..', '..', 'audio', 'efectos', '')
+os.makedirs(O, exist_ok=True)
+TIT = {l.split('\t')[0]: l.split('\t')[3] for l in open('/home/user/sonidos_cc0/indice.tsv')}
+P = {  # nombre: (id, desde, hasta, entrada, salida)
+ 'grito_sorpresa_publico': ('324895', .55, 1.95, .02, .25), 'grito_sorpresa_publico2': ('324895', 3.0, 4.4, .02, .25), 'grito_sorpresa_publico3': ('324895', 5.35, 6.8, .02, .25),
+ 'sorpresa_grupo': ('333396', .06, 1.0, .005, .2), 'sorpresa_hombre': ('344407', .14, .50, .005, .08), 'sorpresa_hombre2': ('344415', .10, .50, .005, .08),
+ 'sorpresa_mujer': ('343878', 0, .6, .005, .08), 'grito_hombre': ('220818', 0, .86, .005, .15), 'gritos_grupo': ('220817', .05, 1.7, .01, .4),
+ 'oooh_publico': ('124996', 0, 2.0, .005, .4), 'risa_publico': ('324894', .5, 2.7, .02, .4), 'risa_malvada': ('134720', 0, 2.8, .02, .3),
+ 'ninos': ('361400', 0, 2.9, .05, .5), 'ninos_risa': ('244331', 1.2, 4.2, .05, .5), 'viva_grupo': ('139972', 0, 3.2, .02, .8),
+ 'llaves': ('127558', .16, 1.0, .003, .2), 'autobus': ('134898', .5, 3.7, .3, .5), 'aire_puertas': ('140036', .12, 2.0, .01, .4), 'tren_llega': ('160529', 2.6, 8.6, .5, 1.2),
+ 'golpe_metal': ('146257', 0, 1.0, .001, .3), 'mazo_1': ('414848', 0, 1.2, .001, .3), 'mazo_2': ('340579', 0, 1.3, .001, .35), 'mazo_3': ('340490', .3, 1.5, .001, .3), 'golpe_maquina': ('104003', .13, 1.3, .001, .3), 'cristal': ('199906', 0, 1.6, .001, .4), 'cristal_botella': ('212698', .42, 1.3, .001, .2),
+ 'monedas_muchas': ('349690', 0, 3.6, .001, .8), 'monedas_pocas': ('410798', .9, 2.5, .003, .3), 'spray': ('164685', 0, .94, .005, .12), 'bote_spray': ('118073', .52, 1.6, .003, .15),
+ 'perro_gime': ('235926', 1.35, 2.15, .02, .1), 'perro_gime2': ('235926', .2, 1.1, .02, .12), 'correr_zapatillas': ('170505', 2.3, 5.5, .02, .1), 'correr_zapatillas2': ('170501', 8.2, 11.2, .02, .1),
+ 'reloj': ('408741', 4.4, 8.4, .01, .1), 'portazo': ('216872', .10, .5, .001, .1), 'portazo_grave': ('123007', .06, .8, .002, .2),
+ 'piedra_1': ('369114', 0, .85, .001, .25), 'piedra_2': ('369109', 0, 1.13, .001, .3), 'piedra_3': ('369120', 0, 1.27, .001, .35), 'silbido_aire': ('395336', 0, .5, .005, .1), 'silbido_aire2': ('60002', 0, .42, .005, .06),
+ 'silbido_suave': ('325261', .55, 1.05, .01, .05), 'silbido_largo': ('395019', .25, 1.3, .02, .1), 'murmullo_salon': ('266191', .4, 12.4, .3, .5), 'copas': ('104815', .2, 1.28, .003, .2), 'copas2': ('269395', 2.1, 3.0, .003, .2),
+ 'grillos': ('428679', 15.7, 23.7, .3, .5), 'noche_ciudad': ('134953', 1, 9, .3, .5), 'calle': ('162443', 1, 8, .3, .5), 'metro_ambiente': ('160524', 12, 24, .4, .6), 'tos': ('125418', 0, 3.7, .01, .2),
+ 'cantante_nota': ('213261', 2.25, 6.35, .02, .12),}
+import subprocess
+faltan = sorted({v[0] for v in P.values() if not os.path.exists(D + v[0] + '.wav')})
+if faltan:
+    print(subprocess.run([sys.executable, '-I', os.path.join(AQUI, 'saca.py'), ','.join(faltan)], capture_output=True, text=True).stdout[:3000])
+ind = {}
+for n, (i, a, b, fi, fo) in P.items():
+    x, sr = sf.read(D + i + '.wav'); x = x.mean(1)[int(a * sr):int(b * sr)].copy()
+    x -= x.mean(); x = signal.sosfiltfilt(signal.butter(2, 30, 'highpass', fs=sr, output='sos'), x)
+    k = int(fi * sr); x[:k] *= np.linspace(0, 1, k); k = int(fo * sr); x[-k:] *= np.linspace(1, 0, k) ** 1.5
+    x *= .85 / np.abs(x).max()
+    sf.write(O + n + '.ogg', x.astype(np.float32), sr, format='OGG', subtype='VORBIS', compression_level=.3)
+    ind[n] = dict(id=int(i), titulo=TIT[i].strip(), segundos=round(len(x) / sr, 2), web=f'https://freesound.org/s/{i}/')
+# pasos sueltos, de grabaciones de estudio de gente corriendo: se cortan de uno en uno
+for clase, i in (('zapatilla', '272547'), ('bota', '272557'), ('zapato', '272548')):
+    x, sr = sf.read(D + i + '.wav'); x = x.mean(1); x -= x.mean()
+    x = signal.sosfiltfilt(signal.butter(2, 70, 'highpass', fs=sr, output='sos'), x)
+    y = signal.sosfiltfilt(signal.butter(2, [90, 9000], 'bandpass', fs=sr, output='sos'), x)
+    w = int(.008 * sr); e = np.sqrt(signal.oaconvolve(y ** 2, np.ones(w) / w, mode='same').clip(0))
+    pk, _ = signal.find_peaks(e, height=e.max() * .2, distance=int(.25 * sr))
+    pk = [p for p in pk if .1 * sr < p < len(x) - .4 * sr]
+    med = np.median(e[pk]); pk = sorted(sorted(pk, key=lambda p: abs(np.log(e[p] / med)))[:7])
+    for k, p in enumerate(pk):
+        a = p - int(.012 * sr); z = x[a:a + int(.24 * sr)].copy()
+        z[:int(.003 * sr)] *= np.linspace(0, 1, int(.003 * sr)); q = int(.09 * sr); z[-q:] *= np.linspace(1, 0, q) ** 1.5
+        z *= .85 / np.abs(z).max(); n = f'paso_{clase}_{k + 1}'
+        sf.write(O + n + '.ogg', z.astype(np.float32), sr, format='OGG', subtype='VORBIS', compression_level=.3)
+        ind[n] = dict(id=int(i), titulo=TIT[i].strip(), segundos=.24, web=f'https://freesound.org/s/{i}/')
+for f in os.listdir(O):
+    if f.endswith('.ogg') and f[:-4] not in ind and f != 'cantante_sol.ogg':
+        os.replace(O + f, '/home/user/sonidos_cc0/retirados_' + f)
+json.dump(ind, open(O + 'indice.json', 'w'), indent=1, ensure_ascii=False)
+print(len(ind), 'efectos', sum(os.path.getsize(O + f) for f in os.listdir(O)) // 1024, 'KB')

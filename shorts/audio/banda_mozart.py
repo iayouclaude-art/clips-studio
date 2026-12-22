@@ -1,18 +1,12 @@
-# Banda sonora de "Why Gangs Are Scared of Mozart" (paso 8 de la skill, opción A: todo sintetizado aquí, sin grabaciones).
-# La música ES la historia: el ritmo es de la banda hasta que contratan a Mozart; desde ahí manda la orquesta.
-# Obras citadas, todas de dominio público y tocadas con instrumentos sintetizados propios:
-#   Mozart: Pequeña serenata nocturna K. 525 (gancho, «MOZART!», altavoces, cifras y remate), Marcha turca K. 331 (la
-#   huida), Sonata K. 545 (el salón de Viena) y Sinfonía 40 K. 550 (la noche). Verdi: «La donna è mobile» (Pavarotti).
-#   Westminster: las campanadas de cuatro notas («Elm Park, London»).
-#   gancho (serenata + ritmo) | la huida (marcha turca que cae en «him!») | Londres (campanas; el ritmo se oye dentro) |
-#   la banda (bajo 808 y palmas; se corta en «smashed!») | el despacho (reloj, redoble) y «MOZART!» (la orquesta) |
-#   «no weapons» (pizzicato) | altavoces (la serenata suena pequeña, por megafonía) → en la calle se abre a orquesta
-#   entera | cifras (tres carreras que suben) | «Wait, how?» (se para el disco) | Viena (clave) y silencio en «yours!» |
-#   la fiesta: música de los chicos → cinta → polka de padre | cuarenta estaciones (serenata con ritmo) | Pavarotti
-#   (la entrada de la orquesta y el agudo) | la noche (Sinfonía 40 en pizzicato) | el tren | remate: escala que sube y
-#   se queda en la dominante para que el bucle caiga en el primer acorde del vídeo.
-# Mezcla como banda_carro.py: voz al frente, música 5 dB y efectos 4 dB bajo la voz mientras se habla; -14 LUFS.
-# Uso: python banda_mozart.py <carpeta del video> <salida.wav>
+# Banda sonora de «Why Gangs Are Scared of Mozart» — versión 2, con instrumentos GRABADOS.
+#   /opt/voz/venv/bin/python audio/banda_mozart.py src/videos/mozart out/mozart/mezcla.wav
+# La versión 1 usaba violines sintetizados y 16 trozos sueltos cortados de golpe, y al usuario le sonaba «bug». Ahora:
+#  · toca una orquesta de verdad (orquesta.py: notas grabadas CC0 + banco libre para clavecín, acordeón, tuba, campanas y ritmo);
+#  · son pocas piezas y largas, cada una con su compás, que acaban con su cola natural y encajan en los cortes y las palabras;
+#  · los efectos son grabaciones reales (audio/efectos, CC0) y no hay voces de sintetizador;
+#  · sin saturación ni silencios a tijera: la música va por debajo de la voz con una bajada suave.
+# Melodías de dominio público, arreglos propios: Pequeña serenata nocturna K. 525, Sonata K. 545 y Sinfonía 40 K. 550 (Mozart),
+# «La donna è mobile» (Verdi). El ritmo de la banda y la polka del padre son originales.
 import json
 import os
 import sys
@@ -22,1100 +16,786 @@ from scipy import ndimage, signal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from dsp import (SR, ns, rng, pan, place, fades, dbg, st, lp, hp, bp, peq, colored, make_ir, convolve_st,  # noqa: E402
-                 integrated, true_peak, read_wav, write_wav)
-import instruments as I  # noqa: E402
-import sfx_gen as G  # noqa: E402
+from dsp import SR, ns, dbg, hp, lp, bp, peq, shelf, make_ir, convolve_st, integrated, true_peak, read_wav, write_wav  # noqa: E402
+import orquesta as O  # noqa: E402
+import soundfile as sf  # noqa: E402
 
-DIR = sys.argv[1]
-OUT = sys.argv[2]
+DIR, OUT = sys.argv[1], sys.argv[2]
 P = json.load(open(os.path.join(DIR, 'proyecto.json')))
 FPS = P['fps']
 DUR = P['total'] / FPS
 N = ns(DUR)
-TOMAS = {t['id']: t for t in P['tomas']}
 PAL = json.load(open(os.path.join(DIR, 'palabras.json')))
-F = I.m2f
-R = rng(1791)
-TAU = 2 * np.pi
-
-
-def r_():
-    return rng(int(R.integers(1 << 30)))
-
-
-def limpia(w):
-    return w.lower().strip('.,?!…:"\'')
+R = np.random.default_rng(525)
+T = {t['id']: t['a'] / FPS for t in P['tomas']}
+FIN = {t['id']: t['b'] / FPS for t in P['tomas']}
 
 
 def dice(w, n=0, fin=False):
-    """segundo en que la voz dice la n-ésima (desde 0) aparición exacta de la palabra (como dice() de londres.ts)"""
+    """segundo en que la voz dice la n-ésima (desde 0) aparición de la palabra"""
     k = 0
     for p in PAL:
-        if limpia(p['w']) == w:
+        if p['w'].lower().strip('.,?!…:"\'') == w:
             if k == n:
                 return p['t1'] if fin else p['t0']
             k += 1
     raise KeyError(f'{w} #{n}')
 
 
-T = {t['id']: t['a'] / FPS for t in P['tomas']}
-FIN = {t['id']: t['b'] / FPS for t in P['tomas']}
-
-# ============================================================ música
-BPM = 132
-Q = 60 / BPM
-BAR = 4 * Q
-
-# (tiempo en negras, duración en negras, nota) — violines, a su altura real
-SERENATA = [(0, 1, 79), (1.5, .5, 74), (2, 1, 79), (3.5, .5, 74), (4, .5, 79), (4.5, .5, 74), (5, .5, 79), (5.5, .5, 83), (6, 1.2, 86),
-            (8, 1, 84), (9.5, .5, 81), (10, 1, 84), (11.5, .5, 81), (12, .5, 84), (12.5, .5, 81), (13, .5, 78), (13.5, .5, 81), (14, 1.2, 74),
-            (16, .5, 79), (17, 1.5, 79), (18.5, .5, 83), (19, .5, 81), (19.5, .5, 79), (20, .5, 79), (20.5, .5, 78), (21, 1.5, 78),
-            (22.5, .5, 81), (23, .5, 84), (23.5, .5, 78), (24, .5, 81), (24.5, .5, 79), (25, 1.5, 79), (26.5, .5, 83), (27, .5, 81), (27.5, .5, 79),
-            (28, .5, 79), (28.5, .5, 78), (29, 1.5, 78), (30.5, .5, 81), (31, .5, 84), (31.5, .5, 78)]
-# los tres escalones de los compases 9 y 10 (sol, si, re): uno por cifra
-ESCALON = [[(0, .5, 79), (.5, .5, 79), (1, .25, 79), (1.25, .25, 78), (1.5, .25, 76), (1.75, .25, 78), (2, .7, 79)],
-           [(0, .5, 83), (.5, .5, 83), (1, .25, 83), (1.25, .25, 81), (1.5, .25, 79), (1.75, .25, 81), (2, .7, 83)],
-           [(0, .5, 86), (.5, .5, 86), (1, .25, 86), (1.25, .25, 84), (1.5, .25, 83), (1.75, .25, 84), (2, .7, 86)]]
-ARMONIA = [(0, 8, (55, 59, 62), 43), (8, 16, (54, 57, 60), 38), (16, 20, (55, 59, 62), 43), (20, 24, (54, 57, 60), 43),
-           (24, 28, (55, 59, 62), 43), (28, 32, (54, 57, 60), 43)]
-# marcha turca (en mi menor): el final de la subida, que cae en la nota larga
-TURCA = [(0, .25, 72), (.25, .25, 71), (.5, .25, 70), (.75, .25, 71), (1, .25, 78), (1.25, .25, 76), (1.5, .25, 75), (1.75, .25, 76),
-         (2, .25, 78), (2.25, .25, 76), (2.5, .25, 75), (2.75, .25, 76), (3, 1, 79)]
-# Sinfonía 40 (sol menor)
-SINF40 = [(0, .5, 75), (.5, .5, 74), (1, 1, 74), (2, .5, 75), (2.5, .5, 74), (3, 1, 74), (4, .5, 75), (4.5, .5, 74), (5, 1, 74), (6, 1, 82),
-          (8, .5, 82), (8.5, .5, 81), (9, 1, 79), (10, .5, 79), (10.5, .5, 77), (11, 1, 75), (12, .5, 75), (12.5, .5, 74), (13, 1, 72), (14, 1, 72)]
-# Sonata K. 545 en sol, con su bajo de Alberti
-K545 = [(0, 2, 79), (2, 1, 83), (3, 1, 86), (4, 1.5, 78), (5.5, .25, 79), (5.75, .25, 81), (6, 1, 79), (8, 2, 88), (10, 1, 86), (11, 1, 91), (12, 1, 86), (13, 1, 84), (14, 1, 83)]
-ALBERTI = [(55, 62, 59, 62), (55, 62, 59, 62), (57, 62, 60, 62), (55, 62, 59, 62), (55, 64, 60, 64), (55, 62, 59, 62), (54, 62, 57, 62), (55, 62, 59, 62)]
-# La donna è mobile (en sol): entrada de la orquesta, en corcheas de 3/8
-DONNA = [(0, 1, 71), (1, 1, 71), (2, 1, 71), (3, 1.5, 74), (4.5, .5, 72), (5, 1, 69), (6, 1, 69), (7, 1, 69), (8, 1, 69), (9, 1.5, 72), (10.5, .5, 71), (11, 1, 67)]
-
-
-class Pista:
-    def __init__(self):
-        self.capas = {}
-
-    def capa(self, nombre):
-        if nombre not in self.capas:
-            self.capas[nombre] = np.zeros((2, N))
-        return self.capas[nombre]
-
-    def add(self, nombre, x, t, p=0.0, g=1.0):
-        if t >= DUR or t < -0.02:
-            return
-        place(self.capa(nombre), pan(x, p) if np.ndim(x) == 1 else x, t, g)
-
-
-M = Pista()
-
-
-# ------------------------------------------------------------ instrumentos
-def arco(m, d, v=0.6, voces=5, golpe=True, ancho=0.6, vib=9.0):
-    """sección de cuerda frotada: varias sierras desafinadas con vibrato, golpe de arco, roce de la cerda y la caja del
-    violín (resonancias de 290, 460 y 2900 Hz)"""
-    f = F(m)
-    r = r_()
-    cola = 0.1
-    n = ns(d + cola)
-    t = np.arange(n) / SR
-    att = 0.012 if golpe else 0.055
-    env = np.clip(t / att, 0, 1) ** 0.8
-    if golpe:
-        env *= 0.58 + 0.42 * np.exp(-t / 0.1)
-    env *= np.where(t > d, np.clip((d + cola - t) / cola, 0, 1) ** 1.6, 1)
-    K = int(max(3, min(30, 11000 / f)))
-    out = np.zeros((2, n))
-    corte = 5200 + 3800 * v
-    for j in range(voces):
-        cents = r.normal(0, 5.5) + vib * np.sin(TAU * r.uniform(5.1, 6.2) * t + r.uniform(0, 6)) * np.clip((t - 0.1) / 0.2, 0, 1)
-        ph = TAU * np.cumsum(f * 2 ** (cents / 1200)) / SR + r.uniform(0, TAU)
-        y = np.zeros(n)
-        for k in range(1, K + 1):
-            y += np.sin(k * ph) / k * np.exp(-(k * f / corte) ** 1.3)
-        lag = ns(r.uniform(0, 0.011))
-        y = np.concatenate([np.zeros(lag), (y * env)[:n - lag]])
-        out += pan(y, ancho * (2 * j / max(1, voces - 1) - 1) if voces > 1 else 0.0)
-    out /= np.sqrt(voces)
-    roce = bp(r.standard_normal(n), 2200, 7500, 1) * (0.035 * env + 0.12 * np.exp(-t / 0.012) * golpe)
-    out += st(roce)
-    for fr, g, q in ((290, 3, 1.2), (460, 2.5, 1.2), (1150, -2.5, 1.0), (2900, 4.5, 0.9)):
-        out = np.stack([peq(out[c], fr, g, q) for c in range(2)])
-    return fades(out * v, 0.0008, 0.02) if out.ndim == 1 else out * v
-
-
-def clave(m, v=0.5, d=0.5):
-    """clavecín: dos cuerdas pulsadas muy brillantes (ocho y cuatro pies) y el clic del plectro"""
-    r = r_()
-    y = I.pluck(F(m), v, r, dur=d, bright=1.0, pos=0.06)
-    y2 = I.pluck(F(m + 12), v * 0.45, r, dur=d, bright=1.0, pos=0.08)
-    y = y + y2
-    y += hp(r.standard_normal(len(y)), 3500) * np.exp(-np.arange(len(y)) / SR / 0.0015) * 0.25 * v
-    return hp(y, 160)
-
-
-def cuerda(t, m, d, v=0.6, octavas=(0, -12), capa='violin', golpe=True):
-    for o in octavas:
-        M.add(capa if o == 0 else 'viola', arco(m + o, d, v * (1.0 if o == 0 else 0.75), voces=5 if o == 0 else 4, golpe=golpe), t)
-
-
-def bajoarco(t, m, d, v=0.6):
-    M.add('chelo', arco(m, d, v, voces=3, ancho=0.25, vib=5), t)
-
-
-def bombo(t, v=0.8):
-    n = ns(0.32)
-    tt_ = np.arange(n) / SR
-    f = 48 + 95 * np.exp(-tt_ / 0.028)
-    y = np.sin(TAU * np.cumsum(f) / SR) * np.exp(-tt_ / 0.12)
-    y += bp(r_().standard_normal(n), 1500, 6000, 1) * np.exp(-tt_ / 0.004) * 0.25
-    M.add('bombo', fades(y * v, 0.0005, 0.05), t)
-
-
-def palmas(t, v=0.6):
-    n = ns(0.22)
-    tt_ = np.arange(n) / SR
-    y = np.zeros(n)
-    for d in (0.0, 0.011, 0.022):
-        k = ns(d)
-        y[k:] += bp(r_().standard_normal(n - k), 900, 4200, 1) * np.exp(-tt_[:n - k] / (0.012 if d < 0.02 else 0.07))
-    M.add('palmas', fades(y * v, 0.0005, 0.04), t, 0.1)
-
-
-def charles(t, v=0.3, abierto=False):
-    n = ns(0.2 if abierto else 0.06)
-    y = hp(r_().standard_normal(n), 7000) * np.exp(-np.arange(n) / SR / (0.07 if abierto else 0.018))
-    M.add('charles', fades(y * v, 0.0005, 0.01), t, -0.25)
-
-
-def ochocientos(t, m, d, v=0.8, desliza=0):
-    """bajo 808: seno que cae al empezar, saturado para que se oiga en el móvil"""
-    n = ns(d + 0.06)
-    tt_ = np.arange(n) / SR
-    f = F(m) * (1 + 1.6 * np.exp(-tt_ / 0.018)) * 2 ** (desliza / 12 * np.clip((tt_ - d * 0.5) / (d * 0.4), 0, 1))
-    y = np.sin(TAU * np.cumsum(f) / SR) * np.exp(-tt_ / (0.55 * d + 0.25))
-    y = np.tanh(2.6 * y) * 0.75 + 0.2 * np.tanh(6 * y)
-    M.add('ocho', fades(lp(y, 2400) * v, 0.001, 0.05), t)
-
-
-def timbal(t, m, v=0.8, d=1.0):
-    M.add('tim', I.timpani(F(m), v, r_(), dur=d), t)
-
-
-def plato(t, v=0.4, d=1.2):
-    M.add('plato', I.cymbal(v, r_(), dur=d), t, 0.1)
-
-
-def golpe(t, vel=0.85, notas=(43, 55, 59, 62, 67, 71, 74), d=0.4):
-    """acorde de toda la orquesta"""
-    for i, m in enumerate(notas):
-        M.add('violin' if m >= 66 else 'viola' if m >= 55 else 'chelo', arco(m, d, vel * 0.55, voces=4), t + i * 0.002)
-    for i, m in enumerate([m for m in notas if 50 <= m <= 70]):
-        M.add('trompa', I.brass(F(m), d, (vel - 0.1) * 0.7, r_(), 'horn'), t, -0.25 + 0.2 * i)
-    timbal(t, notas[0], vel)
-    plato(t + 0.004, 0.4 * vel)
-    bombo(t, vel)
-
-
-def ritmo(t0, t1, vel=1.0, q=Q, capas=('bombo', 'palmas', 'charles')):
-    """el pulso moderno debajo de la orquesta"""
-    i = 0
-    while t0 + i * q / 2 < t1 - 0.03:
-        te = t0 + i * q / 2
-        k = i % 8
-        if 'bombo' in capas and k in (0, 3, 4):
-            bombo(te, (0.85 if k != 3 else 0.5) * vel)
-        if 'palmas' in capas and k in (2, 6):
-            palmas(te, 0.6 * vel)
-        if 'charles' in capas:
-            charles(te, (0.18 if k % 2 == 0 else 0.32) * vel, abierto=k == 7)
-        i += 1
-
-
-def serenata(t0, b0, b1, t1=None, v=0.7, q=Q, sube=0, con=('violin', 'bajo', 'clave', 'acordes'), capa='violin'):
-    """la Pequeña serenata del tiempo b0 al b1 (en negras), empezando en t0; se corta en t1"""
-    t1 = t1 if t1 is not None else t0 + (b1 - b0) * q
-    for b, d, m in SERENATA:
-        if b < b0 - 1e-6 or b >= b1 - 1e-6:
-            continue
-        t = t0 + (b - b0) * q
-        if t >= t1 - 0.03:
-            continue
-        dd = min(d * q * 0.86, t1 - t)
-        if 'violin' in con:
-            cuerda(t, m + sube, dd, v, capa=capa)
-        if 'clave' in con:
-            M.add('clave', clave(m + sube, 0.5 * v, 0.45), t, 0.25)
-            M.add('clave', clave(m + sube - 12, 0.4 * v, 0.45), t, -0.2)
-        if 'bajo' in con and b < 16:
-            bajoarco(t, m + sube - 24, dd, 0.8 * v)
-    for a, b, ac, bj in ARMONIA:
-        for k in range(int(b - a) * 2):
-            bb = a + k / 2
-            if bb < b0 - 1e-6 or bb >= b1 - 1e-6:
-                continue
-            t = t0 + (bb - b0) * q
-            if t >= t1 - 0.03:
-                continue
-            if a >= 16 and 'bajo' in con:
-                bajoarco(t, bj + sube, q * 0.36, 0.62 * v)
-            if 'acordes' in con and (k % 4 == 0 if a < 16 else True):
-                for m in ac:
-                    M.add('viola', arco(m + sube, q * (0.8 if a < 16 else 0.3), 0.34 * v, voces=2), t)
-
-
-def pizz(t, m, v=0.6, p=-0.12, d=0.36):
-    M.add('pizz', I.pluck(F(m), v, r_(), dur=d, bright=0.38), t, p)
-
-
-def pizzicato(notas, t0, t1, q=Q, v=0.6, sube=0, bajo=None):
-    for b, d, m in notas:
-        t = t0 + b * q
-        if t < t1 - 0.03:
-            pizz(t, m + sube - 12, v)
-            pizz(t, m + sube, v * 0.5, 0.2)
-    if bajo:
-        k = 0
-        while t0 + k * q < t1 - 0.03:
-            pizz(t0 + k * q, bajo[k % len(bajo)], v * 0.95, 0.05, 0.4)
-            k += 1
-
-
-def altavoz(notas, t0, t1, q=Q, v=0.5, sube=0):
-    """la misma melodía, con arco y por el altavoz que se ve en la toma (capa «megafonia»)"""
-    for b, d, m in notas:
-        t = t0 + b * q
-        if t < t1 - 0.05:
-            cuerda(t, m + sube, min(d * q * 0.8, t1 - t - 0.02), v, octavas=(0,), capa='megafonia')
-
-
-def redoble(t0, t1, v0, v1):
-    for t, v in I.snare_roll(t0, t1, v0, v1, r_(), rate=26):
-        M.add('caja', I.snare(v, r_(), dur=0.18, buzz=True), t, 0.12)
-
-
-def tremolo(t0, t1, notas, v0=0.2, v1=0.6):
-    """cuerdas que tiemblan y crecen"""
-    t = t0
-    paso = 0.062
-    while t < t1:
-        u = (t - t0) / max(1e-6, t1 - t0)
-        for m in notas:
-            M.add('viola' if m < 66 else 'violin', arco(m, paso * 0.9, v0 + (v1 - v0) * u ** 1.4, voces=2, vib=0), t)
-        t += paso
-
-
-def corrida(t0, t1, desde, hasta, v=0.5, escala=(0, 2, 4, 5, 7, 9, 11), tono=7):
-    """escala que sube corriendo (clavecín y violines) y llega justo a t1"""
-    ns_ = [m for m in range(desde, hasta + 1) if (m - tono) % 12 in escala]
-    paso = (t1 - t0) / len(ns_)
-    for k, m in enumerate(ns_):
-        M.add('clave', clave(m, v * (0.6 + 0.4 * k / len(ns_)), 0.3), t0 + k * paso, 0.2)
-        M.add('violin', arco(m, paso * 0.9, v * (0.5 + 0.5 * k / len(ns_)), voces=3), t0 + k * paso)
-
-
-def subida(t0, t1, v=0.4):
-    n = ns(t1 - t0)
-    u = np.arange(n) / n
-    r = r_()
-    y = bp(r.standard_normal(n), 900, 7000, 1) * u ** 2.2
-    f = 220 * 2 ** (2 * u)
-    y = y * 0.5 + 0.35 * np.sin(TAU * np.cumsum(f) / SR) * u ** 2
-    M.add('subida', fades(y * v, 0.01, 0.01), t0)
-
-
-def frena(t, v=0.5):
-    """el disco que se para: nota que cae en picado"""
-    n = ns(0.42)
-    u = np.arange(n) / n
-    f = 420 * (1 - u) ** 1.6 + 30
-    y = np.sign(np.sin(TAU * np.cumsum(f) / SR)) * 0.3 + np.sin(TAU * np.cumsum(f * 1.5) / SR) * 0.4
-    y += bp(r_().standard_normal(n), 500, 3000, 1) * 0.3 * (1 - u)
-    M.add('frena', fades(lp(y, 2600) * (1 - u) ** 0.5 * v, 0.003, 0.05), t)
-
-
-def campana(t, m, v=0.6):
-    """campana de torre: parciales desafinados con cola larga"""
-    n = ns(2.2)
-    tt_ = np.arange(n) / SR
-    f = F(m)
-    y = np.zeros(n)
-    for k, a, tau in ((0.5, 0.45, 1.6), (1, 1, 1.1), (1.19, 0.55, 0.8), (1.5, 0.35, 0.6), (2.0, 0.5, 0.7), (2.52, 0.22, 0.4), (3.01, 0.2, 0.35), (4.1, 0.14, 0.2)):
-        y += a * np.sin(TAU * f * k * tt_ + k) * np.exp(-tt_ / tau)
-    y += hp(r_().standard_normal(n), 2500) * np.exp(-tt_ / 0.003) * 0.25
-    M.add('campana', fades(y * v, 0.0008, 0.3), t, -0.15)
-
-
-def fantasma(t, v=0.5, m=74):
-    """Mozart aparece: arpegio de clavecín que sube y un «uuu» de coro con vibrato"""
-    for k, iv in enumerate((0, 5, 9, 12, 17, 21)):
-        M.add('clave', clave(m - 12 + iv, v * 0.8, 0.5), t + k * 0.03, 0.35 - 0.12 * k)
-    n = ns(0.8)
-    tt_ = np.arange(n) / SR
-    for j, iv in enumerate((0, 5, 9)):
-        f0 = F(m - 7 + iv) * 2 ** ((40 * np.sin(TAU * 5.3 * tt_ + j) - 180 * np.exp(-tt_ / 0.12)) / 1200)
-        amp = np.clip(tt_ / 0.12, 0, 1) * np.clip((0.8 - tt_) / 0.4, 0, 1)
-        y = G.vox(f0, G.vowel_track(n, [(0, 'u'), (0.8, 'o')]), amp, r_(), 1.1, tilt=1.3, breath=0.25, fmax=4200, jitter=0.004)
-        M.add('coro', y * 0.12 * v, t, -0.4 + 0.4 * j)
-
-
-def tenor(t0, notas, v=0.8):
-    """tenor de ópera: voz con vibrato ancho, portamento y el brillo de los cantantes (2,9 kHz)
-    notas = [(t relativo, duración, nota, vocal)]"""
-    d = notas[-1][0] + notas[-1][1]
-    n = ns(d + 0.12)
-    tt_ = np.arange(n) / SR
-    lf = np.zeros(n)
-    amp = np.zeros(n)
-    vib = np.zeros(n)
-    for a, dd, m, _ in notas:
-        i, j = ns(a), min(n, ns(a + dd))
-        lf[i:] = m
-        amp[i:j] = np.clip((tt_[i:j] - a) / 0.035, 0.35, 1) * np.clip((a + dd - tt_[i:j]) / 0.05, 0.3, 1)
-        vib[i:j] = np.clip((tt_[i:j] - a - 0.09) / 0.12, 0, 1)
-    amp = ndimage.uniform_filter1d(amp, ns(0.02))
-    al = np.exp(-1 / (0.022 * SR))
-    lf = signal.lfilter([1 - al], [1, -al], lf - lf[0]) + lf[0]
-    fase = np.sin(TAU * 5.9 * tt_)
-    f0 = F(lf) * 2 ** (75 * vib * fase / 1200)
-    forms = G.vowel_track(n, [(max(0.0, a - 0.02), vo) for a, dd, m, vo in notas] + [(d, notas[-1][3])])
-    y = G.vox(f0, forms, amp * (1 + 0.12 * vib * fase), r_(), 1.02, tilt=0.72, breath=0.03, fmax=9000, jitter=0.003)
-    y = peq(peq(y, 2900, 9, 1.4), 650, 2, 0.8)
-    M.add('tenor', fades(y * 0.3 * v, 0.004, 0.04), t0, 0.05)
-
-
-def rapeo(t0, t1, vel=1.0, q=Q):
-    """la base de la banda: 808 a medio tiempo, palmas en el tres, charles con redobles y un silbido de barrio"""
-    ochos = [(0, 1.4, 31, 0), (1.5, .8, 31, 0), (2.5, .5, 34, 0), (3, 1, 36, -2), (4, 1.4, 31, 0), (5.5, .5, 29, 0), (6, .9, 30, 0), (7, .9, 31, 3)]
-    riff = [(0, .4, 67), (.75, .4, 70), (1.5, .3, 72), (2, .3, 73), (2.5, .8, 72), (4, .4, 67), (4.75, .4, 70), (5.5, .3, 67), (6, .8, 65)]
-    b0 = 0
-    while t0 + b0 * q < t1 - 0.03:
-        for b, d, m, s in ochos:
-            t = t0 + (b0 + b) * q
-            if t < t1 - 0.05:
-                ochocientos(t, m + 12, min(d * q, t1 - t - 0.02), 0.85 * vel, s)
-                bombo(t, 0.7 * vel)
-        for b, d, m in riff:
-            t = t0 + (b0 + b) * q
-            if t < t1 - 0.05:
-                M.add('trombon', I.brass(F(m - 12), min(d * q * 0.8, t1 - t), 0.5 * vel, r_(), 'stab', fall=-1), t, 0.2)
-        for b in (2, 6):
-            t = t0 + (b0 + b) * q
-            if t < t1 - 0.05:
-                palmas(t, 0.95 * vel)
-        for k in range(32):
-            b = k / 4
-            t = t0 + (b0 + b) * q
-            if t < t1 - 0.03 and (k % 2 == 0 or k in (13, 29, 30, 31)):
-                charles(t, (0.34 if k % 4 == 0 else 0.24) * vel, abierto=k == 22)
-        b0 += 8
-
-
-def fiesta(t0, t1, vel=1.0):
-    """la música de los chicos: bombo a negras, bajo a contratiempo y sinte de feria"""
-    q = 60 / 128
-    acordes = [(57, 60, 64), (53, 57, 60), (60, 64, 67), (55, 59, 62)]
-    k = 0
-    while t0 + k * q < t1 - 0.03:
-        t = t0 + k * q
-        bombo(t, 0.9 * vel)
-        charles(t + q / 2, 0.45 * vel, abierto=True)
-        if k % 2:
-            palmas(t, 0.7 * vel)
-        ac = acordes[(k // 2) % 4]
-        ochocientos(t + q / 2, ac[0] - 12, q * 0.4, 0.55 * vel)
-        for i, s in enumerate((0, 1, 2, 1)):
-            te = t + i * q / 4
-            if te < t1 - 0.03:
-                n = ns(0.13)
-                tt_ = np.arange(n) / SR
-                f = F(ac[s] + 12)
-                y = sum(np.sin(TAU * f * h * 1.003 ** (h % 2) * tt_) / h for h in range(1, 9)) * np.exp(-tt_ / 0.05)
-                M.add('sinte', fades(y * 0.4 * vel, 0.001, 0.02), te, 0.35 * (-1) ** i)
-        k += 1
-
-
-def polka(t0, t1, vel=1.0):
-    """la música de papá: polka de acordeón y tuba, muy contenta y muy pasada de moda"""
-    q = 60 / 140
-    bajo = [48, 43, 48, 43, 43, 50, 43, 38]
-    ac = [(64, 67, 72)] * 4 + [(62, 65, 71)] * 4
-    mel = [(0, .5, 79), (.5, .5, 76), (1, .5, 79), (1.5, .5, 84), (2, .75, 83), (2.75, .25, 81), (3, 1, 79),
-           (4, .5, 77), (4.5, .5, 74), (5, .5, 77), (5.5, .5, 83), (6, .75, 81), (6.75, .25, 79), (7, 1, 77)]
-
-    def fuelle(m, d, v):
-        n = ns(d + 0.05)
-        tt_ = np.arange(n) / SR
-        env = np.clip(tt_ / 0.02, 0, 1) * np.clip((d + 0.05 - tt_) / 0.05, 0, 1)
-        y = np.zeros(n)
-        for det in (-9, 0, 11):
-            ph = TAU * F(m) * 2 ** (det / 1200) * tt_
-            for h in range(1, 14):
-                y += np.sin(h * ph + h) / h ** 0.85 * (1.0 if h % 2 else 0.6)
-        return peq(y, 1500, 4, 1.0) * env * v * 0.28
-    b0 = 0
-    while t0 + b0 * q < t1 - 0.03:
-        for k in range(8):
-            t = t0 + (b0 + k) * q
-            if t < t1 - 0.05:
-                M.add('tuba', I.brass(F(bajo[k] - 12), q * 0.45, 0.8 * vel, r_(), 'tuba'), t, 0.0)
-                bombo(t, 0.45 * vel)
-            if t + q / 2 < t1 - 0.05:
-                for m in ac[k]:
-                    M.add('acordeon', fuelle(m, q * 0.28, 0.5 * vel), t + q / 2, -0.25)
-                M.add('caja', I.snare(0.35 * vel, r_(), dur=0.14), t + q / 2, 0.15)
-        for b, d, m in mel:
-            t = t0 + (b0 + b) * q
-            if t < t1 - 0.05:
-                M.add('acordeon', fuelle(m, min(d * q * 0.85, t1 - t), 0.95 * vel), t, 0.2)
-        b0 += 8
-
-
-# ------------------------------------------------------------ la partitura, atada a las palabras
-W_HIM = dice('him')
-W_SMASH = dice('smashed')
-W_MOZ = dice('mozart', 0)
-W_FMOZ = dice('mozart', 0, True)
-W_OUT = dice('out')
-W_WAIT, W_HOW = dice('wait'), dice('how')
-W_YOURS = dice('yours')
-W_HIS = dice('his')
-W_HOME = dice('home')
-W_PAV, W_FPAV = dice('pavarotti'), dice('pavarotti', 0, True)
-W_NEXT = dice('next')
-W_WORKS, W_THERE = dice('works'), dice('there', 0)
-BAJAN = [dice('down', k) for k in range(3)]
-REMATE = [dice('third'), dice('quarter'), dice('more')]
-
-# gancho: la serenata entera con ritmo desde el primer cuadro
-timbal(0.0, 43, 0.8)
-plato(0.004, 0.35)
-ritmo(0.0, T['t2'] - 0.02, 0.95)
-serenata(0.0, 0, 8, T['t2'] - 0.01, 0.8)
-# la huida: marcha turca que corre y cae justo en «him!»
-q_t = (W_HIM - T['t2'] - 0.02) / 3
-for b, d, m in TURCA:
-    t = T['t2'] + 0.02 + b * q_t
-    cuerda(t, m, max(0.07, d * q_t * 0.85), 0.62 + 0.06 * b)
-    M.add('flautin', I.fife(F(m + 12), max(0.06, d * q_t * 0.8), 0.35, r_()), t, 0.25)
-    M.add('clave', clave(m, 0.35, 0.3), t, -0.25)
-for k in range(12):
-    t = T['t2'] + 0.02 + k * q_t / 4
-    M.add('caja', I.snare(0.25 + 0.03 * k, r_(), dur=0.12), t, 0.1)
-    if k % 4 == 0:
-        bombo(t, 0.85)
-        bajoarco(t, 40 if k < 8 else 47, q_t * 0.4, 0.6)
-subida(T['t2'] + 0.1, W_HIM - 0.02, 0.4)
-golpe(W_HIM - 0.02, 0.85, (40, 52, 55, 59, 64, 67, 71))
-# Londres: las cuatro campanadas; el ritmo de la banda se oye de lejos, dentro de la estación
-for k, m in enumerate((71, 69, 67, 62)):
-    campana(T['t3'] + 0.02 + k * 0.27, m, 0.62)
-rapeo(T['t4'], W_SMASH - 0.62, 1.0)
-redoble(W_SMASH - 0.62, W_SMASH - 0.04, 0.15, 0.7)
-subida(W_SMASH - 0.62, W_SMASH - 0.03, 0.45)
-# el despacho: reloj, trémolo y redoble; «MOZART!» con toda la orquesta y el arranque de la serenata
-W_SO = T['t8']
-tremolo(W_SO + 0.1, W_MOZ - 0.04, (50, 57, 60, 66), 0.12, 0.5)
-redoble(dice('hires') - 0.05, W_MOZ - 0.05, 0.08, 0.55)
-corrida(W_MOZ - 0.33, W_MOZ - 0.01, 62, 78, 0.42)
-golpe(W_MOZ - 0.01, 0.95, (43, 55, 59, 62, 67, 71, 74, 79), 0.32)
-fantasma(W_MOZ + 0.02, 0.5, 79)
-q_m = Q * 0.62
-for b, d, m in SERENATA[1:9]:
-    t = W_MOZ - 0.01 + b * q_m
-    if t < T['t9'] - 0.03:
-        cuerda(t, m, d * q_m * 0.8, 0.7)
-        M.add('clave', clave(m, 0.4, 0.4), t, 0.2)
-# «No weapons, no dogs»: pizzicato que se para en cada «no»
-W_WEAP, W_DOGS = dice('weapons'), dice('dogs')
-for t0, t1, ns_ in ((T['t9'] + 0.02, W_WEAP + 0.22, (67, 62, 67, 62, 67, 71)), (dice('no', 1), W_DOGS + 0.2, (72, 69, 72, 69, 66, 69))):
-    paso = (t1 - t0) / len(ns_)
-    for k, m in enumerate(ns_):
-        pizz(t0 + k * paso, m, 0.75)
-        pizz(t0 + k * paso, m - 12, 0.6, 0.1)
-pizz(W_DOGS + 0.24, 62, 0.8)
-pizz(W_DOGS + 0.24, 50, 0.7)
-# los altavoces: la serenata suena pequeña (capa «megafonia») y en la calle se abre a orquesta entera con ritmo
-t_v = T['t10'] + 0.02
-serenata(t_v, 0, 8, T['t11'], 0.85, con=('violin',), capa='megafonia')
-serenata(T['t11'], 8, 16, T['t12'] - 0.02, 0.85)
-ritmo(T['t11'], T['t12'] - 0.03, 0.95)
-golpe(W_OUT, 0.7, (38, 50, 54, 57, 62, 66, 69), 0.3)
-# las cifras: tres carreras, cada una un escalón más alta; la nota larga cae en THIRD, QUARTER y MORE
-ACORDES = [(43, 55, 59, 62, 67, 71, 79), (47, 54, 59, 62, 66, 71, 83), (50, 54, 57, 62, 66, 69, 86)]
-for k, tid in enumerate(('t12', 't13', 't14')):
-    fin = REMATE[k] - 0.02
-    ini = max(T[tid] + 0.02, fin - 2 * Q)
-    q_c = (fin - ini) / 2
-    for b, d, m in ESCALON[k]:
-        if b < 2:
-            cuerda(ini + b * q_c, m, d * q_c * 0.85, 0.62)
-            M.add('clave', clave(m, 0.36, 0.3), ini + b * q_c, 0.2)
-    for j in range(4):
-        bajoarco(ini + j * q_c / 2, ACORDES[k][0], q_c * 0.35, 0.55)
-        bombo(ini + j * q_c / 2, 0.45 + 0.1 * (j % 2))
-    golpe(fin, 0.8 + 0.06 * k, ACORDES[k], 0.42)
-    M.add('glock', I.glock(F(ACORDES[k][-1]), 0.6, r_(), dur=1.2), fin, 0.25)
-    if k < 2:
-        ritmo(fin + Q / 2, FIN[tid] - 0.03, 0.7, capas=('charles', 'palmas'))
-# «Wait, how?»: el disco se para; luego, un pizzicato curioso
-frena(W_WAIT - 0.1, 0.6)
-pizz(W_HOW + 0.14, 64, 0.8, d=0.5)
-pizz(W_HOW + 0.32, 63, 0.8, d=0.5)
-W_THE = dice('music', 0) - 0.12
-BANCO = [(0, .5, 67), (.5, .5, 71), (1, .5, 74), (1.5, .5, 73), (2, 1, 74), (3, .5, 71), (3.5, .5, 68), (4, .5, 69), (4.5, .5, 66), (5, 1, 62)]
-pizzicato(BANCO, W_THE, T['t16'] - 0.04, v=0.62, bajo=(43, 50, 43, 50))
-altavoz(BANCO, W_THE, T['t16'] - 0.04, v=0.5, sube=12)  # el altavoz que tienen encima del banco
-# el salón de Viena: la sonata en clavecín con cuerda suave; todo se calla en «yours!»
-t_vi = T['t16'] + 0.02
-qv = Q * 0.92
-for b, d, m in K545:
-    t = t_vi + b * qv
-    if t < W_YOURS - 0.06:
-        M.add('clave', clave(m, 0.62, 0.7), t, 0.12)
-        M.add('violin', arco(m, min(d * qv * 0.92, W_YOURS - t - 0.03), 0.42, voces=4, golpe=False), t)
-for k in range(64):
-    t = t_vi + k * qv / 2
-    if t < W_YOURS - 0.06:
-        M.add('clave', clave(ALBERTI[(k // 4) % 8][k % 4], 0.42, 0.45), t, -0.22)
-        if k % 4 == 0:
-            bajoarco(t, ALBERTI[(k // 4) % 8][0] - 12, qv * 1.6, 0.4)
-golpe(W_YOURS - 0.02, 0.8, (39, 51, 54, 57, 60, 66, 69), 0.3)
-# la fiesta: la música de los chicos; en «HIS» entra la cinta de papá; en «HOME!» se corta
-fiesta(T['t17'] + 0.01, W_HIS - 0.16, 0.95)
-frena(W_HIS - 0.17, 0.5)
-polka(W_HIS + 0.06, W_HOME - 0.03, 0.95)
-# cuarenta estaciones: serenata con ritmo, un tono más arriba
-golpe(T['t19'] + 0.01, 0.7, (45, 57, 61, 64, 69, 73, 76), 0.25)
-serenata(T['t19'] + 0.01, 0, 8, T['t20'] - 0.05, 0.85, q=Q * 0.92, sube=2)
-ritmo(T['t19'] + 0.01, T['t20'] - 0.05, 1.0, q=Q * 0.92)
-# Pavarotti: la orquesta entra con su aria (chum-pa-pá); el agudo del tenor justo detrás del nombre
-t_d = T['t20'] + 0.04
-q_d = min(0.2, (W_PAV - 0.06 - t_d) / 9)
-for b, d, m in DONNA:
-    t = t_d + b * q_d
-    if t < W_PAV - 0.06:
-        cuerda(t, m, d * q_d * 0.75, 0.55, octavas=(0, 12))
-        M.add('trompeta', I.brass(F(m), d * q_d * 0.7, 0.34, r_(), 'stab'), t, 0.2)
-for k in range(12):
-    t = t_d + k * q_d
-    if t < W_PAV - 0.06:
-        if k % 3 == 0:
-            bajoarco(t, 43 if (k // 3) % 4 in (0, 3) else 38, q_d * 0.8, 0.65)
-            M.add('tuba', I.brass(F(31 if (k // 3) % 4 in (0, 3) else 38), q_d * 0.7, 0.55, r_(), 'tuba'), t)
-            bombo(t, 0.55)
+# ================================================================================================ música
+# lo que suena cada sección al lado de las demás (dB), dónde se sienta (−1 izquierda, 1 derecha) y cuánta sala lleva
+MESA = {
+    'violines': (0.0, -0.35, 0.34), 'violines2': (-1.5, 0.12, 0.34), 'violas': (-4.0, 0.22, 0.32), 'chelos': (-3.0, 0.3, 0.26), 'bajos': (-4.5, 0.12, 0.16),
+    'flauta': (-7.0, -0.1, 0.4), 'clarinete': (-5.0, 0.1, 0.36), 'fagot': (-5.0, 0.15, 0.3), 'trompas': (-6.0, -0.3, 0.45), 'trompetas': (-7.0, 0.3, 0.42),
+    'timbales': (-5.0, 0.0, 0.34), 'redoble': (-7.0, 0.0, 0.34), 'glock': (-12.0, 0.25, 0.5), 'clave': (-8.0, 0.25, 0.3), 'platos': (-10.0, 0.05, 0.4),
+    'pizz': (0.0, -0.2, 0.36), 'pizzbajo': (-1.5, 0.15, 0.24), 'acordeon': (0.0, -0.1, 0.12), 'tuba': (-3.0, 0.1, 0.12), 'campanas': (-3.0, 0.0, 0.6),
+    'bombo': (-3.0, 0.0, 0.04), 'palmas': (-8.0, 0.0, 0.14), 'charles': (-15.0, 0.2, 0.08), 'caja': (-9.0, 0.1, 0.18), 'coro': (-6.0, 0.0, 0.5),
+    'cantante': (-1.0, 0.0, 0.5), 'trombones': (-5.0, 0.3, 0.34), 'flautin': (-9.0, -0.25, 0.35), 'grancaja': (-3.0, 0.0, 0.26), 'tambor': (-9.0, 0.08, 0.26),
+    'metal': (-9.0, 0.22, 0.3), 'pandereta': (-15.0, -0.25, 0.25), 'triangulo': (-16.0, 0.3, 0.4), 'xilo': (-9.0, -0.2, 0.3),
+}
+# en qué capa de la mesa suena cada golpe de percusión grabada
+CAPA_GOLPE = {'bombo': 'grancaja', 'caja': 'tambor', 'caja_redoble': 'tambor', 'plato': 'platos', 'plato_corto': 'platos', 'platillo_crece': 'platos', 'platillo_palo': 'platos',
+              'pandereta': 'pandereta', 'pandereta_agita': 'pandereta', 'triangulo': 'triangulo', 'yunque': 'metal', 'freno': 'metal', 'cencerro': 'metal', 'tumba': 'grancaja', 'conga': 'tambor',
+              'claves': 'metal', 'gong': 'platos', 'cascabeles': 'pandereta', 'tambor_grave': 'tambor'}
+SALA = make_ir(1.7, 11, hf=0.5)
+LINEA = []  # (nombre, principio, final, LUFS medidos)
+CALLA = os.environ.get('CALLA', '').split(',')  # para probar sin alguna capa: CALLA=clave,pandereta
+PIEZAS = []
+
+
+def nivel95(x):
+    """fuerza de una capa: percentil 90 de su energía en ventanas de 100 ms donde suena algo"""
+    b = ns(0.1)
+    m = x.shape[1] // b
+    e = (x[:, :m * b] ** 2).mean(0).reshape(m, b).mean(1)
+    e = e[e > e.max() * 1e-3]
+    return float(np.sqrt(np.percentile(e, 90)) + 1e-9)
+
+
+class Pieza:
+    """un número de la banda sonora: sus notas, sus instrumentos y su propia mezcla. Su cola suena por encima de la siguiente"""
+
+    def __init__(self, nombre, t0, t1, cola=2.4, antes=0.6):
+        self.nombre, self.t0, self.t1 = nombre, t0, t1
+        self.a = max(0.0, t0 - antes)
+        self.n = min(N, ns(t1 + cola)) - ns(self.a)
+        self.capas, self.notas, self.aj = {}, {}, {}
+
+    def capa(self, k):
+        if k not in self.capas:
+            self.capas[k] = np.zeros((2, self.n))
+        return self.capas[k]
+
+    def pon(self, inst, t, m, d, f=0.7, g=1.0, capa=None, **k):
+        O.pon(self.capa(capa or inst.split('_')[0]), inst, t - self.a, m, d, min(0.999, max(0.05, f + R.normal(0, 0.03))), g, r=R, **k)
+
+    def toca(self, capa, programa, t, d, m, f=0.7, bank=0, bateria=False):
+        if t < self.a + self.n / SR - 0.02:
+            self.notas.setdefault((capa, programa, bank, bateria), []).append((t - self.a + (R.normal(0, 0.003) if not bateria else 0.0), d, m, min(1.0, max(0.05, f + R.normal(0, 0.02)))))
+
+    def golpe(self, nombre, t, f=0.7, g=1.0, **k):
+        O.golpe(self.capa(CAPA_GOLPE[nombre]), nombre, t - self.a, min(0.999, max(0.05, f + R.normal(0, 0.03))), g, r=R, **k)
+
+    # ---- arco: las notas cortas, saltadas; las largas, con el ataque de una corta y el cuerpo de una sostenida
+    def arco(self, sec, t, m, d, f=0.7, g=1.0, capa=None):
+        inst = {'violines2': 'violines'}.get(sec, sec)
+        capa = capa or sec
+        if d <= 0.26:
+            self.pon(inst + '_spic', t, m, max(d, 0.12), f, g, capa, suelta=0.14)
         else:
-            for m in ((59, 62, 67) if (k // 3) % 4 in (0, 3) else (57, 60, 66)):
-                pizz(t, m, 0.5)
-            M.add('caja', I.snare(0.2, r_(), dur=0.1), t, 0.15)
-golpe(W_PAV - 0.01, 0.8, (43, 55, 59, 62, 67, 71, 74), 0.35)
-t_ag = W_FPAV - 0.02
-d_ag = T['t21'] - t_ag + 0.05
-if d_ag > 0.35:
-    # «…mo-bi-LEEE!»: sube al si agudo y lo sostiene hasta que cambia la toma
-    tenor(t_ag, [(0.0, 0.13, 66, 'o'), (0.13, 0.11, 67, 'i'), (0.24, d_ag - 0.24, 71, 'a')], 1.0)
-    for m in (47, 59, 62, 67, 71, 79):
-        M.add('viola' if m < 66 else 'violin', arco(m, d_ag - 0.05, 0.5, voces=4), t_ag + 0.24)
-    timbal(t_ag + 0.24, 43, 0.6)
-else:
-    tenor(W_PAV + 0.05, [(0.0, 0.16, 66, 'o'), (0.16, max(0.3, T['t21'] - W_PAV - 0.2), 71, 'a')], 0.8)
-# la noche: Sinfonía 40 en pizzicato, a escondidas
-pizzicato(SINF40, T['t21'] + 0.05, T['t22'] - 0.05, q=Q * 0.95, v=0.68, bajo=(43, 50, 43, 50, 43, 50, 43, 50, 41, 48, 39, 46))
-altavoz(SINF40, T['t21'] + 0.05, T['t22'] - 0.05, q=Q * 0.95, v=0.45)  # Mozart, de guardia en la puerta
-k = 0
-while T['t21'] + 0.05 + k * Q * 0.95 / 2 < T['t22'] - 0.1:
-    M.add('escobillas', I.brush(0.3 if k % 2 else 0.16, r_()), T['t21'] + 0.05 + k * Q * 0.95 / 2, 0.25)
-    k += 1
-# el tren: el ritmo de la banda vuelve, seguro de sí mismo, hasta «station…»
-W_STA = dice('station', 2)
-rapeo(T['t22'] + 0.02, W_STA - 0.02, 0.85)
-frena(W_STA - 0.02, 0.35)
-tremolo(T['t23'] - 0.35, W_WORKS - 0.02, (50, 57, 62), 0.1, 0.45)
-# remate: Mozart otra vez; la escala sube y se para en la dominante: el bucle cae en el primer acorde del vídeo
-fantasma(dice('who') - 0.05, 0.55, 74)
-golpe(W_WORKS - 0.01, 0.75, (38, 50, 54, 57, 62, 66, 69), 0.3)
-corrida(W_THERE + 0.02, DUR - 0.005, 62, 86, 0.6)
-redoble(W_THERE, DUR - 0.01, 0.2, 0.7)
+            self.pon(inst + '_spic', t, m, 0.16, f, 0.75 * g, capa, suelta=0.16)
+            self.pon(inst, t + 0.01, m, d, f, 0.85 * g, capa, suelta=0.16, legato=True)
+
+    def unisono(self, t, m, d, f=0.75, con=('violines', 'violines2', 'violas', 'chelos', 'bajos')):
+        """toda la cuerda con la melodía en octavas, como empieza la serenata (m = la octava de arriba)"""
+        for sec, oc, g in (('violines', 0, 0.75), ('violines2', 12, 1.0), ('violas', 12, 0.9), ('chelos', 24, 1.0), ('bajos', 36, 1.0)):
+            if sec in con:
+                self.arco(sec, t, m - oc, d, f, g)
+
+    def acorde(self, t, notas, d, f=0.8, metal=True, timbal=None, plato=0.0):
+        """golpe de orquesta entera que se apaga solo"""
+        for m in notas:
+            sec = 'bajos' if m < 41 else 'chelos' if m < 55 else 'violas' if m < 62 else 'violines2' if m < 70 else 'violines'
+            self.arco(sec, t, m, d, f)
+        if metal:
+            for m in [x for x in notas if 50 <= x <= 70][:2]:
+                self.pon('trompa_stac' if d < 0.4 else 'trompa', t, m, d, f, 0.8, 'trompas', suelta=0.2, **({} if d < 0.4 else dict(legato=True)))
+            for m in [x for x in notas if 66 <= x <= 80][:2]:
+                self.pon('trompeta_stac' if d < 0.4 else 'trompeta', t, m, d, f, 0.7, 'trompetas', suelta=0.2, **({} if d < 0.4 else dict(legato=True)))
+        if timbal:
+            self.toca('timbales', 47, t, 0.9, timbal, f)
+        if plato:
+            self.golpe('plato', t, plato)
+            self.golpe('bombo', t, min(0.95, plato + 0.1))
+
+    def tremolo(self, t0, t1, notas, f0=0.25, f1=0.8):
+        for m in notas:
+            sec = 'chelos' if m < 52 else 'violas' if m < 62 else 'violines'
+            d = t1 - t0
+            y, oye = O.nota(sec + '_trem', m, d, 0.5, 0.05)
+            env = np.interp(np.arange(y.shape[1]) / SR, [0, max(0.05, d)], [f0, f1]) ** 1.5
+            b = self.capa({'violines': 'violines', 'violas': 'violas', 'chelos': 'chelos'}[sec])
+            i = ns(t0 - self.a)
+            c = ns(min(oye, 0.1))
+            y = (y * env)[:, c:]
+            y[:, :ns(0.05)] *= np.linspace(0, 1, ns(0.05))
+            e = min(y.shape[1], b.shape[1] - i)
+            b[:, i:i + e] += 0.7 * y[:, :e]
+
+    def redoble(self, t0, t1, m=38, f0=0.15, f1=0.9):
+        """redoble de timbal grabado, creciendo"""
+        d = t1 - t0
+        y, oye = O.nota('timbales_redoble', m, d + 0.2, 0.9, 0.06)
+        y = y[:, ns(max(0, oye - 0.02)):]
+        env = np.interp(np.arange(y.shape[1]) / SR, [0, d, d + 0.06], [f0, f1, 0.0]) ** 1.6
+        b = self.capa('redoble')
+        i = ns(t0 - self.a)
+        e = min(y.shape[1], b.shape[1] - i)
+        b[:, i:i + e] += y[:, :e] * env[:e]
+
+    def ritmo(self, t0, q, patron, n):
+        """percusión grabada: patron = {golpe: [(tiempo en negras, fuerza)]} repetido cada 4 negras hasta n negras"""
+        for k, L in patron.items():
+            for r4 in range(int(np.ceil(n / 4))):
+                for x, f in L:
+                    if r4 * 4 + x < n - 1e-6:
+                        if k == 'palmas':
+                            self.toca('palmas', 0, t0 + (r4 * 4 + x) * q, 0.3, 39, f, bateria=True)
+                        else:
+                            self.golpe(k, t0 + (r4 * 4 + x) * q, f)
+
+    def lista(self, lufs=0.0):
+        self.lufs = lufs
+        PIEZAS.append(self)
+
+    def mezcla(self, sala=0.9):
+        lufs = self.lufs
+        seco = np.zeros((2, self.n))
+        hum = np.zeros((2, self.n))
+        for k, x in self.capas.items():
+            if np.abs(x).max() < 1e-6 or k in CALLA:
+                continue
+            g, p, eco = MESA[k]
+            y = x * (dbg(g + self.aj.get(k, 0.0)) * 0.1 / nivel95(x))
+            y = y * np.array([[np.cos((p + 1) * np.pi / 4)], [np.sin((p + 1) * np.pi / 4)]]) * np.sqrt(2)
+            seco += y
+            hum += y * eco
+        out = seco + convolve_st(hum, SALA)[:, :self.n] * sala
+        a, b = ns(self.t0 - self.a), ns(self.t1 - self.a)
+        med = integrated(out[:, a:max(b, a + ns(0.8))])
+        out *= dbg(-23.0 + lufs - med)
+        f = min(out.shape[1], ns(0.35))
+        if self.a + self.n / SR < DUR - 0.01:  # la cola se va apagando, nunca se corta
+            out[:, -f:] *= np.linspace(1, 0, f) ** 1.5
+        LINEA.append((self.nombre, self.t0, self.t1, med))
+        z = np.zeros((2, N))
+        i = ns(self.a)
+        z[:, i:i + self.n] = out[:, :N - i]
+        return z
 
 
-def mezcla_musica():
-    sala = make_ir(1.5, 7, hf=0.55)
-    envio = {'violin': 0.3, 'viola': 0.28, 'chelo': 0.16, 'clave': 0.26, 'megafonia': 0.0, 'trompa': 0.35, 'trompeta': 0.3, 'tim': 0.2, 'plato': 0.15,
-             'pizz': 0.22, 'coro': 0.5, 'campana': 0.45, 'flautin': 0.35, 'glock': 0.45, 'tenor': 0.42, 'caja': 0.15, 'palmas': 0.16, 'trombon': 0.2,
-             'tuba': 0.12, 'acordeon': 0.12, 'sinte': 0.18, 'escobillas': 0.15}
-    nivel = {'violin': 0.5, 'viola': 0.42, 'chelo': 0.5, 'clave': 0.5, 'trompa': 0.34, 'trompeta': 0.34, 'tim': 0.5, 'plato': 0.42, 'pizz': 0.72,
-             'coro': 0.6, 'campana': 0.42, 'flautin': 0.36, 'glock': 0.42, 'tenor': 0.95, 'caja': 0.36, 'palmas': 0.46, 'trombon': 0.36, 'tuba': 0.42,
-             'acordeon': 0.36, 'sinte': 0.4, 'escobillas': 0.4, 'bombo': 0.62, 'charles': 0.32, 'ocho': 0.5, 'subida': 0.4, 'frena': 0.4}
-    seco = np.zeros((2, N))
-    hum = np.zeros((2, N))
-    for k, x in M.capas.items():
-        if k == 'megafonia':
-            continue
-        seco += x * nivel[k]
-        hum += x * nivel[k] * envio.get(k, 0.05)
-    out = seco + convolve_st(hum, sala)[:, :N] * 0.55
-    # megafonía: la misma cuerda por un altavoz pequeño (banda estrecha, algo saturada) y el eco del vestíbulo
-    if 'megafonia' in M.capas:
-        y = bp(M.capa('megafonia').mean(0), 420, 3600, 2)
-        y = np.tanh(y / (np.percentile(np.abs(y[y != 0]), 99) + 1e-9) * 1.6) * 0.32
-        eco = make_ir(1.9, 21, hf=0.9, early=[(0.031, 0.6, -0.7), (0.047, 0.55, 0.7), (0.083, 0.4, 0.0)])
-        out += st(y) * 0.8 + convolve_st(y, eco)[:, :N] * 0.3
-    # silencios de los chistes: «Wait, how?», la sala entera callada tras «yours!» y el corte de «HOME!»
-    for t_a, t_b in ((W_WAIT + 0.33, W_HOW + 0.1), (W_YOURS + 0.42, T['t17'] - 0.01), (W_HOME + 0.06, T['t19'] - 0.01)):
-        a, b = ns(t_a), ns(t_b)
-        if b <= a:
-            continue
-        c = ns(0.05)
-        out[:, a - c:a] *= np.linspace(1, 0, c)[None, :]
-        out[:, a:b] = 0.0
-    # pegamento de mezcla: saturación suave (la orquesta queda compacta debajo de la voz)
-    pk = np.percentile(np.abs(out), 99.7) + 1e-9
-    out = np.tanh(out / pk * 0.9) * pk
-    # brillo para el altavoz del móvil
-    return out + hp(out, 2400) * 0.8
+MUS = np.zeros((2, N))
+# (tiempo en negras, duración en negras, nota): la serenata, compases 1 y 2, en la octava de arriba
+SERENATA = [(0, .9, 79), (1.5, .42, 74), (2, .9, 79), (3.5, .42, 74), (4, .42, 79), (4.5, .42, 74), (5, .42, 79), (5.5, .42, 83), (6, .95, 86)]
+# compás de fiesta para la serenata: bombo, caja con palmas y pandereta
+BAILE = {'bombo': [(0, .85), (2, .8), (2.5, .5)], 'caja': [(1, .75), (3, .8), (3.75, .35)], 'palmas': [(1, .8), (3, .85)], 'pandereta': [(k / 2, .8 if k % 2 else .4) for k in range(8)]}
+# compás de calle para la banda: bombo, tambor de freno de coche y yunque (hierros de verdad)
+CALLE = {'bombo': [(0, .9), (1.5, .6), (2.5, .5), (3.5, .7)], 'freno': [(1, .55), (3, .7)], 'yunque': [(3, .3)], 'caja': [(1, .6), (3, .7), (3.75, .3)], 'tumba': [(.5, .4), (1.75, .5), (2.25, .4), (2.75, .6)],
+         'platillo_palo': [(k / 2, .45 if k % 2 == 0 else .3) for k in range(8)]}
+# el paso de la banda (en sol menor): lo tocan chelos, contrabajos y fagot; vuelve cuando la banda se muda de estación
+BANDA = [(0, .4, 43), (1, .3, 43), (1.5, .4, 46), (2.5, .3, 43), (3, .4, 48), (3.5, .4, 49), (4, .4, 50), (5, .3, 49), (5.5, .4, 48), (6.5, .3, 46), (7, .4, 41), (7.5, .4, 42),
+         (8, .3, 43), (8.5, .3, 43)]
 
+# ---- A · gancho: la serenata con ritmo desde el primer cuadro; la carrera baja de golpe y cae en el corte a Londres,
+#      justo al acabar «him!» (encima de la palabra la tapaba)
+HIM = T['t3']
+c = Pieza('A serenata', 0.0, HIM + 0.25)
+q = HIM / 8
+for b, d, m in SERENATA:
+    c.unisono(b * q, m, d * q, 0.85)
+    c.toca('clave', 6, b * q, d * q, m - 12, 0.7)
+    c.toca('clave', 6, b * q, d * q, m, 0.6)
+for b in (0, 2, 4, 5):
+    c.toca('timbales', 47, b * q, 0.6, 43, 0.8)
+c.toca('timbales', 47, 6 * q, 0.8, 38, 0.85)
+for k, m in enumerate((86, 84, 83, 81)):  # la escala que corre con ellos
+    c.unisono((7 + k / 4) * q, m, 0.25 * q, 0.6 + 0.04 * k, con=('violines2', 'violas'))
+    c.toca('clave', 6, (7 + k / 4) * q, 0.2 * q, m - 12, 0.5)
+    c.toca('timbales', 47, (7 + k / 4) * q, 0.2, 38, 0.45 + 0.12 * k)
+c.acorde(HIM, (31, 43, 55, 59, 62, 67, 71, 74, 79), 0.34, 0.95, timbal=43, plato=0.75)
+c.ritmo(0.0, q, BAILE, 8)
+c.aj.update(clave=-7, palmas=-3, pandereta=-3)  # con el clavecín (banco sintético) delante, el «oído» lo tomaba por un acordeón
+c.lista(1.0)
 
-# ============================================================ efectos
+# ---- B · Elm Park: cuatro campanadas de Londres y el paso de la banda, que crece hasta el mazazo
+SMASH = dice('smashed') + 0.02
+c = Pieza('B la banda', T['t3'] + 0.03, SMASH + 0.3)
+t4 = T['t4']
+q = (SMASH - t4) / 9
+for k, m in enumerate((71, 69, 67, 62)):
+    c.toca('campanas', 14, t4 - (4 - k) * q * 2 / 3, 1.2, m, 0.62)
+    c.toca('campanas', 14, t4 - (4 - k) * q * 2 / 3, 1.2, m - 12, 0.5)
+c.pon('bajos_pizz', t4 - 4 * q * 2 / 3, 31, 1.0, 0.7, capa='pizzbajo')
+for k in range(3):
+    c.golpe('caja', t4 - q + (k + 1) * q / 4, 0.25 + 0.12 * k)
+for b, d, m in BANDA:
+    f = 0.68 + 0.03 * b
+    c.arco('chelos', t4 + b * q, m, d * q, f)
+    c.arco('bajos', t4 + b * q, m - 12, d * q, f)
+    c.pon('fagot_stac', t4 + b * q, m + 12, d * q, f, capa='fagot')
+    c.pon('trombon_stac', t4 + b * q, m, d * q, f, capa='trombones')
+for b in (0.5, 2, 4.5, 6, 8):  # golpes cortos de violas y violines
+    for m in ((55, 58, 62) if b != 6 else (54, 57, 60)):
+        c.arco('violas', t4 + b * q, m, 0.16, 0.55 + 0.03 * b)
+c.tremolo(t4 + 5 * q, SMASH - 0.02, (74, 79), 0.2, 0.75)
+c.redoble(t4 + 7 * q, SMASH - 0.01, 43, 0.15, 0.85)
+c.ritmo(t4, q, CALLE, 9)
+c.acorde(SMASH, (31, 43, 49, 55, 58, 64, 67, 73, 79), 0.3, 0.98, timbal=43, plato=0.9)
+c.aj.update(violines=-3, metal=-3, tambor=-2, trombones=-3)  # los hierros caían encima de «station»
+c.lista(0.0)
+
+# ---- C · el despacho: misterio (séptima de dominante, trémolo y redoble) y «MOZART!» con toda la orquesta
+MOZ = dice('mozart', 0) + 0.01
+c = Pieza('C contratan a...', T['t8'] + 0.08, T['t9'], cola=1.4)
+c.tremolo(T['t8'] + 0.08, MOZ - 0.12, (50, 57, 60, 66), 0.3, 0.95)
+c.pon('bajos', T['t8'] + 0.1, 38, MOZ - T['t8'] - 0.3, 0.5, 0.8, suelta=0.1)
+c.redoble(dice('hires') - 0.1, MOZ - 0.01, 38, 0.12, 0.95)
+for k, m in enumerate((74, 76, 78)):
+    c.unisono(MOZ - (3 - k) * 0.075, m, 0.075, 0.7 + 0.08 * k, con=('violines', 'violines2', 'violas'))
+c.acorde(MOZ, (31, 43, 50, 55, 59, 62, 67, 71, 74, 79, 83), 0.75, 0.95, timbal=43, plato=0.85)
+c.toca('timbales', 47, MOZ + 0.28, 0.5, 38, 0.6)
+c.toca('timbales', 47, MOZ + 0.42, 0.7, 43, 0.75)
+for k, m in enumerate((79, 83, 86, 91, 95, 98)):  # brillo del fantasma
+    c.pon('glock', MOZ + 0.05 + 0.06 * k, m, 0.9, 0.6)
+c.lista(1.5)
+
+# ---- D · «No weapons, no dogs»: pizzicato con la dominante, que pide volver a la serenata
+t9, t10 = T['t9'], T['t10']
+q = (t10 - t9) / 3
+c = Pieza('D pizzicato', t9, t10, cola=1.0)
+for k, m in enumerate((62, 66, 69, 72, 69, 66)):
+    c.pon('violines_pizz', t9 + k * q / 2, m, 0.4, 0.75, capa='pizz')
+    c.pon('violas_pizz', t9 + k * q / 2, m - 12, 0.4, 0.65, 0.7, capa='pizz')
+for k, m in enumerate((38, 45, 38)):
+    c.pon('bajos_pizz', t9 + k * q, m, 0.6, 0.8, capa='pizzbajo')
+    c.pon('chelos_pizz', t9 + k * q, m + 12, 0.5, 0.7, 0.6, capa='pizzbajo')
+c.lista(-1.0)
+
+# ---- E · «Just violins»: dos compases de serenata: el primero, solo violines; el segundo, la orquesta y el ritmo; «out!»
+c = Pieza('E solo violines', t10, T['t12'], cola=1.6)
+for b, d, m in SERENATA:
+    c.unisono(t10 + b * q, m, d * q, 0.8 if b < 4 else 0.88, con=('violines', 'violines2') if b < 4 else ('violines', 'violines2', 'violas', 'chelos', 'bajos'))
+    if b >= 4:
+        c.toca('clave', 6, t10 + b * q, d * q, m - 12, 0.7)
+OUTS = dice('out') - 0.01
+q8 = (OUTS - t10) / 8  # el octavo tiempo cae en «out!»
+for b in (4, 5):
+    c.toca('timbales', 47, t10 + b * q, 0.5, 43, 0.8)
+c.toca('timbales', 47, t10 + 6 * q, 0.7, 38, 0.85)
+for k in range(4):
+    c.toca('timbales', 47, OUTS - (4 - k) * q8 / 4, 0.2, 38, 0.4 + 0.12 * k)
+    c.arco('violines', OUTS - (4 - k) * q8 / 4, (81, 83, 81, 83)[k], 0.1, 0.6 + 0.07 * k)
+    c.arco('violines2', OUTS - (4 - k) * q8 / 4, (69, 71, 69, 71)[k], 0.1, 0.6 + 0.07 * k)
+c.acorde(OUTS, (38, 50, 54, 60, 66, 69, 72, 78, 84), 0.34, 0.92, timbal=38, plato=0.6)
+c.ritmo(t10 + 4 * q, q, BAILE, 4)
+c.lista(0.5)
+
+# ---- F · las cifras: tres preguntas (cuerda que martillea) y tres caídas (escala que baja y golpe grave con el pedestal)
+c = Pieza('F las cifras', T['t12'], T['t15'], cola=1.6)
+CAI = [(T['t12'], dice('down', 0), (54, 57, 60), 74, (79, 78, 76, 74, 72, 71), (31, 43, 50, 55, 59, 62, 67), 43),
+       (T['t13'], dice('down', 1), (55, 59, 65), 77, (84, 83, 81, 79, 77, 76), (36, 48, 52, 55, 60, 64, 72), 36),
+       (T['t14'], dice('down', 2), (55, 57, 61), 79, (86, 85, 83, 81, 79, 78), (38, 50, 54, 57, 62, 66, 74), 38)]
+for a, d, ac, alto, esc, fin, tim in CAI:
+    paso = (d - a - 0.02) / 6
+    for k in range(6):
+        t = a + 0.02 + k * paso
+        for m in ac[:2]:
+            c.arco('violas', t, m, 0.12, 0.5 + 0.06 * k)
+        c.arco('violines2', t, ac[2] + 12 if ac[2] < 58 else ac[2], 0.12, 0.5 + 0.06 * k)
+        c.arco('chelos', t, ac[0] - 12, 0.12, 0.45 + 0.06 * k)
+    c.tremolo(a + 0.02, d - 0.03, (alto,), 0.25, 0.8)
+    for k, m in enumerate(esc):
+        t = d + k * 0.055
+        c.arco('violines', t, m, 0.07, 0.85 - 0.03 * k)
+        c.arco('violines2', t, m - 12, 0.07, 0.85 - 0.03 * k)
+        c.toca('clave', 6, t, 0.07, m - 12, 0.7)
+    c.acorde(d + 0.33, fin, 0.3 if d < CAI[2][1] else 0.14, 0.9, timbal=tim)
+MAS = dice('more')
+for k, m in enumerate((86, 84, 83, 81, 79, 78)):
+    c.arco('violines', MAS + k * 0.05, m, 0.06, 0.85)
+    c.arco('violines2', MAS + k * 0.05, m - 12, 0.06, 0.85)
+c.acorde(MAS + 0.31, (31, 43, 50, 55, 59, 62, 67, 71, 74, 79), 0.36, 0.98, timbal=43, plato=0.8)
+c.lista(0.0)
+
+# ---- G · «Wait, how?»: dos notas de pregunta y un pizzicato de puntillas mientras la banda se enfada en el banco
+HOW, THE = dice('how'), dice('the', 3)
+c = Pieza('G ¿y cómo?', HOW, T['t16'], cola=1.0)
+for t, m in ((HOW + 0.2, 64), (HOW + 0.36, 70)):
+    c.pon('violines_pizz', t, m, 0.5, 0.7, capa='pizz')
+    c.pon('violas_pizz', t, m - 12, 0.5, 0.6, 0.7, capa='pizz')
+q = (T['t16'] - THE) / 3
+for b, m in ((0, 64), (.5, 67), (1, 71), (1.5, 70), (2, 71), (2.5, 67)):
+    c.pon('violines_pizz', THE + b * q, m, 0.4, 0.7, capa='pizz')
+    c.pon('clarinete_stac', THE + b * q, m, 0.18, 0.6, 0.8, capa='clarinete')
+for b, m in ((0, 40), (1, 35), (2, 40), (2.5, 42)):
+    c.pon('bajos_pizz', THE + b * q, m, 0.5, 0.75, capa='pizzbajo')
+c.aj.update(clarinete=-3)
+c.lista(-1.5)
+
+# ---- H · el salón de Viena: la sonata al clavecín con cuerda suave; en «yours!» la orquesta se atraganta y todos miran
+YOU = dice('yours') + 0.01
+t16 = T['t16']
+q = (YOU - t16) / 4
+c = Pieza('H Viena', t16, YOU + 0.2, cola=1.5)
+for b, d, m in ((0, 1.95, 79), (2, .95, 83), (3, .85, 86)):
+    c.toca('clave', 6, t16 + b * q, d * q, m, 0.85)
+    c.pon('violines', t16 + b * q, m, d * q, 0.45, 0.9, suelta=0.08, legato=True)
+for k in range(8):
+    c.toca('clave', 6, t16 + k * q / 2, 0.45 * q, (55, 62, 59, 62)[k % 4], 0.6)
+c.pon('chelos', t16, 43, 1.9 * q, 0.45, legato=True)
+c.pon('chelos', t16 + 2 * q, 47, 1.7 * q, 0.45, legato=True, suelta=0.06)
+c.pon('violas', t16, 59, 3.7 * q, 0.4, 0.8, legato=True, suelta=0.06)
+c.acorde(YOU, (39, 51, 54, 57, 60, 66, 69, 75), 0.16, 0.95, timbal=39)
+c.aj.update(clave=8)
+c.lista(0.0)
+
+# ---- I · la música de papá: polka de acordeón, tuba y clarinete, contentísima; acaba en su sitio, con el portazo de «home!»
+HOME = dice('home') + 0.01
+t17 = T['t17'] + 0.02
+q = (HOME - t17) / 10
+c = Pieza('I la polka de papá', t17, HOME, cola=1.4)
+MEL = [(0, .5, 79), (.5, .5, 76), (1, .5, 79), (1.5, .5, 84), (2, .5, 83), (2.5, .5, 81), (3, .9, 79), (4, .5, 77), (4.5, .5, 74), (5, .5, 77), (5.5, .5, 83), (6, .5, 81), (6.5, .5, 79),
+       (7, .9, 76), (8, .5, 74), (8.5, .5, 76), (9, .5, 77), (9.5, .5, 83), (10, .5, 84)]
+BAJ = [36, 43, 36, 43, 38, 43, 36, 43, 38, 43]
+ACO = [(64, 67, 72)] * 4 + [(62, 65, 71)] * 2 + [(64, 67, 72)] * 2 + [(62, 65, 71)] * 2
+for b, d, m in MEL:
+    c.pon('clarinete_stac' if d < .8 else 'clarinete', t17 + b * q, m, d * q * 0.85, 0.85, capa='clarinete', **({} if d < .8 else dict(legato=True)))
+    c.pon('trompeta_stac', t17 + b * q, m - 12 if m > 81 else m, 0.2, 0.75, capa='trompetas')
+    c.pon('flautin_stac', t17 + b * q, m + 12, 0.15, 0.6, capa='flautin')
+    c.toca('acordeon', 21, t17 + b * q, d * q * 0.8, m, 0.7, bank=8)
+for k in range(10):
+    c.pon('tuba_stac', t17 + k * q, BAJ[k], 0.24, 0.9, capa='tuba')
+    c.pon('bajos_pizz', t17 + k * q, BAJ[k], 0.4, 0.8, capa='pizzbajo')
+    c.golpe('bombo', t17 + k * q, 0.7 if k % 2 == 0 else 0.55)
+    c.golpe('caja', t17 + (k + .5) * q, 0.6)
+    c.golpe('platillo_palo', t17 + (k + .5) * q, 0.4)
+    for m in ACO[k]:
+        c.pon('trombon_stac' if m < 66 else 'trompa_stac', t17 + (k + .5) * q, m - 12 if m > 70 else m, 0.12, 0.6, 0.8, capa='trombones')
+        c.toca('acordeon', 21, t17 + (k + .5) * q, 0.3 * q, m - 12, 0.6, bank=8)
+for m in (60, 64, 67, 72, 76, 84):
+    c.pon('clarinete_stac' if m > 70 else 'trombon_stac' if m < 66 else 'trompa_stac', HOME, m, 0.25, 0.9, capa='clarinete' if m > 70 else 'trombones')
+    c.toca('acordeon', 21, HOME, 0.3, m, 0.8, bank=8)
+c.pon('trompeta_stac', HOME, 72, 0.25, 0.9, capa='trompetas')
+c.pon('tuba_stac', HOME, 36, 0.3, 0.95, capa='tuba')
+c.golpe('plato_corto', HOME, 0.9)
+c.golpe('bombo', HOME, 0.9)
+c.aj.update(pizzbajo=-5, clarinete=2, acordeon=-7, trompetas=1, tuba=2, trombones=-1, tambor=0, platos=-3)
+c.lista(0.5)
+
+# ---- J · cuarenta estaciones: la serenata otra vez, con todo
+t19, t20 = T['t19'], T['t20']
+q = (t20 - t19) / 4.5
+c = Pieza('J cuarenta Mozarts', t19, t20, cola=1.2)
+for b, d, m in ((0, .9, 79), (1.5, .42, 74), (2, .42, 79), (2.5, .42, 74), (3, .42, 79), (3.5, .42, 83), (4, .5, 86)):
+    bajo = 12 if b > 3.2 else 0  # con «Mozart» encima, la melodía se va una octava abajo y sin flauta
+    c.unisono(t19 + 0.01 + b * q, m - bajo, d * q, 0.72 if bajo else 0.9, con=('violines', 'violas', 'chelos', 'bajos') if not bajo else ('violines', 'chelos', 'bajos'))
+    c.toca('clave', 6, t19 + 0.01 + b * q, d * q, m - 12, 0.5 if bajo else 0.7)
+    if not bajo:
+        c.arco('violines2', t19 + 0.01 + b * q, m - 12, d * q, 0.9)
+        c.pon('flauta_stac', t19 + 0.01 + b * q, min(96, m + 12), 0.2, 0.7, capa='flauta')
+for b in (0, 2, 3):
+    c.toca('timbales', 47, t19 + b * q, 0.5, 43, 0.85)
+c.toca('timbales', 47, t19 + 4 * q, 0.6, 38, 0.85)
+c.golpe('plato', t19, 0.6)
+c.golpe('triangulo', t19 + 0.5 * q, 0.7)
+c.ritmo(t19, q, BAILE, 4.4)
+c.aj.update(clave=-7, palmas=-3, pandereta=-3)
+c.lista(0.5)
+
+# ---- K · Pavarotti: la orquesta le toca su aria y él suelta la nota (una voz de verdad)
+PAV = dice('pavarotti')
+c = Pieza('K Pavarotti', t20, T['t21'], cola=1.6)
+q = (PAV - 0.02 - t20) / 6
+for b, d, m in ((0, .9, 71), (1, .9, 71), (2, .9, 71), (3, 1.4, 74), (4.5, .45, 72), (5, .9, 69)):
+    c.arco('violines', t20 + b * q, m + 12, d * q, 0.75, 0.7)
+    c.arco('violines2', t20 + b * q, m, d * q, 0.8)
+    c.pon('trompeta_stac' if d < 1.2 else 'trompeta', t20 + b * q, m, d * q, 0.65, 1.0, 'trompetas', **({} if d < 1.2 else dict(legato=True)))
+for k in range(6):
+    if k % 3 == 0:
+        m = 43 if k == 0 else 38
+        c.arco('bajos', t20 + k * q, m - 12 if m - 12 >= 28 else m, 0.22, 0.8)
+        c.arco('chelos', t20 + k * q, m, 0.22, 0.8)
+        c.toca('timbales', 47, t20 + k * q, 0.4, m, 0.7)
+        c.pon('tuba_stac', t20 + k * q, m - 12, 0.22, 0.75, capa='tuba')
+    else:
+        for m in ((59, 62, 67) if k < 3 else (57, 60, 66)):
+            c.pon('violas_pizz', t20 + k * q, m, 0.25, 0.7, 0.8, capa='pizz')
+        c.golpe('caja', t20 + k * q, 0.3)
+        c.golpe('triangulo', t20 + k * q, 0.5)
+AGUDO = PAV + 0.3
+c.acorde(PAV + 0.02, (31, 43, 50, 55, 59, 62, 67, 71, 74), 0.4, 0.72, timbal=43)
+c.golpe('plato', AGUDO, 0.65)
+c.golpe('bombo', AGUDO, 0.8)
+c.tremolo(PAV + 0.35, T['t21'] - 0.02, (55, 62, 71), 0.35, 0.7)
+c.pon('bajos', PAV + 0.35, 43, T['t21'] - PAV - 0.4, 0.6, legato=True, suelta=0.1)
+c.redoble(PAV + 0.5, T['t21'] - 0.03, 43, 0.12, 0.8)
+for m in (62, 67, 71, 79):
+    c.toca('coro', 52, PAV + 0.35, T['t21'] - PAV - 0.4, m, 0.75)
+# la nota la canta un hombre de verdad (grabación CC0), afinada a sol con vibrato de ópera; acaba con el corte, en el eco de la sala
+v, _ = sf.read(os.path.join(HERE, 'efectos', 'cantante_sol.ogg'))
+v = v[:ns(T['t21'] - AGUDO + 0.02)].copy()
+v[-ns(0.09):] *= np.linspace(1, 0, ns(0.09))
+v = shelf(peq(hp(v, 140), 2900, 5.0, 1.2), 7000, 2.0) * np.interp(np.arange(len(v)) / SR, [0, 0.35, 1.0], [0.8, 0.9, 1.15])
+i = ns(AGUDO - c.a)
+c.capa('cantante')[:, i:i + len(v)] += v[None, :]
+c.aj.update(cantante=8, violines=-2, coro=-6, redoble=-2)
+c.lista(1.0)
+
+# ---- L · la noche: la Sinfonía 40 de puntillas; cuando llega el tren vuelve el paso de la banda
+t21, t22, t23 = T['t21'] + 0.02, T['t22'], T['t23']
+q = (t22 - t21) / 7
+c = Pieza('L Sinfonía 40', t21, t22, cola=1.0)
+for b, d, m in ((0, .45, 75), (.5, .45, 74), (1, .8, 74), (2, .45, 75), (2.5, .45, 74), (3, .8, 74), (4, .45, 75), (4.5, .45, 74), (5, .8, 74), (6, .9, 82)):
+    c.pon('violines_pizz', t21 + b * q, m, 0.4, 0.75, capa='pizz')
+    c.pon('violines_pizz', t21 + b * q, m - 12, 0.4, 0.65, 0.8, capa='pizz')
+    c.pon('clarinete_stac', t21 + b * q, m, 0.16, 0.55, capa='clarinete')
+for b in range(7):
+    c.pon('bajos_pizz', t21 + b * q, (43, 43, 38, 38, 43, 43, 46)[b], 0.45, 0.7, capa='pizzbajo')
+    c.pon('violas_pizz', t21 + (b + .5) * q, (55, 58)[b % 2], 0.25, 0.55, 0.45, capa='pizz')
+c.aj.update(clarinete=-4)
+c.lista(-2.0)
+q = (t23 - t22) / 4
+c = Pieza('M se mudan', t22, t23, cola=1.0)
+for b, d, m in BANDA:
+    if b < 4:
+        c.arco('chelos', t22 + b * q, m, d * q, 0.8)
+        c.arco('bajos', t22 + b * q, m - 12, d * q, 0.8)
+        c.pon('fagot_stac', t22 + b * q, m + 12, d * q, 0.75, capa='fagot')
+        c.pon('trombon_stac', t22 + b * q, m, d * q, 0.8, capa='trombones')
+for b in (0.5, 2):
+    for m in (55, 58, 62):
+        c.arco('violas', t22 + b * q, m, 0.16, 0.6)
+c.ritmo(t22, q, CALLE, 4)
+c.aj.update(metal=-3, tambor=-2, trombones=-3)
+c.lista(-1.5)
+
+# ---- N · «guess who works there!»: la orquesta aguanta la respiración, susto, y la escala que sube hasta el primer compás del vídeo
+WHO, THERE = dice('who'), dice('there', 0)
+c = Pieza('N remate', t23, DUR - 0.05, cola=0.1)
+c.tremolo(t23 + 0.02, DUR, (50, 57, 60, 66), 0.35, 0.9)
+c.pon('bajos', t23 + 0.02, 38, DUR - t23, 0.55, 0.9, legato=True)
+c.acorde(WHO + 0.02, (38, 50, 54, 60, 63, 66, 69, 72, 78), 0.16, 0.95, timbal=38, plato=0.5)
+c.redoble(THERE - 0.05, DUR + 0.02, 38, 0.15, 0.95)
+sube = (62, 64, 66, 67, 69, 71, 72, 74, 76, 78)
+p0 = DUR - 0.035 - len(sube) * 0.058
+for k, m in enumerate(sube):
+    c.unisono(p0 + k * 0.058, m, 0.055, 0.6 + 0.035 * k, con=('violines', 'violines2') if m >= 67 else ('violines',))
+    c.arco('violas', p0 + k * 0.058, m - 12, 0.055, 0.6 + 0.035 * k)
+c.lista(1.0)
+
+# se tocan todos los instrumentos del banco de una vez y se mezcla cada pieza
+PED = [(c, k, L) for c in PIEZAS for k, L in c.notas.items()]
+for (c, (capa, prog, bank, bat), L), y in zip(PED, O.bancos([(L, c.n, k[1], k[2], k[3]) for c, k, L in PED])):
+    c.capa(capa)[:] += y
+for c in PIEZAS:
+    MUS += c.mezcla()
+
+# ================================================================================================ efectos (grabaciones reales, CC0)
+IFX = json.load(open(os.path.join(HERE, 'efectos', 'indice.json')))
 S = np.zeros((2, N))
 ECO = np.zeros((2, N))
-AMB = np.zeros((2, N))
+_fx = {}
 SUBSUELO = ('tubo', 'vestibulo', 'escalera')
-EN_ECO = [(t['a'] / FPS, t['b'] / FPS) for t in P['tomas'] if t['lugar'] in SUBSUELO or t['lugar'] == 'viena']
+TOMAS = P['tomas']
 
 
-def sfx(x, t, p=0.0, g=1.0):
-    if -0.05 <= t < DUR:
-        y = pan(x, p) if np.ndim(x) == 1 else x
-        place(S, y, t, g)
-        if any(a - 0.05 <= t < b for a, b in EN_ECO):
-            place(ECO, y, t, g)
+def lugar(t):
+    return next((x['lugar'] for x in TOMAS if x['a'] / FPS <= t < x['b'] / FPS), TOMAS[-1]['lugar'])
 
 
-def impacto(t, g=1.0):
-    r = r_()
-    n = ns(0.9)
-    tt_ = np.arange(n) / SR
-    thump = lp(r.standard_normal(n), 180, 2) * np.exp(-tt_ / 0.09) * 1.4
-    boom = np.sin(TAU * 52 * tt_ * (1 - 0.15 * tt_)) * np.exp(-tt_ / 0.25)
-    crack = bp(r.standard_normal(n), 800, 5000, 1) * np.exp(-tt_ / 0.012) * 0.5
-    sfx(fades(thump + boom + crack, 0.0005, 0.1), t - 0.01, 0.0, g)
+def doma(x, cresta=11.0):
+    """los golpes muy secos traen un pico altísimo que obligaría a bajar toda la mezcla: se redondea hasta `cresta` dB sobre su cuerpo"""
+    b = ns(0.05)
+    if len(x) < b:
+        x = np.pad(x, (0, b - len(x)))
+    m = len(x) // b
+    cuerpo = np.sqrt((x[:m * b] ** 2).reshape(m, -1).mean(1).max() + 1e-12)
+    tope = cuerpo * dbg(cresta)
+    g = np.minimum(1.0, tope / np.maximum(np.abs(x), 1e-9))
+    w = 2 * ns(0.0012) + 1
+    g = ndimage.uniform_filter1d(ndimage.minimum_filter1d(g, w), w)
+    return x * g
 
 
-def whoosh(t_pico, g=1.0, lento=False, p=0.0):
-    d = 0.9 if lento else 0.55
-    pk = 0.55 if lento else 0.3
-    x = G.whoosh(d, r_(), peak=pk, f_lo=250 if lento else 400, f_hi=1500 if lento else 2600, tail=0.22)
-    sfx(np.stack([x, np.roll(x, 90)]), t_pico - pk, 0.0, g)
+def efecto(nombre, t, nivel=-9.0, pan=0.0, tono=0.0, desde=0.0, dura=None, agudos=None, graves=None, sale=0.06, eco=None):
+    """coloca un efecto real: `nivel` en dB respecto a la voz (de su medio décimo de segundo más fuerte), `tono` en semitonos"""
+    if nombre not in _fx:
+        x, sr = sf.read(os.path.join(HERE, 'efectos', nombre + '.ogg'))
+        assert sr == SR
+        _fx[nombre] = x.astype(float)
+    x = _fx[nombre][ns(desde):]
+    if tono:
+        x = O._estira(x[None, :], 2 ** (tono / 12))[0]
+    if dura:
+        x = x[:ns(dura)]
+    x = x.copy()
+    if agudos:
+        x = lp(x, agudos)
+    if graves:
+        x = hp(x, graves)
+    x = doma(x)
+    k = min(len(x), ns(0.004))
+    x[:k] *= np.linspace(0, 1, k)
+    k = min(len(x), ns(sale))
+    x[-k:] *= np.linspace(1, 0, k) ** 1.4
+    b = ns(0.05)
+    m = max(1, len(x) // b)
+    e = np.sqrt((x[:m * b] ** 2).reshape(m, -1).mean(1).max() + 1e-12) if len(x) >= b else np.sqrt((x ** 2).mean() + 1e-12)
+    x *= VOZ_RMS * dbg(nivel) / e
+    i = ns(t)
+    a = max(0, -i)
+    z = min(len(x), N - i)
+    if z <= a:
+        return
+    y = x[a:z][None, :] * np.array([[np.cos((pan + 1) * np.pi / 4)], [np.sin((pan + 1) * np.pi / 4)]]) * np.sqrt(2)
+    S[:, i + a:i + z] += y
+    e2 = eco if eco is not None else (0.5 if lugar(max(0, t)) in SUBSUELO else 0.3 if lugar(max(0, t)) == 'viena' else 0.08)
+    ECO[:, i + a:i + z] += y * e2
 
 
-def pasos(t0, t1, g=0.35, cad=7.0, p0=-0.3, p1=0.3, azar=0.0):
-    t = t0
-    k = 0
-    while t < t1:
-        u = (t - t0) / max(1e-6, t1 - t0)
-        sfx(G.stroll_step(r_(), scuff=0.4), t, p0 + (p1 - p0) * u + 0.08 * (-1) ** k, g * r_().uniform(0.8, 1.15))
-        t += (1 / cad) * (1 + azar * r_().uniform(-1, 1))
-        k += 1
-
-
-def voz_corta(t, segs, tono, base, d, g=0.3, p=0.0, escala=1.0, aire=0.2):
-    """interjección humana sin palabras. segs = [(t, vocal)], tono = [(t, factor)]"""
-    n = ns(d)
-    tt_ = np.arange(n) / SR
-    f0 = base * np.interp(tt_, [a for a, _ in tono], [b for _, b in tono])
-    amp = np.clip(tt_ / 0.025, 0, 1) * np.clip((d - tt_) / 0.09, 0, 1)
-    y = G.vox(f0, G.vowel_track(n, segs), amp, r_(), escala, tilt=1.0, breath=aire)
-    sfx(fades(y, 0.002, 0.02) * 0.25, t, p, g)
-
-
-def eh(t, base=180, g=0.4, p=0.0, escala=1.05):
-    voz_corta(t, [(0, 'E'), (0.2, 'ei'), (0.32, 'i')], [(0, 1.35), (0.06, 1.7), (0.32, 1.25)], base, 0.32, g, p, escala)
-
-
-def susto(t, base=190, g=0.4, p=0.0, d=0.45, escala=1.05):
-    """«¡aah!» corto"""
-    voz_corta(t, [(0, 'A'), (d, 'a')], [(0, 1.1), (0.08, 1.7), (d * 0.6, 1.6), (d, 1.15)], base, d, g, p, escala, 0.3)
-
-
-def fastidio(t, base=160, g=0.35, p=0.0, d=0.6, escala=1.0):
-    """«ooooh» de decepción: baja"""
-    voz_corta(t, [(0, 'a'), (d * 0.35, 'o'), (d, 'U')], [(0, 1.35), (d * 0.3, 1.25), (d, 0.72)], base, d, g, p, escala, 0.22)
-
-
-def grito_ruido(t, g=0.3):
-    """aspiración de asombro de todo un salón"""
-    n = ns(0.42)
-    u = np.arange(n) / n
-    y = bp(r_().standard_normal(n), 900, 5200, 1) * np.sin(np.pi * u ** 1.6) ** 2
-    sfx(st(y), t, 0.0, g)
-
-
-def cristal(t, g=0.5, n=26, d=0.5):
-    """cristal que se rompe y cae en trozos"""
-    r = r_()
-    m = ns(0.12)
-    sfx(hp(r.standard_normal(m), 2600) * np.exp(-np.arange(m) / SR / 0.02), t, 0.0, g * 0.9)
-    for k in range(n):
-        dt = r.uniform(0, 1) ** 1.8 * d
-        sfx(G.clink(r_(), f0=r.uniform(2300, 6200), dur=r.uniform(0.05, 0.16), bright=1.0), t + 0.01 + dt, r.uniform(-0.6, 0.6), g * r.uniform(0.15, 0.5) * (1 - 0.5 * dt / d))
-
-
-def monedas(t, n=22, d=0.9, g=0.4, p=0.0):
-    r = r_()
-    for k in range(n):
-        dt = r.uniform(0, 1) ** 1.3 * d
-        sfx(G.clink(r_(), f0=r.uniform(3100, 5400), dur=r.uniform(0.09, 0.22), bright=0.8), t + dt, p + r.uniform(-0.45, 0.45), g * r.uniform(0.25, 0.8))
-
-
-def mazazo(t, g=0.8):
-    sfx(G.hammer_hit(r_(), big=1.6), t, -0.05, g)
-    r = r_()
-    n = ns(0.6)
-    tt_ = np.arange(n) / SR
-    chapa = sum(a * np.sin(TAU * f * tt_ + r.uniform(0, 6)) * np.exp(-tt_ / tau) for f, a, tau in
-                ((183, 1, 0.16), (311, 0.8, 0.13), (487, 0.7, 0.1), (742, 0.5, 0.08), (1130, 0.4, 0.06), (1690, 0.3, 0.05)))
-    sfx(fades(chapa * 0.4 + bp(r.standard_normal(n), 300, 3000, 1) * np.exp(-tt_ / 0.03) * 0.8, 0.0005, 0.05), t, 0.0, g)
-    impacto(t, g * 0.6)
-
-
-def piedra(t, d=0.34, g=0.6):
-    """el pilar que se hunde: roce de piedra y tope seco al llegar"""
-    n = ns(d)
-    r = r_()
-    u = np.arange(n) / n
-    y = bp(colored(n, r, 0.8), 70, 900, 1) * (0.5 + 0.5 * np.abs(signal.sawtooth(TAU * 34 * u * d))) * np.sin(np.pi * np.clip(u * 1.08, 0, 1)) ** 0.5
-    sfx(fades(y * 1.3, 0.004, 0.03), t, 0.0, g)
-    sfx(G.push_thump(r_()), t + d - 0.02, 0.0, g * 1.2)
-    impacto(t + d - 0.02, g * 0.55)
-
-
-def puertas(t, g=0.45):
-    """puertas de tren: aire, corredera y tope"""
-    n = ns(0.5)
-    u = np.arange(n) / n
-    y = hp(r_().standard_normal(n), 2200) * np.exp(-u * 7) * 0.8 + bp(r_().standard_normal(n), 250, 1200, 1) * np.sin(np.pi * u) * 0.35
-    sfx(st(fades(y, 0.003, 0.05)), t, 0.0, g)
-    sfx(G.push_thump(r_()), t + 0.42, 0.0, g * 1.1)
-
-
-def pitidos(t, n=3, f=1480, g=0.16, paso=0.13):
-    for k in range(n):
-        m = ns(0.07)
-        tt_ = np.arange(m) / SR
-        sfx(fades(np.sin(TAU * f * tt_) + 0.3 * np.sin(TAU * 2 * f * tt_), 0.004, 0.01), t + k * paso, 0.15, g)
-
-
-def frenazo(t0, t1, g=0.4):
-    """tren que frena: rumor que baja y chirrido de ruedas"""
-    d = t1 - t0
-    n = ns(d)
-    u = np.arange(n) / n
-    r = r_()
-    y = lp(colored(n, r, 1.4), 170) * (1 - 0.7 * u) * 2.2
-    f = 2300 * (1 - 0.32 * u)
-    ch = (np.sin(TAU * np.cumsum(f) / SR) + 0.5 * np.sin(TAU * np.cumsum(f * 1.503) / SR)) * np.sin(np.pi * u) ** 2 * 0.12
-    y += ch * (1 + 0.5 * np.sin(TAU * 23 * u * d))
-    sfx(st(fades(y, 0.03, 0.12)), t0, 0.0, g)
-
-
-def autobus(t0, d=1.5, g=0.6):
-    """autobús que cruza delante de la cámara: motor diésel, aire y paso de lado a lado"""
-    n = ns(d)
-    tt_ = np.arange(n) / SR
-    u = tt_ / d
-    cerca = np.exp(-((u - 0.4) / 0.2) ** 2)
-    f = 38 * (1.07 - 0.14 / (1 + np.exp(-(u - 0.4) * 22)))
-    ph = TAU * np.cumsum(f) / SR
-    y = sum(np.sin(k * ph + k) / k ** 0.7 for k in range(1, 16)) * 0.35
-    y += bp(colored(n, r_(), 0.7), 120, 2600, 1) * 0.9
-    y *= 0.12 + 0.88 * cerca
-    p = np.clip((u - 0.4) * 3.2, -0.9, 0.9)
-    th = (p + 1) * np.pi / 4
-    sfx(np.stack([y * np.cos(th), y * np.sin(th)]) * 1.4, t0, 0.0, g)
-
-
-def gemido_perro(t, g=0.4):
-    """perro que gime y se va: dos silbidos que caen"""
-    for k, (dt, d, a, b) in enumerate(((0, 0.17, 1150, 760), (0.21, 0.24, 1230, 640))):
-        n = ns(d)
-        u = np.arange(n) / n
-        f = a * (b / a) ** u * (1 + 0.012 * np.sin(TAU * 21 * u * d))
-        ph = TAU * np.cumsum(f) / SR
-        y = (np.sin(ph) + 0.35 * np.sin(2 * ph) + 0.12 * np.sin(3 * ph)) * np.sin(np.pi * u ** 0.7) ** 0.8
-        sfx(fades(y * 0.4, 0.006, 0.02), t + dt, 0.2 + 0.2 * k, g)
-
-
-def acople(t, g=0.2):
-    """pitido corto de altavoz que se enciende"""
-    n = ns(0.34)
-    u = np.arange(n) / n
-    y = np.sin(TAU * np.cumsum(2450 + 220 * u) / SR) * np.sin(np.pi * np.clip(u * 1.3, 0, 1)) ** 2
-    sfx(st(y), t, 0.0, g)
-    sfx(G.clink(r_(), f0=900, dur=0.04, bright=0.3), t - 0.03, 0.0, g * 1.5)
-
-
-def spray(t0, d, g=0.25, p=0.3):
-    n = ns(d)
-    u = np.arange(n) / n
-    y = hp(r_().standard_normal(n), 3200) * np.clip(u * 12, 0, 1) * np.clip((1 - u) * 9, 0, 1) * (1 + 0.25 * np.sin(TAU * 3.1 * u))
-    sfx(fades(y, 0.005, 0.02), t0, p, g)
-
-
-def llaves(t, g=0.25, p=0.1):
-    r = r_()
-    for k in range(7):
-        sfx(G.clink(r_(), f0=r.uniform(2600, 4700), dur=0.06, bright=0.7), t + k * 0.035 + r.uniform(0, 0.02), p, g * r.uniform(0.4, 1))
-
-
-# lo que pide el plan: cortes, acercamientos, líneas de velocidad y golpes
-for t in P['tomas']:
-    if t.get('entrada') in ('destello', 'corte') and t['a'] > 0:
-        whoosh(t['a'] / FPS, 0.8)
-    elif t.get('entrada', 'fundido') == 'fundido' and t['a'] > 0:
-        whoosh(t['a'] / FPS + 0.05, 0.5, lento=True)
-    for z in t.get('zooms') or []:
-        whoosh(z['f'] / FPS + (0.1 if z.get('foco') else 0.18), 0.8 if z.get('foco') else 0.7)
-    for l in t.get('lineas') or []:
-        whoosh(l['f'] / FPS + 0.06, 0.6)
-        impacto(l['f'] / FPS + 0.03, 0.35)
-    for gf in t.get('golpes') or []:
-        impacto(gf / FPS + 0.02, 0.5)
-
-# gancho y huida
-llaves(0.25, 0.22)
-susto(T['t2'] + 0.06, 150, 0.36, -0.3)
-susto(T['t2'] + 0.24, 210, 0.32, 0.3, 0.5, 1.12)
-susto(T['t2'] + 0.5, 290, 0.3, 0.0, 0.4, 1.2)
-for j, c in enumerate((8.5, 9.4, 10.3, 7.8)):
-    pasos(T['t2'] + 0.02 * j, FIN['t2'] - 0.02, 0.34, c, -0.5 + 0.3 * j, 0.1 - 0.1 * j, 0.06)
-# Londres
-autobus(dice('elm') - 0.42, 1.5, 0.55)
-# la banda se hace con la estación
-for j, (b, e) in enumerate(((130, 1.0), (170, 1.05), (260, 1.2))):
-    sfx(G.hurrah(r_(), b, e, kid=j == 2) * 0.25, dice('take') + 0.09 * j, -0.4 + 0.4 * j, 0.5)
-spray(dice('over') + 0.05, 0.6, 0.2, 0.4)
-sfx(G.hammer_hit(r_(), big=0.8), T['t4'] + 0.12, -0.2, 0.35)
-t_r = dice('robbed')
-whoosh(t_r - 0.02, 0.7)
-eh(t_r + 0.05, 235, 0.55, 0.25, 1.15)
-monedas(t_r + 0.03, 8, 0.35, 0.25, -0.2)
-pasos(T['t5'], FIN['t5'], 0.4, 8.5, 0.4, -0.5)
-t_at = dice('attacked')
-pasos(T['t6'], FIN['t6'], 0.4, 9.0, -0.4, 0.4)
-pasos(T['t6'] + 0.05, FIN['t6'], 0.35, 8.0, -0.5, 0.2)
-sfx(G.whoa(r_(), 170, 0.42) * 0.25, t_at - 0.06, 0.1, 0.6)
-# los mazazos (los mismos segundos que MAZAZOS de londres.ts)
-for k, h in enumerate((W_SMASH - 18.75 / FPS, W_SMASH)):
-    mazazo(h, 0.6 + 0.35 * k)
-    monedas(h + 0.05, 10 + 26 * k, 0.5 + 0.6 * k, 0.3 + 0.15 * k)
-cristal(W_SMASH + 0.01, 0.55, 30, 0.6)
-# el despacho: reloj de pared y el fantasma que sale del disco
-t = T['t8'] + 0.12
-k = 0
-while t < W_MOZ - 0.1:
-    sfx(G.clink(r_(), f0=1500 if k % 2 else 1150, dur=0.03, bright=0.35), t, 0.3, 0.34)
-    t += 0.3
-    k += 1
-whoosh(W_MOZ - 0.02, 0.9)
-sfx(G.whoa(r_(), 150, 0.45) * 0.25, W_MOZ + 0.12, -0.3, 0.45)
-# «no dogs»: el perro gime y se marcha
-gemido_perro(W_DOGS - 0.05, 0.42)
-t = dice('no', 1) + 0.02
-while t < FIN['t9'] - 0.05:
-    sfx(G.stroll_step(r_(), scuff=0.2), t, 0.3, 0.16)
-    t += 0.075
-# los altavoces y la banda que se tapa los oídos
-acople(T['t10'] + 0.03, 0.13)
-for j, (w, b, e) in enumerate(((dice('every'), 125, 1.0), (dice('every') + 0.12, 175, 1.05), (dice('speaker'), 230, 1.12))):
-    sfx(G.oof(r_(), 'ugh', b, e) * 0.25, w, -0.4 + 0.4 * j, 0.5)
-for j, c in enumerate((3.6, 3.9, 3.3, 4.2)):
-    pasos(T['t11'] + 0.07 * j, FIN['t11'] - 0.03, 0.26, c, -0.1 + 0.1 * j, 0.5 - 0.2 * j, 0.05)
-sfx(G.oof(r_(), 'ugh', 120, 1.0) * 0.25, W_OUT, 0.0, 0.5)
-# las cifras: el pilar baja en «Down» y toca fondo
-for k, t in enumerate(BAJAN):
-    piedra(t, 0.34, 0.6 + 0.08 * k)
-# el banco
-sfx(G.creak(0.4, r_(), rate0=70, rate1=130), dice('calm'), -0.2, 0.3)
-# el salón: todos dejan de hablar y miran
-grito_ruido(W_YOURS - 0.03, 0.4)
-sfx(G.clink(r_(), f0=2900, dur=0.3, bright=0.9), W_YOURS + 0.3, 0.3, 0.3)
-# la fiesta
-for j, (b, e) in enumerate(((270, 1.2), (300, 1.25), (240, 1.15))):
-    sfx(G.hurrah(r_(), b, e, kid=True) * 0.25, T['t17'] + 0.04 + 0.1 * j, -0.4 + 0.4 * j, 0.4)
-sfx(G.hammer_hit(r_(), big=0.4), W_HIS - 0.1, 0.2, 0.3)
-sfx(G.clink(r_(), f0=700, dur=0.05, bright=0.3), W_HIS - 0.04, 0.2, 0.4)
-W_PARTY = dice('party')
-for j, (b, e) in enumerate(((255, 1.2), (225, 1.15), (290, 1.25))):
-    fastidio(W_PARTY + 0.08 + 0.06 * j, b, 0.34, -0.4 + 0.4 * j, 0.62, e)
-for j, c in enumerate((4.4, 5.0, 4.7)):
-    pasos(T['t18'] + 0.1 * j, W_HOME, 0.28, c, -0.2 + 0.2 * j, 0.6 - 0.4 * j, 0.08)
-sfx(G.creak(0.35, r_(), rate0=90, rate1=150), W_HOME - 0.38, 0.3, 0.3)
-sfx(G.push_thump(r_()), W_HOME, 0.2, 0.8)
-impacto(W_HOME, 0.4)
-fastidio(W_HOME + 0.06, 330, 0.3, 0.0, 0.5, 1.28)
-# Pavarotti: la banda se tapa los oídos
-for j, (b, e) in enumerate(((128, 1.0), (180, 1.08))):
-    susto(W_PAV + 0.12 + 0.08 * j, b, 0.3, -0.3 + 0.6 * j, 0.42, e)
-# el tren y la banda que baja
-t_p = dice('gang', 1) - 0.32
-frenazo(T['t22'] - 0.35, T['t22'] + 0.35, 0.4)
-pitidos(t_p - 0.02, 3, 1480, 0.12, 0.11)
-puertas(t_p + 0.02, 0.5)
-for j, c in enumerate((4.2, 3.8, 4.5, 3.6)):
-    pasos(t_p + 0.35 + 0.16 * j, FIN['t22'] - 0.02, 0.26, c, -0.5 + 0.1 * j, 0.3 - 0.15 * j, 0.06)
-# «who WORKS there»: aparece y se les hiela la sonrisa
-whoosh(dice('who') + 0.05, 0.9)
-llaves(dice('works') + 0.1, 0.25)
-for j, (b, e) in enumerate(((140, 1.0), (185, 1.05), (285, 1.22))):
-    susto(dice('works') + 0.05 * j, b, 0.32, -0.4 + 0.4 * j, 0.42, e)
-
-
-def cama(t0, t1, kind):
-    d = t1 - t0
-    n = ns(d)
-    r = r_()
-    tt_ = np.arange(n) / SR
-    y = st(lp(colored(n, r, 1.0), 300)) * 0.1
-    if kind in ('tubo', 'vestibulo', 'escalera'):
-        # el metro por debajo: ventilación grave y un tren lejano
-        y += st(lp(colored(n, r_(), 1.5), 130) * (1 + 0.3 * np.sin(TAU * 0.4 * tt_))) * 0.5
-        y += st(bp(colored(n, r_(), 0.8), 200, 900, 1)) * 0.07
-    if kind == 'escalera':
-        tq = np.zeros(n)
-        for k in range(int(d / 0.21) + 1):
-            i = ns(k * 0.21)
-            m = min(ns(0.05), n - i)
-            if m > 0:
-                tq[i:i + m] += bp(r.standard_normal(m), 250, 1600, 1) * np.exp(-np.arange(m) / SR / 0.01)
-        y += st(tq) * 0.25
-    if kind == 'calle':
-        y += st(bp(colored(n, r_(), 1.0), 80, 700, 1)) * 0.35
-        y += st(G.bird_chirps(d, r_(), density=0.35)) * 0.16
-        y += st(G.breeze(d, r_(), level=0.4)) * 0.18
-    if kind == 'noche':
-        y += st(G.breeze(d, r_(), level=0.5)) * 0.3
-        y += st(bp(colored(n, r_(), 1.2), 60, 400, 1)) * 0.22
-        # sirena muy lejana, dos tonos lentos
-        f = np.where((tt_ % 1.3) < 0.65, 640, 480)
-        f = ndimage.uniform_filter1d(f.astype(float), ns(0.03))
-        y += st(lp(np.sin(TAU * np.cumsum(f) / SR), 900)) * 0.022
-    if kind == 'viena':
-        fin = W_YOURS - t0
-        env = np.clip((fin - tt_) / 0.06, 0, 1)
-        for k in range(6):
-            y += st(G.babble(d, r_(), r.uniform(110, 240), r.uniform(0.95, 1.2), rate=4.0, active=0.6) * env) * 0.055
-        for k in range(5):
-            tc = r.uniform(0.05, max(0.1, fin - 0.2))
-            c = G.clink(r_(), f0=r.uniform(2600, 3600), dur=0.25, bright=0.8)
-            i = ns(tc)
-            m = min(len(c), n - i)
-            y[:, i:i + m] += c[:m] * 0.2
-    if kind == 'fiesta':
-        for k in range(5):
-            y += st(G.babble(d, r_(), r.uniform(230, 320), r.uniform(1.15, 1.28), rate=4.6, active=0.6)) * 0.05
-    if kind == 'despacho':
-        y += st(bp(colored(n, r_(), 1.0), 100, 500, 1)) * 0.12
-    edge = min(ns(0.2), n // 3)
-    env = np.ones(n)
-    env[:edge] = np.linspace(0, 1, edge)
-    env[-edge:] = np.linspace(1, 0, edge)
-    place(AMB, y * env[None, :], t0)
-
-
-def amb_de(t):
-    if t['lugar'] == 'calleelm':
-        return 'noche' if t['hora'] == 'noche' else 'calle'
-    return t['lugar']
-
-
-grupos = []
-for t in P['tomas']:
-    k = amb_de(t)
-    if grupos and grupos[-1][2] == k and abs(grupos[-1][1] - t['a'] / FPS) < 0.02:
-        grupos[-1][1] = t['b'] / FPS
-    else:
-        grupos.append([t['a'] / FPS, t['b'] / FPS, k])
-for a, b, k in grupos:
-    cama(a, b, k)
-# eco del túnel, el vestíbulo y el salón para lo que suena dentro
-S += convolve_st(ECO, make_ir(1.5, 33, hf=0.8, early=[(0.023, 0.5, -0.6), (0.041, 0.45, 0.6)]))[:, :N] * 0.2
-
-
-# ============================================================ mezcla
 x, sr = read_wav(os.path.join(DIR, 'voz.wav'))
 assert sr == SR, sr
 v = x[0] if x.shape[0] == 1 else x.mean(0)
 voz = np.zeros(N)
 voz[:min(N, len(v))] = v[:N]
-VOZ = st(voz)
+voz, NV = O.nivela_voz(voz, PAL)
+for a_, b_, n_, g_, p_ in NV:
+    if abs(g_) > 1.5 or p_ > 1:
+        print(f'voz {a_:5.2f}-{b_:5.2f} s estaba a {n_} dB: {g_:+.1f} dB y {p_:+.1f} dB de presencia')
+voz /= max(1.0, np.abs(voz).max() / 0.98)
+VOZ = np.stack([voz, voz])
+b_ = ns(0.05)
+VOZ_RMS = float(np.sqrt(np.percentile((voz[:N // b_ * b_] ** 2).reshape(-1, b_).mean(1), 90)))
+
+
+def pasos(t0, t1, cad, nivel=-16, p0=-0.3, p1=0.3, clase='zapatilla', tono=0.0):
+    """una persona andando o corriendo: `cad` pasos por segundo, de p0 a p1 (izquierda–derecha); cada paso es una grabación distinta"""
+    t = t0
+    k = int(R.integers(7))
+    while t < t1:
+        u = (t - t0) / max(1e-6, t1 - t0)
+        efecto(f'paso_{clase}_{1 + k % 7}', t, nivel + R.normal(0, 1.2), p0 + (p1 - p0) * u, tono + R.normal(0, 0.5), agudos=7000)
+        t += (1 + R.normal(0, 0.04)) / cad
+        k += 1 + int(R.integers(3))
+
+
+# gancho y huida
+efecto('llaves', 0.42, -20, 0.3, agudos=9000)
+efecto('silbido_suave', T['t1'] + 0.86, -15, 0.0)
+efecto('sorpresa_hombre', T['t1'] + 1.28, -13, -0.5)
+efecto('gritos_grupo', T['t2'] + 0.05, -14, 0.1, dura=1.5, sale=0.5)
+for j, (cl, cad) in enumerate((('zapatilla', 4.4), ('bota', 4.0), ('zapato', 4.7))):
+    pasos(T['t2'] + 0.03 + 0.07 * j, FIN['t2'] - 0.1, cad, -13, -0.4 + 0.4 * j, -0.6 + 0.6 * j, cl)
+# Londres y la banda
+efecto('autobus', T['t3'] - 0.2, -11, -0.1, dura=1.9, sale=0.7)
+efecto('spray', T['t4'] + 0.06, -15, -0.45, dura=0.3, sale=0.08)
+efecto('spray', dice('over') + 0.02, -15, -0.4, desde=0.1, dura=0.6, sale=0.2)
+efecto('risa_malvada', T['t4'] + 0.55, -18, 0.2, -2, dura=1.1, sale=0.3)
+efecto('silbido_aire', dice('robbed') - 0.12, -12, 0.2, graves=130)
+efecto('sorpresa_mujer', dice('robbed') + 0.08, -13, 0.3)
+pasos(T['t5'] + 0.08, FIN['t5'] - 0.02, 4.4, -15, 0.0, 0.5)
+pasos(T['t6'] + 0.04, FIN['t6'] - 0.02, 4.6, -15, -0.4, 0.2, 'bota')
+efecto('grito_hombre', dice('attacked') + 0.02, -15, 0.1, 1, dura=0.55, sale=0.25)
+# los mazazos (los mismos segundos que MAZAZOS de londres.ts)
+W_SM = dice('smashed')
+for k, h in enumerate((W_SM - 17.45 / FPS, W_SM + 1.3 / FPS)):
+    efecto('silbido_aire2', h - 0.12, -14 + 3 * k, -0.2)
+    queda = (T['t8'] + 0.12 - h) if k else 0.8  # el estruendo se apaga con el corte al despacho, que si no tapa el reloj
+    efecto(('mazo_1', 'mazo_2')[k], h, -7 + 2 * k, 0.1, -2, dura=queda, sale=0.3, eco=0.25)
+    efecto(('mazo_3', 'golpe_maquina')[k], h, -10 + 3 * k, 0.0, -1, dura=queda, sale=0.3, eco=0.15)
+efecto('cristal', W_SM + 0.07, -13, 0.2, dura=0.7, sale=0.4)
+MON = T['t8'] + 0.06 - (W_SM + 0.14)  # las monedas ruedan hasta que se corta al despacho
+efecto('monedas_muchas', W_SM + 0.14, -11, 0.3, dura=MON, sale=0.25)
+efecto('monedas_pocas', W_SM + 0.24, -15, -0.25, dura=MON - 0.1, sale=0.25)
+# el despacho: el reloj de pared y el fantasma
+efecto('reloj', T['t8'] + 0.08, -13, 0.35, dura=MOZ - T['t8'] - 0.5, sale=0.3)
+efecto('silbido_largo', MOZ - 0.42, -12, 0.0, dura=0.9)
+efecto('sorpresa_hombre2', MOZ + 0.62, -12, -0.4)
+# «no dogs»: el perro gime y se va
+efecto('perro_gime', dice('dogs') + 0.12, -9, -0.35)
+pasos(T['t10'] - 0.5, T['t10'] - 0.05, 8, -24, -0.3, -0.6, 'zapato', 7)
+# los altavoces y la banda que se tapa los oídos y se va
+efecto('sorpresa_hombre2', dice('speaker') + 0.16, -14, -0.35, -3)
+efecto('sorpresa_hombre', dice('speaker') + 0.34, -15, 0.35, 2)
+for j, (cl, c_) in enumerate((('bota', 2.5), ('zapatilla', 2.8), ('zapato', 2.3))):
+    pasos(T['t11'] + 0.05 + 0.11 * j, FIN['t11'] - 0.05, c_, -17, -0.1 + 0.1 * j, 0.5 - 0.2 * j, cl)
+# las cifras: el pedestal cae silbando y toca fondo; cada uno con su piedra
+for k, t in enumerate([dice('down', j) for j in range(3)] + [dice('more')]):
+    efecto('silbido_aire2', t - 0.04, -14, 0.0, -5)
+    efecto(f'piedra_{1 + k % 3}', t + 0.29, -5, 0.0, -3)
+    efecto('portazo_grave', t + 0.29, -10, 0.0, -6, agudos=500)
+    if k < 3:
+        efecto(('sorpresa_hombre', 'sorpresa_hombre2', 'sorpresa_mujer')[k], t + 0.06, -12, -0.15, (0, -2, 3)[k])
+# el salón: charla y copas; en «yours!» se callan todos, y alguien tose
+efecto('murmullo_salon', T['t16'] - 0.05, -14, 0.0, desde=1.0, dura=YOU - T['t16'] + 0.08, sale=0.06)
+efecto('copas', T['t16'] + 0.3, -18, 0.45, dura=0.9, sale=0.4)
+efecto('copas2', T['t16'] + 1.0, -21, -0.5, dura=0.7, sale=0.4)
+efecto('grito_sorpresa_publico', YOU + 0.02, -10, 0.0, dura=0.95, sale=0.35, eco=0.4)
+# la fiesta
+efecto('ninos', T['t17'] - 0.02, -17, 0.2, dura=1.3, sale=0.6)
+efecto('ninos_risa', T['t17'] + 1.0, -21, -0.3, dura=2.4, sale=0.8)
+for j, (cl, c_) in enumerate((('zapato', 3.6), ('zapatilla', 4.0))):
+    pasos(T['t18'] + 0.05 + 0.1 * j, HOME - 0.2, c_, -17, 0.1, 0.8 - 0.2 * j, cl, 1.5)
+efecto('portazo', HOME + 0.0, -7, 0.4)
+efecto('portazo_grave', HOME + 0.01, -8, 0.4)
+efecto('oooh_publico', HOME + 0.1, -12, -0.1, dura=1.0, sale=0.7)
+# Pavarotti: se tapan los oídos
+efecto('silbido_suave', T['t19'] - 0.1, -14, 0.0)
+efecto('sorpresa_hombre', PAV + 0.22, -13, -0.4, -1)
+efecto('sorpresa_hombre2', PAV + 0.42, -14, 0.4, 1)
+# la noche, el tren y la banda que baja
+efecto('tren_llega', T['t22'] - 1.1, -15, -0.4, dura=2.6, sale=1.0)
+efecto('aire_puertas', dice('gang', 1) - 0.12, -20, -0.4, dura=0.75, sale=0.35)
+for j, (cl, c_) in enumerate((('bota', 2.6), ('zapatilla', 2.9), ('zapato', 2.4))):
+    pasos(dice('simply') + 0.12 * j, FIN['t22'] - 0.05, c_, -17, -0.5 + 0.1 * j, 0.3 - 0.15 * j, cl)
+# «who works there!»: aparece y se les hiela la sonrisa
+efecto('silbido_aire', WHO - 0.13, -11, 0.0, graves=130)
+efecto('sorpresa_grupo', WHO + 0.2, -10, 0.0, dura=0.8, sale=0.3)
+efecto('sorpresa_hombre', WHO + 0.14, -12, 0.4, -2)
+efecto('llaves', THERE + 0.12, -19, 0.1, agudos=9000)
+
+S += convolve_st(ECO, make_ir(1.4, 33, hf=0.7, early=[(0.023, 0.5, -0.6), (0.041, 0.45, 0.6)]))[:, :N] * 0.5
+S = hp(S, 45)
+
+# ---- ambiente de cada sitio, muy bajo, con fundidos de un tercio de segundo entre sitios
+AMB = np.zeros((2, N))
+CAMA = {'tubo': ('metro_ambiente', 0), 'vestibulo': ('metro_ambiente', -2), 'escalera': ('metro_ambiente', 0), 'despacho': ('metro_ambiente', -7), 'viena': ('murmullo_salon', -30),
+        'fiesta': ('ninos_risa', -12), 'calle': ('calle', -3), 'noche': ('grillos', -3)}
+
+
+def bucle(y, n, des):
+    """n muestras de y desde `des`; si se acaba, vuelve a empezar con un fundido de medio segundo, nunca al revés"""
+    c = min(ns(0.5), len(y) // 4)
+    r_ = np.linspace(0, 1, c)
+    uno = y[:len(y) - c].copy()
+    uno[:c] = y[:c] * np.sqrt(r_) + y[len(y) - c:] * np.sqrt(1 - r_)
+    return np.take(uno, np.arange(des, des + n), mode='wrap')
+
+
+grupos = []
+for t in TOMAS:
+    k = ('noche' if t['hora'] == 'noche' else 'calle') if t['lugar'] == 'calleelm' else t['lugar']
+    if grupos and grupos[-1][2] == k:
+        grupos[-1][1] = t['b'] / FPS
+    else:
+        grupos.append([t['a'] / FPS, t['b'] / FPS, k])
+for a, b, k in grupos:
+    n_, g_ = CAMA[k]
+    x, _ = sf.read(os.path.join(HERE, 'efectos', n_ + '.ogg'))
+    f = ns(0.16)
+    i0, i1 = max(0, ns(a) - f), min(N, ns(b) + f)
+    L_ = i1 - i0
+    y = x[ns(0.35):-ns(0.55)]
+    des = int(R.integers(0, max(1, len(y) - L_))) if len(y) > L_ else 0
+    y1, y2 = bucle(y, L_, des), bucle(y, L_, des + len(y) // 2)  # dos trozos distintos: uno en el centro y otro abierto a los lados
+    y = np.stack([0.8 * y1 + 0.35 * y2, 0.8 * y1 + 0.35 * np.roll(y2, ns(0.013))])
+    y = hp(lp(y, 6000), 60)
+    y *= 0.03 / (np.sqrt((y ** 2).mean()) + 1e-9) * dbg(g_)
+    y[:, :2 * f] *= np.linspace(0, 1, 2 * f)
+    y[:, -2 * f:] *= np.linspace(1, 0, 2 * f)
+    AMB[:, i0:i1] += y
+
+# ================================================================================================ mezcla
 Lv = integrated(VOZ)
 
-mus = mezcla_musica()
-ctrl = 1000
+
+def compresor(x, umbral, razon=2.0, ata=0.012, rel=0.18):
+    """baja con suavidad los golpes que sobresalen (sin distorsión: la ganancia es una curva lenta)"""
+    e = np.sqrt(np.maximum(0.0, ndimage.uniform_filter1d((x ** 2).mean(0), ns(0.02))))[::48]
+    db = 20 * np.log10(e + 1e-9)
+    ob = np.minimum(0.0, (umbral - db) * (1 - 1 / razon))
+    g = np.zeros_like(ob)
+    y = 0.0
+    ka, kr = 1 - np.exp(-0.001 / ata), 1 - np.exp(-0.001 / rel)
+    for i, o in enumerate(ob):
+        y += (o - y) * (ka if o < y else kr)
+        g[i] = y
+    return x * dbg(np.interp(np.arange(x.shape[1]), np.arange(len(g)) * 48, g))[None, :]
+
+
+# la voz manda: la música baja 2,5 dB mientras se habla, con entrada y salida lentas (sin bombeo entre palabra y palabra)
+ctrl = 200
 nc = int(DUR * ctrl) + 2
 va = np.zeros(nc)
 for p in PAL:
-    va[max(0, int((p['t0'] - 0.08) * ctrl)):int((p['t1'] + 0.12) * ctrl)] = 1
-env = np.zeros(nc)
-e = 0.0
-ka, kr = 1 - np.exp(-1 / (0.07 * ctrl)), 1 - np.exp(-1 / (0.3 * ctrl))
-for i in range(nc):
-    e += (va[i] - e) * (ka if va[i] > e else kr)
-    env[i] = e
-duck = dbg(np.interp(np.arange(N) / SR, np.arange(nc) / ctrl, -3.0 * env))
-mus = mus * duck[None, :]
-mus *= dbg(Lv - 3.0 - integrated(mus))  # la música es la protagonista: un poco más presente que otros días
-amb = AMB * dbg(Lv - 20.0 - integrated(AMB))
-efx = S * dbg(Lv - 8.0 - integrated(S))
+    va[max(0, int((p['t0'] - 0.12) * ctrl)):int((p['t1'] + 0.28) * ctrl)] = 1
+va = ndimage.gaussian_filter1d(va, 0.09 * ctrl)
+VA = np.interp(np.arange(N) / SR, np.arange(nc) / ctrl, va)
+duck = dbg(-2.5 * VA)
 
 
-def bajo_voz(x, margen, ventana=0.3):
-    """mientras se habla, x queda al menos `margen` dB debajo de la voz (ventanas de 0,3 s, ganancia suavizada)"""
-    blq = ns(0.01)
-    nb = N // blq
-    k = max(1, int(ventana / 0.01))
-
-    def nivel(y):
-        e = (y[:, :nb * blq] ** 2).mean(0).reshape(nb, blq).mean(1)
-        return 10 * np.log10(ndimage.uniform_filter1d(e, k) + 1e-12)
-    lv, lx = nivel(VOZ), nivel(x)
-    activa = lv > lv.max() - 30
-    g = np.where(activa, np.minimum(0.0, (lv - margen) - lx), 0.0)
-    g = ndimage.minimum_filter1d(g, 15)
-    g = ndimage.uniform_filter1d(g, 10)
-    gn = np.interp(np.arange(N), np.arange(nb) * blq + blq / 2, g)
-    return x * dbg(gn)[None, :]
+BANDA_VOZ = signal.butter(2, [900, 4500], 'bandpass', fs=SR, output='sos')
 
 
-mus = bajo_voz(mus, 5.0)
-efx = bajo_voz(efx, 4.0)
-efx += amb
-mix0 = VOZ + mus + efx
-c = dbg(-1.2)
+def aparta(x, baja):
+    """hueco para la voz: baja la banda de las consonantes (0,9–4,5 kHz) y deja el resto igual. `baja` en dB: un número (solo
+    mientras se habla) o una curva para todo el vídeo"""
+    c = baja * VA if np.isscalar(baja) else baja
+    return x - signal.sosfiltfilt(BANDA_VOZ, x, axis=-1) * (1 - dbg(-c))[None, :]
+
+
+def palabras_flojas(mus, efx, meta=7.5, mas=5.0):
+    """curva con lo que hay que bajar de más en cada palabra que la música o los efectos aún tapan (voz a menos de `meta` dB)"""
+    q = signal.butter(4, [1000, 4000], 'bandpass', fs=SR, output='sos')
+    v_, r_ = signal.sosfiltfilt(q, VOZ[0]), signal.sosfiltfilt(q, (mus + efx).mean(0))
+    x = np.zeros(nc)
+    for p in PAL:
+        a, b = ns(p['t0']), min(N, ns(p['t1']))
+        d = 10 * np.log10((v_[a:b] ** 2).mean() / ((r_[a:b] ** 2).mean() + 1e-12) + 1e-12)
+        i, j = max(0, int((p['t0'] - 0.03) * ctrl)), int((p['t1'] + 0.03) * ctrl)
+        x[i:j] = np.maximum(x[i:j], np.clip((meta - d) * 1.2, 0, mas))
+    return np.interp(np.arange(N) / SR, np.arange(nc) / ctrl, ndimage.gaussian_filter1d(x, 0.05 * ctrl))
+
+
+mus = hp(MUS, 32)
+mus = peq(mus, 2400, -2.5, 0.7)  # hueco para las consonantes de la voz
+mus = shelf(mus, 7500, 2.0)
+mus *= dbg(Lv - 7.5 - integrated(mus))
+rms = 20 * np.log10(np.sqrt((mus ** 2).mean()) + 1e-9)
+mus = compresor(mus, rms + 3.5)
+mus = aparta(mus * duck[None, :], 5.0)
+mus *= dbg(Lv - 8.0 - integrated(mus))
+amb = AMB * dbg(Lv - 26.0 - integrated(AMB))
+efx = aparta(compresor(S, 20 * np.log10(VOZ_RMS) - 6.0, 2.5), 5.0)
+flojas = palabras_flojas(mus, efx)
+mus, efx = aparta(mus, flojas), aparta(efx, flojas)
+mix0 = VOZ + mus + efx + amb
+c_ = dbg(-1.3)
 
 
 def limitar(x):
     up = np.abs(signal.resample_poly(x, 4, 1, axis=-1)).max(0)
     pk = np.pad(up, (0, max(0, 4 * N - len(up))))[:4 * N].reshape(N, 4).max(1)
-    gr = np.minimum(1.0, c / np.maximum(pk, 1e-12))
-    gr = ndimage.minimum_filter1d(gr, 2 * ns(0.003) + 1)
-    gr = ndimage.uniform_filter1d(gr, 2 * ns(0.003) + 1)
-    gr = np.minimum(gr, ndimage.minimum_filter1d(gr, ns(0.08)))
+    gr = np.minimum(1.0, c_ / np.maximum(pk, 1e-12))
+    gr = ndimage.minimum_filter1d(gr, 2 * ns(0.004) + 1)
+    gr = ndimage.uniform_filter1d(gr, 2 * ns(0.004) + 1)
     return x * gr[None, :]
 
 
 gan = -14.0 - integrated(mix0)
-for _ in range(5):
+for _ in range(6):
     mix = limitar(mix0 * dbg(gan))
     err = -14.0 - integrated(mix)
-    if abs(err) < 0.05:
+    if abs(err) < 0.04:
         break
     gan += err
-mix[:, -ns(0.04):] *= np.linspace(1, 0, ns(0.04))[None, :]
+mix[:, -ns(0.012):] *= np.linspace(1, 0, ns(0.012))[None, :]
 write_wav(OUT, mix, 24)
 base = os.path.splitext(OUT)[0]
-for nombre, s in (('voz', VOZ), ('musica', mus), ('efectos', efx)):
+for nombre, s in (('voz', VOZ), ('musica', mus), ('efectos', efx + amb)):
     write_wav(f'{base}_{nombre}.wav', s * dbg(gan), 24)
-print(f'voz {integrated(VOZ):.1f} | música {integrated(mus):.1f} | efectos {integrated(S * dbg(Lv - 8.0 - integrated(S))):.1f} | '
-      f'ambiente {integrated(amb):.1f} LUFS (antes del master)')
+for n_, a, b, m in LINEA:
+    i, j = ns(a), ns(min(b, DUR))
+    print(f'{n_:20s} {a:6.2f}-{b:6.2f} s  música {integrated(mus[:, i:j]) - Lv:6.1f} dB bajo la voz')
+print(f'voz {Lv:.1f} | música {integrated(mus) - Lv:+.1f} | efectos {integrated(efx) - Lv:+.1f} | ambiente {integrated(amb) - Lv:+.1f} (dB respecto a la voz)')
 print(f'mezcla {integrated(mix):.2f} LUFS, pico real {true_peak(mix):.2f} dBTP, {N / SR:.3f} s')

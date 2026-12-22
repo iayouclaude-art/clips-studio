@@ -17,6 +17,7 @@ export type Accion =
   | 'correr'
   | 'saltar'
   | 'sentado'
+  | 'sentado_cruzar'
   | 'celebrar'
   | 'saludar'
   | 'senalar'
@@ -97,7 +98,14 @@ export interface ActorToma {
   /** brota de un punto (el fantasma que sale del altavoz): desde `desde`, en `d` cuadros pasa del punto a su sitio y
    *  crece de `k0` (0.12) a su tamaño con un pequeño rebote */
   brota?: { x: number; y: number; z: number; d: number; k0?: number };
-  /** ancho del resplandor de un fantasma (1 = normal, 0 = sin él): más estrecho donde cortaría barandillas o paredes */
+  /** camino por llaves (cuadros absolutos): sitio y altura en cada una; entre dos llaves va suave, o recto con `recto`.
+   *  Para quien va subido en algo que se mueve (un pedestal que baja) o vuela de un sitio a otro. Manda sobre x, z y alzado */
+  ruta?: { f: number; x: number; z: number; alzado: number; recto?: boolean }[];
+  /** ropa cambiada en esta toma (colores y piezas de Outfit): los figurantes no salen como copias del mismo personaje */
+  ropa?: Partial<Outfit>;
+  /** semilla propia (forma de la cabeza, parpadeo y reloj): dos copias con la misma semilla parpadeaban a la vez */
+  semilla?: number;
+  /** fuerza del resplandor de un fantasma (1 = normal, 0 = sin él) */
   aura?: number;
   /** cómo se reparte el camino al moverse: 'frena' llega y se queda (fracción de la toma en que ya ha llegado) */
   llega?: number;

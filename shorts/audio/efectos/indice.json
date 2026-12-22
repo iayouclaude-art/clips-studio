@@ -1,0 +1,453 @@
+{
+ "grito_sorpresa_publico": {
+  "id": 324895,
+  "titulo": "Crowd gasp.wav",
+  "segundos": 1.4,
+  "web": "https://freesound.org/s/324895/"
+ },
+ "grito_sorpresa_publico2": {
+  "id": 324895,
+  "titulo": "Crowd gasp.wav",
+  "segundos": 1.4,
+  "web": "https://freesound.org/s/324895/"
+ },
+ "grito_sorpresa_publico3": {
+  "id": 324895,
+  "titulo": "Crowd gasp.wav",
+  "segundos": 1.45,
+  "web": "https://freesound.org/s/324895/"
+ },
+ "sorpresa_grupo": {
+  "id": 333396,
+  "titulo": "Gasp 4.wav",
+  "segundos": 0.94,
+  "web": "https://freesound.org/s/333396/"
+ },
+ "sorpresa_hombre": {
+  "id": 344407,
+  "titulo": "Male Gasp 1.wav",
+  "segundos": 0.36,
+  "web": "https://freesound.org/s/344407/"
+ },
+ "sorpresa_hombre2": {
+  "id": 344415,
+  "titulo": "Male Gasp 4.wav",
+  "segundos": 0.4,
+  "web": "https://freesound.org/s/344415/"
+ },
+ "sorpresa_mujer": {
+  "id": 343878,
+  "titulo": "big gasp.wav",
+  "segundos": 0.6,
+  "web": "https://freesound.org/s/343878/"
+ },
+ "grito_hombre": {
+  "id": 220818,
+  "titulo": "Man frightened yelling.wav",
+  "segundos": 0.86,
+  "web": "https://freesound.org/s/220818/"
+ },
+ "gritos_grupo": {
+  "id": 220817,
+  "titulo": "Crowd screaming.wav",
+  "segundos": 1.65,
+  "web": "https://freesound.org/s/220817/"
+ },
+ "oooh_publico": {
+  "id": 124996,
+  "titulo": "aww.wav",
+  "segundos": 2.0,
+  "web": "https://freesound.org/s/124996/"
+ },
+ "risa_publico": {
+  "id": 324894,
+  "titulo": "Crowd laugh.wav",
+  "segundos": 2.2,
+  "web": "https://freesound.org/s/324894/"
+ },
+ "risa_malvada": {
+  "id": 134720,
+  "titulo": "evil man laughing.wav",
+  "segundos": 2.77,
+  "web": "https://freesound.org/s/134720/"
+ },
+ "ninos": {
+  "id": 361400,
+  "titulo": "Kids in classroom",
+  "segundos": 2.9,
+  "web": "https://freesound.org/s/361400/"
+ },
+ "ninos_risa": {
+  "id": 244331,
+  "titulo": "Kids Long.wav",
+  "segundos": 3.0,
+  "web": "https://freesound.org/s/244331/"
+ },
+ "viva_grupo": {
+  "id": 139972,
+  "titulo": "Crowd.Yay.Applause.25ppl.Short.wav",
+  "segundos": 3.2,
+  "web": "https://freesound.org/s/139972/"
+ },
+ "llaves": {
+  "id": 127558,
+  "titulo": "Keys.wav",
+  "segundos": 0.84,
+  "web": "https://freesound.org/s/127558/"
+ },
+ "autobus": {
+  "id": 134898,
+  "titulo": "Truck Driving",
+  "segundos": 3.2,
+  "web": "https://freesound.org/s/134898/"
+ },
+ "aire_puertas": {
+  "id": 140036,
+  "titulo": "Depressurization of the brakes of a train.mp3",
+  "segundos": 1.88,
+  "web": "https://freesound.org/s/140036/"
+ },
+ "tren_llega": {
+  "id": 160529,
+  "titulo": "Subway Station Amb 04.wav",
+  "segundos": 6.0,
+  "web": "https://freesound.org/s/160529/"
+ },
+ "golpe_metal": {
+  "id": 146257,
+  "titulo": "huge_hammer.aif",
+  "segundos": 1.0,
+  "web": "https://freesound.org/s/146257/"
+ },
+ "mazo_1": {
+  "id": 414848,
+  "titulo": "metal bang.mp3",
+  "segundos": 1.15,
+  "web": "https://freesound.org/s/414848/"
+ },
+ "mazo_2": {
+  "id": 340579,
+  "titulo": "Scrap_Metal_Rummaging_4.wav",
+  "segundos": 1.02,
+  "web": "https://freesound.org/s/340579/"
+ },
+ "mazo_3": {
+  "id": 340490,
+  "titulo": "Metal_Jar_Banging.wav",
+  "segundos": 1.2,
+  "web": "https://freesound.org/s/340490/"
+ },
+ "golpe_maquina": {
+  "id": 104003,
+  "titulo": "Wood_Metal_Chain_Smash_Hall.aif",
+  "segundos": 1.17,
+  "web": "https://freesound.org/s/104003/"
+ },
+ "cristal": {
+  "id": 199906,
+  "titulo": "Breaking Glass Stereo",
+  "segundos": 1.6,
+  "web": "https://freesound.org/s/199906/"
+ },
+ "cristal_botella": {
+  "id": 212698,
+  "titulo": "Breaking a glass bottle",
+  "segundos": 0.88,
+  "web": "https://freesound.org/s/212698/"
+ },
+ "monedas_muchas": {
+  "id": 349690,
+  "titulo": "coins on plate.wav",
+  "segundos": 3.6,
+  "web": "https://freesound.org/s/349690/"
+ },
+ "monedas_pocas": {
+  "id": 410798,
+  "titulo": "RENARD_Orane_2017_2018_money.WAV",
+  "segundos": 1.6,
+  "web": "https://freesound.org/s/410798/"
+ },
+ "spray": {
+  "id": 164685,
+  "titulo": "Spray 3.wav",
+  "segundos": 0.94,
+  "web": "https://freesound.org/s/164685/"
+ },
+ "bote_spray": {
+  "id": 118073,
+  "titulo": "emptycanrattle.wav",
+  "segundos": 1.08,
+  "web": "https://freesound.org/s/118073/"
+ },
+ "perro_gime": {
+  "id": 235926,
+  "titulo": "whining01.wav",
+  "segundos": 0.8,
+  "web": "https://freesound.org/s/235926/"
+ },
+ "perro_gime2": {
+  "id": 235926,
+  "titulo": "whining01.wav",
+  "segundos": 0.9,
+  "web": "https://freesound.org/s/235926/"
+ },
+ "correr_zapatillas": {
+  "id": 170505,
+  "titulo": "Footsteps, Tile, Male Sneakers, Fast Pace.wav",
+  "segundos": 3.2,
+  "web": "https://freesound.org/s/170505/"
+ },
+ "correr_zapatillas2": {
+  "id": 170501,
+  "titulo": "Footsteps, Tile, Male Tennis Shoes, Fast Pace.wav",
+  "segundos": 3.0,
+  "web": "https://freesound.org/s/170501/"
+ },
+ "reloj": {
+  "id": 408741,
+  "titulo": "Alarm clock ticking.wav",
+  "segundos": 4.0,
+  "web": "https://freesound.org/s/408741/"
+ },
+ "portazo": {
+  "id": 216872,
+  "titulo": "Doorslam.wav",
+  "segundos": 0.4,
+  "web": "https://freesound.org/s/216872/"
+ },
+ "portazo_grave": {
+  "id": 123007,
+  "titulo": "frontdoorclose.wav",
+  "segundos": 0.74,
+  "web": "https://freesound.org/s/123007/"
+ },
+ "piedra_1": {
+  "id": 369114,
+  "titulo": "VSH-18-hand-slam-concrete wall-med.wav",
+  "segundos": 0.85,
+  "web": "https://freesound.org/s/369114/"
+ },
+ "piedra_2": {
+  "id": 369109,
+  "titulo": "VSH-14-fist-slam-concrete wall-short.wav",
+  "segundos": 1.13,
+  "web": "https://freesound.org/s/369109/"
+ },
+ "piedra_3": {
+  "id": 369120,
+  "titulo": "VSH-19-fist-thump-concrete wall-kick.wav",
+  "segundos": 1.27,
+  "web": "https://freesound.org/s/369120/"
+ },
+ "silbido_aire": {
+  "id": 395336,
+  "titulo": "Woosh 10",
+  "segundos": 0.5,
+  "web": "https://freesound.org/s/395336/"
+ },
+ "silbido_aire2": {
+  "id": 60002,
+  "titulo": "Swoosh 15 Windy",
+  "segundos": 0.42,
+  "web": "https://freesound.org/s/60002/"
+ },
+ "silbido_suave": {
+  "id": 325261,
+  "titulo": "Whoosh.wav",
+  "segundos": 0.5,
+  "web": "https://freesound.org/s/325261/"
+ },
+ "silbido_largo": {
+  "id": 395019,
+  "titulo": "Long, Medium Swish.mp3",
+  "segundos": 1.05,
+  "web": "https://freesound.org/s/395019/"
+ },
+ "murmullo_salon": {
+  "id": 266191,
+  "titulo": "chattering crowd.wav",
+  "segundos": 12.0,
+  "web": "https://freesound.org/s/266191/"
+ },
+ "copas": {
+  "id": 104815,
+  "titulo": "clinking glass.aiff",
+  "segundos": 0.88,
+  "web": "https://freesound.org/s/104815/"
+ },
+ "copas2": {
+  "id": 269395,
+  "titulo": "clink of glasses",
+  "segundos": 0.9,
+  "web": "https://freesound.org/s/269395/"
+ },
+ "grillos": {
+  "id": 428679,
+  "titulo": "Single cricket up close",
+  "segundos": 8.0,
+  "web": "https://freesound.org/s/428679/"
+ },
+ "noche_ciudad": {
+  "id": 134953,
+  "titulo": "outdoorurbannight.WAV",
+  "segundos": 8.0,
+  "web": "https://freesound.org/s/134953/"
+ },
+ "calle": {
+  "id": 162443,
+  "titulo": "traffic.mp3",
+  "segundos": 7.0,
+  "web": "https://freesound.org/s/162443/"
+ },
+ "metro_ambiente": {
+  "id": 160524,
+  "titulo": "Subway Doors_Closing Interior_02.wav",
+  "segundos": 12.0,
+  "web": "https://freesound.org/s/160524/"
+ },
+ "tos": {
+  "id": 125418,
+  "titulo": "Man Coughing.wav",
+  "segundos": 3.7,
+  "web": "https://freesound.org/s/125418/"
+ },
+ "cantante_nota": {
+  "id": 213261,
+  "titulo": "Man sings \"My way\"",
+  "segundos": 4.1,
+  "web": "https://freesound.org/s/213261/"
+ },
+ "paso_zapatilla_1": {
+  "id": 272547,
+  "titulo": "lino_11c_sneakers_run.wav",
+  "segundos": 0.24,
+  "web": "https://freesound.org/s/272547/"
+ },
+ "paso_zapatilla_2": {
+  "id": 272547,
+  "titulo": "lino_11c_sneakers_run.wav",
+  "segundos": 0.24,
+  "web": "https://freesound.org/s/272547/"
+ },
+ "paso_zapatilla_3": {
+  "id": 272547,
+  "titulo": "lino_11c_sneakers_run.wav",
+  "segundos": 0.24,
+  "web": "https://freesound.org/s/272547/"
+ },
+ "paso_zapatilla_4": {
+  "id": 272547,
+  "titulo": "lino_11c_sneakers_run.wav",
+  "segundos": 0.24,
+  "web": "https://freesound.org/s/272547/"
+ },
+ "paso_zapatilla_5": {
+  "id": 272547,
+  "titulo": "lino_11c_sneakers_run.wav",
+  "segundos": 0.24,
+  "web": "https://freesound.org/s/272547/"
+ },
+ "paso_zapatilla_6": {
+  "id": 272547,
+  "titulo": "lino_11c_sneakers_run.wav",
+  "segundos": 0.24,
+  "web": "https://freesound.org/s/272547/"
+ },
+ "paso_zapatilla_7": {
+  "id": 272547,
+  "titulo": "lino_11c_sneakers_run.wav",
+  "segundos": 0.24,
+  "web": "https://freesound.org/s/272547/"
+ },
+ "paso_bota_1": {
+  "id": 272557,
+  "titulo": "lino_18c_trekkingboots_run.wav",
+  "segundos": 0.24,
+  "web": "https://freesound.org/s/272557/"
+ },
+ "paso_bota_2": {
+  "id": 272557,
+  "titulo": "lino_18c_trekkingboots_run.wav",
+  "segundos": 0.24,
+  "web": "https://freesound.org/s/272557/"
+ },
+ "paso_bota_3": {
+  "id": 272557,
+  "titulo": "lino_18c_trekkingboots_run.wav",
+  "segundos": 0.24,
+  "web": "https://freesound.org/s/272557/"
+ },
+ "paso_bota_4": {
+  "id": 272557,
+  "titulo": "lino_18c_trekkingboots_run.wav",
+  "segundos": 0.24,
+  "web": "https://freesound.org/s/272557/"
+ },
+ "paso_bota_5": {
+  "id": 272557,
+  "titulo": "lino_18c_trekkingboots_run.wav",
+  "segundos": 0.24,
+  "web": "https://freesound.org/s/272557/"
+ },
+ "paso_bota_6": {
+  "id": 272557,
+  "titulo": "lino_18c_trekkingboots_run.wav",
+  "segundos": 0.24,
+  "web": "https://freesound.org/s/272557/"
+ },
+ "paso_bota_7": {
+  "id": 272557,
+  "titulo": "lino_18c_trekkingboots_run.wav",
+  "segundos": 0.24,
+  "web": "https://freesound.org/s/272557/"
+ },
+ "paso_zapato_1": {
+  "id": 272548,
+  "titulo": "lino_14c_lightshoes_run.wav",
+  "segundos": 0.24,
+  "web": "https://freesound.org/s/272548/"
+ },
+ "paso_zapato_2": {
+  "id": 272548,
+  "titulo": "lino_14c_lightshoes_run.wav",
+  "segundos": 0.24,
+  "web": "https://freesound.org/s/272548/"
+ },
+ "paso_zapato_3": {
+  "id": 272548,
+  "titulo": "lino_14c_lightshoes_run.wav",
+  "segundos": 0.24,
+  "web": "https://freesound.org/s/272548/"
+ },
+ "paso_zapato_4": {
+  "id": 272548,
+  "titulo": "lino_14c_lightshoes_run.wav",
+  "segundos": 0.24,
+  "web": "https://freesound.org/s/272548/"
+ },
+ "paso_zapato_5": {
+  "id": 272548,
+  "titulo": "lino_14c_lightshoes_run.wav",
+  "segundos": 0.24,
+  "web": "https://freesound.org/s/272548/"
+ },
+ "paso_zapato_6": {
+  "id": 272548,
+  "titulo": "lino_14c_lightshoes_run.wav",
+  "segundos": 0.24,
+  "web": "https://freesound.org/s/272548/"
+ },
+ "paso_zapato_7": {
+  "id": 272548,
+  "titulo": "lino_14c_lightshoes_run.wav",
+  "segundos": 0.24,
+  "web": "https://freesound.org/s/272548/"
+ },
+ "cantante_sol": {
+  "id": 213261,
+  "titulo": "Man sings \"My way\"",
+  "segundos": 4.15,
+  "web": "https://freesound.org/s/213261/",
+  "nota": "nota sol (G4) afinada con Praat a partir de cantante_nota, vibrato de ópera"
+ }
+}

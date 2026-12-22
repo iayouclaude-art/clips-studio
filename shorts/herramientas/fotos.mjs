@@ -8,7 +8,9 @@ const [id, prefix, frames, escala = '0.5', proyectoJson] = process.argv.slice(2)
 const B = '/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell';
 const chromiumOptions = { gl: 'swangle' };
 const serveUrl = await bundle({ entryPoint: path.resolve('src/index.ts'), publicDir: path.resolve('public') });
-const base = await selectComposition({ serveUrl, id, chromiumOptions, browserExecutable: B });
+// interruptores para mirar por dentro (REMOTION_TINTA=3 enseña la máscara de la tinta: ver src/motor/skill/ink.ts)
+const envVariables = Object.fromEntries(Object.entries(process.env).filter(([k]) => k.startsWith('REMOTION_')));
+const base = await selectComposition({ serveUrl, id, chromiumOptions, browserExecutable: B, envVariables });
 const inputProps = { ...base.props, escala: Number(escala), ...(proyectoJson ? { proyecto: JSON.parse(readFileSync(proyectoJson, 'utf8')) } : {}) };
 const composition = { ...base, props: inputProps };
 const onBrowserLog = (l) => { if (l.type === 'error' || l.type === 'warning') console.log('[' + l.type + ']', l.text.slice(0, 300)); };
@@ -19,7 +21,7 @@ const una = async () => {
   while (cola.length) {
     const f = cola.shift();
     const t0 = Date.now();
-    await renderStill({ composition, serveUrl, frame: f, output: `${prefix}${f}.jpg`, imageFormat: 'jpeg', jpegQuality: 88, scale: Number(escala), chromiumOptions, inputProps, browserExecutable: B, timeoutInMilliseconds: 240000, onBrowserLog });
+    await renderStill({ composition, serveUrl, frame: f, output: `${prefix}${f}.jpg`, imageFormat: 'jpeg', jpegQuality: 88, scale: Number(escala), chromiumOptions, inputProps, envVariables, browserExecutable: B, timeoutInMilliseconds: 240000, onBrowserLog });
     console.log('foto', f, ((Date.now() - t0) / 1000).toFixed(1) + 's');
   }
 };

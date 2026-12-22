@@ -104,8 +104,8 @@
     ]
    },
    "flaco": {
-    "x": 1.0,
-    "z": 0.6,
+    "x": 1.16,
+    "z": 0.25,
     "mira": -1,
     "accion": "orejas",
     "expr": "agony",
@@ -118,11 +118,31 @@
     ]
    },
    "peque": {
-    "x": 0.42,
-    "z": 1.75,
+    "x": 0.56,
+    "z": 1.25,
     "mira": -1,
     "accion": "orejas",
-    "expr": "agony"
+    "expr": "agony",
+    "ruta": [
+     {
+      "f": 0,
+      "x": 1.75,
+      "z": 1.25,
+      "alzado": 0
+     },
+     {
+      "f": 27,
+      "x": 1.75,
+      "z": 1.25,
+      "alzado": 0
+     },
+     {
+      "f": 43,
+      "x": 0.56,
+      "z": 1.25,
+      "alzado": 0
+     }
+    ]
    }
   },
   "lineas": [
@@ -136,6 +156,9 @@
   "variante": 1,
   "entrada": "corte",
   "quitarEfectos": true,
+  "quitar": [
+   "rosa"
+  ],
   "dof": {
    "cInf": 11,
    "foco": [
@@ -220,15 +243,6 @@
       "expr": "agony"
      }
     ]
-   },
-   "rosa": {
-    "x": 0.02,
-    "z": -0.1,
-    "hastaX": 0.3,
-    "hastaZ": 5.5,
-    "mira": 0,
-    "accion": "huir",
-    "expr": "scared"
    },
    "mozart": {
     "x": -0.05,
@@ -665,12 +679,12 @@
     "expr": "furious",
     "cambios": [
      {
-      "f": 266,
+      "f": 265,
       "expr": "evil",
       "accion": "quieto"
      },
      {
-      "f": 267,
+      "f": 266,
       "expr": "furious",
       "accion": "mazo"
      },
@@ -682,12 +696,12 @@
    }
   },
   "golpes": [
-   272,
-   290
+   273,
+   291
   ],
   "lineas": [
    {
-    "f": 289,
+    "f": 290,
     "d": 9
    }
   ]
@@ -895,18 +909,28 @@
     "accion": "quieto",
     "expr": "smile",
     "mira": 1,
-    "hasta": 404
+    "hasta": 400
    },
    {
     "personaje": "can",
-    "x": 2.987,
-    "z": 2.524,
-    "hastaX": -1.109,
-    "hastaZ": -0.035,
+    "x": 0.842,
+    "z": 1.183,
+    "accion": "quieto",
+    "expr": "sad",
+    "mira": 1,
+    "desde": 400,
+    "hasta": 408
+   },
+   {
+    "personaje": "can",
+    "x": 3.169,
+    "z": 2.638,
+    "hastaX": -0.591,
+    "hastaZ": 0.288,
     "accion": "correr",
-    "expr": "smile",
+    "expr": "sad",
     "mira": -1,
-    "desde": 404
+    "desde": 408
    }
   ]
  },
@@ -1128,11 +1152,18 @@
   "entrada": "corte",
   "quitarEfectos": true,
   "dof": {
-   "cInf": 10,
+   "cInf": 9,
    "foco": [
-    -1.75,
+    -2.7,
     2.2,
     -0.6
+   ],
+   "nitido": [
+    [
+     -1.5,
+     2.9,
+     -2.5
+    ]
    ]
   },
   "zooms": [],
@@ -1140,13 +1171,13 @@
    {
     "u": 0,
     "pos": [
-     -3.1,
-     2.55,
-     4.3
+     -2.0,
+     2.5,
+     4.7
     ],
     "look": [
-     -1.66,
-     2.15,
+     -2.36,
+     2.12,
      -0.8
     ],
     "fov": 50
@@ -1154,12 +1185,12 @@
    {
     "u": 0.45,
     "pos": [
-     -2.7,
-     2.4,
-     4.0
+     -2.15,
+     2.42,
+     4.35
     ],
     "look": [
-     -1.7,
+     -2.38,
      2.1,
      -0.8
     ],
@@ -1168,63 +1199,639 @@
    {
     "u": 1,
     "pos": [
-     -2.3,
+     -2.35,
      2.2,
-     3.9
+     4.1
     ],
     "look": [
-     -1.72,
-     1.95,
+     -2.4,
+     1.86,
      -0.8
     ],
     "fov": 48,
     "curva": "salida"
    }
   ],
+  "efectos": [
+   {
+    "tipo": "polvo",
+    "f": 576,
+    "pos": [
+     -3.6500000000000004,
+     0.05,
+     -0.35
+    ]
+   },
+   {
+    "tipo": "polvo",
+    "f": 576,
+    "pos": [
+     -1.7500000000000002,
+     0.05,
+     -0.35
+    ]
+   }
+  ],
   "actores": {
    "mozart": {
-    "x": -1.75,
-    "z": -1.85,
+    "x": -1.5,
+    "z": -2.5,
     "mira": 0,
-    "alzado": 1.42,
+    "alzado": 1.7,
+    "escala": 1.35,
     "accion": "violin",
+    "aura": 0.62,
     "expr": "evil",
+    "ruta": [
+     {
+      "f": 549,
+      "x": -1.6,
+      "z": -2.5,
+      "alzado": 0.82
+     },
+     {
+      "f": 589,
+      "x": -1.58,
+      "z": -2.5,
+      "alzado": 0.98
+     },
+     {
+      "f": 603,
+      "x": 1.24,
+      "z": -2.6,
+      "alzado": 0.98
+     },
+     {
+      "f": 687,
+      "x": 1.36,
+      "z": -2.5,
+      "alzado": 0.86
+     }
+    ],
     "cambios": [
      {
       "f": 575,
       "expr": "grin"
+     },
+     {
+      "f": 595,
+      "expr": "evil"
+     },
+     {
+      "f": 616,
+      "expr": "proud"
+     },
+     {
+      "f": 636,
+      "expr": "evil"
+     },
+     {
+      "f": 659,
+      "expr": "grin"
+     },
+     {
+      "f": 673,
+      "expr": "laugh"
      }
     ]
    }
   },
   "mas": [
    {
-    "personaje": "mozart",
-    "x": 0,
-    "z": -2.35,
-    "mira": 0,
-    "alzado": 1.42,
-    "accion": "violin",
-    "expr": "evil",
+    "personaje": "flaco",
+    "x": -2.7,
+    "z": -0.6,
+    "alzado": 1.5,
+    "ruta": [
+     {
+      "f": 549,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 1.5,
+      "recto": true
+     },
+     {
+      "f": 572,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 1.5,
+      "recto": true
+     },
+     {
+      "f": 573,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 1.3346,
+      "recto": true
+     },
+     {
+      "f": 574,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 1.2052,
+      "recto": true
+     },
+     {
+      "f": 575,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 1.1076,
+      "recto": true
+     },
+     {
+      "f": 576,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 1.0379,
+      "recto": true
+     },
+     {
+      "f": 577,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 0.9921,
+      "recto": true
+     },
+     {
+      "f": 578,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 0.9662,
+      "recto": true
+     },
+     {
+      "f": 579,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 0.9561,
+      "recto": true
+     },
+     {
+      "f": 580,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 0.9579,
+      "recto": true
+     },
+     {
+      "f": 581,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 0.9675,
+      "recto": true
+     },
+     {
+      "f": 582,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 0.9809,
+      "recto": true
+     },
+     {
+      "f": 583,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 0.9942,
+      "recto": true
+     },
+     {
+      "f": 584,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 1.0032,
+      "recto": true
+     },
+     {
+      "f": 585,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 1.005,
+      "recto": true
+     },
+     {
+      "f": 586,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 1.005,
+      "recto": true
+     },
+     {
+      "f": 687,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 1.005,
+      "recto": true
+     }
+    ],
+    "mira": 1,
+    "accion": "quieto",
+    "lleva": "bolso",
+    "expr": "laugh",
     "cambios": [
      {
-      "f": 616,
-      "expr": "proud"
+      "f": 571,
+      "expr": "shock",
+      "accion": "asustarse"
+     },
+     {
+      "f": 578,
+      "expr": "agony",
+      "accion": "orejas"
      }
     ]
    },
    {
-    "personaje": "mozart",
-    "x": 1.75,
-    "z": -1.85,
-    "mira": 0,
-    "alzado": 1.42,
-    "accion": "violin",
-    "expr": "evil",
+    "personaje": "jefe",
+    "x": 0,
+    "z": -0.9,
+    "alzado": 1.5,
+    "ruta": [
+     {
+      "f": 549,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.5,
+      "recto": true
+     },
+     {
+      "f": 613,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.5,
+      "recto": true
+     },
+     {
+      "f": 614,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.3747,
+      "recto": true
+     },
+     {
+      "f": 615,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.2767,
+      "recto": true
+     },
+     {
+      "f": 616,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.2027,
+      "recto": true
+     },
+     {
+      "f": 617,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.15,
+      "recto": true
+     },
+     {
+      "f": 618,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.1153,
+      "recto": true
+     },
+     {
+      "f": 619,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.0956,
+      "recto": true
+     },
+     {
+      "f": 620,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.088,
+      "recto": true
+     },
+     {
+      "f": 621,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.0893,
+      "recto": true
+     },
+     {
+      "f": 622,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.0966,
+      "recto": true
+     },
+     {
+      "f": 623,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.1068,
+      "recto": true
+     },
+     {
+      "f": 624,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.1168,
+      "recto": true
+     },
+     {
+      "f": 625,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.1237,
+      "recto": true
+     },
+     {
+      "f": 626,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.125,
+      "recto": true
+     },
+     {
+      "f": 627,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.125,
+      "recto": true
+     },
+     {
+      "f": 687,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.125,
+      "recto": true
+     }
+    ],
+    "mira": 1,
+    "accion": "pelear",
+    "expr": "furious",
     "cambios": [
      {
+      "f": 612,
+      "expr": "shock",
+      "accion": "asustarse"
+     },
+     {
+      "f": 618,
+      "expr": "agony",
+      "accion": "orejas"
+     }
+    ]
+   },
+   {
+    "personaje": "peque",
+    "x": 2.7,
+    "z": -0.6,
+    "alzado": 1.5,
+    "ruta": [
+     {
+      "f": 549,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.5,
+      "recto": true
+     },
+     {
+      "f": 656,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.5,
+      "recto": true
+     },
+     {
+      "f": 657,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.3948,
+      "recto": true
+     },
+     {
+      "f": 658,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.3124,
+      "recto": true
+     },
+     {
       "f": 659,
-      "expr": "laugh"
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.2503,
+      "recto": true
+     },
+     {
+      "f": 660,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.206,
+      "recto": true
+     },
+     {
+      "f": 661,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.1768,
+      "recto": true
+     },
+     {
+      "f": 662,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.1603,
+      "recto": true
+     },
+     {
+      "f": 663,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.1539,
+      "recto": true
+     },
+     {
+      "f": 664,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.155,
+      "recto": true
+     },
+     {
+      "f": 665,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.1611,
+      "recto": true
+     },
+     {
+      "f": 666,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.1697,
+      "recto": true
+     },
+     {
+      "f": 667,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.1781,
+      "recto": true
+     },
+     {
+      "f": 668,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.1839,
+      "recto": true
+     },
+     {
+      "f": 669,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.185,
+      "recto": true
+     },
+     {
+      "f": 670,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.185,
+      "recto": true
+     },
+     {
+      "f": 672,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.185,
+      "recto": true
+     },
+     {
+      "f": 673,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.1048,
+      "recto": true
+     },
+     {
+      "f": 674,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.0421,
+      "recto": true
+     },
+     {
+      "f": 675,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.9948,
+      "recto": true
+     },
+     {
+      "f": 676,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.961,
+      "recto": true
+     },
+     {
+      "f": 677,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.9388,
+      "recto": true
+     },
+     {
+      "f": 678,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.9262,
+      "recto": true
+     },
+     {
+      "f": 679,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.9213,
+      "recto": true
+     },
+     {
+      "f": 680,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.9222,
+      "recto": true
+     },
+     {
+      "f": 681,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.9268,
+      "recto": true
+     },
+     {
+      "f": 682,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.9333,
+      "recto": true
+     },
+     {
+      "f": 683,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.9397,
+      "recto": true
+     },
+     {
+      "f": 684,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.9441,
+      "recto": true
+     },
+     {
+      "f": 685,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.945,
+      "recto": true
+     },
+     {
+      "f": 686,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.945,
+      "recto": true
+     },
+     {
+      "f": 687,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.945,
+      "recto": true
+     }
+    ],
+    "mira": -1,
+    "accion": "celebrar",
+    "lleva": "spray",
+    "expr": "laugh",
+    "cambios": [
+     {
+      "f": 655,
+      "expr": "shock",
+      "accion": "asustarse"
+     },
+     {
+      "f": 664,
+      "expr": "agony",
+      "accion": "orejas"
+     },
+     {
+      "f": 671,
+      "expr": "cry",
+      "accion": "llorar"
      }
     ]
    }
@@ -1236,11 +1843,18 @@
   "paso": 12,
   "quitarEfectos": true,
   "dof": {
-   "cInf": 10,
+   "cInf": 9,
    "foco": [
     0,
     2.2,
-    -1.1
+    -0.9
+   ],
+   "nitido": [
+    [
+     1.2,
+     2.9,
+     -2.6
+    ]
    ]
   },
   "zooms": [],
@@ -1248,28 +1862,29 @@
    {
     "u": 0,
     "pos": [
-     -2.3,
+     -2.35,
      2.2,
-     3.9
+     4.1
     ],
     "look": [
-     -1.72,
-     1.95,
+     -2.4,
+     1.86,
      -0.8
     ],
-    "fov": 48
+    "fov": 48,
+    "curva": "salida"
    },
    {
     "u": 0.32,
     "pos": [
-     -0.4,
-     2.3,
-     3.9
+     0.55,
+     2.45,
+     4.4
     ],
     "look": [
-     0.0,
+     0.36,
      2.1,
-     -1.3
+     -1.0
     ],
     "fov": 49,
     "curva": "salida"
@@ -1277,62 +1892,638 @@
    {
     "u": 1,
     "pos": [
-     0.05,
-     2.15,
-     3.6
+     0.35,
+     2.2,
+     4.0
     ],
     "look": [
-     0.0,
-     1.98,
-     -1.3
+     0.32,
+     1.9,
+     -1.0
     ],
     "fov": 48
    }
   ],
+  "efectos": [
+   {
+    "tipo": "polvo",
+    "f": 617,
+    "pos": [
+     -0.95,
+     0.05,
+     -0.65
+    ]
+   },
+   {
+    "tipo": "polvo",
+    "f": 617,
+    "pos": [
+     0.95,
+     0.05,
+     -0.65
+    ]
+   }
+  ],
   "actores": {
    "mozart": {
-    "x": 0,
-    "z": -2.35,
+    "x": -1.5,
+    "z": -2.5,
     "mira": 0,
-    "alzado": 1.42,
+    "alzado": 1.7,
+    "escala": 1.35,
     "accion": "violin",
+    "aura": 0.62,
     "expr": "evil",
+    "ruta": [
+     {
+      "f": 549,
+      "x": -1.6,
+      "z": -2.5,
+      "alzado": 0.82
+     },
+     {
+      "f": 589,
+      "x": -1.58,
+      "z": -2.5,
+      "alzado": 0.98
+     },
+     {
+      "f": 603,
+      "x": 1.24,
+      "z": -2.6,
+      "alzado": 0.98
+     },
+     {
+      "f": 687,
+      "x": 1.36,
+      "z": -2.5,
+      "alzado": 0.86
+     }
+    ],
     "cambios": [
+     {
+      "f": 575,
+      "expr": "grin"
+     },
+     {
+      "f": 595,
+      "expr": "evil"
+     },
      {
       "f": 616,
       "expr": "proud"
+     },
+     {
+      "f": 636,
+      "expr": "evil"
+     },
+     {
+      "f": 659,
+      "expr": "grin"
+     },
+     {
+      "f": 673,
+      "expr": "laugh"
      }
     ]
    }
   },
   "mas": [
    {
-    "personaje": "mozart",
-    "x": -1.75,
-    "z": -1.85,
-    "mira": 0,
-    "alzado": 1.42,
-    "accion": "violin",
-    "expr": "evil",
-    "cambios": [
+    "personaje": "flaco",
+    "x": -2.7,
+    "z": -0.6,
+    "alzado": 1.5,
+    "ruta": [
+     {
+      "f": 549,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 1.5,
+      "recto": true
+     },
+     {
+      "f": 572,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 1.5,
+      "recto": true
+     },
+     {
+      "f": 573,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 1.3346,
+      "recto": true
+     },
+     {
+      "f": 574,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 1.2052,
+      "recto": true
+     },
      {
       "f": 575,
-      "expr": "grin"
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 1.1076,
+      "recto": true
+     },
+     {
+      "f": 576,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 1.0379,
+      "recto": true
+     },
+     {
+      "f": 577,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 0.9921,
+      "recto": true
+     },
+     {
+      "f": 578,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 0.9662,
+      "recto": true
+     },
+     {
+      "f": 579,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 0.9561,
+      "recto": true
+     },
+     {
+      "f": 580,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 0.9579,
+      "recto": true
+     },
+     {
+      "f": 581,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 0.9675,
+      "recto": true
+     },
+     {
+      "f": 582,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 0.9809,
+      "recto": true
+     },
+     {
+      "f": 583,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 0.9942,
+      "recto": true
+     },
+     {
+      "f": 584,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 1.0032,
+      "recto": true
+     },
+     {
+      "f": 585,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 1.005,
+      "recto": true
+     },
+     {
+      "f": 586,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 1.005,
+      "recto": true
+     },
+     {
+      "f": 687,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 1.005,
+      "recto": true
+     }
+    ],
+    "mira": 1,
+    "accion": "quieto",
+    "lleva": "bolso",
+    "expr": "laugh",
+    "cambios": [
+     {
+      "f": 571,
+      "expr": "shock",
+      "accion": "asustarse"
+     },
+     {
+      "f": 578,
+      "expr": "agony",
+      "accion": "orejas"
      }
     ]
    },
    {
-    "personaje": "mozart",
-    "x": 1.75,
-    "z": -1.85,
-    "mira": 0,
-    "alzado": 1.42,
-    "accion": "violin",
-    "expr": "evil",
+    "personaje": "jefe",
+    "x": 0,
+    "z": -0.9,
+    "alzado": 1.5,
+    "ruta": [
+     {
+      "f": 549,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.5,
+      "recto": true
+     },
+     {
+      "f": 613,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.5,
+      "recto": true
+     },
+     {
+      "f": 614,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.3747,
+      "recto": true
+     },
+     {
+      "f": 615,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.2767,
+      "recto": true
+     },
+     {
+      "f": 616,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.2027,
+      "recto": true
+     },
+     {
+      "f": 617,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.15,
+      "recto": true
+     },
+     {
+      "f": 618,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.1153,
+      "recto": true
+     },
+     {
+      "f": 619,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.0956,
+      "recto": true
+     },
+     {
+      "f": 620,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.088,
+      "recto": true
+     },
+     {
+      "f": 621,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.0893,
+      "recto": true
+     },
+     {
+      "f": 622,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.0966,
+      "recto": true
+     },
+     {
+      "f": 623,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.1068,
+      "recto": true
+     },
+     {
+      "f": 624,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.1168,
+      "recto": true
+     },
+     {
+      "f": 625,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.1237,
+      "recto": true
+     },
+     {
+      "f": 626,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.125,
+      "recto": true
+     },
+     {
+      "f": 627,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.125,
+      "recto": true
+     },
+     {
+      "f": 687,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.125,
+      "recto": true
+     }
+    ],
+    "mira": 1,
+    "accion": "pelear",
+    "expr": "furious",
     "cambios": [
      {
+      "f": 612,
+      "expr": "shock",
+      "accion": "asustarse"
+     },
+     {
+      "f": 618,
+      "expr": "agony",
+      "accion": "orejas"
+     }
+    ]
+   },
+   {
+    "personaje": "peque",
+    "x": 2.7,
+    "z": -0.6,
+    "alzado": 1.5,
+    "ruta": [
+     {
+      "f": 549,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.5,
+      "recto": true
+     },
+     {
+      "f": 656,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.5,
+      "recto": true
+     },
+     {
+      "f": 657,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.3948,
+      "recto": true
+     },
+     {
+      "f": 658,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.3124,
+      "recto": true
+     },
+     {
       "f": 659,
-      "expr": "laugh"
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.2503,
+      "recto": true
+     },
+     {
+      "f": 660,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.206,
+      "recto": true
+     },
+     {
+      "f": 661,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.1768,
+      "recto": true
+     },
+     {
+      "f": 662,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.1603,
+      "recto": true
+     },
+     {
+      "f": 663,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.1539,
+      "recto": true
+     },
+     {
+      "f": 664,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.155,
+      "recto": true
+     },
+     {
+      "f": 665,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.1611,
+      "recto": true
+     },
+     {
+      "f": 666,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.1697,
+      "recto": true
+     },
+     {
+      "f": 667,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.1781,
+      "recto": true
+     },
+     {
+      "f": 668,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.1839,
+      "recto": true
+     },
+     {
+      "f": 669,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.185,
+      "recto": true
+     },
+     {
+      "f": 670,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.185,
+      "recto": true
+     },
+     {
+      "f": 672,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.185,
+      "recto": true
+     },
+     {
+      "f": 673,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.1048,
+      "recto": true
+     },
+     {
+      "f": 674,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.0421,
+      "recto": true
+     },
+     {
+      "f": 675,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.9948,
+      "recto": true
+     },
+     {
+      "f": 676,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.961,
+      "recto": true
+     },
+     {
+      "f": 677,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.9388,
+      "recto": true
+     },
+     {
+      "f": 678,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.9262,
+      "recto": true
+     },
+     {
+      "f": 679,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.9213,
+      "recto": true
+     },
+     {
+      "f": 680,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.9222,
+      "recto": true
+     },
+     {
+      "f": 681,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.9268,
+      "recto": true
+     },
+     {
+      "f": 682,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.9333,
+      "recto": true
+     },
+     {
+      "f": 683,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.9397,
+      "recto": true
+     },
+     {
+      "f": 684,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.9441,
+      "recto": true
+     },
+     {
+      "f": 685,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.945,
+      "recto": true
+     },
+     {
+      "f": 686,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.945,
+      "recto": true
+     },
+     {
+      "f": 687,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.945,
+      "recto": true
+     }
+    ],
+    "mira": -1,
+    "accion": "celebrar",
+    "lleva": "spray",
+    "expr": "laugh",
+    "cambios": [
+     {
+      "f": 655,
+      "expr": "shock",
+      "accion": "asustarse"
+     },
+     {
+      "f": 664,
+      "expr": "agony",
+      "accion": "orejas"
+     },
+     {
+      "f": 671,
+      "expr": "cry",
+      "accion": "llorar"
      }
     ]
    }
@@ -1344,11 +2535,18 @@
   "paso": 12,
   "quitarEfectos": true,
   "dof": {
-   "cInf": 10,
+   "cInf": 9,
    "foco": [
-    1.75,
+    2.7,
     2.2,
     -0.6
+   ],
+   "nitido": [
+    [
+     1.4,
+     2.9,
+     -2.5
+    ]
    ]
   },
   "zooms": [],
@@ -1356,27 +2554,27 @@
    {
     "u": 0,
     "pos": [
-     0.05,
-     2.15,
-     3.6
+     0.35,
+     2.2,
+     4.0
     ],
     "look": [
-     0.0,
-     1.98,
-     -1.3
+     0.32,
+     1.9,
+     -1.0
     ],
     "fov": 48
    },
    {
     "u": 0.28,
     "pos": [
-     1.6,
-     2.35,
-     4.2
+     2.0,
+     2.4,
+     4.6
     ],
     "look": [
-     1.73,
-     2.1,
+     2.36,
+     2.0,
      -0.8
     ],
     "fov": 49,
@@ -1385,29 +2583,115 @@
    {
     "u": 1,
     "pos": [
-     2.2,
-     2.2,
-     3.8
+     2.3,
+     2.1,
+     4.1
     ],
     "look": [
-     1.74,
-     1.92,
+     2.4,
+     1.72,
      -0.8
     ],
     "fov": 47
    }
   ],
+  "efectos": [
+   {
+    "tipo": "polvo",
+    "f": 660,
+    "pos": [
+     1.7500000000000002,
+     0.05,
+     -0.35
+    ]
+   },
+   {
+    "tipo": "polvo",
+    "f": 660,
+    "pos": [
+     3.6500000000000004,
+     0.05,
+     -0.35
+    ]
+   },
+   {
+    "tipo": "polvo",
+    "f": 676,
+    "pos": [
+     1.7500000000000002,
+     0.05,
+     -0.35
+    ]
+   },
+   {
+    "tipo": "polvo",
+    "f": 676,
+    "pos": [
+     3.6500000000000004,
+     0.05,
+     -0.35
+    ]
+   }
+  ],
   "actores": {
    "mozart": {
-    "x": 1.75,
-    "z": -1.85,
+    "x": -1.5,
+    "z": -2.5,
     "mira": 0,
-    "alzado": 1.42,
+    "alzado": 1.7,
+    "escala": 1.35,
     "accion": "violin",
+    "aura": 0.62,
     "expr": "evil",
+    "ruta": [
+     {
+      "f": 549,
+      "x": -1.6,
+      "z": -2.5,
+      "alzado": 0.82
+     },
+     {
+      "f": 589,
+      "x": -1.58,
+      "z": -2.5,
+      "alzado": 0.98
+     },
+     {
+      "f": 603,
+      "x": 1.24,
+      "z": -2.6,
+      "alzado": 0.98
+     },
+     {
+      "f": 687,
+      "x": 1.36,
+      "z": -2.5,
+      "alzado": 0.86
+     }
+    ],
     "cambios": [
      {
+      "f": 575,
+      "expr": "grin"
+     },
+     {
+      "f": 595,
+      "expr": "evil"
+     },
+     {
+      "f": 616,
+      "expr": "proud"
+     },
+     {
+      "f": 636,
+      "expr": "evil"
+     },
+     {
       "f": 659,
+      "expr": "grin"
+     },
+     {
+      "f": 673,
       "expr": "laugh"
      }
     ]
@@ -1415,32 +2699,540 @@
   },
   "mas": [
    {
-    "personaje": "mozart",
-    "x": -1.75,
-    "z": -1.85,
-    "mira": 0,
-    "alzado": 1.42,
-    "accion": "violin",
-    "expr": "evil",
-    "cambios": [
+    "personaje": "flaco",
+    "x": -2.7,
+    "z": -0.6,
+    "alzado": 1.5,
+    "ruta": [
+     {
+      "f": 549,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 1.5,
+      "recto": true
+     },
+     {
+      "f": 572,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 1.5,
+      "recto": true
+     },
+     {
+      "f": 573,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 1.3346,
+      "recto": true
+     },
+     {
+      "f": 574,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 1.2052,
+      "recto": true
+     },
      {
       "f": 575,
-      "expr": "grin"
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 1.1076,
+      "recto": true
+     },
+     {
+      "f": 576,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 1.0379,
+      "recto": true
+     },
+     {
+      "f": 577,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 0.9921,
+      "recto": true
+     },
+     {
+      "f": 578,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 0.9662,
+      "recto": true
+     },
+     {
+      "f": 579,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 0.9561,
+      "recto": true
+     },
+     {
+      "f": 580,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 0.9579,
+      "recto": true
+     },
+     {
+      "f": 581,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 0.9675,
+      "recto": true
+     },
+     {
+      "f": 582,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 0.9809,
+      "recto": true
+     },
+     {
+      "f": 583,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 0.9942,
+      "recto": true
+     },
+     {
+      "f": 584,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 1.0032,
+      "recto": true
+     },
+     {
+      "f": 585,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 1.005,
+      "recto": true
+     },
+     {
+      "f": 586,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 1.005,
+      "recto": true
+     },
+     {
+      "f": 687,
+      "x": -2.7,
+      "z": -0.6,
+      "alzado": 1.005,
+      "recto": true
+     }
+    ],
+    "mira": 1,
+    "accion": "quieto",
+    "lleva": "bolso",
+    "expr": "laugh",
+    "cambios": [
+     {
+      "f": 571,
+      "expr": "shock",
+      "accion": "asustarse"
+     },
+     {
+      "f": 578,
+      "expr": "agony",
+      "accion": "orejas"
      }
     ]
    },
    {
-    "personaje": "mozart",
+    "personaje": "jefe",
     "x": 0,
-    "z": -2.35,
-    "mira": 0,
-    "alzado": 1.42,
-    "accion": "violin",
-    "expr": "evil",
-    "cambios": [
+    "z": -0.9,
+    "alzado": 1.5,
+    "ruta": [
+     {
+      "f": 549,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.5,
+      "recto": true
+     },
+     {
+      "f": 613,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.5,
+      "recto": true
+     },
+     {
+      "f": 614,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.3747,
+      "recto": true
+     },
+     {
+      "f": 615,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.2767,
+      "recto": true
+     },
      {
       "f": 616,
-      "expr": "proud"
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.2027,
+      "recto": true
+     },
+     {
+      "f": 617,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.15,
+      "recto": true
+     },
+     {
+      "f": 618,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.1153,
+      "recto": true
+     },
+     {
+      "f": 619,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.0956,
+      "recto": true
+     },
+     {
+      "f": 620,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.088,
+      "recto": true
+     },
+     {
+      "f": 621,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.0893,
+      "recto": true
+     },
+     {
+      "f": 622,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.0966,
+      "recto": true
+     },
+     {
+      "f": 623,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.1068,
+      "recto": true
+     },
+     {
+      "f": 624,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.1168,
+      "recto": true
+     },
+     {
+      "f": 625,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.1237,
+      "recto": true
+     },
+     {
+      "f": 626,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.125,
+      "recto": true
+     },
+     {
+      "f": 627,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.125,
+      "recto": true
+     },
+     {
+      "f": 687,
+      "x": 0,
+      "z": -0.9,
+      "alzado": 1.125,
+      "recto": true
+     }
+    ],
+    "mira": 1,
+    "accion": "pelear",
+    "expr": "furious",
+    "cambios": [
+     {
+      "f": 612,
+      "expr": "shock",
+      "accion": "asustarse"
+     },
+     {
+      "f": 618,
+      "expr": "agony",
+      "accion": "orejas"
+     }
+    ]
+   },
+   {
+    "personaje": "peque",
+    "x": 2.7,
+    "z": -0.6,
+    "alzado": 1.5,
+    "ruta": [
+     {
+      "f": 549,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.5,
+      "recto": true
+     },
+     {
+      "f": 656,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.5,
+      "recto": true
+     },
+     {
+      "f": 657,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.3948,
+      "recto": true
+     },
+     {
+      "f": 658,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.3124,
+      "recto": true
+     },
+     {
+      "f": 659,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.2503,
+      "recto": true
+     },
+     {
+      "f": 660,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.206,
+      "recto": true
+     },
+     {
+      "f": 661,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.1768,
+      "recto": true
+     },
+     {
+      "f": 662,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.1603,
+      "recto": true
+     },
+     {
+      "f": 663,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.1539,
+      "recto": true
+     },
+     {
+      "f": 664,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.155,
+      "recto": true
+     },
+     {
+      "f": 665,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.1611,
+      "recto": true
+     },
+     {
+      "f": 666,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.1697,
+      "recto": true
+     },
+     {
+      "f": 667,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.1781,
+      "recto": true
+     },
+     {
+      "f": 668,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.1839,
+      "recto": true
+     },
+     {
+      "f": 669,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.185,
+      "recto": true
+     },
+     {
+      "f": 670,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.185,
+      "recto": true
+     },
+     {
+      "f": 672,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.185,
+      "recto": true
+     },
+     {
+      "f": 673,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.1048,
+      "recto": true
+     },
+     {
+      "f": 674,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 1.0421,
+      "recto": true
+     },
+     {
+      "f": 675,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.9948,
+      "recto": true
+     },
+     {
+      "f": 676,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.961,
+      "recto": true
+     },
+     {
+      "f": 677,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.9388,
+      "recto": true
+     },
+     {
+      "f": 678,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.9262,
+      "recto": true
+     },
+     {
+      "f": 679,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.9213,
+      "recto": true
+     },
+     {
+      "f": 680,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.9222,
+      "recto": true
+     },
+     {
+      "f": 681,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.9268,
+      "recto": true
+     },
+     {
+      "f": 682,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.9333,
+      "recto": true
+     },
+     {
+      "f": 683,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.9397,
+      "recto": true
+     },
+     {
+      "f": 684,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.9441,
+      "recto": true
+     },
+     {
+      "f": 685,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.945,
+      "recto": true
+     },
+     {
+      "f": 686,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.945,
+      "recto": true
+     },
+     {
+      "f": 687,
+      "x": 2.7,
+      "z": -0.6,
+      "alzado": 0.945,
+      "recto": true
+     }
+    ],
+    "mira": -1,
+    "accion": "celebrar",
+    "lleva": "spray",
+    "expr": "laugh",
+    "cambios": [
+     {
+      "f": 655,
+      "expr": "shock",
+      "accion": "asustarse"
+     },
+     {
+      "f": 664,
+      "expr": "agony",
+      "accion": "orejas"
+     },
+     {
+      "f": 671,
+      "expr": "cry",
+      "accion": "llorar"
      }
     ]
    }
@@ -1510,7 +3302,7 @@
     "z": 0.98,
     "asiento": 0.46,
     "mira": 0,
-    "accion": "sentado",
+    "accion": "sentado_cruzar",
     "expr": "confused",
     "cambios": [
      {
@@ -1532,7 +3324,7 @@
     "z": 0.36,
     "asiento": 0.46,
     "mira": 1,
-    "accion": "sentado",
+    "accion": "sentado_cruzar",
     "expr": "confused",
     "cambios": [
      {
@@ -1546,7 +3338,7 @@
     "z": 1.58,
     "asiento": 0.46,
     "mira": -1,
-    "accion": "sentado",
+    "accion": "sentado_cruzar",
     "expr": "angry",
     "cambios": [
      {
@@ -1617,7 +3409,7 @@
   ],
   "actores": {
    "jefe": {
-    "x": 0.0,
+    "x": -0.07,
     "z": 0.75,
     "mira": 0,
     "accion": "quieto",
@@ -1637,7 +3429,7 @@
     ]
    },
    "dama": {
-    "x": -0.8,
+    "x": -0.92,
     "z": 0.05,
     "mira": 1,
     "accion": "quieto",
@@ -1651,7 +3443,7 @@
     ]
    },
    "conde": {
-    "x": 0.82,
+    "x": 0.98,
     "z": 0.0,
     "mira": -1,
     "accion": "cruzar",
@@ -1660,7 +3452,7 @@
      {
       "f": 804,
       "expr": "angry",
-      "accion": "senalar"
+      "accion": "alto"
      }
     ]
    }
@@ -1673,7 +3465,14 @@
     "accion": "quieto",
     "lleva": "impertinentes",
     "expr": "stern",
-    "mira": 1
+    "mira": 1,
+    "semilla": 71,
+    "ropa": {
+     "jacket": "#3f8f5a",
+     "waist": "#f6dcc0",
+     "pants": "#d8d2e6",
+     "skin": "#f3c79e"
+    }
    },
    {
     "personaje": "dama",
@@ -1682,7 +3481,15 @@
     "accion": "quieto",
     "lleva": "impertinentes",
     "expr": "stern",
-    "mira": -1
+    "mira": -1,
+    "semilla": 43,
+    "ropa": {
+     "jacket": "#7fc4a8",
+     "dress": "#7fc4a8",
+     "trim": "#fff3d0",
+     "skin": "#d9a57c",
+     "mole": false
+    }
    },
    {
     "personaje": "dama",
@@ -1690,7 +3497,14 @@
     "z": -3.0,
     "accion": "quieto",
     "expr": "stern",
-    "mira": 1
+    "mira": 1,
+    "semilla": 57,
+    "ropa": {
+     "jacket": "#f0c24a",
+     "dress": "#f0c24a",
+     "trim": "#ffffff",
+     "skin": "#ffe2c2"
+    }
    },
    {
     "personaje": "conde",
@@ -1698,7 +3512,14 @@
     "z": -3.1,
     "accion": "quieto",
     "expr": "stern",
-    "mira": -1
+    "mira": -1,
+    "semilla": 29,
+    "ropa": {
+     "jacket": "#8a4fb8",
+     "waist": "#ffe9b8",
+     "frac": "#e7e2f4",
+     "skin": "#ffd9b8"
+    }
    },
    {
     "personaje": "mozart",
@@ -1715,6 +3536,9 @@
   "variante": 1,
   "entrada": "corte",
   "quitarEfectos": true,
+  "quitar": [
+   "leo"
+  ],
   "dof": {
    "cInf": 10,
    "foco": [
@@ -1816,7 +3640,7 @@
     ]
    },
    "ana": {
-    "x": 1.18,
+    "x": 1.2,
     "z": -0.1,
     "mira": -1,
     "accion": "quieto",
@@ -1825,19 +3649,6 @@
      {
       "f": 901,
       "expr": "bored"
-     }
-    ]
-   },
-   "leo": {
-    "x": 0.85,
-    "z": -1.15,
-    "mira": -1,
-    "accion": "quieto",
-    "expr": "confused",
-    "cambios": [
-     {
-      "f": 890,
-      "expr": "nervous"
      }
     ]
    }
@@ -1889,26 +3700,26 @@
   ],
   "actores": {
    "ana": {
-    "x": 0.55,
-    "z": 0.55,
-    "hastaX": 2.9,
+    "x": 1.22,
+    "z": 0.5,
+    "hastaX": 3.5,
     "hastaZ": -0.9,
     "mira": 1,
     "accion": "caminar",
     "expr": "nervous"
    },
    "leo": {
-    "x": -0.2,
-    "z": -0.1,
-    "hastaX": 2.3,
+    "x": 0.72,
+    "z": -0.25,
+    "hastaX": 2.95,
     "hastaZ": -1.2,
     "mira": 1,
     "accion": "caminar",
     "expr": "nervous"
    },
    "hijo": {
-    "x": -0.05,
-    "z": 1.35,
+    "x": -0.25,
+    "z": 1.3,
     "mira": 1,
     "accion": "asustarse",
     "expr": "shock",
@@ -1921,8 +3732,8 @@
     ]
    },
    "padre": {
-    "x": 0.86,
-    "z": -1.3,
+    "x": 0.66,
+    "z": -1.35,
     "mira": 0,
     "accion": "bailar",
     "expr": "laugh"
@@ -2822,8 +4633,8 @@
     ]
    },
    "flaco": {
-    "x": 1.0,
-    "z": 0.6,
+    "x": 1.16,
+    "z": 0.25,
     "mira": -1,
     "accion": "quieto",
     "expr": "grin",
@@ -2836,8 +4647,8 @@
     ]
    },
    "peque": {
-    "x": 0.42,
-    "z": 1.75,
+    "x": 0.56,
+    "z": 1.25,
     "mira": -1,
     "accion": "quieto",
     "expr": "laugh",
@@ -2846,6 +4657,20 @@
       "f": 1261,
       "expr": "scared",
       "accion": "asustarse"
+     }
+    ],
+    "ruta": [
+     {
+      "f": 1267,
+      "x": 0.56,
+      "z": 1.25,
+      "alzado": 0
+     },
+     {
+      "f": 1283,
+      "x": 1.9,
+      "z": 1.25,
+      "alzado": 0
      }
     ]
    }
