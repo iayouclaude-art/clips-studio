@@ -18,7 +18,7 @@ import { EscenaInserto } from './insertos';
 import { GRADE_OF, PRESETS, luzDe, solDeToma, type Luz } from './luz';
 import { crearMundo } from './mundos/lugares';
 import type { Mundo } from './mundos/base';
-import { parpadeo, poseDe, SE_MUEVE, SIN_CONTACTO } from './poses';
+import { parpadeo, parpadeoCara, poseDe, SE_MUEVE, SIN_CONTACTO } from './poses';
 import { dibujoGlobo } from './globos';
 import type { ActorToma, Efecto, Inserto, Personaje, Proyecto, Toma } from './tipos';
 
@@ -578,7 +578,13 @@ export class Motor {
       let miraC = a.mira;
       let lleva = a.lleva ?? 'nada';
       let f0 = t.a;
+      let cara = a.expr;
+      const caras: number[] = []; // cuadros en que cambia la cara: el parpadeo los tapa
       for (const c of a.cambios ?? []) {
+        if (c.expr && c.expr !== cara) {
+          cara = c.expr;
+          caras.push(c.f);
+        }
         if (c.f > f) continue;
         if (c.expr) expr = c.expr;
         if (c.lleva) lleva = c.lleva;
@@ -603,7 +609,7 @@ export class Motor {
       });
       const d = cam.position.distanceTo(new THREE.Vector3(x, alto * 0.8, z));
       const size = tier(d);
-      const blink = d < 25 ? parpadeo(f, ficha.semilla * 13 + ficha.n * 7) : 0;
+      const blink = d < 25 ? parpadeoCara(f, ficha.semilla * 13 + ficha.n * 7, caras) : 0;
       // el sudor no es un globo: son gotas que le resbalan por la cara (petición del 21-12-2026)
       const sudor = a.globo === 'sudor' ? Math.max(0, Math.round(((f - (a.globoF ?? t.a + 4)) / fps) * 1000) / 1000) : 0;
       const conSudor = sudor > 0 ? { sweat: sudor } : {};

@@ -29,6 +29,18 @@ export function parpadeo(f: number, semilla: number): number {
   return 0;
 }
 
+/** Parpadeo que tapa cada cambio de cara (medido en la referencia: «blinks cover expression swaps»): medio, cerrado con la
+ *  cara vieja, cerrado con la nueva y medio. Cerca de un cambio no hay parpadeo suelto, que se vería como un tembleque. */
+export function parpadeoCara(f: number, semilla: number, cambios: number[]): number {
+  let cerca = false;
+  for (const c of cambios) {
+    const k = f - c + 2;
+    if (k >= 0 && k < 4) return [0.5, 1, 1, 0.5][k];
+    if (Math.abs(f - c) < 10) cerca = true;
+  }
+  return cerca ? 0 : parpadeo(f, semilla);
+}
+
 export interface PoseCuadro {
   /** dibujar de perfil (bodySide) en vez de frente */
   perfil: boolean;
