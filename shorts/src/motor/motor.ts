@@ -9,7 +9,7 @@
 //  - la cifra importante va discreta arriba del cuadro (como Marks en Alex.tsx).
 // El mismo código sirve para la vista previa del navegador, la exportación a MP4 y el render de PC con Remotion.
 import * as THREE from 'three';
-import { BUILD, bodyFront, bodySide, fxBurst, fxPuff, fxResplandor, RESPLANDOR, fxSplash, fxStars, type ArmAngles, type FrontOpts, type Objeto, type Pen } from './skill/toon';
+import { BUILD, bodyFront, bodySide, fxBurst, fxPuff, fxNube, fxCascote, fxResplandor, RESPLANDOR, fxSplash, fxStars, type ArmAngles, type FrontOpts, type Objeto, type Pen } from './skill/toon';
 import { Actor, Fx, Pool, SU, blob, light2D, pideTarjeta, tier, type Stage } from './skill/troop';
 import { NOINK } from './skill/ink';
 import { CadenaSkill } from './post';
@@ -23,9 +23,11 @@ import { dibujoGlobo } from './globos';
 import type { ActorToma, Efecto, Inserto, Personaje, Proyecto, Toma } from './tipos';
 
 /** efectos planos de toon.ts: tamaño del lienzo, duración (cuadros), ancho en el mundo (m) y altura (× estatura) */
-const EFECTOS: Record<Efecto['tipo'], { cw: number; ch: number; dur: number; w: number; yk: number; y0?: number; loop?: boolean; soft?: boolean; draw: (p: Pen, t: number) => void }> = {
+const EFECTOS: Record<Efecto['tipo'], { cw: number; ch: number; dur: number; w: number; yk: number; y0?: number; loop?: boolean; soft?: boolean; tapa?: boolean; cae?: boolean; draw: (p: Pen, t: number, s: number) => void }> = {
   impacto: { cw: 500, ch: 500, dur: 9, w: 1.1, yk: 0.7, draw: (p, t) => fxBurst(p, t) },
   polvo: { cw: 300, ch: 300, dur: 14, w: 1.0, yk: 0, y0: 0.32, soft: true, draw: (p, t) => fxPuff(p, t) },
+  nube: { cw: 512, ch: 512, dur: 19, w: 1.0, yk: 0, y0: 0.34, tapa: true, draw: (p, t, s) => fxNube(p, t, s) },
+  cascote: { cw: 128, ch: 128, dur: 22, w: 0.16, yk: 0, tapa: true, cae: true, draw: (p, t, s) => fxCascote(p, t, s) },
   estrellas: { cw: 420, ch: 210, dur: 60, w: 0.75, yk: 1.02, loop: true, draw: (p, t) => fxStars(p, t) },
   chapuzon: { cw: 800, ch: 800, dur: 18, w: 1.8, yk: 0, y0: 0.8, draw: (p, t) => fxSplash(p, t) },
 };
@@ -426,6 +428,7 @@ export class Motor {
     g.fillRect(0, 0, W, H);
     // motas de luz (bokeh) que flotan despacio
     const n = 26;
+    const cielo = !interior && t.hora === 'dia'; // sobre un cielo azul liso parecen manchas del cristal: casi nada
     const sem = (t.a * 7919) % 1000;
     const hh = (k: number) => {
       const x = Math.sin((k + sem) * 127.1) * 43758.5453;
@@ -437,7 +440,7 @@ export class Motor {
       const vy = (0.0006 + 0.0012 * (1 - z)) * H;
       const x = (hh(k * 3 + 2) * 1.2 - 0.1) * W + Math.sin(f * 0.02 + k) * 18 * (H / 1920);
       const y = ((hh(k * 3 + 3) * H - f * vy) % (H * 1.1) + H * 1.1) % (H * 1.1) - H * 0.05;
-      const a = (0.06 + 0.16 * hh(k * 5 + 7)) * (0.7 + 0.3 * Math.sin(f * 0.08 + k * 2.1)) * (noche ? 0.8 : 1);
+      const a = (0.06 + 0.16 * hh(k * 5 + 7)) * (0.7 + 0.3 * Math.sin(f * 0.08 + k * 2.1)) * (noche ? 0.8 : cielo ? 0.35 : 1);
       const gr = g.createRadialGradient(x, y, 0, x, y, r);
       gr.addColorStop(0, `rgba(${tono[0]},${tono[1]},${tono[2]},${a})`);
       gr.addColorStop(0.55, `rgba(${tono[0]},${tono[1]},${tono[2]},${a * 0.55})`);
@@ -726,9 +729,19 @@ export class Motor {
       const q = Math.round(u * 120) / 120;
       // un poco delante del personaje (hacia la cámara) para que no lo tape su propia tarjeta
       const hacia = new THREE.Vector3(cam.position.x - base[0], 0, cam.position.z - base[2]).normalize().multiplyScalar(0.12);
+      // con velocidad: la nube sale con fuerza y se frena; el cascote hace su parábola y se queda en el suelo
+      const v = ef.vel ?? [0, 0, 0], w = ef.tam ?? D.w, sem = ef.sem ?? 0;
+      let s = k / fps, sube = 0;
+      if (D.cae) {
+        s = Math.min(s, (v[1] + Math.sqrt(v[1] * v[1] + 19.6 * Math.max(0, base[1] - 0.05))) / 9.8);
+        sube = v[1] * s - 4.9 * s * s;
+      } else {
+        s = (1 - Math.exp(-5 * s)) / 5;
+        sube = v[1] * s;
+      }
       st.fx.push({
-        key: `ef|${ef.tipo}|${q}`, cw: D.cw, ch: D.ch, draw: (pen) => D.draw(pen, q),
-        x: base[0] + hacia.x, y: base[1] + alto * D.yk + (D.y0 ?? 0), z: base[2] + hacia.z, w: D.w, h: (D.w * D.ch) / D.cw, soft: D.soft,
+        key: `ef|${ef.tipo}|${sem}|${q}`, cw: D.cw, ch: D.ch, draw: (pen) => D.draw(pen, q, sem),
+        x: base[0] + hacia.x + v[0] * s, y: base[1] + alto * D.yk + (D.y0 ?? 0) * (ef.tam ? w / D.w : 1) + sube, z: base[2] + hacia.z + v[2] * s, w, h: (w * D.ch) / D.cw, soft: D.soft, tapa: D.tapa,
       });
     }
 
@@ -756,7 +769,7 @@ export class Motor {
       while (esc.fxs.length <= fi) esc.fxs.push(new Fx(M.cast));
       const e = esc.fxs[fi++];
       e.r = pool.req(q.key, q.cw, q.ch, 1, q.draw);
-      e.use(!!q.soft);
+      e.use(!!q.soft, !!q.tapa);
       e.mesh.visible = true;
       e.mesh.position.set(q.x, q.y, q.z);
       if (q.flat) e.mesh.rotation.set(-Math.PI / 2, 0, q.rot ?? 0);

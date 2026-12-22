@@ -609,6 +609,8 @@ PINTA['roca'] = {PIEDRAP: ('#40363e', '#7a6e74', '#b4a8a4', '#ece2d6'), HOJA: ('
 PINTA['mata'] = {HOJA: ('#1f5a34', '#3a8a3c', '#74bc48', '#c4e870'), FLOR: ('#b03a5a', '#e0607c', '#ff9cb0', '#ffe4e0')}
 # cuánto aclara lo que mira arriba (copas y rocas del campo, más que las figuras)
 ARRIBA = {'pino': 0.24, 'pico': 0.16, 'terraza': 0.0, 'roca': 0.16, 'mata': 0.12}
+BARNIZ = {}  # brillos de cristal sobre una pieza plana ya horneada: función (x, y) en metros -> cuánto blanco (0 a 1)
+VETEADO = {}  # cuánto varía el color de un sitio a otro (0,045 si no se dice): menos en chapa pintada o plástico
 
 
 def ruido(p, k):
@@ -672,7 +674,7 @@ def pintar(pool, fn, v, esc):
     dn, _ = campo_par(pool, fn, v - n * 0.012 * esc)
     ar = np.clip((dn / (0.012 * esc) + 1) * 1.6, 0, 1)  # metiéndose 12 mm sigue cerca de fuera: es una arista
     q = (v[:, 0], v[:, 1], v[:, 2])
-    t = 0.74 - 0.92 * oc + 0.32 * ar + 0.045 * ruido(q, 23 / esc) + ARRIBA.get(fn, 0.10) * n[:, 1]
+    t = 0.74 - 0.92 * oc + 0.32 * ar + VETEADO.get(fn, 0.045) * ruido(q, 23 / esc) + ARRIBA.get(fn, 0.10) * n[:, 1]
     t = np.clip(t, 0, 1)
     col = np.zeros((len(v), 3))
     for k, cs in PINTA[fn].items():
@@ -968,6 +970,8 @@ for _m in (wei, tubo, londres):
     for _f in _m.FIG:
         PINTA[_f] = {k: tuple(v) for k, v in _m.COLOR.items()}
     ARRIBA.update(_m.ARRIBA)
+    VETEADO.update(getattr(_m, 'VETEADO', {}))
+    BARNIZ.update(getattr(_m, 'BARNIZ', {}))
 for _m in (tubo, londres):
     TEXTURA.update(_m.TEXTURA)
     PLANAS.update(_m.PLANAS)
@@ -991,6 +995,11 @@ if __name__ == '__main__':
         px = float(arg('--px', px))
         with Pool(4) as pool:
             im = hornear(pool, fn, esc, caja, px)
+        if fn in BARNIZ:
+            (x0, y0, _), (x1, y1, _) = caja
+            gx, gy = np.meshgrid(x0 + (np.arange(im.shape[1]) + 0.5) / im.shape[1] * (x1 - x0), y1 - (np.arange(im.shape[0]) + 0.5) / im.shape[0] * (y1 - y0))
+            a = np.clip(BARNIZ[fn](gx, gy), 0, 1)[..., None]
+            im = im * (1 - a) + np.array([1.0, 0.99, 0.96]) * a
         r = arg('--sal', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'esculturas', fn + '.jpg'))
         Image.fromarray(np.round(np.clip(im, 0, 1) * 255).astype(np.uint8)).save(r, quality=93, subsampling=0)
         print(r, im.shape[1], 'x', im.shape[0], os.path.getsize(r) // 1024, 'KB', f'{time.time() - t0:.0f} s')

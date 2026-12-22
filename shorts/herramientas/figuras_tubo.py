@@ -34,12 +34,32 @@ def azar(a, b=0.0, s=0.0):
     return q - np.floor(q)
 
 
+_ANCHO = [None]  # ancho del tramo de pared que se repite: las piezas se ajustan para que quepan enteras y casen al repetirse
+
+
+def repetible(ancho):
+    """la figura es un tramo de pared que se pone uno al lado de otro: que no se note la junta (salían ladrillos de dos colores)"""
+    def deco(fn):
+        def f(p):
+            _ANCHO[0] = ancho
+            try:
+                return fn(p)
+            finally:
+                _ANCHO[0] = None
+        f.__name__, f.__doc__ = fn.__name__, fn.__doc__
+        return f
+    return deco
+
+
 def losetas(u, v, w, h, des=0.5):
     """azulejos o ladrillos: distancia de cada punto al borde de su pieza y un número al azar por pieza"""
+    n = max(1, round(_ANCHO[0] / w)) if _ANCHO[0] else 0
+    if n:
+        w = _ANCHO[0] / n
     fila = np.floor(v / h)
     uu = u / w + (fila % 2) * des
     c = np.floor(uu)
-    return np.minimum((0.5 - np.abs(uu - c - 0.5)) * w, (0.5 - np.abs(v / h - fila - 0.5)) * h), azar(c, fila)
+    return np.minimum((0.5 - np.abs(uu - c - 0.5)) * w, (0.5 - np.abs(v / h - fila - 0.5)) * h), azar(c % n if n else c, fila)
 
 
 _TXT = {}
@@ -100,7 +120,8 @@ def azulejo(R, u, v, dentro, w=0.15, h=0.075, junta=0.004, alto=0.012, tonos=(CR
 
 def ladrillo(R, u, v, dentro, base=0.0):
     d, r = losetas(u, v, 0.225, 0.075)
-    q = base + 0.016 * np.sqrt(ss(0, 0.012, d - 0.005)) + 0.003 * np.sin(u * 91 + r * 40) * np.sin(v * 113 + r * 20)
+    k = 2 * np.pi / _ANCHO[0] * round(91 * _ANCHO[0] / 2 / np.pi) if _ANCHO[0] else 91
+    q = base + 0.016 * np.sqrt(ss(0, 0.012, d - 0.005)) + 0.003 * np.sin(u * k + r * 40) * np.sin(v * 113 + r * 20)
     z = dentro < 0
     R.h = np.where(z, q, R.h).astype(F)
     R.m = np.where(z, np.where(d > 0.005, tres(None, r, LADR, LADR2, LADR3), JUNTA), R.m).astype(np.int8)
@@ -450,6 +471,7 @@ def _dado(R, x, y):
     R.capa(np.abs(y - 1.545) - 0.045, 0.07, BRONCE, 0.04)
 
 
+@repetible(2.4)
 def murohall(p):
     x, y, z = p
     R = Relieve(x.shape, LADR)
@@ -466,6 +488,7 @@ def murohall(p):
     return talla(R, z, 0.0 * x - 1)
 
 
+@repetible(2.4)
 def ventanal(p):
     """el mismo muro con un ventanal de hierro: 2.4 de ancho"""
     x, y, z = p

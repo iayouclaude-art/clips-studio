@@ -69,28 +69,30 @@ export class Actor {
   bind() { const t = this.r?.tex; if (t) this.mat.map = t; }
 }
 export class Fx {
-  mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; soft: THREE.MeshBasicMaterial; blob: THREE.MeshBasicMaterial; r: Req | null = null;
+  mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; soft: THREE.MeshBasicMaterial; tapa: THREE.MeshBasicMaterial; blob: THREE.MeshBasicMaterial; r: Req | null = null;
   constructor(parent: THREE.Object3D) {
     this.mat = new THREE.MeshBasicMaterial({ map: blank, alphaTest: 0.5, side: THREE.DoubleSide });
+    // [generador] borde suave pero tapando de verdad lo de detrás: con `soft` el contorno del mundo se veía por encima de las nubes de polvo
+    this.tapa = new THREE.MeshBasicMaterial({ map: blank, transparent: true, alphaTest: 0.35, side: THREE.DoubleSide });
     this.soft = new THREE.MeshBasicMaterial({ map: blank, transparent: true, depthWrite: false, side: THREE.DoubleSide });
     this.blob = blobMaterial(blank);
     this.mesh = new THREE.Mesh(CARD, this.mat);
     this.mesh.visible = false; this.mesh.layers.set(NOINK);
     parent.add(this.mesh);
   }
-  use(soft: boolean) { this.mesh.material = soft ? this.soft : this.mat; }
+  use(soft: boolean, tapa = false) { this.mesh.material = tapa ? this.tapa : soft ? this.soft : this.mat; }
   bind() {
     const t = this.r?.tex;
     if (!t) return;
     if (this.r!.key.includes("|blob|")) {
       if (t.generateMipmaps) { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.needsUpdate = true; }
       this.blob.map = t; this.mesh.material = this.blob; this.mesh.renderOrder = 0.5;
-    } else { this.mat.map = t; this.soft.map = t; this.mesh.renderOrder = 0; }
+    } else { this.mat.map = t; this.soft.map = t; this.tapa.map = t; this.mesh.renderOrder = 0; }
   }
 }
 
 export type Place = { key: string; draw: (p: Pen) => void; x: number; y: number; z: number; scale?: number; mirror?: boolean; wide?: boolean; size: [number, number, number] };
-export type FxPlace = { key: string; cw: number; ch: number; draw: (p: Pen) => void; x: number; y: number; z: number; w: number; h: number; flat?: boolean; rot?: number; soft?: boolean; lean?: number };
+export type FxPlace = { key: string; cw: number; ch: number; draw: (p: Pen) => void; x: number; y: number; z: number; w: number; h: number; flat?: boolean; rot?: number; soft?: boolean; tapa?: boolean; lean?: number };
 export type Stage = { places: Place[]; fx: FxPlace[] };
 
 /** drawing resolution by distance: [canvas w, h, scale from the 600 x 1000 design] */

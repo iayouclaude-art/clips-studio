@@ -358,6 +358,12 @@ function cartel(k: number, esc = 1): THREE.Group {
   const G = new THREE.Group();
   ponerEscultura(G, 'marco', 0, 0, 0, 1, 0, { luz: 0.55, brillo: '#8a6a34', pulido: 30 });
   plano(G, 1.0, 1.5, lam('cartelM' + k, () => ({ map: CARTEL(k) })), 0, 0, 0.012);
+  // listón dorado por dentro: tapa la junta de los dos colores del marco, que de cerca parecía papel rasgado
+  for (const [w, h, x, y] of [[1.064, 0.034, 0, 0.765], [1.064, 0.034, 0, -0.765], [0.034, 1.5, 0.515, 0], [0.034, 1.5, -0.515, 0]]) {
+    const b = mesh(new THREE.BoxGeometry(w, h, 0.052), col('#f0b63a'), false);
+    b.position.set(x, y, 0.045);
+    G.add(b);
+  }
   G.scale.setScalar(esc);
   return G;
 }
@@ -584,6 +590,8 @@ const NOTA = (k: number) =>
 /** alto máximo de una nota en pantalla (parte del cuadro): las que venían hacia la cámara llegaban a tapar la imagen entera
  *  (fallo del 22-12-2026). Y a menos de 2,4 m de la cámara se encogen hasta desaparecer */
 const NOTA_MAX = 0.075;
+/** hacia dónde sale cada nota del abanico (grados): dos seguidas nunca van hacia el mismo lado */
+const RUMBOS = [25, 205, 300, 155, 340, 238, 95];
 /** chorro de notas: nacen en `o`, avanzan hacia `d` (metros en total) ondulando y desaparecen. Con `arco`, suben (o bajan)
  *  al final del camino y no desde el principio: así salen por debajo de una visera sin cortarse con ella. Con `abanico`
  *  [lado, arriba, abajo, giro], cada nota sale en su dirección alrededor de la bocina (metros a cada lado; `giro` = hacia dónde
@@ -612,8 +620,9 @@ export function notas(M: Mundo, de: P3 | ((nace: number) => P3), d: P3, n: numbe
       let ly = 0;
       let lz = 0;
       if (abanico) {
-        const fi = ((i * 0.618 + hh(1, seed)) % 1) * 2 * PI; // repartidas por igual alrededor, sin que dos seguidas vayan juntas
-        const r = s ** 0.75;
+        // cada una a su lado y nacidas ya en el borde del cono: naciendo todas en el centro se veía un montón de notas pegadas
+        const fi = ((RUMBOS[i % RUMBOS.length] + 16 * (hh(i, seed) - 0.5)) * PI) / 180;
+        const r = 0.15 + 0.85 * s ** 1.05;
         lx = Math.cos(fi) * abanico[0] * r * Math.cos(abanico[3]);
         lz = -Math.cos(fi) * abanico[0] * r * Math.sin(abanico[3]);
         ly = Math.sin(fi) * (Math.sin(fi) > 0 ? abanico[1] : abanico[2]) * r;
@@ -623,7 +632,7 @@ export function notas(M: Mundo, de: P3 | ((nace: number) => P3), d: P3, n: numbe
       m.position.y += ly;
       m.position.z += lz;
       const lejos = m.position.distanceTo(cam.position);
-      const k = Math.min(tam * (abanico ? uno(s * 3.2) : 0.3 + 0.7 * uno(s * 4)) * uno((1 - s) * 5), NOTA_MAX * alto * lejos) * uno((lejos - 1.4) / 1.0);
+      const k = Math.min(tam * (abanico ? uno(s * 5) : 0.3 + 0.7 * uno(s * 4)) * uno((1 - s) * 5), NOTA_MAX * alto * lejos) * uno((lejos - 1.4) / 1.0);
       if (k < 0.004) {
         m.visible = false;
         return;
@@ -633,14 +642,45 @@ export function notas(M: Mundo, de: P3 | ((nace: number) => P3), d: P3, n: numbe
     });
   });
 }
-/** anillos de sonido que salen de la bocina */
+/** onda de sonido: trazo claro de grosor desigual, como hecho a mano, con resplandor a los lados (el aro liso de antes
+ *  parecía una arandela transparente, 22-12-2026) */
+const ONDA = () =>
+  ctex('onda', 1536, 1536, (g) => {
+    const C = 768;
+    const r0 = C * 0.86;
+    const q = g.createRadialGradient(C, C, r0 - 100, C, C, r0 + 100);
+    q.addColorStop(0, 'rgba(255,206,84,0)');
+    q.addColorStop(0.3, 'rgba(255,214,98,0.16)');
+    q.addColorStop(0.5, 'rgba(255,226,130,0.72)');
+    q.addColorStop(0.7, 'rgba(255,214,98,0.16)');
+    q.addColorStop(1, 'rgba(255,206,84,0)');
+    g.fillStyle = q;
+    g.beginPath();
+    g.arc(C, C, r0 + 100, 0, 2 * PI);
+    g.fill();
+    const n = 720;
+    g.fillStyle = '#fffdf2';
+    g.beginPath();
+    for (const lado of [1, -1])
+      for (let i = 0; i <= n; i++) {
+        const a = (lado * i * 2 * PI) / n;
+        const w = 13 + 7 * Math.sin(3 * a + 0.7) + 3 * Math.sin(7 * a + 2);
+        const x = C + Math.cos(a) * (r0 + lado * w);
+        const y = C + Math.sin(a) * (r0 + lado * w);
+        if (i) g.lineTo(x, y);
+        else g.moveTo(x, y);
+      }
+    g.fill();
+  });
+/** ondas de sonido que salen de la bocina */
 function ondas(M: Mundo, o: P3, d: P3, seed: number, desde = -1, r1 = 1.0) {
   const D = new THREE.Vector3(...d);
   const L = D.length();
-  const mat = new THREE.MeshBasicMaterial({ color: '#fff2b8', transparent: true, opacity: 0.6, depthWrite: false });
-  const an = [0, 1, 2].map(() => {
-    const m = new THREE.Mesh(new THREE.TorusGeometry(1, 0.028, 6, 40), mat.clone());
+  const mat = new THREE.MeshBasicMaterial({ map: ONDA(), transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide });
+  const an = [0, 1, 2].map((i) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(2 / 0.86, 2 / 0.86), mat.clone());
     m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), D.clone().normalize());
+    m.rotateZ(i * 2.1 + seed);
     m.layers.set(NOINK);
     M.root.add(m);
     return m;
@@ -652,7 +692,7 @@ function ondas(M: Mundo, o: P3, d: P3, seed: number, desde = -1, r1 = 1.0) {
       m.visible = t > desde;
       m.position.set(o[0] + (d[0] / L) * s * L * 0.6, o[1] + (d[1] / L) * s * L * 0.6, o[2] + (d[2] / L) * s * L * 0.6);
       m.scale.setScalar(0.3 + (r1 - 0.3) * s);
-      m.material.opacity = 0.62 * (1 - s) ** 1.4;
+      m.material.opacity = 0.95 * (1 - s) ** 1.3;
     });
   });
 }
@@ -810,7 +850,7 @@ export function tubo(M: Mundo, v: number, noche: boolean) {
     b.position.set(XV, 0.62, z + (yaw ? -0.02 : 0.02));
     b.rotation.y = yaw;
     R.add(b);
-    const a = mesh(new THREE.TorusGeometry(1.75, 0.12, 8, 44), col('#2f6a4e'), false);
+    const a = mesh(new THREE.TorusGeometry(1.75, 0.12, 10, 120), col('#2f6a4e'), false);
     a.position.copy(b.position);
     R.add(a);
   }
@@ -885,7 +925,7 @@ function arcada(R: THREE.Object3D, z: number, fondo = 9) {
   ponerEscultura(R, 'rondelelm', 0, 1.62, z - fondo + 0.08, 1.05, 0, { luz: 0.8, propia: 0.2, brillo: '#5a5a60', pulido: 50 });
   halo(R, 0, 2.4, z - fondo + 1.4, '#ffe2a4', 3.4, 0.5);
   const piedra = col('#efe4c8');
-  const aro = mesh(new THREE.TorusGeometry(r + 0.09, 0.1, 12, 44, PI), piedra);
+  const aro = mesh(new THREE.TorusGeometry(r + 0.09, 0.1, 12, 96, PI), piedra);
   aro.position.set(0, j, z + 0.04);
   R.add(aro);
   for (const s of [-1, 1]) {
@@ -1033,8 +1073,10 @@ export function vestibulo(M: Mundo, v: number, noche: boolean) {
   poner(R, cartel(1), 3.6, 1.95, VB + 0.06);
   if (!roto) ponerEscultura(R, 'papelera', VX - 0.5, 0, 2.4, 1, 0, COSA);
   // reloj colgado en medio
-  if (v !== 3) ponerEscultura(R, 'relojest', 0, 3.02, -0.9, 1.1, 0, { luz: 0.55, brillo: '#6a5a3a', pulido: 30 });
-  barra(R, [0, 3.7, v === 3 ? -3.4 : -0.9], [0, VH, v === 3 ? -3.4 : -0.9], 0.028, viga);
+  if (v !== 3) {
+    ponerEscultura(R, 'relojest', 0, 3.22, -0.9, 1.1, 0, { luz: 0.55, brillo: '#6a5a3a', pulido: 30 });
+    barra(R, [0, 3.7, -0.9], [0, VH, -0.9], 0.028, viga);
+  }
   for (const { p, yaw } of ALTAVOCES) {
     const a = ponerEscultura(R, 'altavoz', p[0], p[1], p[2], 1.12, yaw, { luz: 0.5, brillo: '#5a5a60', pulido: 30 });
     a.rotation.order = 'YXZ';
@@ -1064,7 +1106,7 @@ export function vestibulo(M: Mundo, v: number, noche: boolean) {
     ALTAVOCES.forEach(({ p, yaw }, i) => {
       const d: P3 = [Math.sin(yaw) * 0.42 + 0, -0.1, Math.cos(yaw) * 0.42];
       const o: P3 = [p[0] + d[0], p[1] + d[1], p[2] + d[2]];
-      notas(M, o, [Math.sin(yaw) * 1.3, -0.1, Math.cos(yaw) * 1.3], 9, 11 + i * 3, { periodo: 2.8, tam: 0.36, ancho: 0.12, abanico: [1.9, 0.75, 1.25, yaw] });
+      notas(M, o, [Math.sin(yaw) * 1.3, -0.1, Math.cos(yaw) * 1.3], 10, 11 + i * 3, { periodo: 2.8, tam: 0.36, ancho: 0.08, abanico: [1.5, 0.75, 1.25, yaw] });
       ondas(M, o, [Math.sin(yaw), -0.16, Math.cos(yaw)], i);
     });
   }
@@ -1076,9 +1118,8 @@ export function vestibulo(M: Mundo, v: number, noche: boolean) {
     a.rotation.x = 0.2;
     M.anim.push((t) => a.scale.setScalar(1.2 * (1 + 0.035 * Math.max(0, Math.sin(t * PI * 4.4)) ** 2)));
     const o: P3 = [ax - 0.42, ay - 0.1, az];
-    notas(M, o, [-1.7, 0.12, 1.25], 7, 71, { periodo: 2.4, tam: 0.3, ancho: 0.16 });
-    notas(M, o, [-1.7, 0.12, -1.25], 7, 83, { periodo: 2.4, tam: 0.3, ancho: 0.16 });
-    ondas(M, o, [-1, -0.2, 0], 4, -1, 0.95);
+    notas(M, o, [-0.7, 0.05, 0], 7, 71, { periodo: 2.8, tam: 0.3, ancho: 0.06, abanico: [1.5, 0.6, 0.42, -PI / 2] });
+    ondas(M, o, [-1, -0.2, 0], 4, -1, 0.78); // más grandes se cruzaban con las cabezas del banco
     for (const [c, z] of [[4, -0.42], [2, 2.42]] as const) poner(R, cartel(c), VX - 0.06, 2.15, z, -PI / 2);
   }
   if (v === 3) pilares(M);
@@ -1131,13 +1172,41 @@ const GRIETA = () =>
     g.lineWidth = 5;
     g.stroke();
   });
+/** la cara de la moneda: canto con puntitos, aro y el signo de la libra en relieve (lisa, de cerca parecía una mancha amarilla) */
+const LIBRA = () =>
+  ctex('libra', 256, 256, (g) => {
+    const aro = (r: number, c: string) => {
+      g.fillStyle = c;
+      g.beginPath();
+      g.arc(128, 128, r, 0, PI * 2);
+      g.fill();
+    };
+    aro(128, '#8f5a10');
+    aro(121, '#ffd453');
+    g.fillStyle = '#b87a16';
+    for (let i = 0; i < 30; i++) {
+      g.beginPath();
+      g.arc(128 + 107 * Math.cos((i / 30) * PI * 2), 128 + 107 * Math.sin((i / 30) * PI * 2), 5, 0, PI * 2);
+      g.fill();
+    }
+    aro(95, '#b87a16');
+    aro(88, '#ffc22e');
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = '900 150px "Work Sans", "DejaVu Sans", sans-serif';
+    for (const [d, c] of [[5, '#fff0a8'], [-4, '#8f5a10'], [0, '#b87a16']] as const) {
+      g.fillStyle = c;
+      g.fillText('£', 128 - d, 136 - d);
+    }
+  });
 /** la máquina aporreada: cada mazazo (el último cae en «smashed») la agrieta, la sacude, la tuerce y le saca un chorro de
  *  monedas del agujero y del cajetín. El mazo toca 1,3 cuadros después de la palabra: antes de eso la máquina no se mueve */
 export const MAZAZOS = [dice('smashed') - 17.45 / FPS, dice('smashed') + 1.3 / FPS];
 function rota(M: Mundo, m: THREE.Object3D) {
   m.rotation.order = 'YXZ';
   const n = 72;
-  const mon = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.06, 0.06, 0.018, 16), col('#ffc93a'), n);
+  const cara = lam('moneda_libra', () => ({ map: LIBRA() }));
+  const mon = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.06, 0.06, 0.018, 28), [col('#d9971f'), cara, cara], n);
   mon.castShadow = true;
   mon.frustumCulled = false;
   M.root.add(mon);
@@ -1210,7 +1279,7 @@ function pilares(M: Mundo) {
     ponerEscultura(G, 'tambor', 0, PILAR_H - 3, 0, 1, 0.3, { luz: 0.5, brillo: '#4a4a40', pulido: 50 });
     const m = ponerEscultura(G, p.img, 0, PILAR_H - 0.66, 0.66, 0.72, 0, { luz: 0.6, propia: 0.08, brillo: '#6a5a3a', pulido: 40 });
     // aro de latón en el suelo por donde baja
-    const a = mesh(new THREE.TorusGeometry(0.66, 0.055, 10, 48).rotateX(PI / 2), col('#d8a63e'));
+    const a = mesh(new THREE.TorusGeometry(0.66, 0.055, 10, 128).rotateX(PI / 2), col('#d8a63e'));
     a.position.set(p.x, 0.03, p.z);
     R.add(a);
     M.anim.push((t) => {
@@ -1354,7 +1423,7 @@ export function calleElm(M: Mundo, v: number, noche: boolean) {
       a.rotation.order = 'YXZ';
       a.rotation.x = 0.1;
       const o: P3 = [s * 1.64, 2.27, ZF + 0.42];
-      notas(M, o, [s * 0.5, 0.1, 2.0], 8, s < 0 ? 3 : 8, { tam: 0.3, periodo: 2.4, ancho: 0.1, abanico: [1.0, 0.3, 0.7, 0] });
+      notas(M, o, [s * 0.5, 0.1, 2.0], 7, s < 0 ? 3 : 8, { tam: 0.3, periodo: 2.4, ancho: 0.07, abanico: [1.0, 0.3, 0.7, 0] });
       ondas(M, o, [0, -0.1, 0.7], s + 1, -1, 0.5);
     }
   }
@@ -1691,68 +1760,115 @@ export function escalera(M: Mundo, v: number, noche: boolean) {
 const FRESCO = () =>
   ctex('frescoViena', 1536, 1536, (g) => {
     const W = 1536;
-    const q = g.createRadialGradient(W / 2, W / 2, 60, W / 2, W / 2, W * 0.72);
-    q.addColorStop(0, '#fff2cf');
-    q.addColorStop(0.35, '#a9d8f2');
-    q.addColorStop(1, '#4f93d2');
+    const C = W / 2;
+    const q = g.createRadialGradient(C, C, 40, C, C, W * 0.5);
+    q.addColorStop(0, '#fff6d6');
+    q.addColorStop(0.3, '#cfe8f2');
+    q.addColorStop(0.62, '#8cc6ea');
+    q.addColorStop(1, '#4a8fd0');
     g.fillStyle = q;
     g.fillRect(0, 0, W, W);
-    for (let i = 0; i < 150; i++) { // nubes rosadas en corro
-      const a = hh(i, 5) * 6.3;
-      const d = W * (0.24 + 0.24 * hh(i, 6));
-      const x = W / 2 + Math.cos(a) * d;
-      const y = W / 2 + Math.sin(a) * d;
-      const s = 40 + hh(i, 7) * 90;
-      g.fillStyle = ['rgba(255,255,255,0.55)', 'rgba(255,214,206,0.55)', 'rgba(255,238,214,0.6)', 'rgba(214,186,214,0.35)'][i % 4];
+    // rayos de luz que salen del centro
+    const lz = g.createRadialGradient(C, C, 60, C, C, W * 0.44);
+    lz.addColorStop(0, 'rgba(255,240,190,0.85)');
+    lz.addColorStop(1, 'rgba(255,240,190,0)');
+    g.fillStyle = lz;
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * 2 * PI + 0.1 * hh(i, 11);
+      const b = 0.07 + 0.05 * hh(i, 12);
       g.beginPath();
-      g.ellipse(x, y, s, s * 0.62, a, 0, 7);
+      g.moveTo(C, C);
+      g.arc(C, C, W * 0.44, a - b, a + b);
+      g.closePath();
       g.fill();
     }
-    // marco dorado ovalado con hojas
-    for (const [d, w, c] of [[0.455, 64, '#a8762a'], [0.455, 46, '#e8b84a'], [0.455, 14, '#fff0b8']] as const) {
+    // corros de nubes de bulto, con la copa hacia la luz del centro: primero las lejanas y encima las del borde
+    const BULTOS = [[-1.05, 0.12, 0.4], [-0.55, -0.2, 0.52], [0.02, -0.4, 0.62], [0.58, -0.18, 0.5], [1.05, 0.12, 0.38], [0.42, 0.2, 0.5], [-0.42, 0.2, 0.5]] as const;
+    const nube = (d: number, a: number, s: number, k: number) => {
+      g.save();
+      g.translate(C + Math.cos(a) * d, C + Math.sin(a) * d);
+      g.rotate(a - PI / 2);
+      const capa = (mas: number, sube: number, c: string) => {
+        g.fillStyle = c;
+        g.beginPath();
+        BULTOS.forEach(([u, v, r], i) => {
+          const rr = Math.max(1, r * (0.86 + 0.3 * hh(i, k)) * s + mas);
+          g.moveTo(u * s + rr, v * s - sube * s);
+          g.arc(u * s, v * s - sube * s, rr, 0, 2 * PI);
+        });
+        g.fill();
+      };
+      capa(5, 0, '#8d6f98');
+      capa(0, 0, '#d9b2c8');
+      capa(-0.1 * s, 0.08, '#ffdccf');
+      capa(-0.24 * s, 0.17, '#fffaf0');
+      g.restore();
+    };
+    for (const [n, d, s0, s1, k] of [[7, 0.255, 44, 18, 21], [11, 0.335, 72, 26, 22], [15, 0.425, 104, 34, 23]] as const)
+      for (let i = 0; i < n; i++) nube(W * d * (1 + 0.05 * (hh(i, k + 9) - 0.5)), ((i + 0.5 * (hh(i, k) - 0.5)) / n) * 2 * PI + k, s0 + s1 * hh(i, k + 5), k * 40 + i);
+    // sombra que echa el marco sobre el cielo
+    g.strokeStyle = 'rgba(70,40,80,0.28)';
+    g.lineWidth = 34;
+    g.beginPath();
+    g.arc(C, C, W * 0.428, 0, 2 * PI);
+    g.stroke();
+    // marco dorado redondo
+    for (const [w, c] of [[70, '#8a5a1e'], [60, '#d99f35'], [40, '#f0c257'], [12, '#fff0b8']] as const) {
       g.strokeStyle = c;
       g.lineWidth = w;
       g.beginPath();
-      g.arc(W / 2, W / 2, W * d, 0, 7);
+      g.arc(C, C, W * 0.455, 0, 2 * PI);
       g.stroke();
     }
+    // el yeso de alrededor, con el hueco redondo. OJO: `arc(…, 0, 7, true)` NO da la vuelta entera (se quedaba en 41 grados
+    // menos y el techo salía cortado en diagonal, 22-12-2026): vuelta exacta y «evenodd»
     g.fillStyle = '#f4ead6';
     g.beginPath();
     g.rect(0, 0, W, W);
-    g.arc(W / 2, W / 2, W * 0.478, 0, 7, true);
-    g.fill();
-    for (let i = 0; i < 40; i++) {
+    g.moveTo(C + W * 0.478, C);
+    g.arc(C, C, W * 0.478, 0, 2 * PI);
+    g.closePath();
+    g.fill('evenodd');
+    // hojas talladas a lo largo del marco
+    for (let i = 0; i < 36; i++) {
       g.save();
-      g.translate(W / 2, W / 2);
-      g.rotate((i / 40) * 2 * PI);
-      g.fillStyle = '#fff0b8';
-      g.beginPath();
-      g.ellipse(0, -W * 0.455, 26, 13, 0.5, 0, 7);
-      g.fill();
+      g.translate(C, C);
+      g.rotate((i / 36) * 2 * PI);
+      for (const [rx, ry, c] of [[36, 17, '#9a6a22'], [30, 12, '#fbe39a']] as const) {
+        g.fillStyle = c;
+        g.beginPath();
+        g.ellipse(0, -W * 0.455, rx, ry, 0.5, 0, 7);
+        g.fill();
+      }
       g.restore();
     }
+    // rocallas en las cuatro esquinas
     for (const [x, y, r] of [[0, 0, 0], [W, 0, 1], [W, W, 2], [0, W, 3]] as const) {
       g.save();
       g.translate(x, y);
       g.rotate((r * PI) / 2);
-      g.strokeStyle = '#d8a23a';
-      g.lineWidth = 20;
       g.lineCap = 'round';
-      for (const k of [0, 1]) {
-        g.save();
-        if (k) g.transform(0, 1, 1, 0, 0, 0);
-        g.beginPath();
-        g.moveTo(40, 40);
-        g.bezierCurveTo(190, 50, 230, 120, 170, 170);
-        g.bezierCurveTo(130, 190, 110, 150, 140, 132);
-        g.stroke();
-        g.restore();
+      for (const [w, c] of [[26, '#a8762a'], [16, '#eec057']] as const) {
+        g.strokeStyle = c;
+        g.lineWidth = w;
+        for (const k of [0, 1]) {
+          g.save();
+          if (k) g.transform(0, 1, 1, 0, 0, 0);
+          g.beginPath();
+          g.moveTo(44, 44);
+          g.bezierCurveTo(190, 50, 230, 120, 170, 170);
+          g.bezierCurveTo(130, 190, 110, 150, 140, 132);
+          g.stroke();
+          g.restore();
+        }
       }
       g.restore();
     }
-    g.strokeStyle = '#d8a23a';
-    g.lineWidth = 26;
-    g.strokeRect(13, 13, W - 26, W - 26);
+    for (const [w, c] of [[30, '#a8762a'], [22, '#e8b84a']] as const) {
+      g.strokeStyle = c;
+      g.lineWidth = w;
+      g.strokeRect(13, 13, W - 26, W - 26);
+    }
   });
 export function viena(M: Mundo, v: number, noche: boolean) {
   void v;

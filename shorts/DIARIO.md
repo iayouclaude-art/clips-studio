@@ -245,6 +245,10 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
        `_n.jpg`). Con `--dir out/<video>/tex` se hornean aparte y se copian al final a `public/esculturas/`. Tardan de 4 a
        55 s cada una. Hace falta `xatlas`: `/opt/voz/venv/bin/pip install xatlas` (contenedor nuevo).
      - Una figura nueva se apunta en `TEXTURA`: 640–800 si se ve de cerca, 240–420 si es de fondo.
+   - **Ajustes de las piezas horneadas (22-12-2026):** en el `figuras_*.py` de cada una, `VETEADO = {'bus': 0.010}` baja las manchas
+     del pintado a mano (chapa, plástico: con el normal parecían sucios); `@repetible(ancho)` delante de una pared que se repite hace
+     que la última pieza case con la primera (si no, a cada tramo sale una fila de ladrillos de dos colores); `BARNIZ` pinta encima de
+     una pieza plana ya horneada un brillo transparente (el del espejo, tallado, parecían dos palos apoyados en la pared).
    - **Girar un plano entero (22-12-2026):** si tres planos seguidos en el mismo sitio enseñan el mismo fondo de frente, girar la
      cámara, los actores y el foco juntos alrededor de un punto (`gira(id, Q, grados, z0)` en los retoques de Mozart): la composición queda
      igual y el fondo cambia y se ve en diagonal, como en la referencia. Al girar aparecen cosas que nadie había mirado:
@@ -309,6 +313,13 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
       4 cm antes, y que la moldura monte 1 cm sobre lo que tapa.
     - Escalones, bordillos y suelos: lo que se hunde en el suelo lleva debajo una caja oscura; si no, se ve el cielo por la junta.
     - Texturas: `python -I herramientas/densidad.py public/esculturas/*.glb` dice qué pieza tiene menos detalle que el resto.
+    - **Nada de manchas planas transparentes**: círculos grises de polvo, aros lisos de sonido, nubes de óvalos pegados. Es lo primero que se
+      ve barato. El polvo de un golpe se hace con los efectos `nube` (nube de dibujo con contorno y tres tonos) y `cascote`
+      (trocitos que saltan y caen), no con `polvo`; las ondas de un altavoz, con `ondas()` (trazo de luz de grosor desigual).
+    - Lo que sale de un sitio (notas, chispas) sale repartido, cada uno hacia su lado (`abanico` en `notas()`), nunca en montón.
+    - Todo lo redondo que se ve de cerca lleva 96–180 lados: con 40 se le notan las esquinas.
+    - Mirar también los techos y las cosas colgadas: un fresco cortado en diagonal, una varilla que no sujetaba nada, un reloj que
+      tapaba una letra del cartel.
     - **Nadie repetido**: en una multitud no puede haber dos iguales juntos (se nota enseguida); variar ropa, pelo y altura.
     - Lo que está vacío arriba o al fondo se llena con algo del sitio (al final de las escaleras del metro, su letrero).
 
@@ -447,6 +458,9 @@ Desde el 13-12-2026 el usuario sube los vídeos a @clumsycenturies. No se public
 - **«Está bugeado» (Mozart v1, 22-12-2026).** Se dio por bueno mirando hojas pequeñas. Tenía puntos negros que parpadeaban, tres
   grafiteros iguales, el cristal del autobús pixelado, letras y manos encima de caras, y una música de sintetizador con 4 silencios,
   3 cortes a tijera y notas que resbalaban. Por eso existen el punto 18 de «Plan y escenas» y las tres revisiones del sonido.
+- Vuelta entera al dibujar en lienzo: `arc(x, y, r, 0, 2 * Math.PI)`. Con `arc(…, 0, 7, true)` (al revés y con 7) falta un trozo de
+  41 grados y lo que se rellena sale cortado en línea recta (techo del salón de Viena). Un hueco redondo, con `fill('evenodd')`.
+- El pelo largo de frente son dos mechones a los lados (`hairBack` en `toon.ts`): de una pieza asomaba bajo la barbilla y parecía una barba.
 - Un ambiente grabado nunca se alarga poniéndolo al revés (los grillos parecen un fallo electrónico): `bucle()` lo repite con fundido.
 - A un tren o a un autobús no se le quitan los agudos: se convierte en un bote de spray.
 - Dos efectos importantes no van uno encima de otro: el estruendo de las monedas se apaga antes de que suene el reloj.

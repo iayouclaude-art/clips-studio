@@ -160,12 +160,16 @@ export interface Inserto {
 
 /** efecto 2D plano dentro de la escena (dibujos fx* de toon.ts) */
 export interface Efecto {
-  tipo: 'impacto' | 'polvo' | 'estrellas' | 'chapuzon';
+  tipo: 'impacto' | 'polvo' | 'nube' | 'cascote' | 'estrellas' | 'chapuzon';
   /** cuadro absoluto en que empieza */
   f: number;
   /** personaje sobre el que sale (cabeza para impacto/estrellas, pies para polvo) o punto fijo */
   personaje?: string;
   pos?: V3;
+  /** nube y cascote: con qué velocidad sale (m/s; la nube se frena, el cascote cae), tamaño (m) y semilla del dibujo */
+  vel?: V3;
+  tam?: number;
+  sem?: number;
 }
 
 export interface Toma {

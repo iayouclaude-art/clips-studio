@@ -673,9 +673,18 @@ const hairBack = (p: Pen, o: Outfit, H: Blob, cx: number, hc: number, light: num
   if (o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap" && o.hat !== "beanie" && o.hat !== "cowboy" && o.hat !== "beret") return;
   const col = o.hair, u = (2 * H.a) / 100;
   if (o.hairStyle === "long") {
-    const B: Blob = { ...H, a: H.a * 1.12, b: H.b * 1.55, nTop: 2, nBot: 3.2, egg: 0.08, asym: 0, seed: H.seed + 31 };
-    const bp = blobPts(cx - (side ? 14 * u : 0), hc + 0.42 * H.b, B);
-    p.shadedFill(bp, col, mul(col, SH_FELT), light, B.a);
+    // de frente, dos mechones que caen a los lados y dejan ver el cuello y el vestido; de perfil, por la espalda. Antes era un
+    // bloque entero que asomaba por debajo de la barbilla y parecía una barba (22-12-2026)
+    const lado: P2[] = [[0.62, -0.98], [1.06, -0.52], [1.19, 0.2], [1.23, 0.9], [1.17, 1.46], [0.95, 1.8], [0.72, 1.62], [0.6, 1.2], [0.5, 0.74]];
+    const N: P2[] = side
+      ? [[0.12, -1.09], [0.6, -0.9], [0.3, 0.1], [0.0, 0.9], [-0.16, 1.45], [-0.56, 1.84], [-1.04, 1.64], [-1.26, 1.0], [-1.2, 0.1], [-1.02, -0.6], [-0.5, -1.0]]
+      : [[0, -1.1], ...lado, [0, 0.5], ...lado.map(([x, y]): P2 => [-x, y]).reverse()];
+    const bp = suave(N.map(([x, y]): P2 => [cx + x * H.a, hc + y * H.b]), true, 6);
+    p.shadedFill(bp, col, mul(col, SH_FELT), light, H.a * 1.2);
+    p.clip(bp, () => {
+      for (const [x0, x1, w] of side ? [[-0.95, -0.98, 2.6], [-0.6, -0.62, 2]] : [[-1.04, -0.96, 2.6], [-0.84, -0.82, 1.8], [1.04, 0.96, 2.6], [0.84, 0.82, 1.8]])
+        conAlfa(p, 0.55, () => pincel(p, curve([cx + x0 * H.a, hc + 0.1 * H.b], [cx + (x0 + x1) * 0.52 * H.a, hc + 0.9 * H.b], [cx + x1 * H.a, hc + 1.6 * H.b]), w * u, 0.6 * u, mix(col, "#b98a6a", 0.4)));
+    });
     p.inkRing(bp, ow * 0.85, thick);
   } else {
     const tx = side ? cx - 0.95 * H.a : cx + 0.9 * H.a, ty = hc - 0.2 * H.b;
@@ -2430,6 +2439,45 @@ export const fxPuff = (p: Pen, t: number) => {
     const a = rad(160 + i * 55), d = 40 + 70 * t, r = (34 + 20 * (i % 2)) * (1 - 0.6 * t);
     p.ell(150 + d * Math.cos(a), 180 + d * 0.45 * Math.sin(a), r, r * 0.8, `rgba(238,225,205,${(1 - t).toFixed(3)})`, 0);
   }
+};
+
+/** [generador] nube de polvo de dibujo animado (512 x 512, el suelo a 430): bollos con contorno, luz arriba y sombra abajo.
+ *  Crece de golpe y se deshace encogiendo bollo a bollo, no por transparencia (los círculos grises de fxPuff parecían un
+ *  fallo). t 0..1; s = semilla, para que no haya dos iguales */
+export const fxNube = (p: Pen, t: number, s = 0) => {
+  const g = p.g;
+  const h = (i: number, k: number) => { const v = Math.sin(i * 127.1 + k * 311.7 + s * 74.7) * 43758.5453; return v - Math.floor(v); };
+  const suave = (x: number) => { const q = Math.min(1, Math.max(0, x)); return q * q * (3 - 2 * q); };
+  const crece = 1 - (1 - Math.min(1, t / 0.24)) ** 3;
+  const L: P2[] = [], R: number[] = [];
+  const pon = (x: number, y: number, r: number, t0: number) => {
+    const q = r * (0.35 + 0.65 * crece) * (1 - suave((t - t0) / (0.99 - t0)));
+    if (q > 13) { L.push([256 + x * (0.45 + 0.55 * crece + 0.35 * t), 336 + y * (0.45 + 0.55 * crece + 0.3 * t) - 46 * t]); R.push(q); }
+  };
+  pon(-118, 40, 50 + 12 * h(1, 1), 0.34 + 0.2 * h(1, 2));
+  pon(120, 42, 46 + 14 * h(2, 1), 0.3 + 0.2 * h(2, 2));
+  for (let i = 0; i < 5; i++) {
+    const a = rad(196 + 37 * i + 16 * (h(i, 5) - 0.5)), d = 92 + 26 * h(i, 6);
+    pon(d * Math.cos(a), d * Math.sin(a) * 0.95, 52 + 26 * h(i, 7), 0.3 + 0.3 * h(i, 8));
+  }
+  pon(0, 8, 104, 0.26);
+  const bola = (dx: number, dy: number, k: number, mas: number) => {
+    g.beginPath();
+    L.forEach(([x, y], i) => { const r = R[i] * k + mas; g.moveTo(x + dx * R[i] + r, y + dy * R[i]); g.arc(x + dx * R[i], y + dy * R[i], r, 0, Math.PI * 2); });
+  };
+  bola(0, 0, 1, 9); g.fillStyle = INK; g.fill();
+  bola(0, 0, 1, 0); g.fillStyle = "#c7a878"; g.fill();
+  g.save(); g.clip();
+  bola(-0.08, -0.2, 0.94, 0); g.fillStyle = "#f3e2bd"; g.fill();
+  bola(-0.2, -0.36, 0.66, 0); g.fillStyle = "#fff6df"; g.fill();
+  g.restore();
+};
+/** [generador] cascote que salta (128 x 128): trocito de azulejo con contorno, dando vueltas */
+export const fxCascote = (p: Pen, t: number, s = 0) => {
+  const h = (k: number) => { const v = Math.sin(s * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const k = 1 - Math.max(0, (t - 0.72) / 0.28), a0 = h(1) * 6.28 + (h(2) - 0.5) * 22 * Math.min(t, 0.6), n = 5;
+  const P2s: P2[] = Array.from({ length: n }, (_, i) => { const a = a0 + (i / n) * Math.PI * 2, r = (20 + 32 * h(i + 3)) * k; return [64 + r * Math.cos(a), 64 + r * Math.sin(a)]; });
+  if (k > 0.1) p.poly(P2s, ["#f0e4c4", "#2f8f5e", "#e8d3a4"][Math.floor(h(9) * 3)], 11);
 };
 
 /** circling stars on a 420 x 210 canvas */

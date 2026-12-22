@@ -9,6 +9,8 @@ from figuras_tubo import (AMAR, AZUL, BLANCO, BRONCE, CELESTE, COLOR, CORTEZA, C
 from figuras_wei import Relieve
 
 ARRIBA = {'platano': 0.2, 'bus': 0.12}
+BARNIZ = {}  # brillos transparentes que se pintan encima de una pieza plana ya horneada: función (x, y) -> cuánto blanco
+VETEADO = {'bus': 0.010}  # la chapa va lisa: con el pintado «a mano» normal (0,045) la trasera al sol parecía manchada
 
 
 def placa(P, d2, z, z0, g, m, k=0.004):
@@ -308,10 +310,35 @@ def bus(p):
         placa(P, rect(z, y, 0, 0.66 + 0.09 * k, 0.62, 0.045, 0.02), t, 0.0, 0.035, METAL)
     P.mas(cajar(p, (4.18, 0.50, 0), (0.10, 0.09, 1.12), 0.05), NEGRO, 0.02)
     placa(P, rect(z, y, 0, 0.50, 0.55, 0.12, 0.01), t, 0.09, 0.012, AMAR)
-    # faros de atrás
+    # la trasera, que se ve de lleno cuando el autobús se va: dos ventanas con gente, el cartel de la línea, luces, matrícula y parachoques
+    a = -x - 4.2
+    for yy, h, gente in ((3.28, 0.76, ((-0.46, 1), (0.40, 0))), (1.74, 0.80, ((-0.30, 2), (0.46, 1)))):
+        q = rect(z, y, 0, yy, 1.70, h, 0.12)
+        placa(P, np.abs(q) - 0.038, a, 0.008, 0.022, NEGRO)
+        placa(P, q, a, -0.004, 0.012, LUZ, 0.001)
+        for c, t in gente:
+            u, w2 = z - c, y - yy + 0.10
+            g = np.minimum(np.hypot(u, w2 * 0.95) - 0.14, rect(z, y, c, yy - 0.42, 0.42, 0.42, 0.12))
+            if t == 0:  # gorra
+                g = np.minimum(g, np.maximum(np.hypot(u, w2 - 0.04) - 0.16, 0.04 - w2))
+            elif t == 1:  # moño
+                g = np.minimum(g, np.hypot(u, w2 - 0.17) - 0.07)
+            else:  # bombín
+                g = np.minimum(g, np.minimum(np.maximum(np.hypot(u, w2 - 0.06) - 0.135, 0.07 - w2), np.maximum(np.abs(w2 - 0.08) - 0.016, np.abs(u) - 0.20)))
+            placa(P, np.maximum(g, q + 0.03), a, 0.002, 0.012, PIZARRA, 0.001)
+        for c, d, g2 in ((-0.60, 0.0, 0.030), (-0.60, 0.11, 0.012), (0.26, 0.0, 0.030), (0.26, 0.11, 0.012)):
+            placa(P, np.maximum(np.abs((z - c - d) * 0.82 - (y - yy) * 0.57) - g2, q + 0.05), a, 0.006, 0.010, BLANCO, 0.0008)
+        placa(P, np.maximum(np.abs(z) - 0.030, q), a, 0.008, 0.018, NEGRO, 0.001)
+    placa(P, rect(z, y, 0, 2.52, 1.34, 0.36, 0.05), a, 0.0, 0.03, NEGRO)
+    placa(P, texto(z, y, '25 ELM PARK', 0, 2.52, 0.155), a, 0.02, 0.022, AMAR, 0.001)
+    placa(P, rect(z, y, 0, 0.96, 0.92, 0.23, 0.03), a, 0.0, 0.022, NEGRO)
+    placa(P, rect(z, y, 0, 0.96, 0.87, 0.18, 0.02), a, 0.01, 0.022, AMAR, 0.001)
+    placa(P, texto(z, y, 'K525 MOZ', 0, 0.96, 0.115), a, 0.02, 0.02, NEGRO, 0.001)  # K. 525: la Pequeña serenata nocturna
     for s in (-1, 1):
-        placa(P, rect(z, y, s * 0.95, 0.95, 0.16, 0.42, 0.04), -x - 4.2, 0.0, 0.03, NARANJA)
-    placa(P, rect(z, y, 0, 3.28, 1.5, 0.62, 0.10), -x - 4.2, 0.0, 0.02, LUZ)
+        placa(P, rect(z, y, s * 0.80, 0.96, 0.20, 0.60, 0.06), a, 0.0, 0.03, NEGRO)
+        for k, m in enumerate((NARANJA, ROJO, BLANCO)):
+            placa(P, np.hypot(z - s * 0.80, y - 1.14 + 0.18 * k) - 0.074, a, 0.02, 0.026, m, 0.002)
+    P.mas(cajar(p, (-4.18, 0.50, 0), (0.10, 0.09, 1.12), 0.05), NEGRO, 0.02)
     # ruedas y sus arcos
     for c in (-2.55, 3.18):
         r = np.hypot(x - c, y - 0.50)
@@ -839,6 +866,17 @@ def _rocalla(R, x, y, cx, cy, k, sx=1, sy=1, alto=0.05, m=ORO):
 VIE_W, VIE_H = 3.2, 6.0
 
 
+def _cristal(x, y):
+    """brillo del espejo del salón: dos franjas en diagonal, de borde a borde y casi transparentes (tallado en relieve
+    parecían dos palos blancos apoyados en la pared, 22-12-2026)"""
+    c = VIE_W / 2
+    ax = np.abs(x - c)
+    esp = np.where(y > 3.55, np.hypot(ax, y - 3.55) - 0.82, np.maximum(ax - 0.82, 1.25 - y))
+    t = (x - c) * 0.866 - (y - 2.75) * 0.5
+    franja = lambda a, b: ss(-0.004, 0.004, t - a) * ss(-0.004, 0.004, b - t)  # noqa: E731
+    return (0.34 * franja(-0.44, -0.04) + 0.24 * franja(0.05, 0.15)) * (0.35 + 0.65 * ss(1.3, 4.1, y)) * ss(-0.016, -0.024, esp)
+
+
 def muroviena(p):
     """panel del salón: 3.2 x 6.0 m; marfil y oro, espejo con arco, candelabros y pilastras"""
     x, y, z = p
@@ -887,8 +925,6 @@ def muroviena(p):
         R.capa(np.maximum(segm2(x, y, (c + a, 3.42 + 0.5 * a * a), (c + a * 0.3, 3.24)) - 0.012, esp + 0.03), 0.022, ORO, 0.006)
         R.capa(np.maximum(np.hypot(x - c - a, (y - 3.49 - 0.5 * a * a) * 0.6) - 0.030, esp + 0.03), 0.026, LUZ, 0.01)
     R.capa(np.maximum(np.abs(x - c) - 0.010, np.maximum(3.24 - y, esp + 0.02)), 0.022, ORO, 0.006)
-    for s0, w0 in ((-0.42, 0.05), (-0.28, 0.02)):  # brillo del cristal
-        R.capa(np.maximum(np.maximum(segm2(x, y, (c + s0 - 0.12, 1.5), (c + s0 + 0.42, 4.1)) - w0, esp + 0.05), 0 * x - 1), 0.028, BLANCO, 0.004)
     # copete de rocalla sobre el arco y remates a los lados
     _rocalla(R, x, y, c - 0.33, 4.46, 0.78, -1, 1, 0.10)
     _rocalla(R, x, y, c + 0.33, 4.46, 0.78, 1, 1, 0.10)
@@ -1428,6 +1464,7 @@ PARTES = {
 TEXTURA = {'chimenea': 240, 'marquesina': 240, 'toldo': 300, 'bus': 300, 'cabina': 380, 'buzon': 420, 'farolalon': 360, 'platano': 190, 'mesaof': 480, 'equipo': 760, 'altavozg': 520, 'monitores': 440, 'archivador': 420,
            'peldano': 420, 'balaustra': 360, 'luzesc': 420, 'arana': 360, 'columnav': 260, 'cortinav': 240, 'sillav': 420, 'sofa': 380, 'boombox': 640, 'bolaespejos': 560, 'mesafiesta': 520, 'globos': 340, 'banderines': 420,
            'puertacasa': 420, 'lampapie': 420}
+BARNIZ['muroviena'] = _cristal
 PLANAS = {
     'estacion': (((-4.8, 0, -0.03), (4.8, 5.8, 0.18)), 0.0032),
     'casas': (((0, 0, -0.03), (7.2, 8.4, 0.18)), 0.0036),

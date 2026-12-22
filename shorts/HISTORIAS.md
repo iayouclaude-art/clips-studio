@@ -67,6 +67,8 @@ Cada día se hace la primera historia **pendiente**.
    Arranque con la receta del carro (el guardia lleva 200 años muerto). Lugares nuevos esculpidos: andén del metro, vestíbulo
    con taquilla, calle de la estación de día y de noche, despacho del jefe, escaleras mecánicas, salón de Viena y fiesta en casa.
    Personajes nuevos: Mozart fantasma con gorra de guardia, la banda, el jefe de estación, el padre fiestero y el tenor.
+   **v2 (22-12-2026)**, porque el usuario vio fallos («está bugeado»): música con orquesta grabada, efectos de verdad, sin puntos
+   negros ni rendijas, y rehechos la escena de los pilares (bolso, puño, spray), los altavoces, el autobús y el salón de Viena.
 
 Rechazadas por el usuario (no se hacen): The Great Emu War (Australia, 1932); Why Casino Dice Are See-Through (19-12-2026,
 pidió otro tema «más interesante»).
