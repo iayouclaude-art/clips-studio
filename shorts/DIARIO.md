@@ -324,6 +324,9 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
       morro). Mirar de cerca cada animal y cada objeto que venga de otro vídeo.
     - **Puños, cuellos y volantes**: formas cerradas con su contorno entero, que se abren hacia la mano; con `band` quedan cajas
       sueltas sin raya en dos lados. Mirarlos en el primer y en el último cuadro, que es donde el personaje sale más grande.
+    - **Adornos repetidos de una fachada** (piedras del remate, ventanas): repartidos entre las columnas, nunca cortados por ellas.
+      Para cambiar solo un trozo de una talla plana no hace falta hornearla entera: `hornear()` con una caja pequeña y pegar el trozo.
+    - Las notas que salen de un altavoz nacen ya separadas de él: pegadas al cono, la tinta del borde les cruza por encima.
     - Mirar también los techos y las cosas colgadas: un fresco cortado en diagonal, una varilla que no sujetaba nada, un reloj que
       tapaba una letra del cartel.
     - **Nadie repetido**: en una multitud no puede haber dos iguales juntos (se nota enseguida); variar ropa, pelo y altura.
