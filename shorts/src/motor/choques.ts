@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { Pen } from './skill/toon';
 import { SU } from './skill/troop';
 import { NOINK } from './skill/ink';
+import { CARD_H, CARD_W, PADX, PADY } from './skill/cardshade';
 
 export interface Tarjeta {
   key: string;
@@ -33,8 +34,11 @@ export interface Choque {
 }
 
 const ESC = 0.5;
-const MW = 300;
-const MH = 500;
+// el lienzo de la máscara lleva el mismo margen que las tarjetas (cardshade.ts); (OX, OY) = los pies dentro de él
+const MW = CARD_W * ESC;
+const MH = CARD_H * ESC;
+const OX = 300 + PADX;
+const OY = 975 + PADY;
 /** debajo de esta altura son los pies en el suelo, no un choque */
 const PIES = 0.09;
 
@@ -66,6 +70,9 @@ export class Choques {
   readonly caras: Cara[] = [];
   /** cuánto lava un resplandor (halo de una lámpara) la cara de alguien que está detrás de él: 0..1 por cuadro */
   readonly lavados = new Map<string, { f: number; k: number }[]>();
+  /** dibujos que tocan el borde de su lienzo (margen incluido): salen cortados en línea recta (la pluma de la dama, 22-12-2026) */
+  readonly bordes: { toma: string; f: number; personaje: string; lado: string; n: number }[] = [];
+  private bordesDe = new Map<string, [number, number][]>();
   private mascaras = new Map<string, Uint8Array>();
   private carasDe = new Map<string, [number, number, number, number] | null>();
   /** ¿la tapa una columna u otra pieza? Se mira cada 4 cuadros (un rayo por cara) y se guarda */
@@ -87,21 +94,32 @@ export class Choques {
       const g = this.g;
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.clearRect(0, 0, MW, MH);
-      g.setTransform(ESC, 0, 0, ESC, 0, 0);
+      g.setTransform(ESC, 0, 0, ESC, PADX * ESC, PADY * ESC);
       const pen = new Pen(g);
       t.draw(pen);
       const c = pen.cara;
-      this.carasDe.set(t.key, c && [(c[0] / ESC - 300) * SU, (975 - c[1] / ESC) * SU, (c[2] / ESC) * SU, (c[3] / ESC) * SU]);
+      this.carasDe.set(t.key, c && [(c[0] / ESC - OX) * SU, (OY - c[1] / ESC) * SU, (c[2] / ESC) * SU, (c[3] / ESC) * SU]);
       const d = g.getImageData(0, 0, MW, MH).data;
       m = new Uint8Array(MW * MH);
       for (let i = 0; i < m.length; i++) m[i] = d[i * 4 + 3] > 128 ? 1 : 0;
+      const bo: [number, number][] = [];
+      for (let u = 0; u < MW; u++) {
+        if (m[u]) bo.push([u, 0]);
+        if (m[(MH - 1) * MW + u]) bo.push([u, MH - 1]);
+      }
+      for (let v = 1; v < MH - 1; v++) {
+        if (m[v * MW]) bo.push([0, v]);
+        if (m[v * MW + MW - 1]) bo.push([MW - 1, v]);
+      }
       if (this.mascaras.size > 600) {
+        this.bordesDe.clear();
         this.mascaras.clear();
         const q = this.carasDe.get(t.key)!;
         this.carasDe.clear();
         this.carasDe.set(t.key, q);
       }
       this.mascaras.set(t.key, m);
+      this.bordesDe.set(t.key, bo);
     }
     return m;
   }
@@ -141,8 +159,8 @@ export class Choques {
     for (const { t, ks, inv, c } of T) {
       const mk = this.mascara(t);
       const dentro = (x: number, y: number) => {
-        const u = Math.round((x / SU + 300) * ESC);
-        const v = Math.round((975 - y / SU) * ESC);
+        const u = Math.round((x / SU + OX) * ESC);
+        const v = Math.round((OY - y / SU) * ESC);
         return u >= 0 && u < MW && v >= 0 && v < MH && mk[v * MW + u] === 1;
       };
       // ¿sale cortado por la orilla del cuadro? (los pies fuera por abajo son un primer plano, no cuentan)
@@ -152,14 +170,19 @@ export class Choques {
         const w = E[3] * x + E[7] * y + E[15];
         return w > 0 && Math.abs((E[0] * x + E[4] * y + E[12]) / w) <= 1 && Math.abs((E[1] * x + E[5] * y + E[13]) / w) <= 1;
       };
+      const bo = (this.bordesDe.get(t.key) ?? []).filter(([u, v]) => enCuadro((u / ESC - OX) * SU, (OY - v / ESC) * SU));
+      if (bo.length > 2) {
+        const [u, v] = bo[0];
+        this.bordes.push({ toma, f, personaje: quien(t), n: bo.length, lado: v === 0 ? 'arriba' : v === MH - 1 ? 'abajo' : u === 0 ? 'la izquierda' : 'la derecha' });
+      }
       let tot = 0;
       let lado = 0;
       let arriba = 0;
       for (let v = 0; v < MH; v += 6) {
         for (let u = 0; u < MW; u += 6) {
           if (!mk[v * MW + u]) continue;
-          const x = (u / ESC - 300) * SU;
-          const y = (975 - v / ESC) * SU;
+          const x = (u / ESC - OX) * SU;
+          const y = (OY - v / ESC) * SU;
           const w = E[3] * x + E[7] * y + E[15];
           if (w <= 0) continue;
           tot++;
@@ -263,14 +286,14 @@ export class Choques {
         for (let v = 0; v < MH; v += 5) {
           for (let u = 0; u < MW; u += 5) {
             if (!ma[v * MW + u]) continue;
-            const x = (u / ESC - 300) * SU;
-            const y = (975 - v / ESC) * SU;
+            const x = (u / ESC - OX) * SU;
+            const y = (OY - v / ESC) * SU;
             if (y < PIES) continue;
             if (Math.abs(AB[2] * x + AB[6] * y + AB[14]) > 0.05) continue;
             const X = AB[0] * x + AB[4] * y + AB[12];
             const Y = AB[1] * x + AB[5] * y + AB[13];
-            const U = Math.round((X / SU + 300) * ESC);
-            const V = Math.round((975 - Y / SU) * ESC);
+            const U = Math.round((X / SU + OX) * ESC);
+            const V = Math.round((OY - Y / SU) * ESC);
             if (U >= 0 && U < MW && V >= 0 && V < MH && mb[V * MW + U]) px++;
           }
         }
@@ -305,8 +328,8 @@ export class Choques {
         const b = P.clone().applyMatrix4(o.inv);
         const k = a.z / (a.z - b.z);
         if (!(k > 0 && k < 1)) continue;
-        const u = Math.round(((a.x + (b.x - a.x) * k) / SU + 300) * ESC);
-        const v = Math.round((975 - (a.y + (b.y - a.y) * k) / SU) * ESC);
+        const u = Math.round(((a.x + (b.x - a.x) * k) / SU + OX) * ESC);
+        const v = Math.round((OY - (a.y + (b.y - a.y) * k) / SU) * ESC);
         const mk = this.mascara(o.t);
         if (u >= 0 && u < MW && v >= 0 && v < MH && mk[v * MW + u]) {
           vistos--;
@@ -384,6 +407,21 @@ export class Choques {
     return [...G].map(([k, l]) => {
       const p = l.reduce((a, b) => (b.lado + b.arriba > a.lado + a.arriba ? b : a));
       return `cortado ${k}: cuadros ${Choques.tramos(l.map((c) => c.f), cada)} | peor en ${p.f}: ${Math.round(p.lado * 100)} % por el lado, ${Math.round(p.arriba * 100)} % por arriba`;
+    });
+  }
+
+  /** dibujos que no caben en su lienzo y se ven cortados: hay que bajar o encoger lo que sobresale en toon.ts */
+  resumenBordes(cada: number) {
+    const G = new Map<string, (typeof this.bordes)[number][]>();
+    for (const c of this.bordes) {
+      const k = `${c.toma} ${c.personaje} por ${c.lado}`;
+      const l = G.get(k);
+      if (l) l.push(c);
+      else G.set(k, [c]);
+    }
+    return [...G].map(([k, l]) => {
+      const p = l.reduce((a, b) => (b.n > a.n ? b : a));
+      return `lienzo ${k}: el dibujo no cabe y sale cortado, cuadros ${Choques.tramos(l.map((c) => c.f), cada)} | peor en ${p.f} (${p.n * 2} unidades)`;
     });
   }
 

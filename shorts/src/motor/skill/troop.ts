@@ -4,10 +4,10 @@
 import * as THREE from "three";
 import { Pen, fxShadow, fxContact } from "./toon";
 import { NOINK } from "./ink";
-import { cardShade, blobMaterial, CARD_K } from "./cardshade";
+import { cardShade, blobMaterial, CARD_K, PADX, PADY, CARD_W, CARD_H } from "./cardshade";
 
 type Entry = { cv: HTMLCanvasElement; tex: THREE.CanvasTexture; w: number; h: number };
-export type Req = { key: string; w: number; h: number; k: number; draw: (p: Pen) => void; tex?: THREE.CanvasTexture };
+export type Req = { key: string; w: number; h: number; k: number; draw: (p: Pen) => void; ox: number; oy: number; tex?: THREE.CanvasTexture };
 const makeEntry = (w: number, h: number): Entry => {
   const cv = document.createElement("canvas");
   cv.width = w; cv.height = h;
@@ -19,8 +19,8 @@ export class Pool {
   private live = new Map<string, Entry>();
   private free: Entry[] = [];
   private reqs: Req[] = [];
-  req(key: string, w: number, h: number, k: number, draw: (p: Pen) => void) {
-    const r: Req = { key: `${w}x${h}|${key}`, w, h, k, draw };
+  req(key: string, w: number, h: number, k: number, draw: (p: Pen) => void, ox = 0, oy = 0) {
+    const r: Req = { key: `${w}x${h}|${key}`, w, h, k, draw, ox, oy };
     this.reqs.push(r);
     return r;
   }
@@ -34,7 +34,7 @@ export class Pool {
         const r = rs[0], i = this.free.findIndex((x) => x.w === r.w && x.h === r.h);
         e = i >= 0 ? this.free.splice(i, 1)[0] : makeEntry(r.w, r.h);
         const g = e.cv.getContext("2d")!;
-        g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, e.w, e.h); g.setTransform(r.k, 0, 0, r.k, 0, 0);
+        g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, e.w, e.h); g.setTransform(r.k, 0, 0, r.k, r.ox, r.oy);
         r.draw(new Pen(g));
         e.tex.needsUpdate = true;
         this.live.set(key, e);
@@ -47,7 +47,11 @@ export class Pool {
 
 const blank = (() => { const c = document.createElement("canvas"); c.width = c.height = 2; return new THREE.CanvasTexture(c); })();
 export const SU = 0.00216; // metres per design unit: 1000 units = 2.16 m
-export const BODY = (() => { const g = new THREE.PlaneGeometry(600 * SU, 1000 * SU); g.translate(0, (975 - 500) * SU, 0); return g; })();
+/** tarjeta de un personaje: dibujo de 600 x 1000 (pies en y = 975) con margen a los lados y por arriba (cardshade.ts) */
+export const BODY = (() => { const g = new THREE.PlaneGeometry(CARD_W * SU, CARD_H * SU); g.translate(0, (975 - (1000 - PADY) / 2) * SU, 0); return g; })();
+/** pide el dibujo de un personaje al tamaño de `tier`, con su margen */
+export const pideTarjeta = (pool: Pool, key: string, [w, h, k]: [number, number, number], draw: (p: Pen) => void) =>
+  pool.req(key, Math.round(w + 2 * PADX * k), Math.round(h + PADY * k), k, draw, PADX * k, PADY * k);
 /** wide cards (horses, elephants, chariots): 2000 x 1400 design, ground at y = 1375 */
 export const WIDE = (() => { const g = new THREE.PlaneGeometry(2000 * SU, 1400 * SU); g.translate(0, (1375 - 700) * SU, 0); return g; })();
 const CARD = new THREE.PlaneGeometry(1, 1);

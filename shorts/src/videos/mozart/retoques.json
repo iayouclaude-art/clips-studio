@@ -1702,9 +1702,9 @@
    },
    {
     "personaje": "mozart",
-    "x": 0.12,
+    "x": 1.3,
     "z": -4.3,
-    "alzado": 1.55,
+    "alzado": 1.5,
     "accion": "violin",
     "expr": "evil",
     "mira": 0

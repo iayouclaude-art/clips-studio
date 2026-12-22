@@ -10,7 +10,7 @@
 // El mismo código sirve para la vista previa del navegador, la exportación a MP4 y el render de PC con Remotion.
 import * as THREE from 'three';
 import { BUILD, bodyFront, bodySide, fxBurst, fxHalo, fxPuff, fxSplash, fxStars, type ArmAngles, type FrontOpts, type Objeto, type Pen } from './skill/toon';
-import { Actor, Fx, Pool, SU, blob, light2D, tier, type Stage } from './skill/troop';
+import { Actor, Fx, Pool, SU, blob, light2D, pideTarjeta, tier, type Stage } from './skill/troop';
 import { NOINK } from './skill/ink';
 import { CadenaSkill } from './post';
 import { camAt, insertoEn, velPantalla } from './camara';
@@ -269,7 +269,7 @@ export class Motor {
     if (!p) return [];
     this.revision = new Choques();
     for (const t of p.tomas) for (let f = t.a; f < t.b; f += cada) this.dibujarToma(p, t, f, 0);
-    const r = [...this.revision.resumen(cada), ...this.revision.resumenRecortes(cada), ...this.revision.resumenLavados(cada), ...this.revision.resumenCaras()];
+    const r = [...this.revision.resumen(cada), ...this.revision.resumenRecortes(cada), ...this.revision.resumenLavados(cada), ...this.revision.resumenBordes(cada), ...this.revision.resumenCaras()];
     this.revision = null;
     return r;
   }
@@ -723,8 +723,7 @@ export class Motor {
     puestos.forEach((pl, i) => {
       while (esc.actores.length <= i) esc.actores.push(new Actor(M.cast));
       const c = esc.actores[i];
-      const [w, h, k] = pl.size;
-      c.r = pool.req(pl.key, w, h, k, pl.draw);
+      c.r = pideTarjeta(pool, pl.key, pl.size, pl.draw);
       c.mesh.visible = true;
       c.mesh.castShadow = L.actorShadow !== false;
       c.mesh.position.set(pl.x, pl.y, pl.z);

@@ -14,9 +14,15 @@ export const GRAD_K = 5.5;   // head: preset charGrad x5.5, capped at .4 linear:
 export const GRAD_KB = 1.6;  // torso: preset bodyGrad x1.6 -> ~10-15 % form shade on screen (review round 3)
 export const TINT_K = 0.55;
 
+/** [generador] margen del lienzo alrededor del dibujo de 600 x 1000 (a cada lado y por arriba): lo que sobresale (una pluma,
+ *  un mazo, los brazos abiertos al bailar) salía cortado en línea recta por el borde (22-12-2026) */
+export const PADX = 140, PADY = 120;
+export const CARD_W = 600 + 2 * PADX, CARD_H = 1000 + PADY;
+
 // Card zones in UV (v = 1 at the top of the 600 x 1000 design card): adult chin at y ~420 -> v .58, head centre
 // y ~309 -> v .69, head half height ~111 -> .11. Head half width ~118 units -> .2 of the card, torso ~89 -> .15.
 const CARD = /* glsl */ `
+vec2 cUv = vec2( ( vMapUv.x * ${CARD_W.toFixed(1)} - ${PADX.toFixed(1)} ) / 600.0, vMapUv.y * ${CARD_H.toFixed(1)} / 1000.0 ); // zona dentro del dibujo de 600 x 1000, sin el margen
 vec3 tintK = mix( vec3( 1.0 ), uCharTint, uTintK );
 tintK /= pow( max( dot( tintK, vec3( 0.2126, 0.7152, 0.0722 ) ), 0.2 ), uNorm );             // same face value day and golden
 vec3 outgoingLight = diffuseColor.rgb * tintK;
@@ -25,14 +31,14 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
   vec3 sunV = directionalLights[ 0 ].direction;                                          // view space, towards the sun
   vec3 upV = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz );
   float side = sign( sunV.x ) * smoothstep( 0.0, 0.35, abs( sunV.x ) );                     // saturates: even a near-frontal sun shades one side                                          // + = sun on screen right
-  float head = smoothstep( 0.565, 0.6, vMapUv.y );                                        // head zone vs body
+  float head = smoothstep( 0.565, 0.6, cUv.y );                                        // head zone vs body
   float hw = mix( 0.15, 0.2, head );
-  float uu = clamp( ( vMapUv.x - 0.5 ) / hw, -1.0, 1.0 ) * sign( dFdx( vMapUv.x ) + 1e-7 ); // -1..1 screen left..right
+  float uu = clamp( ( cUv.x - 0.5 ) / hw, -1.0, 1.0 ) * sign( dFdx( cUv.x ) + 1e-7 ); // -1..1 screen left..right
   float t = uu * side;                                                                     // +1 = edge facing the sun
   float g = mix( uBodyGrad * uGradKB, min( uGrad * uGradK, 0.4 ), head );
   float dark = smoothstep( -0.15, 0.9, -t );                                                 // far side
   vec3 sideK = mix( vec3( 1.0 ), uSideTint, dark * clamp( g / max( min( uGrad * uGradK, 0.4 ), 1e-3 ), 0.0, 1.5 ) * 0.5 );
-  float top = 1.0 + 0.05 * clamp( ( vMapUv.y - 0.69 ) / 0.11, -1.0, 1.0 ) * clamp( dot( sunV, upV ) * 2.0, 0.0, 1.0 ) * head;
+  float top = 1.0 + 0.05 * clamp( ( cUv.y - 0.69 ) / 0.11, -1.0, 1.0 ) * clamp( dot( sunV, upV ) * 2.0, 0.0, 1.0 ) * head;
   float lift = 1.0 + 0.04 * smoothstep( 0.0, 0.9, t );
   outgoingLight *= mix( uCharShade, 1.0, sunVis ) * ( 1.0 - g * dark ) * sideK * top * lift * uGain;
   #ifdef USE_MAP
@@ -45,11 +51,12 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     vec2 d2 = sunV.xy / max( sl, 1e-4 );
     vec2 duv = 2.0 * uPx * ( d2.x * dFdx( vMapUv ) + d2.y * dFdy( vMapUv ) );
     float edge = step( texture2D( map, vMapUv + duv ).a, 0.5 );
-    vec2 dirU = normalize( duv + vec2( 1e-9 ) );
-    vec4 c1 = texture2D( map, vMapUv - dirU * vec2( 0.027, 0.016 ) );   // ~16 design units inward (past the ink line)
-    vec4 c2 = texture2D( map, vMapUv - dirU * vec2( 0.067, 0.04 ) );    // ~40 units inward: thick parts only
+    vec2 dirU = normalize( 2.0 * uPx * ( d2.x * dFdx( cUv ) + d2.y * dFdy( cUv ) ) + vec2( 1e-9 ) );
+    vec2 aUv = vec2( ${(600 / CARD_W).toFixed(6)}, ${(1000 / CARD_H).toFixed(6)} );
+    vec4 c1 = texture2D( map, vMapUv - dirU * vec2( 0.027, 0.016 ) * aUv );   // ~16 design units inward (past the ink line)
+    vec4 c2 = texture2D( map, vMapUv - dirU * vec2( 0.067, 0.04 ) * aUv );    // ~40 units inward: thick parts only
     float skin = step( 0.5, c1.a ) * step( 0.3, c1.r ) * step( c1.b + 0.12, c1.r ) * step( c1.g, c1.r + 0.02 );
-    float torso = step( 0.27, vMapUv.y ) * step( vMapUv.y, 0.57 ) * step( 0.5, c1.a ) * step( 0.5, c2.a ) * step( 0.04, max( c1.r, max( c1.g, c1.b ) ) );
+    float torso = step( 0.27, cUv.y ) * step( cUv.y, 0.57 ) * step( 0.5, c1.a ) * step( 0.5, c2.a ) * step( 0.04, max( c1.r, max( c1.g, c1.b ) ) );
     float rim = warm * smoothstep( 0.1, 0.4, sl ) * edge * max( skin * head, torso ) * mix( 0.6, 1.0, sunVis );
     outgoingLight += vec3( 0.95, 0.52, 0.16 ) * rim;
   }
@@ -73,7 +80,7 @@ export function cardShade(m: THREE.MeshLambertMaterial) {
       .replace("#include <lights_fragment_begin>", "float sunVis = 1.0;\n" + LFB)
       .replace("vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;", CARD);
   };
-  m.customProgramCacheKey = () => "card9";
+  m.customProgramCacheKey = () => "card10";
   return m;
 }
 

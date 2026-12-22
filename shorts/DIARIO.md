@@ -245,6 +245,10 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
      cámara, los actores y el foco juntos alrededor de un punto (`gira(id, Q, grados, z0)` en los retoques de Mozart): la composición queda
      igual y el fondo cambia y se ve en diagonal, como en la referencia. Al girar aparecen cosas que nadie había mirado:
      en Mozart, unas ventanas de noche en una escena de día.
+   - **Dibujos cortados en línea recta (22-12-2026):** cada personaje se dibuja en un lienzo de 600x1000; lo que sobresalía (la pluma
+     de la dama, el mazo, los brazos de Pavarotti) salía cortado. Ahora el lienzo lleva margen (`PADX`, `PADY` en `cardshade.ts`)
+     y `choques.mjs` avisa con una línea `lienzo …` si algo aún no cabe: tiene que salir sin ninguna.
+   - Mirar qué queda justo encima de una cabeza: Mozart parecía colgado de la bola de la lámpara del salón.
    - Lo que vuela (monedas, papeles) no pasa por delante de una cara: una moneda de canto en la boca parecía un puro.
 9. **Nadie atraviesa nada** (norma del usuario). Antes de renderizar, y otra vez si cambia algo:
    `TEMP=/home/user/tmp TMP=/home/user/tmp node herramientas/choques.mjs <Comp> 1` (unos 15 s para todo el vídeo).
