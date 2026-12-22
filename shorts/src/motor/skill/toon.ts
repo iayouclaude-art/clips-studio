@@ -1394,8 +1394,8 @@ const ropaExtra = (p: Pen, o: Outfit, cx: number, a: number, chin: number, yb: n
       p.band(b, g, 6 * u, 1.2 * u);
       conAlfa(p, 0.9, () => p.stroke(b.map(([x, y]) => [x - s * 1.4 * u, y] as P2), 1.2 * u, mix(g, "#ffffff", 0.55)));
       for (let i = 4; i < b.length - 1; i += 2) { const [x, y] = b[i]; p.band([[x + s * 5 * u, y], [x + s * 16 * u, y - 1.5 * u]], g, 2.6 * u, 0.9 * u, "round"); p.dot(x + s * 5 * u, y, 3 * u); p.dot(x + s * 5 * u, y, 2.1 * u, "#f7d56a"); }
-      p.poly([[cx + s * 0.74 * a, yb - 0.2 * HH], [cx + s * 1.1 * a, yb - 0.24 * HH], [cx + s * 1.1 * a, yb - 0.1 * HH], [cx + s * 0.92 * a, yb - 0.04 * HH], [cx + s * 0.76 * a, yb - 0.08 * HH]], shade(o.jacket, 0.84), 1.4 * u);
-      p.stroke([[cx + s * 0.78 * a, yb - 0.1 * HH], [cx + s * 0.92 * a, yb - 0.065 * HH], [cx + s * 1.05 * a, yb - 0.11 * HH]], 1.9 * u, g);
+      p.poly([[cx + s * 0.7 * a, yb - 0.36 * HH], [cx + s * 1.1 * a, yb - 0.4 * HH], [cx + s * 1.1 * a, yb - 0.25 * HH], [cx + s * 0.88 * a, yb - 0.2 * HH], [cx + s * 0.72 * a, yb - 0.24 * HH]], shade(o.jacket, 0.84), 1.4 * u);
+      p.stroke([[cx + s * 0.74 * a, yb - 0.26 * HH], [cx + s * 0.88 * a, yb - 0.225 * HH], [cx + s * 1.05 * a, yb - 0.265 * HH]], 1.9 * u, g);
     }
   }
   if (o.tux) { // frac de concierto: pechera blanca con botones, solapas de raso y pajarita grande
@@ -1455,7 +1455,7 @@ const colaFantasma = (p: Pen, o: Outfit, cx: number, a: number, y0: number, y1: 
   for (let i = 0; i <= n; i++) {
     const s = i / n, y = y0 + (y1 - y0) * (s - 0.1 * s * s * s), am = 34 * u * s * (0.35 + 0.65 * s) * 0.62;
     const x = cx + am * Math.sin(5.2 * s - w) - 26 * u * s * s * s * 0.6;
-    const ancho = a * 0.98 * Math.pow(1 - s, 0.62) * (1 + 0.1 * Math.sin(9 * s - w)) + 2.2 * u;
+    const ancho = (a * 0.98 * Math.pow(1 - s, 0.62) * (1 + 0.1 * Math.sin(9 * s - w)) + 2.2 * u) * (0.6 + 0.4 * Math.min(1, s / 0.17)); // arriba, más estrecha que el cuerpo: si no, asomaban las esquinas
     eje.push([x, y]); izq.push([x - ancho, y]); der.push([x + ancho, y]);
   }
   const f = [...izq, ...der.slice().reverse()].reverse();
@@ -1478,7 +1478,7 @@ const faldones = (p: Pen, o: Outfit, cx: number, a: number, y0: number, HH: numb
   if (!o.frac) return;
   for (const s of [-1, 1]) {
     const d = 4 * u * Math.sin(onda + (s > 0 ? 1.1 : 0));
-    const f = suave([[cx + s * 0.5 * a, y0 - 0.14 * HH], [cx + s * 1.0 * a, y0 - 0.16 * HH], [cx + s * 1.36 * a + d, y0 + 0.3 * HH], [cx + s * 1.44 * a + 1.5 * d, y0 + 0.6 * HH], [cx + s * 1.02 * a + d, y0 + 0.66 * HH], [cx + s * 0.66 * a, y0 + 0.36 * HH]], true, 6);
+    const f = suave([[cx + s * 0.5 * a, y0 - 0.26 * HH], [cx + s * 0.76 * a, y0 - 0.32 * HH], [cx + s * 1.12 * a + 0.4 * d, y0 + 0.02 * HH], [cx + s * 1.36 * a + d, y0 + 0.32 * HH], [cx + s * 1.44 * a + 1.5 * d, y0 + 0.6 * HH], [cx + s * 1.02 * a + d, y0 + 0.66 * HH], [cx + s * 0.66 * a, y0 + 0.36 * HH]], true, 6);
     p.gradFill(f, o.jacket, mul(o.jacket, SH_CLOTH), light);
     p.clip(f, () => {
       conAlfa(p, 0.7, () => pincel(p, curve([cx + s * 0.86 * a, y0 - 0.1 * HH], [cx + s * 1.02 * a, y0 + 0.26 * HH], [cx + s * 1.18 * a + d, y0 + 0.62 * HH]), 1.4 * u, 3.6 * u, shade(o.jacket, 0.5)));

@@ -1,0 +1,53 @@
+{
+ "texto": "he's dead?!",
+ "y": 1345,
+ "tam": 150,
+ "f": 45,
+ "toma": {
+  "lugar": "tubo",
+  "variante": 1,
+  "hora": "dia",
+  "camara": {
+   "pos": [
+    0.05,
+    1.22,
+    4.68
+   ],
+   "look": [
+    0.03,
+    1.42,
+    0
+   ],
+   "fov": 50,
+   "giro": -2
+  },
+  "dof": {
+   "cInf": 13,
+   "foco": [
+    0,
+    1.4,
+    1.9
+   ]
+  },
+  "actores": [
+   {
+    "personaje": "mozart",
+    "x": -0.36,
+    "z": 1.72,
+    "accion": "violin",
+    "expr": "evil",
+    "mira": 1,
+    "alzado": 0.36,
+    "escala": 1.05
+   },
+   {
+    "personaje": "jefe",
+    "x": 0.29,
+    "z": 2.1,
+    "accion": "orejas",
+    "expr": "shock",
+    "mira": -1
+   }
+  ]
+ }
+}
