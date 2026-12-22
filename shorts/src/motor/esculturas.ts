@@ -14,16 +14,36 @@ const DE: Record<string, string[]> = {
   ],
   corte: ['trono', 'columna', 'biombo', 'brasero', 'llama', 'farolluz', 'puerta', 'puertal'],
   taller: ['estatua', 'carroab', 'rueda', 'engO22', 'engC14', 'engM20', 'engM16', 'engM11', 'banco', 'estante', 'farolluz', 'postem'],
+  tubo: ['dovela', 'andenlosa', 'vagon', 'vagonab', 'interior', 'frontal', 'rondelu', 'rondelelm', 'rondelnext', 'bancotubo', 'lampara', 'marco', 'papelera', 'altavoz', 'relojest'],
+  vestibulo: ['murohall', 'ventanal', 'suelohall', 'dovesc', 'caseta', 'torno', 'pala', 'maquina', 'altavoz', 'relojest', 'tambor', 'medbolso', 'medpuno', 'medspray', 'lampara', 'marco', 'papelera', 'bancotubo', 'rondelelm'],
+  calleelm: ['marco', 'estacion', 'casas', 'acera', 'asfalto', 'murohall', 'suelohall', 'chimenea', 'marquesina', 'toldo', 'bus', 'cabina', 'buzon', 'farolalon', 'platano', 'papelera', 'rondelu', 'altavoz', 'torno', 'pala', 'lampara'],
+  despacho: ['murodesp', 'murollaves', 'tarima', 'mesaof', 'equipo', 'altavozg', 'monitores', 'archivador', 'marco', 'altavoz', 'relojest'],
+  escalera: ['peldano', 'balaustra', 'luzesc', 'dovesc', 'marco', 'altavoz'],
+  viena: ['muroviena', 'parquet', 'arana', 'columnav', 'cortinav', 'sillav'],
+  fiesta: ['murofiesta', 'ventanafiesta', 'tarima', 'alfombraf', 'sofa', 'boombox', 'bolaespejos', 'mesafiesta', 'globos', 'banderines', 'puertacasa', 'lampapie'],
 };
 /** Tallas planas: el color no va en los vértices sino en una imagen sacada de la propia escultura (esculpir.py <figura>
  *  --hornear), nítida a cualquier distancia. x0, y0, w, h = trozo de la figura que cubre la imagen, en metros. Con `tabla`,
  *  la malla se cambia por un tablero liso a esa profundidad, con un respaldo algo más ancho que tapa las rendijas. */
-const PLANAS: Record<string, { img: string; x0: number; y0: number; w: number; h: number; tabla?: number }> = {
+/** Con `lamina` solo hay imagen: la forma (curva, recortada, repetida) se la da la escena con lamina() o recorte(). */
+const PLANAS: Record<string, { img: string; x0: number; y0: number; w: number; h: number; tabla?: number; lamina?: boolean }> = {
   puerta: { img: 'puerta', x0: -1.2, y0: 0, w: 2.4, h: 5, tabla: 0.05 },
   puertal: { img: 'puerta', x0: -1.2, y0: 0, w: 2.4, h: 5, tabla: 0.05 },
   biombo: { img: 'biombo', x0: -3.06, y0: 0, w: 6.12, h: 3.54 },
   ventana: { img: 'ventana', x0: -0.715, y0: -0.715, w: 1.43, h: 1.43 },
+  ...Object.fromEntries(
+    (
+      [
+        ['dovela', 0, 0, 16.7598, 2.4], ['andenlosa', 0, 0, 3.6, 2.4], ['vagon', 0, 0, 5.6, 3.75], ['vagonab', 0, 0, 5.6, 3.75], ['interior', 0, 0, 3.6, 2.5],
+        ['murohall', 0, 0, 2.4, 4.2], ['ventanal', 0, 0, 2.4, 4.2], ['suelohall', 0, 0, 2.4, 2.4], ['dovesc', 0, 0, 12.7863, 2.0],
+        ['estacion', -4.8, 0, 9.6, 5.8], ['casas', 0, 0, 7.2, 8.4], ['acera', 0, 0, 2.4, 2.4], ['asfalto', 0, 0, 3.6, 3.6],
+        ['murodesp', 0, 0, 2.4, 3.4], ['murollaves', 0, 0, 2.4, 3.4], ['tarima', 0, 0, 2.4, 2.4],
+        ['muroviena', 0, 0, 3.2, 6.0], ['parquet', 0, 0, 1.2, 1.2], ['murofiesta', 0, 0, 2.4, 3.0], ['ventanafiesta', 0, 0, 2.4, 3.0], ['alfombraf', -1.52, -1.52, 3.04, 3.04],
+      ] as const
+    ).map(([n, x0, y0, w, h]) => [n, { img: n, x0, y0, w, h, lamina: true }]),
+  ),
 };
+const LONDRES = ['tubo', 'vestibulo', 'calleelm', 'despacho', 'escalera', 'viena', 'fiesta'];
 const CACHE = new Map<string, THREE.BufferGeometry[]>();
 const MATS = new Map<string, THREE.Material>();
 const IMAGENES = new Map<string, THREE.Texture>();
@@ -32,6 +52,7 @@ async function imagen(n: string, color = true) {
   const t = await new THREE.TextureLoader().loadAsync(staticFile(`esculturas/${n}.jpg`));
   if (color) t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; // las tallas que se repiten (túnel, muros, suelos)
   IMAGENES.set(n, t);
 }
 
@@ -43,13 +64,35 @@ function tablero(w: number, h: number, z: number): THREE.BufferGeometry {
   return mergeGeometries([cara, fondo])!;
 }
 
+/** letra a mano de las pintadas y rótulos de los sitios de Londres (public/fuentes, licencias libres) */
+let LETRAS: Promise<unknown> | null = null;
+const letras = () =>
+  (LETRAS ??= Promise.all(
+    (
+      [
+        ['Rotulador', 'PermanentMarker'],
+        ['Cabina', 'Cabin-Bold'],
+        ['Marquesina', 'Limelight'],
+      ] as const
+    ).map(async ([n, f]) => {
+      const c = new FontFace(n, `url(${staticFile(`fuentes/${f}.ttf`)})`);
+      await c.load();
+      (document.fonts as unknown as { add(f: FontFace): void }).add(c);
+    }),
+  ));
+
 export async function precargarEsculturas(lugares: string[]): Promise<void> {
+  if (lugares.some((l) => LONDRES.includes(l))) await letras();
   const faltan = [...new Set(lugares.flatMap((l) => DE[l] ?? []))].filter((n) => !CACHE.has(n));
   const loader = new GLTFLoader();
   await Promise.all(
     faltan.map(async (n) => {
       const P = PLANAS[n];
       if (P) await imagen(P.img);
+      if (P?.lamina) {
+        CACHE.set(n, []);
+        return;
+      }
       if (P?.tabla !== undefined) {
         CACHE.set(n, [tablero(P.w, P.h, P.tabla)]);
         return;
@@ -83,6 +126,9 @@ export interface OpcEscultura {
   propia?: number;
   /** false: no echa sombra (celosías, lo que cuelga del alero) */
   sombra?: boolean;
+  /** color que multiplica al suyo (la misma talla en otro tono) */
+  tinte?: string;
+  dosCaras?: boolean;
 }
 /** escultura ya colocada: posición, tamaño y giro */
 export function ponerEscultura(R: THREE.Object3D, nombre: string, x: number, y: number, z: number, k = 1, yaw = 0, o: OpcEscultura = { luz: 0.35 }) {
@@ -94,16 +140,13 @@ export function ponerEscultura(R: THREE.Object3D, nombre: string, x: number, y: 
   return g;
 }
 
-/** la escultura con el sombreado de dos tonos y un brillo de metal o de piedra pulida */
-export function escultura(nombre: string, o: OpcEscultura = {}): THREE.Group {
-  const L = CACHE.get(nombre);
-  if (!L) throw new Error(`escultura sin precargar: ${nombre} (añádela a DE en esculturas.ts)`);
-  const img = PLANAS[nombre]?.img ?? (IMAGENES.has(nombre) ? nombre : undefined);
+/** material de dos tonos de una escultura (img = su imagen de color; sin ella, el color va en los vértices) */
+function materialDe(img: string | undefined, o: OpcEscultura): THREE.Material {
   const relieve = IMAGENES.get(img + '_n');
-  const k = `${o.brillo}|${o.pulido}|${o.luz}|${o.propia}|${img ?? ''}`;
+  const k = `${o.brillo}|${o.pulido}|${o.luz}|${o.propia}|${o.tinte ?? ''}|${o.dosCaras ?? ''}|${img ?? ''}`;
   let m = MATS.get(k);
   if (!m) {
-    m = twoTone(new THREE.MeshPhongMaterial({ ...(img ? { map: IMAGENES.get(img), ...(relieve ? { normalMap: relieve, normalMapType: THREE.ObjectSpaceNormalMap } : {}) } : { vertexColors: true }), specular: o.brillo ?? '#000000', shininess: o.pulido ?? 30 }));
+    m = twoTone(new THREE.MeshPhongMaterial({ ...(img ? { map: IMAGENES.get(img), ...(relieve ? { normalMap: relieve, normalMapType: THREE.ObjectSpaceNormalMap } : {}) } : { vertexColors: true }), color: o.tinte ?? '#ffffff', specular: o.brillo ?? '#000000', shininess: o.pulido ?? 30, side: o.dosCaras ? THREE.DoubleSide : THREE.FrontSide }));
     // sombra más clara y con el borde más suave que el resto del mundo: el volumen ya va pintado en los vértices
     const base = m.onBeforeCompile;
     m.onBeforeCompile = function (this: THREE.Material, sh, r) {
@@ -116,6 +159,68 @@ export function escultura(nombre: string, o: OpcEscultura = {}): THREE.Group {
     m.customProgramCacheKey = () => `escultura_${(o.luz ?? 0).toFixed(3)}_${(o.propia ?? 0).toFixed(3)}`;
     MATS.set(k, m);
   }
+  return m;
+}
+
+/** la imagen de una talla plana, para suelos repetidos (kit.suelo) */
+export const imagenDe = (nombre: string): THREE.Texture => {
+  const t = IMAGENES.get(PLANAS[nombre]?.img ?? nombre);
+  if (!t) throw new Error(`talla sin precargar: ${nombre} (añádela a DE en esculturas.ts)`);
+  return t;
+};
+
+const chapa = (R: THREE.Object3D, nombre: string, geo: THREE.BufferGeometry, o: OpcEscultura) => {
+  imagenDe(nombre);
+  const m = new THREE.Mesh(geo, materialDe(PLANAS[nombre].img, o));
+  m.name = nombre;
+  m.castShadow = o.sombra === true; // bóvedas, muros y suelos no dan sombra: el sol de la escena entra desde fuera
+  m.receiveShadow = true;
+  m.userData.tintaSuave = 0.8;
+  R.add(m);
+  return m;
+};
+
+/** Talla plana puesta sobre una superficie cualquiera: (u, v) en metros de la figura → punto del mundo. La cara buena mira
+ *  hacia du × dv. Si u o v se salen de la figura, se repite (túneles, trenes, suelos). */
+export function lamina(R: THREE.Object3D, nombre: string, u: [number, number], v: [number, number], nu: number, nv: number, f: (u: number, v: number) => [number, number, number], o: OpcEscultura = { luz: 0.5 }) {
+  const P = PLANAS[nombre];
+  const pos: number[] = [];
+  const uv: number[] = [];
+  const idx: number[] = [];
+  for (let j = 0; j <= nv; j++)
+    for (let i = 0; i <= nu; i++) {
+      const a = u[0] + ((u[1] - u[0]) * i) / nu;
+      const b = v[0] + ((v[1] - v[0]) * j) / nv;
+      pos.push(...f(a, b));
+      uv.push((a - P.x0) / P.w, (b - P.y0) / P.h);
+      if (i < nu && j < nv) {
+        const q = j * (nu + 1) + i;
+        idx.push(q, q + 1, q + nu + 2, q, q + nu + 2, q + nu + 1);
+      }
+    }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return chapa(R, nombre, g, o);
+}
+
+/** Talla plana recortada con una forma (muros con huecos de verdad); la forma va en metros de la figura y puede repetirla */
+export function recorte(R: THREE.Object3D, nombre: string, forma: THREE.Shape, o: OpcEscultura = { luz: 0.5 }) {
+  const P = PLANAS[nombre];
+  const g = new THREE.ShapeGeometry(forma, 24);
+  const pos = g.attributes.position;
+  const uv = g.attributes.uv;
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) - P.x0) / P.w, (pos.getY(i) - P.y0) / P.h);
+  return chapa(R, nombre, g, o);
+}
+
+/** la escultura con el sombreado de dos tonos y un brillo de metal o de piedra pulida */
+export function escultura(nombre: string, o: OpcEscultura = {}): THREE.Group {
+  const L = CACHE.get(nombre);
+  if (!L?.length) throw new Error(`escultura sin precargar: ${nombre} (añádela a DE en esculturas.ts)`);
+  const m = materialDe(PLANAS[nombre]?.img ?? (IMAGENES.has(nombre) ? nombre : undefined), o);
   const G = new THREE.Group();
   G.name = nombre;
   for (const g of L) {
@@ -126,4 +231,19 @@ export function escultura(nombre: string, o: OpcEscultura = {}): THREE.Group {
     G.add(q);
   }
   return G;
+}
+/** muchas copias de una escultura (peldaños): una InstancedMesh por pieza */
+export function esculturas(R: THREE.Object3D, nombre: string, n: number, o: OpcEscultura = {}): THREE.InstancedMesh[] {
+  const L = CACHE.get(nombre);
+  if (!L?.length) throw new Error(`escultura sin precargar: ${nombre} (añádela a DE en esculturas.ts)`);
+  const m = materialDe(PLANAS[nombre]?.img ?? (IMAGENES.has(nombre) ? nombre : undefined), o);
+  return L.map((g) => {
+    const q = new THREE.InstancedMesh(g, m, n);
+    q.castShadow = o.sombra !== false;
+    q.receiveShadow = true;
+    q.frustumCulled = false;
+    q.userData.tintaSuave = 0.8;
+    R.add(q);
+    return q;
+  });
 }

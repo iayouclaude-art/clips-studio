@@ -5,7 +5,7 @@ import type { Personaje } from './tipos';
 
 export type Especie = 'humano' | 'gato' | 'perro' | 'conejo' | 'oso' | 'raton' | 'zorro' | 'leon' | 'cerdo' | 'mono' | 'dinosaurio' | 'pajaro' | 'cochino';
 export type Edad = 'nino' | 'adulto' | 'mayor';
-export type Pelo = 'ninguno' | 'corto' | 'largo' | 'coleta' | 'rizado' | 'pincho' | 'mohicano' | 'mono';
+export type Pelo = 'ninguno' | 'corto' | 'largo' | 'coleta' | 'rizado' | 'pincho' | 'mohicano' | 'mono' | 'cresta';
 export type Sombrero =
   | 'ninguno'
   | 'gorra'
@@ -31,7 +31,8 @@ export type Sombrero =
   | 'fedora'
   | 'guan'
   | 'mian'
-  | 'casco_han';
+  | 'casco_han'
+  | 'guardia';
 export type Cara = 'nada' | 'bigote' | 'barba' | 'gafas' | 'gafas_sol';
 export type Extra = 'nada' | 'capa' | 'espada' | 'fusil' | 'lanza_escudo';
 
@@ -73,6 +74,31 @@ export interface Rasgos {
   estampado?: 'medallones' | 'nubes' | 'rombos';
   colorEstampado?: string;
   borla?: string;
+  /** vídeo de Mozart: fantasma (color de la cola), peluca empolvada, casaca (color del galón) con chaleco y chorrera, placa,
+   *  cinta y rótulo de la gorra de plato, chaleco reflectante, sudadera con capucha, letrero de la cadena, cazadora con
+   *  tachuelas (color de la camiseta), camisa de flores, barba cerrada, tirita, barba de tres días, lunar y pendiente */
+  fantasma?: string;
+  peluca?: 'caballero' | 'dama';
+  colorPeluca?: string;
+  casaca?: string;
+  chaleco?: string;
+  chorrera?: string;
+  placa?: boolean;
+  cintaGorra?: string;
+  rotuloGorra?: string;
+  reflectante?: string;
+  capucha?: 'abajo' | 'puesta';
+  cadena?: string;
+  tachuelas?: string;
+  flores?: string;
+  barbaCerrada?: boolean;
+  /** frac de concierto (color de la pechera) y gafas además de bigote (color de la montura) */
+  frac?: string;
+  gafas?: string;
+  tirita?: boolean;
+  barbaDias?: boolean;
+  lunar?: boolean;
+  pendiente?: string;
 }
 
 /** estatura dibujada por la skill (m) a escala 1, por complexión */
@@ -104,6 +130,7 @@ const HAT: Record<Sombrero, string | null> = {
   guan: 'guan',
   mian: 'mian',
   casco_han: 'han_helmet',
+  guardia: 'guard',
 };
 const HAIR: Record<Pelo, HairStyle | null> = {
   ninguno: null,
@@ -114,6 +141,7 @@ const HAIR: Record<Pelo, HairStyle | null> = {
   pincho: 'spiky',
   mohicano: 'mohawk',
   mono: 'bun',
+  cresta: 'cresta',
 };
 const ANIMAL: Record<Exclude<Especie, 'humano'>, AnimalKind> = {
   gato: 'cat',
@@ -158,6 +186,27 @@ export function vestuario(r: Rasgos): { outfit: Outfit; build: Build } {
   if (r.estampado) o.pattern = r.estampado;
   if (r.colorEstampado) o.patternCol = r.colorEstampado;
   if (r.borla) o.pendant = r.borla;
+  if (r.fantasma) o.ghost = r.fantasma;
+  if (r.peluca) o.wig = r.peluca;
+  if (r.colorPeluca) o.wigCol = r.colorPeluca;
+  if (r.casaca) o.frac = r.casaca;
+  if (r.chaleco) o.waist = r.chaleco;
+  if (r.chorrera) o.jabot = r.chorrera;
+  if (r.placa) o.shield2 = '#f7cd4e';
+  if (r.cintaGorra) o.hatBand = r.cintaGorra;
+  if (r.rotuloGorra) o.hatText = r.rotuloGorra;
+  if (r.reflectante) o.vest = r.reflectante;
+  if (r.capucha) o.hood = r.capucha;
+  if (r.cadena) o.chain = r.cadena;
+  if (r.tachuelas) o.studs = r.tachuelas;
+  if (r.flores) o.flowers = r.flores;
+  if (r.barbaCerrada) o.fullBeard = r.colorPelo;
+  if (r.frac) o.tux = r.frac;
+  if (r.gafas) o.glasses = r.gafas;
+  if (r.tirita) o.bandaid = true;
+  if (r.barbaDias) o.stubble = true;
+  if (r.lunar) o.mole = true;
+  if (r.pendiente) o.earring = r.pendiente;
   const pelo = r.edad === 'mayor' && r.colorPelo === '#4a3426' ? '#d9d6d2' : r.colorPelo;
   const hs = HAIR[r.pelo];
   const hat = HAT[r.sombrero];

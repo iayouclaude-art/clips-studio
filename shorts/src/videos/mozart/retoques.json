@@ -1,0 +1,2735 @@
+{
+ "t1": {
+  "variante": 1,
+  "entrada": "corte",
+  "quitarEfectos": true,
+  "dof": {
+   "cInf": 12,
+   "foco": [
+    0,
+    1.4,
+    0
+   ]
+  },
+  "zooms": [],
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     0.2,
+     1.36,
+     1.72
+    ],
+    "look": [
+     0.07,
+     1.47,
+     -0.5
+    ],
+    "fov": 44
+   },
+   {
+    "u": 0.34,
+    "pos": [
+     0.16,
+     1.38,
+     1.52
+    ],
+    "look": [
+     0.06,
+     1.48,
+     -0.5
+    ],
+    "fov": 43
+   },
+   {
+    "u": 0.62,
+    "pos": [
+     -0.62,
+     1.16,
+     5.7
+    ],
+    "look": [
+     0.04,
+     1.22,
+     0.3
+    ],
+    "fov": 50,
+    "curva": "salida"
+   },
+   {
+    "u": 1,
+    "pos": [
+     -0.42,
+     1.12,
+     5.35
+    ],
+    "look": [
+     0.05,
+     1.22,
+     0.3
+    ],
+    "fov": 49
+   }
+  ],
+  "actores": {
+   "mozart": {
+    "x": 0.05,
+    "z": -0.5,
+    "mira": 0,
+    "alzado": 0.12,
+    "expr": "evil",
+    "cambios": [
+     {
+      "f": 42,
+      "expr": "grin"
+     },
+     {
+      "f": 68,
+      "expr": "evil"
+     }
+    ]
+   },
+   "jefe": {
+    "x": -0.92,
+    "z": 0.95,
+    "mira": 1,
+    "accion": "asustarse",
+    "expr": "shock",
+    "cambios": [
+     {
+      "f": 53,
+      "expr": "agony",
+      "accion": "orejas"
+     }
+    ]
+   },
+   "flaco": {
+    "x": 1.0,
+    "z": 0.6,
+    "mira": -1,
+    "accion": "orejas",
+    "expr": "agony",
+    "cambios": [
+     {
+      "f": 56,
+      "expr": "shock",
+      "accion": "asustarse"
+     }
+    ]
+   },
+   "peque": {
+    "x": 0.42,
+    "z": 1.75,
+    "mira": -1,
+    "accion": "orejas",
+    "expr": "agony"
+   }
+  },
+  "lineas": [
+   {
+    "f": 46,
+    "d": 16
+   }
+  ]
+ },
+ "t2": {
+  "variante": 1,
+  "entrada": "corte",
+  "quitarEfectos": true,
+  "dof": {
+   "cInf": 11,
+   "foco": [
+    0,
+    1.4,
+    6
+   ]
+  },
+  "zooms": [],
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     0.5,
+     0.72,
+     5.7
+    ],
+    "look": [
+     0.02,
+     1.62,
+     1.2
+    ],
+    "fov": 55
+   },
+   {
+    "u": 1,
+    "pos": [
+     -0.25,
+     0.86,
+     11.3
+    ],
+    "look": [
+     0.0,
+     1.68,
+     6.6
+    ],
+    "fov": 54
+   }
+  ],
+  "actores": {
+   "jefe": {
+    "x": -0.62,
+    "z": 1.2,
+    "hastaX": -0.7,
+    "hastaZ": 6.9,
+    "mira": 0,
+    "accion": "huir",
+    "expr": "shock",
+    "cambios": [
+     {
+      "f": 98,
+      "expr": "agony"
+     }
+    ]
+   },
+   "flaco": {
+    "x": 0.62,
+    "z": 0.7,
+    "hastaX": 0.62,
+    "hastaZ": 6.5,
+    "mira": 0,
+    "accion": "huir",
+    "expr": "agony",
+    "cambios": [
+     {
+      "f": 98,
+      "expr": "shock"
+     }
+    ]
+   },
+   "peque": {
+    "x": 0.02,
+    "z": 2.1,
+    "hastaX": -0.02,
+    "hastaZ": 8.0,
+    "mira": 0,
+    "accion": "huir",
+    "expr": "shock",
+    "cambios": [
+     {
+      "f": 117,
+      "expr": "agony"
+     }
+    ]
+   },
+   "rosa": {
+    "x": 0.02,
+    "z": -0.1,
+    "hastaX": 0.3,
+    "hastaZ": 5.5,
+    "mira": 0,
+    "accion": "huir",
+    "expr": "scared"
+   },
+   "mozart": {
+    "x": -0.05,
+    "z": -1.9,
+    "hastaX": -0.1,
+    "hastaZ": 4.2,
+    "mira": 0,
+    "alzado": 1.05,
+    "escala": 1.5,
+    "accion": "violin",
+    "expr": "evil",
+    "cambios": [
+     {
+      "f": 117,
+      "expr": "laugh"
+     }
+    ]
+   }
+  },
+  "lineas": [
+   {
+    "f": 96,
+    "d": 14
+   }
+  ]
+ },
+ "t3": {
+  "variante": 1,
+  "entrada": "corte",
+  "dof": {
+   "cInf": 0
+  },
+  "zooms": [],
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     -4.6,
+     1.8,
+     7.4
+    ],
+    "look": [
+     -1.0,
+     2.1,
+     -3
+    ],
+    "fov": 52
+   },
+   {
+    "u": 0.6,
+    "pos": [
+     -3.2,
+     1.72,
+     5.5
+    ],
+    "look": [
+     -0.05,
+     2.5,
+     -6
+    ],
+    "fov": 52,
+    "curva": "salida"
+   },
+   {
+    "u": 1,
+    "pos": [
+     -2.8,
+     1.7,
+     4.8
+    ],
+    "look": [
+     0.0,
+     2.55,
+     -6
+    ],
+    "fov": 52
+   }
+  ],
+  "actores": {
+   "estacion": {
+    "x": 1.05,
+    "z": -3.7,
+    "mira": -1,
+    "expr": "smile"
+   },
+   "senora": {
+    "x": -2.2,
+    "z": -3.6,
+    "hastaX": -0.6,
+    "hastaZ": -3.9,
+    "mira": 1,
+    "expr": "smile_closed"
+   }
+  }
+ },
+ "t4": {
+  "variante": 1,
+  "entrada": "corte",
+  "quitarEfectos": true,
+  "dof": {
+   "cInf": 9,
+   "foco": [
+    0.54,
+    1.9,
+    -1.5
+   ]
+  },
+  "zooms": [],
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     0.86,
+     1.75,
+     1.05
+    ],
+    "look": [
+     0.56,
+     1.95,
+     -1.5
+    ],
+    "fov": 46
+   },
+   {
+    "u": 0.22,
+    "pos": [
+     0.82,
+     1.72,
+     0.8
+    ],
+    "look": [
+     0.55,
+     1.96,
+     -1.5
+    ],
+    "fov": 45
+   },
+   {
+    "u": 0.7,
+    "pos": [
+     -0.35,
+     1.3,
+     4.6
+    ],
+    "look": [
+     0.46,
+     1.62,
+     -1.5
+    ],
+    "fov": 52,
+    "curva": "salida"
+   },
+   {
+    "u": 1,
+    "pos": [
+     -0.2,
+     1.26,
+     4.2
+    ],
+    "look": [
+     0.46,
+     1.62,
+     -1.5
+    ],
+    "fov": 51
+   }
+  ],
+  "actores": {
+   "jefe": {
+    "x": 0.54,
+    "z": -1.48,
+    "alzado": 0.38,
+    "asiento": 0.62,
+    "mira": -1,
+    "accion": "sentado",
+    "expr": "evil",
+    "cambios": [
+     {
+      "f": 177,
+      "expr": "laugh"
+     },
+     {
+      "f": 199,
+      "expr": "evil"
+     }
+    ]
+   },
+   "flaco": {
+    "x": -0.62,
+    "z": -0.95,
+    "mira": 1,
+    "accion": "quieto",
+    "lleva": "spray",
+    "expr": "grin",
+    "cambios": [
+     {
+      "f": 189,
+      "expr": "laugh"
+     }
+    ]
+   },
+   "rosa": {
+    "x": -0.05,
+    "z": -3.5,
+    "mira": 1,
+    "accion": "celebrar",
+    "expr": "laugh"
+   },
+   "peque": {
+    "x": 1.5,
+    "z": -0.9,
+    "mira": -1,
+    "accion": "celebrar",
+    "expr": "laugh"
+   }
+  }
+ },
+ "t5": {
+  "variante": 1,
+  "entrada": "corte",
+  "dof": {
+   "cInf": 12,
+   "foco": [
+    0,
+    1.4,
+    1
+   ]
+  },
+  "zooms": [],
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     -0.4,
+     1.35,
+     5.6
+    ],
+    "look": [
+     -0.35,
+     1.2,
+     0.6
+    ],
+    "fov": 50
+   },
+   {
+    "u": 1,
+    "pos": [
+     0.9,
+     1.3,
+     5.2
+    ],
+    "look": [
+     0.75,
+     1.2,
+     0.8
+    ],
+    "fov": 49
+   }
+  ],
+  "actores": {
+   "flaco": {
+    "x": -0.35,
+    "z": 1.35,
+    "hastaX": 2.1,
+    "hastaZ": 1.75,
+    "mira": 1,
+    "accion": "correr",
+    "lleva": "bolso",
+    "expr": "laugh"
+   },
+   "senora": {
+    "x": -0.75,
+    "z": 0.3,
+    "mira": 1,
+    "accion": "asustarse",
+    "expr": "shock",
+    "cambios": [
+     {
+      "f": 237,
+      "expr": "shout",
+      "accion": "senalar"
+     }
+    ]
+   }
+  },
+  "lineas": [
+   {
+    "f": 234,
+    "d": 12
+   }
+  ]
+ },
+ "t6": {
+  "variante": 1,
+  "entrada": "corte",
+  "dof": {
+   "cInf": 11,
+   "foco": [
+    0,
+    1.4,
+    2
+   ]
+  },
+  "zooms": [],
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     0.7,
+     0.95,
+     5.9
+    ],
+    "look": [
+     0.12,
+     1.25,
+     0.6
+    ],
+    "fov": 51
+   },
+   {
+    "u": 1,
+    "pos": [
+     0.35,
+     1.0,
+     7.2
+    ],
+    "look": [
+     0.05,
+     1.25,
+     2.4
+    ],
+    "fov": 50
+   }
+  ],
+  "actores": {
+   "estacion": {
+    "x": 0.1,
+    "z": 0.9,
+    "hastaX": 0.05,
+    "hastaZ": 3.3,
+    "mira": 0,
+    "accion": "correr",
+    "expr": "shock",
+    "globo": "sudor"
+   },
+   "jefe": {
+    "x": -0.7,
+    "z": -1.1,
+    "hastaX": -0.62,
+    "hastaZ": 1.5,
+    "mira": 0,
+    "accion": "correr",
+    "expr": "furious"
+   },
+   "peque": {
+    "x": 0.95,
+    "z": -0.7,
+    "hastaX": 0.85,
+    "hastaZ": 1.9,
+    "mira": 0,
+    "accion": "correr",
+    "expr": "evil"
+   }
+  },
+  "lineas": [
+   {
+    "f": 253,
+    "d": 10
+   }
+  ]
+ },
+ "t7": {
+  "variante": 1,
+  "entrada": "corte",
+  "quitarEfectos": true,
+  "quitar": [
+   "rosa"
+  ],
+  "dof": {
+   "cInf": 12,
+   "foco": [
+    -6.0,
+    1.4,
+    1.7
+   ]
+  },
+  "zooms": [],
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     -1.5,
+     1.62,
+     2.3
+    ],
+    "look": [
+     -6.6,
+     1.28,
+     1.32
+    ],
+    "fov": 50
+   },
+   {
+    "u": 1,
+    "pos": [
+     -2.2,
+     1.5,
+     1.9
+    ],
+    "look": [
+     -6.6,
+     1.25,
+     1.2
+    ],
+    "fov": 49,
+    "curva": "salida"
+   }
+  ],
+  "actores": {
+   "jefe": {
+    "x": -6.0,
+    "z": 1.72,
+    "mira": 1,
+    "accion": "mazo",
+    "expr": "furious",
+    "cambios": [
+     {
+      "f": 263,
+      "expr": "evil",
+      "accion": "quieto"
+     },
+     {
+      "f": 264,
+      "expr": "furious",
+      "accion": "mazo"
+     },
+     {
+      "f": 290,
+      "expr": "laugh"
+     }
+    ]
+   }
+  },
+  "golpes": [
+   269,
+   287
+  ],
+  "lineas": [
+   {
+    "f": 286,
+    "d": 9
+   }
+  ]
+ },
+ "t8": {
+  "variante": 1,
+  "entrada": "corte",
+  "quitarEfectos": true,
+  "dof": {
+   "cInf": 10,
+   "foco": [
+    -1.7,
+    1.4,
+    -1.2
+   ],
+   "nitido": [
+    [
+     -1.1,
+     1.0,
+     -2.0
+    ]
+   ]
+  },
+  "zooms": [],
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     -0.9,
+     1.55,
+     2.6
+    ],
+    "look": [
+     -1.42,
+     1.4,
+     -1.5
+    ],
+    "fov": 47
+   },
+   {
+    "u": 0.44,
+    "pos": [
+     -0.8,
+     1.45,
+     2.05
+    ],
+    "look": [
+     -1.37,
+     1.36,
+     -1.6
+    ],
+    "fov": 46
+   },
+   {
+    "u": 0.72,
+    "pos": [
+     0.15,
+     1.15,
+     2.6
+    ],
+    "look": [
+     0.12,
+     1.15,
+     -1.7
+    ],
+    "fov": 47,
+    "curva": "salida"
+   },
+   {
+    "u": 1,
+    "pos": [
+     0.2,
+     1.2,
+     3.5
+    ],
+    "look": [
+     0.14,
+     1.36,
+     -1.2
+    ],
+    "fov": 48,
+    "curva": "salida"
+   }
+  ],
+  "actores": {
+   "estacion": {
+    "x": -1.66,
+    "z": -1.2,
+    "mira": 1,
+    "accion": "dedo",
+    "expr": "determined",
+    "cambios": [
+     {
+      "f": 318,
+      "expr": "grin",
+      "accion": "senalar"
+     },
+     {
+      "f": 332,
+      "expr": "shock",
+      "accion": "celebrar"
+     }
+    ]
+   },
+   "mozart": {
+    "x": 0.12,
+    "z": -0.55,
+    "mira": 0,
+    "alzado": 0.22,
+    "accion": "violin",
+    "expr": "evil",
+    "desde": 329,
+    "brota": {
+     "x": 0.25,
+     "y": 0.75,
+     "z": -1.7,
+     "d": 13
+    },
+    "cambios": [
+     {
+      "f": 344,
+      "expr": "grin"
+     }
+    ]
+   }
+  },
+  "lineas": [
+   {
+    "f": 330,
+    "d": 14
+   }
+  ]
+ },
+ "t9": {
+  "variante": 2,
+  "entrada": "corte",
+  "quitarEfectos": true,
+  "dof": {
+   "cInf": 12,
+   "foco": [
+    0,
+    1.4,
+    1
+   ]
+  },
+  "zooms": [],
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     0.75,
+     1.25,
+     5.3
+    ],
+    "look": [
+     -0.05,
+     1.24,
+     1.0
+    ],
+    "fov": 48
+   },
+   {
+    "u": 1,
+    "pos": [
+     0.2,
+     1.28,
+     4.6
+    ],
+    "look": [
+     -0.06,
+     1.3,
+     1.0
+    ],
+    "fov": 47
+   }
+  ],
+  "actores": {
+   "mozart": {
+    "x": 0.28,
+    "z": 0.95,
+    "mira": 0,
+    "alzado": 0.12,
+    "accion": "encogerse",
+    "expr": "smile_closed",
+    "cambios": [
+     {
+      "f": 359,
+      "expr": "grin"
+     },
+     {
+      "f": 374,
+      "expr": "evil",
+      "accion": "quieto"
+     }
+    ]
+   }
+  },
+  "mas": [
+   {
+    "personaje": "can",
+    "x": -0.62,
+    "z": 1.25,
+    "accion": "quieto",
+    "expr": "smile",
+    "mira": 1,
+    "hasta": 374
+   },
+   {
+    "personaje": "can",
+    "x": 2.3699999999999997,
+    "z": 1.25,
+    "hastaX": -2.69,
+    "hastaZ": 1.25,
+    "accion": "correr",
+    "expr": "smile",
+    "mira": -1,
+    "desde": 374
+   }
+  ]
+ },
+ "t10": {
+  "variante": 2,
+  "entrada": "corte",
+  "quitarEfectos": true,
+  "dof": {
+   "cInf": 9,
+   "foco": [
+    0,
+    1.4,
+    0.6
+   ],
+   "nitido": [
+    [
+     2.4,
+     3.0,
+     -6
+    ]
+   ]
+  },
+  "zooms": [],
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     1.7,
+     2.5,
+     -2.7
+    ],
+    "look": [
+     2.33,
+     2.98,
+     -6.0
+    ],
+    "fov": 46
+   },
+   {
+    "u": 0.24,
+    "pos": [
+     1.75,
+     2.45,
+     -3.0
+    ],
+    "look": [
+     2.33,
+     2.98,
+     -6.0
+    ],
+    "fov": 45
+   },
+   {
+    "u": 0.75,
+    "pos": [
+     -0.65,
+     1.3,
+     6.3
+    ],
+    "look": [
+     0.03,
+     1.5,
+     0.4
+    ],
+    "fov": 49,
+    "curva": "salida"
+   },
+   {
+    "u": 1,
+    "pos": [
+     -0.5,
+     1.26,
+     5.9
+    ],
+    "look": [
+     0.03,
+     1.5,
+     0.4
+    ],
+    "fov": 48.5
+   }
+  ],
+  "actores": {
+   "jefe": {
+    "x": -0.02,
+    "z": 1.0,
+    "mira": 0,
+    "accion": "quieto",
+    "expr": "confused",
+    "cambios": [
+     {
+      "f": 427,
+      "expr": "agony",
+      "accion": "orejas"
+     }
+    ]
+   },
+   "flaco": {
+    "x": -0.92,
+    "z": 0.35,
+    "mira": 1,
+    "accion": "quieto",
+    "expr": "shock",
+    "cambios": [
+     {
+      "f": 424,
+      "expr": "agony",
+      "accion": "orejas"
+     }
+    ]
+   },
+   "rosa": {
+    "x": 0.92,
+    "z": 0.2,
+    "mira": -1,
+    "accion": "quieto",
+    "expr": "shock",
+    "cambios": [
+     {
+      "f": 430,
+      "expr": "agony",
+      "accion": "orejas"
+     }
+    ]
+   }
+  }
+ },
+ "t11": {
+  "variante": 2,
+  "entrada": "corte",
+  "quitarEfectos": true,
+  "dof": {
+   "cInf": 8,
+   "foco": [
+    0,
+    1.4,
+    -4
+   ]
+  },
+  "zooms": [],
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     3.0,
+     2.3,
+     2.6
+    ],
+    "look": [
+     -0.1,
+     1.65,
+     -6.0
+    ],
+    "fov": 50
+   },
+   {
+    "u": 1,
+    "pos": [
+     1.0,
+     1.5,
+     2.4
+    ],
+    "look": [
+     0.0,
+     1.5,
+     -5.2
+    ],
+    "fov": 49,
+    "curva": "salida"
+   }
+  ],
+  "actores": {
+   "flaco": {
+    "x": -0.45,
+    "z": -5.0,
+    "hastaX": -2.3,
+    "hastaZ": -1.4,
+    "mira": 0,
+    "accion": "irse",
+    "expr": "agony"
+   },
+   "rosa": {
+    "x": 0.45,
+    "z": -6.4,
+    "hastaX": 1.75,
+    "hastaZ": -2.6,
+    "mira": 0,
+    "accion": "irse",
+    "expr": "agony"
+   },
+   "peque": {
+    "x": -0.4,
+    "z": -7.6,
+    "hastaX": -0.95,
+    "hastaZ": -3.6,
+    "mira": 0,
+    "accion": "irse",
+    "expr": "sad"
+   },
+   "jefe": {
+    "x": 0.2,
+    "z": -9.0,
+    "hastaX": 0.22,
+    "hastaZ": -4.7,
+    "mira": 0,
+    "accion": "irse",
+    "expr": "furious",
+    "cambios": [
+     {
+      "f": 495,
+      "expr": "agony"
+     }
+    ]
+   }
+  }
+ },
+ "t12": {
+  "variante": 3,
+  "entrada": "corte",
+  "quitarEfectos": true,
+  "dof": {
+   "cInf": 10,
+   "foco": [
+    -1.75,
+    2.2,
+    -0.6
+   ]
+  },
+  "zooms": [],
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     -3.1,
+     2.55,
+     4.3
+    ],
+    "look": [
+     -1.66,
+     2.15,
+     -0.8
+    ],
+    "fov": 50
+   },
+   {
+    "u": 0.45,
+    "pos": [
+     -2.7,
+     2.4,
+     4.0
+    ],
+    "look": [
+     -1.7,
+     2.1,
+     -0.8
+    ],
+    "fov": 49
+   },
+   {
+    "u": 1,
+    "pos": [
+     -2.3,
+     2.2,
+     3.9
+    ],
+    "look": [
+     -1.72,
+     1.95,
+     -0.8
+    ],
+    "fov": 48,
+    "curva": "salida"
+   }
+  ],
+  "actores": {
+   "mozart": {
+    "x": -1.75,
+    "z": -1.85,
+    "mira": 0,
+    "alzado": 1.42,
+    "accion": "violin",
+    "expr": "evil",
+    "cambios": [
+     {
+      "f": 523,
+      "expr": "grin"
+     }
+    ]
+   }
+  }
+ },
+ "t13": {
+  "variante": 3,
+  "entrada": "continua",
+  "paso": 12,
+  "quitarEfectos": true,
+  "dof": {
+   "cInf": 10,
+   "foco": [
+    0,
+    2.2,
+    -1.1
+   ]
+  },
+  "zooms": [],
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     -2.3,
+     2.2,
+     3.9
+    ],
+    "look": [
+     -1.72,
+     1.95,
+     -0.8
+    ],
+    "fov": 48
+   },
+   {
+    "u": 0.32,
+    "pos": [
+     -0.4,
+     2.3,
+     3.9
+    ],
+    "look": [
+     0.0,
+     2.1,
+     -1.3
+    ],
+    "fov": 49,
+    "curva": "salida"
+   },
+   {
+    "u": 1,
+    "pos": [
+     0.05,
+     2.15,
+     3.6
+    ],
+    "look": [
+     0.0,
+     1.98,
+     -1.3
+    ],
+    "fov": 48
+   }
+  ],
+  "actores": {
+   "mozart": {
+    "x": 0,
+    "z": -2.35,
+    "mira": 0,
+    "alzado": 1.42,
+    "accion": "violin",
+    "expr": "evil",
+    "cambios": [
+     {
+      "f": 557,
+      "expr": "proud"
+     }
+    ]
+   }
+  }
+ },
+ "t14": {
+  "variante": 3,
+  "entrada": "continua",
+  "paso": 12,
+  "quitarEfectos": true,
+  "dof": {
+   "cInf": 10,
+   "foco": [
+    1.75,
+    2.2,
+    -0.6
+   ]
+  },
+  "zooms": [],
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     0.05,
+     2.15,
+     3.6
+    ],
+    "look": [
+     0.0,
+     1.98,
+     -1.3
+    ],
+    "fov": 48
+   },
+   {
+    "u": 0.28,
+    "pos": [
+     1.6,
+     2.35,
+     4.2
+    ],
+    "look": [
+     1.73,
+     2.1,
+     -0.8
+    ],
+    "fov": 49,
+    "curva": "salida"
+   },
+   {
+    "u": 1,
+    "pos": [
+     2.2,
+     2.2,
+     3.8
+    ],
+    "look": [
+     1.74,
+     1.92,
+     -0.8
+    ],
+    "fov": 47
+   }
+  ],
+  "actores": {
+   "mozart": {
+    "x": 1.75,
+    "z": -1.85,
+    "mira": 0,
+    "alzado": 1.42,
+    "accion": "violin",
+    "expr": "evil",
+    "cambios": [
+     {
+      "f": 607,
+      "expr": "laugh"
+     }
+    ]
+   }
+  }
+ },
+ "t15": {
+  "variante": 2,
+  "entrada": "corte",
+  "quitarEfectos": true,
+  "dof": {
+   "cInf": 11,
+   "foco": [
+    6.4,
+    1.2,
+    1
+   ]
+  },
+  "zooms": [],
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     2.0,
+     1.6,
+     2.6
+    ],
+    "look": [
+     6.4,
+     1.06,
+     1.05
+    ],
+    "fov": 50
+   },
+   {
+    "u": 0.3,
+    "pos": [
+     2.2,
+     1.5,
+     2.2
+    ],
+    "look": [
+     6.4,
+     1.06,
+     1.02
+    ],
+    "fov": 49
+   },
+   {
+    "u": 1,
+    "pos": [
+     2.85,
+     1.32,
+     1.5
+    ],
+    "look": [
+     6.4,
+     1.08,
+     0.98
+    ],
+    "fov": 49,
+    "curva": "salida"
+   }
+  ],
+  "actores": {
+   "jefe": {
+    "x": 6.38,
+    "z": 0.98,
+    "asiento": 0.46,
+    "mira": 0,
+    "accion": "sentado",
+    "expr": "confused",
+    "cambios": [
+     {
+      "f": 646,
+      "expr": "furious"
+     },
+     {
+      "f": 667,
+      "expr": "angry"
+     },
+     {
+      "f": 678,
+      "expr": "furious"
+     }
+    ]
+   },
+   "flaco": {
+    "x": 6.38,
+    "z": 0.36,
+    "asiento": 0.46,
+    "mira": 1,
+    "accion": "sentado",
+    "expr": "confused",
+    "cambios": [
+     {
+      "f": 646,
+      "expr": "angry"
+     }
+    ]
+   },
+   "peque": {
+    "x": 6.38,
+    "z": 1.58,
+    "asiento": 0.46,
+    "mira": -1,
+    "accion": "sentado",
+    "expr": "angry",
+    "cambios": [
+     {
+      "f": 667,
+      "expr": "furious"
+     }
+    ]
+   }
+  }
+ },
+ "t16": {
+  "variante": 1,
+  "entrada": "corte",
+  "quitarEfectos": true,
+  "dof": {
+   "cInf": 9,
+   "foco": [
+    0,
+    1.4,
+    0.6
+   ]
+  },
+  "zooms": [],
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     -2.6,
+     2.9,
+     7.4
+    ],
+    "look": [
+     0.05,
+     2.0,
+     -1.0
+    ],
+    "fov": 54
+   },
+   {
+    "u": 0.55,
+    "pos": [
+     -0.6,
+     1.45,
+     5.5
+    ],
+    "look": [
+     0.02,
+     1.5,
+     0.2
+    ],
+    "fov": 50,
+    "curva": "salida"
+   },
+   {
+    "u": 1,
+    "pos": [
+     -0.25,
+     1.38,
+     5.15
+    ],
+    "look": [
+     0.02,
+     1.47,
+     0.4
+    ],
+    "fov": 48.5
+   }
+  ],
+  "actores": {
+   "jefe": {
+    "x": 0.0,
+    "z": 0.75,
+    "mira": 0,
+    "accion": "quieto",
+    "expr": "confused",
+    "globo": "sudor",
+    "globoF": 706,
+    "cambios": [
+     {
+      "f": 706,
+      "expr": "nervous"
+     },
+     {
+      "f": 733,
+      "expr": "shock",
+      "accion": "asustarse"
+     }
+    ]
+   },
+   "dama": {
+    "x": -0.8,
+    "z": 0.05,
+    "mira": 1,
+    "accion": "quieto",
+    "lleva": "impertinentes",
+    "expr": "stern",
+    "cambios": [
+     {
+      "f": 733,
+      "expr": "shout"
+     }
+    ]
+   },
+   "conde": {
+    "x": 0.82,
+    "z": 0.0,
+    "mira": -1,
+    "accion": "cruzar",
+    "expr": "stern",
+    "cambios": [
+     {
+      "f": 733,
+      "expr": "angry",
+      "accion": "senalar"
+     }
+    ]
+   }
+  },
+  "mas": [
+   {
+    "personaje": "conde",
+    "x": -2.0,
+    "z": -1.7,
+    "accion": "quieto",
+    "lleva": "impertinentes",
+    "expr": "stern",
+    "mira": 1
+   },
+   {
+    "personaje": "dama",
+    "x": 2.0,
+    "z": -1.6,
+    "accion": "quieto",
+    "lleva": "impertinentes",
+    "expr": "stern",
+    "mira": -1
+   },
+   {
+    "personaje": "dama",
+    "x": -3.1,
+    "z": -3.0,
+    "accion": "quieto",
+    "expr": "stern",
+    "mira": 1
+   },
+   {
+    "personaje": "conde",
+    "x": 3.2,
+    "z": -3.1,
+    "accion": "quieto",
+    "expr": "stern",
+    "mira": -1
+   },
+   {
+    "personaje": "mozart",
+    "x": 0.12,
+    "z": -4.3,
+    "alzado": 1.55,
+    "accion": "violin",
+    "expr": "evil",
+    "mira": 0
+   }
+  ]
+ },
+ "t17": {
+  "variante": 1,
+  "entrada": "corte",
+  "quitarEfectos": true,
+  "dof": {
+   "cInf": 10,
+   "foco": [
+    0,
+    1.4,
+    0.2
+   ]
+  },
+  "zooms": [],
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     0.9,
+     1.35,
+     3.3
+    ],
+    "look": [
+     0.02,
+     1.42,
+     0
+    ],
+    "fov": 46
+   },
+   {
+    "u": 0.3,
+    "pos": [
+     0.6,
+     1.38,
+     3.1
+    ],
+    "look": [
+     0.02,
+     1.42,
+     0
+    ],
+    "fov": 45
+   },
+   {
+    "u": 0.68,
+    "pos": [
+     -1.3,
+     1.75,
+     6.0
+    ],
+    "look": [
+     -0.12,
+     1.34,
+     0
+    ],
+    "fov": 51,
+    "curva": "salida"
+   },
+   {
+    "u": 1,
+    "pos": [
+     -0.9,
+     1.6,
+     5.6
+    ],
+    "look": [
+     -0.1,
+     1.34,
+     0
+    ],
+    "fov": 50
+   }
+  ],
+  "actores": {
+   "padre": {
+    "x": 0.05,
+    "z": 0.35,
+    "mira": 0,
+    "accion": "bailar",
+    "expr": "laugh",
+    "cambios": [
+     {
+      "f": 778,
+      "expr": "sing"
+     },
+     {
+      "f": 800,
+      "expr": "laugh"
+     }
+    ]
+   },
+   "hijo": {
+    "x": -1.12,
+    "z": -0.4,
+    "mira": 1,
+    "accion": "quieto",
+    "expr": "bored",
+    "cambios": [
+     {
+      "f": 778,
+      "expr": "shock",
+      "accion": "asustarse"
+     }
+    ]
+   },
+   "ana": {
+    "x": 1.18,
+    "z": -0.1,
+    "mira": -1,
+    "accion": "quieto",
+    "expr": "confused",
+    "cambios": [
+     {
+      "f": 805,
+      "expr": "bored"
+     }
+    ]
+   },
+   "leo": {
+    "x": 0.85,
+    "z": -1.15,
+    "mira": -1,
+    "accion": "quieto",
+    "expr": "confused",
+    "cambios": [
+     {
+      "f": 800,
+      "expr": "nervous"
+     }
+    ]
+   }
+  }
+ },
+ "t18": {
+  "variante": 1,
+  "entrada": "corte",
+  "quitarEfectos": true,
+  "dof": {
+   "cInf": 10,
+   "foco": [
+    0.6,
+    1.4,
+    0
+   ]
+  },
+  "zooms": [],
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     -0.6,
+     1.5,
+     5.9
+    ],
+    "look": [
+     0.32,
+     1.4,
+     -0.3
+    ],
+    "fov": 50
+   },
+   {
+    "u": 1,
+    "pos": [
+     0.1,
+     1.42,
+     5.3
+    ],
+    "look": [
+     0.42,
+     1.4,
+     -0.3
+    ],
+    "fov": 49,
+    "curva": "salida"
+   }
+  ],
+  "actores": {
+   "ana": {
+    "x": 0.55,
+    "z": 0.55,
+    "hastaX": 2.9,
+    "hastaZ": -0.9,
+    "mira": 1,
+    "accion": "caminar",
+    "expr": "nervous"
+   },
+   "leo": {
+    "x": -0.2,
+    "z": -0.1,
+    "hastaX": 2.3,
+    "hastaZ": -1.2,
+    "mira": 1,
+    "accion": "caminar",
+    "expr": "nervous"
+   },
+   "hijo": {
+    "x": -0.05,
+    "z": 1.35,
+    "mira": 1,
+    "accion": "asustarse",
+    "expr": "shock",
+    "cambios": [
+     {
+      "f": 863,
+      "expr": "cry",
+      "accion": "llorar"
+     }
+    ]
+   },
+   "padre": {
+    "x": 0.86,
+    "z": -1.3,
+    "mira": 0,
+    "accion": "bailar",
+    "expr": "laugh"
+   }
+  }
+ },
+ "t19": {
+  "variante": 1,
+  "entrada": "corte",
+  "quitarEfectos": true,
+  "dof": {
+   "cInf": 0
+  },
+  "zooms": [],
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     0.35,
+     1.75,
+     2.4
+    ],
+    "look": [
+     0.02,
+     2.35,
+     -0.9
+    ],
+    "fov": 46
+   },
+   {
+    "u": 0.7,
+    "pos": [
+     -0.3,
+     2.1,
+     6.6
+    ],
+    "look": [
+     0.0,
+     3.1,
+     -3.0
+    ],
+    "fov": 56,
+    "curva": "salida"
+   },
+   {
+    "u": 1,
+    "pos": [
+     -0.2,
+     2.0,
+     7.4
+    ],
+    "look": [
+     0.0,
+     3.2,
+     -3.0
+    ],
+    "fov": 56
+   }
+  ],
+  "actores": {
+   "mozart": {
+    "personaje": "mozart",
+    "x": -0.07,
+    "z": -0.522,
+    "alzado": 0.9941971635445355,
+    "hastaX": -0.07,
+    "hastaZ": 0.551871500692704,
+    "hastaAlzado": 0.37419716354453547,
+    "mira": 0,
+    "accion": "violin",
+    "expr": "evil",
+    "aura": 0.55,
+    "escala": 0.9
+   }
+  },
+  "mas": [
+   {
+    "personaje": "mozart",
+    "x": -1.86,
+    "z": -1.0959999999999999,
+    "alzado": 1.3255962180593805,
+    "hastaX": -1.86,
+    "hastaZ": -0.02212849930729588,
+    "hastaAlzado": 0.7055962180593806,
+    "mira": 0,
+    "escala": 0.9,
+    "accion": "violin",
+    "expr": "grin"
+   },
+   {
+    "personaje": "mozart",
+    "x": -1.86,
+    "z": -2.8179999999999996,
+    "alzado": 2.3197933816039162,
+    "hastaX": -1.86,
+    "hastaZ": -1.7441284993072956,
+    "hastaAlzado": 1.6997933816039161,
+    "mira": 0,
+    "escala": 0.9,
+    "accion": "violin",
+    "expr": "evil"
+   },
+   {
+    "personaje": "mozart",
+    "x": -1.86,
+    "z": -4.54,
+    "alzado": 3.3139905451484517,
+    "hastaX": -1.86,
+    "hastaZ": -3.4661284993072963,
+    "hastaAlzado": 2.6939905451484516,
+    "mira": 0,
+    "escala": 0.9,
+    "accion": "violin",
+    "expr": "grin"
+   },
+   {
+    "personaje": "mozart",
+    "x": -1.86,
+    "z": -6.261999999999999,
+    "alzado": 4.308187708692986,
+    "hastaX": -1.86,
+    "hastaZ": -5.188128499307295,
+    "hastaAlzado": 3.688187708692986,
+    "mira": 0,
+    "escala": 0.9,
+    "accion": "violin",
+    "expr": "evil"
+   },
+   {
+    "personaje": "mozart",
+    "x": -1.86,
+    "z": -7.983999999999999,
+    "alzado": 5.302384872237522,
+    "hastaX": -1.86,
+    "hastaZ": -6.910128499307295,
+    "hastaAlzado": 4.682384872237522,
+    "mira": 0,
+    "escala": 0.9,
+    "accion": "violin",
+    "expr": "grin"
+   },
+   {
+    "personaje": "mozart",
+    "x": -1.86,
+    "z": -9.706,
+    "alzado": 6.296582035782057,
+    "hastaX": -1.86,
+    "hastaZ": -8.632128499307296,
+    "hastaAlzado": 5.676582035782057,
+    "mira": 0,
+    "escala": 0.9,
+    "accion": "violin",
+    "expr": "evil"
+   },
+   {
+    "personaje": "mozart",
+    "x": -1.86,
+    "z": -11.428,
+    "alzado": 7.290779199326594,
+    "hastaX": -1.86,
+    "hastaZ": -10.354128499307297,
+    "hastaAlzado": 6.670779199326594,
+    "mira": 0,
+    "escala": 0.9,
+    "accion": "violin",
+    "expr": "grin"
+   },
+   {
+    "personaje": "mozart",
+    "x": -1.86,
+    "z": -13.15,
+    "alzado": 8.284976362871129,
+    "hastaX": -1.86,
+    "hastaZ": -12.076128499307297,
+    "hastaAlzado": 7.664976362871129,
+    "mira": 0,
+    "escala": 0.9,
+    "accion": "violin",
+    "expr": "evil"
+   },
+   {
+    "personaje": "mozart",
+    "x": -1.86,
+    "z": -14.872,
+    "alzado": 9.279173526415665,
+    "hastaX": -1.86,
+    "hastaZ": -13.798128499307296,
+    "hastaAlzado": 8.659173526415666,
+    "mira": 0,
+    "escala": 0.9,
+    "accion": "violin",
+    "expr": "grin"
+   },
+   {
+    "personaje": "mozart",
+    "x": -0.06,
+    "z": -2.2439999999999998,
+    "alzado": 1.988394327089071,
+    "hastaX": -0.06,
+    "hastaZ": -1.1701284993072958,
+    "hastaAlzado": 1.3683943270890708,
+    "mira": 0,
+    "escala": 0.9,
+    "accion": "violin",
+    "expr": "grin"
+   },
+   {
+    "personaje": "mozart",
+    "x": -0.06,
+    "z": -3.966,
+    "alzado": 2.982591490633607,
+    "hastaX": -0.06,
+    "hastaZ": -2.8921284993072964,
+    "hastaAlzado": 2.3625914906336067,
+    "mira": 0,
+    "escala": 0.9,
+    "accion": "violin",
+    "expr": "evil"
+   },
+   {
+    "personaje": "mozart",
+    "x": -0.06,
+    "z": -5.688,
+    "alzado": 3.976788654178142,
+    "hastaX": -0.06,
+    "hastaZ": -4.614128499307296,
+    "hastaAlzado": 3.3567886541781418,
+    "mira": 0,
+    "escala": 0.9,
+    "accion": "violin",
+    "expr": "grin"
+   },
+   {
+    "personaje": "mozart",
+    "x": -0.06,
+    "z": -7.409999999999999,
+    "alzado": 4.970985817722677,
+    "hastaX": -0.06,
+    "hastaZ": -6.3361284993072955,
+    "hastaAlzado": 4.350985817722677,
+    "mira": 0,
+    "escala": 0.9,
+    "accion": "violin",
+    "expr": "evil"
+   },
+   {
+    "personaje": "mozart",
+    "x": -0.06,
+    "z": -9.132,
+    "alzado": 5.965182981267213,
+    "hastaX": -0.06,
+    "hastaZ": -8.058128499307296,
+    "hastaAlzado": 5.345182981267213,
+    "mira": 0,
+    "escala": 0.9,
+    "accion": "violin",
+    "expr": "grin"
+   },
+   {
+    "personaje": "mozart",
+    "x": -0.06,
+    "z": -10.854000000000001,
+    "alzado": 6.959380144811749,
+    "hastaX": -0.06,
+    "hastaZ": -9.780128499307297,
+    "hastaAlzado": 6.339380144811749,
+    "mira": 0,
+    "escala": 0.9,
+    "accion": "violin",
+    "expr": "evil"
+   },
+   {
+    "personaje": "mozart",
+    "x": -0.06,
+    "z": -12.576,
+    "alzado": 7.953577308356284,
+    "hastaX": -0.06,
+    "hastaZ": -11.502128499307297,
+    "hastaAlzado": 7.333577308356284,
+    "mira": 0,
+    "escala": 0.9,
+    "accion": "violin",
+    "expr": "grin"
+   },
+   {
+    "personaje": "mozart",
+    "x": -0.06,
+    "z": -14.298000000000002,
+    "alzado": 8.94777447190082,
+    "hastaX": -0.06,
+    "hastaZ": -13.224128499307298,
+    "hastaAlzado": 8.32777447190082,
+    "mira": 0,
+    "escala": 0.9,
+    "accion": "violin",
+    "expr": "evil"
+   },
+   {
+    "personaje": "mozart",
+    "x": 1.74,
+    "z": -1.0959999999999999,
+    "alzado": 1.3255962180593805,
+    "hastaX": 1.74,
+    "hastaZ": -0.02212849930729588,
+    "hastaAlzado": 0.7055962180593806,
+    "mira": 0,
+    "escala": 0.9,
+    "accion": "violin",
+    "expr": "grin"
+   },
+   {
+    "personaje": "mozart",
+    "x": 1.74,
+    "z": -2.8179999999999996,
+    "alzado": 2.3197933816039162,
+    "hastaX": 1.74,
+    "hastaZ": -1.7441284993072956,
+    "hastaAlzado": 1.6997933816039161,
+    "mira": 0,
+    "escala": 0.9,
+    "accion": "violin",
+    "expr": "evil"
+   },
+   {
+    "personaje": "mozart",
+    "x": 1.74,
+    "z": -4.54,
+    "alzado": 3.3139905451484517,
+    "hastaX": 1.74,
+    "hastaZ": -3.4661284993072963,
+    "hastaAlzado": 2.6939905451484516,
+    "mira": 0,
+    "escala": 0.9,
+    "accion": "violin",
+    "expr": "grin"
+   },
+   {
+    "personaje": "mozart",
+    "x": 1.74,
+    "z": -6.261999999999999,
+    "alzado": 4.308187708692986,
+    "hastaX": 1.74,
+    "hastaZ": -5.188128499307295,
+    "hastaAlzado": 3.688187708692986,
+    "mira": 0,
+    "escala": 0.9,
+    "accion": "violin",
+    "expr": "evil"
+   },
+   {
+    "personaje": "mozart",
+    "x": 1.74,
+    "z": -7.983999999999999,
+    "alzado": 5.302384872237522,
+    "hastaX": 1.74,
+    "hastaZ": -6.910128499307295,
+    "hastaAlzado": 4.682384872237522,
+    "mira": 0,
+    "escala": 0.9,
+    "accion": "violin",
+    "expr": "grin"
+   },
+   {
+    "personaje": "mozart",
+    "x": 1.74,
+    "z": -9.706,
+    "alzado": 6.296582035782057,
+    "hastaX": 1.74,
+    "hastaZ": -8.632128499307296,
+    "hastaAlzado": 5.676582035782057,
+    "mira": 0,
+    "escala": 0.9,
+    "accion": "violin",
+    "expr": "evil"
+   },
+   {
+    "personaje": "mozart",
+    "x": 1.74,
+    "z": -11.428,
+    "alzado": 7.290779199326594,
+    "hastaX": 1.74,
+    "hastaZ": -10.354128499307297,
+    "hastaAlzado": 6.670779199326594,
+    "mira": 0,
+    "escala": 0.9,
+    "accion": "violin",
+    "expr": "grin"
+   },
+   {
+    "personaje": "mozart",
+    "x": 1.74,
+    "z": -13.15,
+    "alzado": 8.284976362871129,
+    "hastaX": 1.74,
+    "hastaZ": -12.076128499307297,
+    "hastaAlzado": 7.664976362871129,
+    "mira": 0,
+    "escala": 0.9,
+    "accion": "violin",
+    "expr": "evil"
+   },
+   {
+    "personaje": "mozart",
+    "x": 1.74,
+    "z": -14.872,
+    "alzado": 9.279173526415665,
+    "hastaX": 1.74,
+    "hastaZ": -13.798128499307296,
+    "hastaAlzado": 8.659173526415666,
+    "mira": 0,
+    "escala": 0.9,
+    "accion": "violin",
+    "expr": "grin"
+   }
+  ]
+ },
+ "t20": {
+  "variante": 1,
+  "entrada": "corte",
+  "quitarEfectos": true,
+  "dof": {
+   "cInf": 7,
+   "foco": [
+    0,
+    1.6,
+    2.4
+   ],
+   "nitido": [
+    [
+     0,
+     2.6,
+     -0.5
+    ]
+   ]
+  },
+  "zooms": [],
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     0.45,
+     1.3,
+     6.3
+    ],
+    "look": [
+     0.0,
+     1.32,
+     2.4
+    ],
+    "fov": 47
+   },
+   {
+    "u": 0.5,
+    "pos": [
+     0.2,
+     1.3,
+     6.0
+    ],
+    "look": [
+     0.0,
+     1.36,
+     2.4
+    ],
+    "fov": 46
+   },
+   {
+    "u": 0.8,
+    "pos": [
+     0.05,
+     1.3,
+     6.9
+    ],
+    "look": [
+     0.0,
+     1.78,
+     0.6
+    ],
+    "fov": 46,
+    "curva": "salida"
+   },
+   {
+    "u": 1,
+    "pos": [
+     0.0,
+     1.28,
+     6.5
+    ],
+    "look": [
+     0.0,
+     1.8,
+     0.6
+    ],
+    "fov": 45
+   }
+  ],
+  "actores": {
+   "pav": {
+    "personaje": "pav",
+    "x": 0,
+    "z": -1.6699999999999997,
+    "alzado": 1.6569952725742256,
+    "hastaX": 0,
+    "hastaZ": -0.3634563408238767,
+    "hastaAlzado": 0.9026619392408923,
+    "mira": 0,
+    "accion": "opera",
+    "expr": "proud",
+    "escala": 1.2,
+    "lleva": "panuelo",
+    "cambios": [
+     {
+      "f": 931,
+      "expr": "proud",
+      "accion": "quieto"
+     },
+     {
+      "f": 988,
+      "expr": "sing",
+      "accion": "opera"
+     }
+    ]
+   },
+   "jefe": {
+    "x": -0.62,
+    "z": 2.45,
+    "mira": 1,
+    "accion": "cruzar",
+    "expr": "smile",
+    "cambios": [
+     {
+      "f": 977,
+      "expr": "confused"
+     },
+     {
+      "f": 991,
+      "expr": "agony",
+      "accion": "orejas"
+     }
+    ]
+   },
+   "flaco": {
+    "x": 0.62,
+    "z": 2.35,
+    "mira": -1,
+    "accion": "quieto",
+    "expr": "grin",
+    "cambios": [
+     {
+      "f": 977,
+      "expr": "nervous"
+     },
+     {
+      "f": 993,
+      "expr": "agony",
+      "accion": "orejas"
+     }
+    ]
+   }
+  },
+  "lineas": [
+   {
+    "f": 987,
+    "d": 16
+   }
+  ]
+ },
+ "t21": {
+  "variante": 3,
+  "hora": "noche",
+  "entrada": "corte",
+  "quitarEfectos": true,
+  "dof": {
+   "cInf": 9,
+   "foco": [
+    -1,
+    1.4,
+    -2.4
+   ]
+  },
+  "zooms": [],
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     2.7,
+     2.0,
+     4.4
+    ],
+    "look": [
+     -0.55,
+     1.7,
+     -3.2
+    ],
+    "fov": 51
+   },
+   {
+    "u": 0.5,
+    "pos": [
+     1.3,
+     1.55,
+     3.4
+    ],
+    "look": [
+     -0.7,
+     1.5,
+     -2.6
+    ],
+    "fov": 50,
+    "curva": "salida"
+   },
+   {
+    "u": 1,
+    "pos": [
+     0.45,
+     1.4,
+     2.75
+    ],
+    "look": [
+     -0.74,
+     1.45,
+     -2.6
+    ],
+    "fov": 49
+   }
+  ],
+  "actores": {
+   "jefe": {
+    "x": -1.0,
+    "z": -2.35,
+    "mira": 1,
+    "accion": "pensar",
+    "expr": "angry",
+    "cambios": [
+     {
+      "f": 1045,
+      "expr": "think"
+     },
+     {
+      "f": 1066,
+      "expr": "evil",
+      "accion": "dedo"
+     }
+    ]
+   },
+   "flaco": {
+    "x": -1.78,
+    "z": -2.85,
+    "mira": 1,
+    "accion": "cruzar",
+    "expr": "bored",
+    "cambios": [
+     {
+      "f": 1066,
+      "expr": "evil"
+     }
+    ]
+   },
+   "rosa": {
+    "x": 0.3,
+    "z": -2.95,
+    "mira": -1,
+    "accion": "quieto",
+    "expr": "sad",
+    "cambios": [
+     {
+      "f": 1066,
+      "expr": "evil"
+     }
+    ]
+   },
+   "peque": {
+    "x": -0.28,
+    "z": -1.75,
+    "mira": -1,
+    "accion": "quieto",
+    "expr": "bored",
+    "cambios": [
+     {
+      "f": 1073,
+      "expr": "laugh",
+      "accion": "celebrar"
+     }
+    ]
+   }
+  }
+ },
+ "t22": {
+  "variante": 2,
+  "entrada": "corte",
+  "quitarEfectos": true,
+  "dof": {
+   "cInf": 10,
+   "foco": [
+    -0.6,
+    1.4,
+    0
+   ]
+  },
+  "zooms": [],
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     1.45,
+     1.5,
+     4.6
+    ],
+    "look": [
+     -1.6,
+     1.4,
+     -0.3
+    ],
+    "fov": 52
+   },
+   {
+    "u": 0.5,
+    "pos": [
+     1.25,
+     1.4,
+     4.9
+    ],
+    "look": [
+     -0.9,
+     1.3,
+     0.0
+    ],
+    "fov": 51
+   },
+   {
+    "u": 1,
+    "pos": [
+     0.55,
+     1.3,
+     5.6
+    ],
+    "look": [
+     -0.25,
+     1.25,
+     0.4
+    ],
+    "fov": 50
+   }
+  ],
+  "actores": {
+   "jefe": {
+    "x": -3.1,
+    "z": -0.5,
+    "hastaX": -0.35,
+    "hastaZ": 0.55,
+    "mira": 1,
+    "accion": "caminar",
+    "expr": "evil",
+    "cambios": [
+     {
+      "f": 1126,
+      "expr": "grin"
+     }
+    ]
+   },
+   "flaco": {
+    "x": -3.9,
+    "z": -0.55,
+    "hastaX": -1.5,
+    "hastaZ": 0.1,
+    "mira": 1,
+    "accion": "caminar",
+    "expr": "grin"
+   },
+   "rosa": {
+    "x": -4.2,
+    "z": -0.4,
+    "hastaX": -2.45,
+    "hastaZ": -0.3,
+    "mira": 1,
+    "accion": "caminar",
+    "expr": "evil"
+   },
+   "peque": {
+    "x": -2.35,
+    "z": -0.35,
+    "hastaX": 0.72,
+    "hastaZ": 0.95,
+    "mira": 1,
+    "accion": "caminar",
+    "expr": "laugh"
+   }
+  }
+ },
+ "t23": {
+  "variante": 1,
+  "entrada": "corte",
+  "quitarEfectos": true,
+  "dof": {
+   "cInf": 12,
+   "foco": [
+    0,
+    1.4,
+    0
+   ]
+  },
+  "zooms": [],
+  "camara": [
+   {
+    "u": 0,
+    "pos": [
+     -0.3,
+     1.2,
+     5.6
+    ],
+    "look": [
+     0.05,
+     1.22,
+     0.4
+    ],
+    "fov": 50
+   },
+   {
+    "u": 0.42,
+    "pos": [
+     -0.2,
+     1.2,
+     5.2
+    ],
+    "look": [
+     0.05,
+     1.24,
+     0.4
+    ],
+    "fov": 49
+   },
+   {
+    "u": 1,
+    "pos": [
+     0.2,
+     1.36,
+     1.72
+    ],
+    "look": [
+     0.07,
+     1.47,
+     -0.5
+    ],
+    "fov": 44,
+    "curva": "salida"
+   }
+  ],
+  "actores": {
+   "mozart": {
+    "x": 0.05,
+    "z": -0.5,
+    "mira": 0,
+    "alzado": 0.12,
+    "accion": "violin",
+    "expr": "evil",
+    "desde": 1164,
+    "cambios": [
+     {
+      "f": 1171,
+      "expr": "grin"
+     },
+     {
+      "f": 1180,
+      "expr": "evil"
+     }
+    ]
+   },
+   "jefe": {
+    "x": -0.92,
+    "z": 0.95,
+    "mira": 1,
+    "accion": "quieto",
+    "expr": "evil",
+    "cambios": [
+     {
+      "f": 1166,
+      "expr": "shock",
+      "accion": "asustarse"
+     }
+    ]
+   },
+   "flaco": {
+    "x": 1.0,
+    "z": 0.6,
+    "mira": -1,
+    "accion": "quieto",
+    "expr": "grin",
+    "cambios": [
+     {
+      "f": 1166,
+      "expr": "shock",
+      "accion": "asustarse"
+     }
+    ]
+   },
+   "peque": {
+    "x": 0.42,
+    "z": 1.75,
+    "mira": -1,
+    "accion": "quieto",
+    "expr": "laugh",
+    "cambios": [
+     {
+      "f": 1166,
+      "expr": "scared",
+      "accion": "asustarse"
+     }
+    ]
+   }
+  },
+  "lineas": [
+   {
+    "f": 1169,
+    "d": 16
+   }
+  ]
+ }
+}

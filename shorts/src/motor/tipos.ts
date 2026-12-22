@@ -6,7 +6,7 @@ import type { Rasgos } from './reparto';
 
 export type V3 = [number, number, number];
 
-export type Lugar = 'pueblo' | 'campo' | 'bosque' | 'playa' | 'casa' | 'ciudad' | 'desierto' | 'montana' | 'espacio' | 'castillo' | 'paris' | 'salon' | 'estacion' | 'carcel' | 'medieval' | 'sala' | 'ermita' | 'isla' | 'bahia' | 'sanfran' | 'muellesf' | 'turco' | 'ceca' | 'pizza' | 'hoy' | 'mapas' | 'agloe' | 'museo' | 'buhardilla' | 'anden' | 'metro' | 'cabina' | 'portal' | 'frente' | 'rin' | 'selva' | 'libreria' | 'patio' | 'corte' | 'taller';
+export type Lugar = 'pueblo' | 'campo' | 'bosque' | 'playa' | 'casa' | 'ciudad' | 'desierto' | 'montana' | 'espacio' | 'castillo' | 'paris' | 'salon' | 'estacion' | 'carcel' | 'medieval' | 'sala' | 'ermita' | 'isla' | 'bahia' | 'sanfran' | 'muellesf' | 'turco' | 'ceca' | 'pizza' | 'hoy' | 'mapas' | 'agloe' | 'museo' | 'buhardilla' | 'anden' | 'metro' | 'cabina' | 'portal' | 'frente' | 'rin' | 'selva' | 'libreria' | 'patio' | 'corte' | 'taller' | 'tubo' | 'vestibulo' | 'calleelm' | 'despacho' | 'escalera' | 'viena' | 'fiesta';
 export type Hora = 'dia' | 'atardecer' | 'noche';
 export type Clima = 'despejado' | 'lluvia' | 'nieve' | 'niebla';
 
@@ -32,7 +32,15 @@ export type Accion =
   /** índice en alto (afirma u ordena), palma de «¡basta!» y brazos cruzados: caben en un primer plano, «senalar» no */
   | 'dedo'
   | 'alto'
-  | 'cruzar';
+  | 'cruzar'
+  /** vídeo de Mozart: tocar el violín, taparse los oídos (quieto, andando o corriendo), cantar ópera, flotar y dar mazazos */
+  | 'violin'
+  | 'orejas'
+  | 'irse'
+  | 'huir'
+  | 'opera'
+  | 'flotar'
+  | 'mazo';
 
 export type Globo = 'ninguno' | 'exclamacion' | 'interrogacion' | 'corazon' | 'enfado' | 'idea' | 'sudor' | 'zzz' | 'musica' | 'puntos';
 
@@ -56,6 +64,8 @@ export interface ActorToma {
   /** si camina o corre: hasta dónde llega al final de la toma */
   hastaX?: number;
   hastaZ?: number;
+  /** altura del suelo al final del camino (escaleras mecánicas); empieza en `alzado` */
+  hastaAlzado?: number;
   accion: Accion;
   expr: Expr;
   /** hacia dónde mira en pantalla: -1 izquierda, 0 de frente, 1 derecha */
@@ -69,8 +79,12 @@ export interface ActorToma {
   escala?: number;
   /** cuánto se eleva sobre el suelo (m), p. ej. sentado sobre algo */
   alzado?: number;
+  /** 'sentado' en un banco o encima de algo: altura (m) del asiento sobre las suelas; las piernas caen por delante */
+  asiento?: number;
   /** cuadro (absoluto) desde el que se le ve; antes no está en la escena (p. ej. alguien que asoma por detrás) */
   desde?: number;
+  /** cuadro (absoluto) desde el que ya no se le ve (p. ej. el que estaba quieto y lo releva otro igual que se va andando) */
+  hasta?: number;
   /** cambios de cara y gesto dentro de la toma, en su palabra (como la referencia: la cara cambia de golpe 2–4 veces
    *  por frase, ojos que se abren, cejas, boca). Cuadros absolutos; la posición no cambia. */
   cambios?: { f: number; expr?: Expr; accion?: Accion; mira?: -1 | 0 | 1; lleva?: Lleva }[];
@@ -80,11 +94,18 @@ export interface ActorToma {
   orbita?: { cx: number; cz: number; r: number; a0: number; a1?: number; w?: number };
   /** velocidad de los pasos en 'corro' (1 = andar tranquilo) */
   paso?: number;
+  /** brota de un punto (el fantasma que sale del altavoz): desde `desde`, en `d` cuadros pasa del punto a su sitio y
+   *  crece de `k0` (0.12) a su tamaño con un pequeño rebote */
+  brota?: { x: number; y: number; z: number; d: number; k0?: number };
+  /** ancho del resplandor de un fantasma (1 = normal, 0 = sin él): más estrecho donde cortaría barandillas o paredes */
+  aura?: number;
+  /** cómo se reparte el camino al moverse: 'frena' llega y se queda (fracción de la toma en que ya ha llegado) */
+  llega?: number;
   /** objeto en las manos: un cuadro delante del pecho o escondido bajo la ropa ('nada' lo suelta en un cambio) */
   lleva?: Lleva;
 }
 
-export type Lleva = 'nada' | 'cuadro' | 'cuadro_oculto' | 'carta' | 'fusil_mano';
+export type Lleva = 'nada' | 'cuadro' | 'cuadro_oculto' | 'carta' | 'fusil_mano' | 'bolso' | 'panuelo' | 'spray' | 'impertinentes' | 'batuta';
 
 /** Llave de cámara, igual que en story.ts de la skill: glide = deslizamiento suave (smootherstep) */
 export interface ClaveCam {

@@ -71,6 +71,8 @@ export interface EntradaPose {
   deLado: boolean;
   /** velocidad de los pasos en 'corro' */
   paso?: number;
+  /** fantasma: flota y la cola ondea */
+  fantasma?: boolean;
 }
 
 /** Pose de un personaje en un cuadro */
@@ -250,6 +252,58 @@ export function poseDe(e: EntradaPose): PoseCuadro {
       out.lift = 0.06 * Math.abs(Math.cos(b));
       break;
     }
+    case 'violin': {
+      // arcos de ida y vuelta (con acentos), cuerpo que se mece y cabeza apoyada en el violín
+      const b = Math.sin(t * 2.15 * TAU) * (0.72 + 0.28 * Math.sin(t * 1.9));
+      front.violin = q(b, 0.01);
+      front.tilt = q(4.2 * Math.sin(t * 2.7), 0.05);
+      front.headTilt = q(6 + 3.5 * Math.sin(t * 2.7 + 0.8), 0.05);
+      break;
+    }
+    case 'orejas': {
+      // no lo soporta: palmas en los oídos, se encoge y sacude la cabeza
+      arms({ l: [0, 0, 'oreja'], r: [0, 0, 'oreja'] });
+      out.dx = 0.010 * Math.sin(e.f * 2.3);
+      front.tilt = q(3 * Math.sin(t * 5.2), 0.05);
+      front.headTilt = q(6.5 * Math.sin(t * 7.4), 0.05);
+      break;
+    }
+    case 'irse':
+    case 'huir': {
+      const run = e.accion === 'huir';
+      const phase = q(fr(t * (run ? 1.6 : 1.0)), 1 / 240);
+      if (e.deLado) {
+        out.perfil = true;
+        Object.assign(side, { mode: 'march', phase, stride: run ? 1.25 : 0.9, stomp: run ? 1.3 : 1, oidos: true } as SideOpts);
+      } else {
+        front.mode = run ? 'march' : 'stroll';
+        front.phase = phase;
+        front.lift = run ? 80 : 60;
+        arms({ l: [0, 0, 'oreja'], r: [0, 0, 'oreja'] });
+        front.headTilt = q(4 * Math.sin(t * 6), 0.05);
+      }
+      break;
+    }
+    case 'opera': {
+      // brazos abiertos de par en par, pecho fuera y vibrato
+      const k = smooth(tl / 0.22), v = Math.sin(t * 5.6 * TAU);
+      // las manos salen del pecho hacia arriba y afuera: subiéndolas estiradas barrían las barandillas
+      arms({ l: [24 + (76 + 5 * Math.sin(t * 2.3)) * k, 172 - (44 - 6 * Math.sin(t * 2.3)) * k], r: [24 + (76 + 5 * Math.sin(t * 2.1 + 1)) * k, 172 - (44 - 6 * Math.sin(t * 2.1 + 1)) * k] });
+      front.tilt = q(-2.5 * k + 1.5 * Math.sin(t * 2.2), 0.05);
+      front.headTilt = q(-4 * k + 0.9 * v, 0.05);
+      break;
+    }
+    case 'mazo': {
+      // mazazos: sube despacio, baja de golpe y rebota
+      const p = fr(tl * 1.6 + 0.36); // primer golpe a los 6 cuadros del gesto, luego uno cada 18,75
+      const k = p < 0.55 ? 1 - smooth(p / 0.55) : p < 0.68 ? smooth((p - 0.55) / 0.13) : 1 - 0.12 * Math.sin(((p - 0.68) / 0.32) * Math.PI);
+      front.prop = ['mallet', q(k, 0.02)];
+      front.tilt = q(-7 + 13 * k, 0.05);
+      break;
+    }
+    case 'flotar':
+      gesto();
+      break;
     case 'llorar':
       arms({ l: [22, -165, 'ojos'], r: [22, -165, 'ojos'] }); // puños en los ojos
       out.dx = 0.006 * Math.sin(e.f * 1.3);
@@ -257,10 +311,14 @@ export function poseDe(e: EntradaPose): PoseCuadro {
       if (e.expr === 'neutral' || e.expr === 'smile') front.expr = 'cry';
       break;
   }
+  if (e.fantasma) { // sin pies en el suelo: sube y baja despacio y la cola ondea (una vuelta cada 1,4 s)
+    front.phase = q(fr(t * 0.72), 1 / 200);
+    out.lift += 0.1 + 0.05 * Math.sin(t * 2.4);
+  }
   return out;
 }
 
 /** Acciones que llevan al personaje de un punto a otro */
-export const SE_MUEVE: Accion[] = ['caminar', 'correr'];
+export const SE_MUEVE: Accion[] = ['caminar', 'correr', 'irse', 'huir', 'violin', 'flotar', 'opera'];
 /** Acciones sin sombra de contacto (en el aire o tumbado: la sombra de la tarjeta ya basta) */
 export const SIN_CONTACTO: Accion[] = ['saltar', 'caer', 'tumbado'];

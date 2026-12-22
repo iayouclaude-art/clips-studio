@@ -3,6 +3,7 @@
 # vértice (huecos oscuros, aristas claras, dibujos grabados). Sale un .glb en public/esculturas/, que sí va en git.
 # Lo pidió el usuario el 21-12-2026: «hazla con la calidad de los vídeos de Ricks Clips, como el del dragón».
 # Uso: /opt/voz/venv/bin/python herramientas/esculpir.py estatua|leon [--h 0.006] [--ver salida.png] [--sin-glb]
+#      … esculpir.py <talla plana> --hornear [--px 0.0025] [--sal salida.jpg]   (solo la imagen de frente)
 #   --h    tamaño de celda en metros (más pequeño = más detalle)   --ver  vista previa desde varios lados
 # Necesita: numpy scipy scikit-image fast-simplification (y opencv para --ver)
 import json
@@ -13,6 +14,8 @@ from multiprocessing import Pool
 import numpy as np
 
 from barro import F, Pieza, cajar, cap, elip, esf, espiral, motas, perfil, poli2, segm2, smax, smin, ss, tira  # noqa: F401
+import figuras_londres as londres
+import figuras_tubo as tubo
 import figuras_wei as wei
 
 # ---------------------------------------------------------------- la estatua que señala al sur (mira y señala a +x)
@@ -621,7 +624,7 @@ def trozo(a):
 def campo(fn, pts):
     n = 60000
     d, m = [], []
-    for i in range(0, len(pts), n):
+    for i in range(0, max(1, len(pts)), n):
         q = pts[i:i + n]
         P = FIG[fn]((q[:, 0].astype(F), q[:, 1].astype(F), q[:, 2].astype(F)))
         d.append(P.d)
@@ -867,49 +870,66 @@ def glb(ruta, partes):
 
 
 def ver(ruta, partes, giros, alto=760):
-    """vista previa rápida: triángulos por z-buffer, luz de lado y color de los vértices"""
+    """vista previa: cada triángulo se rellena entero (z-buffer), con luz de lado y el color de los vértices. Cada vista es
+    (giro, (desde qué altura, hasta cuál)) o (giro, None), que encuadra la figura entera"""
     import cv2
 
     tiras = []
-    for gi, (lo, hi) in giros:
+    todo = np.concatenate([v for v, _, _, _ in partes])
+    lo3, hi3 = todo.min(0), todo.max(0)
+    for gi, alt in giros:
         c, s = np.cos(gi), np.sin(gi)
-        k = alto / (hi - lo)
-        w = int(alto * 0.72)
+        R = np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
+        # un poco desde arriba, para ver los planos de encima
+        b = 0.16 if alt is None else 0.0
+        R = np.array([[1, 0, 0], [0, np.cos(b), -np.sin(b)], [0, np.sin(b), np.cos(b)]]) @ R
+        if alt is None:
+            q = np.array([[x, y, z] for x in (lo3[0], hi3[0]) for y in (lo3[1], hi3[1]) for z in (lo3[2], hi3[2])]) @ R.T
+            cx, lo, hi = q[:, 0].mean(), q[:, 1].min(), q[:, 1].max()
+            k = alto * 0.96 / max(hi - lo, 0.05)
+            w = min(int((np.ptp(q[:, 0])) * k * 1.04) + 8, alto * 2)
+            k = min(k, (w - 8) / np.ptp(q[:, 0]))
+            lo = (lo + hi) / 2 - alto / 2 / k
+        else:
+            (lo, hi), cx = alt, 0.0
+            k, w = alto / (hi - lo), int(alto * 0.72)
         im = np.full((alto, w, 3), 0.42)
-        zb = np.full((alto, w), -9.0)
+        zb = np.full((alto, w), -99.0)
         L = np.array([-0.45, 0.62, 0.64])
         for v, n, col, f in partes:
-            R = np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
             q, m = v @ R.T, n @ R.T
             nd = np.clip(m @ L, 0, 1)
             lu = 0.42 + 0.95 * ss(0, 0.25, nd) * (0.55 + 0.45 * nd)
-            sh = np.clip(col * lu[:, None] + 0.35 * (np.clip(m @ (L + [0, 0, 1]) / 1.75, 0, 1) ** 28)[:, None], 0, 1)
-            # puntos sobre los triángulos, bastantes para no dejar huecos
-            for a, b in ((1 / 3, 1 / 3), (0.1, 0.1), (0.8, 0.1), (0.1, 0.8), (0.45, 0.45), (0.1, 0.45), (0.45, 0.1)):
-                pt = q[f[:, 0]] * (1 - a - b) + q[f[:, 1]] * a + q[f[:, 2]] * b
-                cc = sh[f[:, 0]] * (1 - a - b) + sh[f[:, 1]] * a + sh[f[:, 2]] * b
-                X = np.round(w / 2 + pt[:, 0] * k).astype(int)
-                Yy = np.round(alto - (pt[:, 1] - lo) * k).astype(int)
-                for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
-                    x, y = X + dx, Yy + dy
+            sh = np.clip(col * lu[:, None] + 0.25 * (np.clip(m @ (L + [0, 0, 1]) / 1.75, 0, 1) ** 28)[:, None], 0, 1)
+            T = np.stack([w / 2 + (q[:, 0] - cx) * k, alto - (q[:, 1] - lo) * k, q[:, 2]], 1)[f]
+            C = sh[f]
+            a = np.ceil(T[..., :2].max(1) - T[..., :2].min(1)).max(1).astype(int) + 1
+            ant = 0
+            for t in (2, 4, 8, 16, 32, 64, 128, 256, 1024):
+                g = np.flatnonzero((a > ant) & (a <= t))
+                ant = t
+                if not g.size:
+                    continue
+                u, r = np.meshgrid(np.arange(t + 1) / t, np.arange(t + 1) / t)
+                o = u + r <= 1.0001
+                u, r = u[o], r[o]
+                B = np.stack([1 - u - r, u, r], 1)
+                for gg in np.array_split(g, max(1, g.size * len(B) // 2000000)):
+                    P3, CC = np.einsum('bj,tjk->tbk', B, T[gg]).reshape(-1, 3), np.einsum('bj,tjk->tbk', B, C[gg]).reshape(-1, 3)
+                    x, y = np.round(P3[:, 0]).astype(int), np.round(P3[:, 1]).astype(int)
                     o = (x >= 0) & (x < w) & (y >= 0) & (y < alto)
-                    x, y, z, cv = x[o], y[o], pt[o, 2], cc[o]
+                    x, y, z, cv = x[o], y[o], P3[o, 2], CC[o]
                     i = np.argsort(z)
                     x, y, z, cv = x[i], y[i], z[i], cv[i]
-                    g = z >= zb[y, x] - 1e-4
-                    zb[y[g], x[g]] = z[g]
-                    im[y[g], x[g]] = cv[g]
-        falta = zb < -8
-        im = np.where(np.isfinite(im), im, 0)
+                    h = z >= zb[y, x] - 1e-4
+                    zb[y[h], x[h]] = z[h]
+                    im[y[h], x[h]] = cv[h]
         im = np.where(im <= 0.0031308, im * 12.92, 1.055 * np.clip(im, 0, 1) ** (1 / 2.4) - 0.055)
-        im = (np.clip(im, 0, 1) * 255).astype(np.uint8)[..., ::-1]
-        me = cv2.medianBlur(im, 5)
-        im = np.where(((np.abs(im.astype(int) - me).sum(2) > 90) | falta)[..., None], me, im)
-        tiras.append(im)
+        tiras.append((np.clip(im, 0, 1) * 255).astype(np.uint8)[..., ::-1])
     cv2.imwrite(ruta, np.hstack(tiras))
 
 
-FIG = {'estatua': estatua, 'leon': leon, 'trono': trono, 'pino': pino, 'pico': pico, 'terraza': terraza, 'roca': roca, 'mata': mata, **wei.FIG}
+FIG = {'estatua': estatua, 'leon': leon, 'trono': trono, 'pino': pino, 'pico': pico, 'terraza': terraza, 'roca': roca, 'mata': mata, **wei.FIG, **tubo.FIG, **londres.FIG}
 # trozos de cada figura: caja y celda relativa (la cabeza de la estatua va más fina) y triángulos que se guardan
 PARTES = {
     'estatua': {'esc': 1.0, 'cajas': [((-0.36, -0.01, -0.36), (0.92, 1.145, 0.36), 1.0, 90000), ((-0.24, 1.145, -0.24), (0.92, 1.72, 0.24), 0.68, 60000)]},
@@ -922,10 +942,14 @@ PARTES = {
     'mata': {'esc': 2.0, 'cajas': [((-0.75, -0.05, -0.75), (0.75, 0.95, 0.75), 2.2, 5000)]},
 }
 
-PARTES.update(wei.PARTES)
-for _f in wei.FIG:
-    PINTA[_f] = {k: tuple(v) for k, v in wei.COLOR.items()}
-ARRIBA.update(wei.ARRIBA)
+for _m in (wei, tubo, londres):
+    PARTES.update(_m.PARTES)
+    for _f in _m.FIG:
+        PINTA[_f] = {k: tuple(v) for k, v in _m.COLOR.items()}
+    ARRIBA.update(_m.ARRIBA)
+for _m in (tubo, londres):
+    TEXTURA.update(_m.TEXTURA)
+    PLANAS.update(_m.PLANAS)
 
 if __name__ == '__main__':
     import os
@@ -943,6 +967,7 @@ if __name__ == '__main__':
         from PIL import Image
 
         caja, px = PLANAS[fn]
+        px = float(arg('--px', px))
         with Pool(4) as pool:
             im = hornear(pool, fn, esc, caja, px)
         r = arg('--sal', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'esculturas', fn + '.jpg'))
@@ -959,8 +984,7 @@ if __name__ == '__main__':
             partes.append((v, n, c, f))
             print(f'{fn}: {nt} -> {len(f)} triángulos, {time.time() - t0:.0f} s', flush=True)
     if '--ver' in sys.argv:
-        H = {'estatua': 1.72, 'leon': 2.75}.get(fn, PARTES[fn]['cajas'][0][1][1])
-        vistas = [(0.0, (-0.05, H)), (0.5, (-0.05, H)), (2.2, (-0.05, H))] if fn not in ('estatua', 'leon') else [(-0.6, (-0.02, H)), (-0.6, (1.0, 1.6)), (0.75, (-0.02, H)), (2.4, (-0.02, H))] if fn == 'estatua' else [(0.0, (-0.05, H)), (0.6, (-0.05, H)), (0.35, (1.7, 2.75)), (1.6, (-0.05, H))]
+        vistas = [(-0.6, None), (0.75, None), (2.4, None)] if '--vuelta' in sys.argv else [(-0.55, None), (0.35, None)]
         ver(arg('--ver', ''), partes, vistas)
         print(f'vista previa {time.time() - t0:.0f} s')
     if '--sin-glb' not in sys.argv:

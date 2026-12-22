@@ -9,7 +9,7 @@
 //  - la cifra importante va discreta arriba del cuadro (como Marks en Alex.tsx).
 // El mismo código sirve para la vista previa del navegador, la exportación a MP4 y el render de PC con Remotion.
 import * as THREE from 'three';
-import { bodyFront, bodySide, fxBurst, fxPuff, fxSplash, fxStars, type ArmAngles, type FrontOpts, type Pen } from './skill/toon';
+import { BUILD, bodyFront, bodySide, fxBurst, fxHalo, fxPuff, fxSplash, fxStars, type ArmAngles, type FrontOpts, type Objeto, type Pen } from './skill/toon';
 import { Actor, Fx, Pool, SU, blob, light2D, tier, type Stage } from './skill/troop';
 import { NOINK } from './skill/ink';
 import { CadenaSkill } from './post';
@@ -394,7 +394,7 @@ export class Motor {
     const W = this.W;
     const H = this.H;
     const noche = t.hora === 'noche';
-    const interior = t.lugar === 'salon' || t.lugar === 'carcel' || t.lugar === 'casa' || t.lugar === 'sala' || t.lugar === 'turco' || t.lugar === 'ceca' || t.lugar === 'pizza' || t.lugar === 'hoy' || t.lugar === 'mapas' || t.lugar === 'museo' || t.lugar === 'buhardilla' || t.lugar === 'metro' || t.lugar === 'portal' || t.lugar === 'libreria' || t.lugar === 'corte' || t.lugar === 'taller';
+    const interior = t.lugar === 'salon' || t.lugar === 'carcel' || t.lugar === 'casa' || t.lugar === 'sala' || t.lugar === 'turco' || t.lugar === 'ceca' || t.lugar === 'pizza' || t.lugar === 'hoy' || t.lugar === 'mapas' || t.lugar === 'museo' || t.lugar === 'buhardilla' || t.lugar === 'metro' || t.lugar === 'portal' || t.lugar === 'libreria' || t.lugar === 'corte' || t.lugar === 'taller' || t.lugar === 'tubo' || t.lugar === 'vestibulo' || t.lugar === 'despacho' || t.lugar === 'escalera' || t.lugar === 'viena' || t.lugar === 'fiesta';
     const tono = noche ? (interior ? [255, 205, 140] : [190, 210, 255]) : t.hora === 'atardecer' ? [255, 190, 120] : [255, 236, 190];
     g.save();
     g.globalCompositeOperation = 'lighter';
@@ -510,28 +510,36 @@ export class Motor {
     type Puesto = { key: string; draw: (pen: Pen) => void; x: number; y: number; z: number; mirror: boolean; roll: number; size: [number, number, number]; escala?: number; deLaMano?: boolean };
     const puestos: Puesto[] = [];
     const dur = Math.max(1, t.b - t.a);
+    const cm = camAt(t, Math.round((t.a + t.b) / 2));
+    const derecha = new THREE.Vector3(cm.pos[2] - cm.look[2], 0, cm.look[0] - cm.pos[0]).normalize();
     const corro: EnCorro[] = [];
     const donde = new Map<string, { x: number; z: number; y: number; alto: number }>();
     for (const a of t.actores) {
       const ficha = this.fichas.get(a.personaje);
-      if (!ficha || (a.desde !== undefined && f < a.desde)) continue;
+      if (!ficha || (a.desde !== undefined && f < a.desde) || (a.hasta !== undefined && f >= a.hasta)) continue;
       const o = ficha.p.outfit;
       const build = ficha.p.build ?? 'adult';
       const alto = ESTATURA[build];
       // posición: los que caminan van de (x,z) a (hastaX,hastaZ) a velocidad constante (siguen durante el fundido)
       const orb = a.orbita;
       const mueve = SE_MUEVE.includes(a.accion) && (a.hastaX !== undefined || a.hastaZ !== undefined || !!orb);
-      const u = Math.max(0, (f - t.a) / dur);
+      // `llega`: con curva suave alcanza su sitio antes de que acabe la toma (el que entra y se queda)
+      const uu = Math.max(0, (f - t.a) / dur);
+      const u = a.llega ? smooth(uu / a.llega) : uu;
       const x1 = a.hastaX ?? a.x;
       const z1 = a.hastaZ ?? a.z;
       const angO = orb ? (orb.w !== undefined ? orb.a0 + orb.w * (f / fps) : orb.a0 + ((orb.a1 ?? orb.a0) - orb.a0) * u) : 0;
       const girO = orb ? Math.sign(orb.w ?? (orb.a1 ?? orb.a0) - orb.a0) : 0;
       const x = orb ? orb.cx + orb.r * Math.cos(angO) : mueve ? a.x + (x1 - a.x) * u : a.x;
       const z = orb ? orb.cz + orb.r * Math.sin(angO) : mueve ? a.z + (z1 - a.z) * u : a.z;
+      const suelo = (a.alzado ?? 0) + (mueve && a.hastaAlzado !== undefined ? (a.hastaAlzado - (a.alzado ?? 0)) * u : 0);
       const mx = orb ? -Math.sin(angO) * girO : x1 - a.x;
       const mz = orb ? Math.cos(angO) * girO : z1 - a.z;
       const len = Math.hypot(mx, mz);
-      const lat = len > 1e-3 ? (mx * right.x + mz * right.z) / len : 0;
+      // de frente o de perfil se decide una vez por toma (con la cámara a mitad): mirándolo en cada cuadro, al girar la
+      // cámara el personaje cambiaba de dibujo a medio paso
+      const der = orb ? right : derecha;
+      const lat = len > 1e-3 ? (mx * der.x + mz * der.z) / len : 0;
       // al caer o tumbarse, la cabeza va hacia el centro del cuadro (si no, el cuerpo sale de la imagen)
       const cae = a.accion === 'caer' || a.accion === 'tumbado';
       const ladoPantalla = (x - cam.position.x) * right.x + (z - cam.position.z) * right.z >= 0 ? 1 : -1;
@@ -606,28 +614,58 @@ export class Motor {
         dir,
         deLado,
         paso: a.paso,
+        fantasma: !!o.ghost,
       });
+      if (accion === 'sentado' && a.asiento) {
+        pose.front.asiento = (a.asiento * (1 + BUILD[build].torso + BUILD[build].legs)) / alto;
+        pose.front.reloj = Math.round((f / fps) * 100) / 100;
+      }
       const d = cam.position.distanceTo(new THREE.Vector3(x, alto * 0.8, z));
       const size = tier(d);
       const blink = d < 25 ? parpadeoCara(f, ficha.semilla * 13 + ficha.n * 7, caras) : 0;
       // el sudor no es un globo: son gotas que le resbalan por la cara (petición del 21-12-2026)
       const sudor = a.globo === 'sudor' ? Math.max(0, Math.round(((f - (a.globoF ?? t.a + 4)) / fps) * 1000) / 1000) : 0;
       const conSudor = sudor > 0 ? { sweat: sudor } : {};
-      const ks = a.escala ?? 1;
-      const y = pose.lift + (a.alzado ?? 0);
-      const px = x + right.x * pose.dx;
-      const pz = z + right.z * pose.dx;
+      let ks = a.escala ?? 1;
+      let y = pose.lift + suelo;
+      let px = x + right.x * pose.dx;
+      let pz = z + right.z * pose.dx;
+      if (a.brota) { // sale de un punto creciendo: rápido al principio, se pasa un 12 % y vuelve
+        const b = a.brota;
+        const kb = Math.max(0, Math.min(1, (f - (a.desde ?? t.a)) / b.d));
+        const pos = 1 - (1 - kb) ** 3;
+        const c = 1.9;
+        const tam = kb >= 1 ? 1 : 1 + (c + 1) * (kb - 1) ** 3 + c * (kb - 1) ** 2;
+        const k0 = b.k0 ?? 0.12;
+        ks *= k0 + (1 - k0) * tam;
+        px = b.x + (px - b.x) * pos;
+        y = b.y - 0.9 * ks + (y - (b.y - 0.9 * ks)) * pos;
+        pz = b.z + (pz - b.z) * pos;
+      }
+      // objetos de una mano (van con el dibujo, no son un cuadro a dos manos)
+      const objeto: Objeto | undefined = lleva === 'bolso' || lleva === 'panuelo' || lleva === 'spray' || lleva === 'impertinentes' || lleva === 'batuta' ? lleva : undefined;
+      const conObjeto = objeto ? { objeto, reloj: Math.round((f / fps) * 1000) / 1000 } : {};
+      if (objeto) lleva = 'nada';
       donde.set(a.personaje, { x: px, z: pz, y, alto: alto * ks });
       if (pose.perfil) {
-        const opts = { ...pose.side, light, seed: ficha.semilla, blink, ...conSudor };
+        const opts = { ...pose.side, light, seed: ficha.semilla, blink, ...conSudor, ...conObjeto };
         puestos.push({ key: `S|${ficha.sig}|${JSON.stringify(opts)}`, draw: (pen) => bodySide(pen, o, opts), x: px, y, z: pz, mirror: dir < 0, roll: pose.roll, size, escala: ks });
       } else {
-        const opts: FrontOpts = { ...pose.front, light, seed: ficha.semilla, blink, ...conSudor, ...(lleva !== 'nada' ? { prop: lleva === 'cuadro' ? ('painting' as const) : lleva === 'carta' ? ('letter' as const) : lleva === 'fusil_mano' ? ('rifle_offer' as const) : ('painting_hidden' as const) } : {}) };
+        const opts: FrontOpts = { ...pose.front, light, seed: ficha.semilla, blink, ...conSudor, ...conObjeto, ...(lleva !== 'nada' ? { prop: lleva === 'cuadro' ? ('painting' as const) : lleva === 'carta' ? ('letter' as const) : lleva === 'fusil_mano' ? ('rifle_offer' as const) : ('painting_hidden' as const) } : {}) };
         puestos.push({ key: `F|${ficha.sig}|${JSON.stringify(opts)}`, draw: (pen) => bodyFront(pen, o, opts), x: px, y, z: pz, mirror: false, roll: pose.roll, size, escala: ks, deLaMano: accion === 'corro' });
         if (accion === 'corro') corro.push({ i: puestos.length - 1, r: orb ? orb.r : 0, opts, rehacer: () => ({ key: `F|${ficha.sig}|${JSON.stringify(opts)}`, draw: (pen: Pen) => bodyFront(pen, o, opts) }) });
       }
       // sombra de contacto (blob de la skill) bajo los pies, salvo en el aire o tumbado
-      if (!SIN_CONTACTO.includes(a.accion) && d < 60) blob(st, sun, px, a.alzado ?? 0, pz, (alto * ks) / 1.68, 1, !a.alzado);
+      if (o.ghost) {
+        // halo azulado detrás del fantasma, que late despacio
+        const hx = px - cam.position.x;
+        const hz = pz - cam.position.z;
+        const hl = Math.hypot(hx, hz) || 1;
+        const pul = 1 + 0.05 * Math.sin((f / fps) * 3.1 + ficha.semilla);
+        const au = a.aura ?? 1;
+        if (au > 0 && (t.actores.length < 9 || a === t.actores[0])) st.fx.push({ key: `halo|${o.ghost}`, cw: 256, ch: 256, draw: (pen) => fxHalo(pen, '#9fe6ff'), x: px + (hx / hl) * 0.12, y: y + 1.0 * ks, z: pz + (hz / hl) * 0.12, w: 2.5 * ks * pul * au, h: 2.9 * ks * pul * (0.4 + 0.6 * au), soft: true });
+        if (d < 60) blob(st, sun, px, suelo, pz, (0.62 * alto * ks) / 1.68, 0.55, false);
+      } else if (!SIN_CONTACTO.includes(a.accion) && d < 60) blob(st, sun, px, suelo, pz, (alto * ks) / 1.68, 1, !suelo);
       // globo de emoción
       if (a.globo && a.globo !== 'ninguno' && a.globo !== 'sudor') {
         const gf = a.globoF ?? t.a + 4;

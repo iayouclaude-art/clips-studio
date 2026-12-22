@@ -16,6 +16,7 @@ import { anden, cabina, metro, portal } from './tren';
 import { frente, rin } from './ghost';
 import { libreria, selva } from './onoda';
 import { corteWei, patioWei, tallerWei } from './wei';
+import { calleElm, despacho, escalera, fiesta, tubo, vestibulo, viena } from './londres';
 import { cobbleHD, grassHD, rep, stoneHD } from '../skill/paint';
 import {
   ACERA,
@@ -527,9 +528,11 @@ function castillo(M: Mundo, v: number, noche: boolean) {
   colinas(R, grassHD(), '#c9dcae', v + 5);
 }
 
+/** interiores del vídeo de Mozart (londres.ts) */
+const INGLES: Lugar[] = ['tubo', 'vestibulo', 'despacho', 'escalera', 'viena', 'fiesta'];
 /** Construye un lugar (una vez por lugar, variante y si es de noche: las ventanas encendidas cambian) */
 export function crearMundo(lugar: Lugar, variante: number, noche: boolean): Mundo {
-  const interior = lugar === 'casa' || lugar === 'salon' || lugar === 'carcel' || lugar === 'sala' || lugar === 'turco' || lugar === 'ceca' || lugar === 'pizza' || lugar === 'hoy' || lugar === 'mapas' || lugar === 'museo' || lugar === 'buhardilla' || lugar === 'metro' || lugar === 'portal' || lugar === 'libreria' || lugar === 'corte' || lugar === 'taller';
+  const interior = lugar === 'casa' || lugar === 'salon' || lugar === 'carcel' || lugar === 'sala' || lugar === 'turco' || lugar === 'ceca' || lugar === 'pizza' || lugar === 'hoy' || lugar === 'mapas' || lugar === 'museo' || lugar === 'buhardilla' || lugar === 'metro' || lugar === 'portal' || lugar === 'libreria' || lugar === 'corte' || lugar === 'taller' || INGLES.includes(lugar);
   const niebla: Record<string, [number, number]> = { bosque: [18, 160], ciudad: [40, 320], paris: [70, 900], estacion: [30, 260], medieval: [60, 700], ermita: [90, 700], isla: [90, 1200], bahia: [90, 1200], sanfran: [80, 1500], muellesf: [140, 2400], anden: [60, 520], cabina: [120, 1400], frente: [70, 700], rin: [70, 600], selva: [35, 420], patio: [45, 420] };
   const M = new Mundo({ interior, niebla: niebla[lugar] });
   switch (lugar) {
@@ -632,6 +635,27 @@ export function crearMundo(lugar: Lugar, variante: number, noche: boolean): Mund
     case 'portal':
       portal(M, variante, noche);
       break;
+    case 'tubo':
+      tubo(M, variante, noche);
+      break;
+    case 'vestibulo':
+      vestibulo(M, variante, noche);
+      break;
+    case 'calleelm':
+      calleElm(M, variante, noche);
+      break;
+    case 'despacho':
+      despacho(M, variante, noche);
+      break;
+    case 'escalera':
+      escalera(M, variante, noche);
+      break;
+    case 'viena':
+      viena(M, variante, noche);
+      break;
+    case 'fiesta':
+      fiesta(M, variante, noche);
+      break;
     case 'estacion':
       estacion(M, variante, noche);
       break;
@@ -690,6 +714,13 @@ export const LUGARES: { id: Lugar; nombre: string }[] = [
   { id: 'patio', nombre: 'Patio del palacio de Wei con el carro que señala al sur (variantes en wei.ts)' },
   { id: 'corte', nombre: 'Salón del trono de Wei (columnas rojas, biombo dorado, trono)' },
   { id: 'taller', nombre: 'Taller de Ma Jun con el carro abierto y los engranajes a la vista' },
+  { id: 'tubo', nombre: 'Andén del metro de Londres con el tren en la vía (variantes en londres.ts)' },
+  { id: 'vestibulo', nombre: 'Vestíbulo de la estación de metro (1 destrozado, 2 con altavoces, 3 pilares de las cifras)' },
+  { id: 'calleelm', nombre: 'Calle de Londres con la estación de ladrillo, autobús y cabina' },
+  { id: 'despacho', nombre: 'Despacho del jefe de estación con el altavoz gigante' },
+  { id: 'escalera', nombre: 'Escaleras mecánicas largas del metro, en su tubo' },
+  { id: 'viena', nombre: 'Salón de baile de Viena, siglo XVIII' },
+  { id: 'fiesta', nombre: 'Fiesta en el salón de casa' },
   { id: 'carcel', nombre: 'Celda' },
   { id: 'medieval', nombre: 'Plaza medieval con catedral' },
   { id: 'sala', nombre: 'Sala de gremio (interior medieval)' },

@@ -1,0 +1,1196 @@
+{
+ "titulo": "Why Gangs Are Scared of Mozart",
+ "personajes": [
+  {
+   "id": "mozart",
+   "nombre": "Mozart",
+   "papel": "persona",
+   "rasgos": {
+    "piel": "#e4f1fa",
+    "pelo": "ninguno",
+    "peluca": "caballero",
+    "sombrero": "guardia",
+    "colorSombrero": "#27408f",
+    "cintaGorra": "#191722",
+    "rotuloGorra": "SECURITY",
+    "chaqueta": "#d6293a",
+    "pantalon": "#d6293a",
+    "casaca": "#f2bd3f",
+    "chaleco": "#fff1cf",
+    "chorrera": "#ffffff",
+    "placa": true,
+    "fantasma": "#bfe9ff"
+   }
+  },
+  {
+   "id": "jefe",
+   "nombre": "the boss",
+   "papel": "persona",
+   "rasgos": {
+    "robusto": true,
+    "piel": "#f6cfa6",
+    "pelo": "cresta",
+    "colorPelo": "#37c94a",
+    "chaqueta": "#3b3550",
+    "pantalon": "#23202e",
+    "zapatos": "#1f1a24",
+    "tachuelas": "#d9293a",
+    "cadena": "BOSS",
+    "barbaDias": true,
+    "pendiente": "#f3c33f",
+    "tirita": true
+   }
+  },
+  {
+   "id": "flaco",
+   "nombre": "the thin one",
+   "papel": "persona",
+   "rasgos": {
+    "piel": "#ffe2c2",
+    "pelo": "corto",
+    "colorPelo": "#2a1f1a",
+    "capucha": "puesta",
+    "chaqueta": "#2f9e63",
+    "pantalon": "#2a2a33",
+    "zapatos": "#f4f1ea"
+   }
+  },
+  {
+   "id": "peque",
+   "nombre": "the short one",
+   "papel": "persona",
+   "rasgos": {
+    "edad": "nino",
+    "piel": "#e8b48a",
+    "pelo": "ninguno",
+    "sombrero": "gorro",
+    "colorSombrero": "#ff7a2e",
+    "capucha": "abajo",
+    "chaqueta": "#6b46c9",
+    "pantalon": "#2a2a33",
+    "zapatos": "#f4f1ea",
+    "barbaDias": true
+   }
+  },
+  {
+   "id": "rosa",
+   "nombre": "the pink one",
+   "papel": "persona",
+   "rasgos": {
+    "piel": "#c98c5f",
+    "pelo": "coleta",
+    "colorPelo": "#ff4f9a",
+    "cara": "gafas_sol",
+    "chaqueta": "#2f8fd8",
+    "pantalon": "#2a2a33",
+    "zapatos": "#ffffff",
+    "capucha": "abajo",
+    "pendiente": "#f3c33f"
+   }
+  },
+  {
+   "id": "estacion",
+   "nombre": "the station master",
+   "papel": "persona",
+   "rasgos": {
+    "piel": "#ffd9b8",
+    "pelo": "corto",
+    "colorPelo": "#8b8590",
+    "sombrero": "guardia",
+    "colorSombrero": "#23306b",
+    "cintaGorra": "#c8322c",
+    "chaqueta": "#2b3a78",
+    "pantalon": "#23306b",
+    "cuello": "#ffffff",
+    "corbata": "#c8322c",
+    "reflectante": "#ff7a1f",
+    "cara": "bigote"
+   }
+  },
+  {
+   "id": "senora",
+   "nombre": "the lady",
+   "papel": "persona",
+   "rasgos": {
+    "edad": "mayor",
+    "piel": "#ffe2c2",
+    "pelo": "mono",
+    "colorPelo": "#dcd6e6",
+    "chaqueta": "#1f9a8c",
+    "vestido": true,
+    "cara": "gafas"
+   }
+  },
+  {
+   "id": "padre",
+   "nombre": "dad",
+   "papel": "persona",
+   "rasgos": {
+    "robusto": true,
+    "piel": "#ffd9b8",
+    "pelo": "corto",
+    "colorPelo": "#6a4326",
+    "sombrero": "fiesta",
+    "colorSombrero": "#ff5a3c",
+    "chaqueta": "#1fa7c9",
+    "pantalon": "#c9a86a",
+    "zapatos": "#ffffff",
+    "flores": "#ff5f86",
+    "cara": "bigote",
+    "gafas": "#2a2530"
+   }
+  },
+  {
+   "id": "hijo",
+   "nombre": "the kid",
+   "papel": "persona",
+   "rasgos": {
+    "piel": "#ffd9b8",
+    "pelo": "rizado",
+    "colorPelo": "#6a4326",
+    "chaqueta": "#ffcf3a",
+    "pantalon": "#3b5a8a",
+    "zapatos": "#f4f1ea",
+    "capucha": "abajo"
+   }
+  },
+  {
+   "id": "ana",
+   "nombre": "guest 1",
+   "papel": "persona",
+   "rasgos": {
+    "piel": "#e8b48a",
+    "pelo": "largo",
+    "colorPelo": "#2a1f1a",
+    "chaqueta": "#e84a8a",
+    "vestido": true,
+    "zapatos": "#ffffff"
+   }
+  },
+  {
+   "id": "leo",
+   "nombre": "guest 2",
+   "papel": "persona",
+   "rasgos": {
+    "piel": "#a36a43",
+    "pelo": "rizado",
+    "colorPelo": "#1f1a17",
+    "chaqueta": "#48b04a",
+    "pantalon": "#2a2a33",
+    "zapatos": "#ffffff"
+   }
+  },
+  {
+   "id": "pav",
+   "nombre": "Pavarotti",
+   "papel": "persona",
+   "rasgos": {
+    "robusto": true,
+    "piel": "#f6cfa6",
+    "pelo": "corto",
+    "colorPelo": "#2a2028",
+    "barbaCerrada": true,
+    "chaqueta": "#332e47",
+    "pantalon": "#1f1c28",
+    "zapatos": "#17151c",
+    "frac": "#ffffff"
+   }
+  },
+  {
+   "id": "dama",
+   "nombre": "the countess",
+   "papel": "persona",
+   "rasgos": {
+    "piel": "#ffeadb",
+    "pelo": "ninguno",
+    "peluca": "dama",
+    "chaqueta": "#ff9fbf",
+    "vestido": true,
+    "cenefa": "#e2b03c",
+    "lunar": true,
+    "chorrera": "#ffffff"
+   }
+  },
+  {
+   "id": "conde",
+   "nombre": "the count",
+   "papel": "persona",
+   "rasgos": {
+    "robusto": true,
+    "piel": "#ffe2c2",
+    "pelo": "ninguno",
+    "peluca": "caballero",
+    "chaqueta": "#2f7fd6",
+    "pantalon": "#e8dcc0",
+    "zapatos": "#2a2030",
+    "casaca": "#f2bd3f",
+    "chaleco": "#ffe9b8",
+    "chorrera": "#ffffff"
+   }
+  },
+  {
+   "id": "can",
+   "nombre": "the guard dog",
+   "papel": "perro",
+   "rasgos": {
+    "especie": "perro",
+    "piel": "#9a6238",
+    "chaqueta": "#27408f",
+    "pelo": "ninguno"
+   }
+  }
+ ],
+ "frases": [
+  {
+   "texto": "This security guard has been dead for two hundred years,",
+   "beat": "gancho",
+   "lugar": "tubo",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "mozart",
+     "accion": "violin",
+     "expr": "evil",
+     "cambios": [
+      {
+       "palabra": "dead",
+       "expr": "grin"
+      },
+      {
+       "palabra": "hundred",
+       "expr": "evil"
+      }
+     ]
+    },
+    {
+     "id": "jefe",
+     "accion": "asustarse",
+     "expr": "shock",
+     "cambios": [
+      {
+       "palabra": "dead",
+       "expr": "scared",
+       "accion": "orejas"
+      }
+     ]
+    },
+    {
+     "id": "flaco",
+     "accion": "asustarse",
+     "expr": "scared",
+     "cambios": [
+      {
+       "palabra": "dead",
+       "expr": "agony",
+       "accion": "orejas"
+      }
+     ]
+    },
+    {
+     "id": "peque",
+     "accion": "orejas",
+     "expr": "agony"
+    }
+   ],
+   "plano": "primer_plano"
+  },
+  {
+   "texto": "and gangs still run away from him!",
+   "beat": "gancho",
+   "lugar": "tubo",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "jefe",
+     "accion": "huir",
+     "expr": "shock",
+     "cambios": [
+      {
+       "palabra": "away",
+       "expr": "agony"
+      }
+     ]
+    },
+    {
+     "id": "flaco",
+     "accion": "huir",
+     "expr": "agony"
+    },
+    {
+     "id": "peque",
+     "accion": "huir",
+     "expr": "scared"
+    },
+    {
+     "id": "rosa",
+     "accion": "huir",
+     "expr": "shock"
+    },
+    {
+     "id": "mozart",
+     "accion": "violin",
+     "expr": "grin",
+     "cambios": [
+      {
+       "palabra": "away",
+       "expr": "laugh"
+      }
+     ]
+    }
+   ],
+   "plano": "medio",
+   "golpe": "away"
+  },
+  {
+   "texto": "Elm Park, London.",
+   "beat": "lugar",
+   "lugar": "calleelm",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "estacion",
+     "accion": "saludar",
+     "expr": "smile"
+    },
+    {
+     "id": "senora",
+     "accion": "caminar",
+     "expr": "neutral"
+    }
+   ],
+   "plano": "general"
+  },
+  {
+   "texto": "Gangs take over the train station.",
+   "beat": "lugar",
+   "lugar": "vestibulo",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "jefe",
+     "accion": "sentado",
+     "expr": "evil",
+     "cambios": [
+      {
+       "palabra": "over",
+       "expr": "grin"
+      },
+      {
+       "palabra": "station",
+       "expr": "laugh"
+      }
+     ]
+    },
+    {
+     "id": "flaco",
+     "accion": "cruzar",
+     "expr": "evil",
+     "cambios": [
+      {
+       "palabra": "train",
+       "expr": "grin"
+      }
+     ]
+    },
+    {
+     "id": "rosa",
+     "accion": "celebrar",
+     "expr": "laugh"
+    },
+    {
+     "id": "peque",
+     "accion": "celebrar",
+     "expr": "laugh"
+    }
+   ],
+   "plano": "general"
+  },
+  {
+   "texto": "Passengers get robbed,",
+   "beat": "escalada",
+   "lugar": "vestibulo",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "flaco",
+     "accion": "correr",
+     "expr": "grin",
+     "lleva": "bolso"
+    },
+    {
+     "id": "senora",
+     "accion": "asustarse",
+     "expr": "shock",
+     "cambios": [
+      {
+       "palabra": "robbed",
+       "expr": "shout",
+       "accion": "pelear"
+      }
+     ]
+    }
+   ],
+   "plano": "medio"
+  },
+  {
+   "texto": "staff get attacked,",
+   "beat": "escalada",
+   "lugar": "vestibulo",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "estacion",
+     "accion": "correr",
+     "expr": "shock",
+     "cambios": [
+      {
+       "palabra": "attacked",
+       "expr": "agony"
+      }
+     ]
+    },
+    {
+     "id": "jefe",
+     "accion": "correr",
+     "expr": "evil"
+    },
+    {
+     "id": "peque",
+     "accion": "correr",
+     "expr": "laugh"
+    }
+   ],
+   "plano": "medio"
+  },
+  {
+   "texto": "everything gets smashed!",
+   "beat": "escalada",
+   "lugar": "vestibulo",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "jefe",
+     "accion": "mazo",
+     "expr": "angry",
+     "cambios": [
+      {
+       "palabra": "smashed",
+       "expr": "laugh"
+      }
+     ]
+    },
+    {
+     "id": "rosa",
+     "accion": "celebrar",
+     "expr": "laugh"
+    }
+   ],
+   "plano": "medio",
+   "golpe": "smashed"
+  },
+  {
+   "texto": "So the station hires... Mozart!",
+   "beat": "giro",
+   "lugar": "despacho",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "estacion",
+     "accion": "dedo",
+     "expr": "determined",
+     "cambios": [
+      {
+       "palabra": "Mozart",
+       "expr": "shock",
+       "accion": "asustarse"
+      }
+     ]
+    },
+    {
+     "id": "mozart",
+     "accion": "violin",
+     "expr": "grin",
+     "cambios": [
+      {
+       "palabra": "Mozart",
+       "expr": "proud"
+      }
+     ]
+    }
+   ],
+   "plano": "medio",
+   "golpe": "Mozart"
+  },
+  {
+   "texto": "No weapons, no dogs.",
+   "beat": "giro",
+   "lugar": "vestibulo",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "mozart",
+     "accion": "encogerse",
+     "expr": "stern",
+     "cambios": [
+      {
+       "palabra": "dogs",
+       "expr": "evil",
+       "accion": "violin"
+      }
+     ]
+    }
+   ],
+   "plano": "primer_plano"
+  },
+  {
+   "texto": "Just violins, on every speaker.",
+   "beat": "giro",
+   "lugar": "vestibulo",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "jefe",
+     "accion": "quieto",
+     "expr": "bored",
+     "cambios": [
+      {
+       "palabra": "violins",
+       "expr": "shock",
+       "accion": "asustarse"
+      },
+      {
+       "palabra": "every",
+       "expr": "agony",
+       "accion": "orejas"
+      }
+     ]
+    },
+    {
+     "id": "flaco",
+     "accion": "quieto",
+     "expr": "bored",
+     "cambios": [
+      {
+       "palabra": "every",
+       "expr": "agony",
+       "accion": "orejas"
+      }
+     ]
+    },
+    {
+     "id": "rosa",
+     "accion": "quieto",
+     "expr": "bored",
+     "cambios": [
+      {
+       "palabra": "speaker",
+       "expr": "agony",
+       "accion": "orejas"
+      }
+     ]
+    }
+   ],
+   "plano": "medio"
+  },
+  {
+   "texto": "And one by one, the gang walks out!",
+   "beat": "escalada",
+   "lugar": "calleelm",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "flaco",
+     "accion": "irse",
+     "expr": "angry",
+     "cambios": [
+      {
+       "palabra": "walks",
+       "expr": "agony"
+      }
+     ]
+    },
+    {
+     "id": "rosa",
+     "accion": "irse",
+     "expr": "angry"
+    },
+    {
+     "id": "peque",
+     "accion": "irse",
+     "expr": "agony"
+    },
+    {
+     "id": "jefe",
+     "accion": "irse",
+     "expr": "agony",
+     "cambios": [
+      {
+       "palabra": "walks",
+       "expr": "cry"
+      }
+     ]
+    }
+   ],
+   "plano": "medio"
+  },
+  {
+   "texto": "Robberies? Down a third.",
+   "beat": "escalada",
+   "lugar": "vestibulo",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "mozart",
+     "accion": "quieto",
+     "expr": "evil",
+     "cambios": [
+      {
+       "palabra": "Down",
+       "expr": "grin",
+       "accion": "senalar"
+      }
+     ]
+    }
+   ],
+   "plano": "medio"
+  },
+  {
+   "texto": "Attacks? Down a quarter.",
+   "beat": "escalada",
+   "lugar": "vestibulo",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "mozart",
+     "accion": "quieto",
+     "expr": "grin",
+     "cambios": [
+      {
+       "palabra": "Down",
+       "expr": "evil",
+       "accion": "senalar"
+      }
+     ]
+    }
+   ],
+   "plano": "medio"
+  },
+  {
+   "texto": "Vandalism? Down even more!",
+   "beat": "escalada",
+   "lugar": "vestibulo",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "mozart",
+     "accion": "quieto",
+     "expr": "proud",
+     "cambios": [
+      {
+       "palabra": "Down",
+       "expr": "laugh",
+       "accion": "celebrar"
+      }
+     ]
+    }
+   ],
+   "plano": "medio",
+   "golpe": "more"
+  },
+  {
+   "texto": "Wait, how? The music doesn't calm them down.",
+   "beat": "misterio",
+   "lugar": "vestibulo",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "jefe",
+     "accion": "sentado",
+     "expr": "bored",
+     "cambios": [
+      {
+       "palabra": "music",
+       "expr": "angry"
+      },
+      {
+       "palabra": "calm",
+       "expr": "agony"
+      }
+     ]
+    },
+    {
+     "id": "flaco",
+     "accion": "sentado",
+     "expr": "bored",
+     "cambios": [
+      {
+       "palabra": "music",
+       "expr": "angry"
+      },
+      {
+       "palabra": "calm",
+       "expr": "shout"
+      }
+     ]
+    },
+    {
+     "id": "peque",
+     "accion": "sentado",
+     "expr": "sleepy",
+     "cambios": [
+      {
+       "palabra": "music",
+       "expr": "angry"
+      }
+     ]
+    }
+   ],
+   "plano": "medio"
+  },
+  {
+   "texto": "It tells them: this place isn't yours!",
+   "beat": "giro",
+   "lugar": "viena",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "jefe",
+     "accion": "quieto",
+     "expr": "shock",
+     "cambios": [
+      {
+       "palabra": "place",
+       "expr": "scared"
+      },
+      {
+       "palabra": "yours",
+       "expr": "shock",
+       "accion": "asustarse"
+      }
+     ]
+    },
+    {
+     "id": "dama",
+     "accion": "quieto",
+     "expr": "stern",
+     "cambios": [
+      {
+       "palabra": "yours",
+       "expr": "angry",
+       "accion": "dedo"
+      }
+     ],
+     "lleva": "impertinentes"
+    },
+    {
+     "id": "conde",
+     "accion": "cruzar",
+     "expr": "bored",
+     "cambios": [
+      {
+       "palabra": "yours",
+       "expr": "stern",
+       "accion": "senalar"
+      }
+     ]
+    }
+   ],
+   "plano": "medio",
+   "golpe": "yours"
+  },
+  {
+   "texto": "Like when your dad plays his favorite songs at your party:",
+   "beat": "giro",
+   "lugar": "fiesta",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "padre",
+     "accion": "bailar",
+     "expr": "laugh",
+     "cambios": [
+      {
+       "palabra": "favorite",
+       "expr": "grin",
+       "accion": "celebrar"
+      },
+      {
+       "palabra": "party",
+       "expr": "laugh",
+       "accion": "bailar"
+      }
+     ]
+    },
+    {
+     "id": "hijo",
+     "accion": "quieto",
+     "expr": "shock",
+     "cambios": [
+      {
+       "palabra": "songs",
+       "expr": "scared"
+      },
+      {
+       "palabra": "party",
+       "expr": "agony",
+       "accion": "orejas"
+      }
+     ]
+    },
+    {
+     "id": "ana",
+     "accion": "quieto",
+     "expr": "shock"
+    },
+    {
+     "id": "leo",
+     "accion": "quieto",
+     "expr": "bored"
+    }
+   ],
+   "plano": "medio"
+  },
+  {
+   "texto": "suddenly, everybody has to go home!",
+   "beat": "giro",
+   "lugar": "fiesta",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "ana",
+     "accion": "caminar",
+     "expr": "scared"
+    },
+    {
+     "id": "leo",
+     "accion": "caminar",
+     "expr": "bored"
+    },
+    {
+     "id": "hijo",
+     "accion": "quieto",
+     "expr": "cry",
+     "cambios": [
+      {
+       "palabra": "home",
+       "expr": "agony",
+       "accion": "asustarse"
+      }
+     ]
+    },
+    {
+     "id": "padre",
+     "accion": "bailar",
+     "expr": "laugh"
+    }
+   ],
+   "plano": "medio"
+  },
+  {
+   "texto": "Soon, forty stations hire Mozart.",
+   "beat": "escalada",
+   "lugar": "escalera",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "mozart",
+     "accion": "violin",
+     "expr": "grin",
+     "cambios": [
+      {
+       "palabra": "hire",
+       "expr": "proud"
+      }
+     ]
+    }
+   ],
+   "plano": "general"
+  },
+  {
+   "texto": "And the only guard just as scary? Pavarotti!",
+   "beat": "remate",
+   "lugar": "escalera",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "pav",
+     "accion": "quieto",
+     "expr": "stern",
+     "cambios": [
+      {
+       "palabra": "scary",
+       "expr": "evil"
+      },
+      {
+       "palabra": "Pavarotti",
+       "expr": "sing",
+       "accion": "opera",
+       "lleva": "panuelo"
+      }
+     ]
+    },
+    {
+     "id": "jefe",
+     "accion": "quieto",
+     "expr": "bored",
+     "cambios": [
+      {
+       "palabra": "Pavarotti",
+       "expr": "shock",
+       "accion": "huir"
+      }
+     ]
+    },
+    {
+     "id": "flaco",
+     "accion": "quieto",
+     "expr": "bored",
+     "cambios": [
+      {
+       "palabra": "Pavarotti",
+       "expr": "agony",
+       "accion": "huir"
+      }
+     ]
+    }
+   ],
+   "plano": "medio",
+   "golpe": "Pavarotti"
+  },
+  {
+   "texto": "There's just one problem: the music doesn't fix anybody.",
+   "beat": "remate",
+   "lugar": "calleelm",
+   "hora": "noche",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "jefe",
+     "accion": "quieto",
+     "expr": "angry",
+     "cambios": [
+      {
+       "palabra": "music",
+       "expr": "evil",
+       "accion": "dedo"
+      },
+      {
+       "palabra": "anybody",
+       "expr": "grin"
+      }
+     ]
+    },
+    {
+     "id": "flaco",
+     "accion": "quieto",
+     "expr": "evil",
+     "cambios": [
+      {
+       "palabra": "anybody",
+       "expr": "laugh"
+      }
+     ]
+    },
+    {
+     "id": "rosa",
+     "accion": "quieto",
+     "expr": "evil",
+     "cambios": [
+      {
+       "palabra": "music",
+       "expr": "grin"
+      }
+     ]
+    },
+    {
+     "id": "peque",
+     "accion": "quieto",
+     "expr": "evil",
+     "cambios": [
+      {
+       "palabra": "anybody",
+       "expr": "laugh"
+      }
+     ]
+    }
+   ],
+   "plano": "medio"
+  },
+  {
+   "texto": "The gang simply moves to the next station...",
+   "beat": "remate",
+   "lugar": "tubo",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "jefe",
+     "accion": "caminar",
+     "expr": "grin",
+     "cambios": [
+      {
+       "palabra": "next",
+       "expr": "evil"
+      }
+     ]
+    },
+    {
+     "id": "flaco",
+     "accion": "caminar",
+     "expr": "evil"
+    },
+    {
+     "id": "rosa",
+     "accion": "caminar",
+     "expr": "grin"
+    },
+    {
+     "id": "peque",
+     "accion": "caminar",
+     "expr": "grin"
+    }
+   ],
+   "plano": "medio"
+  },
+  {
+   "texto": "and guess who works there!",
+   "beat": "remate",
+   "lugar": "tubo",
+   "hora": "dia",
+   "clima": "despejado",
+   "corte": true,
+   "actuan": [
+    {
+     "id": "mozart",
+     "accion": "violin",
+     "expr": "evil",
+     "cambios": [
+      {
+       "palabra": "works",
+       "expr": "grin"
+      }
+     ]
+    },
+    {
+     "id": "jefe",
+     "accion": "asustarse",
+     "expr": "shock",
+     "cambios": [
+      {
+       "palabra": "there",
+       "expr": "agony",
+       "accion": "orejas"
+      }
+     ]
+    },
+    {
+     "id": "flaco",
+     "accion": "asustarse",
+     "expr": "scared"
+    },
+    {
+     "id": "peque",
+     "accion": "asustarse",
+     "expr": "agony"
+    }
+   ],
+   "plano": "primer_plano",
+   "golpe": "works"
+  }
+ ],
+ "fuentes": [
+  {
+   "dato": "Música clásica en la estación de Elm Park (línea District) desde 2003, contra las pandillas",
+   "url": [
+    "https://crackmagazine.net/2018/08/berlin-train-station-to-play-atonal-music-to-drive-drug-users-away/",
+    "https://core.ac.uk/download/334423786.pdf",
+    "https://www.npr.org/2005/01/22/4462618/soothing-music-in-londons-tube"
+   ]
+  },
+  {
+   "dato": "En 18 meses: robos −33 %, agresiones al personal −25 %, vandalismo −37 %. (A la vez hubo más cámaras, luz y policía.)",
+   "url": [
+    "https://www.lbc.co.uk/article/londoners-terrified-drug-dealers-vandals-police-play-classical-st-johns-wood-5Hjcxcx_2/",
+    "https://www.ladbible.com/news/reason-london-underground-plays-classical-music-20211210",
+    "https://symphony.org/using-classical-music-to-drive-down-crime-does-it-work/"
+   ]
+  },
+  {
+   "dato": "Llegó a unas 40 estaciones",
+   "url": [
+    "https://core.ac.uk/download/334423786.pdf",
+    "https://celeb34.blogspot.com/2008/01/classical-music-grows-on-tube.html"
+   ]
+  },
+  {
+   "dato": "Lo que más ahuyenta: «anything sung by Pavarotti or written by Mozart» (portavoz de Transport for London)",
+   "url": [
+    "https://www.economist.com/britain/2005/01/06/twilight-of-the-yobs",
+    "https://pekingdork.blogspot.com/2005/03/"
+   ]
+  },
+  {
+   "dato": "No calma: marca el sitio como ajeno, poco enrollado, y se van",
+   "url": [
+    "https://www.macleans.ca/news/world/mozart-vs-the-thugs/",
+    "https://www.police1.com/bizarre/articles/5-things-to-know-about-fighting-crime-with-classical-music-wKqDTRPjOjgxtxx3"
+   ]
+  },
+  {
+   "dato": "Solo mueve el problema a otro sitio (Adrian North, Universidad de Leicester)",
+   "url": [
+    "https://www.police1.com/bizarre/articles/5-things-to-know-about-fighting-crime-with-classical-music-wKqDTRPjOjgxtxx3",
+    "https://oro.open.ac.uk/72358/"
+   ]
+  },
+  {
+   "dato": "Mozart murió en 1791",
+   "url": [
+    "https://www.britannica.com/biography/Wolfgang-Amadeus-Mozart",
+    "https://en.wikipedia.org/wiki/Wolfgang_Amadeus_Mozart"
+   ]
+  }
+ ]
+}

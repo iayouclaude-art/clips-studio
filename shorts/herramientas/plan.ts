@@ -18,7 +18,7 @@ p.envolvente = env.slice(0, p.total);
 // u = 0..1 dentro de la toma (se convierte a cuadro).
 const rp = join(dir, 'retoques.json');
 if (existsSync(rp)) {
-  const R = JSON.parse(readFileSync(rp, 'utf8')) as Record<string, { variante?: number; hora?: Toma['hora']; zoom?: Toma['zoom']; zooms?: Toma['zooms']; lineas?: Toma['lineas']; insertos?: Toma['insertos']; camara?: (ClaveCam & { u: number })[]; entrada?: Toma['entrada']; paso?: number; dof?: Toma['dof']; actores?: Record<string, Partial<ActorToma>>; quitarEfectos?: boolean; efectos?: (Toma['efectos'] extends (infer E)[] | undefined ? Omit<E, 'f'> & { u?: number; f?: number } : never)[] }>;
+  const R = JSON.parse(readFileSync(rp, 'utf8')) as Record<string, { mas?: ActorToma[]; quitar?: string[]; variante?: number; hora?: Toma['hora']; zoom?: Toma['zoom']; zooms?: Toma['zooms']; lineas?: Toma['lineas']; insertos?: Toma['insertos']; camara?: (ClaveCam & { u: number })[]; entrada?: Toma['entrada']; paso?: number; dof?: Toma['dof']; actores?: Record<string, Partial<ActorToma>>; quitarEfectos?: boolean; efectos?: (Toma['efectos'] extends (infer E)[] | undefined ? Omit<E, 'f'> & { u?: number; f?: number } : never)[] }>;
   // detalle de vestuario por personaje: { "_personajes": { "lustig": { "bow": "#b3262e", ... } } }
   const vest = (R as unknown as { _personajes?: Record<string, Record<string, unknown>> })._personajes ?? {};
   for (const pj of p.personajes) if (vest[pj.id]) Object.assign(pj.outfit, vest[pj.id]);
@@ -39,6 +39,9 @@ if (existsSync(rp)) {
     if (r.insertos) t.insertos = r.insertos;
     if (r.zoom) t.zoom = r.zoom;
     if (r.actores) for (const a of t.actores) if (r.actores[a.personaje]) Object.assign(a, r.actores[a.personaje]);
+    // mas: figurantes de más (el mismo personaje repetido, o uno que no está en `actuan`); quitar: actores que sobran
+    if (r.quitar) t.actores = t.actores.filter((a) => !r.quitar!.includes(a.personaje));
+    if (r.mas) t.actores = [...t.actores, ...r.mas];
     // efectos puestos a mano: cuadro absoluto (f) o relativo a la toma (u 0..1)
     if (r.quitarEfectos) t.efectos = [];
     if (r.efectos) t.efectos = [...(t.efectos ?? []), ...r.efectos.map(({ u, f, ...e }) => ({ ...e, f: f ?? Math.round(t.a + (u ?? 0) * (t.b - t.a)) }))];
