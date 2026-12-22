@@ -105,18 +105,22 @@ Reglas que salen de ahí (sus temas no se copian; ver la lista de abajo):
 | 28 | The Bear Who Carried Artillery Shells (Wojtek, 1944) | A bear joined the army… and got promoted. | montana, campo |
 | ~~29~~ | ~~The Soldier Who Fought for 29 Years After the War (Hiroo Onoda)~~ (hecha, nº 11) | He kept fighting World War II until 1974. | bosque |
 
-**Nº 33, datos buscados el 22-12-2026 (volver a comprobar antes del guion).** La silla está en el castillo de Rosenborg, en
+**Nº 33, datos buscados el 22-12-2026 (volver a comprobar antes del guion).** **Cómo funciona** (Atlas Obscura, que la
+vio, y el artículo de 2025): al sentarte salen dos barras de metal de debajo de los reposabrazos y te encierran; del depósito del respaldo
+cae agua a un cubo de dentro (suena como si te mearas) y por unas válvulas de los reposabrazos te moja los pantalones; al soltarte, un
+fuelle con un tubo suena como un pedo. La silla está en el castillo de Rosenborg, en
 Copenhague, y se liga a la corte de Cristián V (finales del siglo XVII). Una mecánica oculta atrapa a quien se sienta, le moja los
 pantalones con un depósito de agua que va detrás del respaldo, y un fuelle en el asiento suena como un pedo. El museo la llama «el
 cojín de pedos más antiguo de Dinamarca» y es la única silla conocida que junta las tres cosas. Hubo sillas trampa en otras
 cortes: en Ambras (Innsbruck) unas cadenas ocultas sujetaban al invitado hasta que se bebía entera la copa de bienvenida, y luego
 firmaba en un libro que aún se conserva (tres libros). Por qué funcionaba la broma: el rey se reía de sus propios nobles y ellos tenían
 que aguantarse. En el siglo XIX la escondieron. **Ojo:** no hay ningún escrito que cuente cómo se usó en Rosenborg (decir «probably»
-o contarlo como lo que hace la silla); una sola fuente habla de «dos tentáculos en los reposabrazos»: comprobarlo antes de dibujarla;
+o contarlo como lo que hace la silla); no dar el año en que se hizo (sale en el inventario de la Cámara de Arte de 1673, falta en el de 1737 y
+reaparece en 1877);
 en Ambras, que la silla de hierro sea la de la gruta es «probable». Fuentes: kongernessamling.dk/en/rosenborg/
-denmarks-oldest-whoopee-cushion (el museo), uniavisen.dk/en/soaked-and-humiliated-the-danish-courts-cruelest-joke-revealed, ku.dk/ikk
+denmarks-oldest-whoopee-cushion y /conservation-in-focus (el museo), uniavisen.dk/en/soaked-and-humiliated-the-danish-courts-cruelest-joke-revealed, ku.dk/ikk
 «Drilleri og magt ved Christian 5.s hof», Depner y Briggs-Mønsted, «The wetting trap chair at Rosenborg Castle», The Court Historian,
-marzo de 2025 (pure.kb.dk); para Ambras, schlossambras-innsbruck.at (gruta de Baco). En YouTube no hay ningún Short de esta silla
+marzo de 2025 (tandfonline.com/doi/full/10.1080/14629712.2025.2467604), atlasobscura.com/places/wetting-trap-chair; para Ambras, schlossambras-innsbruck.at (gruta de Baco). En YouTube no hay ningún Short de esta silla
 (siete búsquedas el 22-12-2026) y las bromas con sillas y pedos son de lo más visto (187 M, 12 M, 10 M, 3 M).
 
 **Nº 34, datos buscados el 22-12-2026 (volver a comprobar antes del guion).** La Logan Rock, en Treen (Cornualles), es una roca de
