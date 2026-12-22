@@ -275,6 +275,9 @@ Al terminar, copiar `out/<Comp>_mudo.mp4` al proyecto y borrar `/home/user/tmp/r
    cabeza, añadir `--fijo <seg inicio>-<seg fin>:1480` (o 880 para subirlo) en `src/videos/<id>/fijo.txt` (una
    sola línea; `acabar.sh` lo lee solo) y volver a montar. Mirar siempre la hoja: las líneas de impacto blancas engañan
    al detector y mandan el subtítulo al pelo o demasiado arriba.
+   Las alturas se eligen todas a la vez (22-12-2026): dentro del mismo plano el subtítulo no salta de sitio salvo que
+   haga falta para no tapar una cara. Al final escribe «N cambian de altura dentro de un plano» y cuáles: lo bueno es 0;
+   si sale alguno, mirarlo en la hoja y fijarlo.
 3. Color como la referencia (petición del 14-12-2026: «que se parezca al de Ricks Clips»; así no hace falta
    tocar nada en CapCut):
    `$V herramientas/color.py out/<Comp>_mudo.mp4 out/<Comp>_mudo_color.mp4`. Desde el 21-12-2026 solo mueve la

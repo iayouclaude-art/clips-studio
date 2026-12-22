@@ -4,8 +4,9 @@
 # Letra: Work Sans Black (licencia OFL, herramientas/fuentes/), la más parecida de 14 comparadas lado a lado con los
 # subtítulos de la referencia (21-12-2026; antes Inter ExtraBold, más fina). montar.sh la carga con fontsdir.
 # Uso: python3 herramientas/subtitulos.py src/videos/<nombre>/palabras.json out/subs.ass [y=1345] [--video mudo.mp4]
-# Con --video (necesita opencv) mira el vídeo ya renderizado y, si en ese momento hay una cara en la franja del
-# subtítulo (primeros planos), lo baja al pecho o lo sube para no tapar nunca una cara.
+# Con --video (necesita opencv) mira el vídeo ya renderizado y elige las alturas de todos los subtítulos a la vez: no
+# tapar una cara y, dentro del mismo plano, no saltar de altura (22-12-2026: «But here's | the best | part:» bajaba y
+# subía). Los planos se leen de proyecto.json.
 # --fijo t0-t1:y (repetible) pone a mano la altura entre esos segundos: el detector solo ve caras humanas, así que
 # sirve para no tapar la cabeza de un animal (p. ej. el perro de monedas: --fijo 33.6-38.0:1480).
 import json
@@ -28,9 +29,11 @@ out = arg[1]
 # planos detalle (papel, mapa, pantalla…): el subtítulo va abajo del todo (1480) para no tapar lo que está escrito
 # (19-12-2026: en trenes «forgetting» tapaba «Door locked?»). Se leen de proyecto.json, junto a palabras.json.
 _pj = os.path.join(os.path.dirname(arg[0]), 'proyecto.json')
+PLANOS = []  # segundo en que empieza cada plano
 if os.path.exists(_pj):
     _p = json.load(open(_pj))
     for _t in _p['tomas']:
+        PLANOS.append(_t['a'] / _p['fps'])
         for _i in _t.get('insertos', []):
             FIJO.insert(0, (_i['a'] / _p['fps'], _i['b'] / _p['fps'], 1480))  # delante: --fijo manda
 # piel casi blanca en todo el reparto (guion.json, junto a palabras.json): el detector de caras busca blanco, no beige
@@ -141,30 +144,43 @@ class Caras:
             # franja del texto (±70 px de alto, a escala 1/4): fracción de piel por columna
             self.f.append({y: m[max(0, (y - 70) // 4):(y + 70) // 4].mean(axis=0) for y in CAND})
 
-    def mejor(self, t0, t1, prev, txt):
+    def nota(self, t0, t1, txt):
+        """lo que taparía el subtítulo a cada altura (0-1): en el peor cuadro, qué parte de su hueco es cara"""
         a = min(int(t0 * self.fps), len(self.f) - 1)
         b = max(a + 1, min(int(t1 * self.fps) + 1, len(self.f)))
         # ancho del texto (~40 px por letra, medido en el render) más un margen de 60 px a cada lado
         w = len(txt) * 40 + 120
         x0, x1 = max(0, (540 - w // 2) // 4), min(270, (540 + w // 2) // 4 + 1)
-        nota = {y: max(float(c[y][x0:x1].mean()) for c in self.f[a:b]) for y in CAND}
-        libres = [y for y in CAND if nota[y] < 0.03]
-        # a su altura de siempre si está libre; si no, donde estaba el anterior (que no salte de un lado a otro)
-        if Y in libres:
-            return Y, nota
-        if prev in libres:
-            return prev, nota
-        if libres:
-            return libres[0], nota
-        # la cámara pasa por varias caras mientras dura el subtítulo: donde menos tape en promedio
-        media = {y: sum(float(c[y][x0:x1].mean()) for c in self.f[a:b]) / (b - a) for y in CAND}
-        return min(CAND, key=media.get), nota
+        return {y: max(float(c[y][x0:x1].mean()) for c in self.f[a:b]) for y in CAND}
+
+
+def alturas(subs):
+    """la altura de cada subtítulo, todos a la vez (Viterbi). Cuesta: tapar una cara, mucho; cambiar de altura dentro del
+    mismo plano, bastante; cambiar al cambiar de plano o salirse del 70 % de siempre, poco."""
+    lejos = {y: c for y, c in zip(CAND, [0, 0.25, 0.5, 1.2, 2, 2.5])}
+    plano = [sum(1 for p in PLANOS if p <= (t0 + min(0.1, (t1 - t0) / 2))) for t0, t1, _ in subs]
+    tabla = []  # por subtítulo: {altura: (coste, altura del anterior)}
+    for k, (t0, t1, txt) in enumerate(subs):
+        fijo = [fy for fa, fb, fy in FIJO if t0 < fb - 0.05 and t1 > fa + 0.05]
+        nota = caras.nota(t0, t1, txt) if caras else {Y: 0}
+        propio = {fijo[-1]: 0} if fijo else {y: lejos[y] + (60 * n if n >= 0.03 else 0) for y, n in nota.items()}
+        fila = {}
+        for y, c in propio.items():
+            if not tabla:
+                fila[y] = (c, None)
+                continue
+            salto = 2.2 if PLANOS and plano[k] == plano[k - 1] else 0.3
+            fila[y] = min((ca + c + (salto + abs(y - ya) / 500 if y != ya else 0), ya) for ya, (ca, _) in tabla[-1].items())
+        tabla.append(fila)
+    ys = [min(tabla[-1], key=lambda y: tabla[-1][y][0])]
+    for fila in reversed(tabla[1:]):
+        ys.insert(0, fila[ys[0]][1])
+    saltos = [k for k in range(1, len(ys)) if ys[k] != ys[k - 1] and PLANOS and plano[k] == plano[k - 1]]
+    return ys, saltos
 
 
 caras = Caras(VID) if VID else None
-movidos = 0
-yprev = Y
-lin = []
+subs = []
 for k, g in enumerate(grupos):
     txt = ' '.join(limpia(pal[j]['w']) for j in g).strip()
     if not txt:
@@ -173,16 +189,12 @@ for k, g in enumerate(grupos):
     sig = cs(pal[grupos[k + 1][0]]['t0']) if k + 1 < len(grupos) else cs(pal[g[-1]]['t1'] + 0.4)
     t1 = min(sig, cs(pal[g[-1]]['t1'] + 0.35))
     t1 = max(t1, min(sig, t0 + 14))
-    y = Y
-    if caras:
-        y, _ = caras.mejor(t0 / 100, t1 / 100, yprev, txt)
-    for fa, fb, fy in FIJO:
-        if t0 / 100 < fb and t1 / 100 > fa:
-            y = fy
-    if caras or FIJO:
-        movidos += y != Y
-        yprev = y
+    subs.append((t0 / 100, t1 / 100, txt))
+ys, saltos = alturas(subs)
+lin = []
+for (t0, t1, txt), y in zip(subs, ys):
     pos = '{\\an5\\pos(540,%d)\\fscx90\\fscy90\\t(0,80,\\fscx100\\fscy100)}' % y
-    lin.append(f'Dialogue: 0,{ts(t0)},{ts(t1)},Palabra,,0,0,0,,{pos}{txt}')
+    lin.append(f'Dialogue: 0,{ts(cs(t0))},{ts(cs(t1))},Palabra,,0,0,0,,{pos}{txt}')
 open(out, 'w').write(cab + '\n'.join(lin) + '\n')
-print(f'{len(lin)} subtítulos ({len(pal)} palabras) -> {out}' + (f', {movidos} movidos para no tapar caras' if caras else ''))
+print(f'{len(lin)} subtítulos ({len(pal)} palabras) -> {out}, {sum(y != Y for y in ys)} fuera del 70 %, '
+      f'{len(saltos)} cambian de altura dentro de un plano' + (': ' + ', '.join(subs[k][2] for k in saltos) if saltos else ''))
