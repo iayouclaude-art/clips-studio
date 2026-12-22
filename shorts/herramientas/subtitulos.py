@@ -7,6 +7,8 @@
 # Con --video (necesita opencv) mira el vídeo ya renderizado y elige las alturas de todos los subtítulos a la vez: no
 # tapar una cara y, dentro del mismo plano, no saltar de altura (22-12-2026: «But here's | the best | part:» bajaba y
 # subía). Los planos se leen de proyecto.json.
+# --caras out/caras_<Comp>.json (lo escribe choques.mjs; mejor que --video): dónde está cada cara según el propio motor,
+# no por el color. Con --video, las paredes crema del metro parecían piel y 72 de 96 subtítulos se iban arriba (22-12-2026).
 # --fijo t0-t1:y (repetible) pone a mano la altura entre esos segundos: el detector solo ve caras humanas, así que
 # sirve para no tapar la cabeza de un animal (p. ej. el perro de monedas: --fijo 33.6-38.0:1480).
 import json
@@ -18,6 +20,9 @@ arg = [a for a in sys.argv[1:] if not a.startswith('--')]
 VID = sys.argv[sys.argv.index('--video') + 1] if '--video' in sys.argv else None
 if VID:
     arg.remove(VID)
+CJ = sys.argv[sys.argv.index('--caras') + 1] if '--caras' in sys.argv else None
+if CJ:
+    arg.remove(CJ)
 FIJO = []
 for i, a in enumerate(sys.argv):
     if a == '--fijo':
@@ -154,6 +159,43 @@ class Caras:
         return {y: max(float(c[y][x0:x1].mean()) for c in self.f[a:b]) for y in CAND}
 
 
+class CarasExactas:
+    # Cajas de las caras que se ven en cada cuadro (cejas, ojos y boca), calculadas por el motor con la cámara de verdad
+    def __init__(self, ruta, fps):
+        d = json.load(open(ruta))
+        self.fps = fps
+        F = {int(k): v for k, v in d['caras'].items()}
+        self.f = {}
+        for f, l in F.items():
+            self.f[f] = []
+            for q, a, b, c, e in l:
+                # una cara que cruza la pantalla en un barrido de cámara va borrosa y no se lee: no mueve el subtítulo
+                v = [min((((a + c) - (A + C)) * 540) ** 2 + (((b + e) - (B + E)) * 960) ** 2 for A, B, C, E in o) ** 0.5
+                     for o in ([x[1:] for x in F.get(g, []) if x[0] == q] for g in (f - 1, f + 1)) if o]
+                quieta = max(0.0, min(1.0, (95 - min(v)) / 50)) if v else 0.3
+                if quieta:
+                    self.f[f].append((quieta, a, b, c, e))
+
+    def nota(self, t0, t1, txt):
+        """lo que taparía el subtítulo a cada altura (0-1): qué parte de una cara, en el peor cuadro. Una cara de fondo,
+        de menos de 90 px de alto, cuenta menos"""
+        w = len(txt) * 40 + 30
+        x0, x1 = 540 - w / 2, 540 + w / 2
+        n = {y: 0.0 for y in CAND}
+        for f in range(int(t0 * self.fps), max(int(t0 * self.fps) + 1, int(t1 * self.fps) + 1)):
+            for quieta, a, b, c, d in self.f.get(f, []):
+                a, b, c, d = a * 1080, b * 1920, c * 1080, d * 1920
+                ancho = min(x1, c) - max(x0, a)
+                if ancho <= 0 or d <= b:
+                    continue
+                k = quieta * ancho / (c - a) * min(1, (d - b) / 90)
+                for y in CAND:
+                    alto = min(y + 62, d) - max(y - 58, b)
+                    if alto > 0:
+                        n[y] = max(n[y], k * alto / (d - b))
+        return n
+
+
 def alturas(subs):
     """la altura de cada subtítulo, todos a la vez (Viterbi). Cuesta: tapar una cara, mucho; cambiar de altura dentro del
     mismo plano, bastante; cambiar al cambiar de plano o salirse del 70 % de siempre, poco."""
@@ -179,7 +221,7 @@ def alturas(subs):
     return ys, saltos
 
 
-caras = Caras(VID) if VID else None
+caras = CarasExactas(CJ, json.load(open(_pj))['fps']) if CJ else Caras(VID) if VID else None
 subs = []
 for k, g in enumerate(grupos):
     txt = ' '.join(limpia(pal[j]['w']) for j in g).strip()

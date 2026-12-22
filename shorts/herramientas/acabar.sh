@@ -9,11 +9,14 @@ mkdir -p out/$ID entregas/$ID
 L=out/$ID/acabar
 espera() { for p in "$@"; do wait "$p" || { echo "falló un paso: mira $L*.log"; tail -5 $L*.log; exit 1; }; done; }
 cp "$SNAP/out/${C}_mudo.mp4" out/${C}_mudo.mp4
-# 1) color y subtítulos a la vez (los subtítulos miran el vídeo sin corregir)
+# 1) color y subtítulos a la vez
 # alturas puestas a mano tras mirar la hoja de subtítulos (una línea con --fijo t0-t1:y …), si las hay
 F=$(cat src/videos/$ID/fijo.txt 2>/dev/null || true)
 $V herramientas/color.py out/${C}_mudo.mp4 out/${C}_mudo_color.mp4 --ref > ${L}_color.log 2>&1 & A=$!
-$V herramientas/subtitulos.py src/videos/$ID/palabras.json out/$ID/subs.ass --video out/${C}_mudo.mp4 $F > ${L}_subs.log 2>&1 & B=$!
+# dónde está cada cara (choques.mjs lo guarda; si el proyecto ha cambiado después, se repite, y de paso los choques)
+CARAS=out/caras_$C.json
+[ $CARAS -nt src/videos/$ID/proyecto.json ] || TEMP=${TEMP:-/home/user/tmp} TMP=${TMP:-/home/user/tmp} node herramientas/choques.mjs $C 1 > ${L}_choques.log 2>&1
+$V herramientas/subtitulos.py src/videos/$ID/palabras.json out/$ID/subs.ass --caras $CARAS $F > ${L}_subs.log 2>&1 & B=$!
 espera $A $B
 cat ${L}_color.log ${L}_subs.log
 # 2) montaje: con y sin subtítulos

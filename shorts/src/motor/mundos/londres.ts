@@ -368,6 +368,111 @@ const poner = (R: THREE.Object3D, g: THREE.Object3D, x: number, y: number, z: nu
   return g;
 };
 
+/** tablón de corcho del despacho: «se busca guardia» y los tres que ya se rindieron, tachados con rotulador */
+const TABLON = () =>
+  ctex('tablonGuardia', 1200, 960, (g) => {
+    const T = '#2a1c2e';
+    const f = (REP as unknown as Record<string, { nombre: string; papel: string; rasgos: Partial<Rasgos> }>).estacion;
+    g.lineJoin = g.lineCap = 'round';
+    g.fillStyle = '#cf9558';
+    g.fillRect(0, 0, 1200, 960);
+    for (let i = 0; i < 2600; i++) {
+      g.fillStyle = ['#b67a41', '#e2ae70', '#a4693a', '#d9a263'][i % 4];
+      g.beginPath();
+      g.ellipse(hh(i, 1) * 1200, hh(i, 2) * 960, 2 + hh(i, 3) * 7, 2 + hh(i, 4) * 4, hh(i, 5) * 3, 0, 7);
+      g.fill();
+    }
+    const papel = (x: number, y: number, w: number, h: number, rz: number, c: string, dentro: () => void) => {
+      g.save();
+      g.translate(x, y);
+      g.rotate(rz);
+      g.fillStyle = 'rgba(60,30,20,0.35)';
+      g.fillRect(-w / 2 + 12, -h / 2 + 16, w, h);
+      g.fillStyle = c;
+      g.fillRect(-w / 2, -h / 2, w, h);
+      dentro();
+      g.strokeStyle = T;
+      g.lineWidth = 9;
+      g.strokeRect(-w / 2, -h / 2, w, h);
+      g.restore();
+    };
+    const chincheta = (x: number, y: number, c: string) => {
+      g.beginPath();
+      g.arc(x, y, 21, 0, 7);
+      g.fillStyle = c;
+      g.fill();
+      g.strokeStyle = T;
+      g.lineWidth = 8;
+      g.stroke();
+      g.beginPath();
+      g.arc(x - 6, y - 7, 6, 0, 7);
+      g.fillStyle = '#ffffff';
+      g.fill();
+    };
+    const txt = (s: string, x: number, y: number, h: number, c: string, letra: string, ancho: number) => {
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.font = `${h}px ${letra}`;
+      const a = g.measureText(s).width;
+      if (a > ancho) g.font = `${(h * ancho) / a}px ${letra}`;
+      g.fillStyle = c;
+      g.fillText(s, x, y);
+    };
+    papel(600, 220, 940, 330, -0.02, '#fff8e6', () => {
+      g.fillStyle = '#d6353f';
+      g.fillRect(-470, -165, 940, 96);
+      txt('SECURITY GUARD', 0, -114, 84, '#ffffff', 'Cabina', 840);
+      txt('WANTED', 0, 52, 210, '#241726', 'Cabina', 860);
+    });
+    const guardias: [number, number, string, Partial<Rasgos>, string][] = [
+      [225, -0.07, 'scared', { piel: '#ffd9b8' }, 'QUIT'],
+      [600, 0.04, 'cry', { piel: '#a36a43' }, 'QUIT'],
+      [975, -0.03, 'dazed', { piel: '#ffe2c2' }, 'HIDING'],
+    ];
+    guardias.forEach(([x, rz, expr, r, pie], i) => {
+      papel(x, 660, 320, 440, rz, '#ffffff', () => {
+        g.save();
+        g.beginPath();
+        g.rect(-134, -194, 268, 288);
+        g.clip();
+        g.fillStyle = ['#9fd0ea', '#f3cf7a', '#bfe0b0'][i];
+        g.fillRect(-134, -194, 268, 288);
+        g.translate(-300 * 1.02, -194 - 150 * 1.02 + 32);
+        g.scale(1.02, 1.02);
+        const o = crearPersonaje('guardia' + i, f.nombre, f.papel, { ...f.rasgos, ...r }).outfit;
+        bodyFront(new Pen(g), o, { mode: 'stand', expr, arms: { l: [22, 64], r: [22, 64] }, phase: 0.3, light: -2.2, seed: 4 + i } as never);
+        g.restore();
+        g.strokeStyle = T;
+        g.lineWidth = 7;
+        g.strokeRect(-134, -194, 268, 288);
+        txt(pie, 0, 156, 92, '#241726', 'Rotulador', 270);
+        g.strokeStyle = '#e02030';
+        g.lineWidth = 19;
+        g.beginPath();
+        g.moveTo(-118, -176);
+        g.quadraticCurveTo(10, -60, 122, 82);
+        g.moveTo(116, -170);
+        g.quadraticCurveTo(-20, -40, -120, 78);
+        g.stroke();
+      });
+      chincheta(x + (i - 1) * 8, 452, ['#2f8fff', '#ffc93a', '#22b14c'][i]);
+    });
+    chincheta(600, 66, '#d6353f');
+  });
+/** el tablón con su marco de madera, de w metros de ancho, mirando a +z */
+function tablon(w: number): THREE.Group {
+  const G = new THREE.Group();
+  const h = w * 0.8;
+  const m = col('#8a5230');
+  plano(G, w, h, lam('tablonM', () => ({ map: TABLON() })), 0, 0, 0.03);
+  caja(G, w + 0.1, h + 0.1, 0.02, col('#5a3420'), 0, -h / 2 - 0.05, 0.005);
+  for (const s of [-1, 1]) {
+    caja(G, w + 0.14, 0.07, 0.06, m, 0, (s * h) / 2 - 0.035 + s * 0.03, 0.04);
+    caja(G, 0.07, h + 0.12, 0.06, m, (s * (w + 0.06)) / 2, -h / 2 - 0.06, 0.04);
+  }
+  return G;
+}
+
 /** restos del suelo, dibujados con su contorno: 0 periódico, 1 bolsa de patatas, 2 papel arrugado, 3 vaso aplastado */
 const RESTO = (k: number) =>
   ctex('restoTubo' + k, 384, 384, (g) => {
@@ -898,6 +1003,7 @@ export function vestibulo(M: Mundo, v: number, noche: boolean) {
     pintada(R, 1, VX - 0.05, 1.7, -4.4, 3.0, -PI / 2, -0.05);
     pintada(R, 2, VX - 0.16, 2.0, 4.0, 3.0, -PI / 2, 0.08);
     pintada(R, 3, -VX + 0.14, 2.0, 4.6, 2.8, PI / 2, -0.1);
+    pintada(R, 1, -VX + 0.14, 2.82, 1.2, 2.3, PI / 2, 0.07); // encima de las máquinas de billetes
     // papelera volcada, cono en la taquilla y basura
     const pa = ponerEscultura(R, 'papelera', 3.0, 0.32, 1.9, 1, 0.6, COSA);
     pa.rotation.set(PI / 2, 0, 0.9);
@@ -957,20 +1063,24 @@ function rota(M: Mundo, m: THREE.Object3D) {
     m.rotation.x = -g * 0.6 + s;
     m.rotation.z = g + s;
     for (let i = 0; i < n; i++) {
-      const h = MAZAZOS[i < 12 ? 0 : 1];
-      const d = t - h;
+      const d = t - MAZAZOS[i < 12 ? 0 : 1] - 0.13 * hh(i, 13);
       if (d < 0) {
         mon.setMatrixAt(i, q.makeScale(0, 0, 0));
         continue;
       }
-      const vx = 0.8 + 2.4 * hh(i, 3);
-      const vy = 1.4 + 3.0 * hh(i, 5);
-      const vz = (hh(i, 7) - 0.5) * 3.2;
-      const y0 = 0.9;
+      const vy = 1.2 + 3.4 * hh(i, 5);
+      const y0 = 0.86 + 0.14 * hh(i, 15);
+      const z0 = 0.62 + 0.16 * hh(i, 17);
       const c = (vy + Math.sqrt(vy * vy + 19.6 * y0)) / 9.8; // cuándo toca el suelo
+      const vx = Math.min(0.8 + 2.6 * hh(i, 3), 2.8 / c);
+      // en abanico, pero vistas desde la cámara siempre a la derecha del jefe: una le cruzaba la boca y parecía un puro
+      const [cx, cz] = i < 12 ? [-2.0, 2.0] : [-2.17, 1.91];
+      const a = hh(i, 7);
+      const lado = a < 0.4 ? 0.17 + 0.25 * a : 0.3 + 1.1 * (a - 0.4); // metros a la derecha por metro de lejos, al caer
+      const vz = (cz - z0 - lado * (cx + VX - 0.8 - vx * c)) / c;
       const k = Math.min(d, c);
       e.set(k < c ? d * 14 * hh(i, 9) : 0, i, k < c ? d * 11 * hh(i, 11) : 0);
-      q.compose(new THREE.Vector3(-VX + 0.8 + vx * k, Math.max(0.012, y0 + vy * k - 4.9 * k * k), 0.7 + vz * k), Q.setFromEuler(e), uno3);
+      q.compose(new THREE.Vector3(-VX + 0.8 + vx * k, Math.max(0.012, y0 + vy * k - 4.9 * k * k), z0 + vz * k), Q.setFromEuler(e), uno3);
       mon.setMatrixAt(i, q);
     }
     mon.instanceMatrix.needsUpdate = true;
@@ -1046,7 +1156,7 @@ export function calleElm(M: Mundo, v: number, noche: boolean) {
   poner(R, cartel(4), -2.1, 1.75, Z2 + 0.06);
   poner(R, cartel(0), 2.1, 1.75, Z2 + 0.06);
   for (const z of [ZF - 2, ZF - 5]) for (const x of [-1.4, 1.4]) globoLuz(R, x, 3.4, z, 0.8, '#ffe2a4', 0.5);
-  halo(R, 0, 1.7, ZF - 2.6, '#ffe0a0', 5.4, noche ? 0.55 : 0.3);
+  halo(R, 0, 1.7, ZF - 6.7, '#ffe0a0', 7.0, noche ? 0.55 : 0.3); // al fondo: en medio, quien lo cruzaba salía lavado
   caja(R, 3.1, 0.035, 0.42, piedra, 0, 0, ZF - 0.05);
   // casas a los dos lados y enfrente
   const fila = (x0: number, n: number, z: number, s: 1 | -1) => {
@@ -1201,6 +1311,7 @@ export function despacho(M: Mundo, v: number, noche: boolean) {
   ponerEscultura(R, 'archivador', 4.25, 0, 0.6, 1, -PI / 2, METALICO);
   poner(R, cartel(3), -X + 0.06, 1.9, -0.6, PI / 2);
   poner(R, cartel(1), X - 0.06, 1.9, 2.4, -PI / 2);
+  poner(R, tablon(1.1), -1.05, 2.3, Z + 0.05);
   // equipo de música en su mueble, al lado del altavoz
   mueble(R, -1.12, -2.2, 1.15, 0.72, 0.6);
   ponerEscultura(R, 'equipo', -1.12, 0.8, -2.24, 1.05, 0, { luz: 0.55, propia: 0.06, brillo: '#6a6a70', pulido: 40 });
@@ -1302,7 +1413,7 @@ export function escalera(M: Mundo, v: number, noche: boolean) {
       const b = mesh(new THREE.SphereGeometry(0.17, 18, 12), glow('#fff0c4'), false);
       b.position.set(x, d * Math.sin(ESC) + 0.82 + 1.5, 1.2 - d * Math.cos(ESC));
       R.add(b);
-      halo(R, x, d * Math.sin(ESC) + 0.82 + 1.55, 1.2 - d * Math.cos(ESC), '#ffdc96', 2.3, i < 5 ? 0.6 : 0.45);
+      halo(R, x, d * Math.sin(ESC) + 0.82 + 1.55, 1.2 - d * Math.cos(ESC), '#ffdc96', 1.35, i < 4 ? 0.36 : 0.12); // pequeño: los de las otras escaleras se ven a través y salían lavados
     }
   }
   // remate de cada balaustrada: tambor de roble y latón con el pasamanos de goma dando la vuelta

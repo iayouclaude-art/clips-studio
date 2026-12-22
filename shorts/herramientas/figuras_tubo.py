@@ -481,14 +481,23 @@ def ventanal(p):
         R.capa(np.abs(y - c) - 0.03, 0.09, YESO, 0.028)
     w = rect(x, y, 1.2, 2.58, 1.7, 1.62)
     R.capa(w - 0.10, 0.055, YESO, 0.02)
-    R.m = np.where(w < 0, NOCHE, R.m).astype(np.int8)
+    R.m = np.where(w < 0, CELESTE, R.m).astype(np.int8)
     R.h = np.where(w < 0, 0.0, R.h).astype(F)
-    # casas y luna que se ven por el cristal
-    casas = 2.12 + 0.20 * np.floor(azar(np.floor(x / 0.24)) * 3) + 0.10 * np.abs(((x / 0.24) % 1) - 0.5)
-    R.capa(np.maximum(y - casas, w + 0.01), 0.006, PIZARRA, 0.004)
-    luz = np.maximum(np.maximum(np.abs((x % 0.12) - 0.06) - 0.022, np.abs((y % 0.14) - 0.07) - 0.03), np.maximum(y - casas + 0.06, w + 0.02))
-    R.capa(np.where(azar(np.floor(x / 0.12), np.floor(y / 0.14)) > 0.45, luz, 9.0), 0.010, AMAR, 0.004)
-    R.capa(np.maximum(np.hypot(x - 1.62, y - 3.08) - 0.12, w), 0.008, LUZ, 0.004)
+    # lo que se ve por el cristal, de día (la estación solo sale de día): nubes, árboles y las casas de enfrente
+    nube = lambda cx, cy, k: np.minimum(np.minimum(np.hypot(x - cx, y - cy) - 0.13 * k, np.hypot(x - cx + 0.17 * k, y - cy + 0.03 * k) - 0.09 * k), np.minimum(np.hypot(x - cx - 0.18 * k, y - cy + 0.02 * k) - 0.10 * k, rect(x, y, cx, cy - 0.08 * k, 0.40 * k, 0.09 * k, 0.04 * k)))  # noqa: E731
+    R.capa(np.maximum(np.minimum(nube(1.55, 3.08, 1.05), nube(0.72, 2.86, 0.8)), w + 0.01), 0.004, BLANCO, 0.006)
+    for cx, cy, r in ((0.52, 2.12, 0.22), (1.42, 2.16, 0.24), (1.86, 2.08, 0.20)):
+        R.capa(np.maximum(np.hypot(x - cx, y - cy) - r, w + 0.01), 0.004, HOJA, 0.02)
+    u = ((x - 0.35) / 0.425) % 1 - 0.5
+    casa = np.floor((x - 0.35) / 0.425)
+    alero = 2.06 + 0.07 * (casa % 2)
+    R.capa(np.maximum(np.maximum(np.abs(u * 0.425 + 0.11) - 0.03, y - alero - 0.24), w + 0.01), 0.005, LADR2, 0.004)
+    R.capa(np.maximum(np.maximum((y - alero) - 0.20 * (1 - 2 * np.abs(u)), w + 0.01), 0 * x - 1), 0.007, PIZARRA, 0.004)
+    R.capa(np.maximum(np.maximum(y - alero, np.abs(u) * 0.425 - 0.200), w + 0.01), 0.009, LADR, 0.004)
+    R.m = np.where((w < -0.01) & (y < alero - 0.004) & (np.abs(u) * 0.425 < 0.198) & (casa % 2 > 0), CREMA2, R.m).astype(np.int8)
+    for du in (-0.085, 0.085):
+        R.capa(np.maximum(rect(u * 0.425, y - alero, du, -0.13, 0.085, 0.12), w + 0.01), 0.012, BLANCO, 0.003)
+        R.capa(np.maximum(rect(u * 0.425, y - alero, du, -0.13, 0.055, 0.09), w + 0.01), 0.013, AZUL, 0.002)
     for k in range(5):
         R.capa(np.maximum(np.abs(x - 0.35 - 0.425 * k) - 0.026, w - 0.02), 0.05, VERDE, 0.018)
     for k in range(5):

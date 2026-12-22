@@ -151,6 +151,7 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
      guarda los tiempos por palabra).
   3. `LINEAS=out/<id>/vidiq ESTIRADOR=atempo FUNDIDO=25 PAUSAS=0.45 TEMPO=1.2 $V herramientas/voz_elevenlabs.py src/videos/<id> TX3LPaxmHKxFdv7VOQHJ 1.0`
   Carro: 136 palabras = 37 s (3.68 palabras/s, 180 Hz). Con esta voz el guion puede tener 130–140 palabras.
+  Mozart: 136 palabras = 41,3 s (3.3 palabras/s) más 1,6 s de respiros; el guion lleva más frases cortas con «!» y «?».
 - **Respiros a propósito (22-12-2026):** `"pausa": 0.6` en una frase de `guion.json` deja ese silencio justo detrás, para que
   se vea un chiste o suene un golpe de música. Después de la voz: `$V herramientas/pausas.py src/videos/<id>` (corre voz,
   palabras y volumen a la vez; repetirlo no añade nada). Dos o tres por vídeo, no más.
@@ -240,6 +241,11 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
        `_n.jpg`). Con `--dir out/<video>/tex` se hornean aparte y se copian al final a `public/esculturas/`. Tardan de 4 a
        55 s cada una. Hace falta `xatlas`: `/opt/voz/venv/bin/pip install xatlas` (contenedor nuevo).
      - Una figura nueva se apunta en `TEXTURA`: 640–800 si se ve de cerca, 240–420 si es de fondo.
+   - **Girar un plano entero (22-12-2026):** si tres planos seguidos en el mismo sitio enseñan el mismo fondo de frente, girar la
+     cámara, los actores y el foco juntos alrededor de un punto (`gira(id, Q, grados, z0)` en los retoques de Mozart): la composición queda
+     igual y el fondo cambia y se ve en diagonal, como en la referencia. Al girar aparecen cosas que nadie había mirado:
+     en Mozart, unas ventanas de noche en una escena de día.
+   - Lo que vuela (monedas, papeles) no pasa por delante de una cara: una moneda de canto en la boca parecía un puro.
 9. **Nadie atraviesa nada** (norma del usuario). Antes de renderizar, y otra vez si cambia algo:
    `TEMP=/home/user/tmp TMP=/home/user/tmp node herramientas/choques.mjs <Comp> 1` (unos 15 s para todo el vídeo).
    Con la geometría de verdad dice qué pieza 3D o qué personaje corta a cada personaje, en qué cuadros y a qué altura
@@ -247,6 +253,9 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
    corriendo; mal si está hablando). En el carro encontró una vara que cruzaba al general y una rueda que cortaba al
    inventor. No mira pared contra pared ni la hierba. Si un brazo asoma por la orilla antes de que entre su dueño,
    `"desde": <cuadro>` en ese actor lo esconde hasta entonces.
+   Desde el 22-12-2026 dice también **`lavado …`**: el halo de una lámpara está entre la cámara y una cara y la blanquea
+   (o alguien cruza el halo y cambia de color de golpe, como el jefe de Mozart al salir por la puerta). Se arregla
+   llevando el halo al fondo o haciéndolo pequeño (en una fila de farolas los halos se suman: 1,35 m y 0,12–0,36).
 10. **El sudor va en la cara** (`globo: 'sudor'` ya lo dibuja en la frente y las sienes, resbalando). Y una risa es una
     risa: sin insertos de papel ni gráficos que la expliquen.
 11. Los efectos `impacto` (estrella de chispas) los pone el planificador solo y caen encima de la cara o del pecho en los
@@ -304,13 +313,16 @@ su propia carpeta congelada). Baja también el tamaño con el que dibuja el moto
    - whoosh en los movimientos de cámara, impacto en las cifras y ambiente por lugar;
    - música y efectos 5–10 dB bajo la voz; master −14 LUFS, pico ≤ −1 dBTP.
 2. Subtítulos:
-   `$V herramientas/subtitulos.py src/videos/<id>/palabras.json out/<id>/subs.ass --video out/<Comp>_mudo.mp4`
+   `$V herramientas/subtitulos.py src/videos/<id>/palabras.json out/<id>/subs.ass --caras out/caras_<Comp>.json`
+   **Desde el 22-12-2026 las caras las dice el propio motor**, no un detector de color: `choques.mjs <Comp> 1` deja en
+   `out/caras_<Comp>.json` la caja exacta de cada cara visible en cada cuadro (personas, cerdo y perro) y `acabar.sh` lo
+   vuelve a hacer solo si el proyecto es más nuevo. El detector de antes tomaba por caras las paredes crema y mandaba
+   el subtítulo arriba (72 de 96 fuera de sitio en Mozart; con las cajas, 6). Un animal nuevo tiene que llamar a
+   `pen.marcaCara(x, y, a, b)` al dibujar su cabeza. `--video <mudo>` sigue ahí para vídeos viejos.
    Letra: Work Sans Black (`herramientas/fuentes/ClipsSubBlack.ttf`, licencia OFL), la más parecida a la de la
    referencia; `montar.sh` la carga sola.
-   El detector solo ve caras humanas: si sale un animal, mirar cuadros de su toma y, si el subtítulo le tapa la
-   cabeza, añadir `--fijo <seg inicio>-<seg fin>:1480` (o 880 para subirlo) en `src/videos/<id>/fijo.txt` (una
-   sola línea; `acabar.sh` lo lee solo) y volver a montar. Mirar siempre la hoja: las líneas de impacto blancas engañan
-   al detector y mandan el subtítulo al pelo o demasiado arriba.
+   Si un subtítulo tapa algo importante que no es una cara, añadir `--fijo <seg inicio>-<seg fin>:1480` (o 880 para
+   subirlo) en `src/videos/<id>/fijo.txt` (una sola línea; `acabar.sh` lo lee solo) y volver a montar. Mirar siempre la hoja.
    Las alturas se eligen todas a la vez (22-12-2026): dentro del mismo plano el subtítulo no salta de sitio salvo que
    haga falta para no tapar una cara. Al final escribe «N cambian de altura dentro de un plano» y cuáles: lo bueno es 0;
    si sale alguno, mirarlo en la hoja y fijarlo.

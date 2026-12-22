@@ -82,6 +82,7 @@ Reglas que salen de ahí (sus temas no se copian; ver la lista de abajo):
 
 | # | Historia | Gancho (idea) | Lugares |
 |---|---|---|---|
+| 32 | **Why This McDonald's Sprays Robbers** (Sídney, 2012) — la primera de la cola (buscada el 22-12-2026) | Rob this McDonald's and you walk out clean… until the police turn off the lights. (Datos y fuentes en «Nº 32», más abajo) | hamburguesería, calle, comisaría a oscuras |
 | 21 | ~~Why Coins Have Ridges~~ (hecho, nº 6) | — | — |
 | 22 | ~~The Fake Town That Became Real~~ (hecho, nº 7) | — | — |
 | 31 | ~~The Theft That Made the Mona Lisa Famous~~ (hecho, nº 8) | — | — |
@@ -93,6 +94,17 @@ Reglas que salen de ahí (sus temas no se copian; ver la lista de abajo):
 | 28 | The Bear Who Carried Artillery Shells (Wojtek, 1944) | A bear joined the army… and got promoted. | montana, campo |
 | ~~29~~ | ~~The Soldier Who Fought for 29 Years After the War (Hiroo Onoda)~~ (hecha, nº 11) | He kept fighting World War II until 1974. | bosque |
 | 30 | Why Surgeons Wear Green | Surgeons stopped wearing white because of a trick your eyes play. | casa |
+
+**Nº 32, datos buscados el 22-12-2026 (volver a comprobar antes del guion).** Tras asaltar tres restaurantes de Sídney en
+las fiestas, McDonald's Australia compró un sistema de la empresa británica SelectaDNA para poner encima de la puerta: con
+la alarma, rocía a quien huye con una niebla que no se ve ni se nota. Lleva un código («ADN sintético») distinto en cada
+local; brilla con luz ultravioleta y dura unas dos semanas en la piel y hasta seis meses en la ropa. El giro: casi nunca
+hace falta, porque lo que asusta es el cartel de la puerta. En la prueba, seis restaurantes con cero robos (lo dice la propia
+McDonald's: contarlo como «McDonald's says», no como estudio). Fuentes: ABC News (news.yahoo.com/blogs/abc-blogs/
+mcdonalds-installing-dna-spray-dousing-security-systems-194909214--abc-news-topstories.html), Security Magazine
+(securitymagazine.com/articles/83927), police1.com, gizmodo.com (5878783), deccanherald.com (2530461). No dar el número de
+locales (780 o «más de 750», según quién) ni el «85 % menos» de la marca. Dibujar una hamburguesería inventada, sin copiar el
+logotipo. En YouTube solo hay noticias (la mayor, 80 mil) y Shorts sueltos de menos de 40 mil sobre el espray en general.
 
 **Borrador del siguiente vídeo (nº 23, pedido del usuario el 19-12-2026: «de why, un dato interesante como Ricks
 Clips, con ganchos»).** ~122 palabras; ganchos en la 1.ª frase (la paradoja), la 3.ª (los romanos), la 8.ª (giro a
@@ -148,6 +160,10 @@ YouTube y mirar las portadas (`i.ytimg.com/vi/<id>/oar2.jpg`). Resultado:
   contrabandistas, ladrillos de vino, radar con lotería (18 M), mimos de Bogotá (34 M), vacas con rayas.
 - Poco hechas pero ya con Shorts en este estilo: cebras de La Paz, estafa del preso español.
 - Hueco en inglés, pero dato sin confirmar: cámara del oro del Banco de España que se inunda.
+- **Miradas el 22-12-2026 y descartadas por muy hechas en este estilo:** la cabra de Gävle (78 Shorts), los árboles de Navidad
+  con pis de zorro (cinco de dibujos este mes), la lotería de Sodeto (43), los gansos de la cárcel de Brasil y del whisky (54),
+  los fajos de billetes que explotan (38), las ruedas del carro de la compra que se bloquean (50), el policía de cartón y los
+  cebos con GPS.
 
 ### Propuestas del 21-12-2026 (descartadas: decenas de Shorts de cada una)
 Pedidas tras enviar tres Shorts del canal de referencia: mismo tipo de historia (un objeto normal que esconde un

@@ -269,7 +269,7 @@ export class Motor {
     if (!p) return [];
     this.revision = new Choques();
     for (const t of p.tomas) for (let f = t.a; f < t.b; f += cada) this.dibujarToma(p, t, f, 0);
-    const r = [...this.revision.resumen(cada), ...this.revision.resumenRecortes(cada)];
+    const r = [...this.revision.resumen(cada), ...this.revision.resumenRecortes(cada), ...this.revision.resumenLavados(cada), ...this.revision.resumenCaras()];
     this.revision = null;
     return r;
   }

@@ -106,7 +106,14 @@ export class Pen {
   ol = 12;
   /** [angle, cx, cy] rotation about (cx, cy), optional post-translation [.., dx, dy] */
   rot: number[] | null = null;
+  /** [generador] dónde ha quedado la cara (centro y medios lados, en píxeles del lienzo): choques.ts saca de aquí la caja
+   *  de cada cara en pantalla para que los subtítulos no la tapen */
+  cara: [number, number, number, number] | null = null;
   constructor(g: CanvasRenderingContext2D) { this.g = g; }
+  marcaCara(x: number, y: number, a: number, b: number) {
+    const [X, Y] = this.P(x, y), m = this.g.getTransform(), k = Math.hypot(m.a, m.b);
+    this.cara = [m.a * X + m.c * Y + m.e, m.b * X + m.d * Y + m.f, a * k, b * k];
+  }
   P(x: number, y: number): P2 {
     if (!this.rot) return [x, y];
     const r = this.rot, a = r[0], cx = r[1], cy = r[2], dx = r.length > 3 ? r[3] : 0, dy = r.length > 4 ? r[4] : 0, c = Math.cos(a), s = Math.sin(a);
@@ -480,6 +487,7 @@ const cejas = (p: Pen, shock: boolean, x: number, ey: number, u: number, brim: b
 export const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr, facing: number, look: number, lid: number, brim: boolean,
   skin: string, moustache?: string, stout = false, talk = 0, tope = 99, sudando = false) => {
   const u = W / 100, F = FACE[expr], fx = cx + 7 * u * facing;
+  p.marcaCara(cx + 7.5 * u * facing, cy + 1 * u, 28 * u, 27 * u);
   const ex = (F.eye[0] === "shock" ? 12 : 13) * u, ey = cy;
   for (const side of [-1, 1]) {
     const x = fx + side * ex;
@@ -510,6 +518,7 @@ const gotaSien = (p: Pen, cx: number, cy: number, u: number, tope: number, lado:
 /** profile face (facing screen-right): one eye, brow, nose tick, mouth near the front edge; no skin bump nose, no ear */
 const faceSide = (p: Pen, hx: number, hy: number, W: number, expr: Expr, lid: number, brim: boolean, skin: string, moustache?: string, stout = false, talk = 0, tope = 99, sudando = false) => {
   const u = W / 100, F = FACE[expr], ex = hx + 27 * u, ey = hy;
+  p.marcaCara(hx + 29 * u, hy + 1 * u, 20 * u, 27 * u);
   const kind = eyeKind(F.eye[1], lid);
   eye(p, kind, ex, ey, u, 1, 0.6, skin);
   const [dI, dO] = F.brow;

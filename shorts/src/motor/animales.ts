@@ -203,6 +203,7 @@ export function cerdoLado(pen: Pen, c: ColoresCerdo, s: PoseCerdo, light: number
   g.rotate(rad(s.cab));
   g.translate(-N[0], -N[1]);
   const H: P2 = [180, -238];
+  pen.marcaCara(222, -238, 62, 56);
   // oreja lejana
   ring([[150, -292], [178, -340 + s.orejas], [205, -300]], far, 8);
   const head = ell(H[0], H[1], 84, 76, 40);
@@ -400,6 +401,7 @@ export function perroLado(pen: Pen, c: ColoresPerro, s: PosePerro, light: number
   g.rotate(rad(s.cab));
   g.translate(-N[0], -N[1] + agacha);
   const H: P2 = [150, -385];
+  pen.marcaCara(214, -368, 78, 76);
   const head = ell(H[0], H[1], 100, 90, 44);
   pen.shadedFill(head, lit, dark, light, 100, 0.45, 0.95, 1.3);
   pen.poly(head, null, ol);

@@ -47,10 +47,30 @@ export interface Recorte {
   arriba: number;
 }
 
+/** caja de una cara en pantalla (0..1 del cuadro): cejas, ojos y boca. Solo las que se ven */
+export interface Cara {
+  f: number;
+  personaje: string;
+  caja: [number, number, number, number];
+}
+
+/** un material por el que se ve lo de detrás (cristal, haz de luz) no tapa una cara */
+const deja = (m: THREE.Mesh) => {
+  const l = Array.isArray(m.material) ? m.material : [m.material];
+  return l.every((x) => x.transparent && x.opacity < 0.75);
+};
+
 export class Choques {
   readonly lista: Choque[] = [];
   readonly recortes: Recorte[] = [];
+  readonly caras: Cara[] = [];
+  /** cuánto lava un resplandor (halo de una lámpara) la cara de alguien que está detrás de él: 0..1 por cuadro */
+  readonly lavados = new Map<string, { f: number; k: number }[]>();
   private mascaras = new Map<string, Uint8Array>();
+  private carasDe = new Map<string, [number, number, number, number] | null>();
+  /** ¿la tapa una columna u otra pieza? Se mira cada 4 cuadros (un rayo por cara) y se guarda */
+  private tapada = new Map<string, { f: number; si: boolean }>();
+  private rayo = new THREE.Raycaster();
   private g: CanvasRenderingContext2D;
   private zs = new Float32Array(0);
 
@@ -68,11 +88,19 @@ export class Choques {
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.clearRect(0, 0, MW, MH);
       g.setTransform(ESC, 0, 0, ESC, 0, 0);
-      t.draw(new Pen(g));
+      const pen = new Pen(g);
+      t.draw(pen);
+      const c = pen.cara;
+      this.carasDe.set(t.key, c && [(c[0] / ESC - 300) * SU, (975 - c[1] / ESC) * SU, (c[2] / ESC) * SU, (c[3] / ESC) * SU]);
       const d = g.getImageData(0, 0, MW, MH).data;
       m = new Uint8Array(MW * MH);
       for (let i = 0; i < m.length; i++) m[i] = d[i * 4 + 3] > 128 ? 1 : 0;
-      if (this.mascaras.size > 600) this.mascaras.clear();
+      if (this.mascaras.size > 600) {
+        this.mascaras.clear();
+        const q = this.carasDe.get(t.key)!;
+        this.carasDe.clear();
+        this.carasDe.set(t.key, q);
+      }
       this.mascaras.set(t.key, m);
     }
     return m;
@@ -83,8 +111,15 @@ export class Choques {
     scene.updateMatrixWorld();
     const piezas: { m: THREE.Mesh; c: THREE.Vector3; r: number }[] = [];
     const s = new THREE.Vector3();
+    const halos: { c: THREE.Vector3; r: number; k: number }[] = [];
     scene.traverseVisible((o) => {
       const m = o as THREE.Mesh;
+      const sp = o as THREE.Sprite;
+      if (sp.isSprite && sp.material.blending === THREE.AdditiveBlending && sp.material.opacity > 0.02) {
+        const e = sp.matrixWorld.elements;
+        halos.push({ c: new THREE.Vector3(e[12], e[13], e[14]), r: Math.hypot(e[0], e[1], e[2]) / 2, k: sp.material.opacity });
+        return;
+      }
       if (!m.isMesh || (m as THREE.InstancedMesh).isInstancedMesh || m.layers.mask === 1 << NOINK) return;
       const g = m.geometry;
       if (!g.attributes.position) return;
@@ -133,6 +168,24 @@ export class Choques {
         }
       }
       if (tot && (lado + arriba) / tot > 0.03) this.recortes.push({ toma, f, personaje: quien(t), lado: lado / tot, arriba: arriba / tot });
+      const vista = this.mirarCara(toma, f, t, E, T, piezas, cam);
+      if (vista && halos.length) {
+        const dir = vista.clone().sub(cam.position);
+        const d = dir.length();
+        dir.divideScalar(d);
+        let k = 0;
+        for (const h of halos) {
+          const v = h.c.clone().sub(cam.position);
+          const al = v.dot(dir);
+          if (al <= 0.2 || al >= d - 0.02) continue; // detrás de la cámara o detrás de la cara: no la tapa
+          const r = Math.sqrt(Math.max(0, v.lengthSq() - al * al)) / h.r;
+          if (r < 1) k += h.k * (1 - r) ** 2;
+        }
+        const q = `${toma} ${quien(t)}#${T.findIndex((o) => o.t === t)}`;
+        const l = this.lavados.get(q) ?? [];
+        l.push({ f, k });
+        this.lavados.set(q, l);
+      }
       const suma = new Map<string, { cm: number; y: number }>();
       for (const p of piezas) {
         if (p.c.distanceTo(c) > p.r + 1.15 * ks) continue;
@@ -224,6 +277,89 @@ export class Choques {
         if (px > 6) this.lista.push({ toma, f, personaje: quien(a.t), objeto: `personaje:${quien(b.t)}`, cm: px, alto: 1 });
       }
     }
+  }
+
+  /** dónde cae en pantalla la cara de un personaje, si se ve (ni fuera del cuadro, ni detrás de otro, ni de una columna) */
+  private mirarCara(toma: string, f: number, t: Tarjeta, E: number[], T: { t: Tarjeta; M: THREE.Matrix4; inv: THREE.Matrix4 }[], piezas: { m: THREE.Mesh; c: THREE.Vector3; r: number }[], cam: THREE.Camera): THREE.Vector3 | null {
+    const c = this.carasDe.get(t.key);
+    if (!c) return null;
+    const pr = (x: number, y: number): [number, number] | null => {
+      const w = E[3] * x + E[7] * y + E[15];
+      return w > 0 ? [((E[0] * x + E[4] * y + E[12]) / w + 1) / 2, (1 - (E[1] * x + E[5] * y + E[13]) / w) / 2] : null;
+    };
+    const q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => pr(c[0] + i * c[2], c[1] + j * c[3]));
+    if (q.some((v) => !v)) return null;
+    const xs = q.map((v) => v![0]);
+    const ys = q.map((v) => v![1]);
+    const caja: Cara['caja'] = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+    if (caja[2] < 0 || caja[0] > 1 || caja[3] < 0 || caja[1] > 1) return null;
+    // ¿la tapa otro personaje? cinco puntos de la cara
+    const yo = T.find((v) => v.t === t)!;
+    const puntos = [[0, 0], [-0.55, 0.3], [0.55, 0.3], [0, -0.6], [0, 0.7]].map(([i, j]) => new THREE.Vector3(c[0] + i * c[2], c[1] + j * c[3], 0).applyMatrix4(yo.M));
+    const dYo = cam.position.distanceTo(puntos[0]);
+    let vistos = puntos.length;
+    for (const P of puntos) {
+      for (const o of T) {
+        if (o.t === t || Math.hypot(o.t.x - cam.position.x, o.t.z - cam.position.z) > dYo) continue;
+        const a = cam.position.clone().applyMatrix4(o.inv);
+        const b = P.clone().applyMatrix4(o.inv);
+        const k = a.z / (a.z - b.z);
+        if (!(k > 0 && k < 1)) continue;
+        const u = Math.round(((a.x + (b.x - a.x) * k) / SU + 300) * ESC);
+        const v = Math.round((975 - (a.y + (b.y - a.y) * k) / SU) * ESC);
+        const mk = this.mascara(o.t);
+        if (u >= 0 && u < MW && v >= 0 && v < MH && mk[v * MW + u]) {
+          vistos--;
+          break;
+        }
+      }
+    }
+    if (vistos < 2) return null;
+    // ¿la tapa el decorado? un rayo de la cámara al centro de la cara, cada 4 cuadros y solo si la cara es grande
+    if (caja[3] - caja[1] > 0.02) {
+      const k = `${toma}|${t.key.split('|')[1]}|${T.indexOf(yo)}`;
+      let e = this.tapada.get(k);
+      if (!e || f - e.f >= 4 || f < e.f) {
+        const dir = puntos[0].clone().sub(cam.position).normalize();
+        this.rayo.set(cam.position, dir);
+        this.rayo.near = 0.05;
+        this.rayo.far = dYo - 0.05;
+        const si = piezas.some((p) => {
+          const h = p.c.clone().sub(cam.position);
+          const al = h.dot(dir);
+          if (al < -p.r || al > dYo + p.r || h.lengthSq() - al * al > p.r * p.r) return false;
+          return !deja(p.m) && this.rayo.intersectObject(p.m, false).length > 0;
+        });
+        e = { f, si };
+        this.tapada.set(k, e);
+      }
+      if (e.si) return null;
+    }
+    this.caras.push({ f, personaje: t.key.split('|')[1].split('#')[0], caja });
+    return puntos[0];
+  }
+
+  /** caras lavadas por un resplandor que tienen delante, y saltos (alguien cruza el resplandor y cambia de color de golpe) */
+  resumenLavados(cada: number) {
+    const r: string[] = [];
+    for (const [q, l] of this.lavados) {
+      const p = l.reduce((a, b) => (b.k > a.k ? b : a));
+      const s = l.slice(1).find((c, i) => c.f - l[i].f <= cada && Math.abs(c.k - l[i].k) > 0.07);
+      if (s) r.push(`lavado ${q}: cambia de golpe en el cuadro ${s.f} (cruza un resplandor)`);
+      else if (p.k > 0.3) r.push(`lavado ${q}: un resplandor delante de la cara, peor en ${p.f} (${Math.round(p.k * 100)} %)`);
+    }
+    return r;
+  }
+
+  /** una línea por cuadro: «cara f quien:x0,y0,x1,y1 …» (la lee choques.mjs y la guarda para subtitulos.py) */
+  resumenCaras() {
+    const G = new Map<number, string[]>();
+    for (const c of this.caras) {
+      const l = G.get(c.f) ?? [];
+      l.push(`${c.personaje}:${c.caja.map((v) => v.toFixed(4)).join(',')}`);
+      G.set(c.f, l);
+    }
+    return [...G].map(([f, l]) => `cara ${f} ${l.join(' ')}`);
   }
 
   private static tramos(fs: number[], cada: number) {
