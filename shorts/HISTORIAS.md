@@ -270,3 +270,49 @@ Empire · Levels of Pirate Cannonballs · This Knight Found the Ultimate Loophol
 Unbreakable Shield · How Painkillers Actually Work · The Window That Breaks Japan's Gambling Law · The Science Behind
 Slot Machines · The Scientist's Insane Time Test · Why Humans Can't Pick Random Numbers · Your Brain's Secret Idea
 Zone · This Tree Hates You · Would You Upload Your Brain? · What If Humans Invented Teleportation? · The Royal Beds
+
+## Búsqueda del 22-12-2026 por la noche: historias de su molde, miradas en YouTube
+
+Molde de las suyas que más ven (37, 35, 19, 18, 16 y 15 millones): un objeto o un sistema con un truco escondido,
+alguien que quiere ganar, robar o escapar, y la explicación al final. Se han mirado unas 45 ideas (varias búsquedas
+cada una). Ninguna de estas cinco está en su canal.
+
+| Nº | Historia | Qué hay en YouTube (Shorts) | Datos |
+|---|---|---|---|
+| 36 | **Sumo: las matemáticas los pillaron sin ver un combate** | Nadie en dibujos. 4 Shorts con gráficos o fotos, el mayor con 2.600 visitas | Confirmado |
+| 33 | **La silla trampa del rey** | Nadie. Las bromas con sillas llegan a 187 y 76 millones | Confirmado (ver «Nº 33») |
+| 37 | **Palomas que ganaron una carrera en tren bala** | 5 pequeños de las dos últimas semanas (máximo 1.300), uno en este estilo (del 21-12) | Confirmado |
+| 38 | **El árbol de Navidad de la selva (Colombia, 2010)** | 4 o 5 pequeños (máximo 1.900) | Confirmado; pega con Navidad |
+| 39 | **Pájaros en rulos dentro del pantalón (JFK)** | Ningún Short en dibujos; solo noticias | Confirmado, falta la regla del concurso |
+
+**Nº 36, sumo.** Cada torneo son 15 combates y hacen falta 8 victorias para no bajar de categoría. El último día, el
+que va 7-7 contra uno que va 8-6 debería ganar el 48,7 % de las veces y gana cerca del 80 % (más de 32.000 combates
+estudiados). La siguiente vez que se ven, gana solo el 40 %: devuelve el favor. Con la prensa encima, vuelve al 50 %.
+En 2011 la policía encontró mensajes en los móviles («Please hit hard at the faceoff, and then go with the flow»), se
+suspendió el torneo de marzo de Osaka y se declaró culpables a 23.
+Fuentes: Duggan y Levitt, American Economic Review 2002 (NBER w7798); Freakonomics, capítulo 1; Japan Times, 4-2-2011 y
+17-2-2011; Wikipedia «Match-fixing in professional sumo».
+
+**Nº 37, palomas.** Carrera de Shangqiu (Henan) a Shanghái, unos 750 km, primavera de 2017. Gong y Zhang criaron las
+palomas con dos casas, una en cada ciudad: al soltarlas volaban a la de al lado de la salida, las metían en cartones de
+leche y las llevaban en tren bala. Ganaron los cuatro primeros puestos; las pillaron por ir demasiado rápido. Condena
+de tres años en suspenso y multas de 30.000 y 20.000 yuanes. (Mataron a las palomas: no contarlo ni decir lo contrario.)
+Fuentes: South China Morning Post, CGTN, Inquirer/AFP, Shanghai Daily (Shine).
+
+**Nº 38, árbol de la selva.** Diciembre de 2010: el ejército y un publicista pusieron 2.000 luces LED con sensores de
+movimiento en árboles de unos 25 m (la CBS habla de nueve) junto a los caminos de la guerrilla. El cartel: «If Christmas
+can come to the jungle, you can come home». Durante la campaña dejaron las armas 331 personas, un 30 % más que el año
+anterior. Fuentes: Wikipedia «Operation Christmas», CBS 60 Minutes, RNZ (19-12-2010), charla TED de J. M. Sokoloff.
+
+**Nº 39, pájaros.** 26-4-2021: un hombre aterriza en el JFK con 35 pinzones en rulos del pelo, cosidos a la chaqueta y al
+pantalón. Son para concursos de canto en Brooklyn y Queens; un campeón vale 10.000 dólares. Fuentes: NBC, CBS, Irish Times.
+
+**Ya muy hechas estos días (descartadas):** trulli de Alberobello, bocadillo de la ley Raines, gato que vendía ginebra,
+barómetro de sanguijuelas, guisantes en el tambor de Viena, multa por calcular el semáforo, comisaría falsa de la India,
+edificios movidos de Rumanía, barco de turba de Breda, soldados de paja de Zhang Xun, pistas en llamas (FIDO), espejos de
+sonido, Strowger, relojes de Basilea, sello del canal de Panamá, roca espía de Moscú, embajada con micros, túnel de
+Berlín, hombre que se envió por correo, imán de las vacas (12 M), buitres y fugas de gas, pistola de cementerio (11 M),
+vuelos de Hoover, McDonald's 1984, parada de autobús falsa, línea de agua holandesa, barra de bomberos, claque, cerdo a
+rayas, gemelos del maratón, puerta de Baarle, espada con botón (20 M), autogol de Barbados, portero en la niebla, potro de
+madera, botón brújula, mimos de Bogotá (34 M), cartas con mapa, carteras perdidas, equipaje de Houston, multa de la
+guardería, chalés suizos con cañones. **Casi sin hacer, para más adelante:** discos con mapas para presos (ningún Short).
