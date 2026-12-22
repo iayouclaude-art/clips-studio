@@ -1884,11 +1884,23 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   }
   const drawArm = (a: Arm) => {
     p.stroke(brazo(a.pts[0], a.pts[1], a.pts[2]), 6.4 * u); // trazo negro por delante del cuerpo, como la referencia
-    if (o.frac && !a.sinPuno) { // [generador] puño de la casaca con galón y volante de encaje
-      const [, E, M] = a.pts, l = Math.hypot(M[0] - E[0], M[1] - E[1]) || 1, dx = (M[0] - E[0]) / l, dy = (M[1] - E[1]) / l, q = (d: number): P2 => [M[0] - dx * d * u, M[1] - dy * d * u];
-      p.band([q(27), q(13)], o.jacket, 12 * u, 1.7 * u);
-      p.band([q(16), q(13.4)], o.frac, 13 * u, 1.1 * u);
-      p.band([q(11.6), q(7.4)], "#ffffff", 14.5 * u, 1.3 * u);
+    if (o.frac && !a.sinPuno) { // [generador] puño vuelto de la casaca: se abre hacia la mano, con galón, botón y volante de encaje
+      const [, E, M] = a.pts, l = Math.hypot(M[0] - E[0], M[1] - E[1]) || 1, dx = (M[0] - E[0]) / l, dy = (M[1] - E[1]) / l;
+      const q = (d: number, s = 0): P2 => [M[0] - (dx * d + dy * s) * u, M[1] - (dy * d - dx * s) * u];
+      const ondas: P2[] = [];
+      for (let i = 0; i <= 32; i++) { const k = i / 32; ondas.push(q(6.6 - 2.8 * Math.abs(Math.sin(k * 4 * Math.PI)), (2 * k - 1) * 7.6)); }
+      p.poly([q(15, -5.6), ...ondas, q(15, 5.6)], "#ffffff", 1.9 * u);
+      for (const s of [-3.8, 0, 3.8]) p.stroke([q(13, s * 0.85), q(7.4, s)], 0.8 * u, "#b7b1cf");
+      const pano = [q(29, -5.4), q(12.2, -8.8), q(12.2, 8.8), q(29, 5.4)];
+      p.poly(pano, o.jacket, 0);
+      p.clip(pano, () => {
+        p.poly([q(29, 1.6), q(12, 3.4), q(12, 9), q(29, 6)], mul(o.jacket, SH_CLOTH), 0);
+        p.band([q(14.6, -12), q(14.6, 12)], o.frac!, 2.8 * u, 0.9 * u);
+      });
+      p.poly(pano, null, 2 * u);
+      const [bx, by] = q(22.4);
+      p.dot(bx, by, 3.1 * u);
+      p.dot(bx, by, 2.1 * u, o.frac);
     }
     if (o.gloves) { p.dot(a.pts[2][0], a.pts[2][1], 8.2 * u); p.dot(a.pts[2][0], a.pts[2][1], 6.2 * u, o.gloves); }
     else p.dot(a.pts[2][0], a.pts[2][1], (a.mano === "palma" ? 7.4 : 6.4) * u);

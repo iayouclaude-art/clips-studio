@@ -88,7 +88,12 @@ def estacion(p):
     R.capa(np.abs(y - 0.45) - 0.035, 0.065, HORM2, 0.02)
     # cuerpo central más alto, con pilastras de ladrillo y franjas de piedra
     for c in (1.72, 2.02):
-        R.capa(np.abs(ax - c) - 0.10, 0.075, LADR2, 0.02)
+        q = np.abs(ax - c) - 0.10
+        R.capa(q, 0.075, LADR2, 0.02)
+        d, r = losetas(ax - c + 0.10, y, 0.2, 0.075, 0.5)
+        z1 = (q < -0.004) & (y > 0.5)
+        R.h = np.where(z1, 0.065 + 0.012 * np.sqrt(ss(0, 0.012, d - 0.005)), R.h).astype(F)
+        R.m = np.where(z1, np.where(d > 0.005, tres(None, r, LADR2, LADR3, LADR2), JUNTA), R.m).astype(np.int8)
     for yy in (0.9, 1.4, 1.9, 2.4):
         R.capa(np.maximum(np.abs(ax - 1.87) - 0.26, np.abs(y - yy) - 0.035), 0.085, YESO, 0.02)
     # rótulo corrido azul
@@ -102,9 +107,11 @@ def estacion(p):
     q = np.abs(y - 3.7725) - 0.1125
     R.h = np.where(q < 0, 0.01 + 0.03 * np.sqrt(ss(0, 0.012, d - 0.005)), R.h).astype(F)
     R.m = np.where(q < 0, np.where(d > 0.005, tres(None, r, LADR2, LADR3, LADR2), JUNTA), R.m).astype(np.int8)
-    for k in range(-8, 9):
-        R.capa(rect(x, y, 0.56 * k, 5.52, 0.40, 0.30, 0.02), 0.06, YESO, 0.03)
-        R.capa(np.maximum(np.abs(x - 0.56 * k) - 0.06, np.abs(y - 5.52) - 0.09), 0.085, YESO, 0.03)
+    for c in (0.0, 0.62, 1.24, 2.54, 3.16, 3.78, 4.40):  # piedras del remate, repartidas entre las pilastras (ninguna cortada)
+        R.capa(rect(ax, y, c, 5.52, 0.40, 0.30, 0.02), 0.06, YESO, 0.03)
+        R.capa(np.maximum(np.abs(ax - c) - 0.06, np.abs(y - 5.52) - 0.09), 0.085, YESO, 0.03)
+    R.capa(rect(ax, y, 1.87, 5.60, 0.62, 0.16, 0.02), 0.10, YESO, 0.03)  # capitel de cada pareja de pilastras
+    R.capa(rect(ax, y, 1.87, 5.47, 0.54, 0.07, 0.01), 0.09, YESO, 0.03)
     # panel central para el rondel y ventanas de los lados
     R.capa(rect(x, y, 0, 4.42, 2.5, 1.05, 0.03), 0.04, YESO, 0.03)
     R.capa(np.abs(rect(x, y, 0, 4.42, 2.36, 0.92, 0.03)) - 0.02, 0.06, BRONCE, 0.015)

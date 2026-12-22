@@ -440,7 +440,10 @@ export class Motor {
       const vy = (0.0006 + 0.0012 * (1 - z)) * H;
       const x = (hh(k * 3 + 2) * 1.2 - 0.1) * W + Math.sin(f * 0.02 + k) * 18 * (H / 1920);
       const y = ((hh(k * 3 + 3) * H - f * vy) % (H * 1.1) + H * 1.1) % (H * 1.1) - H * 0.05;
-      const a = (0.06 + 0.16 * hh(k * 5 + 7)) * (0.7 + 0.3 * Math.sin(f * 0.08 + k * 2.1)) * (noche ? 0.8 : cielo ? 0.35 : 1);
+      // sobre una cara se apagan: un punto de luz que le cruza la mejilla parece un fallo del dibujo (22-12-2026)
+      const libre = Math.min(1, ...this.cabezas.map(([cx, cy, R]) => smooth((Math.hypot(x - cx, y - cy) / R - 0.85) / 0.4)));
+      const a = libre * (0.06 + 0.16 * hh(k * 5 + 7)) * (0.7 + 0.3 * Math.sin(f * 0.08 + k * 2.1)) * (noche ? 0.8 : cielo ? 0.35 : 1);
+      if (a <= 0) continue;
       const gr = g.createRadialGradient(x, y, 0, x, y, r);
       gr.addColorStop(0, `rgba(${tono[0]},${tono[1]},${tono[2]},${a})`);
       gr.addColorStop(0.55, `rgba(${tono[0]},${tono[1]},${tono[2]},${a * 0.55})`);
@@ -496,7 +499,11 @@ export class Motor {
     this.cadena.render(st.scene, { cInf: 9, focus, grade: gr.light, gradeAmount: gr.amount, sub: this.sub });
   }
 
+  /** dónde cae en pantalla cada cabeza de la última toma dibujada: centro y radio, en píxeles (lo usa `ambiente`) */
+  private cabezas: [number, number, number][] = [];
+
   private dibujarToma(p: Proyecto, t: Toma, f: number, capa: number, fc = f, camDe: Toma | null = null) {
+    this.cabezas = [];
     const ins = insertoEn(t, f);
     if (ins) return this.dibujarInserto(t, ins, f, fc);
     const fps = p.fps;
@@ -585,6 +592,7 @@ export class Motor {
       if (ficha.p.rasgos?.especie === 'perro' || ficha.p.papel === 'perro') {
         const dc = cam.position.distanceTo(new THREE.Vector3(x, 0.5, z));
         const pp = posePerro(a.accion, a.expr, f - t.a, fps, semilla, dc < 25 ? parpadeo(f, semilla * 13 + ficha.n * 7) : 0);
+        pp.migas &&= t.lugar === 'pizza'; // las migas del morro son de aquel vídeo: en el metro salía con puntitos naranjas
         const colores = { fur: o.animal?.fur ?? '#c9965a', collar: ficha.p.rasgos?.chaqueta ?? '#c25a3a' };
         const dirP = mueve ? (lat >= 0 ? 1 : -1) : a.mira || 1;
         const kp = 0.7 * (a.escala ?? 1);
@@ -781,7 +789,19 @@ export class Motor {
     }
     for (let i = fi; i < esc.fxs.length; i++) esc.fxs[i].mesh.visible = false;
     pool.flush();
-    for (let i = 0; i < puestos.length; i++) esc.actores[i].bind();
+    for (let i = 0; i < puestos.length; i++) {
+      const { r, mesh } = esc.actores[i];
+      esc.actores[i].bind();
+      if (!r?.cara) continue;
+      const [x, y, ha, hb] = r.cara;
+      mesh.updateMatrixWorld();
+      const c = new THREE.Vector3(x, y, 0).applyMatrix4(mesh.matrixWorld);
+      const e = new THREE.Vector3(x, y + 2 * Math.max(ha, hb), 0).applyMatrix4(mesh.matrixWorld);
+      if (c.clone().sub(cam.position).dot(fwd) < cam.near) continue;
+      c.project(cam);
+      e.project(cam);
+      this.cabezas.push([((c.x + 1) / 2) * this.W, ((1 - c.y) / 2) * this.H, Math.hypot(((e.x - c.x) / 2) * this.W, ((e.y - c.y) / 2) * this.H)]);
+    }
     for (let i = 0; i < fi; i++) esc.fxs[i].bind();
 
     // ---- cadena de la skill ----

@@ -264,7 +264,8 @@ export function cerdoLado(pen: Pen, c: ColoresCerdo, s: PoseCerdo, light: number
 // ───────────────────────────── perro a cuatro patas ─────────────────────────────
 // Mismo estilo y tarjeta que el cerdo; mira hacia +x. Acciones:
 //   quieto / hablar      → de pie, rabo moviéndose, jadea con la lengua fuera si está contento
-//   encogerse / nervous  → culpable: cabeza gacha, orejas atrás, rabo entre las patas, mira de reojo, migas en el morro
+//   encogerse / nervous  → culpable: cabeza gacha, orejas atrás, rabo entre las patas, mira de reojo (y migas de pizza en el
+//                          morro, solo si el lugar es `pizza`)
 //   asustarse            → cabeza y orejas arriba, saltito
 //   caminar / correr     → trote
 //   celebrar             → saltos moviendo el rabo
@@ -347,6 +348,15 @@ export function posePerro(accion: Accion, expr: string, fl: number, fps: number,
   return p;
 }
 
+/** curva cerrada que pasa por los puntos sin esquinas */
+const curva = (P: P2[], n = 8): P2[] => P.flatMap((_, i) => {
+  const [a, b, c, d] = [-1, 0, 1, 2].map((k) => P[(i + k + P.length) % P.length]);
+  return Array.from({ length: n }, (_x, j): P2 => {
+    const t = j / n;
+    return [0, 1].map((e) => 0.5 * (2 * b[e] + (c[e] - a[e]) * t + (2 * a[e] - 5 * b[e] + 4 * c[e] - d[e]) * t * t + (3 * b[e] - a[e] - 3 * c[e] + d[e]) * t * t * t)) as P2;
+  });
+});
+
 /** dibuja el perro en la tarjeta (600x1000, pies en y = 975): perro de dibujos, cabezón, patas cortas, orejas caídas */
 export function perroLado(pen: Pen, c: ColoresPerro, s: PosePerro, light: number) {
   const g = pen.g;
@@ -357,19 +367,32 @@ export function perroLado(pen: Pen, c: ColoresPerro, s: PosePerro, light: number
   const claro = mix(fur, '#ffffff', 0.62);
   const mancha = mix(fur, '#3a2414', 0.55);
   const ol = 11;
+  const pelo = mix(fur, '#ffffff', 0.1);
+  const curvaAb = ([a, b, c]: P2[]): P2[] => Array.from({ length: 11 }, (_, i): P2 => { const t = i / 10, m = 1 - t; return [m * m * a[0] + 2 * m * t * b[0] + t * t * c[0], m * m * a[1] + 2 * m * t * b[1] + t * t * c[1]]; });
   g.save();
   g.translate(290 + s.tiembla, 975);
   const agacha = s.metido * 16;
   const B: P2 = [-15, -215 + agacha];
   const leg = (x: number, near: boolean, ph: number) => {
-    const col = near ? fur : far;
+    const col = near ? pelo : far;
     const sw = s.fase < 0 ? 0 : Math.sin(2 * Math.PI * (s.fase + ph)) * 34 * s.amp;
     const up = s.fase < 0 ? 0 : Math.max(0, Math.cos(2 * Math.PI * (s.fase + ph))) * 26 * s.amp;
     const hip: P2 = [x, -165 + agacha];
     const foot: P2 = [x + sw, -24 - up];
-    pen.line([hip, foot], col, near ? 54 : 48);
-    pen.poly(ell(foot[0] + 12, foot[1] + 6, 36, 19, 20), near ? lit : far, 8);
-    if (near) pen.stroke([[foot[0] + 18, foot[1] - 4], [foot[0] + 18, foot[1] + 14]], 4, mix(fur, INK, 0.5));
+    if (near) { // sale del cuerpo sin raya en la cadera: el pelo se funde con el del lomo y el contorno solo va a los lados
+      const l = Math.hypot(foot[0] - hip[0], foot[1] - hip[1]) || 1, dx = (foot[0] - hip[0]) / l, dy = (foot[1] - hip[1]) / l;
+      const e = (d: number, w: number): P2 => [hip[0] + dx * d - dy * w, hip[1] + dy * d + dx * w];
+      const gr = g.createLinearGradient(...e(-62, 0), ...e(30, 0));
+      gr.addColorStop(0, `${pelo}00`);
+      gr.addColorStop(1, pelo);
+      pen.path([e(-62, -30), e(-62, 30), e(0, 34), e(l, 25), e(l, -25), e(0, -34)], true);
+      g.fillStyle = gr;
+      g.fill();
+      pen.stroke([e(l, -14), e(24, -17)], 13, mix(pelo, INK, 0.12));
+      for (const w of [-1, 1]) pen.stroke(curvaAb([e(6, 36 * w), e(34, 30 * w), e(l, 26 * w)]), 10, INK);
+    } else pen.line([hip, foot], col, 48);
+    pen.poly(ell(foot[0] + 12, foot[1] + 6, 37, 20, 24), near ? claro : far, 9);
+    if (near) for (const d of [10, 25]) pen.stroke([[foot[0] + d, foot[1] + 1], [foot[0] + d + 1, foot[1] + 17]], 5, mix(fur, INK, 0.6));
   };
   leg(-95, false, 0.5);
   leg(120, false, 0);
@@ -394,6 +417,8 @@ export function perroLado(pen: Pen, c: ColoresPerro, s: PosePerro, light: number
   pen.poly(body, null, ol);
   leg(-130, true, 0);
   leg(88, true, 0.5);
+  for (const [x, y, w] of [[118, -236, 1], [134, -206, 1], [-22, -196, 0.8], [6, -176, 0.8], [-66, -204, 0.8]] as [number, number, number][])
+    pen.stroke(curvaAb([[x, y + agacha], [x - 13 * w, y + 12 * w + agacha], [x - 3 * w, y + 27 * w + agacha]]), 4.5, mix(fur, INK, 0.3));
   // cabeza (gira alrededor del cuello)
   g.save();
   const N: P2 = [105, -290 + agacha];
@@ -464,9 +489,10 @@ export function perroLado(pen: Pen, c: ColoresPerro, s: PosePerro, light: number
     const O: P2 = [112, -455];
     g.translate(O[0], O[1]);
     g.rotate(rad(8 + s.orejas * 38));
-    const oreja: P2[] = [[-8, -6], [32, 0], [40, 60], [30, 125], [6, 150], [-22, 128], [-30, 60]];
+    const oreja = curva([[-6, -10], [30, -4], [42, 58], [34, 122], [6, 152], [-24, 126], [-30, 58]]);
     pen.shadedFill(oreja, mancha, mix(mancha, INK, 0.35), light, 60, 0.45, 0.95, 1.3);
-    pen.poly(oreja, null, 9);
+    pen.poly(oreja, null, 10);
+    pen.stroke(curvaAb([[18, 22], [26, 72], [12, 122]]), 5, mix(mancha, INK, 0.45));
     g.restore();
   }
   g.restore();

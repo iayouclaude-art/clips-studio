@@ -627,7 +627,8 @@ export function notas(M: Mundo, de: P3 | ((nace: number) => P3), d: P3, n: numbe
         lz = -Math.cos(fi) * abanico[0] * r * Math.sin(abanico[3]);
         ly = Math.sin(fi) * (Math.sin(fi) > 0 ? abanico[1] : abanico[2]) * r;
       }
-      m.position.set(o[0] + d[0] * s + w * Math.cos(a + t * 2.1), o[1] + d[1] * s ** arco + 0.12 * Math.sin(s * 9 + a) + w * 0.6 * Math.sin(a * 2), o[2] + d[2] * s + w * Math.sin(a + t * 2.1));
+      const e = abanico ? 0.2 + 0.8 * s : s; // del altavoz salen ya separadas: pegadas al cono, la tinta del borde les cruzaba por encima
+      m.position.set(o[0] + d[0] * e + w * Math.cos(a + t * 2.1), o[1] + d[1] * e ** arco + 0.12 * Math.sin(s * 9 + a) + w * 0.6 * Math.sin(a * 2), o[2] + d[2] * e + w * Math.sin(a + t * 2.1));
       m.position.x += lx;
       m.position.y += ly;
       m.position.z += lz;

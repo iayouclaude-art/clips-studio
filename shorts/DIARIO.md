@@ -318,6 +318,12 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
       (trocitos que saltan y caen), no con `polvo`; las ondas de un altavoz, con `ondas()` (trazo de luz de grosor desigual).
     - Lo que sale de un sitio (notas, chispas) sale repartido, cada uno hacia su lado (`abanico` en `notas()`), nunca en montón.
     - Todo lo redondo que se ve de cerca lleva 96–180 lados: con 40 se le notan las esquinas.
+    - **Motas de luz**: el motor las apaga al pasar por una cara (`cabezas` en `motor.ts`); un puntito de luz junto a un ojo parece un
+      fallo. En un vídeo ya dibujado se pueden quitar sin repetir el render: se suman al final con una fórmula exacta (`ambiente`).
+    - **Restos de otros vídeos**: un dibujo reutilizado puede traer detalles de su historia (el perro llevaba migas de pizza en el
+      morro). Mirar de cerca cada animal y cada objeto que venga de otro vídeo.
+    - **Puños, cuellos y volantes**: formas cerradas con su contorno entero, que se abren hacia la mano; con `band` quedan cajas
+      sueltas sin raya en dos lados. Mirarlos en el primer y en el último cuadro, que es donde el personaje sale más grande.
     - Mirar también los techos y las cosas colgadas: un fresco cortado en diagonal, una varilla que no sujetaba nada, un reloj que
       tapaba una letra del cartel.
     - **Nadie repetido**: en una multitud no puede haber dos iguales juntos (se nota enseguida); variar ropa, pelo y altura.

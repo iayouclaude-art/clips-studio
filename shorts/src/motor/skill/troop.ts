@@ -6,8 +6,10 @@ import { Pen, fxShadow, fxContact } from "./toon";
 import { NOINK } from "./ink";
 import { cardShade, blobMaterial, CARD_K, PADX, PADY, CARD_W, CARD_H } from "./cardshade";
 
-type Entry = { cv: HTMLCanvasElement; tex: THREE.CanvasTexture; w: number; h: number };
-export type Req = { key: string; w: number; h: number; k: number; draw: (p: Pen) => void; ox: number; oy: number; tex?: THREE.CanvasTexture };
+/** [generador] dónde queda la cara en la tarjeta: centro y medios lados en metros, con el origen entre los pies */
+type Cara = [number, number, number, number] | null;
+type Entry = { cv: HTMLCanvasElement; tex: THREE.CanvasTexture; w: number; h: number; cara?: Cara };
+export type Req = { key: string; w: number; h: number; k: number; draw: (p: Pen) => void; ox: number; oy: number; tex?: THREE.CanvasTexture; cara?: Cara };
 const makeEntry = (w: number, h: number): Entry => {
   const cv = document.createElement("canvas");
   cv.width = w; cv.height = h;
@@ -35,11 +37,14 @@ export class Pool {
         e = i >= 0 ? this.free.splice(i, 1)[0] : makeEntry(r.w, r.h);
         const g = e.cv.getContext("2d")!;
         g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, e.w, e.h); g.setTransform(r.k, 0, 0, r.k, r.ox, r.oy);
-        r.draw(new Pen(g));
+        const pen = new Pen(g);
+        r.draw(pen);
+        const c = pen.cara;
+        e.cara = c && [((c[0] - r.ox) / r.k - 300) * SU, (975 - (c[1] - r.oy) / r.k) * SU, (c[2] / r.k) * SU, (c[3] / r.k) * SU];
         e.tex.needsUpdate = true;
         this.live.set(key, e);
       }
-      for (const r of rs) r.tex = e.tex;
+      for (const r of rs) { r.tex = e.tex; r.cara = e.cara; }
     }
     this.reqs = [];
   }
