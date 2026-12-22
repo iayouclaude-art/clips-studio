@@ -62,6 +62,11 @@ Cada día se hace la primera historia **pendiente**.
    cerezos y cruce con la Gran Muralla), corte del emperador y taller de engranajes. Primer vídeo sin fecha en
    pantalla, con la letra de subtítulos Work Sans Black y el color nuevo. **v2 (21-12-2026)**, a petición del usuario:
    todos los escenarios esculpidos (`public/esculturas/`), sudor real y risa sin hoja.
+13. Why Gangs Are Scared of Mozart (Elm Park, metro de Londres, desde 2003). Carpeta `src/videos/mozart/`. Entregado el
+   22-12-2026 (`entregas/mozart/`), para subir el miércoles 23-12 a las 21:00. Voz de Liam hecha con vidIQ (14 créditos).
+   Arranque con la receta del carro (el guardia lleva 200 años muerto). Lugares nuevos esculpidos: andén del metro, vestíbulo
+   con taquilla, calle de la estación de día y de noche, despacho del jefe, escaleras mecánicas, salón de Viena y fiesta en casa.
+   Personajes nuevos: Mozart fantasma con gorra de guardia, la banda, el jefe de estación, el padre fiestero y el tenor.
 
 Rechazadas por el usuario (no se hacen): The Great Emu War (Australia, 1932); Why Casino Dice Are See-Through (19-12-2026,
 pidió otro tema «más interesante»).
