@@ -621,7 +621,7 @@ export class Motor {
         if (accion === 'corro') corro.push({ i: puestos.length - 1, r: orb ? orb.r : 0, opts, rehacer: () => ({ key: `F|${ficha.sig}|${JSON.stringify(opts)}`, draw: (pen: Pen) => bodyFront(pen, o, opts) }) });
       }
       // sombra de contacto (blob de la skill) bajo los pies, salvo en el aire o tumbado
-      if (!SIN_CONTACTO.includes(a.accion) && d < 60 && !a.alzado) blob(st, sun, px, 0, pz, (alto * ks) / 1.68, 1);
+      if (!SIN_CONTACTO.includes(a.accion) && d < 60) blob(st, sun, px, a.alzado ?? 0, pz, (alto * ks) / 1.68, 1, !a.alzado);
       // globo de emoción
       if (a.globo && a.globo !== 'ninguno' && a.globo !== 'sudor') {
         const gf = a.globoF ?? t.a + 4;
