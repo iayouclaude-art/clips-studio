@@ -134,8 +134,8 @@ YouTube y mirar las portadas (`i.ytimg.com/vi/<id>/oar2.jpg`). Resultado:
 - Bérchules (Nochevieja en agosto): el usuario la descartó por no ser «tipo Ricks Clips». Guion guardado.
 - **Elegida: el carro que apunta al sur** (China, 235). Ya hay algún Short (el mayor visto, 45 mil visitas), pero el
   usuario la escogió entre las propuestas. Hecha: es el vídeo nº 12.
-- **Siguiente candidata: música clásica en el metro de Londres** (la otra opción que aceptó el usuario). También hay
-  Shorts del tema: buscar un ángulo propio antes de escribir el guion.
+- **Música clásica en el metro de Londres** (la otra opción que aceptó el usuario). Hecha: es el vídeo nº 13, con un ángulo
+  propio (Mozart es el guardia de seguridad fantasma de la estación).
 - **Lo que tienen en común sus Shorts de más de 10 M:** un objeto o sistema con un truco físico, matemático o
   psicológico (una vasija que avisa, raíles, aceite en el mar, una ventanilla, una celda rosa), alguien que quiere
   ganar, robar o escapar, y la explicación al final. Una costumbre graciosa sin mecanismo no basta.

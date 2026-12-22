@@ -218,8 +218,8 @@ def marquesina(p):
             P.mas(np.maximum(np.abs(q - 0.17) - 0.028, np.abs(y + 0.15) - 0.022), BRONCE, 0.004)
             P.mas(np.maximum(q - 0.155, np.abs(y + 0.145) - 0.018), LUZ, 0.002)
     for s in (-1, 1):
-        P.mas(cap(p, (s * 1.7, 0.16, 1.3), (s * 1.7, 0.95, 0.0), 0.028), VERDE, 0.01)
-        P.mas(esf(p, (s * 1.7, 0.2, 1.28), 0.06), BRONCE, 0.01)
+        P.mas(cap(p, (s * 2.14, 0.16, 1.3), (s * 2.14, 0.95, 0.0), 0.028), VERDE, 0.01)
+        P.mas(esf(p, (s * 2.14, 0.2, 1.28), 0.06), BRONCE, 0.01)
     return P
 
 

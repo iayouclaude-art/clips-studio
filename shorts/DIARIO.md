@@ -85,6 +85,20 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
 - Rasgos nuevos: `cruzado` (túnica de cuello cruzado, por la rodilla), `faja`, `laminas` (coraza), sombreros `guan`,
   `mian` y `casco_han`. Acción `corro` (de la mano) y `orbita` (un actor gira alrededor de un punto).
 
+- Londres y Mozart (`src/motor/mundos/londres.ts`, 22-12-2026), todo esculpido: `tubo` (andén del metro con túnel de
+  azulejos; variante par con el tren), `vestibulo` (tornos, casetas y reloj), `calleelm` (calle con la estación, autobús de
+  dos pisos y cabina; de noche, farolas), `despacho` (monitores, equipo de música y panel de llaves), `escalera`
+  (escaleras mecánicas; 2 = el tenor baja cantando), `viena` (salón de baile) y `fiesta` (cumpleaños con bola de espejos).
+  **Lo que se mueve va atado a las palabras** con `dice('mozart')` (segundo en que se dice; `dice('gang', 1)` = la 2.ª
+  vez): si cambia la voz, se recoloca solo. Los muros se ponen con `lamina()` (una talla repetida sobre cualquier curva) y
+  `recorte()` (una talla con la forma que haga falta).
+- Rasgos nuevos: sombrero `guardia` y `fiesta`, peluca, casaca con galón, fantasma (`ghost`), cresta, sudadera con capucha,
+  chaleco reflectante, frac de tenor y barba cerrada. Acciones nuevas: `violin`, `flotar`, `opera`, `orejas` (se tapa los
+  oídos), `sentado` (con `asiento`), `mazo`. Objetos de una mano (`lleva`): `bolso`, `panuelo`, `spray`, `impertinentes`,
+  `batuta`.
+- **Un fantasma tampoco atraviesa nada**: el usuario no quiere ver a nadie cruzar objetos, ni con esa excusa.
+- Una persona real solo sale como caricatura simpática y sin nada que la deje mal (Pavarotti).
+
 ## 3. Voz
 - ElevenLabs, **Liam con emoción** (modelo `eleven_v3`) desde el 18-12-2026. El usuario pidió «casi la misma voz
   que Ricks Clips, con emoción»; medido sobre un short suyo: su narrador habla unos 5 semitonos más agudo que nuestro
@@ -137,6 +151,9 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
      guarda los tiempos por palabra).
   3. `LINEAS=out/<id>/vidiq ESTIRADOR=atempo FUNDIDO=25 PAUSAS=0.45 TEMPO=1.2 $V herramientas/voz_elevenlabs.py src/videos/<id> TX3LPaxmHKxFdv7VOQHJ 1.0`
   Carro: 136 palabras = 37 s (3.68 palabras/s, 180 Hz). Con esta voz el guion puede tener 130–140 palabras.
+- **Respiros a propósito (22-12-2026):** `"pausa": 0.6` en una frase de `guion.json` deja ese silencio justo detrás, para que
+  se vea un chiste o suene un golpe de música. Después de la voz: `$V herramientas/pausas.py src/videos/<id>` (corre voz,
+  palabras y volumen a la vez; repetirlo no añade nada). Dos o tres por vídeo, no más.
 - Con la voz de vidIQ línea a línea (`scriptLines`) el vídeo sale a unas **2.5 palabras/s** (Onoda: 121 palabras = 48 s). Para quedar en 35–45 s,
   escribir **unas 100–105 palabras**; no subir TEMPO por encima de 1.2 para compensar.
 
@@ -244,6 +261,13 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
 14. **Mirar las fotos a tamaño completo** (escala 1) de los primeros planos y no solo la hoja pequeña: las caras borrosas,
     las letras ilegibles y las cejas sobre el casco solo se vieron así. Y contar que nadie salga cortado por la orilla.
 
+15. **Campos nuevos en `retoques.json` (22-12-2026)**, dentro de `actores.<id>`: `asiento` (altura de la silla en metros, con
+    `accion: sentado`), `escala`, `alzado` y `hastaAlzado` (sube o baja mientras se mueve: escaleras, fantasma), `hasta` (cuadro
+    en que se esconde), `brota` (sale creciendo de un punto, p. ej. de un altavoz), `aura` (tamaño del halo del fantasma; 0 = sin
+    halo), `llega` (alcanza su sitio antes de que acabe la toma). Y por toma: `mas` (actores que el guion no nombra) y `quitar`.
+16. Si cambia la voz o una pausa, **planificar dos veces**: los retoques que leen los cuadros de las palabras los cogen del plan
+    anterior.
+
 - **De la mano** (`accion: corro` + `orbita`): el motor junta solo las manos de cada pareja de vecinos (`manosEnCorro`);
   el que corre por fuera lleva el brazo libre. En el mapa del suelo, `huellas(..., true)` sigue exactamente los pies.
 - Para que un brazo llegue a un punto justo: tercer valor `"punto"` en `ArmAngles` (`skill/toon.ts`): los dos números son
@@ -260,6 +284,12 @@ Renderizar desde una copia congelada para poder seguir editando `src/` mientras 
 (`mv out/paquete out/paquete_antes`) y los trozos afectados (`mv out/trozos/<Comp>_00560.mp4 out/trozos_antes/`; ojo con
 los 6 cuadros de fundido de la toma siguiente) y lanzar otra vez `render_paralelo.sh`: dibuja solo lo que falta y junta.
 Al terminar, copiar `out/<Comp>_mudo.mp4` al proyecto y borrar `/home/user/tmp/remotion-webpack-bundle-*`.
+**Borrador para ver el movimiento** antes del bueno: `ESCALA=0.5 bash herramientas/render_paralelo.sh <Comp> <total> 60 4` (en
+su propia carpeta congelada). Baja también el tamaño con el que dibuja el motor; con `--scale` solo no se gana nada.
+**Lo que más tarda es la cámara rápida:** cada cuadro se dibuja hasta 14 veces (desenfoque de movimiento). Desde el
+22-12-2026 esas pasadas comparten las sombras y se reparten las muestras del lente: misma imagen, un 25 % menos de tiempo.
+**Disco:** `fotos.mjs` y `choques.mjs` ya borran su copia temporal; si el disco se llena, mirar `/tmp/remotion-webpack-bundle-*`
+(el 22-12-2026 había 287, 30 GB).
 
 ## 6. Sonido, subtítulos y montaje
 1. Banda sonora original con el kit (`audio/dsp.py`, `instruments.py`, `sfx_gen.py`). Se escribe
@@ -313,7 +343,8 @@ Al terminar, copiar `out/<Comp>_mudo.mp4` al proyecto y borrar `/home/user/tmp/r
 Las portadas de la referencia son como un cuadro del vídeo: dos personajes grandes, uno con una cara muy expresiva, el
 objeto de la historia bien visible y una o dos palabras con la letra de los subtítulos a un 70 % de la altura.
 1. Escribir `src/videos/<id>/portada.json` (modelo: el del carro): `texto` (1–2 palabras que dejen con la duda y que no
-   repitan el título, p. ej. «no magnet?!»), `y`, `tam` y `toma` (lugar, variante, cámara, `dof` y actores).
+   repitan el título, p. ej. «no magnet?!»), `y`, `tam`, `f` (cuadro de la foto; otro si justo parpadea) y `toma` (lugar,
+   variante, cámara, `dof` y actores).
 2. `TEMP=/home/user/tmp TMP=/home/user/tmp bash herramientas/portada.sh <id> <Comp>` (unos 15 s) →
    `entregas/<id>/portada.jpg` (1080x1920). Si el vídeo ya tiene su informe de color, sale con la misma luz.
 3. Mirarla también en pequeño (180x320): se tienen que entender la cara, el objeto y la palabra.

@@ -329,8 +329,12 @@ export class Motor {
     // entre pasada y pasada solo se mueve la cámara: las sombras del cuadro se calculan una vez
     this.gl.shadowMap.autoUpdate = sub.k === 0;
     this.sub = sub;
+    // toma continua: mientras se funden, la que se va sigue la cámara de la que entra. Con la suya, que ya ha llegado al
+    // final y está quieta, salía una imagen doble en cuanto la nueva echaba a correr
+    const entra = p.tomas[capas[capas.length - 1].i];
+    const camDe = entra.entrada === 'continua' ? entra : null;
     capas.forEach((c, k) => {
-      this.dibujarToma(p, p.tomas[c.i], f, k, fc);
+      this.dibujarToma(p, p.tomas[c.i], f, k, fc, camDe);
       g.save();
       g.globalAlpha = c.alpha;
       // color de la referencia (medido): más saturación (.38 → .42) y algo menos de contraste (.21 → .18)
@@ -478,7 +482,7 @@ export class Motor {
     this.cadena.render(st.scene, { cInf: 9, focus, grade: gr.light, gradeAmount: gr.amount, sub: this.sub });
   }
 
-  private dibujarToma(p: Proyecto, t: Toma, f: number, capa: number, fc = f) {
+  private dibujarToma(p: Proyecto, t: Toma, f: number, capa: number, fc = f, camDe: Toma | null = null) {
     const ins = insertoEn(t, f);
     if (ins) return this.dibujarInserto(t, ins, f, fc);
     const fps = p.fps;
@@ -486,7 +490,7 @@ export class Motor {
     const M = esc.mundo;
     const cam = this.cam;
     // ---- cámara ----
-    const cf = camAt(t, fc);
+    const cf = camAt(camDe ?? t, fc);
     cam.position.set(...cf.pos);
     cam.fov = cf.fov;
     cam.aspect = this.W / this.H;

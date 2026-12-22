@@ -425,14 +425,19 @@ export function perroLado(pen: Pen, c: ColoresPerro, s: PosePerro, light: number
   // ojo grande
   const E: P2 = [176, -410];
   const blanco = (rx = 21, ry = 24) => pen.poly(ell(E[0], E[1], rx, ry, 28), '#ffffff', 6);
+  // ojo cerrado (contento o parpadeo): un arco de tinta sobre el pelo; con un blanco detrás parecía un ojo roto
+  const arco = (alto: number) => {
+    const q: P2[] = [];
+    for (let i = 0; i <= 14; i++) { const k = i / 7 - 1; q.push([E[0] + 23 * k, E[1] + alto * (0.5 - (1 - k * k))]); }
+    pen.stroke(q, 17, claro);
+    pen.stroke(q, 10, INK);
+  };
   switch (s.ojos) {
     case 'feliz':
-      blanco(20, 16);
-      pen.stroke([[E[0] - 14, E[1] + 6], [E[0], E[1] - 8], [E[0] + 14, E[1] + 6]], 7, INK);
+      arco(26);
       break;
     case 'cerrado':
-      blanco(20, 16);
-      pen.stroke([[E[0] - 14, E[1]], [E[0] + 14, E[1]]], 7, INK);
+      arco(-14);
       break;
     case 'susto':
       blanco(24, 28);
