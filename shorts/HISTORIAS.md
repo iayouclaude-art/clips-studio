@@ -67,6 +67,15 @@ Rechazadas por el usuario (no se hacen): The Great Emu War (Australia, 1932); Wh
 pidió otro tema «más interesante»).
 
 ## Pendientes (en orden)
+**22-12-2026, pedido del usuario: «haz historias como la anterior, que empiecen igual, y historias llamativas».** La anterior es
+la del carro que apunta al sur. Toda historia nueva es de ese tipo y empieza con su receta:
+- **Un objeto con un truco imposible** que cualquiera quiere probar (una silla que atrapa, una roca de 80 toneladas que se mueve con la mano). Si no hay
+  objeto o no se puede enseñar funcionando en el primer cuadro, la historia no vale.
+- **1.ª frase:** un reto o un dato imposible dicho como un hecho, con el objeto ya en marcha («Spin this cart all you want, the
+  statue always points south!»). **2.ª frase:** lo remata y quita la explicación fácil («And there's no magnet inside.»).
+- Después: el sitio en una frase corta, quién se ríe o quién sufre, la prueba, «Wait, how?», una comparación de casa y una última
+  vuelta.
+
 **Desde el 18-12-2026 (pedido del usuario: «temas llamativos, mira los vídeos de Ricks Clips»).** Sus Shorts más vistos
 (medidos el 18-12-2026 en @RicksClips3000, pestaña «Popular») no son anécdotas con fecha: son «por qué / cómo
 funciona» con un truco escondido detrás de algo conocido. Ejemplos y visitas: The Ancient Jar That Warned an Empire
@@ -82,7 +91,10 @@ Reglas que salen de ahí (sus temas no se copian; ver la lista de abajo):
 
 | # | Historia | Gancho (idea) | Lugares |
 |---|---|---|---|
-| 32 | **Why This McDonald's Sprays Robbers** (Sídney, 2012) — la primera de la cola (buscada el 22-12-2026) | Rob this McDonald's and you walk out clean… until the police turn off the lights. (Datos y fuentes en «Nº 32», más abajo) | hamburguesería, calle, comisaría a oscuras |
+| 33 | **The King's Chair Nobody Could Escape** (Dinamarca, hacia 1700) — **la primera de la cola** (buscada el 22-12-2026) | Sit in this chair, and it won't let you go! It soaks your pants… and then it farts. (Datos y fuentes en «Nº 33», más abajo) | salón del trono barroco (Rosenborg), la silla esculpida |
+| 34 | **The Rock Nobody Could Knock Over** (Cornualles, 1824) — segunda | Push this eighty-ton rock with one hand, and it rocks! But nobody can ever knock it over… (Datos en «Nº 34», más abajo) | acantilado de granito con el mar, pueblo y pub |
+| 35 | **The Swing That Never Moves** (Atlantic City y San Francisco, 1894) — tercera | This swing flips you upside down… and it never moves! (Datos en «Nº 35», más abajo) | sala de casa que da la vuelta entera, feria |
+| 32 | **Why This McDonald's Sprays Robbers** (Sídney, 2012) — cuarta (buscada el 22-12-2026) | Rob this McDonald's and you walk out clean… until the police turn off the lights. (Datos y fuentes en «Nº 32», más abajo) | hamburguesería, calle, comisaría a oscuras |
 | 21 | ~~Why Coins Have Ridges~~ (hecho, nº 6) | — | — |
 | 22 | ~~The Fake Town That Became Real~~ (hecho, nº 7) | — | — |
 | 31 | ~~The Theft That Made the Mona Lisa Famous~~ (hecho, nº 8) | — | — |
@@ -90,10 +102,42 @@ Reglas que salen de ahí (sus temas no se copian; ver la lista de abajo):
 | ~~24~~ | ~~How Fake Tanks Fooled an Army (Ghost Army, 1944)~~ | ~~An army of balloons held back real tanks.~~ | hecha (nº 10) |
 | 25 | The Corpse That Fooled Hitler (Operation Mincemeat, 1943) | A dead man with a fake letter changed the invasion of Europe. | playa, sala |
 | 26 | ~~The Weird Habit That Keeps Japan's Trains Safe (shisa kanko)~~ (hecho, nº 9) | Japanese train drivers point at nothing… and it cuts mistakes by 85 %. | estacion |
-| 27 | Why Stop Signs Have 8 Sides | The more sides a sign has, the more dangerous the road. | ciudad |
 | 28 | The Bear Who Carried Artillery Shells (Wojtek, 1944) | A bear joined the army… and got promoted. | montana, campo |
 | ~~29~~ | ~~The Soldier Who Fought for 29 Years After the War (Hiroo Onoda)~~ (hecha, nº 11) | He kept fighting World War II until 1974. | bosque |
-| 30 | Why Surgeons Wear Green | Surgeons stopped wearing white because of a trick your eyes play. | casa |
+
+**Nº 33, datos buscados el 22-12-2026 (volver a comprobar antes del guion).** La silla está en el castillo de Rosenborg, en
+Copenhague, y se liga a la corte de Cristián V (finales del siglo XVII). Una mecánica oculta atrapa a quien se sienta, le moja los
+pantalones con un depósito de agua que va detrás del respaldo, y un fuelle en el asiento suena como un pedo. El museo la llama «el
+cojín de pedos más antiguo de Dinamarca» y es la única silla conocida que junta las tres cosas. Hubo sillas trampa en otras
+cortes: en Ambras (Innsbruck) unas cadenas ocultas sujetaban al invitado hasta que se bebía entera la copa de bienvenida, y luego
+firmaba en un libro que aún se conserva (tres libros). Por qué funcionaba la broma: el rey se reía de sus propios nobles y ellos tenían
+que aguantarse. En el siglo XIX la escondieron. **Ojo:** no hay ningún escrito que cuente cómo se usó en Rosenborg (decir «probably»
+o contarlo como lo que hace la silla); una sola fuente habla de «dos tentáculos en los reposabrazos»: comprobarlo antes de dibujarla;
+en Ambras, que la silla de hierro sea la de la gruta es «probable». Fuentes: kongernessamling.dk/en/rosenborg/
+denmarks-oldest-whoopee-cushion (el museo), uniavisen.dk/en/soaked-and-humiliated-the-danish-courts-cruelest-joke-revealed, ku.dk/ikk
+«Drilleri og magt ved Christian 5.s hof», Depner y Briggs-Mønsted, «The wetting trap chair at Rosenborg Castle», The Court Historian,
+marzo de 2025 (pure.kb.dk); para Ambras, schlossambras-innsbruck.at (gruta de Baco). En YouTube no hay ningún Short de esta silla
+(siete búsquedas el 22-12-2026) y las bromas con sillas y pedos son de lo más visto (187 M, 12 M, 10 M, 3 M).
+
+**Nº 34, datos buscados el 22-12-2026 (volver a comprobar antes del guion).** La Logan Rock, en Treen (Cornualles), es una roca de
+granito de unas 80 toneladas tan bien apoyada que se balanceaba empujando un poco. Un libro de 1754 (William Borlase) decía que ninguna
+fuerza podía tirarla. En abril de 1824 el teniente Hugh Goldsmith, del barco HMS Nimble, y 10 o 12 marineros la empujaron con barras… y
+la tiraron. El pueblo vivía de las visitas y se puso furioso («el pueblo abandonado de Goldsmith»). Tuvo que volver a subirla: el
+Almirantazgo le prestó grúas y cabrestantes, tiraron más de 60 hombres y la dejó en su sitio el 2-11-1824 delante de miles de personas.
+La cuenta, 130 libras, 8 chelines y 6 peniques, está colgada en el pub del pueblo, y después la ataron con cadena y candado. **Ojo:** las
+fuentes no dicen que el Almirantazgo se lo ordenara (le prestó el material); la fecha del derribo baila entre el 8 y el 18 de abril; cayó
+a una grieta, no al mar; que ahora se mueva peor es opinión general, no una medida. Fuentes: en.wikipedia.org/wiki/Logan_Rock,
+countrylife.co.uk (Curious Questions), atlasobscura.com/places/logan-rock-of-treen, amusingplanet.com/2023/12/the-logan-rock-of-treen.html,
+penwithlocalhistorygroup.co.uk. En YouTube solo hay clips de turistas (el mayor, 5,7 mil visitas); nadie cuenta la historia.
+
+**Nº 35, datos buscados el 22-12-2026 (volver a comprobar antes del guion).** El «columpio embrujado»: te sientas en un columpio dentro
+de una sala, parece que da la vuelta entera y te agarras para no caerte… pero el columpio casi no se mueve: gira la habitación, con los
+muebles clavados al suelo. Lo patentó Amariah Lake (Nueva Jersey, 7-11-1893) y abrió hacia 1894 en Atlantic City y en la feria de San
+Francisco. El físico R. W. Wood lo probó y lo contó en Psychological Review (1895): gente que salía sin poder andar del mareo. La
+comparación de casa: cuando arranca el tren de al lado y crees que se mueve el tuyo. **Ojo:** las plazas cambian según la fuente (12–40);
+«se desmayaban» no está confirmado. Fuentes: en.wikipedia.org/wiki/Haunted_swing, zenodo.org/records/1894881 (el artículo de Wood),
+patents.google.com/patent/US508227, Hopkins, «Magic: Stage Illusions and Scientific Diversions» (1897). En YouTube no hay ningún Short
+de la ilusión (65 mirados: fantasmas y columpios de 360°).
 
 **Nº 32, datos buscados el 22-12-2026 (volver a comprobar antes del guion).** Tras asaltar tres restaurantes de Sídney en
 las fiestas, McDonald's Australia compró un sistema de la empresa británica SelectaDNA para poner encima de la puerta: con
@@ -122,6 +166,8 @@ Anécdotas que quedan (rinden menos; solo si falta un tema de arriba):
 
 | # | Historia | Gancho (idea) | Lugares |
 |---|---|---|---|
+| 27 | Why Stop Signs Have 8 Sides (no cumple la receta del 22-12-2026) | The more sides a sign has, the more dangerous the road. | ciudad |
+| 30 | Why Surgeons Wear Green (no cumple la receta del 22-12-2026) | Surgeons stopped wearing white because of a trick your eyes play. | casa |
 | 5 | Lord Byron's Bear (Cambridge, 1805) | His college banned dogs, so he brought a bear. | castillo, casa |
 | 17 | The Cottingley Fairies (1917) | Two girls fooled Sherlock Holmes' creator with paper fairies. | bosque, casa |
 | 18 | The Cadaver Synod (Rome, 897) | A pope put a dead pope on trial. | castillo |
@@ -161,7 +207,12 @@ YouTube y mirar las portadas (`i.ytimg.com/vi/<id>/oar2.jpg`). Resultado:
 - Poco hechas pero ya con Shorts en este estilo: cebras de La Paz, estafa del preso español.
 - Hueco en inglés, pero dato sin confirmar: cámara del oro del Banco de España que se inunda.
 - **Miradas el 22-12-2026 y descartadas por muy hechas en este estilo:** la cabra de Gävle (78 Shorts), los árboles de Navidad
-  con pis de zorro (cinco de dibujos este mes), la lotería de Sodeto (43), los gansos de la cárcel de Brasil y del whisky (54),
+  con pis de zorro (cinco de dibujos este mes), las estatuas de Pascua que caminan (38, 37 y 13 M), el hielo que para balas (22 M), Otis
+  y la cuerda del ascensor (20 en un mes), la máquina de Redheffer (8 en un mes), **el cura del chaleco de seda
+  (Zeglen; al menos cuatro canales con nuestro mismo estilo en un mes)**, el pato robot que hacía caca (58), la caja de Robert-Houdin que nadie
+  podía levantar (15 en dos meses), el cañón que dispara el sol a mediodía, la jarra con agujeros (3 en dos semanas), el bote que se
+  endereza solo, la estatua de Memnón que cantaba (21), el reloj de
+  Beverly, las cerraduras chivatas, la lotería de Sodeto (43), los gansos de la cárcel de Brasil y del whisky (54),
   los fajos de billetes que explotan (38), las ruedas del carro de la compra que se bloquean (50), el policía de cartón y los
   cebos con GPS.
 
