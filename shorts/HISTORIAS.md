@@ -130,6 +130,17 @@ denmarks-oldest-whoopee-cushion y /conservation-in-focus (el museo), uniavisen.d
 «Drilleri og magt ved Christian 5.s hof», Depner y Briggs-Mønsted, «The wetting trap chair at Rosenborg Castle», The Court Historian,
 marzo de 2025 (tandfonline.com/doi/full/10.1080/14629712.2025.2467604), atlasobscura.com/places/wetting-trap-chair; para Ambras, schlossambras-innsbruck.at (gruta de Baco). En YouTube no hay ningún Short de esta silla
 (siete búsquedas el 22-12-2026) y las bromas con sillas y pedos son de lo más visto (187 M, 12 M, 10 M, 3 M).
+**Nº 33, repaso del 22-12-2026 por la noche (buscador; las páginas no se abren desde el contenedor).** Corrige lo de arriba: el fuelle
+suena **dos veces**, al sentarse y al levantarse (el estudio de 2025 habla de un último «saludo ruidoso» al soltar a la víctima; una
+descripción de 1775 ya la llama «silla que suena al sentarse, igual que cuando uno se tira un pedo»). El depósito del respaldo llena un
+recipiente que suena como mear, unas válvulas de los reposabrazos mojan los pantalones y otros tubos echan el agua por debajo del
+asiento hacia delante (charco en el suelo). Está en la sala de las regalías de Rosenborg desde la primavera de 2025. Los investigadores:
+«no hemos encontrado ninguna fuente que cuente cómo se usaba»; la ligan a la corte de Cristián V (reinó de 1670 a 1699).
+**Orden contado al usuario:** reto («siéntate y no te suelta») → palacio danés, el rey te ofrece asiento → pedo al sentarte → ¡clac!, las dos
+barras → suena un chorrito → pantalones mojados y charco → el rey se ríe y tú también tienes que reírte → «Wait, how?»: depósito en el
+respaldo, tubos en los brazos, fuelle bajo el asiento → comparación: un cojín de pedos con esposas y pistola de agua → en Austria era
+peor: cadenas hasta que te bebías la copa entera → te sueltan, te levantas con dignidad y suena otro pedo → última vuelta: nadie
+escribió nunca quién se sentó en ella. ¿Tú lo habrías contado? (así la falta de documentos es el chiste y no se inventa nada).
 
 **Nº 34, datos buscados el 22-12-2026 (volver a comprobar antes del guion).** La Logan Rock, en Treen (Cornualles), es una roca de
 granito de unas 80 toneladas tan bien apoyada que se balanceaba empujando un poco. Un libro de 1754 (William Borlase) decía que ninguna
