@@ -254,8 +254,10 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
      y `choques.mjs` avisa con una línea `lienzo …` si algo aún no cabe: tiene que salir sin ninguna.
    - **Detalles de la cara cuando mira a la izquierda (22-12-2026):** mirar en grande, a tamaño real, cada primer plano con el
      personaje girado a la izquierda. Al jefe le caía el pendiente encima de la tirita y parecía una pipa; al del gorro de lana, la
-     gota de sudor le caía sobre la lana. Ya va solo (`caraExtra`, `frenteGota` en `toon.ts`), pero otro sombrero o adorno nuevo
+     gota de sudor le caía sobre la lana. Ya va solo (`caraExtra`, `sitioGota` en `toon.ts`), pero otro sombrero o adorno nuevo
      puede volver a hacerlo: el sudor siempre en la piel, el pendiente siempre en la oreja de detrás.
+     También pasaba de perfil (la gota encima del pelo parecía una horquilla). Con las hojas pequeñas no se ve: antes de juntar,
+     sacar 2 cuadros de cada toma a 480 px de ancho y mirarlos de cuatro en cuatro.
    - Mirar qué queda justo encima de una cabeza: Mozart parecía colgado de la bola de la lámpara del salón.
    - Lo que vuela (monedas, papeles) no pasa por delante de una cara: una moneda de canto en la boca parecía un puro.
 9. **Nadie atraviesa nada** (norma del usuario). Antes de renderizar, y otra vez si cambia algo:
@@ -316,8 +318,9 @@ su propia carpeta congelada). Baja también el tamaño con el que dibuja el moto
 **Lo que más tarda es la cámara rápida:** cada cuadro se dibuja hasta 14 veces (desenfoque de movimiento). Desde el
 22-12-2026 esas pasadas comparten las sombras y se reparten las muestras del lente: misma imagen, un 25 % menos de tiempo.
 **Memoria:** con un render en marcha, una sola tanda de fotos a la vez (el 22-12-2026 dos tandas juntas agotaron los 16 GB y el
-sistema mató una). **Repetir solo una toma:** trozos de 20 cuadros en 2–4 procesos y juntarlos después con los demás (así se hizo
-con las tomas 4 y 23 de Mozart, `t4.sh`): mucho más rápido que un trozo entero de 80.
+sistema mató una). **Repetir solo unos cuadros:** se dibujan otra vez en trozos de 20 o menos (2–4 procesos), en una carpeta nueva,
+y `python3 herramientas/juntar.py <salida.mp4> <total> <carpeta buena> <carpeta corregida>` los mete en su sitio cuadro a cuadro
+(gana la última carpeta). En Mozart, arreglar 75 cuadros costó 5 minutos en vez de media hora.
 **Disco:** `fotos.mjs` y `choques.mjs` ya borran su copia temporal; si el disco se llena, mirar `/tmp/remotion-webpack-bundle-*`
 (el 22-12-2026 había 287, 30 GB).
 
