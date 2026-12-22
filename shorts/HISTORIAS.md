@@ -69,6 +69,7 @@ Cada día se hace la primera historia **pendiente**.
    Personajes nuevos: Mozart fantasma con gorra de guardia, la banda, el jefe de estación, el padre fiestero y el tenor.
    **v2 (22-12-2026)**, porque el usuario vio fallos («está bugeado»): música con orquesta grabada, efectos de verdad, sin puntos
    negros ni rendijas, y rehechos la escena de los pilares (bolso, puño, spray), los altavoces, el autobús y el salón de Viena.
+   Entregada a las 21:55 (hora de España) como `mozart_v2_subtitulos.mp4`; la v1 no se sube.
 
 Rechazadas por el usuario (no se hacen): The Great Emu War (Australia, 1932); Why Casino Dice Are See-Through (19-12-2026,
 pidió otro tema «más interesante»).
