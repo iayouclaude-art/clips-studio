@@ -110,8 +110,8 @@ def estacion(p):
     for c in (0.0, 0.62, 1.24, 2.54, 3.16, 3.78, 4.40):  # piedras del remate, repartidas entre las pilastras (ninguna cortada)
         R.capa(rect(ax, y, c, 5.52, 0.40, 0.30, 0.02), 0.06, YESO, 0.03)
         R.capa(np.maximum(np.abs(ax - c) - 0.06, np.abs(y - 5.52) - 0.09), 0.085, YESO, 0.03)
-    R.capa(rect(ax, y, 1.87, 5.60, 0.62, 0.16, 0.02), 0.10, YESO, 0.03)  # capitel de cada pareja de pilastras
-    R.capa(rect(ax, y, 1.87, 5.47, 0.54, 0.07, 0.01), 0.09, YESO, 0.03)
+    R.capa(rect(ax, y, 1.87, 5.53, 0.56, 0.30, 0.02), 0.115, YESO, 0.02)  # capitel de cada pareja de pilastras
+    R.capa(np.abs(rect(ax, y, 1.87, 5.53, 0.44, 0.18, 0.02)) - 0.012, 0.128, YESO, 0.012)
     # panel central para el rondel y ventanas de los lados
     R.capa(rect(x, y, 0, 4.42, 2.5, 1.05, 0.03), 0.04, YESO, 0.03)
     R.capa(np.abs(rect(x, y, 0, 4.42, 2.36, 0.92, 0.03)) - 0.02, 0.06, BRONCE, 0.015)
