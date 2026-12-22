@@ -82,7 +82,7 @@ def estatua(p):
     for s in (-1, 1):
         zc = s * (0.026 + 0.02 * ss(0.7, 0.35, y)) + 0.007 * np.sin(y * 26 + s)
         Rb = perfil(y, RY, RR) + abajo * 0.02 + 0.012
-        q = np.maximum(np.abs(e - Rb) - 0.0085, np.maximum(np.abs(z - zc) - 0.0195, np.maximum(0.33 + 0.03 * s - y, y - 0.73)))
+        q = np.maximum(np.maximum(e - Rb - 0.0085, Rb - 0.06 - e), np.maximum(np.abs(z - zc) - 0.0195, np.maximum(0.33 + 0.03 * s - y, y - 0.73)))
         P.mas(np.maximum(q, -x) * 0.85, LACA, 0.003)
     # colgante de jade a un lado
     P.mas(np.hypot(np.hypot(y - 0.56, x - 0.10) - 0.03, z - 0.21) - 0.011, JADE, 0.003)
@@ -144,7 +144,8 @@ def estatua(p):
     for s in (-1, 1):
         zc3 = s * (0.03 + 0.055 * ss(0.72, 0.3, y)) + 0.012 * np.sin(y * 19 + s)
         Rb = perfil(y, RY, RR) + abajo * 0.022 + 0.014 + 0.012 * np.sin(y * 17)
-        q = np.maximum(np.abs(e - Rb) - 0.0095, np.maximum(np.abs(z - zc3) - 0.03, np.maximum(0.27 + 0.05 * (s > 0) - y, y - 0.74)))
+        # macizas hasta la tela: si vuelan un poco, de perfil la tinta las deja en una raya negra
+        q = np.maximum(np.maximum(e - Rb - 0.0095, Rb - 0.07 - e), np.maximum(np.abs(z - zc3) - 0.03, np.maximum(0.27 + 0.05 * (s > 0) - y, y - 0.74)))
         P.mas(np.maximum(q, x) * 0.8, LACA, 0.004)
         lz = np.hypot((y - 0.775 + 0.25 * (np.abs(z) - 0.06)) / 0.038, (z - s * 0.066) / 0.058)
         P.mas(np.maximum(np.abs(lz - 0.78) * 0.045 - 0.0135, np.abs(x + 0.192 - 0.10 * np.abs(z)) - 0.022) * 0.8, LACA, 0.006)
@@ -219,8 +220,9 @@ def cabeza(P, p):
     for yy, rr, m in ((Y + 0.163, 0.074, JADE), (Y + 0.182, 0.071, ORO)):
         P.mas(np.hypot(r - rr, y - yy) - 0.0115, m, 0.002)
     P.mas(esf(p, (0.068, Y + 0.212, 0), 0.0165), LACA, 0.002)
-    P.mas(cap(p, (-0.012, Y + 0.216, -0.165), (-0.012, Y + 0.216, 0.165), 0.0085), ORO)
-    P.mas(esf(q, (-0.012, Y + 0.216, 0.17), 0.0165), JADE, 0.003)
+    # (corto y gordo: el largo y fino se lo comía la tinta y quedaban dos rayajos negros a los lados)
+    P.mas(cap(p, (-0.012, Y + 0.212, -0.11), (-0.012, Y + 0.212, 0.11), 0.015), ORO)
+    P.mas(esf(q, (-0.012, Y + 0.212, 0.119), 0.026), JADE, 0.003)
     # pupilas (al final: solo cambian el color)
     pu = np.hypot(y - (Y + 0.014), (az - 0.055) * 0.9)
     P.m = np.where((P.m == OJO) & (pu < 0.0125), PUPILA, P.m).astype(np.int8)
@@ -340,10 +342,10 @@ def leon(p):
     P.menos(elip(p, (0, 2.043, 0.66), (0.185, 0.052, 0.24)), 0.015, BOCA)
     P.mas(elip(p, (0, 2.02, 0.62), (0.10, 0.022, 0.16)), BASE, 0.004)
     for s in (0.125,):
-        P.mas(cap(q, (s, 2.085, 0.745), (s * 0.98, 2.015, 0.75), 0.026, 0.009), BASE)
-        P.mas(cap(q, (s * 0.8, 1.995, 0.70), (s * 0.8, 2.055, 0.705), 0.02, 0.008), BASE)
-    for k in range(3):
-        P.mas(cajar(q, (0.032 + 0.0 * k if k == 0 else (0.032 + 0.05 * (k - 1)), 2.085, 0.752), (0.021, 0.024, 0.014), 0.008), BASE)
+        P.mas(cap(q, (s, 2.085, 0.745), (s * 0.98, 2.018, 0.75), 0.030, 0.016), BASE)
+        P.mas(cap(q, (s * 0.8, 1.995, 0.70), (s * 0.8, 2.05, 0.705), 0.024, 0.014), BASE)
+    # fila de dientes de una pieza, con surcos: los huecos entre dientes sueltos se los comía la tinta
+    P.mas(cajar(p, (0, 2.088, 0.744), (0.112, 0.030, 0.022), 0.010) + 0.004 * (np.abs(np.cos(x / 0.045 * np.pi / 2)) < 0.16), BASE)
     # nariz ancha
     P.mas(smin(elip(p, (0, 2.265, 0.755), (0.085, 0.062, 0.07)), esf(q, (0.082, 2.245, 0.735), 0.05), 0.03), PIEDRA, 0.02)
     P.menos(esf(q, (0.055, 2.228, 0.80), 0.022), 0.01, BOCA)
@@ -356,12 +358,12 @@ def leon(p):
     P.mas(esf(q, (0.275, 2.455, 0.49), 0.05), PIEDRA, 0.02)
     # barba de tres mechones y orejas
     for bx in (0.0, 0.10):
-        P.mas(tira(q, [(bx, 1.93, 0.66), (bx * 1.1, 1.84, 0.67), (bx * 1.1, 1.79, 0.72)], [0.05, 0.042, 0.014], 0.01), PIEDRA, 0.012)
+        P.mas(tira(q, [(bx, 1.93, 0.66), (bx * 1.1, 1.84, 0.67), (bx * 1.15, 1.785, 0.71)], [0.055, 0.05, 0.036], 0.01), PIEDRA, 0.012)
     o = elip(q, (0.375, 2.52, 0.22), (0.085, 0.13, 0.05))
     P.mas(smax(o, -elip(q, (0.38, 2.52, 0.268), (0.045, 0.085, 0.035)), 0.012), PIEDRA, 0.02)
     # cola de llama por detrás
     for (s, a) in ((0, 1.0), (0.17, 0.82)):
-        P.mas(tira(q, [(s * 0.4, 1.2, -0.72), (s, 1.45, -0.8), (s * 1.25, 1.45 + 0.42 * a, -0.72)], [0.09, 0.12, 0.025], 0.03), PIEDRA, 0.03)
+        P.mas(tira(q, [(s * 0.4, 1.2, -0.72), (s, 1.45, -0.8), (s * 1.35, 1.45 + 0.40 * a, -0.74)], [0.10, 0.135, 0.06], 0.03), PIEDRA, 0.03)
     return P
 
 
@@ -756,7 +758,7 @@ def texturar(pool, fn, esc, partes, den):
 
 # puntos por metro de las esculturas que llevan el dibujo en imagen
 TEXTURA = {'carro': 640, 'carroab': 640, 'rueda': 700, 'estatua': 800, 'trono': 420, 'pilar': 260, 'mensula': 260, 'columna': 260, 'farol': 420, 'farolluz': 420, 'cerezo': 190,
-           'engO22': 420, 'engC14': 420, 'engM20': 240, 'engM16': 240, 'engM11': 240, 'flecha': 420, 'postem': 260, 'leon': 280, 'escalera': 180, 'baranda': 240,
+           'engO22': 420, 'engC14': 420, 'engM20': 240, 'engM16': 240, 'engM11': 240, 'flecha': 420, 'postem': 260, 'leon': 280, 'escalera': 260, 'baranda': 240,
            'aro': 220, 'chiwen': 260, 'ding': 240, 'brasero': 300, 'banco': 240, 'estante': 240, 'linterna': 240}
 
 

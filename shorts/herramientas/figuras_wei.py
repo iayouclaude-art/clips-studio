@@ -400,32 +400,58 @@ def escalera(p):
     P.mas(np.maximum(np.abs(r - 0.28) - 0.02, np.abs(ax - 2.28) - 0.18), PIEDRA, 0.005)
     a = np.arctan2(y - 0.36, z - 2.02)
     P.mas(np.maximum(np.maximum(r - 0.2, np.abs(ax - 2.28) - 0.18), 0.05 - 0.09 * np.abs(np.cos(a * 4))), PIEDRA, 0.006)
-    # losa central con el dragón entre nubes
+    # losa central, al ras del canto de los escalones, con el dragón tallado entre nubes. Todo va pegado a la piedra: lo
+    # fino que se separa del fondo (cuernos, bigotes) se lo come el contorno negro y parece un garabato (22-12-2026)
     c, s = np.cos(np.arctan(0.55)), np.sin(np.arctan(0.55))
-    w = z * c - (y - 1.16) * s  # cuesta abajo
-    n = (y - 1.16) * c + z * s  # hacia fuera de la losa
+    w = z * c - (y - 1.325) * s - 0.45  # cuesta abajo
+    n = (y - 1.325) * c + z * s  # hacia fuera de la losa
     R = Relieve(x.shape, PIEDRA)
     d2 = np.maximum(ax - 0.74, np.abs(w - 1.17) - 1.17)
     R.capa(d2, 0.03, PIEDRA)
-    R.capa(np.maximum(d2 + 0.09, espiral(x + 0.17, w, 0.33) - 0.026), 0.065, PIEDRA, 0.012)
+    R.capa(np.maximum(d2 + 0.09, espiral(x + 0.17, w, 0.33) - 0.026), 0.052, PIEDRA, 0.012)
     R.capa(-(d2 + 0.085), 0.085, PIEDRA, 0.02)
     P.mas(np.maximum(np.maximum(d2, (n - R.h) * 0.7), -n - 0.5), PIEDRA)
-    X = lambda q: 0.36 * np.sin(q * 5.2 + 0.4)  # noqa: E731
-    dX = lambda q: 0.36 * 5.2 * np.cos(q * 5.2 + 0.4)  # noqa: E731
+    W0 = 1.86  # donde está la cabeza
+
+    def X(q):
+        g = 1 - 0.9 * ss(1.15, 1.6, q)  # llega recto a la cabeza
+        return 0.36 * g * np.sin(q * 5.2 + 0.4) + 0.05 * (1 - g)
+
+    dX = lambda q: (X(q + 0.01) - X(q - 0.01)) / 0.02  # noqa: E731
     q = np.clip(w, 0.25, 1.75)
-    for _ in range(4):
+    for _ in range(5):
         m = dX(q)
         q = np.clip(q + ((x - X(q)) * m + (w - q)) / (1 + m * m) * 0.7, 0.25, 1.75)
     m = dX(q)
     lado = ((x - X(q)) - (w - q) * m) / np.sqrt(1 + m * m)
-    d = np.sqrt((x - X(q)) ** 2 + (w - q) ** 2 + (n - 0.07) ** 2)
-    gr = 0.03 + 0.07 * ss(0.25, 0.8, q) - 0.015 * ss(1.5, 1.75, q)
-    P.mas((d - gr - 0.014 * escamas(q * 1.7, np.arctan2(lado, n - 0.07), 0.075, 9)) * 0.8, PIEDRA, 0.006)
-    ox = float(X(1.75))
-    P.mas(cap((x, w, n), (ox, 1.75, 0.08), (0.05, 1.95, 0.13), 0.085, 0.09), PIEDRA, 0.03)
-    H = Pieza(x.shape)
-    cabezad(H, (w - 1.95).astype(F), (n - 0.15).astype(F), (x - 0.05).astype(F), 1.45, PIEDRA)
-    P.mas(H.d, PIEDRA, 0.01)
+    d = np.sqrt((x - X(q)) ** 2 + (w - q) ** 2 + (n - 0.06) ** 2)
+    gr = 0.035 + 0.075 * ss(0.25, 0.8, q) - 0.01 * ss(1.5, 1.75, q)
+    P.mas((d - gr - 0.014 * escamas(q * 1.7, np.arctan2(lado, n - 0.06), 0.075, 9)) * 0.8, PIEDRA, 0.006)
+    g = (x, w, n)
+    cx = float(X(np.float32(0.25)))
+    for (a, b) in ((0.10, -0.09), (0.16, 0.0), (0.02, -0.14)):  # la borla de la cola
+        P.mas(cap(g, (cx, 0.26, 0.05), (cx + a, 0.26 + b, 0.05), 0.034, 0.012), PIEDRA, 0.012)
+    for (pts, dedos) in (([(0.0, 0.56), (0.24, 0.60), (0.36, 0.76)], ((0.10, 0.0), (0.08, 0.09), (-0.01, 0.12), (-0.09, 0.07))),
+                         ([(-0.22, 1.0), (-0.42, 0.99), (-0.51, 1.13)], ((-0.09, 0.02), (-0.06, 0.10), (0.02, 0.12), (0.09, 0.07)))):
+        P.mas(tira(g, [(a, b, 0.06) for a, b in pts], [0.065, 0.05, 0.042], 0.02), PIEDRA, 0.02)
+        for a, b in dedos:
+            P.mas(cap(g, (*pts[-1], 0.06), (pts[-1][0] + a, pts[-1][1] + b, 0.055), 0.03, 0.014), PIEDRA, 0.008)
+    g = (np.abs(x - 0.05).astype(F), (w - W0).astype(F), n)
+    P.mas(elip(g, (0, 0, 0.09), (0.17, 0.19, 0.13)), PIEDRA, 0.02)
+    P.mas(elip(g, (0, 0.19, 0.08), (0.125, 0.18, 0.095)), PIEDRA, 0.04)
+    P.mas(esf(g, (0.058, 0.325, 0.115), 0.05), PIEDRA, 0.025)
+    P.menos(esf(g, (0.062, 0.355, 0.155), 0.022), 0.008)
+    P.menos(cap(g, (0.05, 0.38, 0.05), (0.15, 0.10, 0.06), 0.013), 0.006)
+    P.mas(cap(g, (0.045, 0.075, 0.195), (0.165, -0.01, 0.185), 0.044, 0.03), PIEDRA, 0.015)
+    P.mas(esf(g, (0.1, 0.115, 0.165), 0.056), PIEDRA, 0.004)
+    P.menos(esf(g, (0.112, 0.158, 0.197), 0.026), 0.005)
+    P.mas(tira(g, [(0.07, -0.08, 0.16), (0.14, -0.26, 0.12), (0.19, -0.42, 0.085), (0.30, -0.55, 0.07)], [0.058, 0.052, 0.044, 0.026], 0.02), PIEDRA, 0.015)
+    P.mas(cap(g, (0.165, -0.34, 0.1), (0.33, -0.36, 0.07), 0.038, 0.024), PIEDRA, 0.015)
+    for (pts, rs) in (([(0.14, -0.02, 0.09), (0.28, -0.10, 0.07), (0.41, -0.21, 0.055)], [0.062, 0.046, 0.016]),
+                      ([(0.15, 0.06, 0.08), (0.31, 0.04, 0.065), (0.45, -0.05, 0.05)], [0.056, 0.042, 0.016]),
+                      ([(0.14, 0.13, 0.07), (0.27, 0.15, 0.06), (0.36, 0.10, 0.05)], [0.046, 0.034, 0.016]),
+                      ([(0.11, 0.30, 0.08), (0.24, 0.33, 0.07), (0.39, 0.25, 0.065), (0.49, 0.09, 0.06), (0.59, 0.05, 0.055)], [0.03, 0.028, 0.026, 0.022, 0.014])):
+        P.mas(tira(g, pts, rs, 0.012), PIEDRA, 0.01)
     return P
 
 
@@ -596,7 +622,8 @@ def _carro(p, abierto):
     # eje de las ruedas y ménsulas
     P.mas(cap(p, (-0.95, 0.78, 0), (0.95, 0.78, 0), 0.05), MADERA)
     if abierto:
-        hue = np.maximum(np.maximum(ax - 0.53, np.maximum(y - 1.215, 0.53 - y)), -0.34 - z)
+        # (solo hasta la boca de la caja: sin tope por delante se comía también el travesaño y las puntas de las varas)
+        hue = np.maximum(np.maximum(ax - 0.53, np.maximum(y - 1.215, 0.53 - y)), np.maximum(-0.34 - z, z - 0.80))
         P.menos(hue, 0.01, MADERA)
         # tablas del fondo y eje de la estatua dentro
         P.mas(np.maximum(np.maximum(ax - 0.53, np.abs(y - 0.87) - 0.35), np.abs(z + 0.33) - 0.012 - 0.008 * ss(0.04, 0.09, np.abs((x / 0.21) % 1 - 0.5) * 0.21)), MADERA)
@@ -628,13 +655,15 @@ def rueda(p):
         P.mas(np.hypot(ro - r, ax - 0.05) - 0.014, ORO)
     n = 24
     u = ((th / (2 * np.pi) * n) % 1 - 0.5) / n * 2 * np.pi
-    P.mas(np.sqrt((ro * np.sin(u)) ** 2 + (ro * np.cos(u) - 0.69) ** 2 + (ax - 0.055) ** 2) - 0.024, ORO)
-    n = 12
+    P.mas(np.sqrt((ro * np.sin(u)) ** 2 + (ro * np.cos(u) - 0.69) ** 2 + ((ax - 0.05) * 1.6) ** 2) - 0.026, ORO)
+    # ocho radios gordos y lisos: con doce torneados, de canto parecían raíces (la tinta llenaba los huecos)
+    n = 8
     u = ((th / (2 * np.pi) * n) % 1 - 0.5) / n * 2 * np.pi
     lat, lar = ro * np.sin(u), ro * np.cos(u)
-    g = perfil(lar, [0.10, 0.20, 0.24, 0.27, 0.32, 0.45, 0.56, 0.60, 0.64], [0.035, 0.026, 0.040, 0.026, 0.034, 0.026, 0.028, 0.040, 0.030])
+    g = perfil(lar, [0.10, 0.20, 0.27, 0.45, 0.58, 0.64], [0.050, 0.043, 0.041, 0.037, 0.041, 0.052])
     P.mas(np.maximum(np.hypot(lat, x) - g, np.maximum(0.10 - lar, lar - 0.64)), MADERA)
-    P.mas(np.maximum(np.hypot(lat, x) - g - 0.004, np.abs(lar - 0.245) - 0.018), ORO)
+    for lr in (0.235, 0.585):
+        P.mas(np.maximum(np.hypot(lat, x) - g - 0.009, np.abs(lar - lr) - 0.020), ORO)
     cu = perfil(ax, [0, 0.06, 0.10, 0.15, 0.18, 0.21], [0.155, 0.15, 0.115, 0.10, 0.075, 0.03])
     P.mas(np.maximum(ro - cu, ax - 0.21) * 0.8, LACA)
     k = np.abs(np.cos(th * 5))
@@ -892,7 +921,7 @@ PARTES = {
     'puertal': {'esc': 2.0, 'cajas': [((-1.21, -0.01, -0.05), (1.21, 5.01, 0.13), 2.2, 20000)]},
     'ventana': {'esc': 1.2, 'cajas': [((-0.73, -0.73, -0.04), (0.73, 0.73, 0.15), 1.1, 9000)]},
     'aro': {'esc': 1.8, 'cajas': [((-1.74, -1.74, -0.18), (1.74, 1.74, 0.18), 1.9, 20000)]},
-    'escalera': {'esc': 2.6, 'cajas': [((-2.52, -0.01, -0.02), (2.52, 1.55, 2.6), 2.8, 60000)]},
+    'escalera': {'esc': 2.6, 'cajas': [((-2.52, -0.01, -0.02), (2.52, 1.55, 2.6), 2.0, 90000)]},
     'baranda': {'esc': 1.4, 'cajas': [((-0.79, -0.01, -0.16), (0.79, 1.28, 0.16), 1.4, 9000)]},
     'farol': {'esc': 0.8, 'cajas': [((-0.35, -0.70, -0.35), (0.35, 0.64, 0.35), 0.9, 10000)]},
     'farolluz': {'esc': 0.8, 'cajas': [((-0.35, -0.70, -0.35), (0.35, 0.64, 0.35), 0.9, 10000)]},

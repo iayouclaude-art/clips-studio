@@ -136,30 +136,63 @@ const CAL = () =>
       g.fillStyle = `rgba(150,130,120,${0.05 + r() * 0.09})`;
       g.fillRect(x, 0, 4 + r() * 14, 120 + r() * 420);
     }
-    for (let k = 0; k < 5; k++) {
-      const x = 80 + r() * 860;
-      const y = 120 + r() * 780;
-      const P = Array.from({ length: 11 }, (_, i) => [Math.cos((i / 11) * PI * 2) * (34 + r() * 40), Math.sin((i / 11) * PI * 2) * (20 + r() * 26)]);
-      g.save();
+    // desconchones: mancha redondeada con el ladrillo a la vista, el canto del revoque y alguna grieta que sale de ella
+    // (los de antes, de once puntas al azar, parecían estrellas de papel marrón)
+    [[170, 250, 74], [560, 610, 58], [905, 300, 66], [330, 860, 62]].forEach(([cx, cy, R0], k) => {
+      const f = [r() * 6.3, r() * 6.3, r() * 6.3];
+      const P: [number, number][] = Array.from({ length: 72 }, (_, i) => {
+        const a = (i / 72) * PI * 2;
+        const q = R0 * (1 + 0.16 * Math.sin(2 * a + f[0]) + 0.13 * Math.sin(3 * a + f[1]) + 0.06 * Math.sin(5 * a + f[2]) + 0.03 * Math.sin(11 * a + f[0]));
+        return [cx + Math.cos(a) * q * 1.08, cy + Math.sin(a) * q * 0.95];
+      });
+      const borde = (dx = 0, dy = 0) => {
+        g.beginPath();
+        P.forEach(([a, b]) => g.lineTo(a + dx, b + dy));
+        g.closePath();
+      };
+      // grieta que sube o baja desde el desconchón
+      const s = k % 2 ? 1 : -1;
+      let gx = cx + s * R0 * 0.7;
+      let gy = cy - R0 * 0.55;
+      g.strokeStyle = 'rgba(120,96,88,0.75)';
+      g.lineWidth = 3.5;
+      g.lineJoin = 'round';
       g.beginPath();
-      P.forEach(([a, b]) => g.lineTo(x + a, y + b));
-      g.closePath();
-      g.fillStyle = '#b98a70';
-      g.fill();
-      g.clip();
-      for (let j = -3; j < 4; j++)
-        for (let i = -3; i < 4; i++) {
-          g.fillStyle = ['#c06a4c', '#b05c42', '#cc7a58'][(i + j * 2 + 20) % 3];
-          g.fillRect(x + i * 38 + (j % 2 ? 19 : 0), y + j * 18, 34, 14);
-        }
-      g.restore();
-      g.strokeStyle = 'rgba(120,96,86,0.7)';
-      g.lineWidth = 4;
-      g.beginPath();
-      P.forEach(([a, b]) => g.lineTo(x + a, y + b));
-      g.closePath();
+      g.moveTo(gx, gy);
+      for (let i = 0; i < 5; i++) g.lineTo((gx += s * (6 + r() * 26)), (gy -= 10 + r() * 22));
       g.stroke();
-    }
+      g.save();
+      borde();
+      g.clip();
+      g.fillStyle = '#d9bfa4';
+      g.fillRect(cx - 200, cy - 200, 400, 400);
+      const [bw, bh] = [46, 21];
+      for (let j = -6; j < 7; j++)
+        for (let i = -4; i < 5; i++) {
+          const x = cx + i * bw + (j % 2 ? bw / 2 : 0);
+          const y = cy + j * bh;
+          g.fillStyle = ['#c4694a', '#b55a40', '#d07c58', '#bd6346'][(((i * 3 + j * 5) % 4) + 4) % 4];
+          g.beginPath();
+          g.roundRect(x + 2, y + 2, bw - 5, bh - 5, 4);
+          g.fill();
+          g.fillStyle = 'rgba(255,226,196,0.35)';
+          g.fillRect(x + 6, y + 4, bw - 16, 3);
+        }
+      // sombra del canto del revoque por arriba y a la izquierda
+      g.strokeStyle = 'rgba(70,40,48,0.55)';
+      g.lineWidth = 22;
+      borde(-3, -5);
+      g.stroke();
+      g.restore();
+      g.strokeStyle = '#fff8ea';
+      g.lineWidth = 7;
+      borde(2, 3);
+      g.stroke();
+      g.strokeStyle = '#5d434a';
+      g.lineWidth = 4.5;
+      borde();
+      g.stroke();
+    });
   });
 /** laca roja del carro: nubes en espiral doradas y filo */
 const LACA = () =>

@@ -338,6 +338,14 @@ Desde el 13-12-2026 el usuario sube los vídeos a @clumsycenturies. No se public
 4. Mover la historia a «Hechas» en `HISTORIAS.md`, hacer commit y push.
 
 ## Errores ya vistos (no repetir)
+- Cosas finas que se separan del fondo (cuernos, bigotes, cintas, horquillas, dientes sueltos): el contorno negro se las
+  come y queda un garabato (22-12-2026, dragón de la escalera, estatua y leones). Esculpirlas gordas, macizas y pegadas a
+  lo que tienen detrás, y mirar cada lugar a tamaño real (`junto.py` o recortes) antes del render final. Las ruedas, con
+  ocho radios gordos: con doce, de canto parecían raíces.
+- Al vaciar una figura con `P.menos` (carro abierto), poner tope por los seis lados: sin tope por delante se comía la punta
+  de las varas.
+- La gota de «nervioso» y «asustado» va siempre sobre la piel (`gotaSien` en `toon.ts`), nunca encima del sombrero; y si ya
+  suda de verdad (globo `sudor`), no se dibuja.
 - Selva de día (21-12-2026): con la luz `day`, la sombra de las copas sobre la hojarasca salía azul y parecía agua
   (y un sendero de tierra en sombra, también). Ahora `selva` usa la luz `jungle` (sombra verde templada) y no hay
   sendero. Lugares nuevos para guerras en la selva o tiendas antiguas: `selva` (variante %4: 0 escondite con cobertizo
