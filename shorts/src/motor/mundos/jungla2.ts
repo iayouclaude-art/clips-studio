@@ -258,11 +258,11 @@ export function selvaire(M: Mundo, v: number, noche: boolean) {
     });
     // el del descenso: quieto en el aire, con sus dos cuerdas
     const D = helicoptero(M, R, { noche, fase: 0.2 });
-    entre(M, D, 430, 465);
+    entre(M, D, 431, 464);
     D.rotation.y = 0.0;
     const cu = [-1, 1].map((s) => {
       const c = barra(R, [RAPEL.x + s * 1.55, RAPEL.y + 2.62, RAPEL.z + 0.15], [RAPEL.x + s * 1.55, RAPEL.y - 26, RAPEL.z + 0.15], 0.028, col('#d8b46a'), false, 7);
-      return entre(M, c as unknown as THREE.Object3D, 430, 465);
+      return entre(M, c as unknown as THREE.Object3D, 431, 464);
     });
     void cu;
     M.anim.push((t) => D.position.set(RAPEL.x, RAPEL.y + 0.12 * Math.sin(t * 2.4), RAPEL.z));
@@ -271,7 +271,7 @@ export function selvaire(M: Mundo, v: number, noche: boolean) {
     const I = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.34, 0.17), new THREE.MeshBasicMaterial({ color: '#8fc06a', side: THREE.DoubleSide }), n);
     I.frustumCulled = false;
     R.add(I);
-    entre(M, I, 430, 465);
+    entre(M, I, 431, 464);
     const q = new THREE.Object3D();
     M.anim.push((t) => {
       if (!I.visible) return;
@@ -448,7 +448,7 @@ export function guerra(M: Mundo, v: number) {
     luzR.layers.set(NOINK);
     R.add(luzR);
     const hr = halo(R, -2.1, 3.16, Z + 0.36, '#ff2a1a', 2.6, 0.7);
-    const COGE = 273; // «calls…»: descuelga
+    const COGE = 272; // «calls…»: descuelga (el mismo cuadro en que el general ya lo tiene en la mano)
     M.anim.push((t) => {
       const f = t * 30, llama = f < COGE, r = llama && (f % 20) < 13 ? 1 : 0;
       T.rotation.z = 0.05 * r * Math.sin(f * 2.6);

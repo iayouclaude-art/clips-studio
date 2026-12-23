@@ -1,5 +1,5 @@
 // Vídeos con las tomas escritas a mano en src/videos/<id>/tomas.ts (exporta TOMAS, PERSONAJES, TITULO y TOTAL):
-//   npx esbuild herramientas/plan_manual.ts --bundle --platform=node --format=esm --outfile=out/plan_manual.mjs --log-level=warning
+//   npx esbuild herramientas/plan_manual.ts --bundle --platform=node --format=esm --outfile=out/plan_manual.mjs --log-level=warning --external:esbuild --external:three
 //   node out/plan_manual.mjs src/videos/<id>
 // Junta las tomas con palabras.json, envolvente.json y el texto del guion y escribe proyecto.json. Avisa de los fallos de
 // siempre: tomas que no encadenan, cuadros fuera de la toma, personajes que no existen, cámara que tiembla o se para.
@@ -8,6 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import esbuild from 'esbuild';
 import type { Personaje, Proyecto, Toma } from '../src/motor/tipos';
+import { clavesEfectivas } from '../src/motor/camara';
 
 const dir = resolve(process.argv[2]);
 const tmp = resolve('out', `tomas_${Date.now()}.mjs`);
@@ -36,6 +37,8 @@ T.TOMAS.forEach((t, i) => {
     ant = k.f;
   }
   if (t.camara[0]?.f !== t.a) avisos.push(`${t.id}: la primera llave de cámara no es el primer cuadro`);
+  // un barrido que pide ir más rápido que el límite empieza con un salto: se ve como un tropiezo (o el personaje desaparece)
+  for (const k of clavesEfectivas(t)) if ((k as { salto?: boolean }).salto) avisos.push(`${t.id}: el barrido de cámara es demasiado rápido y salta en ${k.f}; alárgalo o parte la toma en dos`);
 });
 const ficha = `${dir}/proyecto.json`;
 const antes = existsSync(ficha) ? JSON.parse(readFileSync(ficha, 'utf8')) : {};

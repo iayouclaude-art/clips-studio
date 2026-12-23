@@ -78,7 +78,7 @@ export function velPantalla(a: EstadoCam, b: EstadoCam): number {
   return s / n;
 }
 /** llave con lo que le queda de velocidad en las puntas del tramo (0 = frena del todo, 1 = velocidad constante) */
-type ClaveEf = ClaveCam & { resto?: number };
+type ClaveEf = ClaveCam & { resto?: number; salto?: boolean };
 const curvaDe = (k: ClaveEf) => {
   const c = k.curva === 'salida' ? salida : k.glide ? smoother : clamp01;
   const r = k.resto ?? 0;
@@ -153,7 +153,7 @@ export function clavesEfectivas(t: Toma): ClaveEf[] {
     const ini = mezcla(k[i], k[i - 1], lo);
     if (k[i - 1].f <= t.a || i === 1) Object.assign(k[i - 1], ini);
     else {
-      k.splice(i, 0, { f: k[i - 1].f + 0.5, ...ini });
+      k.splice(i, 0, { f: k[i - 1].f + 0.5, ...ini, salto: true });
       i++;
     }
   }
@@ -219,7 +219,7 @@ export function camAt(t: Toma, f: number): CamFrame {
       giro = l.giro ?? 0;
     } else {
       const u = (f - k[i - 1].f) / Math.max(1, k[i].f - k[i - 1].f);
-      const tt = curvaDe(k[i])(u);
+      const tt = k[i].salto ? 0 : curvaDe(k[i])(u); // salto limpio entre dos cuadros: repartido, el primero salía fantasma
       pos = lerp3(k[i - 1].pos, k[i].pos, tt);
       look = lerp3(k[i - 1].look, k[i].look, tt);
       fov = lerp(k[i - 1].fov, k[i].fov, tt);

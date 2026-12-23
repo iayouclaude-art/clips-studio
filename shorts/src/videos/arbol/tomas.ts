@@ -26,9 +26,9 @@ export const TOMAS: Toma[] = [
     act('cmd4', 4.0, -2.5, 'quieto', 'evil', -1, asoma(0, 53, 4.0, -2.5, 0.16)),
   ], [
     c(0, [-0.55, 0.62, 7.3], [0.25, 7.6, -24], 60),
-    c(40, [-0.45, 0.72, 6.6], [0.3, 7.4, -24], 58),
-    c(51, [1.8, 0.98, 5.2], [3.2, 1.02, -1.0], 45, S),
-    c(62, [2.0, 1.0, 4.7], [3.35, 1.05, -1.0], 43),
+    c(33, [-0.47, 0.70, 6.75], [0.29, 7.45, -24], 58.4),
+    c(54, [1.8, 0.98, 5.2], [3.2, 1.02, -1.0], 45, { glide: true }), // más corto, la cámara daba un salto y el rebelde desaparecía
+    c(62, [2.0, 1.0, 4.75], [3.35, 1.05, -1.0], 43),
   ], { ...N, golpes: [52], beat: 'gancho', dof: { cInf: 10, nitido: [[0.2, 9, -20]] } }),
   toma('S01b', 63, 100, 'jungla', 1, "But there's no bomb.", [
     act('rebelde', -0.42, 0.02, 'cortar', 'nervous', 1, { lleva: 'alicates', globo: 'sudor', globoF: 60, cambios: [{ f: 74, expr: 'scared' }, { f: 84, expr: 'pained' }] }),
@@ -145,17 +145,25 @@ export const TOMAS: Toma[] = [
     c(483, [0.22, 0.8, 3.45], [0.05, 1.16, -0.2], 46),
   ], { ...N, golpes: [468], beat: 'escalada' }),
   // ------------------------------------------------------------------ S7 · …para adornar un árbol
-  toma('S07', 484, 520, 'jungla', 0, 'to decorate a tree!', [
-    act('cmd2', -0.95, -14.9, 'colgar', 'stern', 1, { alzado: 3.7, lleva: 'bola', cambios: [{ f: 494, expr: 'think' }, { f: 502, expr: 'wow' }] }),
+  toma('S07', 484, 501, 'jungla', 0, 'to decorate a', [
+    act('cmd2', -0.95, -14.9, 'colgar', 'stern', 1, { alzado: 3.7, lleva: 'bola', cambios: [{ f: 494, expr: 'think' }] }),
     act('cmd1', 2.3, -16.0, 'colgar', 'determined', -1, { alzado: 7.4, lleva: 'bola' }),
     act('cmd4', -2.5, -16.8, 'colgar', 'grin', 1, { alzado: 9.4, lleva: 'estrellita' }),
     act('cmd3', 1.0, -18.0, 'colgar', 'neutral', -1, { alzado: 13.2, lleva: 'bola' }),
   ], [
     c(484, [-0.35, 4.75, -11.7], [-0.82, 4.8, -14.9], 42),
     c(500, [-0.5, 4.8, -12.0], [-0.84, 4.82, -14.9], 42),
-    c(511, [1.6, 3.0, -3.4], [0.2, 9.6, -21], 58, S),
-    c(519, [1.8, 2.9, -2.6], [0.2, 9.8, -21], 58),
   ], { ...N, dof: { cInf: 9 }, beat: 'escalada' }),
+  toma('S07b', 501, 520, 'jungla', 0, 'tree!', [
+    act('cmd2', -0.95, -14.9, 'colgar', 'wow', 1, { alzado: 3.7, lleva: 'bola' }),
+    act('cmd1', 2.3, -16.0, 'colgar', 'determined', -1, { alzado: 7.4, lleva: 'bola' }),
+    act('cmd4', -2.5, -16.8, 'colgar', 'grin', 1, { alzado: 9.4, lleva: 'estrellita' }),
+    act('cmd3', 1.0, -18.0, 'colgar', 'neutral', -1, { alzado: 13.2, lleva: 'bola' }),
+  ], [
+    c(501, [0.9, 3.6, -6.6], [-0.15, 7.9, -18.6], 54),
+    c(512, [1.6, 3.0, -3.4], [0.2, 9.6, -21], 58, S),
+    c(519, [1.8, 2.9, -2.6], [0.2, 9.8, -21], 58),
+  ], { ...N, beat: 'escalada' }),
   // ------------------------------------------------------------------ S8 · las cifras
   toma('S08a', 520, 548, 'jungla', 0, 'Seventy-five feet,', [
     act('cmd4', -1.55, -22.0, 'colgar', 'determined', 1, { alzado: 21.9, lleva: 'nada', cambios: [{ f: 541, expr: 'wow' }] }),
