@@ -11,7 +11,7 @@ const TONGUE = "#e86e78";
 type C3 = [number, number, number];
 const SH_SKIN: C3 = [0.96, 0.86, 0.84]; // measured shadow/lit ratio on skin heads
 const SH_PALE: C3 = [0.87, 0.84, 0.95]; // cabezas casi blancas: sombra lila, como la referencia
-const shSkin = (c: string): C3 => { const n = parseInt(c.slice(1), 16); return ((n >> 16) & 255) - (n & 255) < 26 && (n & 255) > 215 ? SH_PALE : SH_SKIN; };
+export const shSkin = (c: string): C3 => { const n = parseInt(c.slice(1), 16); return ((n >> 16) & 255) - (n & 255) < 26 && (n & 255) > 215 ? SH_PALE : SH_SKIN; };
 const SH_CLOTH: C3 = [0.64, 0.66, 0.74]; // torsos: lit side -> far side ~0.65
 const SH_FELT: C3 = [0.62, 0.62, 0.7];
 
@@ -51,10 +51,10 @@ export type Animal = { kind: AnimalKind; fur: string; inner: string };
  *  cabeza ("dedo" y "palma", además, con la mano dibujada), y "cara", "menton", "ojos" y "cruz" llevan la mano a su sitio */
 export type ArmAngles = [number, number, (boolean | "cara" | "menton" | "ojos" | "encima" | "dedo" | "palma" | "cruz" | "punto" | "oreja")?]; // "oreja": palma tapando el oído; "punto": los dos números son x, y del lienzo donde va la mano
 export type ArmPose = { l?: ArmAngles; r?: ArmAngles };
-type P2 = [number, number];
+export type P2 = [number, number];
 
-const rad = (d: number) => (d * Math.PI) / 180;
-const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
+export const rad = (d: number) => (d * Math.PI) / 180;
+export const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
 export const mul = (c: string, m: C3) => {
   const n = parseInt(c.slice(1), 16);
   const ch = (v: number, k: number) => Math.min(255, Math.round(v * k)).toString(16).padStart(2, "0");
@@ -68,12 +68,12 @@ export const mix = (a: string, b: string, t: number) => {
 };
 /** deterministic per-character random in [0, 1) */
 const rnd = (seed: number, k: number) => { const x = Math.sin(seed * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
-const rotPts = (pts: P2[], a: number, cx: number, cy: number): P2[] =>
+export const rotPts = (pts: P2[], a: number, cx: number, cy: number): P2[] =>
   pts.map(([x, y]) => [cx + (x - cx) * Math.cos(a) - (y - cy) * Math.sin(a), cy + (x - cx) * Math.sin(a) + (y - cy) * Math.cos(a)]);
 const rotAbout = (q: P2, a: number, c: P2): P2 => rotPts([q], a, c[0], c[1])[0];
 const lerp2 = (a: P2, b: P2, t: number): P2 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 /** smooth curve from a through (near) k to b, as a polyline */
-const curve = (a: P2, k: P2, b: P2, n = 10): P2[] => {
+export const curve = (a: P2, k: P2, b: P2, n = 10): P2[] => {
   const c: P2 = [2 * k[0] - (a[0] + b[0]) / 2, 2 * k[1] - (a[1] + b[1]) / 2], out: P2[] = [];
   for (let i = 0; i <= n; i++) {
     const t = i / n, s = 1 - t;
@@ -207,7 +207,7 @@ export class Pen {
   }
 }
 
-const ellPts = (cx: number, cy: number, rx: number, ry: number, a0 = 0, a1 = 360, rot = 0, n = 48): P2[] => {
+export const ellPts = (cx: number, cy: number, rx: number, ry: number, a0 = 0, a1 = 360, rot = 0, n = 48): P2[] => {
   const r = rad(rot), pts: P2[] = [];
   for (let i = 0; i <= n; i++) {
     const a = rad(a0 + ((a1 - a0) * i) / n), x = rx * Math.cos(a), y = ry * Math.sin(a);
@@ -216,7 +216,7 @@ const ellPts = (cx: number, cy: number, rx: number, ry: number, a0 = 0, a1 = 360
   return pts;
 };
 
-const rrect = (x0: number, y0: number, x1: number, y1: number, r: number, n = 8): P2[] => {
+export const rrect = (x0: number, y0: number, x1: number, y1: number, r: number, n = 8): P2[] => {
   const pts: P2[] = [];
   for (const [cx, cy, a] of [[x1 - r, y0 + r, -90], [x1 - r, y1 - r, 0], [x0 + r, y1 - r, 90], [x0 + r, y0 + r, 180]])
     for (let i = 0; i <= n; i++) pts.push([cx + r * Math.cos(rad(a + (90 * i) / n)), cy + r * Math.sin(rad(a + (90 * i) / n))]);
@@ -224,7 +224,7 @@ const rrect = (x0: number, y0: number, x1: number, y1: number, r: number, n = 8)
 };
 
 /** tapered stroke, thick end at a: brows, moustache halves */
-const taper = (p: Pen, a: P2, b: P2, wa: number, wb: number, col = INK) => {
+export const taper = (p: Pen, a: P2, b: P2, wa: number, wb: number, col = INK) => {
   const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
   p.poly([[a[0] + nx * wa / 2, a[1] + ny * wa / 2], [b[0] + nx * wb / 2, b[1] + ny * wb / 2],
     [b[0] - nx * wb / 2, b[1] - ny * wb / 2], [a[0] - nx * wa / 2, a[1] - ny * wa / 2]], col, 0);
@@ -234,7 +234,7 @@ const taper = (p: Pen, a: P2, b: P2, wa: number, wb: number, col = INK) => {
 // ---------------- [generador] acabado de la ropa (21-12-2026) ----------------
 // La referencia nunca deja la ropa lisa: se ve el tejido, los pliegues, una cenefa y un hilo de luz junto al contorno.
 /** trazo de pincel: grosor wa al empezar y wb al acabar, siguiendo una curva */
-const pincel = (p: Pen, pts: P2[], wa: number, wb: number, col: string) => {
+export const pincel = (p: Pen, pts: P2[], wa: number, wb: number, col: string) => {
   const n = pts.length, A: P2[] = [], B: P2[] = [];
   pts.forEach((q, i) => {
     const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
@@ -243,9 +243,9 @@ const pincel = (p: Pen, pts: P2[], wa: number, wb: number, col: string) => {
   });
   p.poly([...A, ...B.reverse()], col, 0);
 };
-const conAlfa = (p: Pen, a: number, fn: () => void) => { const g = p.g; g.save(); g.globalAlpha *= a; fn(); g.restore(); };
+export const conAlfa = (p: Pen, a: number, fn: () => void) => { const g = p.g; g.save(); g.globalAlpha *= a; fn(); g.restore(); };
 /** contorno metido h unidades hacia dentro (contornos en el sentido del reloj) */
-const dentro = (pts: P2[], h: number): P2[] => {
+export const dentro = (pts: P2[], h: number): P2[] => {
   const n = pts.length;
   return pts.map((q, i) => {
     const a = pts[(i + n - 1) % n], b = pts[(i + 1) % n], nx = b[1] - a[1], ny = a[0] - b[0], l = Math.hypot(nx, ny) || 1;
@@ -253,7 +253,7 @@ const dentro = (pts: P2[], h: number): P2[] => {
   });
 };
 /** hilo de luz por dentro del contorno en el lado iluminado y un rebote cálido, más corto, abajo en el contrario */
-const canto = (p: Pen, pts: P2[], col: string, light: number, u: number, h = 5.6) => {
+export const canto = (p: Pen, pts: P2[], col: string, light: number, u: number, h = 5.6) => {
   const n = pts.length, inn = dentro(pts, h * u);
   let cx = 0, cy = 0;
   for (const [x, y] of pts) { cx += x / n; cy += y / n; }
@@ -810,7 +810,7 @@ const snoutOn = (p: Pen, o: Outfit, cx: number, cy: number, W: number, facing: n
 
 /** gafas (o gafas de sol rellenas) sobre los ojos de la skill */
 /** [generador] sudor de verdad: gotas que brotan en la frente y las sienes, resbalan por la cara y caen de la barbilla */
-const sweatOn = (p: Pen, cx: number, cy: number, W: number, hb: number, t: number, side: boolean) => {
+export const sweatOn = (p: Pen, cx: number, cy: number, W: number, hb: number, t: number, side: boolean) => {
   // x0,y0 → x1,y1 (en medias cabezas), segundos por gota, retraso y tamaño
   const D: [number, number, number, number, number, number, number][] = side
     ? [[0.02, -0.3, -0.05, 0.62, 0.95, 0, 1], [-0.3, -0.12, -0.24, 0.78, 1.15, 0.22, 0.85], [0.34, -0.36, 0.3, 0.12, 0.8, 0.4, 0.7]]
@@ -1201,7 +1201,7 @@ export function lienzoMonaLisa(): HTMLCanvasElement {
 
 // ---------------- [generador] vestuario del vídeo de Mozart (22-12-2026) ----------------
 /** curva suave (Catmull-Rom) que pasa por los puntos */
-const suave = (pts: P2[], cerrada = true, n = 8): P2[] => {
+export const suave = (pts: P2[], cerrada = true, n = 8): P2[] => {
   const out: P2[] = [], N = pts.length, m = cerrada ? N : N - 1;
   for (let i = 0; i < m; i++) {
     const p1 = pts[i], p2 = pts[(i + 1) % N], p0 = cerrada || i > 0 ? pts[(i - 1 + N) % N] : p1, p3 = cerrada || i + 2 < N ? pts[(i + 2) % N] : p2;

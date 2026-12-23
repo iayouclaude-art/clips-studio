@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import { Pen, fxShadow, fxContact } from "./toon";
 import { NOINK } from "./ink";
-import { cardShade, blobMaterial, CARD_K, PADX, PADY, CARD_W, CARD_H } from "./cardshade";
+import { cardShade, blobMaterial, CARD_K, PADX, PADY, PADW, CARD_W, CARD_WW, CARD_H } from "./cardshade";
 
 /** [generador] dónde queda la cara en la tarjeta: centro y medios lados en metros, con el origen entre los pies */
 type Cara = [number, number, number, number] | null;
@@ -54,15 +54,23 @@ const blank = (() => { const c = document.createElement("canvas"); c.width = c.h
 export const SU = 0.00216; // metres per design unit: 1000 units = 2.16 m
 /** tarjeta de un personaje: dibujo de 600 x 1000 (pies en y = 975) con margen a los lados y por arriba (cardshade.ts) */
 export const BODY = (() => { const g = new THREE.PlaneGeometry(CARD_W * SU, CARD_H * SU); g.translate(0, (975 - (1000 - PADY) / 2) * SU, 0); return g; })();
+/** [generador] la de dos luchadores juntos: el mismo alto y casi el doble de ancho */
+export const DOBLE = (() => { const g = new THREE.PlaneGeometry(CARD_WW * SU, CARD_H * SU); g.translate(0, (975 - (1000 - PADY) / 2) * SU, 0); return g; })();
 /** pide el dibujo de un personaje al tamaño de `tier`, con su margen */
-export const pideTarjeta = (pool: Pool, key: string, [w, h, k]: [number, number, number], draw: (p: Pen) => void) =>
-  pool.req(key, Math.round(w + 2 * PADX * k), Math.round(h + PADY * k), k, draw, PADX * k, PADY * k);
+export const pideTarjeta = (pool: Pool, key: string, [w, h, k]: [number, number, number], draw: (p: Pen) => void, ancha = false) =>
+  pool.req(key, Math.round(w + 2 * (ancha ? PADW : PADX) * k), Math.round(h + PADY * k), k, draw, (ancha ? PADW : PADX) * k, PADY * k);
 /** wide cards (horses, elephants, chariots): 2000 x 1400 design, ground at y = 1375 */
 export const WIDE = (() => { const g = new THREE.PlaneGeometry(2000 * SU, 1400 * SU); g.translate(0, (1375 - 700) * SU, 0); return g; })();
 const CARD = new THREE.PlaneGeometry(1, 1);
 
 export class Actor {
-  mesh: THREE.Mesh; mat: THREE.MeshLambertMaterial; r: Req | null = null;
+  mesh: THREE.Mesh; mat: THREE.MeshLambertMaterial; matW: THREE.MeshLambertMaterial | null = null; r: Req | null = null;
+  /** tarjeta normal o ancha (dos luchadores en un dibujo) */
+  ancha(si: boolean) {
+    if (si) this.matW ??= cardShade(new THREE.MeshLambertMaterial({ map: blank, alphaTest: 0.5, side: THREE.DoubleSide }), true);
+    this.mesh.geometry = si ? DOBLE : BODY;
+    this.mesh.material = si ? this.matW! : this.mat;
+  }
   constructor(parent: THREE.Object3D) {
     this.mat = cardShade(new THREE.MeshLambertMaterial({ map: blank, alphaTest: 0.5, side: THREE.DoubleSide }));
     this.mesh = new THREE.Mesh(BODY, this.mat);
@@ -71,7 +79,7 @@ export class Actor {
     this.mesh.rotation.order = "YXZ"; this.mesh.renderOrder = 1; this.mesh.layers.set(NOINK);
     parent.add(this.mesh);
   }
-  bind() { const t = this.r?.tex; if (t) this.mat.map = t; }
+  bind() { const t = this.r?.tex; if (t) (this.mesh.material as THREE.MeshLambertMaterial).map = t; }
 }
 export class Fx {
   mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; soft: THREE.MeshBasicMaterial; tapa: THREE.MeshBasicMaterial; blob: THREE.MeshBasicMaterial; r: Req | null = null;

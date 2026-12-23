@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { Pen } from './skill/toon';
 import { SU } from './skill/troop';
 import { NOINK } from './skill/ink';
-import { CARD_H, CARD_W, PADX, PADY } from './skill/cardshade';
+import { CARD_H, CARD_W, CARD_WW, PADW, PADX, PADY } from './skill/cardshade';
 
 export interface Tarjeta {
   key: string;
@@ -20,6 +20,8 @@ export interface Tarjeta {
   escala?: number;
   /** va de la mano de otro: entre ellos las manos se tocan a propósito */
   deLaMano?: boolean;
+  /** dos luchadores en un solo dibujo, con el lienzo casi el doble de ancho */
+  ancha?: boolean;
 }
 export interface Choque {
   toma: string;
@@ -35,9 +37,10 @@ export interface Choque {
 
 const ESC = 0.5;
 // el lienzo de la máscara lleva el mismo margen que las tarjetas (cardshade.ts); (OX, OY) = los pies dentro de él
-const MW = CARD_W * ESC;
+const MWM = CARD_WW * ESC; // el lienzo de medir vale para las dos anchuras
+const ancho = (t: Tarjeta) => (t.ancha ? CARD_WW : CARD_W) * ESC;
+const centro = (t: Tarjeta) => 300 + (t.ancha ? PADW : PADX);
 const MH = CARD_H * ESC;
-const OX = 300 + PADX;
 const OY = 975 + PADY;
 /** debajo de esta altura son los pies en el suelo, no un choque */
 const PIES = 0.09;
@@ -83,18 +86,20 @@ export class Choques {
 
   constructor() {
     const c = document.createElement('canvas');
-    c.width = MW;
+    c.width = MWM;
     c.height = MH;
     this.g = c.getContext('2d', { willReadFrequently: true })!;
   }
 
   private mascara(t: Tarjeta): Uint8Array {
+    const MW = ancho(t);
+    const OX = centro(t);
     let m = this.mascaras.get(t.key);
     if (!m) {
       const g = this.g;
       g.setTransform(1, 0, 0, 1, 0, 0);
-      g.clearRect(0, 0, MW, MH);
-      g.setTransform(ESC, 0, 0, ESC, PADX * ESC, PADY * ESC);
+      g.clearRect(0, 0, MWM, MH);
+      g.setTransform(ESC, 0, 0, ESC, (OX - 300) * ESC, PADY * ESC);
       const pen = new Pen(g);
       t.draw(pen);
       const c = pen.cara;
@@ -157,6 +162,8 @@ export class Choques {
       return { t, ks, M, inv: M.clone().invert(), c: new THREE.Vector3(t.x, t.y + 0.95 * ks, t.z) };
     });
     for (const { t, ks, inv, c } of T) {
+      const MW = ancho(t);
+      const OX = centro(t);
       const mk = this.mascara(t);
       const dentro = (x: number, y: number) => {
         const u = Math.round((x / SU + OX) * ESC);
@@ -211,7 +218,7 @@ export class Choques {
       }
       const suma = new Map<string, { cm: number; y: number }>();
       for (const p of piezas) {
-        if (p.c.distanceTo(c) > p.r + 1.15 * ks) continue;
+        if (p.c.distanceTo(c) > p.r + (t.ancha ? 1.95 : 1.15) * ks) continue;
         const A = new THREE.Matrix4().multiplyMatrices(inv, p.m.matrixWorld).elements;
         const pos = p.m.geometry.attributes.position;
         const n = pos.count;
@@ -281,6 +288,7 @@ export class Choques {
         if (Math.hypot(a.t.x - b.t.x, a.t.z - b.t.z) > 1.4) continue;
         const ma = this.mascara(a.t);
         const mb = this.mascara(b.t);
+        const [MW, OX, WB, OB] = [ancho(a.t), centro(a.t), ancho(b.t), centro(b.t)];
         const AB = new THREE.Matrix4().multiplyMatrices(b.inv, a.M).elements;
         let px = 0;
         for (let v = 0; v < MH; v += 5) {
@@ -292,9 +300,9 @@ export class Choques {
             if (Math.abs(AB[2] * x + AB[6] * y + AB[14]) > 0.05) continue;
             const X = AB[0] * x + AB[4] * y + AB[12];
             const Y = AB[1] * x + AB[5] * y + AB[13];
-            const U = Math.round((X / SU + OX) * ESC);
+            const U = Math.round((X / SU + OB) * ESC);
             const V = Math.round((OY - Y / SU) * ESC);
-            if (U >= 0 && U < MW && V >= 0 && V < MH && mb[V * MW + U]) px++;
+            if (U >= 0 && U < WB && V >= 0 && V < MH && mb[V * WB + U]) px++;
           }
         }
         if (px > 6) this.lista.push({ toma, f, personaje: quien(a.t), objeto: `personaje:${quien(b.t)}`, cm: px, alto: 1 });
@@ -328,7 +336,8 @@ export class Choques {
         const b = P.clone().applyMatrix4(o.inv);
         const k = a.z / (a.z - b.z);
         if (!(k > 0 && k < 1)) continue;
-        const u = Math.round(((a.x + (b.x - a.x) * k) / SU + OX) * ESC);
+        const MW = ancho(o.t);
+        const u = Math.round(((a.x + (b.x - a.x) * k) / SU + centro(o.t)) * ESC);
         const v = Math.round((OY - (a.y + (b.y - a.y) * k) / SU) * ESC);
         const mk = this.mascara(o.t);
         if (u >= 0 && u < MW && v >= 0 && v < MH && mk[v * MW + u]) {

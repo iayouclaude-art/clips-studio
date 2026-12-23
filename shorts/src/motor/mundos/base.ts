@@ -3,7 +3,7 @@
 // y nieve. Cada lugar (lugares.ts) añade su geometría en `root`; los personajes van en `cast`.
 import * as THREE from 'three';
 import { NOINK } from '../skill/ink';
-import { CHAR, TONE, untone } from '../skill/shade';
+import { CHAR, FOCOS, N_FOCOS, TONE, untone } from '../skill/shade';
 import { cloudHD } from '../skill/paint';
 import { CLOUDS, PRESETS, SKIES, type Luz } from '../luz';
 import type { Clima } from '../tipos';
@@ -46,6 +46,44 @@ void main() {
   gl_FragColor = vec4(c, vA * (1.0 - r * r));
 }`;
 
+/** charco de luz (skill/shade.ts): foco de cono si lleva `a` (adónde apunta) y `abre` (grados, medio cono); sin ellos, bombilla */
+export interface Foco {
+  p: [number, number, number];
+  /** hasta dónde llega (m) */
+  r: number;
+  a?: [number, number, number];
+  abre?: number;
+  /** cuánto del cono es borde suave (0..1) */
+  borde?: number;
+  color: string;
+  k: number;
+}
+const auxC = new THREE.Color();
+/** escribe los focos de un lugar en los uniformes de los materiales; `mundo` y `figuras`: cuánta luz queda fuera de ellos */
+export function ponerFocos(L: Foco[], mundo = 1, figuras = 1) {
+  FOCOS.uBase.value = mundo;
+  FOCOS.uCharBase.value = figuras;
+  for (let i = 0; i < N_FOCOS; i++) {
+    const f = L[i];
+    const C = FOCOS.uFocoC.value[i];
+    if (!f || f.k <= 0) {
+      C.set(0, 0, 0, 0);
+      continue;
+    }
+    FOCOS.uFocoP.value[i].set(f.p[0], f.p[1], f.p[2], f.r);
+    const D = FOCOS.uFocoD.value[i];
+    let dentro = 0;
+    if (f.a) {
+      const d = new THREE.Vector3(f.a[0] - f.p[0], f.a[1] - f.p[1], f.a[2] - f.p[2]).normalize();
+      const ab = THREE.MathUtils.degToRad(f.abre ?? 25);
+      D.set(d.x, d.y, d.z, Math.cos(ab));
+      dentro = Math.cos(ab * (1 - (f.borde ?? 0.35)));
+    } else D.set(0, -1, 0, -2);
+    auxC.set(f.color);
+    C.set(auxC.r * f.k, auxC.g * f.k, auxC.b * f.k, dentro);
+  }
+}
+
 export interface OpcMundo {
   /** interior: sin cielo ni nubes */
   interior?: boolean;
@@ -71,6 +109,9 @@ export class Mundo {
   private fog = new THREE.Fog('#b8d0ec', 25, 300);
   /** se llama en cada cuadro con el tiempo del mundo (agua, banderas, aspas…) */
   anim: ((t: number, cam: THREE.PerspectiveCamera) => void)[] = [];
+  /** charcos de luz del lugar (hasta 6) y cuánta luz queda fuera de ellos: 1 = la de siempre */
+  focos: Foco[] = [];
+  base = { mundo: 1, figuras: 1 };
 
   constructor(readonly opc: OpcMundo = {}) {
     const S = this.scene;
@@ -239,6 +280,7 @@ export class Mundo {
     }
     ponerAgua(luz, t);
     for (const a of this.anim) a(t, cam);
+    ponerFocos(this.focos, this.base.mundo, this.base.figuras);
   }
 
   dispose() {

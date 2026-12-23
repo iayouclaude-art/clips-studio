@@ -3,6 +3,8 @@
 // de una idea; la app lo guarda como JSON y el render de PC (pc/) lee el mismo archivo.
 import type { Build, Expr, Outfit } from './skill/toon';
 import type { Rasgos } from './reparto';
+import type { Sumo } from './skill/sumo';
+import type { SumoToma } from './sumo';
 
 export type V3 = [number, number, number];
 
@@ -55,6 +57,8 @@ export interface Personaje {
   papel: string;
   /** rasgos en palabras sencillas (para editar la ficha); el vestuario sale de aquí */
   rasgos?: Rasgos;
+  /** luchador de sumo: colores de la faja y señas; se dibuja con skill/sumo.ts en vez del cuerpo de siempre */
+  sumo?: Sumo;
 }
 
 export interface ActorToma {
@@ -109,6 +113,8 @@ export interface ActorToma {
   aura?: number;
   /** cómo se reparte el camino al moverse: 'frena' llega y se queda (fracción de la toma en que ya ha llegado) */
   llega?: number;
+  /** luchador de sumo: qué hace (agarrado al otro, volando, dándose la mano…) y sus llaves de postura */
+  sumo?: SumoToma;
   /** objeto en las manos: un cuadro delante del pecho o escondido bajo la ropa ('nada' lo suelta en un cambio) */
   lleva?: Lleva;
 }

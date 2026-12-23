@@ -17,7 +17,7 @@ import { camAt, insertoEn, velPantalla } from './camara';
 import { EscenaInserto } from './insertos';
 import { GRADE_OF, PRESETS, luzDe, solDeToma, type Luz } from './luz';
 import { crearMundo } from './mundos/lugares';
-import type { Mundo } from './mundos/base';
+import { ponerFocos, type Mundo } from './mundos/base';
 import { parpadeo, parpadeoCara, poseDe, SE_MUEVE, SIN_CONTACTO } from './poses';
 import { dibujoGlobo } from './globos';
 import type { ActorToma, Efecto, Inserto, Personaje, Proyecto, Toma } from './tipos';
@@ -38,6 +38,7 @@ import { Choques } from './choques';
 export { ESTATURA } from './reparto';
 import { ESTATURA } from './reparto';
 import { cerdoLado, perroLado, poseCerdo, posePerro } from './animales';
+import { caraEn, dibujarSumo } from './sumo';
 
 const hash = (s: string) => {
   let h = 2166136261;
@@ -478,6 +479,7 @@ export class Motor {
 
   /** plano detalle: el objeto con su texto en su propio escenario, con la misma cadena de la skill */
   private dibujarInserto(t: Toma, ins: Inserto, f: number, fc: number) {
+    ponerFocos([]); // los charcos de luz son del lugar, no del plano detalle
     const st = (this.inserto ??= new EscenaInserto());
     st.preparar(ins, f, t.hora);
     const cam = this.cam;
@@ -536,7 +538,7 @@ export class Motor {
     cam.getWorldDirection(fwd);
     const light = light2D(sun, right);
     const st: Stage = { places: [], fx: [] };
-    type Puesto = { key: string; draw: (pen: Pen) => void; x: number; y: number; z: number; mirror: boolean; roll: number; size: [number, number, number]; escala?: number; deLaMano?: boolean };
+    type Puesto = { key: string; draw: (pen: Pen) => void; x: number; y: number; z: number; mirror: boolean; roll: number; size: [number, number, number]; escala?: number; deLaMano?: boolean; ancha?: boolean };
     const puestos: Puesto[] = [];
     const dur = Math.max(1, t.b - t.a);
     const cm = camAt(t, Math.round((t.a + t.b) / 2));
@@ -613,6 +615,31 @@ export class Motor {
         continue;
       }
       const habla = this.hablaEn(p, a, f, semilla);
+      // luchador de sumo (sumo.ts): solo, agarrado a otro en una tarjeta ancha, o de espaldas en la bañera
+      if (ficha.p.sumo) {
+        const otro = a.sumo?.con ? this.fichas.get(a.sumo.con) : undefined;
+        const ks = a.escala ?? 1.14;
+        const dc = cam.position.distanceTo(new THREE.Vector3(x, suelo + 1.3 * ks, z));
+        const c1 = caraEn(a.expr, a.mira, a.cambios, f);
+        const c2 = caraEn(a.sumo?.exprCon ?? 'neutral', a.sumo?.miraCon ?? 0, a.sumo?.cambiosCon, f);
+        const guino = (n: number, caras: number[]) => (dc < 25 ? parpadeoCara(f, n, caras) : 0);
+        const dib = dibujarSumo({
+          s: a.sumo ?? {}, S: ficha.p.sumo, S2: otro?.p.sumo ?? null, f, fps, semilla: a.semilla ?? ficha.p.sumo.cabeza ?? semilla, semilla2: otro?.p.sumo?.cabeza ?? otro?.semilla ?? 5, light,
+          a: { expr: c1.expr, mira: c1.mira, blink: guino(semilla * 13 + ficha.n * 7, c1.caras), talk: habla },
+          b: { expr: c2.expr, mira: c2.mira, blink: guino((otro?.semilla ?? 5) * 13 + (otro?.n ?? 1) * 7, c2.caras), talk: 0 },
+        });
+        // gira alrededor de la barriga, no de los pies: volando daba la vuelta como una puerta
+        const pv = 0.92 * ks;
+        const [sg, cg] = [Math.sin(dib.roll), Math.cos(dib.roll)];
+        const y = suelo + dib.alza + pv * (1 - cg);
+        puestos.push({ key: `Z|${a.personaje}#${otro ? otro.p.id : ''}|${dib.key}`, draw: dib.draw, x: x - right.x * sg * pv, y, z: z - right.z * sg * pv, mirror: false, roll: dib.roll, size: tier(dc / ks), escala: ks, ancha: dib.ancha });
+        donde.set(a.personaje, { x, z, y: suelo + dib.alza, alto: 1.9 * ks });
+        if (dib.alza < 0.5 && a.sumo?.modo !== 'espalda' && dc < 60) {
+          const k = Math.max(0, 1 - dib.alza * 2);
+          for (const s of dib.ancha ? [-1, 1] : [0]) blob(st, sun, x + right.x * s * 0.62 * ks, suelo, z + right.z * s * 0.62 * ks, 1.95 * ks, k, false);
+        }
+        continue;
+      }
       // cambios de cara y gesto en su palabra (de golpe, como la referencia); el gesto nuevo arranca de cero
       let accion = a.accion;
       let expr = a.expr;
@@ -763,7 +790,8 @@ export class Motor {
     puestos.forEach((pl, i) => {
       while (esc.actores.length <= i) esc.actores.push(new Actor(M.cast));
       const c = esc.actores[i];
-      c.r = pideTarjeta(pool, pl.key, pl.size, pl.draw);
+      c.ancha(!!pl.ancha);
+      c.r = pideTarjeta(pool, pl.key, pl.size, pl.draw, !!pl.ancha);
       c.mesh.visible = true;
       c.mesh.castShadow = L.actorShadow !== false;
       c.mesh.position.set(pl.x, pl.y, pl.z);

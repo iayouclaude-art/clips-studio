@@ -16,6 +16,32 @@ export const CHAR = {
   uBodyGrad: { value: 0.2 }, uSideTint: { value: new THREE.Vector3(0.92, 0.9, 0.96) },
 };
 
+/** [generador] focos (charcos de luz): cada lugar los declara en `Mundo.focos` y se escriben en cada cuadro. Sin focos y con
+ *  uBase = 1 todo queda como antes. P = posición y alcance (m); D = hacia dónde apunta y coseno del borde de fuera (menos de
+ *  -1.5 = bombilla, alumbra en redondo); C = color por fuerza y coseno del borde de dentro. */
+export const N_FOCOS = 6;
+const v4 = () => Array.from({ length: N_FOCOS }, () => new THREE.Vector4());
+export const FOCOS = { uFocoP: { value: v4() }, uFocoD: { value: v4() }, uFocoC: { value: v4() }, uBase: { value: 1 }, uCharBase: { value: 1 } };
+export const FOCOS_DECL = `uniform vec4 uFocoP[${N_FOCOS}]; uniform vec4 uFocoD[${N_FOCOS}]; uniform vec4 uFocoC[${N_FOCOS}]; uniform float uBase; uniform float uCharBase;
+vec3 focosEn( vec3 wp, vec3 wn, float plano ) {
+  vec3 s = vec3( 0.0 );
+  for ( int i = 0; i < ${N_FOCOS}; i ++ ) {
+    vec4 c = uFocoC[ i ];
+    if ( c.r + c.g + c.b <= 0.0 ) continue;
+    vec3 L = uFocoP[ i ].xyz - wp;
+    float d = length( L );
+    L /= max( d, 1e-3 );
+    float at = clamp( 1.0 - ( d * d ) / ( uFocoP[ i ].w * uFocoP[ i ].w ), 0.0, 1.0 );
+    float co = uFocoD[ i ].w < -1.5 ? 1.0 : smoothstep( uFocoD[ i ].w, c.w, dot( - L, uFocoD[ i ].xyz ) );
+    float nl = mix( mix( 0.3, 1.0, smoothstep( -0.05, 0.42, dot( wn, L ) ) ), 1.0, plano );  // dos tonos, como el sol
+    s += c.rgb * ( at * at * co * nl );
+  }
+  return s;
+}
+/** punto del mundo de un fragmento (vViewPosition va de la superficie a la cámara, en el espacio de la cámara) */
+vec3 aMundo( vec3 v ) { return transpose( mat3( viewMatrix ) ) * v; }
+`;
+
 // directional light 0 = the sun = the only shadow caster (three sorts shadow-casting lights first). Only the
 // UNROLLED index 0 compiles the shadow block, so sunVis is written once.
 export const LFB = THREE.ShaderChunk.lights_fragment_begin
@@ -35,24 +61,25 @@ const TWO_TONE = /* glsl */ `
   vec3 lit = uLitCol * mix( 1.0, ndl, uLambert );                             // keep some cosine modelling
   float facing = max( dot( geometryNormal, geometryViewDir ), 0.0 );        // 1 = faces the lens
   vec3 alb = max( mix( vec3( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) ), diffuseColor.rgb, uSat ), 0.0 );
-  reflectedLight.directDiffuse = alb * ( mix( uShadeCol, lit, sunTerm ) * skyK + uBounce * facing * clamp( 1.0 - dot( geometryNormal, upV ), 0.0, 1.0 ) * ( 1.0 - sunTerm ) )
-    + uShadeLift * LIFT_K * ( 1.0 - sunTerm );
+  reflectedLight.directDiffuse = alb * ( ( mix( uShadeCol, lit, sunTerm ) * skyK + uBounce * facing * clamp( 1.0 - dot( geometryNormal, upV ), 0.0, 1.0 ) * ( 1.0 - sunTerm ) ) * uBase
+    + focosEn( cameraPosition - aMundo( vViewPosition ), aMundo( geometryNormal ), 0.0 ) )
+    + uShadeLift * LIFT_K * ( 1.0 - sunTerm ) * uBase;
   reflectedLight.indirectDiffuse = vec3( 0.0 );                               // hemisphere/fill no longer used here
 }
 #endif
 `;
-const DECL = "#include <common>\nuniform vec3 uLitCol; uniform vec3 uShadeCol; uniform vec3 uShadeLift; uniform float uLambert; uniform float uSideK; uniform float uTerm; uniform vec3 uBounce; uniform float uSat;";
+const DECL = "#include <common>\nuniform vec3 uLitCol; uniform vec3 uShadeCol; uniform vec3 uShadeLift; uniform float uLambert; uniform float uSideK; uniform float uTerm; uniform vec3 uBounce; uniform float uSat;\n" + FOCOS_DECL;
 
 /** Lambert (or Phong: its specular term is kept, masked by the shadow) -> two-tone. Call once per material. */
 export function twoTone<T extends THREE.MeshLambertMaterial | THREE.MeshPhongMaterial>(m: T, liftK = 1): T {
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, TONE);
+    Object.assign(sh.uniforms, TONE, FOCOS);
     sh.fragmentShader = sh.fragmentShader
       .replace("#include <common>", DECL + `\n#define LIFT_K ${liftK.toFixed(3)}`)
       .replace("#include <lights_fragment_begin>", "float sunVis = 1.0;\n" + LFB)
       .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\n" + TWO_TONE);
   };
-  m.customProgramCacheKey = () => "twoTone5_" + liftK.toFixed(3);
+  m.customProgramCacheKey = () => "twoTone6_" + liftK.toFixed(3);
   return m;
 }
 

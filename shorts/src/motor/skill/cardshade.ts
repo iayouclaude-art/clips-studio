@@ -7,7 +7,7 @@
 // preset gradient, and the preset tint (measured on WHITE heads) is applied at TINT_K so peach skin stays clean
 // (lighting.md 9.1 note: golden ~[1, .88, .76], day ~[1, .97, .96] for peach skin).
 import * as THREE from "three";
-import { LFB, CHAR } from "./shade";
+import { LFB, CHAR, FOCOS, FOCOS_DECL } from "./shade";
 
 export const GRAD_K = 5.5;   // head: preset charGrad x5.5, capped at .4 linear: ~14 % on screen after the grade /
                              // tone-map highlight roll-off (faces sit at ~.96 there; review round 2)
@@ -18,6 +18,8 @@ export const TINT_K = 0.55;
  *  un mazo, los brazos abiertos al bailar) salía cortado en línea recta por el borde (22-12-2026) */
 export const PADX = 140, PADY = 120;
 export const CARD_W = 600 + 2 * PADX, CARD_H = 1000 + PADY;
+/** [generador] tarjeta ancha: dos luchadores agarrados o dándose la mano en un solo dibujo (los brazos se cruzan bien) */
+export const PADW = 520, CARD_WW = 600 + 2 * PADW;
 
 // Card zones in UV (v = 1 at the top of the 600 x 1000 design card): adult chin at y ~420 -> v .58, head centre
 // y ~309 -> v .69, head half height ~111 -> .11. Head half width ~118 units -> .2 of the card, torso ~89 -> .15.
@@ -41,6 +43,8 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
   float top = 1.0 + 0.05 * clamp( ( cUv.y - 0.69 ) / 0.11, -1.0, 1.0 ) * clamp( dot( sunV, upV ) * 2.0, 0.0, 1.0 ) * head;
   float lift = 1.0 + 0.04 * smoothstep( 0.0, 0.9, t );
   outgoingLight *= mix( uCharShade, 1.0, sunVis ) * ( 1.0 - g * dark ) * sideK * top * lift * uGain;
+  // charcos de luz: fuera de ellos la figura baja a uCharBase y dentro sube hasta su color, teñida por el foco
+  outgoingLight *= min( vec3( uCharBase ) + focosEn( cameraPosition - aMundo( vViewPosition ), vec3( 0.0, 1.0, 0.0 ), 1.0 ), vec3( 1.12 ) );
   #ifdef USE_MAP
   {
     // INNER warm rim, golden only: the outermost ~2 px (at 1080 wide) of the HEAD skin / TORSO silhouette on the
@@ -65,22 +69,26 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
 #endif
 `;
 
+// en la tarjeta ancha el degradado lateral no vale (hay dos cuerpos): se queda en el centro, sin lado oscuro
+const ANCHA = CARD.replace("float t = uu * side;", "float t = 0.0 * uu * side;").replace(`${CARD_W.toFixed(1)} - ${PADX.toFixed(1)}`, `${CARD_WW.toFixed(1)} - ${PADW.toFixed(1)}`);
+if (ANCHA === CARD) throw new Error("cardshade.ts: la tarjeta ancha no encuentra su línea");
+
 const DECL = "#include <common>\nuniform vec3 uCharTint; uniform float uCharShade; uniform float uGrad; uniform float uBodyGrad; uniform vec3 uSideTint;"
-  + " uniform float uGradK; uniform float uGradKB; uniform float uTintK; uniform float uNorm; uniform float uGain; uniform float uPx;";
+  + " uniform float uGradK; uniform float uGradKB; uniform float uTintK; uniform float uNorm; uniform float uGain; uniform float uPx;\n" + FOCOS_DECL;
 /** card-only constants (not per light): gradient share, tint share, overall gain (calibrated: faces ~.93 V) */
 export const CARD_K = { uGradK: { value: GRAD_K }, uGradKB: { value: GRAD_KB }, uTintK: { value: TINT_K }, uNorm: { value: 0.7 }, uGain: { value: 1.03 }, uPx: { value: 0.5 } }; // uPx = render height / 1920 (set per draw in cast.ts)
 
 /** MeshLambertMaterial -> lit card: no emissive, scene tint, bright floor, side gradient toward the sun. */
-export function cardShade(m: THREE.MeshLambertMaterial) {
+export function cardShade(m: THREE.MeshLambertMaterial, ancha = false) {
   m.emissive.set(0x000000); m.emissiveIntensity = 0; m.emissiveMap = null;
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, CHAR, CARD_K);
+    Object.assign(sh.uniforms, CHAR, CARD_K, FOCOS);
     sh.fragmentShader = sh.fragmentShader
       .replace("#include <common>", DECL)
       .replace("#include <lights_fragment_begin>", "float sunVis = 1.0;\n" + LFB)
-      .replace("vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;", CARD);
+      .replace("vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;", ancha ? ANCHA : CARD);
   };
-  m.customProgramCacheKey = () => "card10";
+  m.customProgramCacheKey = () => (ancha ? "card11w" : "card11");
   return m;
 }
 
