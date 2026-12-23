@@ -469,7 +469,23 @@ const brazoGordo = (p: Pen, S: P2, E: P2, H: P2, ws: number[], col: string, ligh
     for (const [q, al] of [[8, 0.2], [16, 0.22], [25, 0.26], [35, 0.32]] as P2[])
       sombraBorde(p, cont, tapado.map((x) => !x), (i) => { const k = cu ? clamp((ts[i] - 0.1) / 0.42, 0, 1) : 1; return q * k * k * (3 - 2 * k); }, light, rgba(som, al));
   });
-  tintaVisible(p, cont, cont.map(([x, y], i) => {
+  // con el codo doblado y la mano cerca de la esquina, la raya de arriba del antebrazo quedaba en un bigote: entra en el brazo
+  const linea = cont.slice();
+  const sigue = new Set<number>();
+  if (X && plegado) {
+    const iX = cont.indexOf(X);
+    const q = interior(iX + 1) && ts[Math.min(cont.length - 1, iX + 1)] < kX ? 1 : -1; // hacia el hombro
+    const [ux, uy] = uni(cont[iX - 4 * q] ?? H, X);
+    const falta = Math.min(clamp(168 - Math.hypot(X[0] - H[0], X[1] - H[1]), 0, 96), aX - 20); // sin llegar a la raya del cuerpo
+    if (falta > 12) for (let k = 1; k <= 7; k++) {
+      const j = iX + q * k;
+      if (j < 0 || j >= cont.length || !interior(j)) break;
+      linea[j] = [X[0] + (ux * falta * k) / 7, X[1] + (uy * falta * k) / 7];
+      sigue.add(j);
+    }
+  }
+  tintaVisible(p, linea, linea.map(([x, y], i) => {
+    if (sigue.has(i)) return true;
     if (tapado[i]) return false;
     // la esquina cae casi en la raya del cuerpo: la del antebrazo acaba ahí (asomaba un muñón con la punta redonda)
     if (plegado && aX < 32 && interior(i) && caeEn(cu!, x, y) && Math.hypot(x - X![0], y - X![1]) < 70) return false;
@@ -486,12 +502,7 @@ const brazoGordo = (p: Pen, S: P2, E: P2, H: P2, ws: number[], col: string, ligh
     const cerca = o.cara ? 62 : 105;
     tintaVisible(p, cu, cu.map(([x, y]) => Math.hypot(x - S[0], y - S[1]) < cerca && (!caeEn(cont, x, y) || lejos(cont, x, y) < 2.5)), ow, light, () => 2);
   }
-  // pliegue del codo
-  if (X && cosb < 0.5 && !plegado) {
-    const [ex, ey, l] = uni(X, E);
-    const q = Math.min(20, l * 0.4) * clamp((0.5 - cosb) / 0.4, 0, 1);
-    if (q > 5 && Math.hypot(X[0] - H[0], X[1] - H[1]) > 62) pincel(p, [X, [X[0] + ex * q * 0.5, X[1] + ey * q * 0.5], [X[0] + ex * q, X[1] + ey * q]], ow * 0.8, ow * 0.12, INK);
-  }
+  // el pliegue del codo no se dibuja: con la esquina limpia basta (de cerca la raya suelta parecía una espina)
   return f;
 };
 /** codo de un brazo de dos tramos iguales que va de S a H */
@@ -661,7 +672,9 @@ const faja = (p: Pen, S: Sumo, cx: number, yb: number, a: number, u: number, lig
   for (let i = -4; i <= 4; i++) {
     const x = cx + i * 0.092 * a;
     const v = 6 * Math.sin(t * 3.1 + i * 0.7);
-    p.band([[x, yb + 26 * u * 0.4], [x + i * 1.2 + v * 0.4, yb + 62 * u * 0.62], [x + i * 2.4 + v, yb + 0.5 * a + 38 * u * 0.6]], i % 2 ? fl : shade(fl, 0.84), 4.6 * u, 1.3 * u, 'round');
+    const y2 = yb + 0.5 * a + 38 * u * 0.6;
+    const toca = clamp((y2 - 956) / 60, 0, 1); // los que tocan el suelo se abren hacia los lados
+    p.band([[x, yb + 26 * u * 0.4], [x + i * 1.2 + v * 0.4, Math.min(yb + 62 * u * 0.62, 940)], [x + i * (2.4 + 5 * toca) + v * (1 - toca), Math.min(y2, 956 + 4 * (i & 1))]], i % 2 ? fl : shade(fl, 0.84), 4.6 * u, 1.3 * u, 'round');
   }
   p.clip(cuerpo, () => {
     p.band(arco(0), col, 30 * u, 2.2 * u);
@@ -809,7 +822,7 @@ export function luchadorFrente(p: Pen, S: Sumo, o: OpcSumo) {
     }
     if (v) {
       k = [cx + s * (150 + 50 * v), cad + 92 - 20 * v];
-      f = [cx + s * (180 + 90 * v), cad + 186 - 34 * v + 10 * Math.sin(t * 19 + s)];
+      f = [cx + s * (180 + 90 * v), Math.min(cad + 186 - 34 * v, 878) + 9 * Math.sin(t * 19 + s)];
     }
     // en cuclillas la rodilla se cierra: muslo delante, espinilla detrás
     if (cierra(h, k, f, 0.86)) doblado(p, h, k, f, [94, 92, 74, 58, 47], skin, light, ow, { punta: 0.25, encima: 'a' });
@@ -904,6 +917,10 @@ export function luchadorFrente(p: Pen, S: Sumo, o: OpcSumo) {
     const t0 = mix(INK, skin, 0.12);
     const fx = facing * 16;
     const delante = brazos.filter((q) => q.b.capa !== 'atras').map((q) => formaBrazo(q.S, codoDe(q.S, q.H, 138, (q.b.codo ?? 1) * q.s), q.H, ANCHOS).cont);
+    if (o.objeto === 'movil' && o.objetoEn === 'dos') { // el móvil también tapa: las rayas del pecho asomaban a los lados
+      const [mx, my] = [(brazos[0].H[0] + brazos[1].H[0]) / 2, (brazos[0].H[1] + brazos[1].H[1]) / 2];
+      delante.push([[mx - 74, my - 190], [mx + 74, my - 190], [mx + 74, my + 60], [mx - 74, my + 60]]);
+    }
     for (const s of [-1, 1]) {
       rayaPiel(p, curve([cx + fx + s * 12, y(0.3)], [cx + fx + s * 92, y(0.415)], [cx + fx + s * 168, y(0.27)], 22), 3 * u, t0, delante);
       rayaPiel(p, curve([cx + s * 0.97 * a, y(0.5)], [cx + s * 0.8 * a, y(0.535)], [cx + s * 0.7 * a, y(0.5)], 14), 2.5 * u, t0, delante);

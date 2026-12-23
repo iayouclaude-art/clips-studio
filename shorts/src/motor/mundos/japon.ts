@@ -470,20 +470,27 @@ export function torneo(M: Mundo, v: number) {
     // sobres de premio a manta alrededor del campeón (van con el coche)
     const E = new THREE.Group();
     R.add(E);
-    lluvia(M, E, 84, new THREE.PlaneGeometry(0.2, 0.33), new THREE.MeshBasicMaterial({ map: SOBRE(), side: THREE.DoubleSide, color: '#eeeeee' }), [0, 0.5, -1.15], [2.9, 3.9, 2.0], 2.1, null, 1, s(325));
+    const libre = { z: -2.62, x: 0.5 }; // por delante de las caras no cae ninguno (tapaban los ojos)
+    M.anim.push((t) => { // antes que la lluvia: si va después, el primer cuadro usa el hueco viejo
+      const f = t * FPS;
+      const fotos = f >= 339.5 && f < 353.5; // los fotógrafos se miran desde dentro de la lluvia: ahí no cae nada por el centro
+      libre.z = fotos ? -1e9 : -2.62;
+      libre.x = fotos ? 1.3 : f < 353.5 ? 0.5 : 1.25;
+    });
+    lluvia(M, E, 110, new THREE.PlaneGeometry(0.2, 0.33), new THREE.MeshBasicMaterial({ map: SOBRE(), side: THREE.DoubleSide, color: '#eeeeee' }), [0, 0.5, -1.9], [2.9, 3.9, 3.4], 2.1, null, 1, s(325), libre);
     // el parasol de los sirvientes, inclinado encima de él
     const Q = new THREE.Group();
-    Q.position.set(0.72, 1.0, -1.42);
-    Q.rotation.z = 0.17;
+    Q.position.set(0.53, 1.47, -2.38); // el puño del segundo sirviente
+    Q.rotation.set(0.16, 0, 0.25);
     E.add(Q);
-    ponerEscultura(Q, 'sombrillaf', 0, 0, 0, 0.92, 0, { luz: 0.6, propia: 0.1 });
+    ponerEscultura(Q, 'sombrillaf', 0, -0.42, 0, 0.98, 0, { luz: 0.6, propia: 0.1 });
     // flases de los fotógrafos
     const F = [[-0.62, 341], [0.82, 344], [0.1, 347], [-0.62, 350], [0.82, 352]].map(([x, f]) => ({ h: halo(R, x, 1.62, -9.6, '#ffffff', x === 0.1 ? 1.5 : 1.9, 0), f }));
     M.anim.push((t) => {
       const f = t * FPS;
       E.position.z = cocheEn(f).z;
       Q.visible = f >= 353.5;
-      Q.rotation.z = 0.17 + 0.012 * Math.sin(f * 0.4);
+      Q.rotation.z = 0.25 + 0.012 * Math.sin(f * 0.4);
       for (const q of F) (q.h.material as THREE.SpriteMaterial).opacity = f < q.f ? 0 : 0.95 * Math.exp(-(f - q.f) * 0.5);
     });
   }

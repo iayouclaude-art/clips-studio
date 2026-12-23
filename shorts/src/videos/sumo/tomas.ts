@@ -63,8 +63,8 @@ export const TOMAS: Toma[] = [
   ], { dof: { cInf: 5 }, beat: 'gancho' }),
   // ------------------------------------------------------------------ S4 · los dos cerebritos en la grada, luz verde
   toma('S04', 181, 236, 'estadio', 0, 'But these two math nerds can!', [
-    act('alto', -0.5, -6.75, 'teclear', 'determined', 1, { alzado: -0.56, cambios: [{ f: 206, expr: 'think' }, { f: 219, expr: 'laugh', accion: 'celebrar', mira: 0 }] }),
-    act('bajo', 0.56, -6.7, 'teclear', 'think', -1, { alzado: -0.56, cambios: [{ f: 203, expr: 'determined' }, { f: 221, expr: 'shout', accion: 'celebrar', mira: 0 }] }),
+    act('alto', -0.5, -6.53, 'teclear', 'determined', 1, { alzado: -0.56, cambios: [{ f: 206, expr: 'think' }, { f: 219, expr: 'laugh', accion: 'celebrar', mira: 0 }] }),
+    act('bajo', 0.56, -6.5, 'teclear', 'think', -1, { alzado: -0.56, cambios: [{ f: 203, expr: 'determined' }, { f: 221, expr: 'shout', accion: 'celebrar', mira: 0 }] }),
   ], [
     c(181, [1.5, 0.85, -1.2], [0.08, 0.7, -6.3], 42),
     c(214, [0.35, 0.84, -2.15], [0.02, 0.7, -6.3], 42),
@@ -123,9 +123,9 @@ export const TOMAS: Toma[] = [
       ruta: [{ f: 354, x: 0, z: -4.52, alzado: 0.62 }, { f: 374, x: 0, z: -3.48, alzado: 0.62, recto: true }],
       sumo: { llaves: [{ f: 354, headTilt: -5, l: { x: 60, y: 640 }, r: { x: 540, y: 640 } }, { f: 373, headTilt: 5 }] },
     }),
-    act('criado', -0.86, -4.9, 'abanicar', 'determined', 1, { lleva: 'abanico', ruta: [{ f: 354, x: -0.86, z: -4.86, alzado: 0.62 }, { f: 374, x: -0.86, z: -3.82, alzado: 0.62, recto: true }] }),
+    act('criado', -0.88, -5.8, 'abanicar', 'determined', 1, { lleva: 'abanico', ruta: [{ f: 354, x: -0.88, z: -5.83, alzado: 0.52 }, { f: 374, x: -0.88, z: -4.79, alzado: 0.52, recto: true }] }),
     act('poli', -0.34, -3.2, 'sentado', 'smile_closed', 0, { asiento: 0.36, escala: 0.86, ruta: [{ f: 354, x: -0.34, z: -3.21, alzado: 0.56 }, { f: 374, x: -0.34, z: -2.17, alzado: 0.56, recto: true }] }),
-    act('criado2', 0.98, -4.9, 'sostener', 'smile', -1, { ruta: [{ f: 354, x: 0.98, z: -4.88, alzado: 0.62 }, { f: 374, x: 0.98, z: -3.84, alzado: 0.62, recto: true }] }),
+    act('criado2', 0.92, -5.8, 'sostener', 'smile', -1, { ruta: [{ f: 354, x: 0.92, z: -5.83, alzado: 0.52 }, { f: 374, x: 0.92, z: -4.79, alzado: 0.52, recto: true }] }),
   ], [
     c(354, [0.45, 1.6, 0.55], [0.04, 2.0, -4.5], 47),
     c(373, [-0.2, 1.65, 1.35], [0.04, 2.0, -3.6], 47),
@@ -143,16 +143,16 @@ export const TOMAS: Toma[] = [
   ], { clima: 'lluvia', golpes: [386], beat: 'escalada' }),
   toma('S06b', 398, 458, 'sento', 0, "and you could end up washing another wrestler's back!", [
     act('estrella', 0.74, -1.0, 'quieto', 'smile', 0, { alzado: 0.66, sumo: { modo: 'espalda' } }),
-    act('lavado', -0.56, 0.02, 'quieto', 'tired', 1, {
+    act('lavado', -0.5, 0.56, 'quieto', 'tired', 1, {
       sumo: {
         objeto: 'cepillo', objetoEn: 'r', suda: 398,
-        llaves: Array.from({ length: 11 }, (_, i) => ({ f: 398 + i * 6, tilt: i % 2 ? 5 : -1, headTilt: i % 2 ? -3 : 2, l: { x: 60, y: 700 - (i % 2) * 20 }, r: { x: 632, y: i % 2 ? 500 : 385, codo: 1, capa: 'cuerpo' as const } })),
+        llaves: Array.from({ length: 11 }, (_, i) => ({ f: 398 + i * 6, tilt: i % 2 ? 3 : -2, headTilt: i % 2 ? -3 : 2, l: { x: 60, y: 700 - (i % 2) * 20 }, r: { x: 606, y: i % 2 ? 452 : 366, codo: 1, capa: 'cuerpo' as const } })),
       },
       cambios: [{ f: 424, expr: 'sad' }, { f: 442, expr: 'cry', mira: 0 }],
     }),
   ], [
-    c(398, [0.3, 1.5, 1.5], [0.34, 1.44, -1], 38),
-    c(411, [0.26, 1.52, 1.8], [0.3, 1.44, -1], 38),
+    c(398, [0.2, 1.5, 1.75], [0.46, 1.44, -1], 38),
+    c(411, [0.16, 1.52, 2.05], [0.42, 1.44, -1], 38),
     c(424, [-0.15, 1.6, 4.9], [0.06, 1.28, -0.6], 47, { curva: 'salida' }),
     c(457, [-0.4, 1.6, 4.1], [-0.1, 1.34, -0.6], 47),
   ], { hora: 'noche', zooms: [{ f: 441, k: 0.3, foco: 'cara:lavado' }], beat: 'escalada' }),
@@ -165,7 +165,7 @@ export const TOMAS: Toma[] = [
       cambios: [{ f: 486, mira: 0, expr: 'scared' }, { f: 506, expr: 'nervous' }],
     }),
     act('azul', 0.98, 0.1, 'quieto', 'smile_closed', -1, {
-      sumo: { llaves: [{ f: 458, agacha: 1, l: { x: 120, y: 800 }, r: { x: 480, y: 800 } }, { f: 522, agacha: 0.8 }, { f: 534, agacha: 0.6, r: { x: 640, y: 250, codo: -1, mano: 'palma', capa: 'atras', dir: -90 } }, { f: 541, r: { x: 690, y: 270 } }, { f: 548, r: { x: 630, y: 245 } }, { f: 556, r: { x: 690, y: 270 } }] },
+      sumo: { llaves: [{ f: 458, agacha: 1, l: { x: 120, y: 800 }, r: { x: 480, y: 800 } }, { f: 522, agacha: 0.8 }, { f: 534, agacha: 0.6, r: { x: 640, y: 250, codo: -1, mano: 'palma', capa: 'atras', dir: -90 } }, { f: 541, r: { x: 672, y: 270 } }, { f: 548, r: { x: 614, y: 245 } }, { f: 556, r: { x: 672, y: 270 } }] },
       cambios: [{ f: 524, mira: 0, expr: 'grin' }, { f: 550, expr: 'laugh' }],
     }),
     act('arbitro', 0.02, -2.0, 'quieto', 'stern', 0, { lleva: 'gunbai' }),
@@ -203,10 +203,14 @@ export const TOMAS: Toma[] = [
     act('rojo', -0.62, -0.25, 'quieto', 'furious', 1, {
       sumo: { llaves: [
         { f: 678, agacha: 0.5, inclina: 0.2, tilt: -4, l: { x: 330, y: 560, codo: 1, capa: 'cara', mano: 'abierta', dir: -40, k: 1.15 }, r: { x: 520, y: 520, codo: -1, capa: 'cuerpo', mano: 'abierta', dir: -40, k: 1.15 } },
-        { f: 682, curva: 'salida', agacha: 0.3, tilt: 11, l: { x: 450, y: 470 }, r: { x: 660, y: 410 } }, { f: 694, tilt: 7, l: { x: 440, y: 480 }, r: { x: 640, y: 430 } },
-        { f: 703, tilt: 0, agacha: 0.1, l: { x: 62, y: 150, codo: 1, capa: 'atras', mano: 'puno', dir: -100, k: 1.15 }, r: { x: 538, y: 140, codo: 1, capa: 'atras', mano: 'puno', dir: -80, k: 1.15 } },
+        { f: 682, curva: 'salida', agacha: 0.3, tilt: 11, l: { x: 450, y: 470 }, r: { x: 545, y: 410 } }, { f: 689, tilt: 8, l: { x: 440, y: 480 }, r: { x: 560, y: 430 } },
+        // celebra: abre los brazos por fuera (por delante de la cara la tapaban) y arriba
+        { f: 693, tilt: 4, agacha: 0.2, l: { x: 60, y: 520, mano: 'puno' }, r: { x: 640, y: 330, mano: 'puno' } },
+        { f: 697, tilt: 1, l: { x: -40, y: 190 }, r: { x: 640, y: 190 } },
+        { f: 698, l: { x: -40, y: 190, codo: 1, capa: 'atras' }, r: { x: 640, y: 190, codo: 1, capa: 'atras' } },
+        { f: 702, tilt: 0, agacha: 0.1, l: { x: 62, y: 150, dir: -100, k: 1.15 }, r: { x: 538, y: 140, dir: -80, k: 1.15 } },
       ] },
-      cambios: [{ f: 694, expr: 'laugh', mira: 0 }],
+      cambios: [{ f: 691, expr: 'laugh', mira: 0 }],
     }),
     act('azul', 0.5, 0.25, 'quieto', 'shock', -1, {
       ruta: [{ f: 678, x: 0.5, z: 0.2, alzado: 0 }, { f: 681, x: 0.52, z: 0.25, alzado: 0 }, { f: 703, x: 0.82, z: 1.7, alzado: 0.0, recto: true }],
@@ -216,7 +220,7 @@ export const TOMAS: Toma[] = [
   ], [
     c(678, [-0.3, 1.0, 5.9], [0.0, 1.35, 0], 46),
     c(703, [-0.45, 0.95, 7.0], [0.16, 1.42, 0], 48),
-  ], { golpes: [682], lineas: [{ f: 681, d: 14 }], efectos: [{ tipo: 'golpe', f: 680, pos: [-0.05, 1.15, 0.0], tam: 1.9, sem: 7 }, { tipo: 'nube', f: 681, pos: [0.45, -0.02, 0.45], tam: 0.95, vel: [1.2, 0, 0.4], sem: 4 }], beat: 'giro' }),
+  ], { golpes: [682], lineas: [{ f: 681, d: 14 }], efectos: [{ tipo: 'golpe', f: 680, pos: [0.0, 1.32, -0.6], tam: 2.5, sem: 7 }, { tipo: 'nube', f: 681, pos: [0.45, -0.02, 0.45], tam: 0.95, vel: [1.2, 0, 0.4], sem: 4 }], beat: 'giro' }),
   toma('S10b', 704, 731, 'mates', 2, 'eighty percent!', [
     act('alto', 0.5, -2.05, 'asustarse', 'shock', 1, { alzado: -0.46 }),
     act('bajo', 1.52, -2.0, 'senalar', 'shock', -1, { alzado: -0.40, cambios: [{ f: 716, expr: 'laugh', mira: 0 }] }),
@@ -244,7 +248,7 @@ export const TOMAS: Toma[] = [
   ], [
     c(773, [0.3, 0.95, -3.1], [0.02, 0.92, -7], 41),
     c(788, [0.05, 0.98, -3.5], [0.02, 0.94, -7], 41),
-  ], { golpes: [777, 782, 787], efectos: [{ tipo: 'golpe', f: 776, pos: [-0.42, 1.06, -6.98], tam: 0.95, sem: 2 }, { tipo: 'golpe', f: 781, pos: [0.46, 0.95, -6.94], tam: 0.95, sem: 5 }], beat: 'giro' }),
+  ], { golpes: [777, 782, 787], efectos: [{ tipo: 'golpe', f: 776, pos: [-0.44, 1.08, -7.3], tam: 1.55, sem: 2 }, { tipo: 'golpe', f: 781, pos: [0.5, 0.98, -7.26], tam: 1.55, sem: 5 }], beat: 'giro' }),
   // ------------------------------------------------------------------ S12 · entonces, ¿por qué pierde la siguiente?
   toma('S12a', 789, 826, 'estadio', 2, 'Okay, so why does he usually', [
     act('alto', -0.28, -6.95, 'dedo', 'determined', 0, { alzado: -0.26, habla: [{ a: 789, b: 826 }], cambios: [{ f: 806, expr: 'evil' }] }),
@@ -265,15 +269,15 @@ export const TOMAS: Toma[] = [
       },
       cambios: [{ f: 838, expr: 'agony' }, { f: 868, expr: 'dazed' }],
     }),
-    act('azul', 0.92, -0.15, 'quieto', 'smile', -1, {
-      sumo: { llaves: [{ f: 826, l: { x: 52, y: 690 }, r: { x: 560, y: 690 } }, { f: 836, curva: 'salida', l: { x: -52, y: 505, codo: 1, mano: 'dedo', capa: 'cuerpo', dir: 180, k: 1.15 } }, { f: 850, l: { x: -40, y: 505 } }, { f: 866, l: { x: 56, y: 660, mano: 'puno', k: 1, dir: 95 } }] },
+    act('azul', 0.82, -0.17, 'quieto', 'smile', -1, {
+      sumo: { llaves: [{ f: 826, l: { x: 52, y: 690 }, r: { x: 560, y: 690 } }, { f: 836, curva: 'salida', l: { x: -8, y: 505, codo: 1, mano: 'dedo', capa: 'cuerpo', dir: 180, k: 1.15 } }, { f: 850, l: { x: 4, y: 505 } }, { f: 866, l: { x: 56, y: 660, mano: 'puno', k: 1, dir: 95 } }] },
       cambios: [{ f: 848, expr: 'shock', mira: 0 }, { f: 862, expr: 'whistle', mira: 0 }],
     }),
   ], [
     c(826, [0.5, 1.25, 5.7], [0.1, 1.34, 0], 46),
     c(838, [0.3, 1.2, 5.3], [0.08, 1.32, 0], 46),
     c(875, [-0.35, 0.85, 6.5], [-0.24, 1.08, 0], 48),
-  ], { golpes: [869], efectos: [{ tipo: 'golpe', f: 836, pos: [-0.17, 1.14, 0.12], tam: 0.42, sem: 4 }, { tipo: 'nube', f: 868, pos: [-1.55, -0.05, -0.2], tam: 1.0, vel: [-0.9, 0, 0], sem: 6 }, { tipo: 'nube', f: 868, pos: [-0.2, -0.05, 0.35], tam: 0.8, vel: [0.7, 0, 0.3], sem: 8 }], beat: 'pregunta' }),
+  ], { golpes: [869], efectos: [{ tipo: 'golpe', f: 836, pos: [-0.17, 1.14, 0.12], tam: 0.42, sem: 4 }, { tipo: 'nube', f: 868, pos: [-1.75, -0.05, -0.75], tam: 1.1, vel: [-0.9, 0, 0], sem: 6 }, { tipo: 'nube', f: 868, pos: [-0.2, -0.05, 0.35], tam: 0.8, vel: [0.7, 0, 0.3], sem: 8 }], beat: 'pregunta' }),
   // ------------------------------------------------------------------ S13 · el trato, a oscuras
   toma('S13', 876, 916, 'vestuario', 0, "You see, it's a trade:", [
     act('azul', 0, -0.55, 'quieto', 'nervous', -1, {
@@ -396,15 +400,15 @@ export const TOMAS: Toma[] = [
     c(1325, [0.9, 0.95, 4.1], [0, 1.45, 0], 43),
   ], { golpes: [1310, 1318], beat: 'remate' }),
   toma('S20c', 1326, 1341, 'estadio', 0, 'look good!', [
-    act('alto', -0.5, -6.75, 'comer', 'bored', 1, { alzado: -0.56, lleva: 'palomitas' }),
-    act('bajo', 0.56, -6.7, 'cruzar', 'bored', 0, { alzado: -0.56 }),
+    act('alto', -0.5, -6.53, 'comer', 'bored', 1, { alzado: -0.56, lleva: 'palomitas' }),
+    act('bajo', 0.56, -6.5, 'cruzar', 'bored', 0, { alzado: -0.56 }),
   ], [
     c(1326, [0.3, 1.0, -2.1], [0.02, 0.78, -6.4], 42),
     c(1340, [0.05, 1.04, -2.45], [0.02, 0.8, -6.4], 42),
   ], { beat: 'remate' }),
   toma('S20d', 1341, 1350, 'estadio', 0, '', [
-    act('rojo', -1.6, 0, 'quieto', 'shout', 1, { ruta: [{ f: 1341, x: -1.95, z: 0, alzado: 0 }, { f: 1349, x: -0.78, z: 0, alzado: 0, recto: true }], sumo: { llaves: [{ f: 1341, agacha: 0.4, tilt: 9, paso: 6, l: { x: 440, y: 520, codo: 1, capa: 'cara', mano: 'abierta', dir: -35, k: 1.15 }, r: { x: 640, y: 440, codo: -1, capa: 'cuerpo', mano: 'abierta', dir: -35, k: 1.15 } }] } }),
-    act('azul', 1.6, -0.14, 'quieto', 'shout', -1, { ruta: [{ f: 1341, x: 2.0, z: -0.14, alzado: 0 }, { f: 1349, x: 0.82, z: -0.14, alzado: 0, recto: true }], sumo: { llaves: [{ f: 1341, agacha: 0.4, tilt: -9, paso: 6, l: { x: -40, y: 440, codo: -1, capa: 'cuerpo', mano: 'abierta', dir: -145, k: 1.15 }, r: { x: 160, y: 520, codo: 1, capa: 'cara', mano: 'abierta', dir: -145, k: 1.15 } }] } }),
+    act('rojo', -1.6, 0, 'quieto', 'shout', 1, { ruta: [{ f: 1341, x: -1.95, z: 0, alzado: 0 }, { f: 1349, x: -0.78, z: 0, alzado: 0, recto: true }], sumo: { llaves: [{ f: 1341, agacha: 0.4, tilt: 9, paso: 6, l: { x: 440, y: 520, codo: 1, capa: 'cara', mano: 'abierta', dir: -35, k: 1.15 }, r: { x: 574, y: 440, codo: -1, capa: 'cuerpo', mano: 'abierta', dir: -35, k: 1.1 } }] } }),
+    act('azul', 1.6, -0.14, 'quieto', 'shout', -1, { ruta: [{ f: 1341, x: 2.0, z: -0.14, alzado: 0 }, { f: 1349, x: 0.82, z: -0.14, alzado: 0, recto: true }], sumo: { llaves: [{ f: 1341, agacha: 0.4, tilt: -9, paso: 6, l: { x: 32, y: 440, codo: -1, capa: 'cuerpo', mano: 'abierta', dir: -145, k: 1.1 }, r: { x: 160, y: 520, codo: 1, capa: 'cara', mano: 'abierta', dir: -145, k: 1.15 } }] } }),
   ], [
     c(1341, [1.65, 0.42, 7.0], [0, 1.6, 0], 44),
     c(1349, [1.32, 0.48, 6.6], [0, 1.62, 0], 44),

@@ -5,7 +5,14 @@ C='/home/user/sonidos_cc0/candidatos/'
 T={'piedra_desliza':('a heavy stone slab sliding down, stone grinding on stone',.8),'piedra_cae':('a huge heavy stone block landing with a deep thud',.9),
  'grillos':('crickets chirping on a calm summer night',4),'tren':('a subway train arriving at the station and braking',3),'autobus':('a city bus driving past on the street',2.5),
  'mazazo':('a sledgehammer smashing a metal machine',.7),'monedas':('coins pouring out of a machine onto the floor',1.6),'spray':('spraying graffiti with a spray paint can',.8),
- 'reloj':('a wall clock ticking loudly in a quiet room',1.6),'murmullo':('people chatting politely at an elegant party',2.5),'copas':('champagne glasses clinking in a toast',.7)}
+ 'reloj':('a wall clock ticking loudly in a quiet room',1.6),'murmullo':('people chatting politely at an elegant party',2.5),'copas':('champagne glasses clinking in a toast',.7),
+ 'palmada':('a loud slap on bare skin, two big bodies colliding',.35),'cuerpo_cae':('a heavy body falling on the floor with a deep thud',.7),
+ 'calculadora':('an old adding machine printing numbers on a paper roll',1.6),'cepillo':('scrubbing with a wet brush, quick strokes',1.2),'agua':('splashing water in a bathtub',1.2),
+ 'moneda_gira':('a coin spinning on a wooden table and falling flat',1.6),'papeles':('flipping quickly through a stack of papers',1.6),'lapiz':('writing fast with a pencil on paper',1.3),
+ 'cojin':('a soft thump, someone hit by a pillow',.35),'camaras':('many camera shutters clicking at a press conference',1.6),'sirena':('a police car siren wailing',2.2),
+ 'movil_vibra':('a mobile phone vibrating on a table',.9),'mensaje':('a mobile phone message notification',.7),'teclas':('typing a text message on a phone keypad',1.0),
+ 'estadio':('a huge crowd roaring and cheering in a stadium',3),'escuela':('a school bell ringing',1.5),'esfuerzo':('a strong man grunting with effort',.6),
+ 'pena':('a man sighing sadly',.9),'bocina':('an old car horn honking',.7),'confeti':('a party popper going off',.4),'madera':('two wooden clappers hit once, sharp clack',.25)}
 MAL=['static noise','a digital glitch','a distorted recording','silence','electronic synthesizer sound','a person talking']
 tit={l.split('\t')[0]:l.split('\t')[3] for l in open('/home/user/sonidos_cc0/indice.tsv')}
 S=json.load(open(C+'lista_todo.json')); mal=E.texto(MAL)

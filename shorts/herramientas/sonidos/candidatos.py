@@ -16,6 +16,28 @@ N={ # necesidad: (título/etiquetas, descripción, mín s, máx s)
  'reloj':(r'clock|tick|metronome|pendulum',r'tick|clock',1,30),
  'murmullo':(r'crowd|murmur|party|restaurant|chatter|banquet|reception|walla|people|foyer|lobby',r'crowd|chatter|murmur|convers|people|voices',4,30),
  'copas':(r'clink|glass|toast|cheers|wine',r'glass|clink',.3,8),
+ # sumo (23-12-2026)
+ 'palmada':(r'slap|smack|body|punch|belly|flesh|spank',r'slap|flesh|skin|body|smack|punch',.08,4),
+ 'cuerpo_cae':(r'fall|thud|body|tackle|floor|collapse|drop',r'thud|fall|body|heavy|thump',.2,5),
+ 'calculadora':(r'adding machine|calculator|typewriter|printer|receipt|cash register|ticker|dot matrix|teletype',r'print|mechanic|machine|click|paper',.4,20),
+ 'cepillo':(r'brush|scrub|sponge|sweep|broom',r'scrub|brush|scratch|sweep|rub',.4,15),
+ 'agua':(r'splash|bath|tub|water|sink|washing',r'splash|water|bath|drip',.3,15),
+ 'moneda_gira':(r'coin',r'spin|roll|coin|wobbl|flip',.3,8),
+ 'papeles':(r'paper|page|shuffl|book|flip|sheet',r'paper|page|rustl|flip|shuffl',.4,12),
+ 'lapiz':(r'pencil|writ|scribbl|chalk|blackboard|drawing',r'pencil|writ|scribbl|chalk|scratch',.5,15),
+ 'cojin':(r'pillow|cushion|thump|sofa|couch|bag|mattress',r'thump|soft|pillow|thud|muffled',.1,4),
+ 'camaras':(r'camera|shutter|flash|photo|paparazzi',r'camera|shutter|click',.1,12),
+ 'sirena':(r'siren|police|patrol',r'siren|police|wail',1.5,30),
+ 'movil_vibra':(r'phone|vibrat|mobile|cell|buzz',r'vibrat|buzz|phone',.3,10),
+ 'mensaje':(r'notification|message|sms|alert|ding|bell|chime|mobile',r'notif|ding|chime|bell|tone',.1,3),
+ 'teclas':(r'typing|keypad|keyboard|phone|button|type',r'typ|key|click|press',.4,12),
+ 'estadio':(r'crowd|stadium|arena|cheer|audience|match|game',r'crowd|cheer|roar|stadium|applau',3,30),
+ 'escuela':(r'school|bell|class',r'bell|ring|school',.5,12),
+ 'esfuerzo':(r'grunt|effort|strain|groan|\bmale\b|\bman\b|exert|fight',r'grunt|groan|effort|strain|man',.2,4),
+ 'pena':(r'sigh|sob|\bcry|whimper|moan|sad',r'sigh|sob|cry|whimper|sad',.3,5),
+ 'bocina':(r'horn|honk|\bcar\b|klaxon',r'horn|honk|beep',.2,5),
+ 'confeti':(r'popper|party|confetti|firework|cracker|pop',r'pop|bang|firework|confetti',.1,5),
+ 'madera':(r'wood|clap|block|stick|claves|knock',r'wood|clap|knock|sharp',.05,2),
 }
 L=[(l.rstrip('\n').split('\t')+['']*6)[:6] for l in open(D+'indice.tsv')]
 sel={}

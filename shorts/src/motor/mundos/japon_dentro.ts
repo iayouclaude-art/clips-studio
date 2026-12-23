@@ -250,7 +250,7 @@ export function mates(M: Mundo, v: number) {
     [2.46, 1.39, -0.55, 0.9, 0.2], [-1.75, 0, 0.75, 1.05, 0.4], [1.85, 0, 0.85, 1.1, 1.2], [-2.6, 0, 1.6, 1.2, 0.6], [-2.6, 0.74, 1.6, 1.0, 0.2],
   ];
   if (v !== 2) for (const [x, y, z, k, a] of P) ponerEscultura(R, 'pila', x, y, z, k, a, { luz: 0.55, propia: 0.02 });
-  else for (const [x, y, z, k, a] of P.slice(5, 10)) ponerEscultura(R, 'pila', x + 0.35, y, z, k, a, { luz: 0.55, propia: 0.02 });
+  else for (const [x, y, z, k, a] of P.slice(5, 10)) ponerEscultura(R, 'pila', x + (x < 2 ? 0.76 : 0.42), y, z, k, a, { luz: 0.55, propia: 0.02 });
   polvillo(M, 70, [0, 1.6, -0.6], [5, 2.4, 3], '#ffd9a0', 0.4);
   if (v < 2) {
     mesa(R, 0, -0.95, 2.3, 1.05, 0.82);
@@ -268,7 +268,7 @@ export function mates(M: Mundo, v: number) {
     for (const [x, z, n, k, a] of [[1.62, 1.5, 3, 1.15, 0.3], [-1.45, 1.35, 2, 1.1, 0.8], [-1.95, 2.15, 4, 1.2, 0.2], [2.2, 2.35, 4, 1.2, 1.1], [-1.42, 2.95, 1, 1.0, 0.5], [-2.35, 3.1, 5, 1.15, 0.9], [2.55, 3.3, 5, 1.15, 0.4], [-0.98, 0.62, 1, 0.9, 1.3], [2.7, 0.5, 4, 1.15, 0.7], [-2.75, 0.4, 5, 1.1, 0.1]] as const)
       for (let i = 0; i < n; i++) ponerEscultura(R, 'pila', x + 0.05 * (hh(i, 7 + n) - 0.5), i * 0.612 * k, z + 0.05 * (hh(i, 9 + n) - 0.5), k, a + i * 0.9, { luz: 0.55, propia: 0.02 });
     // hojas sueltas por el suelo y cayendo
-    const hoja = new THREE.MeshLambertMaterial({ map: HOJA(), side: THREE.DoubleSide, emissive: '#ffffff', emissiveMap: HOJA(), emissiveIntensity: 0.12 });
+    const hoja = new THREE.MeshBasicMaterial({ map: HOJA(), side: THREE.DoubleSide, color: '#c8a27a' }); // sin sombra: a la sombra de los montones parecían tarjetas negras
     const S = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.24, 0.33), hoja, 70);
     const q = new THREE.Object3D();
     for (let i = 0; i < 70; i++) {
@@ -287,7 +287,9 @@ export function mates(M: Mundo, v: number) {
     R.add(G);
     ponerEscultura(G, 'moneda', 0, 0, 0, 0.62, 0, { luz: 0.55, propia: 0.05, brillo: '#c8a050', pulido: 54 });
     const Z0 = -0.8;
-    const h = halo(R, 0, 1.6, Z0 + 0.1, '#ffd070', 2.0, 0.4);
+    // un cerco de luz alrededor de la moneda y el resplandor grande detrás de los dos listos (delante les lavaba la cara)
+    const h = halo(R, 0, 1.6, Z0 - 0.42, '#ffd070', 1.15, 0.4);
+    const hf = halo(R, 0, 1.6, Z + 0.22, '#ffc860', 3.2, 0.3);
     M.anim.push((t) => {
       const f = t * FPS;
       const c = MONEDA_CAE;
@@ -301,7 +303,9 @@ export function mates(M: Mundo, v: number) {
       G.rotation.set(-PI / 2 * plana + 0.24 * Math.exp(-(uno((f - c) / 40)) * 6) * Math.sin(f * 1.1) * (f > c ? 1 : 0), giro * (1 - 0) - 0, 0);
       if (f >= c - 5) G.rotation.y = 0;
       h.position.y = alt;
-      (h.material as THREE.SpriteMaterial).opacity = 0.32 + 0.12 * Math.abs(Math.cos(giro));
+      const br = Math.abs(Math.cos(giro));
+      (h.material as THREE.SpriteMaterial).opacity = (0.32 + 0.14 * br) * (1 - 0.6 * plana);
+      (hf.material as THREE.SpriteMaterial).opacity = (0.26 + 0.1 * br) * (1 - 0.5 * plana);
     });
   } else {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 0.46), new THREE.MeshBasicMaterial({ map: OCHENTA(), transparent: true, depthWrite: false }));
@@ -661,11 +665,13 @@ const PINTA_MOVIL = (g: CanvasRenderingContext2D, f: number, v: number) => {
       for (const p of ws) {
         const t = f - T[n];
         if (t > -2) {
-          const s0 = 1 + 0.35 * Math.max(0, 1 - (t + 2) / 5);
+          const e2 = Math.min(1, (t + 2) / 4);
+          const s0 = 0.55 + 0.45 * e2 * (2 - e2);
           const an = g.measureText(p).width;
           g.save();
-          g.translate(x + an / 2, y);
+          g.translate(x + an / 2, y + (1 - e2) * px * 0.2);
           g.scale(s0, s0);
+          g.globalAlpha = Math.min(1, e2 * 1.6);
           g.fillText(p, -an / 2, 0);
           g.restore();
         }
