@@ -46,6 +46,37 @@ export const CARA = (q: Sumo, id: string, o: OpcSumo) =>
     luchadorFrente(new Pen(g), q, { reloj: 0.4, facing: 0, light: -2.2, ...o });
     g.restore();
   });
+/** fondo claro de los huecos vacíos: madera hundida con su sombra (el azul noche de antes parecía una ficha negra) */
+const HUECO = () =>
+  ctex('huecoTablero', 256, 256, (g) => {
+    g.fillStyle = '#b57a48';
+    g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 26; i++) {
+      g.fillStyle = i % 2 ? 'rgba(80,40,20,0.16)' : 'rgba(255,214,160,0.14)';
+      g.fillRect(0, i * 10 + 4 * hh(i, 5), 256, 3 + 4 * hh(i, 6));
+    }
+    const s = g.createRadialGradient(140, 156, 40, 128, 128, 134);
+    s.addColorStop(0, 'rgba(50,18,20,0)');
+    s.addColorStop(0.72, 'rgba(50,18,20,0.12)');
+    s.addColorStop(1, 'rgba(40,12,20,0.85)');
+    g.fillStyle = s;
+    g.fillRect(0, 0, 256, 256);
+  });
+/** marca a brocha de cada ficha: visto verde en la blanca, aspa roja en la negra (se entiende sin saber de sumo) */
+const MARCA = (gana: boolean) =>
+  ctex('marcaFicha' + gana, 256, 256, (g) => {
+    g.lineCap = g.lineJoin = 'round';
+    const L = gana ? [[[58, 134], [108, 190], [204, 66]]] : [[[70, 70], [188, 188]], [[190, 68], [68, 190]]];
+    for (const [w, c] of [[44, gana ? '#0f6a3c' : '#5a0a14'], [30, gana ? '#25b866' : '#ff3a48']] as const) {
+      g.strokeStyle = c;
+      g.lineWidth = w;
+      for (const q of L) {
+        g.beginPath();
+        q.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+        g.stroke();
+      }
+    }
+  });
 export interface Ficha {
   /** segundo en que cae y resultado: 1 blanca (gana), -1 negra (pierde) */
   t: number;
@@ -59,11 +90,26 @@ export function marcador(M: Mundo, R: THREE.Object3D, x: number, y: number, z: n
   G.scale.setScalar(k);
   R.add(G);
   ponerEscultura(G, 'tablero', 0, 0, 0, 1, 0, { luz: 0.5, propia: 0.03, brillo: '#4a3a1c', pulido: 30 });
-  const m = new THREE.Mesh(new THREE.CircleGeometry(0.424, 44), lam('medallon' + cara.id, () => ({ map: CARA(cara.q, cara.id, cara.o), emissive: '#ffffff', emissiveMap: CARA(cara.q, cara.id, cara.o), emissiveIntensity: 0.12 })));
+  const m = new THREE.Mesh(new THREE.CircleGeometry(0.424, 44), lam('medallon' + cara.id, () => ({ map: CARA(cara.q, cara.id, cara.o), emissive: '#ffffff', emissiveMap: CARA(cara.q, cara.id, cara.o), emissiveIntensity: 0.34 })));
   m.position.set(0, 2.28, 0.322);
   G.add(m);
+  // los quince huecos, de madera clara
+  const hu = lam('huecoTablero', () => ({ map: HUECO(), emissive: '#ffffff', emissiveMap: HUECO(), emissiveIntensity: 0.1 }));
+  for (let i = 0; i < 15; i++) {
+    const h = new THREE.Mesh(new THREE.CircleGeometry(0.173, 32), hu);
+    h.position.set((i % 5 - 2) * 0.44, 1.36 - Math.floor(i / 5) * 0.44, -0.012);
+    h.receiveShadow = true;
+    G.add(h);
+  }
+  const mm = (v: 1 | -1) => new THREE.MeshBasicMaterial({ map: MARCA(v > 0), transparent: true, depthWrite: false });
   const D = fichas.map((q, i) => {
     const d = ponerEscultura(G, 'ficha', (i % 5 - 2) * 0.44, 1.36 - Math.floor(i / 5) * 0.44, 0.045, 1.02, 0, { luz: 0.6, propia: 0.06, brillo: '#6a6a70', pulido: 40 });
+    const a = new THREE.Mesh(new THREE.PlaneGeometry(0.235, 0.235), mm(q.v));
+    a.position.z = 0.036 * q.v;
+    a.rotation.y = q.v > 0 ? 0 : PI;
+    a.layers.set(NOINK);
+    a.renderOrder = 3;
+    d.add(a);
     return { d, q };
   });
   M.anim.push((t) => {
@@ -171,15 +217,20 @@ export function calculadora(M: Mundo, R: THREE.Object3D, x: number, y: number, z
   });
   if (papel) {
     const cur = new THREE.CatmullRomCurve3(papel.map((q) => new THREE.Vector3(...q)));
-    const N = 90;
+    const N = 140;
     const pos: number[] = [];
     const uv: number[] = [];
     const idx: number[] = [];
     const L = cur.getLength();
+    // el ancho de la cinta acompaña a la curva (transporte paralelo): así dobla como un listón y no se ve de canto
+    const S = new THREE.Vector3(1, 0, 0);
     for (let i = 0; i <= N; i++) {
       const q = cur.getPointAt(i / N);
-      const tw = 0.10 * Math.sin((i / N) * 9);
-      pos.push(q.x - 0.24, q.y + tw * 0.4, q.z, q.x + 0.24, q.y - tw * 0.4, q.z);
+      const tg = cur.getTangentAt(i / N);
+      S.addScaledVector(tg, -S.dot(tg)).normalize();
+      const n = new THREE.Vector3().crossVectors(S, tg);
+      const tw = 0.05 * Math.sin((i / N) * 11);
+      for (const e of [-1, 1]) pos.push(q.x + e * 0.24 * S.x + e * tw * n.x, q.y + e * 0.24 * S.y + e * tw * n.y, q.z + e * 0.24 * S.z + e * tw * n.z);
       uv.push(0, (i / N) * (L / 1.9), 1, (i / N) * (L / 1.9));
       if (i < N) {
         const e = i * 2;
@@ -231,6 +282,44 @@ const TELA = (k: number) =>
     const q = Math.min(176, 760 / n);
     g.font = `${q}px Pincel`;
     [...txt].forEach((c, i) => g.fillText(c, 96, 90 + (780 * (i + 0.5)) / n));
+  });
+/** alfombra del desfile: olas tejidas, cenefa granate y rombos de oro */
+const ALFOMBRA = () =>
+  ctex('alfombraDesfile', 800, 1024, (g) => {
+    g.fillStyle = '#cf2b3e';
+    g.fillRect(0, 0, 800, 1024);
+    g.lineWidth = 5;
+    for (let j = 0; j < 17; j++) for (let i = -1; i < 7; i++) {
+      const x = 100 + i * 100 + (j % 2) * 50;
+      const y = j * 64;
+      for (const q of [46, 31, 16]) {
+        g.strokeStyle = q === 46 ? 'rgba(120,10,34,0.55)' : 'rgba(255,150,120,0.30)';
+        g.beginPath();
+        g.arc(x + 50, y + 32, q, PI, 0);
+        g.stroke();
+      }
+    }
+    for (const x of [0, 700]) {
+      g.fillStyle = '#7c1430';
+      g.fillRect(x, 0, 100, 1024);
+      g.fillStyle = '#f2c44a';
+      g.fillRect(x + (x ? 0 : 88), 0, 12, 1024);
+      g.fillRect(x + (x ? 88 : 0), 0, 12, 1024);
+      for (let k = 0; k < 8; k++) {
+        const y = 64 + k * 128;
+        g.beginPath();
+        g.moveTo(x + 50, y - 44);
+        g.lineTo(x + 78, y);
+        g.lineTo(x + 50, y + 44);
+        g.lineTo(x + 22, y);
+        g.fill();
+        g.fillStyle = '#cf2b3e';
+        g.beginPath();
+        g.arc(x + 50, y, 11, 0, 7);
+        g.fill();
+        g.fillStyle = '#f2c44a';
+      }
+    }
   });
 const RAYAS = () =>
   ctex('rayasKohaku', 256, 128, (g) => {
@@ -328,8 +417,7 @@ export function torneo(M: Mundo, v: number) {
   const op: OpcEscultura = { luz: 0.55, propia: 0.03 };
   lamina(R, 'acera', [0, 110], [0, 70], 1, 1, (u, w) => [-55 + u, 0, 22 - w], { ...op, tinte: '#ffe6c8' });
   // alfombra roja del desfile, del estadio a la cámara
-  plano(R, 3.6, 46, lam('alfombraRoja', () => ({ color: '#c8283a' })), 0, 0.012, -9, 0, -PI / 2);
-  for (const x of [-1.72, 1.72]) plano(R, 0.1, 46, lam('ribeteOro', () => ({ color: '#f0c040' })), x, 0.018, -9, 0, -PI / 2);
+  plano(R, 3.6, 46, lam('alfombraRoja', () => ({ map: (() => { const t = ALFOMBRA().clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 10); t.anisotropy = 8; t.needsUpdate = true; return t; })() })), 0, 0.012, -9, 0, -PI / 2);
   ponerEscultura(R, 'kokugi', 0, 0, -37, 0.95, 0, { luz: 0.45, propia: 0.04 });
   ponerEscultura(R, 'torre', -9.2, 0, -17, 0.98, 0.35, { luz: 0.45 });
   // cerezos y pétalos
@@ -338,13 +426,13 @@ export function torneo(M: Mundo, v: number) {
   lluvia(M, R, 240, petalo, new THREE.MeshBasicMaterial({ color: '#ffb9d2', side: THREE.DoubleSide }), [0, 0, -5], [20, 8, 16], 0.7, null);
   // banderas a los dos lados
   const L: { x: number; z: number; k: number; h?: number }[] = [];
-  for (let i = 0; i < 9; i++) for (const q of [-1, 1]) L.push({ x: q * 5.6 + (q < 0 ? -0.82 : 0), z: -3.6 - i * 2.7, k: i * 2 + (q > 0 ? 3 : 0) });
+  for (let i = 0; i < 9; i++) for (const q of [-1, 1]) L.push({ x: q * 2.2 + (q < 0 ? -0.82 : 0), z: -3.6 - i * 2.7, k: i * 2 + (q > 0 ? 3 : 0), h: 6.35 });
   for (let i = 0; i < 5; i++) L.push({ x: 6.9 + i * 1.5, z: -7.4 - (i % 2) * 0.6, k: i + 2, h: 5.0 });
   banderas(M, R, L);
   // guirnaldas de faroles de lado a lado
   const cuerda = col('#2a2230');
   for (let j = 0; j < 4; j++) {
-    const z = -6 - j * 5.4;
+    const z = -4.95 - j * 5.4;
     const n = 9;
     let ant: P3 | null = null;
     for (let i = 0; i <= n; i++) {
@@ -377,7 +465,25 @@ export function torneo(M: Mundo, v: number) {
   if (v === 0) {
     const co = ['#e2333c', '#f2c02e', '#3f8fff', '#ffffff', '#38c27a', '#ff7ab0'];
     lluvia(M, R, 260, new THREE.PlaneGeometry(0.09, 0.06), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), [0, 0, -4], [9, 6.5, 10], 1.6, co, 1, s(300));
-    lluvia(M, R, 46, new THREE.PlaneGeometry(0.19, 0.31), new THREE.MeshBasicMaterial({ map: SOBRE(), side: THREE.DoubleSide, color: '#eeeeee' }), [0, 0, -3.4], [4.6, 5.4, 4.4], 1.9, null, 1, s(326));
+    // sobres de premio a manta alrededor del campeón (van con el coche)
+    const E = new THREE.Group();
+    R.add(E);
+    lluvia(M, E, 84, new THREE.PlaneGeometry(0.2, 0.33), new THREE.MeshBasicMaterial({ map: SOBRE(), side: THREE.DoubleSide, color: '#eeeeee' }), [0, 0.5, -1.15], [2.9, 3.9, 2.0], 2.1, null, 1, s(325));
+    // el parasol de los sirvientes, inclinado encima de él
+    const Q = new THREE.Group();
+    Q.position.set(0.72, 1.0, -1.42);
+    Q.rotation.z = 0.17;
+    E.add(Q);
+    ponerEscultura(Q, 'sombrillaf', 0, 0, 0, 0.92, 0, { luz: 0.6, propia: 0.1 });
+    // flases de los fotógrafos
+    const F = [[-0.62, 341], [0.82, 344], [0.1, 347], [-0.62, 350], [0.82, 352]].map(([x, f]) => ({ h: halo(R, x, 1.52, -9.6, '#ffffff', 2.6, 0), f }));
+    M.anim.push((t) => {
+      const f = t * FPS;
+      E.position.z = cocheEn(f).z;
+      Q.visible = f >= 353.5;
+      Q.rotation.z = 0.17 + 0.012 * Math.sin(f * 0.4);
+      for (const q of F) (q.h.material as THREE.SpriteMaterial).opacity = f < q.f ? 0 : 0.95 * Math.exp(-(f - q.f) * 0.5);
+    });
   }
   // el coche del campeón: viene hacia la cámara y se hunde de atrás con cada bote
   const C = new THREE.Group();

@@ -344,6 +344,11 @@ export function poseDe(e: EntradaPose): PoseCuadro {
       front.tilt = q(2.2 * k, 0.05);
       break;
     }
+    case 'sostener': {
+      const lado = facing < 0 ? 'l' : 'r';
+      arms({ [lado]: [46, 118 + q(1.5 * Math.sin(t * 2.3), 0.1)] });
+      break;
+    }
     case 'flotar':
       gesto();
       break;

@@ -6,7 +6,7 @@ import { ctex } from '../skill/paint';
 import { Pen } from '../skill/toon';
 import { imagenDe, lamina, ponerEscultura, type OpcEscultura } from '../esculturas';
 import type { Mundo } from './base';
-import { AZUL, CARA, ROJO, calculadora, pared, piso } from './japon';
+import { AZUL, CARA, ROJO, calculadora, lluvia, pared, piso } from './japon';
 import { caja, col, glow, halo, hh, lam, mesh, rayo } from './kit';
 import { COSA, METALICO, barra, cil, plano, rebote, suave, uno } from './londres';
 import { cono, dice, polvillo } from './sumo';
@@ -146,8 +146,9 @@ export function sento(M: Mundo) {
   farol(M, R, -1.75, 2.62, -0.9, 0.95, H);
   farol(M, R, 1.95, 2.72, -1.9, 0.8, H);
   farol(M, R, 0.1, 2.9, -2.4, 0.7, H);
-  vapor(M, 20, [TX, 0.9, TZ + 0.1], [2.9, 1.9, 1.5], 1.25, 0.34, '#fff0e0');
-  vapor(M, 8, [0, 0.1, 1.6], [4.6, 1.2, 1.4], 1.6, 0.13, '#ffe6d0');
+  // el vapor sale por detrás del que se baña (delante le ponía canas al pelo y borraba los contornos)
+  vapor(M, 18, [TX, 0.95, TZ - 1.05], [3.4, 1.7, 0.7], 1.15, 0.30, '#fff0e0');
+  vapor(M, 5, [TX + 1.0, 0.75, TZ + 1.15], [1.4, 0.35, 0.4], 0.7, 0.12, '#ffe6d0');
   polvillo(M, 50, [0, 1.6, -0.4], [5, 2.6, 3.4], '#ffd9a0', 0.5);
   M.focos = [
     { p: [-1.75, 2.5, -0.5], r: 6.2, color: '#ffab55', k: 0.95 },
@@ -197,6 +198,28 @@ const OCHENTA = () =>
       g.fillRect(hh(i, 11) * 640, hh(i, 12) * 300, 2 + 3 * hh(i, 13), 1.6);
     }
   });
+/** hoja de resultados: columnas de combates con los 7-7 en rojo */
+const HOJA = () =>
+  ctex('hojaCombates', 256, 352, (g) => {
+    g.fillStyle = '#fffdf6';
+    g.fillRect(0, 0, 256, 352);
+    g.fillStyle = '#2a3a8a';
+    g.fillRect(24, 22, 150, 12);
+    for (let i = 0; i < 13; i++) {
+      const rojo = i % 4 === 1;
+      if (rojo) {
+        g.fillStyle = '#ffd0d6';
+        g.fillRect(18, 50 + i * 22, 220, 18);
+      }
+      g.fillStyle = rojo ? '#d6202c' : '#5a6494';
+      g.fillRect(24, 55 + i * 22, 60 + 40 * hh(i, 5), 7);
+      g.fillRect(140, 55 + i * 22, 40, 7);
+      g.fillRect(200, 55 + i * 22, 30, 7);
+    }
+    g.strokeStyle = '#241726';
+    g.lineWidth = 5;
+    g.strokeRect(2, 2, 252, 348);
+  });
 /** cuadro en que la moneda deja de girar en el aire y cae en la mesa */
 export const MONEDA_CAE = 596;
 /** 0 cuentas de noche entre montañas de papel · 1 la moneda girando · 2 el 80 % en la pizarra */
@@ -240,7 +263,25 @@ export function mates(M: Mundo, v: number) {
   if (v === 0) {
     const NUM = ['7-7', '8-6', '1024', '4711', '7-7', '9250', '15360', '8-6', '21007', '7-7', '28444', '31990'];
     const t0 = s(632);
-    calculadora(M, R, 0.12, 0.82, -0.86, 0.72, 0, (t) => (t >= s(648) ? '32000' : t > t0 ? String(9000 + Math.floor(hh(Math.floor(t * 20), 3) * 22000)) : NUM[Math.floor(t * 9) % NUM.length]), [[0, 0.62, -0.60], [0, 0.86, -0.48], [-0.02, 1.02, -0.05], [-0.10, 0.92, 0.42], [-0.24, 0.52, 0.80], [-0.3, 0.0, 1.02], [-0.22, -0.62, 1.20], [-0.05, -1.05, 1.7], [0.12, -1.12, 2.6], [0.0, -1.12, 3.6]]);
+    calculadora(M, R, 0.12, 0.82, -0.86, 0.72, 0, (t) => (t >= s(648) ? '32000' : t > t0 ? String(9000 + Math.floor(hh(Math.floor(t * 20), 3) * 22000)) : NUM[Math.floor(t * 9) % NUM.length]), [[0, 0.62, -0.60], [0, 1.02, -0.64], [0.04, 1.44, -0.58], [0.34, 1.86, -0.42], [0.92, 1.84, -0.2], [1.36, 1.28, 0.1], [1.5, 0.35, 0.34], [1.55, -0.6, 0.6], [1.52, -1.1, 1.2], [1.0, -1.115, 2.3], [0.0, -1.115, 3.2], [-0.9, -1.115, 4.2]]);
+    // más montañas delante, a los dos lados del pasillo de la cámara
+    for (const [x, z, n, k, a] of [[1.62, 1.5, 3, 1.15, 0.3], [-1.45, 1.35, 2, 1.1, 0.8], [-1.95, 2.15, 4, 1.2, 0.2], [2.2, 2.35, 4, 1.2, 1.1], [-1.42, 2.95, 1, 1.0, 0.5], [-2.35, 3.1, 5, 1.15, 0.9], [2.55, 3.3, 5, 1.15, 0.4], [-0.98, 0.62, 1, 0.9, 1.3], [2.7, 0.5, 4, 1.15, 0.7], [-2.75, 0.4, 5, 1.1, 0.1]] as const)
+      for (let i = 0; i < n; i++) ponerEscultura(R, 'pila', x + 0.05 * (hh(i, 7 + n) - 0.5), i * 0.612 * k, z + 0.05 * (hh(i, 9 + n) - 0.5), k, a + i * 0.9, { luz: 0.55, propia: 0.02 });
+    // hojas sueltas por el suelo y cayendo
+    const hoja = new THREE.MeshLambertMaterial({ map: HOJA(), side: THREE.DoubleSide, emissive: '#ffffff', emissiveMap: HOJA(), emissiveIntensity: 0.12 });
+    const S = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.24, 0.33), hoja, 70);
+    const q = new THREE.Object3D();
+    for (let i = 0; i < 70; i++) {
+      q.position.set((hh(i, 61) - 0.5) * 5, 0.008 + i * 0.0006, -0.2 + hh(i, 62) * 4.4);
+      q.rotation.set(-PI / 2, 0, hh(i, 63) * 6);
+      q.updateMatrix();
+      S.setMatrixAt(i, q.matrix);
+    }
+    S.receiveShadow = true;
+    S.frustumCulled = false;
+    R.add(S);
+    lluvia(M, R, 46, new THREE.PlaneGeometry(0.22, 0.30), new THREE.MeshBasicMaterial({ map: HOJA(), side: THREE.DoubleSide, color: '#cfc8c0' }), [0, 0, -0.9], [5.4, 3.2, 3.4], 0.8, null);
+
   } else if (v === 1) {
     const G = new THREE.Group();
     R.add(G);
@@ -282,7 +323,7 @@ export function mates(M: Mundo, v: number) {
     v === 0
       ? [
           { p: [-0.72, 1.36, -0.98], r: 3.4, color: '#ffb95e', k: 0.85 },
-          { p: [0.12, 1.32, -0.72], r: 3.0, color: '#58ff8c', k: 0.95 },
+          { p: [0.12, 1.32, -0.72], r: 2.6, color: '#58ff8c', k: 0.62 },
           { p: [-4.6, 3.0, 0.6], r: 9, a: [0.4, 0.8, -1.2], abre: 24, borde: 0.6, color: '#5f8dff', k: 0.8 },
           { p: [0.3, 3.0, 2.8], r: 7, a: [0, 1.4, -1.6], abre: 36, borde: 0.8, color: '#ffd9b0', k: 0.36 },
         ]
@@ -393,6 +434,7 @@ export function aula(M: Mundo) {
     if (z > 0 && Math.abs(x) < 1.2) continue; // sitio de los dos gigantes, delante
     ponerEscultura(R, 'pupitre', x, 0, z, 1, 0, COSA);
   }
+  for (const q of [-1, 1]) ponerEscultura(R, 'pupitre', q * 0.63, 0, 0.98, 1.06, q * -0.04, COSA);
   polvillo(M, 90, [-1, 1.6, 0], [5, 2.6, 5], '#ffe6b0', 0.6);
   M.focos = [
     { p: [-7, 5.6, 0.4], r: 15, a: [0.4, 0.6, -0.2], abre: 30, borde: 0.5, color: '#ffd68a', k: 0.95 },
@@ -408,20 +450,41 @@ export function prensa(M: Mundo) {
   const R = M.root;
   const X = 4.8;
   const Z = -3.4;
-  const H = 3.2;
+  const H = 3.7;
   const op: OpcEscultura = { luz: 0.55, propia: 0.04, tinte: '#a8b8f0' };
   plano(R, 9.6, 10, lam('moquetaPrensa', () => ({ color: '#6a2a4a' })), 0, 0, 1.6, 0, -PI / 2);
-  pared(R, 'muroliso', [-X, Z], [X, Z], H, op);
-  pared(R, 'muroliso', [-X, 6.4], [-X, Z], H, op);
-  pared(R, 'muroliso', [X, Z], [X, 6.4], H, op);
+  pared(R, 'muroliso', [-X, Z], [X, Z], 3.2, op);
+  pared(R, 'muroliso', [-X, 6.4], [-X, Z], 3.2, op);
+  pared(R, 'muroliso', [X, Z], [X, 6.4], 3.2, op);
+  // friso alto con el rótulo de la rueda de prensa
+  const fr = lam('frisoPrensa', () => ({ color: '#39407a' }));
+  plano(R, 9.6, 0.5, fr, 0, 3.45, Z + 0.01, 0);
+  for (const q of [-1, 1]) plano(R, 9.8, 0.5, fr, q * (X - 0.01), 3.45, 1.5, -q * PI / 2);
+  caja(R, 9.6, 0.07, 0.1, col('#e0b050'), 0, 3.18, Z + 0.05);
+  const ro = ctex('rotuloPrensa', 1024, 256, (g) => {
+    g.fillStyle = '#fffaf0';
+    g.fillRect(0, 0, 1024, 256);
+    g.strokeStyle = '#d6202c';
+    g.lineWidth = 20;
+    g.strokeRect(16, 16, 992, 224);
+    g.fillStyle = '#1c1822';
+    g.font = '178px Pincel';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    [...'記者会見'].forEach((c, i) => g.fillText(c, 512 + (i - 1.5) * 218, 134));
+  });
+  caja(R, 2.92, 0.76, 0.05, col('#8a5a34'), 0, 2.84, Z + 0.1);
+  plano(R, 2.8, 0.66, lam('rotuloPrensaM', () => ({ map: ro, emissive: '#ffffff', emissiveMap: ro, emissiveIntensity: 0.2 })), 0, 3.22, Z + 0.16, 0);
   plano(R, 9.6, 10, col('#46507a'), 0, H, 1.6, 0, PI / 2).receiveShadow = false;
   // biombo dorado, tarima y mesa con los micrófonos
   caja(R, 6.4, 0.2, 3.0, col('#7a4a2a'), 0, 0, -1.9);
   ponerEscultura(R, 'biombo', 0.3, 0.2, -2.85, 0.74, 0, { luz: 0.55, propia: 0.05, brillo: '#6a5430', pulido: 30 });
   ponerEscultura(R, 'mesaprensa', 0, 0.2, -1.05, 1, 0, { luz: 0.5, propia: 0.03 });
-  ponerEscultura(R, 'micros', 0, 0.99, -0.84, 1.0, 0, { luz: 0.5, brillo: '#5a5a60', pulido: 36 });
-  ponerEscultura(R, 'micros', -1.32, 0.99, -0.88, 0.8, 0.2, { luz: 0.5, brillo: '#5a5a60', pulido: 36 });
-  ponerEscultura(R, 'micros', 1.32, 0.99, -0.88, 0.8, -0.2, { luz: 0.5, brillo: '#5a5a60', pulido: 36 });
+  ponerEscultura(R, 'micros', 0, 0.99, -0.8, 0.62, 0, { luz: 0.5, brillo: '#5a5a60', pulido: 36 });
+  ponerEscultura(R, 'micros', -0.78, 0.99, -0.82, 0.5, 0.2, { luz: 0.5, brillo: '#5a5a60', pulido: 36 });
+  ponerEscultura(R, 'micros', 0.78, 0.99, -0.82, 0.5, -0.2, { luz: 0.5, brillo: '#5a5a60', pulido: 36 });
+  // el cajón en que se suben los dos luchadores, detrás de los jefes
+  caja(R, 3.0, 0.26, 0.7, col('#5a3220'), 0, 0.2, -2.32);
   const F = [halo(R, -1.3, 1.45, 2.0, '#ffffff', 5, 0), halo(R, 1.35, 1.5, 2.1, '#ffffff', 5, 0), halo(R, 0.1, 1.2, 2.4, '#ffffff', 5, 0)];
   const fl = { p: [0, 1.7, 2.4] as P3, r: 9, color: '#eef4ff', k: 0 };
   M.focos = [
@@ -475,9 +538,9 @@ export function comisaria(M: Mundo) {
   }
   void C;
   for (const [x, z, a, i] of [[-0.35, -0.22, 0.6, 1], [-0.62, -0.42, 2.2, 3], [-0.28, -0.62, 1.4, 5]] as const) ponerEscultura(R, 'movilcerrado', x, 0.82, z, 0.24, a, { luz: 0.55, brillo: '#6a6a78', pulido: 40, tinte: T[i] });
-  ponerEscultura(R, 'flexo', -1.02, 0.82, -0.72, 1.05, 0.2, { luz: 0.5, brillo: '#6a4a4a', pulido: 40 });
-  halo(R, -0.78, 1.36, -0.66, '#ffc46a', 1.6, 0.6);
-  cono(R, [-0.80, 1.36, -0.66], [-0.36, 0.84, -0.5], 0.09, 0.42, '#ffcf80', 0.32);
+  ponerEscultura(R, 'flexo', -1.12, 0.82, -0.34, 1.0, -0.1, { luz: 0.5, brillo: '#6a4a4a', pulido: 40 });
+  halo(R, -0.92, 1.33, -0.32, '#ffc46a', 1.1, 0.5);
+  cono(R, [-0.92, 1.33, -0.32], [-0.5, 0.84, -0.32], 0.08, 0.36, '#ffcf80', 0.26);
   ponerEscultura(R, 'pila', -2.7, 0, -1.4, 1.1, 0.3, { luz: 0.5 });
   polvillo(M, 60, [0, 1.6, -0.6], [5, 2.4, 3], '#a8c0ff', 0.45);
   M.focos = [

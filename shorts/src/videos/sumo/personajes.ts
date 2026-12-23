@@ -6,7 +6,7 @@ const luchador = (id: string, nombre: string, sumo: Personaje['sumo']): Personaj
 
 const ROJO = { faja: '#d6293a', flecos: '#f0a23a', cejas: true, tirita: true, cabeza: 3 };
 const AZUL = { faja: '#2456c9', flecos: '#7fb4ff', barriga: 1.1, lunar: true, cabeza: 5 };
-const kimono = { edad: 'mayor', vestido: true, chaqueta: '#24212f', cruzado: '#fbf7ec', pantalon: '#24212f', zapatos: '#f2efe6', colorPelo: '#e4e1e6', piel: '#f8f3ee' } as const;
+const kimono = { edad: 'mayor', vestido: true, chaqueta: '#3f3a6e', cruzado: '#fbf7ec', pantalon: '#3f3a6e', zapatos: '#f2efe6', colorPelo: '#e4e1e6', piel: '#f8f3ee' } as const;
 const traje = { chaqueta: '#2b2d3d', pantalon: '#242634', solapas: true, cuello: '#ffffff', zapatos: '#17151d', piel: '#f8f3ee' } as const;
 
 export const PERSONAJES: Personaje[] = [
@@ -18,19 +18,20 @@ export const PERSONAJES: Personaje[] = [
   luchador('estrella', 'Star', { ...AZUL, toalla: '#ffffff' }),
   crearPersonaje('alto', 'Tall nerd', 'persona', { pelo: 'rizado', colorPelo: '#3a2418', gafas: '#1c1a24', chaqueta: '#b98a4e', pantalon: '#4a4436', solapas: true, cuello: '#ffffff', corbata: '#d6293a', piel: '#f8f3ee' }),
   crearPersonaje('bajo', 'Short nerd', 'persona', { robusto: true, pelo: 'corto', colorPelo: '#c8562a', barbaCerrada: true, gafas: '#1c1a24', chaqueta: '#2f8a5c', pantalon: '#3a3550', cuello: '#ffffff', pajarita: '#f5c23a', piel: '#f8f3ee' }),
-  crearPersonaje('juez1', 'Judge', 'persona', { ...kimono, robusto: true, cara: 'bigote', pelo: 'corto' }),
-  crearPersonaje('juez2', 'Judge 2', 'persona', { ...kimono, pelo: 'ninguno', chaqueta: '#2b2440' }),
-  crearPersonaje('juez3', 'Judge 3', 'persona', { ...kimono, robusto: true, pelo: 'corto', chaqueta: '#202636', colorPelo: '#8f8a98' }),
+  crearPersonaje('juez1', 'Judge', 'persona', { ...kimono, robusto: true, cara: 'bigote', pelo: 'corto', colorPelo: '#8a8592' }),
+  crearPersonaje('juez2', 'Judge 2', 'persona', { ...kimono, pelo: 'ninguno', chaqueta: '#2f5a7c' }),
+  crearPersonaje('juez3', 'Judge 3', 'persona', { ...kimono, robusto: true, pelo: 'corto', chaqueta: '#5a3a6a', colorPelo: '#8f8a98' }),
   crearPersonaje('arbitro', 'Referee', 'persona', { sombrero: 'eboshi', colorSombrero: '#8a4ae0', pelo: 'ninguno', vestido: true, chaqueta: '#1fa08c', cruzado: '#ffffff', faja: '#f3c33f', cenefa: '#f3c33f', estampado: 'medallones', colorEstampado: '#f7dd8a', pantalon: '#1fa08c', zapatos: '#f2efe6', piel: '#f8f3ee' }),
   crearPersonaje('fan', 'Fan', 'persona', { robusto: true, pelo: 'pincho', colorPelo: '#2a2230', cinta: '#ffffff', chaqueta: '#f0722c', pantalon: '#2f3a5a', piel: '#f8f3ee' }),
   crearPersonaje('fan2', 'Fan 2', 'persona', { pelo: 'coleta', colorPelo: '#4a2a1c', chaqueta: '#e84a8a', pantalon: '#3a3550', piel: '#f8f3ee' }),
-  crearPersonaje('jefe1', 'Boss 1', 'persona', { ...traje, edad: 'mayor', robusto: true, cara: 'bigote', pelo: 'corto', colorPelo: '#d9d6d2', corbata: '#b8303a' }),
+  crearPersonaje('jefe1', 'Boss 1', 'persona', { ...traje, edad: 'mayor', robusto: true, cara: 'bigote', pelo: 'corto', colorPelo: '#8f8b96', corbata: '#b8303a' }),
   crearPersonaje('jefe2', 'Boss 2', 'persona', { ...traje, robusto: true, pelo: 'ninguno', chaqueta: '#3a3148', corbata: '#e0a92e' }),
   crearPersonaje('jefe3', 'Boss 3', 'persona', { ...traje, edad: 'mayor', pelo: 'corto', colorPelo: '#6a6572', gafas: '#1c1a24', chaqueta: '#27384a', corbata: '#3f86c9' }),
   crearPersonaje('detective', 'Detective', 'persona', { sombrero: 'fedora', colorSombrero: '#6b5236', chaqueta: '#c79a5c', pantalon: '#4a4030', solapas: true, cuello: '#ffffff', corbata: '#2a3a5a', cinturon: '#7a5630', cara: 'bigote', colorPelo: '#3a2418', piel: '#f8f3ee' }),
   crearPersonaje('poli', 'Officer', 'policia', { piel: '#f8f3ee', corbata: '#1f2a44', cuello: '#dfe9ff' }),
   crearPersonaje('profe', 'Teacher', 'persona', { pelo: 'mono', colorPelo: '#5a3a28', gafas: '#b8303a', chaqueta: '#a8487a', vestido: true, cuello: '#ffffff', piel: '#f8f3ee' }),
   crearPersonaje('criado', 'Servant', 'persona', { pelo: 'mono', colorPelo: '#2a2230', vestido: true, chaqueta: '#e8edf8', estampado: 'nubes', colorEstampado: '#3f6fd0', cruzado: '#3f6fd0', faja: '#2a3f8a', pantalon: '#e8edf8', piel: '#f8f3ee' }),
+  crearPersonaje('criado2', 'Servant 2', 'persona', { robusto: true, pelo: 'corto', colorPelo: '#2a2230', vestido: true, chaqueta: '#e8edf8', estampado: 'nubes', colorEstampado: '#3f6fd0', cruzado: '#3f6fd0', faja: '#2a3f8a', pantalon: '#e8edf8', piel: '#f8f3ee' }),
   crearPersonaje('foto1', 'Photographer 1', 'persona', { sombrero: 'gorra', colorSombrero: '#3a3d47', chaqueta: '#7a8a4a', pantalon: '#4a4436', piel: '#f8f3ee' }),
   crearPersonaje('foto2', 'Photographer 2', 'persona', { pelo: 'largo', colorPelo: '#3a2418', chaqueta: '#d6457a', pantalon: '#2a2a3a', piel: '#f8f3ee' }),
   crearPersonaje('foto3', 'Photographer 3', 'persona', { robusto: true, sombrero: 'boina', colorSombrero: '#8a2433', chaqueta: '#4a78c0', pantalon: '#3a3550', piel: '#f8f3ee' }),

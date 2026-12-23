@@ -87,7 +87,8 @@ function posturaEn(K: LlaveSumo[] | undefined, f: number): Estado & { bl: BrazoS
   for (const { f: _f, curva: _c, ...k } of K ?? []) {
     void _f;
     void _c;
-    e = { ...e, ...k };
+    // las manos también heredan: una llave que solo mueve la mano conserva el gesto (palma, por delante de la cara…)
+    e = { ...e, ...k, l: k.l ? { ...e.l, ...k.l } : e.l, r: k.r ? { ...e.r, ...k.r } : e.r };
     st.push(e);
   }
   if (!K || !K.length) return { ...CERO, bl: brazo(CERO, -1), br: brazo(CERO, 1) };

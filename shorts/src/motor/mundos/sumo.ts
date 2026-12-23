@@ -189,7 +189,9 @@ const CLIMAS: Clima[] = [
 function cojines(M: Mundo, L: { f: number; d: number; a: P3; b: P3; y: number; r?: P3 }[]) {
   L.forEach((q, i) => {
     const c = ponerEscultura(M.root, 'cojin', 0, 0, 0, 1.15, 0, { luz: 0.45, tinte: ['#ffffff', '#ff9aa8', '#9ab8ff', '#ffe08a'][i % 4] });
-    const v = q.r ?? [(hh(i, 7) - 0.5) * 2.6, 1.4 + hh(i, 8), 0.8 + hh(i, 9) * 1.4];
+    // rebotan de golpe y se van a los lados (si se quedaban flotando tapaban la cara mareada)
+    const lado = q.b[0] < 0 ? -1 : 1;
+    const v = q.r ?? [lado * (2.6 + 1.6 * hh(i, 7)), 2.4 + hh(i, 8), 1.4 + hh(i, 9) * 1.4];
     M.anim.push((s) => {
       const f = s * FPS;
       const e = (f - q.f) / q.d;
@@ -198,7 +200,7 @@ function cojines(M: Mundo, L: { f: number; d: number; a: P3; b: P3; y: number; r
       if (e < 1) c.position.set(q.a[0] + (q.b[0] - q.a[0]) * e, q.a[1] + (q.b[1] - q.a[1]) * e + 1.1 * Math.sin(e * PI) * 0.5, q.a[2] + (q.b[2] - q.a[2]) * e);
       else {
         const w = (f - q.f - q.d) / FPS;
-        c.position.set(q.b[0] + v[0] * w, Math.max(q.y + 0.05, q.b[1] + v[1] * w - 6 * w * w), q.b[2] + v[2] * w);
+        c.position.set(q.b[0] + v[0] * w, Math.max(q.y + 0.05, q.b[1] + v[1] * w - 8 * w * w), q.b[2] + v[2] * w);
       }
       const g = Math.min(e, 1) * 9 + Math.max(0, Math.min(1.2, (f - q.f - q.d) / FPS)) * 7;
       c.rotation.set(1.2 + g * 0.6 + i, g + i * 2, 0.4);
@@ -365,22 +367,25 @@ export function estadio(M: Mundo, v: number) {
       const f = q * FPS;
       if (f >= f0) return Math.floor((f - f0) / 4) % 2 && f < f0 + 12 ? ' ' : 'GOTCHA!';
       return String(1000000 + Math.floor(hh(Math.floor(f / 2), 3) * 8999999));
-    }, [[0, 0.62, -0.60], [0.04, 1.02, -0.62], [0.16, 1.42, -0.36], [0.44, 1.46, 0.02], [0.86, 1.05, 0.34], [1.12, 0.42, 0.52], [1.2, -0.2, 0.66], [1.3, -0.62, 1.1], [1.5, -0.64, 1.9]]);
-    L0.push({ p: [0, SU + 1.42, -5.55], r: 2.7, color: '#5dff92', k: 1.0 });
+    }, [[0, 0.62, -0.60], [0, 1.05, -0.64], [0.03, 1.5, -0.56], [0.32, 1.92, -0.4], [0.88, 1.9, -0.16], [1.3, 1.34, 0.06], [1.42, 0.45, 0.26], [1.46, -0.35, 0.44], [1.44, -0.62, 1.0], [1.3, -0.63, 1.9]], 0.5);
+    // verde de la pantalla en las caras, y un foco cálido para que no queden apagados
+    L0.push({ p: [0, SU + 1.5, -5.5], r: 2.4, color: '#5dff92', k: 0.5 }, { p: [0.2, 2.1, -3.9], r: 4.6, a: [0, 0.6, -6.8], abre: 34, borde: 0.7, color: '#ffe2b4', k: 0.55 });
   } else if (v === 1) {
     // el tablero de cada uno, detrás de su rincón: siete victorias contra ocho
     const cuenta = (n: number): Ficha[] => Array.from({ length: 14 }, (_, i) => ({ t: -9, v: i < n ? 1 : -1 }));
     for (const [q, x, n, id, expr] of [[ROJO, -1.5, 7, 'rojoSudor', 'nervous'], [AZUL, 1.5, 8, 'azulFeliz', 'grin']] as const) {
-      caja(R, 2.3, 0.95, 0.8, lam('peanaTablero', () => ({ color: '#6a3a22' })), x, SU, -4.55);
-      marcador(M, R, x, SU + 0.95, -4.5, 0.92, x < 0 ? 0.12 : -0.12, { q, id, o: { expr, seed: q.cabeza } }, cuenta(n));
+      caja(R, 2.3, 1.42, 0.8, lam('peanaTablero', () => ({ color: '#6a3a22' })), x, SU, -4.55);
+      marcador(M, R, x, SU + 1.42, -4.5, 0.98, x < 0 ? 0.12 : -0.12, { q, id, o: { expr, seed: q.cabeza } }, cuenta(n));
     }
-  } else if (v === 4) {
+  }
+  if (v === 2 || v === 4) L0.push({ p: [0.3, 2.4, -3.6], r: 5.2, a: [0, 0.6, -7], abre: 34, borde: 0.7, color: v === 2 ? '#ffd2c0' : '#ffe0b0', k: v === 2 ? 0.7 : 0.5 });
+  if (v === 4) {
     // la lluvia de cojines encima de los cerebritos
     cojines(M, [
-      { f: 768, d: 9, a: [1.6, 2.4, -1.2], b: [-0.52, 0.98, -6.75], y: SU },
-      { f: 773, d: 9, a: [-2.0, 2.8, -1.6], b: [0.5, 0.86, -6.7], y: SU },
-      { f: 777, d: 10, a: [0.4, 3.2, -1.0], b: [-0.3, 1.2, -6.75], y: SU },
-      { f: 781, d: 9, a: [2.2, 2.0, -1.8], b: [0.7, 1.05, -6.7], y: SU },
+      { f: 769, d: 8, a: [1.6, 2.4, -1.2], b: [-0.42, 1.1, -6.72], y: SU },
+      { f: 774, d: 8, a: [-2.0, 2.8, -1.6], b: [0.44, 0.98, -6.7], y: SU },
+      { f: 778, d: 9, a: [0.4, 3.2, -1.0], b: [-0.62, 0.7, -6.72], y: SU },
+      { f: 782, d: 8, a: [2.2, 2.0, -1.8], b: [0.66, 0.62, -6.7], y: SU },
       { f: 770, d: 14, a: [-2.8, 2.2, -2.0], b: [-1.6, 0.3, -7.4], y: 0.14 },
       { f: 776, d: 12, a: [2.8, 2.6, -2.2], b: [1.5, 0.5, -7.6], y: 0.14 },
     ]);

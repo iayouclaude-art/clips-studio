@@ -49,7 +49,9 @@ export type Accion =
   | 'carcajada'
   | 'comer'
   | 'foto'
-  | 'abanicar';
+  | 'abanicar'
+  /** un puño en alto a un lado, quieto: lleva un palo (parasol, bandera) */
+  | 'sostener';
 
 export type Globo = 'ninguno' | 'exclamacion' | 'interrogacion' | 'corazon' | 'enfado' | 'idea' | 'sudor' | 'zzz' | 'musica' | 'puntos';
 

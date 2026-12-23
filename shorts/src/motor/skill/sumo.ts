@@ -62,7 +62,7 @@ export interface OpcSumo {
   /** segundos: lo que cuelga se mueve */
   reloj?: number;
   /** objeto en la mano derecha de la pantalla (o en las dos) */
-  objeto?: 'movil' | 'cepillo' | 'disco_blanco' | 'disco_negro' | 'sal' | 'lapiz' | 'abanico';
+  objeto?: 'movil' | 'cepillo' | 'disco_blanco' | 'disco_negro' | 'sal' | 'lapiz' | 'abanico' | 'sobres';
   objetoEn?: 'l' | 'r' | 'dos';
 }
 const PIEL = '#fbf4ee';
@@ -85,7 +85,7 @@ const caeEn = (q: P2[], x: number, y: number) => {
 /** Miembro gordo: grosor distinto en cada tramo, redondo por los dos lados. Se funde con el cuerpo: el trozo de contorno que
  *  cae dentro de `cuerpo` antes de `corte` (parte del largo) no lleva tinta, así el hombro no se ve pegado encima.
  *  `punta`: 1 = remate redondo; menos = más chato (el tobillo, que lo tapa el pie) */
-const miembro = (p: Pen, eje: P2[], ws: number[], col: string, light: number, ow: number, o: { cuerpo?: P2[]; corte?: number; punta?: number; sombra?: string; ts?: number[]; seco?: boolean } = {}) => {
+const miembro = (p: Pen, eje: P2[], ws: number[], col: string, light: number, ow: number, o: { cuerpo?: P2[]; corte?: number; punta?: number; sombra?: string; ts?: number[]; seco?: boolean; fin?: boolean; entra?: number } = {}) => {
   const n = eje.length;
   const an = (i: number) => {
     const a = eje[Math.max(0, i - 1)];
@@ -107,8 +107,8 @@ const miembro = (p: Pen, eje: P2[], ws: number[], col: string, light: number, ow
   };
   const remate = (i: number, sg: 1 | -1, chato: number) => {
     const [dx, dy] = an(i);
-    for (let j = 1; j < 12; j++) {
-      const a = (Math.PI * j) / 12;
+    for (let j = 1; j < 20; j++) {
+      const a = (Math.PI * j) / 20;
       const c = Math.cos(a) * w(i);
       const s = Math.sin(a) * w(i) * chato;
       mete(eje[i][0] + sg * (dy * c + dx * s), eje[i][1] + sg * (-dx * c + dy * s), i / (n - 1));
@@ -131,20 +131,29 @@ const miembro = (p: Pen, eje: P2[], ws: number[], col: string, light: number, ow
   p.clip(cont, () => {
     const t0 = o.cuerpo ? (o.corte ?? 0.3) * 0.7 : 0;
     for (const [e0, al] of [[0.02, 0.2], [0.2, 0.24], [0.38, 0.3], [0.56, 0.4]] as P2[]) {
-      const dentroL: P2[] = [];
-      const fuera: P2[] = [];
+      let dentroL: P2[] = [];
+      let fuera: P2[] = [];
+      let ant = 0;
+      const echa = () => {
+        if (dentroL.length > 1) conAlfa(p, al, () => p.poly([...dentroL, ...fuera.reverse()], som, 0));
+        dentroL = [];
+        fuera = [];
+      };
       for (let i = 0; i < n; i++) {
         const [dx, dy] = an(i);
         // normal del lado que no ve la luz, y cuánto lo es (si el miembro apunta a la luz no hay lado oscuro)
         const c = dy * lx - dx * ly;
         const sg = c > 0 ? -1 : 1;
+        // al cambiar de lado se corta: si no, la mancha cruzaba el miembro de lado a lado y dejaba una raya
+        if (ant && sg !== ant) echa();
+        ant = sg;
         const T = i / (n - 1);
-        const k = clamp((T - t0) / 0.22, 0, 1) * clamp(Math.abs(c) * 1.6, 0, 1);
+        const k = clamp((T - t0) / (o.entra ?? 0.22), 0, 1) * clamp(Math.abs(c) * 1.6, 0, 1) * (o.fin ? clamp((0.96 - T) / 0.34, 0, 1) : 1);
         const e = 1.1 - (1.1 - e0) * k;
         dentroL.push([eje[i][0] + sg * dy * w(i) * e, eje[i][1] - sg * dx * w(i) * e]);
         fuera.push([eje[i][0] + sg * dy * w(i) * 1.3, eje[i][1] - sg * dx * w(i) * 1.3]);
       }
-      conAlfa(p, al, () => p.poly([...dentroL, ...fuera.reverse()], som, 0));
+      echa();
     }
   });
   if (o.seco) {
@@ -164,25 +173,30 @@ const tintaVisible = (p: Pen, cont: P2[], ve: boolean[], ow: number) => {
   const k0 = ve.findIndex((x, i) => x && !ve[(i + m - 1) % m]);
   if (k0 < 0) return;
   let run: P2[] = [];
+  let largo = 0;
   for (let i = 0; i <= m; i++) {
     const j = (k0 + i) % m;
-    if (i < m && ve[j]) run.push(cont[j]);
-    else {
-      if (run.length > 1) p.stroke(run, ow);
+    if (i < m && ve[j]) {
+      if (run.length) largo += Math.hypot(cont[j][0] - run[run.length - 1][0], cont[j][1] - run[run.length - 1][1]);
+      run.push(cont[j]);
+    } else {
+      // los trocitos sueltos (menos de dos gruesos de tinta) son restos, no contorno
+      if (run.length > 1 && largo > ow * 2) p.stroke(run, ow);
       run = [];
+      largo = 0;
     }
   }
 };
 /** Miembro muy doblado (codo o rodilla cerrados): dos tramos rectos y gordos, uno por encima del otro, y la tinta al final
  *  solo donde toca. Con un solo tubo el contorno de dentro se cruzaba consigo mismo y salían rayitas y «huesos» en la muñeca.
  *  `encima`: qué tramo va delante (en los brazos el antebrazo; en las piernas en cuclillas, el muslo) */
-const doblado = (p: Pen, S: P2, E: P2, H: P2, ws: number[], col: string, light: number, ow: number, o: { cuerpo?: P2[]; corte?: number; punta?: number; encima?: 'a' | 'b' } = {}) => {
-  const recta = (a: P2, b: P2): P2[] => Array.from({ length: 12 }, (_, i) => [a[0] + ((b[0] - a[0]) * i) / 11, a[1] + ((b[1] - a[1]) * i) / 11]);
+const doblado = (p: Pen, S: P2, E: P2, H: P2, ws: number[], col: string, light: number, ow: number, o: { cuerpo?: P2[]; corte?: number; punta?: number; encima?: 'a' | 'b'; tapa?: number } = {}) => {
+  const recta = (a: P2, b: P2): P2[] => Array.from({ length: 40 }, (_, i) => [a[0] + ((b[0] - a[0]) * i) / 39, a[1] + ((b[1] - a[1]) * i) / 39]);
   const T = { a: { eje: recta(S, E), ws: ws.slice(0, 3), ts: [] as number[], cont: [] as P2[] }, b: { eje: recta(E, H), ws: ws.slice(2), ts: [] as number[], cont: [] as P2[] } };
   const enc = o.encima ?? 'b';
   const deb = enc === 'b' ? 'a' : 'b';
   // el de debajo se funde con el cuerpo (si es el del hombro) y el de encima, con el de debajo
-  for (const k of [deb, enc] as const) T[k].cont = miembro(p, T[k].eje, T[k].ws, col, light, ow, { punta: k === 'b' ? o.punta : 1, seco: true, ts: T[k].ts, ...(k === 'a' && o.cuerpo ? { cuerpo: o.cuerpo, corte: (o.corte ?? 0.3) * 2 } : k === 'b' ? { cuerpo: T.a.cont, corte: 0.6 } : {}) });
+  for (const k of [deb, enc] as const) T[k].cont = miembro(p, T[k].eje, T[k].ws, col, light, ow, { punta: k === 'b' ? o.punta : 1, seco: true, ts: T[k].ts, fin: k === 'a', entra: 0.4, ...(k === 'a' && o.cuerpo ? { cuerpo: o.cuerpo, corte: (o.corte ?? 0.3) * 2 } : k === 'b' ? { cuerpo: T.a.cont, corte: 0.6 } : {}) });
   const dentro = (q: { eje: P2[]; ws: number[] }, x: number, y: number) =>
     q.eje.some(([a, b], i) => {
       const v = (i / (q.eje.length - 1)) * (q.ws.length - 1);
@@ -196,6 +210,8 @@ const doblado = (p: Pen, S: P2, E: P2, H: P2, ws: number[], col: string, light: 
     const otro = T[k === 'a' ? 'b' : 'a'];
     tintaVisible(p, q.cont, q.cont.map(([x, y], i) => {
       if (k === 'a' && o.cuerpo && q.ts[i] <= (o.corte ?? 0.3) * 2 && caeEn(o.cuerpo, x, y)) return false;
+      // lo que tapa la mano no se repasa (asomaban rayitas sueltas por debajo de la palma)
+      if (o.tapa && Math.hypot(x - H[0], y - H[1]) < o.tapa) return false;
       if (k === deb || cerca(k, q.ts[i])) return !dentro(otro, x, y);
       return true;
     }), ow);
@@ -211,10 +227,10 @@ const codoDe = (S: P2, H: P2, L: number, lado: number): P2 => {
   return [S[0] + dx / 2 + ((lado * dy) / d) * h, S[1] + dy / 2 - ((lado * dx) / d) * h];
 };
 /** ¿la articulación está tan cerrada (menos de ~105°) que un solo tubo se pisaría a sí mismo? */
-const cierra = (S: P2, E: P2, H: P2) => {
+const cierra = (S: P2, E: P2, H: P2, tope = 0.26) => {
   const a = [E[0] - S[0], E[1] - S[1]];
   const b = [H[0] - E[0], H[1] - E[1]];
-  return a[0] * b[0] + a[1] * b[1] < 0.26 * Math.hypot(a[0], a[1]) * Math.hypot(b[0], b[1]);
+  return a[0] * b[0] + a[1] * b[1] < tope * Math.hypot(a[0], a[1]) * Math.hypot(b[0], b[1]);
 };
 const ejeBrazo = (S: P2, E: P2, H: P2): P2[] => {
   const out: P2[] = [];
@@ -438,8 +454,25 @@ const objetoS = (p: Pen, tipo: NonNullable<OpcSumo['objeto']>, H: P2, u: number,
     p.poly(q, '#c98a4a', ow * 0.9);
     for (let k = -4; k <= 4; k++) p.stroke(rotPts([[x + 24 * lado + k * 9, y - 181], [x + 24 * lado + k * 9.6, y - 203]], rad(10 * lado), x + 24 * lado, y - 160), 3.2 * u, k % 2 ? '#fff3d6' : '#e2cfa4');
   } else if (tipo === 'lapiz') {
-    p.band([[x - 6, y + 14], [x + 20 * lado, y - 74]], '#f2b632', 4.4 * u, 1.6 * u, 'butt');
-    p.poly([[x + 20 * lado - 7, y - 74], [x + 20 * lado + 7, y - 72], [x + 26 * lado, y - 96]], '#f3d9b0', 1.8 * u);
+    // lapicero gordo apoyado en el papel: punta abajo, goma arriba
+    const e = (d: number, q: number): P2 => rotPts([[x + q, y + d]], rad(26 * lado), x, y)[0];
+    p.band([e(-104, 0), e(54, 0)], '#ffc62e', 8.5 * u, 2 * u, 'butt');
+    p.stroke([e(-100, -5), e(52, -5)], 1.6 * u, '#fff0a8');
+    p.band([e(-122, 0), e(-104, 0)], '#c9ccd8', 8.5 * u, 2 * u, 'butt');
+    p.band([e(-142, 0), e(-122, 0)], '#ff7f96', 8.5 * u, 2 * u, 'round');
+    p.poly([e(54, -11), e(54, 11), e(86, 0)], '#f6dcb4', 2 * u);
+    p.poly([e(76, -4), e(76, 4), e(87, 0)], '#2b2733', 0);
+  } else if (tipo === 'sobres') {
+    // abanico de sobres de premio (blancos, con el cordón rojo y oro)
+    for (let k = -2; k <= 2; k++) {
+      const a = rad(k * 17 + 6 * lado + 2.2 * Math.sin(t * 9 + k));
+      const q = (dx: number, dy: number): P2 => [x + dx * Math.cos(a) - dy * Math.sin(a), y - 8 + dx * Math.sin(a) + dy * Math.cos(a)];
+      p.poly([q(-27, -30), q(27, -30), q(27, -142), q(-27, -142)], k % 2 ? '#fff4dc' : '#ffffff', ow * 0.62);
+      p.band([q(-27, -92), q(27, -92)], '#d6202c', 6, 0);
+      p.band([q(-27, -84), q(27, -84)], '#e8b830', 6, 0);
+      p.ell(...q(-8, -89), 9, 7, null, 2 * u * 0.8);
+      p.ell(...q(8, -89), 9, 7, null, 2 * u * 0.8);
+    }
   } else if (tipo === 'sal') {
     for (let k = 0; k < 9; k++) p.dot(x + (k - 4) * 8, y - 34 - 9 * Math.sin(k * 1.7), 6, '#ffffff');
   } else if (tipo === 'abanico') {
@@ -490,7 +523,7 @@ export function luchadorFrente(p: Pen, S: Sumo, o: OpcSumo) {
       f = [cx + s * (180 + 90 * v), cad + 186 - 34 * v + 10 * Math.sin(t * 19 + s)];
     }
     // en cuclillas la rodilla se cierra: muslo delante, espinilla detrás
-    if (cierra(h, k, f)) doblado(p, h, k, f, [94, 92, 74, 58, 47], skin, light, ow, { punta: 0.25, encima: 'a' });
+    if (cierra(h, k, f, 0.86)) doblado(p, h, k, f, [94, 92, 74, 58, 47], skin, light, ow, { punta: 0.25, encima: 'a' });
     else miembro(p, ejeBrazo(h, k, f), [94, 92, 74, 58, 47], skin, light, ow, { punta: 0.25 });
     if (!v && g < 0.35) p.stroke(curve([k[0] - 26, k[1] + 8], [k[0], k[1] + 20], [k[0] + 26, k[1] + 8]), 2.4 * u, mix(INK, skin, 0.2));
     if (v || sube > 0.2) planta(p, f[0] + s * 10, f[1] + 22, s, s * 28, skin, light, ow, 1.02);
@@ -511,12 +544,12 @@ export function luchadorFrente(p: Pen, S: Sumo, o: OpcSumo) {
   const pinta = (q: (typeof brazos)[number]) => {
     const E = codoDe(q.S, q.H, 138, (q.b.codo ?? 1) * q.s);
     const oB = q.b.capa === 'atras' ? {} : { cuerpo, corte: q.b.capa === 'cara' ? 0.2 : 0.34 };
-    if (cierra(q.S, E, q.H)) doblado(p, q.S, E, q.H, [56, 59, 50, 41, 33], skin, light, ow, oB);
+    if (cierra(q.S, E, q.H)) doblado(p, q.S, E, q.H, [56, 59, 50, 41, 33], skin, light, ow, { ...oB, tapa: 35 * (q.b.k ?? 1) * 1.12 });
     else miembro(p, ejeBrazo(q.S, E, q.H), [56, 59, 50, 41, 33], skin, light, ow, oB);
     const dir = Math.atan2(q.H[1] - E[1], q.H[0] - E[0]);
-    const lleva = o.objeto && (o.objetoEn === 'dos' ? q.s > 0 : (o.objetoEn ?? 'r') === (q.s > 0 ? 'r' : 'l'));
-    const atras = lleva && (o.objeto === 'cepillo' || o.objeto === 'abanico' || o.objeto === 'lapiz' || o.objeto === 'movil');
-    const M: P2 = o.objetoEn === 'dos' ? [(brazos[0].H[0] + brazos[1].H[0]) / 2, q.H[1]] : q.H;
+    const lleva = o.objeto && (o.objeto === 'sobres' ? true : o.objetoEn === 'dos' ? q.s > 0 : (o.objetoEn ?? 'r') === (q.s > 0 ? 'r' : 'l'));
+    const atras = lleva && (o.objeto === 'cepillo' || o.objeto === 'abanico' || o.objeto === 'lapiz' || o.objeto === 'movil' || o.objeto === 'sobres');
+    const M: P2 = o.objetoEn === 'dos' && o.objeto !== 'sobres' ? [(brazos[0].H[0] + brazos[1].H[0]) / 2, q.H[1]] : q.H;
     if (atras) objetoS(p, o.objeto!, M, u, ow, t, q.s, light);
     if (lleva && !atras) objetoS(p, o.objeto!, M, u, ow, t, q.s, light);
     mano(p, q.H, q.b.dir == null ? dir : rad(q.b.dir), q.b.mano ?? 'puno', skin, light, ow * 0.9, q.s, 35 * (q.b.k ?? 1));
