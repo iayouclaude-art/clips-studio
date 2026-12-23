@@ -425,7 +425,7 @@ c.lista(0.0)
 # ---- N · el río de bolas de luz: vals de celesta y arpa
 t = F(901)
 q = (F(992) - t) / 6
-c = Pieza('N el río', t, F(992), cola=1.2, antes=.2)
+c = Pieza('N el río', t, F(992), cola=.4, antes=.2)
 for b, d, m in ((0, 1.45, 83), (1.5, .48, 81), (2, .95, 79), (3, 1.45, 81), (4.5, .48, 83), (5, 1.0, 79)):
     c.unisono(t + b * q, m, d * q, .5, con=('violines', 'violines2'))
     madera(c, 'flauta', t + b * q, m, d * q, .5)
