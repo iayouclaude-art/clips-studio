@@ -318,15 +318,17 @@ niños («Before you were a guerrilla, you were my son»); 218 madres volvieron 
 hay ejército que valga. Fuentes: Coffee or Die, Colombia Reports, CBS 60 Minutes, D&AD 2014, The World (16-12-2013).
 El lema de 2013, confirmado en cuatro medios: «Antes de ser guerrillero, eres mi hijo» (El Espectador, Las2orillas, PRI/The World 16-12-2013 y
 Fedepalma); lanzada el 13-12-2013 en San Vicente del Caguán con fotos de cuando eran pequeños. No decir que en Navidad se entregan más
-(no hay dato). **Borrador del guion** (unas 150 palabras, ~45 s; falta el sí a la voz):
-«This Christmas tree is a military trap! / But there's no bomb inside. Just Christmas lights! / Colombia. For over forty years, rebels hide deep in
-the jungle, and the army can't get them out. / So the government calls… an advertising guy! / His plan? Don't shoot them. Make them homesick! / So two
-Black Hawk helicopters fly elite soldiers into rebel territory… to decorate a tree! / Seventy-five feet tall, two thousand lights, and a motion
-sensor. / Now imagine: you're a rebel, sneaking through the pitch-black jungle, and suddenly… Merry Christmas! / The sign says: If Christmas can
-come to the jungle, you can come home. / And that Christmas, three hundred thirty-one rebels do! / Next year they fill the rivers with seven thousand
-glowing balls, with letters from their families inside. / But the best weapon is still missing: moms! / They hang baby photos all over the jungle.
-Nobody knows who those kids are… except the rebel looking at himself! / And it says: Before being a guerrilla, you're my child. / Because you can hide
-from an army… but not from your mom!»
+(no hay dato). **Borrador del guion** (166 palabras, 962 caracteres: no pasar de 1.000, que la voz
+cuesta el doble; ~46 s; falta el sí a la voz):
+«This Christmas tree is a military trap! / But there's no bomb inside. Just lights! / Colombia. For over forty years,
+rebels hide deep in the jungle, and the army can't get them out. / So the government calls… an advertising guy! / His
+plan? Don't shoot them. Make them homesick! / So two Black Hawks fly elite soldiers into rebel territory… to decorate
+a tree! / Seventy-five feet tall, two thousand lights, and a motion sensor. / Imagine: you're a rebel, sneaking
+through the dark jungle, and… Merry Christmas! / The sign says: If Christmas can come to the jungle, you can come
+home. / And that Christmas, three hundred thirty-one rebels do! / Next, they fill the rivers with glowing balls, with
+family letters inside. / But the best weapon is still missing: moms! / They hang baby photos all over the jungle.
+Nobody knows who those kids are… except the rebel looking at himself! / And it says: Before being a guerrilla, you're
+my child. / You can hide from an army… but not from your mom!»
 
 **Nº 39, pájaros.** 26-4-2021: un hombre aterriza en el JFK con 35 pinzones en rulos del pelo, cosidos a la chaqueta y al
 pantalón. Son para concursos de canto en Brooklyn y Queens; un campeón vale 10.000 dólares. Fuentes: NBC, CBS, Irish Times.

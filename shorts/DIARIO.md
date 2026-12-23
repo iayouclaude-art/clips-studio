@@ -456,6 +456,9 @@ parado, lanzar otra vez lo que falte: los trozos terminados se conservan en el d
    mostaza (0.66; referencia 0.91). Antes de codificar, mirar SIEMPRE la hoja de prueba (10 s):
    `$V herramientas/color.py out/<Comp>_mudo.mp4 x.mp4 --prueba out/<id>/color.jpg` (arriba antes, abajo después):
    blancos blancos, oro dorado y rojos vivos sin chillar. p50 distinto con el tercer argumento.
+   El resultado se graba en BT.709 con su etiqueta (color.py, montar.sh y acabar.sh): es la norma que suponen YouTube y
+   los móviles para un vertical de 1080. Hasta el 23-12-2026 iba en 601 sin etiqueta y rojos y verdes se corrían un
+   poco hacia el naranja (dif. media 4 niveles, p99 13). Comprobar con ffprobe: color_space=bt709.
 4. Montaje (con el mudo ya corregido):
    `bash herramientas/montar.sh out/<Comp>_mudo_color.mp4 out/<id>/mezcla.wav out/<id>/subs.ass entregas/<id>/<id>`
 

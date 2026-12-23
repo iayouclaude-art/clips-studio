@@ -23,18 +23,18 @@ import numpy as np
 META = {'p5': 0.105, 'p50': 0.38, 'piel': [0.86, 0.92], 'sat90': 0.82, 'tope': 0.03}
 ORO = 0.2
 N = 33
+# YouTube y los móviles leen un vertical de 1080 como BT.709: si se graba en 601 sin etiqueta, rojos y verdes se corren
+BT709 = ['-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709']
 
 
 def cuadros(ruta, n=40):
-    cap = cv2.VideoCapture(ruta)
-    tot = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-    out = []
-    for k in range(n):
-        cap.set(cv2.CAP_PROP_POS_FRAMES, int((k + 0.5) * tot / n))
-        ok, im = cap.read()
-        if ok:
-            out.append(cv2.resize(im, (270, 480), interpolation=cv2.INTER_AREA).astype(np.float32)[..., ::-1] / 255)
-    return out
+    """n cuadros repartidos, leídos con ffmpeg (respeta la norma de color del archivo; cv2 supone siempre BT.601)"""
+    tot = int(subprocess.run(['ffprobe', '-v', 'error', '-count_packets', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_packets',
+                              '-of', 'csv=p=0', ruta], capture_output=True, text=True, check=True).stdout.strip().strip(','))
+    sel = '+'.join(f'eq(n\\,{k})' for k in sorted({int((k + 0.5) * tot / n) for k in range(n)}))
+    crudo = subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-i', ruta, '-vf', f'select={sel},scale=270:480:flags=area,format=rgb24',
+                            '-fps_mode', 'passthrough', '-f', 'rawvideo', '-'], capture_output=True, check=True).stdout
+    return list(np.frombuffer(crudo, np.uint8).reshape(-1, 480, 270, 3).astype(np.float32) / 255)
 
 
 def luma(x):
@@ -141,8 +141,9 @@ def main():
     d = tempfile.mkdtemp(prefix='color_')
     with open(d + '/l.cube', 'w') as f:
         f.write(f'LUT_3D_SIZE {N}\n' + '\n'.join('%.5f %.5f %.5f' % tuple(x) for x in lut) + '\n')
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', ent, '-vf', f'format=gbrp,lut3d=file={d}/l.cube:interp=tetrahedral',
-                    '-c:v', 'libx264', '-crf', '10', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', sal], check=True)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', ent, '-vf', f'format=gbrp,lut3d=file={d}/l.cube:interp=tetrahedral,'
+                    'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709',
+                    '-c:v', 'libx264', '-crf', '10', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', *BT709, sal], check=True)
     info['final'] = medir(cuadros(sal))
     json.dump(info, open(os.path.splitext(sal)[0] + '_color.json', 'w'), indent=1)
     print(json.dumps(info, indent=1))

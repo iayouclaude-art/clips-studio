@@ -5,8 +5,9 @@
 set -euo pipefail
 # las dos versiones se codifican a la vez
 V=$1; A=$2; S=$3; O=$4
+# color.py ya deja el vídeo en BT.709 (la norma que supone YouTube); aquí solo se conserva la etiqueta.
 # setpts numera los cuadros de nuevo (0, 1/30, 2/30…): así nunca se repite ni se salta uno al pasar a 30 fps fijos.
-X=(-c:v libx264 -crf 19 -preset medium -profile:v high -pix_fmt yuv420p -r 30 -g 60 -maxrate 10M -bufsize 20M)
+X=(-c:v libx264 -crf 19 -preset medium -profile:v high -pix_fmt yuv420p -r 30 -g 60 -maxrate 10M -bufsize 20M -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709)
 ffmpeg -y -loglevel error -i "$V" -i "$A" -map 0:v:0 -map 1:a:0 -vf "setpts=N/30/TB" "${X[@]}" -c:a aac -b:a 256k -ar 48000 -shortest -movflags +faststart "$O.mp4" </dev/null &
 P1=$!
 ffmpeg -y -loglevel error -i "$V" -i "$A" -map 0:v:0 -map 1:a:0 -vf "setpts=N/30/TB,ass=$S:fontsdir=$(dirname "$0")/fuentes" "${X[@]}" -c:a aac -b:a 256k -ar 48000 -shortest -movflags +faststart "${O}_subtitulos.mp4" </dev/null &

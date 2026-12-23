@@ -23,7 +23,7 @@ cat ${L}_color.log ${L}_subs.log
 bash herramientas/montar.sh out/${C}_mudo_color.mp4 out/$ID/mezcla.wav out/$ID/subs.ass entregas/$ID/$ID
 # 3) versión móvil y comprobaciones a la vez
 ffmpeg -nostdin -y -loglevel error -i entregas/$ID/${ID}_subtitulos.mp4 -c:v libx264 -crf 23 -preset slow -profile:v high -level 4.1 \
-  -pix_fmt yuv420p -maxrate 3.5M -bufsize 7M -c:a aac -b:a 160k -movflags +faststart entregas/$ID/${ID}_movil.mp4 > ${L}_movil.log 2>&1 & A=$!
+  -pix_fmt yuv420p -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 -maxrate 3.5M -bufsize 7M -c:a aac -b:a 160k -movflags +faststart entregas/$ID/${ID}_movil.mp4 > ${L}_movil.log 2>&1 & A=$!
 $V herramientas/difs.py entregas/$ID/$ID.mp4 > ${L}_difs.log 2>&1 & B=$!
 ffmpeg -nostdin -nostats -i entregas/$ID/${ID}_subtitulos.mp4 -af loudnorm=print_format=summary -f null - > ${L}_volumen.log 2>&1 & D=$!
 $V ~/.claude/skills/shorts-animados-3d/herramientas/medir_30fps.py entregas/$ID/$ID.mp4 out/$ID/medida > ${L}_medida.log 2>&1 & E=$!
