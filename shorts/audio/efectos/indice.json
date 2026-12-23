@@ -737,6 +737,24 @@
   "segundos": 1.8,
   "web": "https://freesound.org/s/143251/"
  },
+ "risa_hombre": {
+  "id": 381275,
+  "titulo": "funny laugh with another guy laughing in backround",
+  "segundos": 1.33,
+  "web": "https://freesound.org/s/381275/"
+ },
+ "risas_tres": {
+  "id": 399089,
+  "titulo": "3 people laughing together.mp3",
+  "segundos": 2.8,
+  "web": "https://freesound.org/s/399089/"
+ },
+ "tela_tira": {
+  "id": 244976,
+  "titulo": "Wing Flap (Flag Flapping) 4a",
+  "segundos": 0.5,
+  "web": "https://freesound.org/s/244976/"
+ },
  "paso_zapatilla_1": {
   "id": 272547,
   "titulo": "lino_11c_sneakers_run.wav",

@@ -480,9 +480,13 @@ export function guerra(M: Mundo, v: number) {
     const h = halo(G, 0, 0.5, 0.05, '#ffcf6a', 3.2, 0);
     const hc = halo(G, 0, 0.75, -0.2, '#fff0c0', 1.7, 0);
     const k = cono(G, [0, 0.14, 0], [0, 2.3, -0.1], 0.5, 1.7, '#ffd27a', 0);
-    // rayos que giran detrás de la chancla
+    // rayos que giran detrás de la chancla: nacen y mueren transparentes (cortados por la tapa parecían cristales)
+    const haz = new THREE.PlaneGeometry(0.14, 1.9, 1, 12).translate(0, 1.1, 0);
+    const cz: number[] = [];
+    for (let i = 0; i < haz.attributes.position.count; i++) { const y = haz.attributes.position.getY(i), k = suave((y - 0.4) / 0.5) * (1 - suave((y - 1.55) / 0.5)); cz.push(k, k, k); }
+    haz.setAttribute('color', new THREE.Float32BufferAttribute(cz, 3));
     const ray = Array.from({ length: 10 }, (_, i) => {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 1.9).translate(0, 1.1, 0), new THREE.MeshBasicMaterial({ color: '#ffd98a', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+      const m = new THREE.Mesh(haz, new THREE.MeshBasicMaterial({ color: '#ffd98a', vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
       m.position.set(0, 0.72, -0.42);
       m.layers.set(NOINK);
       G.add(m);
@@ -497,9 +501,9 @@ export function guerra(M: Mundo, v: number) {
       C.position.set(0, 0.16 + 0.56 * s + 0.02 * Math.sin(f * 0.25), 0.06 + 0.1 * s);
       C.rotation.set(1.05 * s, 0.35 * Math.sin(f * 0.11) * s, 0.12 * s);
       h.material.opacity = 0.12 * on;
-      hc.material.opacity = 0.08 * on;
+      hc.material.opacity = 0.15 * on;
       k.uK.value = 0.1 * on;
-      for (const q of ray) { q.m.rotation.z = q.a + t * 0.7; (q.m.material as THREE.MeshBasicMaterial).opacity = 0.16 * on; }
+      for (const q of ray) { q.m.rotation.z = q.a + t * 0.7; (q.m.material as THREE.MeshBasicMaterial).opacity = 0.32 * on * suave((Math.cos(q.m.rotation.z) + 0.05) / 0.4); } // los que apuntan al suelo se veían como manchas en la mesa
       M.focos = [
         { p: [0, CASO.y + 0.9, CASO.z + 0.75], r: 4.6, color: '#ffcf7a', k: 0.8 * on },
         { p: [0, 2.7, -0.6], a: [0, 0.8, -1.0], r: 7, abre: 46, borde: 0.8, color: '#d8e8d0', k: 0.95 - 0.5 * on },

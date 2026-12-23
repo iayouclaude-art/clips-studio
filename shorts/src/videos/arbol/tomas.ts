@@ -85,7 +85,7 @@ export const TOMAS: Toma[] = [
     c(288, [0.02, 1.33, 1.3], [-0.34, 1.36, -1.6], 42),
   ], { golpes: [258], zooms: [{ f: 273, k: 0.12 }], beat: 'giro' }),
   toma('S04b', 289, 327, 'agencia', 0, 'an advertising guy!', [
-    act('creativo', 0, 0.3, 'sentado', 'evil', 0, { desde: 301, asiento: 0.78, alzado: 0.055, habla: [], cambios: [{ f: 308, expr: 'laugh' }, { f: 315, expr: 'wow' }] }),
+    act('creativo', 0, 0.3, 'sentado', 'evil', 0, { desde: 302, asiento: 0.78, alzado: 0.055, habla: [], cambios: [{ f: 308, expr: 'laugh' }, { f: 315, expr: 'wow' }] }),
   ], [
     c(289, [0.7, 1.0, 4.6], [0, 1.15, -0.4], 46),
     c(303, [0.3, 1.1, 3.6], [0, 1.22, -0.3], 44, S),
