@@ -6,6 +6,12 @@
 from banda_comun import *  # noqa: F401,F403
 
 F = lambda f: f / FPS  # noqa: E731  segundo de un cuadro
+# los cuadros del final (v2), los mismos que usan las tomas y los decorados: src/videos/sumo/final.ts
+import re  # noqa: E402
+X = {k: int(v) for k, v in re.findall(r'^\s+(\w+): (\d+),', open(os.path.join(DIR, 'final.ts')).read(), re.M)}
+CAEN = [X['echados'] + k for k in (3, 13, 24, 35)]  # cada expulsado en el montón
+HATILLO = X['echados'] + 44
+SUELO = X['cae'] + 16  # la copa toca el suelo
 RESONANCIA.update(estadio=0.42, vestuario=0.22, sento=0.5, aula=0.2, prensa=0.24, comisaria=0.14, mates=0.14, torneo=0.06, movil=0.3)
 
 # compases de tambor: (tiempo en negras, fuerza), cada 4 negras
@@ -393,8 +399,8 @@ c.lista(-2.5)
 
 # ---- P · la respuesta y el teatro: vuelve el tema del principio; «good!» y a empezar otra vez
 t = F(1262)
-q = (DUR - t) / 6
-c = Pieza('P el teatro', t, DUR - .02, cola=.05)
+q = (F(X['foco']) - t) / 6
+c = Pieza('P el teatro', t, F(X['foco']) - .02, cola=.45)
 for b, d, m in TEMA + [(5, .42, 67)]:
     c.unisono(t + b * q, m + 12, d * q, .78, con=('violines', 'violines2', 'violas'))
     c.toca('shamisen', 106, t + b * q, d * q + .15, m, .75)
@@ -408,7 +414,7 @@ for f in (1310, 1318):  # los empujones de mentira
     taiko(c, F(f), .9, 38)
 c.acorde(F(1302), (38, 45, 50, 57, 62, 67, 69, 74), .2, .85, timbal=38, plato=.45)
 c.acorde(t + 5 * q, (38, 45, 50, 57, 62, 67, 69, 74, 81), .16, .9, timbal=38, plato=.5)
-for k in range(3):  # la carrerilla que entra en el primer cuadro
+for k in range(3):  # la carrerilla que se estrella contra el apagón
     u = t + (5.25 + k * .25) * q
     bajo(c, u, (33, 36, 37)[k], .1, .7 + .08 * k)
     c.unisono(u, (81, 84, 85)[k], .1, .7 + .08 * k, con=('violines', 'violines2', 'violas'))
@@ -416,7 +422,141 @@ for k in range(3):  # la carrerilla que entra en el primer cuadro
 c.aj.update(shamisen=-2, violines=-1)
 c.lista(1.5)
 
+# ================================================================================================ el final (v2, 24-12-2026)
+# ---- Q · «Busted!»: el golpe del foco, en tritono, y dos pellizcos de «glup»
+t = F(X['foco'])
+z = F(X['echados'])
+c = Pieza('Q pillados', t, z - .02, cola=.5, antes=.1)
+c.acorde(t, (38, 44, 50, 56, 62, 68, 74), .26, .95, timbal=38, plato=.55)
+bajo(c, t, 38, .5, .9, corto=False)
+taiko(c, t, .98, 36)
+c.golpe('gong', t, .35)
+c.tremolo(t + .1, z - .06, (62, 68), .14, .4)
+for k, m in enumerate((57, 56)):
+    pizz(c, t + .44 + k * .17, m, .7)
+    c.pon('fagot_stac', t + .44 + k * .17, m - 12, .14, .5, capa='fagot')
+c.aj.update(platos=-2)
+c.lista(1.0)
+
+# ---- R · a la calle: galope de circo sobre el tema; cada luchador que cae, un golpe un peldaño más arriba
+t = F(X['echados'])
+z = F(X['vacio'])
+c = Pieza('R a la calle', t, z - .05, cola=.6, antes=.1)
+caen = [F(f) for f in CAEN] + [F(HATILLO)]
+for k, m in enumerate((81, 79, 75, 74, 79, 81, 84, 81, 86)):  # corcheas del galope, dos por caída
+    a, b = (caen[k // 2], caen[k // 2 + 1]) if k // 2 < 4 else (caen[4], caen[4])
+    u = a + (b - a) / 2 * (k % 2)
+    c.pon('xilo', u, m, .16, .7)
+    c.pon('flautin_stac', u, m + 12, .14, .62, capa='flautin')
+    c.arco('violines', u, m, .13, .7)
+    c.arco('violines2', u, m - 12, .13, .7)
+c.golpe('caja', t, .35)
+for k, (u, r, ac) in enumerate(zip(caen, (38, 39, 43, 45), ((50, 57, 62, 65), (51, 58, 63, 67), (50, 55, 62, 70), (52, 57, 61, 67)))):
+    v = (caen[k + 1] - u) / 2
+    bajo(c, u, r, .16, .8 + .04 * k)
+    taiko(c, u, .8 + .05 * k, 38 + k)
+    c.acorde(u, (r, r + 12) + ac, .14, .75 + .05 * k, timbal=r if r > 38 else 38, plato=.25 + .06 * k)
+    for m in ac[1:]:
+        c.pon('trompa_stac', u + v, m, .12, .6, capa='trompas')
+        c.arco('violas', u + v, m, .12, .55)
+    c.golpe('caja', u + v, .5)
+    c.golpe('platillo_palo', u + v, .4)
+c.pon('glock', caen[4], 98, .5, .75)
+c.golpe('claves', caen[4], .5)
+pizz(c, caen[4], 38, .85)
+pizz(c, caen[4], 50, .7)
+c.aj.update(trompetas=-2, platos=-3)
+c.lista(1.5)
+
+# ---- S · «A whole tournament, canceled!»: clac, clac, clac; un oboe solo en el estadio vacío y el cartelazo
+t = F(X['vacio'])
+z = F(X['ganan'])
+CART = F(X['cartel'])
+c = Pieza('S cancelado', t, z - .05, cola=.7, antes=.1)
+for b, d, m in ((.06, .34, 69), (.4, .2, 67), (.6, .3, 63)):
+    c.pon('oboe', t + b, m, d, .55, suelta=.12, legato=True)
+c.pon('chelos', t + .04, 50, CART - t - .1, .3, .7, legato=True, suelta=.2)
+c.pon('chelos', t + .04, 57, CART - t - .1, .3, .6, legato=True, suelta=.2)
+for k, m in ((7, 45), (14, 43), (21, 39)):
+    pizz(c, t + F(k), m, .75)
+    c.toca('timbales', 47, t + F(k), .6, m, .5 + .01 * k)
+c.redoble(CART - .3, CART - .02, 38, .1, .75)
+c.acorde(CART, (38, 39, 45, 50, 56, 57, 63, 69), .3, .95, timbal=38, plato=.6)
+bajo(c, CART, 38, .5, .95, corto=False)
+taiko(c, CART, .98, 34)
+c.golpe('gong', CART, .5)
+lamento(c, CART + .42, .5, .7, 56, 50)
+c.aj.update(platos=-2)
+c.lista(0.0)
+
+# ---- T · «So the nerds win…»: el tema del gigante, por fin en mayor, con charanga; y luego la copa empieza a pesar
+t = F(X['ganan'])
+z = F(X['cae'])
+PESA, GEN = F(X['pesa']), F(X['general'])
+q = (PESA - t) / 5
+c = Pieza('T campeones', t, z - .03, cola=.35, antes=.1)
+for b, d, m in ((0, .9, 69), (1, .42, 67), (1.5, .42, 66), (2, .9, 62), (3, .42, 67), (3.5, .42, 69), (4, .42, 71), (4.5, .42, 69)):
+    c.pon('trompeta_stac' if d < .5 else 'trompeta', t + b * q, m + 5 if False else m, d * q, .82, capa='trompetas', suelta=.12)
+    c.unisono(t + b * q, m + 12, d * q, .78, con=('violines', 'violines2'))
+    c.pon('glock', t + b * q, m + 24, .4, .55)
+    c.toca('shamisen', 106, t + b * q, d * q + .12, m, .6)
+for b, ac in ((0, (50, 57, 62, 66)), (1, (50, 57, 62, 66)), (2, (50, 57, 62, 66)), (3, (55, 59, 62, 67)), (4, (57, 61, 64, 69))):
+    for m in ac:
+        c.pon('trompa' if m >= 56 else 'trombon', t + b * q, m, q * .8, .66, .8, 'trompas' if m >= 56 else 'trombones', suelta=.12)
+        c.arco('violas', t + (b + .5) * q, m if m >= 48 else m + 12, .12, .55)
+for b, m in ((0, 38), (1, 45), (2, 38), (3, 43), (4, 45), (4.5, 45)):
+    bajo(c, t + b * q, m, .3 * (1 if b != 4.5 else .5), .8)
+    c.toca('timbales', 47, t + b * q, .4, m, .7)
+c.ritmo(t, q, FIESTA, 5)
+c.golpe('plato', t, .6)
+taiko(c, t, .9, 38)
+# se tambalea: tuba y fagot de un lado a otro, cada vez más deprisa, y la cuerda que sube por semitonos
+u, k, d = PESA, 0, .30
+while u < z - .1:
+    m = (38, 44, 39, 45, 40, 46, 41, 47, 42, 48)[k % 10]
+    c.pon('tuba_stac', u, m, .16, .75, capa='tubas')
+    c.pon('fagot_stac', u, m + 12, .14, .6, capa='fagot')
+    pizz(c, u, m, .6)
+    c.golpe('claves', u, .3)
+    u += d
+    d = max(.1, d * .86)
+    k += 1
+w = np.linspace(PESA, z - .02, 7)
+for k in range(6):
+    c.tremolo(w[k], w[k + 1] + .03, (62 + k, 66 + k, 69 + k), .25 + .07 * k, .34 + .1 * k)
+c.redoble(GEN, z - .02, 45, .1, .85)
+c.aj.update(trompetas=-1, shamisen=-3, triangulo=-3, glock=-2)
+c.lista(1.5)
+
+# ---- U · la copa: en el aire, nada; baja la cuerda; ¡CLANG!; pajaritos… y el tachán del final
+t = F(X['cae'])
+PUMBA, VIVA = F(SUELO), F(X['viva'])
+c = Pieza('U la copa cae', t + .02, DUR, cola=.0, antes=.02)
+for k in range(8):
+    u = t + .16 + (PUMBA - t - .2) * k / 8
+    c.arco('violines', u, 86 - 2 * k, .09, .5 + .04 * k)
+    c.arco('violas', u, 74 - 2 * k, .09, .5 + .04 * k)
+c.acorde(PUMBA, (38, 44, 50, 57, 62, 65, 69), .2, .95, timbal=38, plato=.6)
+bajo(c, PUMBA, 38, .3, .95)
+taiko(c, PUMBA, .98, 33)
+c.golpe('yunque', PUMBA, .7)
+for k in range(5):
+    c.pon('flautin_stac', PUMBA + .24 + k * .075, (98, 101)[k % 2], .07, .4, capa='flautin')
+for u, ac, d, f in ((VIVA - .17, (45, 57, 61, 64, 67, 73, 76), .11, .8), (VIVA, (38, 45, 50, 57, 62, 66, 69, 74, 78, 81), .3, .95)):
+    c.acorde(u, ac, d, f, timbal=ac[0] if ac[0] > 38 else 38, plato=.5 if d > .2 else 0)
+    bajo(c, u, ac[0], d, f)
+    for m in ac[-3:]:
+        c.pon('trompeta_stac', u, m - 12 if m > 78 else m, d, f * .85, capa='trompetas')
+for k, m in enumerate((86, 90, 93, 98)):
+    c.pon('glock', VIVA + k * .03, m, .9, .7)
+c.golpe('gong', VIVA, .4)
+taiko(c, VIVA, .95, 38)
+c.aj.update(flautin=-3, metal=2, trompetas=-1)
+c.lista(1.5)
+
 toca()
+k = ns(.5)  # el último acorde se apaga solo; nada de corte
+MUS[:, -k:] *= np.linspace(1, 0, k) ** 1.3
 
 # ================================================================================================ efectos (grabaciones reales, CC0)
 cc = [0]
@@ -517,6 +657,55 @@ efecto('estadio_viva', F(1302), -20, 0, desde=.8, dura=1.4, sale=.5)
 efecto('suspiro_hombre', F(1327), -15, .2, 2, dura=.45, sale=.2)
 efecto('silbido_aire2', F(1341) - .15, -16)
 efecto('esfuerzo_hombre', F(1342), -12, 0, -1)
+# ---- el final
+u = F(X['foco'])
+efecto('interruptor_gordo', u - .01, -5, 0, -4, eco=.6)
+efecto('portazo_grave', u, -11, 0, -2)
+efecto('sorpresa_grupo', u + .1, -12, 0, dura=.7, sale=.3)
+efecto('sirena', u + .1, -21, .3, dura=.85, sale=.35)
+# los echan: silbido por el aire, batacazo encima del anterior y un quejido
+efecto('portazo', F(X['echados']) - .03, -13, .3)
+for k, f in enumerate(CAEN):
+    efecto('silbido_aire2' if k % 2 else 'silbido_aire', F(f) - .3, -17, .35 - .15 * k, 2 * k, graves=130)
+    efecto('cuerpo_cae' if k % 2 else 'cuerpo_cae2', F(f), -7, -.15, 1.5 * k, agudos=3000)
+    efecto('choque_cuerpos', F(f), -10, -.15, 1.5 * k, dura=.3, sale=.15)
+    efecto(('esfuerzo_hombre', 'ay_hombre')[k % 2], F(f) + .03, -15, -.2, (-3, 0, 1, 3)[k], dura=.4, sale=.15)
+efecto('grito_hombre', F(X['echados'] + 8), -20, .6, 1, dura=.6, sale=.3)
+efecto('silbido_aire2', F(HATILLO) - .32, -16, .2, 4)
+efecto('cojin_1', F(HATILLO), -7, -.1, -2)
+efecto('palos', F(HATILLO), -17, -.1, -2, dura=.12)
+efecto('risa_publico', F(X['echados'] + 20), -19, -.5, desde=.2, dura=1.1, sale=.5)
+# el estadio vacío: tres filas de focos que se apagan, cadenas y el cartelazo
+for k, n_ in ((7, -11), (14, -10), (21, -9)):
+    efecto('interruptor_gordo', F(X['vacio'] + k), n_, (-.4, .4, 0)[k // 7 - 1], -k / 7, eco=.8)
+u = F(X['cartel'])
+efecto('llaves', u - .3, -11, 0, -7, dura=.55, sale=.2)
+efecto('silbido_aire', u - .32, -15, graves=110)
+efecto('golpe_metal', u, -8, 0, -5, eco=.7)
+efecto('mazo_1', u, -6, 0, -3, eco=.6)
+efecto('portazo_grave', u, -8, 0, -3)
+efecto('sollozo', u + .5, -15, 0, 2, dura=.5, sale=.2)
+# campeones: la grada entera, la copa que pesa y la que se les cae
+u = F(X['ganan'])
+efecto('estadio_viva', u - .05, -13, 0, desde=.3, dura=2.7, sale=.8)
+efecto('viva_grupo', u + .02, -14, 0, dura=1.2, sale=.5)
+efecto('campanillas', u + .05, -20, .2, dura=.8, sale=.4)
+for f, n_, h, p_ in ((X['pesa'] + 7, -14, -1, .3), (X['general'] - 2, -13, 1, -.3), (X['general'] + 13, -13, -2, .2)):
+    efecto('esfuerzo_hombre', F(f), n_, p_, h, dura=.45, sale=.15)
+pasos(F(X['general']), F(X['cae']), 6.5, -17, -.2, .2, 'zapato')
+u = F(X['cae'])
+efecto('silbido_largo', u, -14, 0, 3, dura=.5, sale=.2)
+efecto('ay_hombre', u + .03, -13, -.3, 2, dura=.4, sale=.15)
+efecto('cuerpo_cae2', u + F(8), -10, -.4, 2, agudos=2600)
+efecto('cuerpo_cae', u + F(8) + .02, -11, .4, 1, agudos=2600)
+u = F(SUELO)
+efecto('golpe_metal', u, -4, 0, -7, eco=.6)
+efecto('copas', u, -10, 0, -9, dura=.9, sale=.5, eco=.6)
+efecto('portazo_grave', u, -6, 0, -2)
+efecto('grito_sorpresa_publico', u + .04, -13, 0, dura=.8, sale=.4)
+efecto('golpe_metal', u + F(6), -11, .1, -4, eco=.5)
+efecto('moneda_gira', u + F(7), -15, 0, -12, dura=.6, sale=.3)
+efecto('estadio_viva', F(X['viva']) - .1, -13, 0, desde=.5, dura=DUR - F(X['viva']) + .1, sale=.55)
 
 # ---- el sonido de cada sitio, muy bajo
 CAMA = {'estadio': ('estadio', 0), 'torneo': ('estadio', -4), 'mates': ('reloj', -12), 'sento': ('agua_1', -10), 'vestuario': ('murmullo_salon', -10), 'aula': ('ninos', -12),

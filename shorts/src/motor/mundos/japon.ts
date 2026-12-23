@@ -13,6 +13,7 @@ import { caja, col, glow, halo, hh, lam, mesh, rayo } from './kit';
 import { COSA, METALICO, barra, cil, plano, rebote, suave, uno } from './londres';
 import { publico, type Asiento } from './publico';
 import { cono, dice, polvillo } from './sumo';
+import { CAIDAS, HATILLO, MONTON, VUELO, hunde, vuelo } from '../../videos/sumo/final';
 
 const PI = Math.PI;
 const FPS = 30;
@@ -419,7 +420,7 @@ const SOBRE = () =>
     g.fillText('祝', 80, 74);
     g.fillText('大', 80, 220);
   });
-/** 0 mediodía de fiesta · 1 el tablero bajo la tormenta (la octava ficha sale negra) */
+/** 0 mediodía de fiesta · 1 el tablero bajo la tormenta (la octava ficha sale negra) · 2 al atardecer, la puerta del estadio: los echan */
 export function torneo(M: Mundo, v: number) {
   const R = M.root;
   const op: OpcEscultura = { luz: 0.55, propia: 0.03 };
@@ -434,12 +435,13 @@ export function torneo(M: Mundo, v: number) {
   lluvia(M, R, 240, petalo, new THREE.MeshBasicMaterial({ color: '#ffb9d2', side: THREE.DoubleSide }), [0, 0, -5], [20, 8, 16], 0.7, null, 1, -1e9, undefined, 0.05);
   // banderas a los dos lados
   const L: { x: number; z: number; k: number; h?: number }[] = [];
-  for (let i = 0; i < 9; i++) for (const q of [-1, 1]) L.push({ x: q * 2.2 + (q < 0 ? -0.82 : 0), z: -3.6 - i * 2.7, k: i * 2 + (q > 0 ? 3 : 0), h: 6.35 });
+  const fuera = v === 2; // con la cámara cerca de la puerta, las vallas y banderas acaban antes de la escalinata
+  for (let i = 0; i < (fuera ? 6 : 9); i++) for (const q of [-1, 1]) L.push({ x: q * 2.2 + (q < 0 ? -0.82 : 0), z: -3.6 - i * 2.7, k: i * 2 + (q > 0 ? 3 : 0), h: 6.35 });
   for (let i = 0; i < 5; i++) L.push({ x: 6.9 + i * 1.5, z: -7.4 - (i % 2) * 0.6, k: i + 2, h: 5.0 });
   banderas(M, R, L);
   // guirnaldas de faroles de lado a lado
   const cuerda = col('#2a2230');
-  for (let j = 0; j < 4; j++) {
+  for (let j = fuera ? 3 : 0; j < 4; j++) { // los expulsados vuelan por el medio: solo queda la guirnalda de la entrada
     const z = -4.95 - j * 5.4;
     const n = 9;
     let ant: P3 | null = null;
@@ -458,18 +460,35 @@ export function torneo(M: Mundo, v: number) {
   const tela = lam('kohaku', () => ({ map: (() => { const t = RAYAS().clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(16, 1); t.needsUpdate = true; return t; })() }));
   const A: Asiento[] = [];
   for (const q of [-1, 1]) {
-    const m = mesh(new THREE.BoxGeometry(24, 0.92, 0.06), tela);
-    m.position.set(q * 2.35, 0.46, -14.4);
+    const [largo, zv] = fuera ? [17.6, -11.2] : [24, -14.4];
+    const m = mesh(new THREE.BoxGeometry(largo, 0.92, 0.06), tela);
+    m.position.set(q * 2.35, 0.46, zv);
     m.rotation.y = PI / 2;
     R.add(m);
-    caja(R, 0.12, 0.08, 24.2, col('#e8c860'), q * 2.35, 0.9, -14.4);
-    for (let f = 0; f < 4; f++) for (let i = 0; i < 38; i++) A.push({ x: q * (2.75 + f * 0.62) + (hh(i, 11 + f) - 0.5) * 0.14, y: 0.42 + f * 0.16, z: -2.6 - i * 0.62 - (f % 2) * 0.3, lejos: 0 });
+    caja(R, 0.12, 0.08, largo + 0.2, col('#e8c860'), q * 2.35, 0.9, zv);
+    for (let f = 0; f < 4; f++) for (let i = 0; i < (fuera ? 27 : 38); i++) A.push({ x: q * (2.75 + f * 0.62) + (hh(i, 11 + f) - 0.5) * 0.14, y: 0.42 + f * 0.16, z: -2.6 - i * 0.62 - (f % 2) * 0.3, lejos: 0 });
   }
   const P = publico(R, A, M.anim, 21);
   P.cerca.setRGB(1, 0.97, 0.95);
   P.lejos.setRGB(0.9, 0.9, 1);
-  P.animo = 0.72;
+  P.animo = fuera ? 0.5 : 0.72;
   P.flases = 0.02;
+  if (fuera) {
+    // el hatillo que les tiran detrás: sale por la puerta dando vueltas, cae encima del último y se queda allí
+    const H = ponerEscultura(R, 'hatillo', 0, 0, 0, 1.05, 0, { luz: 0.55, propia: 0.04 });
+    const arriba = MONTON.alto * CAIDAS.length + 0.30;
+    M.anim.push((t) => {
+      const f = t * FPS;
+      const e = (f - HATILLO + VUELO) / VUELO;
+      H.visible = e > 0;
+      if (e <= 0) return;
+      const u = Math.max(0, f - HATILLO);
+      const [x, y, z] = vuelo(Math.min(1, e), arriba);
+      const bota = u > 0 && u < 7 ? 0.22 * Math.sin((u / 7) * PI) : 0;
+      H.position.set(x + 0.28, y + bota - hunde(f, CAIDAS.length - 1), z + 0.12);
+      H.rotation.set(0, 0.5 + 0.35 * Math.min(u, 7) / 7, e < 1 ? (1 - e) * 9 : 0.16 * Math.exp(-u / 6) * Math.cos(u * 0.8));
+    });
+  }
   if (v === 0) {
     const co = ['#e2333c', '#f2c02e', '#3f8fff', '#ffffff', '#38c27a', '#ff7ab0'];
     lluvia(M, R, 260, new THREE.PlaneGeometry(0.09, 0.06), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), [0, 0, -4], [9, 6.5, 10], 1.6, co, 1, s(300), undefined, 0.05);

@@ -22,6 +22,8 @@ export interface Tarjeta {
   deLaMano?: boolean;
   /** dos luchadores en un solo dibujo, con el lienzo casi el doble de ancho */
   ancha?: boolean;
+  /** giro hacia la cámara ya calculado (el luchador tumbado lo toma desde el centro del cuerpo, no desde los pies) */
+  encara?: number;
 }
 export interface Choque {
   toma: string;
@@ -156,7 +158,7 @@ export class Choques {
       const ks = t.escala ?? 1;
       const M = new THREE.Matrix4().compose(
         new THREE.Vector3(t.x, t.y, t.z),
-        new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.atan2(cam.position.x - t.x, cam.position.z - t.z), -t.roll, 'YXZ')),
+        new THREE.Quaternion().setFromEuler(new THREE.Euler(0, t.encara ?? Math.atan2(cam.position.x - t.x, cam.position.z - t.z), -t.roll, 'YXZ')),
         new THREE.Vector3((t.mirror ? -1 : 1) * ks, ks, 1),
       );
       return { t, ks, M, inv: M.clone().invert(), c: new THREE.Vector3(t.x, t.y + 0.95 * ks, t.z) };

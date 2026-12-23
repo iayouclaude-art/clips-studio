@@ -12,6 +12,12 @@ const traje = { chaqueta: '#2b2d3d', pantalon: '#242634', solapas: true, cuello:
 export const PERSONAJES: Personaje[] = [
   luchador('rojo', 'Red', ROJO),
   luchador('azul', 'Blue', AZUL),
+  // los otros expulsados del montón
+  luchador('verde', 'Green', { faja: '#1fa05a', flecos: '#c8f0a0', bigote: true, cabeza: 8, barriga: 1.05 }),
+  luchador('morado', 'Purple', { faja: '#8a3ad0', flecos: '#f3c33f', cejas: true, cabeza: 12 }),
+  luchador('rosa', 'Pink', { faja: '#ff5fa2', flecos: '#fff1a8', cejas: true, bigote: true, cabeza: 21 }),
+  luchador('negro', 'Black', { faja: '#2b2640', flecos: '#e8c35a', tirita: true, cabeza: 27, barriga: 1.1 }),
+  luchador('naranja', 'Orange', { faja: '#f07a1e', flecos: '#fff4d8', cabeza: 15, barriga: 1.15 }),
   // el campeón es el rojo con el delantal bordado de los desfiles; el del baño, con la toalla de lavar
   luchador('campeon', 'Champion', { ...ROJO, tirita: false, gala: '#6d2bb0' }),
   luchador('lavado', 'Loser', { ...ROJO, toalla: '#ffffff' }),

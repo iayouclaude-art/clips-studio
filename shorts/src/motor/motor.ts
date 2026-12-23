@@ -20,7 +20,7 @@ import { crearMundo } from './mundos/lugares';
 import { ponerFocos, type Mundo } from './mundos/base';
 import { parpadeo, parpadeoCara, poseDe, SE_MUEVE, SIN_CONTACTO } from './poses';
 import { dibujoGlobo } from './globos';
-import type { ActorToma, Efecto, Inserto, Personaje, Proyecto, Toma } from './tipos';
+import type { ActorToma, Efecto, Inserto, Personaje, Proyecto, Toma, V3 } from './tipos';
 
 /** efectos planos de toon.ts: tamaño del lienzo, duración (cuadros), ancho en el mundo (m) y altura (× estatura) */
 const EFECTOS: Record<Efecto['tipo'], { cw: number; ch: number; dur: number; w: number; yk: number; y0?: number; loop?: boolean; soft?: boolean; tapa?: boolean; cae?: boolean; draw: (p: Pen, t: number, s: number) => void }> = {
@@ -166,6 +166,24 @@ function manosEnCorro(L: EnCorro[], puestos: { x: number; y: number; z: number; 
       o.arms = lp > 0 ? { ...o.arms, r: mano } : { ...o.arms, l: mano };
     });
   }
+}
+
+/** las manos de quien sujeta algo en alto (acción 'alzar' con `manos`): el punto del mundo se lleva al plano de su tarjeta por el
+ *  rayo de la cámara → sitio exacto en su dibujo */
+function manosArriba(M: NonNullable<ActorToma['manos']>, f: number, p: { x: number; y: number; z: number; escala: number }, cam: THREE.PerspectiveCamera): { l: ArmAngles; r: ArmAngles } {
+  let i = 0;
+  while (i + 1 < M.length && M[i + 1].f <= f) i++;
+  const [A, B] = [M[i], M[Math.min(i + 1, M.length - 1)]];
+  const k = B.f > A.f ? Math.max(0, Math.min(1, (f - A.f) / (B.f - A.f))) : 0;
+  const a = Math.atan2(cam.position.x - p.x, cam.position.z - p.z);
+  const [ux, uz, nx, nz] = [Math.cos(a), -Math.sin(a), Math.sin(a), Math.cos(a)];
+  const uno = (m: V3, n: V3): ArmAngles => {
+    const q = new THREE.Vector3(...m).lerp(new THREE.Vector3(...n), k).sub(cam.position);
+    q.multiplyScalar(((p.x - cam.position.x) * nx + (p.z - cam.position.z) * nz) / (q.x * nx + q.z * nz)).add(cam.position);
+    const esc = SU * p.escala;
+    return [Math.round((300 + ((q.x - p.x) * ux + (q.z - p.z) * uz) / esc) * 10) / 10, Math.round((975 - (q.y - p.y) / esc) * 10) / 10, 'punto'];
+  };
+  return { l: uno(A.l, B.l), r: uno(A.r, B.r) };
 }
 
 /** objetos que se dibujan en una mano o delante de la cara (skill/toon.ts), no como cuadro a dos manos */
@@ -543,7 +561,7 @@ export class Motor {
     cam.getWorldDirection(fwd);
     const light = light2D(sun, right);
     const st: Stage = { places: [], fx: [] };
-    type Puesto = { key: string; draw: (pen: Pen) => void; x: number; y: number; z: number; mirror: boolean; roll: number; size: [number, number, number]; escala?: number; deLaMano?: boolean; ancha?: boolean };
+    type Puesto = { key: string; draw: (pen: Pen) => void; x: number; y: number; z: number; mirror: boolean; roll: number; size: [number, number, number]; escala?: number; deLaMano?: boolean; ancha?: boolean; encara?: number };
     const puestos: Puesto[] = [];
     const dur = Math.max(1, t.b - t.a);
     const cm = camAt(t, Math.round((t.a + t.b) / 2));
@@ -637,7 +655,10 @@ export class Motor {
         const pv = 0.92 * ks;
         const [sg, cg] = [Math.sin(dib.roll), Math.cos(dib.roll)];
         const y = suelo + dib.alza + pv * (1 - cg);
-        puestos.push({ key: `Z|${a.personaje}#${otro ? otro.p.id : ''}|${dib.key}`, draw: dib.draw, x: x - right.x * sg * pv, y, z: z - right.z * sg * pv, mirror: false, roll: dib.roll, size: tier(dc / ks), escala: ks, ancha: dib.ancha });
+        // la tarjeta mira a la cámara desde el centro del cuerpo, no desde los pies: tumbados uno encima de otro con la cabeza a
+        // lados distintos, los planos salían torcidos y se cortaban por la mitad (24-12-2026)
+        const encara = Math.atan2(cam.position.x - x, cam.position.z - z);
+        puestos.push({ key: `Z|${a.personaje}#${otro ? otro.p.id : ''}|${dib.key}`, draw: dib.draw, x: x - Math.cos(encara) * sg * pv, y, z: z + Math.sin(encara) * sg * pv, mirror: false, roll: dib.roll, size: tier(dc / ks), escala: ks, ancha: dib.ancha, encara });
         donde.set(a.personaje, { x, z, y: suelo + dib.alza, alto: 1.9 * ks });
         if (dib.alza < 0.5 && a.sumo?.modo !== 'espalda' && dc < 60) {
           const k = Math.max(0, 1 - dib.alza * 2);
@@ -699,7 +720,7 @@ export class Motor {
         paso: a.paso,
         fantasma: !!o.ghost,
       });
-      if ((accion === 'sentado' || accion === 'sentado_cruzar') && a.asiento) {
+      if ((accion === 'sentado' || accion === 'sentado_cruzar' || accion === 'sentado_viva') && a.asiento) {
         pose.front.asiento = (a.asiento * (1 + BUILD[build].torso + BUILD[build].legs)) / alto;
         pose.front.reloj = Math.round((f / fps) * 100) / 100;
       }
@@ -729,12 +750,15 @@ export class Motor {
       const objeto: Objeto | undefined = EN_MANO.has(lleva) ? (lleva as Objeto) : undefined;
       const conObjeto = objeto ? { objeto, reloj: Math.round((f / fps) * 1000) / 1000 } : {};
       if (objeto) lleva = 'nada';
-      donde.set(a.personaje, { x: px, z: pz, y, alto: alto * ks });
+      // sentado en el suelo la cabeza queda más baja: las estrellas del mareo le salían medio metro por encima
+      const bajo = (accion === 'sentado' || accion === 'sentado_cruzar' || accion === 'sentado_viva') && !a.asiento ? (1.2 + BUILD[build].torso) / (1 + BUILD[build].torso + BUILD[build].legs) : 1;
+      donde.set(a.personaje, { x: px, z: pz, y, alto: alto * ks * bajo });
       if (pose.perfil) {
         const opts = { ...pose.side, light, seed: semilla, blink, ...conSudor, ...conObjeto };
         puestos.push({ key: `S|${sig}|${JSON.stringify(opts)}`, draw: (pen) => bodySide(pen, o, opts), x: px, y, z: pz, mirror: dir < 0, roll: pose.roll, size, escala: ks });
       } else {
         const opts: FrontOpts = { ...pose.front, light, seed: semilla, blink, ...conSudor, ...conObjeto, ...(lleva !== 'nada' ? { prop: lleva === 'cuadro' ? ('painting' as const) : lleva === 'carta' ? ('letter' as const) : lleva === 'fusil_mano' ? ('rifle_offer' as const) : ('painting_hidden' as const) } : {}) };
+        if (accion === 'alzar' && a.manos) opts.arms = manosArriba(a.manos, f, { x: px, y, z: pz, escala: ks }, cam);
         puestos.push({ key: `F|${sig}|${JSON.stringify(opts)}`, draw: (pen) => bodyFront(pen, o, opts), x: px, y, z: pz, mirror: false, roll: pose.roll, size, escala: ks, deLaMano: accion === 'corro' });
         if (accion === 'corro') corro.push({ i: puestos.length - 1, r: orb ? orb.r : 0, opts, rehacer: () => ({ key: `F|${sig}|${JSON.stringify(opts)}`, draw: (pen: Pen) => bodyFront(pen, o, opts) }) });
       }
@@ -818,7 +842,7 @@ export class Motor {
       c.mesh.visible = true;
       c.mesh.castShadow = L.actorShadow !== false;
       c.mesh.position.set(pl.x, pl.y, pl.z);
-      c.mesh.rotation.set(0, Math.atan2(cam.position.x - pl.x, cam.position.z - pl.z), -pl.roll);
+      c.mesh.rotation.set(0, pl.encara ?? Math.atan2(cam.position.x - pl.x, cam.position.z - pl.z), -pl.roll);
       const ks = pl.escala ?? 1;
       c.mesh.scale.set((pl.mirror ? -1 : 1) * ks, ks, 1);
     });

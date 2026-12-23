@@ -22,8 +22,8 @@ const DE: Record<string, string[]> = {
   viena: ['muroviena', 'parquet', 'arana', 'columnav', 'cortinav', 'sillav'],
   fiesta: ['murofiesta', 'ventanafiesta', 'tarima', 'alfombraf', 'sofa', 'boombox', 'bolaespejos', 'mesafiesta', 'globos', 'banderines', 'puertacasa', 'lampapie'],
   // --- vídeo del sumo
-  estadio: ['dohyo', 'tejado', 'borla', 'cestasal', 'cubo', 'cojin', 'marcoret', 'tablero', 'ficha', 'calculadora'],
-  torneo: ['kokugi', 'torre', 'tablero', 'ficha', 'sombrillaf', 'cerezo', 'farolp', 'coche', 'acera'],
+  estadio: ['dohyo', 'tejado', 'borla', 'cestasal', 'cubo', 'cojin', 'marcoret', 'tablero', 'ficha', 'calculadora', 'cancelado', 'trofeo'],
+  torneo: ['kokugi', 'torre', 'tablero', 'ficha', 'sombrillaf', 'cerezo', 'farolp', 'coche', 'acera', 'hatillo'],
   sento: ['murofuji', 'suelobano', 'tina', 'cubeta', 'banqueta', 'farolp', 'shoji'],
   mates: ['muroliso', 'ventananoche', 'librero', 'pizarra', 'tarima', 'calculadora', 'pila', 'flexo', 'moneda'],
   vestuario: ['taquillas', 'shoji', 'tatami', 'farolp', 'banqueta', 'cojin', 'tarima'],

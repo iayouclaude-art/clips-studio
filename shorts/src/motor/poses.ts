@@ -153,6 +153,15 @@ export function poseDe(e: EntradaPose): PoseCuadro {
       front.headTilt = q(3.2 * Math.sin(t * 2.3), 0.05);
       front.tilt = q(1.6 * Math.sin(t * 4.6), 0.05);
       break;
+    case 'sentado_viva': {
+      front.mode = 'sit';
+      const k = smooth(tl / 0.2);
+      const w = 9 * Math.sin(t * 10);
+      arms({ l: [40 + 108 * k + w, 40 + 126 * k - w], r: [40 + 108 * k - w, 40 + 126 * k + w] });
+      front.tilt = q(3 * Math.sin(t * 6), 0.05);
+      front.headTilt = q(5 * Math.sin(t * 5 + 1), 0.05);
+      break;
+    }
     case 'celebrar': {
       const a = 150 + 12 * Math.sin(t * 9);
       const b = 150 + 12 * Math.sin(t * 9 + 2);
@@ -342,6 +351,22 @@ export function poseDe(e: EntradaPose): PoseCuadro {
       const k = Math.sin(t * 8.5);
       arms({ [lado]: [70 + 6 * k, 118 + 10 * k] });
       front.tilt = q(2.2 * k, 0.05);
+      break;
+    }
+    case 'alzar': {
+      // los brazos suben en ocho cuadros; con `paso`, pasitos cortos para no perder el equilibrio y temblor de esfuerzo
+      const k = smooth(tl / 0.27);
+      const p = e.paso ?? 0;
+      const v = (0.4 + 1.5 * Math.min(1, p)) * Math.sin(e.f * 2.6 + e.semilla);
+      const a: ArmAngles = [58 + 100 * k + v, 70 + 112 * k - v];
+      arms({ l: a, r: [a[0] - 2 * v, a[1] + 2 * v] });
+      if (p > 0) {
+        front.mode = 'march';
+        front.phase = q(fr(t * 1.5 * p), 1 / 240);
+        front.lift = 46;
+      }
+      front.tilt = q((0.8 + p) * Math.sin(t * 7.3), 0.05);
+      front.headTilt = q(3 * Math.sin(t * 5.1 + 1), 0.05);
       break;
     }
     case 'sostener': {

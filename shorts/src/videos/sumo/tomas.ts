@@ -1,11 +1,13 @@
 // Lista de tomas del vídeo del sumo, escrita a mano (cuadros absolutos a 30 fps; las palabras, en palabras.json).
 // Se convierte en proyecto.json con herramientas/plan_manual.ts. Una luz dominante por escena.
 import type { ActorToma, ClaveCam, Toma, V3 } from '../../motor/tipos';
+import type { LlaveSumo } from '../../motor/sumo';
+import { CAIDAS, COPA_SUELO, FIN, HATILLO, MONTON, VUELO, cantoCopa, copaEn, hunde, salto, vuelo } from './final';
 import { PERSONAJES as P } from './personajes';
 
 export const PERSONAJES = P;
 export const TITULO = 'Math Caught These Sumo Wrestlers Cheating';
-export const TOTAL = 1350;
+export const TOTAL = FIN.fin;
 
 const c = (f: number, pos: V3, look: V3, fov: number, o: Partial<ClaveCam> = {}): ClaveCam => ({ f, pos, look, fov, ...o });
 const toma = (id: string, a: number, b: number, lugar: Toma['lugar'], variante: number, texto: string, actores: ActorToma[], camara: ClaveCam[], o: Partial<Toma> = {}): Toma => ({
@@ -16,6 +18,52 @@ const act = (personaje: string, x: number, z: number, accion: ActorToma['accion'
 // caras de los dos agarrados (la pareja es una sola tarjeta en el centro de la pista)
 const CARA_ROJO: V3 = [-0.27, 1.59, 0];
 const CARA_AZUL: V3 = [0.3, 1.54, 0];
+
+/** uno de los expulsados: sale por la puerta dando vueltas, cae tumbado en su sitio del montón y se hunde cuando le cae otro */
+const expulsado = (i: number, id: string, lado: 1 | -1, cara: ActorToma['expr']): ActorToma => {
+  const t = CAIDAS[i];
+  const y1 = MONTON.alto * i;
+  const ruta: NonNullable<ActorToma['ruta']> = [];
+  const llaves: LlaveSumo[] = [];
+  for (let f = Math.max(FIN.echados, t - VUELO); f <= FIN.vacio; f++) {
+    const e = Math.min(1, (f - t + VUELO) / VUELO);
+    const [x, y, z] = vuelo(e, y1 - 0.383);
+    const u = f - t;
+    // en el aire no lleva sombra de contacto (alza >= 0.5); el de abajo del todo sí
+    const alza = i === 0 ? -0.3 : 1;
+    ruta.push({ f, x: x + (e >= 1 ? 0.10 * ((i * 7) % 3 - 1) : 0), z: z + 0.035 * i, alzado: i === 0 ? 0 : y - alza - (e >= 1 ? hunde(f, i) : 0), recto: true });
+    llaves.push({ f, curva: 'recta', alza, vuela: e < 1 ? 1 : 0.35 + 0.65 * Math.exp(-u / 5), giro: lado * (88 + 360 * (1 - e)) + (u > 0 ? 5 * Math.exp(-u / 5) * Math.sin(u * 1.1) : 0) });
+  }
+  return act(id, MONTON.x, MONTON.z, 'quieto', i % 2 ? 'shout' : 'shock', 0, { desde: Math.max(FIN.echados, t - VUELO + 1), ruta, sumo: { llaves }, cambios: [{ f: t, expr: cara }] });
+};
+/** los que salen volando por encima de todos y se pierden por la derecha: son «más de veinte» */
+const volador = (id: string, t: number, d: number, lado: 1 | -1, alto: number): ActorToma => {
+  const ruta: NonNullable<ActorToma['ruta']> = [];
+  const llaves: LlaveSumo[] = [];
+  for (let f = t; f <= t + d; f++) {
+    const e = (f - t) / d;
+    ruta.push({ f, x: 0.3 + 2.3 * e ** 1.15, z: -23.6 + 10.4 * e, alzado: 1.2 + 1.3 * e + 4 * alto * e * (1 - e) - 1, recto: true });
+    llaves.push({ f, curva: 'recta', alza: 1, vuela: 1, giro: lado * (30 + 400 * e) });
+  }
+  return act(id, 0.3, -23.6, 'quieto', lado > 0 ? 'shock' : 'shout', 0, { desde: t, hasta: t + d, ruta, sumo: { llaves } });
+};
+/** los cerebritos van debajo de la copa, con las manos en el canto de su base; cuando se les escurre, salen hacia fuera y acaban
+ *  sentados uno a cada lado */
+const conCopa = (s: 1 | -1, a: number, b: number): Pick<ActorToma, 'ruta' | 'manos'> => {
+  const F = Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  return {
+    ruta: F.map((f) => {
+      const u = Math.max(0, Math.min(1, (f - FIN.cae) / 8));
+      const q = u * (2 - u);
+      const x0 = s * 0.46 + copaEn(Math.min(f, FIN.cae)).x;
+      return { f, x: x0 + (s * 0.94 - x0) * q, z: 0.1 + 0.62 * q, alzado: f <= FIN.cae ? salto(f) : 0.26 * Math.sin(u * Math.PI), recto: true };
+    }),
+    manos: F.map((f) => {
+      const [fuera, dentro] = [cantoCopa(f, s * 0.36, 0.1), cantoCopa(f, s * 0.12, 0.1)];
+      return s < 0 ? { f, l: fuera, r: dentro } : { f, l: dentro, r: fuera };
+    }),
+  };
+};
 
 export const TOMAS: Toma[] = [
   // ------------------------------------------------------------------ S1 · el gancho: agarrados bajo un foco blanco y oro
@@ -411,11 +459,101 @@ export const TOMAS: Toma[] = [
     c(1326, [0.3, 1.0, -2.1], [0.02, 0.78, -6.4], 42),
     c(1340, [0.05, 1.04, -2.45], [0.02, 0.8, -6.4], 42),
   ], { beat: 'remate' }),
-  toma('S20d', 1341, 1350, 'estadio', 0, '', [
-    act('rojo', -1.6, 0, 'quieto', 'shout', 1, { ruta: [{ f: 1341, x: -1.95, z: 0, alzado: 0 }, { f: 1349, x: -0.78, z: 0, alzado: 0, recto: true }], sumo: { llaves: [{ f: 1341, agacha: 0.4, tilt: 9, paso: 6, l: { x: 440, y: 520, codo: 1, capa: 'cara', mano: 'abierta', dir: -35, k: 1.15 }, r: { x: 574, y: 440, codo: -1, capa: 'cuerpo', mano: 'abierta', dir: -35, k: 1.1 } }] } }),
-    act('azul', 1.6, -0.14, 'quieto', 'shout', -1, { ruta: [{ f: 1341, x: 2.0, z: -0.14, alzado: 0 }, { f: 1349, x: 0.82, z: -0.14, alzado: 0, recto: true }], sumo: { llaves: [{ f: 1341, agacha: 0.4, tilt: -9, paso: 6, l: { x: 32, y: 440, codo: -1, capa: 'cuerpo', mano: 'abierta', dir: -145, k: 1.1 }, r: { x: 160, y: 520, codo: 1, capa: 'cara', mano: 'abierta', dir: -145, k: 1.15 } }] } }),
+  toma('S20d', 1341, FIN.foco, 'estadio', 0, '', [
+    act('rojo', -1.6, 0, 'quieto', 'shout', 1, { ruta: [{ f: 1341, x: -1.95, z: 0, alzado: 0 }, { f: FIN.foco - 1, x: -0.84, z: 0, alzado: 0, recto: true }], sumo: { llaves: [{ f: 1341, agacha: 0.4, tilt: 9, paso: 6, l: { x: 440, y: 520, codo: 1, capa: 'cara', mano: 'abierta', dir: -35, k: 1.15 }, r: { x: 574, y: 440, codo: -1, capa: 'cuerpo', mano: 'abierta', dir: -35, k: 1.1 } }] } }),
+    act('azul', 1.6, -0.14, 'quieto', 'shout', -1, { ruta: [{ f: 1341, x: 2.0, z: -0.14, alzado: 0 }, { f: FIN.foco - 1, x: 0.88, z: -0.14, alzado: 0, recto: true }], sumo: { llaves: [{ f: 1341, agacha: 0.4, tilt: -9, paso: 6, l: { x: 32, y: 440, codo: -1, capa: 'cuerpo', mano: 'abierta', dir: -145, k: 1.1 }, r: { x: 160, y: 520, codo: 1, capa: 'cara', mano: 'abierta', dir: -145, k: 1.15 } }] } }),
   ], [
     c(1341, [1.65, 0.42, 7.0], [0, 1.6, 0], 44),
-    c(1349, [1.32, 0.48, 6.6], [0, 1.62, 0], 44),
+    c(FIN.foco - 1, [1.2, 0.5, 6.5], [0, 1.62, 0], 44),
   ], { beat: 'remate' }),
+  // ------------------------------------------------------------------ S21 · ¡pillados!: se apaga todo menos un foco, manos arriba
+  toma('S21', FIN.foco, FIN.echados, 'estadio', 5, 'Busted!', [
+    act('rojo', -0.74, 0, 'quieto', 'shock', 1, {
+      sumo: {
+        suda: FIN.foco + 6,
+        llaves: [
+          { f: FIN.foco, agacha: 0.4, tilt: 9, l: { x: 440, y: 520, codo: 1, capa: 'cara', mano: 'abierta', dir: -35, k: 1.15 }, r: { x: 574, y: 440, codo: -1, capa: 'cuerpo', mano: 'abierta', dir: -35, k: 1.1 } },
+          { f: FIN.foco + 5, curva: 'salida', agacha: 0, tilt: -5, l: { x: 22, y: 118, codo: 1, capa: 'atras', mano: 'palma', dir: -100, k: 1.05 }, r: { x: 528, y: 100, codo: 1, capa: 'atras', mano: 'palma', dir: -86, k: 1.05 } },
+          ...Array.from({ length: 9 }, (_, i) => ({ f: FIN.foco + 7 + i * 2, curva: 'recta' as const, tilt: i % 2 ? 1.2 : -1.2, headTilt: i % 2 ? -2 : 2 })),
+        ],
+      },
+      cambios: [{ f: FIN.foco + 9, mira: 0, expr: 'scared' }, { f: FIN.foco + 19, expr: 'nervous' }],
+    }),
+    act('azul', 0.78, -0.14, 'quieto', 'shock', -1, {
+      sumo: {
+        suda: FIN.foco + 4,
+        llaves: [
+          { f: FIN.foco, agacha: 0.4, tilt: -9, l: { x: 32, y: 440, codo: -1, capa: 'cuerpo', mano: 'abierta', dir: -145, k: 1.1 }, r: { x: 160, y: 520, codo: 1, capa: 'cara', mano: 'abierta', dir: -145, k: 1.15 } },
+          { f: FIN.foco + 6, curva: 'salida', agacha: 0, tilt: 5, l: { x: 72, y: 100, codo: 1, capa: 'atras', mano: 'palma', dir: -94, k: 1.05 }, r: { x: 578, y: 118, codo: 1, capa: 'atras', mano: 'palma', dir: -80, k: 1.05 } },
+          ...Array.from({ length: 9 }, (_, i) => ({ f: FIN.foco + 8 + i * 2, curva: 'recta' as const, tilt: i % 2 ? -1.2 : 1.2, headTilt: i % 2 ? 2 : -2 })),
+        ],
+      },
+      cambios: [{ f: FIN.foco + 11, mira: 0, expr: 'nervous' }, { f: FIN.foco + 17, expr: 'scared' }],
+    }),
+  ], [
+    c(FIN.foco, [0.5, 1.1, 7.4], [0.02, 1.5, 0], 44),
+    c(FIN.foco + 8, [0.2, 1.2, 6.6], [0.02, 1.46, 0], 44, { curva: 'salida' }),
+    c(FIN.echados - 1, [-0.1, 1.25, 6.0], [0.02, 1.44, 0], 44),
+  ], { golpes: [FIN.foco], lineas: [{ f: FIN.foco + 1, d: 12 }], beat: 'desenlace' }),
+  // ------------------------------------------------------------------ S22 · a la calle: salen volando por la puerta y se amontonan
+  toma('S22', FIN.echados, FIN.vacio, 'torneo', 2, 'Over twenty wrestlers kicked out!', [
+    expulsado(0, 'verde', -1, 'dazed'),
+    expulsado(1, 'morado', 1, 'agony'),
+    expulsado(2, 'naranja', -1, 'dazed'),
+    expulsado(3, 'rojo', 1, 'pained'),
+    expulsado(4, 'azul', -1, 'cry'),
+    volador('rosa', FIN.echados + 5, 14, 1, 2.6),
+    volador('negro', FIN.echados + 28, 14, -1, 3.1),
+    act('jefe2', -0.62, -24.1, 'senalar', 'furious', -1, { alzado: 0.684, cambios: [{ f: FIN.echados + 12, accion: 'pelear' }, { f: FIN.echados + 24, accion: 'senalar' }, { f: HATILLO - 4, accion: 'jarras' }] }),
+  ], [
+    c(FIN.echados, [1.75, 1.15, -5.4], [-0.3, 1.6, -13], 46),
+    c(FIN.echados + 26, [1.65, 1.5, -4.5], [-0.34, 2.3, -13], 46),
+    c(FIN.vacio - 1, [1.45, 2.2, -3.4], [-0.4, 2.85, -13], 46),
+  ], { hora: 'atardecer', dof: { cInf: 7 }, golpes: CAIDAS.slice(1), efectos: [
+      { tipo: 'nube', f: CAIDAS[1], pos: [-1.9, 0.05, -12.8], tam: 1.0, vel: [-1.4, 0, 0.3], sem: 1 }, { tipo: 'nube', f: CAIDAS[1], pos: [0.3, 0.05, -12.8], tam: 1.0, vel: [1.4, 0, 0.3], sem: 2 },
+      { tipo: 'nube', f: CAIDAS[3], pos: [-1.9, 0.05, -12.8], tam: 1.1, vel: [-1.6, 0, 0.3], sem: 5 }, { tipo: 'nube', f: CAIDAS[3], pos: [0.3, 0.05, -12.8], tam: 1.1, vel: [1.6, 0, 0.3], sem: 6 },
+    ], beat: 'desenlace' }),
+  // ------------------------------------------------------------------ S23 · el torneo entero, cancelado: el estadio vacío y el cartel que cae
+  toma('S23', FIN.vacio, FIN.ganan, 'estadio', 6, 'A whole tournament, canceled!', [
+    act('arbitro', 0, 1.0, 'quieto', 'sad', -1, { lleva: 'gunbai', cambios: [{ f: FIN.vacio + 14, mira: 1 }, { f: FIN.cartel - 3, mira: 0, expr: 'shock', accion: 'asustarse', lleva: 'nada' }, { f: FIN.cartel + 14, expr: 'cry', accion: 'encogerse' }] }),
+  ], [
+    c(FIN.vacio, [1.8, 15.6, 31.0], [0, 2.4, 0], 58),
+    c(FIN.vacio + 14, [1.0, 14.9, 29.6], [0, 2.4, 0], 58),
+    c(FIN.cartel - 3, [0.3, 4.4, 15.6], [0, 3.1, 2], 46, { curva: 'salida' }),
+    c(FIN.ganan - 1, [-0.3, 4.05, 14.2], [0, 3.0, 2], 46),
+  ], { dof: { cInf: 8, nitido: [[0, 3.5, 4.05]] }, golpes: [FIN.cartel, FIN.cartel + 5], beat: 'desenlace' }),
+  // ------------------------------------------------------------------ S24 · ganan los cerebritos: la copa en alto
+  toma('S24', FIN.ganan, FIN.pesa, 'estadio', 7, 'So the nerds win…', [
+    act('alto', -0.46, 0.1, 'alzar', 'grin', 0, { ...conCopa(-1, FIN.ganan, FIN.pesa), cambios: [{ f: FIN.ganan + 7, expr: 'laugh' }, { f: FIN.ganan + 30, expr: 'grin' }] }),
+    act('bajo', 0.46, 0.1, 'alzar', 'shout', 0, { ...conCopa(1, FIN.ganan, FIN.pesa), cambios: [{ f: FIN.ganan + 9, expr: 'laugh' }, { f: FIN.ganan + 27, expr: 'proud' }] }),
+  ], [
+    c(FIN.ganan, [0.9, 0.5, 5.4], [0, 1.9, 0], 48),
+    c(FIN.ganan + 10, [0.45, 0.55, 6.2], [0, 2.1, 0], 48, { curva: 'salida' }),
+    c(FIN.pesa - 1, [-0.35, 0.6, 5.7], [0, 2.08, 0], 48),
+  ], { golpes: [FIN.ganan + 1], beat: 'remate' }),
+  // ------------------------------------------------------------------ S25 · …y esta vez nadie ha perdido a propósito: la copa pesa demasiado
+  toma('S25a', FIN.pesa, FIN.general, 'estadio', 7, 'and this time,', [
+    act('alto', -0.46, 0.1, 'alzar', 'grin', 0, { paso: 0.5, ...conCopa(-1, FIN.pesa, FIN.general), globo: 'sudor', globoF: FIN.pesa + 7, cambios: [{ f: FIN.pesa + 6, expr: 'shock', mira: 1 }, { f: FIN.pesa + 14, expr: 'scared', mira: 0 }] }),
+    act('bajo', 0.46, 0.1, 'alzar', 'smile', 0, { paso: 0.5, ...conCopa(1, FIN.pesa, FIN.general), globo: 'sudor', globoF: FIN.pesa + 4, cambios: [{ f: FIN.pesa + 4, expr: 'nervous', mira: -1 }, { f: FIN.pesa + 11, expr: 'agony', mira: 0 }] }),
+  ], [
+    // la cámara va con ellos: se balancean cada vez más
+    ...[0, 5, 10, 15, FIN.general - 1 - FIN.pesa].map((k) => {
+      const x = copaEn(FIN.pesa + k).x * 0.85;
+      const e = k / (FIN.general - 1 - FIN.pesa);
+      return c(FIN.pesa + k, [x + 0.22 - 0.3 * e, 1.35 + 0.05 * e, 3.95 - 0.35 * e], [x, 1.74 - 0.04 * e, 0], 44);
+    }),
+  ], { beat: 'remate' }),
+  toma('S25b', FIN.general, FIN.fin, 'estadio', 7, 'nobody lost on purpose!', [
+    act('alto', -0.46, 0.1, 'alzar', 'agony', 0, { paso: 1.7, ...conCopa(-1, FIN.general, FIN.fin), cambios: [{ f: FIN.cae - 6, expr: 'scared' }, { f: FIN.cae, expr: 'shock', accion: 'asustarse' }, { f: FIN.cae + 8, expr: 'pained', accion: 'sentado' }, { f: COPA_SUELO, expr: 'shock' }, { f: COPA_SUELO + 7, expr: 'dazed' }, { f: FIN.viva, expr: 'laugh', accion: 'sentado_viva' }] }),
+    act('bajo', 0.46, 0.1, 'alzar', 'shout', 0, { paso: 1.7, ...conCopa(1, FIN.general, FIN.fin), cambios: [{ f: FIN.cae - 8, expr: 'agony' }, { f: FIN.cae, expr: 'shock', accion: 'asustarse' }, { f: FIN.cae + 8, expr: 'pained', accion: 'sentado' }, { f: COPA_SUELO, expr: 'shock' }, { f: COPA_SUELO + 10, expr: 'dazed' }, { f: FIN.viva + 2, expr: 'laugh', accion: 'sentado_viva' }] }),
+  ], [
+    c(FIN.general, [0.6, 0.9, 6.6], [0, 1.95, 0], 47),
+    c(FIN.cae - 1, [0.3, 0.95, 7.0], [0, 1.95, 0], 47),
+    c(COPA_SUELO - 1, [0.15, 1.05, 6.8], [0, 1.45, 0], 47, { curva: 'salida' }),
+    c(FIN.fin - 1, [-0.1, 1.1, 6.2], [0, 1.32, 0], 47),
+  ], { golpes: [FIN.cae + 8, COPA_SUELO, COPA_SUELO + 6], efectos: [
+      { tipo: 'nube', f: COPA_SUELO, pos: [-0.5, 0.055, 0.3], tam: 0.9, vel: [-1.7, 0, 0.2], sem: 1 }, { tipo: 'nube', f: COPA_SUELO, pos: [0.5, 0.055, 0.3], tam: 0.9, vel: [1.7, 0, 0.2], sem: 2 },
+      { tipo: 'nube', f: FIN.cae + 8, pos: [-1.1, 0.05, 0.74], tam: 0.6, vel: [-0.8, 0, 0.2], sem: 3 }, { tipo: 'nube', f: FIN.cae + 8, pos: [1.1, 0.05, 0.74], tam: 0.6, vel: [0.8, 0, 0.2], sem: 4 },
+      { tipo: 'estrellas', f: COPA_SUELO + 7, personaje: 'alto' }, { tipo: 'estrellas', f: COPA_SUELO + 10, personaje: 'bajo' },
+    ], beat: 'remate' }),
 ];

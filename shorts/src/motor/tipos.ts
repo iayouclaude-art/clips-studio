@@ -20,6 +20,8 @@ export type Accion =
   | 'saltar'
   | 'sentado'
   | 'sentado_cruzar'
+  /** sentado (en el suelo o en un asiento) con los dos brazos en alto: «¡ganamos!» desde el suelo */
+  | 'sentado_viva'
   | 'celebrar'
   | 'saludar'
   | 'senalar'
@@ -50,6 +52,8 @@ export type Accion =
   | 'comer'
   | 'foto'
   | 'abanicar'
+  /** algo pesadísimo sujeto en alto con los dos brazos (la copa); con `paso` > 0, da pasitos y le tiembla todo */
+  | 'alzar'
   /** un puño en alto a un lado, quieto: lleva un palo (parasol, bandera) */
   | 'sostener'
   /** vídeo de la selva: colgado de una cuerda, de puntillas, cortar un cable con pulso, alcanzar algo con mucho cuidado, mirar
@@ -139,6 +143,9 @@ export interface ActorToma {
   sumo?: SumoToma;
   /** objeto en las manos: un cuadro delante del pecho o escondido bajo la ropa ('nada' lo suelta en un cambio) */
   lleva?: Lleva;
+  /** acción 'alzar': puntos del mundo (m) donde van las manos, por llaves (cuadros absolutos, recto entre dos): `l` es la que
+   *  queda a la izquierda de la pantalla. Se llevan al dibujo por el rayo de la cámara: coinciden siempre con lo que sujetan */
+  manos?: { f: number; l: V3; r: V3 }[];
   /** 'abrazar' y 'tirar_oreja': el otro de la pareja (queda a la derecha de la pantalla), su cara, su boca y su tamaño */
   con?: string;
   conExpr?: Expr;

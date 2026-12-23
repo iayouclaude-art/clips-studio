@@ -2,9 +2,12 @@
 // figuras_sumo2.py); aquí se coloca, se ilumina y se mueve. Regla de este vídeo: cada escena, una luz dominante distinta.
 //  - estadio: la pista bajo su techo colgante, las gradas llenas y los focos. Variantes = ambiente de luz:
 //    0 combate del gancho y del final (blanco y oro), 1 último día (cálido contra azul, con el tablero de cada uno),
-//    2 revancha (rojo y morado), 3 el lanzamiento (blanco frío), 4 el público que se ríe (naranja).
+//    2 revancha (rojo y morado), 3 el lanzamiento (blanco frío), 4 el público que se ríe (naranja),
+//    5 «¡pillados!» (a oscuras, un foco blanco y destellos rojos y azules), 6 el torneo cancelado (vacío, solo cojines, y el
+//    cartel que cae), 7 los cerebritos campeones (oro, confeti y la copa gigante).
 import * as THREE from 'three';
 import V from '../../videos/sumo/palabras.json';
+import { COPA_K, FIN, copaEn } from '../../videos/sumo/final';
 import { NOINK } from '../skill/ink';
 import { ctex, rep } from '../skill/paint';
 import { Pen } from '../skill/toon';
@@ -13,7 +16,7 @@ import { lamina, ponerEscultura } from '../esculturas';
 import type { Foco, Mundo } from './base';
 import { caja, col, glow, halo, hh, lam, mesh, rayo, sueloTex } from './kit';
 import { COSA, METALICO, MURO, barra, cil, muchas, plano, rebote, suave, uno } from './londres';
-import { AZUL, ROJO, calculadora, marcador, type Ficha } from './japon';
+import { AZUL, ROJO, calculadora, lluvia, marcador, type Ficha } from './japon';
 import { publico, type Asiento, type Publico } from './publico';
 
 const PI = Math.PI;
@@ -103,7 +106,7 @@ const banda = (R: THREE.Object3D, r0: number, y0: number, r1: number, y1: number
   return m;
 };
 /** asientos de una fila, separados `paso` metros por la planta; deja libres los pasillos */
-const fila = (L: Asiento[], r: number, y: number, paso: number, lejos: number, sem: number, otro = false, k = 1) => {
+const fila = (L: Asiento[], r: number, y: number, paso: number, lejos: number, sem: number, v = 0, k = 1) => {
   const N = 1440;
   let n = sem * 1000;
   let resto = hh(sem, 3) * paso;
@@ -123,7 +126,8 @@ const fila = (L: Asiento[], r: number, y: number, paso: number, lejos: number, s
       });
       // el hueco de los dos cerebritos, al fondo, detrás de la pista
       // (y en la escena de las risas, otro enfrente para los hinchas)
-      const hueco = Math.abs(x1) < 1.75 && ((z1 < -5.4 && z1 > -8.9) || (otro && z1 > 5.4 && z1 < 8.0));
+      // (en las del final, de la 5 en adelante, no hay nadie colocado allí: la grada va entera)
+      const hueco = v < 5 && Math.abs(x1) < 1.75 && ((z1 < -5.4 && z1 > -8.9) || (v === 4 && z1 > 5.4 && z1 < 8.0));
       if (!pas && !hueco && hh(n, 4) > 0.03) L.push({ x: x1 + (hh(n, 5) - 0.5) * 0.12, y, z: z1 + (hh(n, 6) - 0.5) * 0.12, lejos: Math.min(1, Math.max(0, lejos + (hh(n, 7) - 0.5) * 0.16)), k });
     }
     x0 = x1;
@@ -183,6 +187,9 @@ const CLIMAS: Clima[] = [
   { arriba: '#ffb0a0', ka: 0.95, izq: '#ff3d5a', ki: 1.0, der: '#9a4dff', kd: 1.05, base: [0.24, 0.44], cerca: [0.62, 0.36, 0.56], lejos: [0.17, 0.06, 0.26], haz: '#ff8f9a', kh: 0.19, animo: 0.3, flases: 0.012 },
   { arriba: '#fff6e2', ka: 1.3, izq: '#5fd0ff', ki: 0.6, der: '#ffbf5a', kd: 0.65, base: [0.32, 0.52], cerca: [0.74, 0.68, 0.78], lejos: [0.12, 0.15, 0.36], haz: '#eaf2ff', kh: 0.19, animo: 0.42, flases: 0.018 },
   { arriba: '#ffc98a', ka: 1.1, izq: '#ff7a2e', ki: 0.95, der: '#ffd45a', kd: 0.8, base: [0.36, 0.6], cerca: [0.86, 0.62, 0.5], lejos: [0.3, 0.12, 0.16], haz: '#ffb45a', kh: 0.17, animo: 0.9, flases: 0.006 },
+  { arriba: '#ffffff', ka: 1.55, izq: '#ff2438', ki: 1.0, der: '#2a62ff', kd: 1.0, base: [0.15, 0.3], cerca: [0.26, 0.2, 0.36], lejos: [0.07, 0.05, 0.15], haz: '#ffffff', kh: 0.2, animo: 0.02, flases: 0.012 },
+  { arriba: '#ffd9a0', ka: 1.15, izq: '#ff6a4a', ki: 0.4, der: '#7a6cff', kd: 0.55, base: [0.3, 0.46], cerca: [0, 0, 0], lejos: [0, 0, 0], haz: '#ffdca8', kh: 0.24, animo: 0, flases: 0 },
+  { arriba: '#ffe3a8', ka: 1.3, izq: '#ffae2e', ki: 0.85, der: '#ff5fa8', kd: 0.7, base: [0.34, 0.56], cerca: [0.94, 0.74, 0.62], lejos: [0.32, 0.18, 0.3], haz: '#ffd070', kh: 0.2, animo: 0.92, flases: 0.018 },
 ];
 
 /** cojines que el público tira: salen de `a` en el cuadro f, llegan a `b` d cuadros después, rebotan y caen al suelo `y` */
@@ -206,6 +213,132 @@ function cojines(M: Mundo, L: { f: number; d: number; a: P3; b: P3; y: number; r
       c.rotation.set(1.2 + g * 0.6 + i, g + i * 2, 0.4);
     });
   });
+}
+
+/** el estadio sin un alma: un cojín en cada asiento */
+function vacio(M: Mundo, L: Asiento[]) {
+  const g = new THREE.BoxGeometry(0.46, 0.12, 0.42, 6, 1, 6);
+  const at = g.attributes.position;
+  for (let i = 0; i < at.count; i++) {
+    const [x, y, z] = [at.getX(i) / 0.23, at.getY(i), at.getZ(i) / 0.21];
+    const h = Math.max(0.12, (1 - x ** 4) * (1 - z ** 4)) ** 0.5;
+    at.setXYZ(i, at.getX(i) * (1 - 0.05 * z * z), 0.065 + y * h - 0.02 * Math.exp(-(x * x + z * z) * 9) * (y > 0 ? 1 : 0), at.getZ(i) * (1 - 0.05 * x * x));
+  }
+  g.computeVertexNormals();
+  const m = new THREE.InstancedMesh(g, lam('cojinVacio', () => ({ color: '#ffffff' })), L.length);
+  m.receiveShadow = true;
+  m.castShadow = false;
+  m.frustumCulled = false;
+  const q = new THREE.Object3D();
+  const c = new THREE.Color();
+  L.forEach((s, i) => {
+    q.position.set(s.x, s.y, s.z);
+    q.rotation.set(0, Math.atan2(-s.x, -s.z) + (hh(i, 31) - 0.5) * 0.3, 0);
+    q.updateMatrix();
+    m.setMatrixAt(i, q.matrix);
+    // por bloques, como en los pabellones: morados, rojos y alguno dorado; los del fondo, más apagados
+    const b = Math.floor((Math.atan2(s.z, s.x) / PI + 1) * 6);
+    m.setColorAt(i, c.set(hh(i, 32) > 0.94 ? '#f3c33f' : b % 2 ? '#8a4ae0' : '#d6293a').multiplyScalar(1 - 0.45 * s.lejos));
+  });
+  M.root.add(m);
+}
+/** cadena de eslabones de y0 hacia arriba, colgada de R */
+function cadena(R: THREE.Object3D, x: number, y0: number, largo: number) {
+  const n = Math.ceil(largo / 0.17);
+  const m = new THREE.InstancedMesh(new THREE.TorusGeometry(0.075, 0.024, 7, 14), lam('eslabon', () => ({ color: '#9aa0b4' })), n);
+  const q = new THREE.Object3D();
+  for (let i = 0; i < n; i++) {
+    q.position.set(x, y0 + 0.17 * i, 0);
+    q.rotation.set(0, i % 2 ? PI / 2 : 0, 0);
+    q.scale.set(0.82, 1.32, 1);
+    q.updateMatrix();
+    m.setMatrixAt(i, q.matrix);
+  }
+  m.castShadow = false;
+  m.frustumCulled = false;
+  R.add(m);
+}
+/** el cartel de CANCELED: cae del techo colgado de sus cadenas, da un tirón y se queda balanceándose; las luces se van apagando */
+export const CARTEL = { y: 3.5, z: 4.05, k: 0.84 };
+function cartel(M: Mundo, L0: Foco[]) {
+  const Q = new THREE.Group(); // cuelga del techo: al balancearse gira desde allí
+  Q.position.set(0, 20.9, CARTEL.z);
+  M.root.add(Q);
+  const G = new THREE.Group();
+  Q.add(G);
+  ponerEscultura(G, 'cancelado', 0, 0, 0, CARTEL.k, 0, { luz: 0.6, propia: 0.06, brillo: '#4a3a30', pulido: 30 });
+  for (const x of [-1.9, -0.62, 0.62, 1.9]) cadena(G, x * CARTEL.k, 0.86 * CARTEL.k, 17.4);
+  // dos focos de abajo que lo encienden cuando se para
+  L0.push({ p: [-1.6, 1.2, 7.4], r: 7, a: [-0.6, CARTEL.y, CARTEL.z], abre: 30, borde: 0.7, color: '#ffe6c0', k: 0 });
+  const b0 = M.base.mundo;
+  const ks = L0.map((l) => l.k);
+  M.anim.push((q) => {
+    const f = q * FPS;
+    const t = f - FIN.cartel;
+    G.visible = t > -9;
+    const cae = t < 0 ? 0.105 * t * t : 0; // los últimos ocho cuadros de caída
+    const tira = t >= 0 ? -0.16 * Math.exp(-t / 5) * Math.abs(Math.sin(t * 0.62 + 0.3)) : 0;
+    G.position.y = CARTEL.y - 20.9 + cae + tira;
+    G.rotation.set(0, 0, t >= 0 ? 0.03 * Math.exp(-t / 16) * Math.sin(t * 0.5) : 0);
+    Q.rotation.set(t >= 0 ? 0.013 * Math.exp(-t / 18) * Math.sin(t * 0.42) : 0, 0, t >= 0 ? 0.006 * Math.sin(t * 0.3) * Math.exp(-t / 22) : 0);
+    // clac, clac, clac: tres filas de focos que se apagan mientras la voz dice «A whole tournament»
+    const n = [7, 14, 21].filter((k) => f >= FIN.vacio + k).length;
+    M.base.mundo = b0 * [3.0, 2.0, 1.15, 0.5][n];
+    L0[1].k = ks[1] * [2.6, 2.6, 1.2, 0.55][n];
+    L0[2].k = ks[2] * [2.6, 1.3, 1.3, 0.8][n];
+    L0[3].k = ks[3] * [2.4, 1.8, 1.3, 1][n];
+    L0[4].k = t >= -2 ? 1.0 : 0;
+  });
+}
+const ESTRELLA = () =>
+  ctex('destelloCopa', 128, 128, (g) => {
+    g.translate(64, 64);
+    const r = g.createRadialGradient(0, 0, 0, 0, 0, 40);
+    r.addColorStop(0, 'rgba(255,255,255,1)');
+    r.addColorStop(0.25, 'rgba(255,244,200,0.55)');
+    r.addColorStop(1, 'rgba(255,230,150,0)');
+    g.fillStyle = r;
+    g.fillRect(-64, -64, 128, 128);
+    g.fillStyle = '#ffffff';
+    g.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * PI * 2;
+      const q = i % 2 ? 7 : 62;
+      g.lineTo(Math.sin(a) * q, -Math.cos(a) * q);
+    }
+    g.closePath();
+    g.fill();
+  });
+/** los campeones: la copa gigante que se tambalea y se les cae, y confeti */
+function podio(M: Mundo, L0: Foco[]) {
+  const G = new THREE.Group();
+  M.root.add(G);
+  ponerEscultura(G, 'trofeo', 0, 0, 0, COPA_K, 0, { luz: 0.55, propia: 0.05, brillo: '#b09a60', pulido: 38 });
+  // destellos que corren por el oro
+  const D = [[-0.42, 1.36, 0.5, 0], [0.36, 0.98, 0.52, 9], [0.13, 1.78, 0.36, 17], [-0.95, 1.40, 0.1, 25], [0.52, 1.46, 0.36, 33]].map(([x, y, z, f0]) => {
+    const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: ESTRELLA(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    m.position.set(x, y, z);
+    m.layers.set(NOINK);
+    m.renderOrder = 7;
+    G.add(m);
+    return { m, f0 };
+  });
+  M.anim.push((q) => {
+    const f = q * FPS;
+    const c = copaEn(f);
+    G.position.set(c.x, c.y, 0);
+    G.rotation.z = c.ladeo;
+    for (const d of D) {
+      const e = (((f - FIN.ganan - d.f0) % 42) + 42) % 42;
+      const k = e < 10 ? Math.sin((e / 10) * PI) : 0;
+      d.m.scale.setScalar(Math.max(0.001, 0.5 * k));
+      (d.m.material as THREE.SpriteMaterial).rotation = 0.4 + e * 0.05;
+    }
+  });
+  const co = ['#e2333c', '#f2c02e', '#3f8fff', '#ffffff', '#38c27a', '#ff7ab0'];
+  lluvia(M, M.root, 340, new THREE.PlaneGeometry(0.1, 0.066), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), [0, 0, 0.4], [8.4, 5.0, 8.4], 1.7, co, 1, -1e9, { z: 0.5, x: 0.8 }, 0.05);
+  // un foco cálido de frente para que ni las caras ni la copa queden a contraluz
+  L0.push({ p: [0.8, 3.4, 6.2], r: 11, a: [0, 1.7, 0], abre: 30, borde: 0.8, color: '#fff0cc', k: 0.62 });
 }
 
 export function estadio(M: Mundo, v: number) {
@@ -244,7 +377,7 @@ export function estadio(M: Mundo, v: number) {
   const laton = lam('gradaLaton', () => ({ color: '#b98a3e' }));
   const muro = lam('gradaMuro', () => ({ color: '#2c2148' }));
   const L: Asiento[] = [];
-  fila(L, 5.95, SU, 0.72, 0, 1, v === 4);
+  fila(L, 5.95, SU, 0.72, 0, 1, v);
   let y = SU;
   for (let i = 0; i < 14; i++) {
     const r = 6.7 + i * 1.14;
@@ -253,7 +386,7 @@ export function estadio(M: Mundo, v: number) {
     banda(R, r, y1, r + 1.14, y1, peld);
     banda(R, r + 0.03, y1 + 0.2, r + 0.03, y1 + 0.25, laton, 96);
     y = y1;
-    fila(L, r + 0.62, y1, 0.62, 0.05 + (i / 14) * 0.5, 10 + i, v === 4);
+    fila(L, r + 0.62, y1, 0.62, 0.05 + (i / 14) * 0.5, 10 + i, v);
   }
   const rf = 6.7 + 14 * 1.14;
   // pared del pasillo con sus luces y las puertas
@@ -353,9 +486,32 @@ export function estadio(M: Mundo, v: number) {
     P.cerca.setRGB(C.cerca[0] * k, C.cerca[1] * k * 0.98, C.cerca[2] * k);
     P.lejos.setRGB(...C.lejos);
   });
-  P = publico(R, L, M.anim, 3 + v);
-  P.animo = C.animo;
-  P.flases = C.flases;
+  if (v === 6) vacio(M, L);
+  else {
+    P = publico(R, L, M.anim, 3 + v);
+    P.animo = C.animo;
+    P.flases = C.flases;
+  }
+  if (v === 5) {
+    // un solo foco de borde duro, y las luces de la policía: rojo y azul, uno por cada lado, que barren también la grada
+    Object.assign(L0[0], { p: [0, 9, 1.4], abre: 13, borde: 0.16 });
+    Object.assign(L0[1], { p: [-4.6, 2.9, 3.4], r: 9, a: [-0.7, 1.1, 0], abre: 24, borde: 0.8 });
+    Object.assign(L0[2], { p: [4.6, 2.9, 3.4], r: 9, a: [0.7, 1.1, 0], abre: 24, borde: 0.8 });
+    Object.assign(L0[3], { k: 0.1 });
+    cono(R, [0, 5.05, 0.1], [0, 0.04, 0], 0.55, 1.95, '#ffffff', 0.1);
+    const [cr, ca] = [new THREE.Color(0.5, 0.09, 0.14), new THREE.Color(0.08, 0.16, 0.56)];
+    M.anim.push((q) => {
+      const f = q * FPS - FIN.foco;
+      const g = suave(0.5 + 0.95 * Math.sin((f / 13) * PI * 2 + 0.4)); // 1 = rojo, 0 = azul
+      L0[1].k = 0.12 + 0.95 * g;
+      L0[2].k = 0.12 + 0.95 * (1 - g);
+      if (!P) return;
+      P.cerca.copy(ca).lerp(cr, g).multiplyScalar(0.62);
+      P.lejos.copy(ca).lerp(cr, g).multiplyScalar(0.24);
+    });
+  }
+  if (v === 6) cartel(M, L0);
+  if (v === 7) podio(M, L0);
   if (v === 0) {
     // la mesita de los dos cerebritos, con su calculadora gigante
     const tela = lam('telaMesita', () => ({ color: '#b3202c' }));
