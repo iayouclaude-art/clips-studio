@@ -32,8 +32,8 @@ export const entre = (M: Mundo, o: THREE.Object3D, a: number, b: number) => {
 // ------------------------------------------------------------------------------------------------ luces de colores
 /** las luces de Navidad: blanco cálido sobre todo, y rojo, verde, azul, fucsia y ámbar */
 const COLORES = ['#ffd98a', '#ffcf74', '#ff4a3a', '#ffe0a0', '#3aff86', '#ffd27c', '#4aa2ff', '#ffdf9a', '#ff57c8', '#ffb02e', '#ffd98a', '#35e6e0'].map((c) => new THREE.Color(c));
-const LUZ_VS = (agua: boolean) => `attribute vec3 aC; attribute vec4 aS; uniform float uT, uPx, uK, uFijo; varying vec3 vC;
-${agua ? LAGUNA_GLSL + 'uniform vec3 uCam;' : ''}
+const LUZ_VS = (agua: boolean) => `attribute vec3 aC; attribute vec4 aS; uniform float uT, uPx, uK, uFijo, uFlota; uniform vec3 uCam; varying vec3 vC;
+${agua ? LAGUNA_GLSL : ''}
 void main(){
   float dt = uT - aS.y;
   float on = max( uFijo, smoothstep( 0.0, 0.10, dt ) );
@@ -41,7 +41,7 @@ void main(){
   float tw = 1.0 - aS.w * ( 0.5 + 0.5 * sin( uT * ( 2.0 + 4.0 * fract( aS.z * 7.3 ) ) + aS.z * 40.0 ) );
   vC = aC * uK * on * pop * tw;
   vec3 p = ( modelMatrix * vec4( position, 1.0 ) ).xyz;
-  float talla = aS.x * ( 0.75 + 0.25 * pop );
+  float talla = abs( aS.x ) * ( 0.75 + 0.25 * pop );
 ${
   agua
     ? `  // reflejo: la luz del revés, solo donde el rayo cruza el agua, a la profundidad del agua y rizada por las ondas
@@ -57,7 +57,9 @@ ${
   vec4 cx = projectionMatrix * viewMatrix * vec4( X + vec3( 0.0, 0.012, 0.0 ), 1.0 );
   gl_Position.z = cx.z / cx.w * gl_Position.w;`
     : `  vec4 mv = viewMatrix * vec4( p, 1.0 );
-  gl_Position = projectionMatrix * mv;`
+  gl_Position = projectionMatrix * mv;
+  // flotando: sin esto el agua cortaba la mitad de abajo del resplandor en línea recta (tamaño negativo: tiene algo delante, no se adelanta)
+  if ( uFlota > 0.0 && aS.x > 0.0 ) { float R = 0.5 * talla; vec4 cx = projectionMatrix * vec4( mv.xy, min( mv.z * ( 1.0 - R / ( max( 0.2, uCam.y - p.y ) + R ) ), -0.12 ), 1.0 ); gl_Position.z = cx.z / cx.w * gl_Position.w; }`
 }
   gl_PointSize = clamp( talla * uPx / max( 0.1, -mv.z ), 2.0, 420.0 );
   if ( vC.r + vC.g + vC.b < 0.004 ) gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 );
@@ -75,11 +77,11 @@ export interface Bombilla {
   f?: number;
 }
 export interface Luces {
-  U: { uT: { value: number }; uPx: { value: number }; uK: { value: number }; uFijo: { value: number }; uCam: { value: THREE.Vector3 } };
+  U: { uT: { value: number }; uPx: { value: number }; uK: { value: number }; uFijo: { value: number }; uFlota: { value: number }; uCam: { value: THREE.Vector3 } };
   g: THREE.BufferGeometry;
 }
 /** puntos de luz con su resplandor (no llevan tinta). Con `reflejo`, los mismos puntos vistos en la laguna */
-export function luces(M: Mundo, R: THREE.Object3D, L: Bombilla[], o: { k?: number; reflejo?: boolean } = {}): Luces {
+export function luces(M: Mundo, R: THREE.Object3D, L: Bombilla[], o: { k?: number; reflejo?: boolean; flota?: boolean } = {}): Luces {
   const g = new THREE.BufferGeometry();
   const pos = new Float32Array(L.length * 3);
   const c = new Float32Array(L.length * 3);
@@ -92,7 +94,7 @@ export function luces(M: Mundo, R: THREE.Object3D, L: Bombilla[], o: { k?: numbe
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('aC', new THREE.BufferAttribute(c, 3));
   g.setAttribute('aS', new THREE.BufferAttribute(s, 4));
-  const U: Luces['U'] = { uT: { value: 0 }, uPx: { value: 1000 }, uK: { value: o.k ?? 1 }, uFijo: { value: 0 }, uCam: { value: new THREE.Vector3() } };
+  const U: Luces['U'] = { uT: { value: 0 }, uPx: { value: 1000 }, uK: { value: o.k ?? 1 }, uFijo: { value: 0 }, uFlota: { value: o.flota ? 1 : 0 }, uCam: { value: new THREE.Vector3() } };
   const haz = (agua: boolean) => {
     const q = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: U, vertexShader: LUZ_VS(agua), fragmentShader: LUZ_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
     q.frustumCulled = false;

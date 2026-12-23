@@ -7,8 +7,9 @@ import { ctex } from '../skill/paint';
 import { corazon } from '../skill/selva';
 import { INK, Pen, curve, suave as lisa, type P2 } from '../skill/toon';
 import { imagenDe, lamina, ponerEscultura, type OpcEscultura } from '../esculturas';
+import { untone } from '../skill/shade';
 import type { Mundo } from './base';
-import { agua, caja, col, halo, hh, lam, mesh, rayo, suelo, sueloTex } from './kit';
+import { caja, col, halo, hh, lam, mesh, rayo, suelo, sueloTex } from './kit';
 import { COSA, METALICO, barra, cil, plano, rebote, suave, uno } from './londres';
 import { cono, polvillo } from './sumo';
 import { bombillas, dice, entre, liana, luces, luciernagas, selvaAlrededor, sg, siembra, sitios, HOJAS, type Bombilla, type Mata, type P3 } from './jungla';
@@ -653,9 +654,53 @@ const RX1 = (z: number) => 12.8 + 1.1 * Math.sin(z * 0.13 + 1) + 0.03 * Math.max
 const BOLAS_C = ['#ffd45a', '#ff5fa8', '#4ae8ff', '#8aff7a', '#ffb03a', '#c07aff', '#ff6a4a', '#fff0b0'].map((c) => new THREE.Color(c));
 export const CANOA: P3 = [3.7, -0.04, -1.6];
 export const BOLON: P3 = [0.9, 0.2, 3.3];
+/** agua del río al atardecer: ondas largas de borde suave que bajan con la corriente, el cielo reflejado (azul hondo de cerca,
+ *  rosa de lejos) y la canoa del revés. La de la skill dibujaba aquí rayitas rosas sueltas que parecían gusanos */
+const RIO_LUCES_FS = `uniform float uT; uniform vec3 uCerca, uMedio, uLejos, uFin, uC1, uC2, uCasco; uniform vec4 uCanoa; varying vec3 vP;
+float h2( vec2 p ){ p = fract( p * vec2( 123.34, 456.21 ) ); p += dot( p, p + 45.32 ); return fract( p.x * p.y ); }
+float n2( vec2 p ){ vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
+  return mix( mix( h2( i ), h2( i + vec2( 1.0, 0.0 ) ), f.x ), mix( h2( i + vec2( 0.0, 1.0 ) ), h2( i + vec2( 1.0, 1.0 ) ), f.x ), f.y ); }
+// x: onda clara, y: valle oscuro
+vec2 ondas( vec2 q ){ q.y += 0.30 * sin( q.x * 1.9 + uT * 0.7 ); float a = n2( q ) * 0.66 + n2( q * 2.13 + vec2( 3.7, uT * 0.22 ) ) * 0.34, w = fwidth( a ) + 0.022;
+  return vec2( smoothstep( 0.62 - w, 0.62 + w, a ), 1.0 - smoothstep( 0.35 - w, 0.35 + w, a ) ); }
+void main(){
+  vec3 V = vP - cameraPosition; float D = length( V ); vec3 d = V / D;
+  float el = degrees( atan( 3.0, length( V.xz ) ) ); // por distancia: con la cámara a ras de agua también queda azul hondo de cerca
+  vec3 c = mix( uFin, uLejos, smoothstep( 1.0, 4.5, el ) ); c = mix( c, uMedio, smoothstep( 4.0, 13.0, el ) ); c = mix( c, uCerca, smoothstep( 12.0, 34.0, el ) );
+  // el mismo dibujo a cualquier distancia: la escala se dobla con la distancia y se funde de una a otra
+  float l = log2( max( D, 0.6 ) / 5.0 ), i0 = floor( l ), k = smoothstep( 0.15, 0.85, fract( l ) );
+  vec2 p = vec2( vP.x * 0.62, ( vP.z + uT * 0.30 ) * 1.75 );
+  vec2 o = mix( ondas( p / exp2( i0 ) + i0 * 17.3 ), ondas( p / exp2( i0 + 1.0 ) + ( i0 + 1.0 ) * 17.3 ), k ) * ( 1.0 - smoothstep( 40.0, 90.0, D ) );
+  // la canoa del revés
+  vec3 r = vec3( d.x, - d.y, d.z ); vec2 a = vec2( cos( uCanoa.w ), - sin( uCanoa.w ) ), nn = vec2( sin( uCanoa.w ), cos( uCanoa.w ) );
+  float t = dot( uCanoa.xz - vP.xz, nn ) / dot( r.xz, nn );
+  if ( t > 0.0 && t < 4.0 ) { vec2 H = vP.xz + r.xz * t; float X = dot( H - uCanoa.xz, a ), Y = r.y * t + 0.09 * ( n2( vec2( vP.x * 1.7, vP.z * 5.0 + uT * 0.8 ) ) - 0.5 );
+    float al = 0.34 + 0.34 * pow( abs( X ) / 2.2, 3.0 ); float en = ( 1.0 - smoothstep( 1.70, 2.24, abs( X ) ) ) * ( 1.0 - smoothstep( al - 0.16, al + 0.10, Y ) );
+    c = mix( c, mix( uCasco * 0.55, uCasco, smoothstep( 0.05, 0.30, Y ) ), en * ( 0.70 - 0.25 * o.x ) ); }
+  c = mix( c, mix( uC1, uC2, smoothstep( 26.0, 5.0, el ) ), o.x * 0.34 );
+  c *= 1.0 - 0.16 * o.y;
+  gl_FragColor = vec4( c, 1.0 );
+}`;
+function aguaRio(M: Mundo) {
+  const u = (h: string) => ({ value: untone(h) });
+  const U = { uT: { value: 0 }, uCerca: u('#2c4bab'), uMedio: u('#8a5fc4'), uLejos: u('#d982c4'), uFin: u('#f0a8c4'), uC1: u('#7f9cf2'), uC2: u('#ffc4d2'), uCasco: u('#e07a36'), uCanoa: { value: new THREE.Vector4(CANOA[0], 0, CANOA[2], 0.16) } };
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(170, 260).rotateX(-PI / 2), new THREE.ShaderMaterial({ uniforms: U, vertexShader: 'varying vec3 vP; void main(){ vP = ( modelMatrix * vec4( position, 1.0 ) ).xyz; gl_Position = projectionMatrix * viewMatrix * vec4( vP, 1.0 ); }', fragmentShader: RIO_LUCES_FS }));
+  m.position.set(0, 0, -100);
+  M.root.add(m);
+  M.anim.push((t) => (U.uT.value = t));
+}
+/** bola de luz: cristal con el corazón casi blanco, el borde de su color y un brillo arriba (planas parecían confeti) */
+const bolaLuz = () => new THREE.ShaderMaterial({
+  vertexShader: 'varying vec3 vC, vN, vV; void main(){ vC = instanceColor; vec4 mv = modelViewMatrix * instanceMatrix * vec4( position, 1.0 ); vV = normalize( - mv.xyz ); vN = normalize( normalMatrix * mat3( instanceMatrix ) * normal ); gl_Position = projectionMatrix * mv; }',
+  fragmentShader: `varying vec3 vC, vN, vV; void main(){ vec3 N = normalize( vN ); float f = max( dot( N, normalize( vV ) ), 0.0 );
+    vec3 c = mix( vC * vC * 0.50, vC, smoothstep( 0.05, 0.60, f ) );
+    c = mix( c, vC * 0.55 + vec3( 0.62, 0.58, 0.48 ), 0.62 * smoothstep( 0.66, 1.0, f ) );
+    c += vec3( 0.75 ) * smoothstep( 0.955, 0.985, dot( N, normalize( vec3( -0.48, 0.66, 0.58 ) ) ) );
+    gl_FragColor = vec4( c, 1.0 ); }`,
+});
 export function rio(M: Mundo, v: number) {
   const R = M.root;
-  agua(R, 170, 260, 0, -100, 0).receiveShadow = false; // sin sombras de copas: se veían como polígonos azules
+  aguaRio(M);
   const orillaM = (s: number) => {
     const g = new THREE.PlaneGeometry(1, 1, 22, 300);
     const p = g.attributes.position;
@@ -690,14 +735,15 @@ export function rio(M: Mundo, v: number) {
     return { z: near ? 4.5 - 13 * hh(i, 11) : -6 - 108 * hh(i, 12) ** 1.25, u: hh(i, 13), r: 0.15 + 0.045 * hh(i, 14), w: hh(i, 15) * 6.28, i };
   });
   S0.forEach((s) => L.push({ p: [0, 0, 0], c: BOLAS_C[s.i % 8], s: 1.25 + 0.5 * hh(s.i, 16), t: -1, f: 0.25 }));
-  const Q = luces(M, R, L, { k: 0.78 });
-  const bola = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshBasicMaterial({ color: '#ffffff' }), n);
+  const Q = luces(M, R, L, { k: 0.46, flota: true });
+  const bola = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 28, 20), bolaLuz(), n);
   const ref = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: rielTex(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }), n);
   for (const I of [bola, ref]) { I.frustumCulled = false; I.layers.set(NOINK); R.add(I); }
   ref.renderOrder = 4;
   const c1 = new THREE.Color();
   S0.forEach((s) => { bola.setColorAt(s.i, c1.copy(BOLAS_C[s.i % 8]).multiplyScalar(1.15)); ref.setColorAt(s.i, c1.copy(BOLAS_C[s.i % 8]).multiplyScalar(0.62)); });
   const at = Q.g.attributes.position as THREE.BufferAttribute;
+  const as = Q.g.attributes.aS as THREE.BufferAttribute;
   const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e4 = new THREE.Euler(), a3 = new THREE.Vector3(), b3 = new THREE.Vector3();
   M.anim.push((t, cam) => {
     const macro = t > sg(934.5) && t < sg(960.5);
@@ -711,12 +757,16 @@ export function rio(M: Mundo, v: number) {
       if (macro && z > 1.6 && Math.abs(x - BOLON[0]) < 1.7) x = BOLON[0] + (x < BOLON[0] ? -1 : 1) * (1.7 + 0.5 * s.u);
       const y = 0.035 + 0.03 * Math.sin(t * 2.1 + s.w * 3);
       at.setXYZ(s.i, x, y + 0.03, z);
+      // ¿tiene la canoa (o a quien va en ella) delante? entonces su resplandor no se adelanta: se veía encima del casco
+      const kc = (CANOA[2] - cam.position.z) / (z - cam.position.z), xc = cam.position.x + (x - cam.position.x) * kc, yc = cam.position.y * (1 - kc);
+      as.setX(s.i, L[s.i].s * (kc > 0 && kc < 1 && Math.abs(xc - CANOA[0]) < 2.9 && yc < 2.4 ? -1 : 1));
       bola.setMatrixAt(s.i, m4.makeScale(s.r, s.r, s.r).setPosition(x, y, z));
       const an = Math.atan2(cam.position.x - x, cam.position.z - z), l = 1.5 + 0.05 * Math.hypot(cam.position.x - x, cam.position.z - z);
       q4.setFromEuler(e4.set(0, an, 0));
       ref.setMatrixAt(s.i, m4.compose(a3.set(x + Math.sin(an) * l * 0.5, 0.045, z + Math.cos(an) * l * 0.5), q4, b3.set(0.34, 1, l)));
     }
     at.needsUpdate = true;
+    as.needsUpdate = true;
     bola.instanceMatrix.needsUpdate = true;
     ref.instanceMatrix.needsUpdate = true;
   });
@@ -730,12 +780,12 @@ export function rio(M: Mundo, v: number) {
   CN.add(CJ);
   ponerEscultura(CJ, 'cajon', 0, -0.36, 0, 0.62, 0, { luz: 0.55 });
   const nb = 34;
-  const cae = new THREE.InstancedMesh(new THREE.SphereGeometry(0.115, 16, 12), new THREE.MeshBasicMaterial({ color: '#ffffff' }), nb);
+  const cae = new THREE.InstancedMesh(new THREE.SphereGeometry(0.115, 24, 16), bolaLuz(), nb);
   cae.frustumCulled = false;
   cae.layers.set(NOINK);
   CN.add(cae);
   const LC: Bombilla[] = Array.from({ length: nb }, (_, i) => ({ p: [0, -9, 0] as P3, c: BOLAS_C[i % 8], s: 0.8, t: -1, f: 0.1 }));
-  const QC = luces(M, CN, LC, { k: 0.8 });
+  const QC = luces(M, CN, LC, { k: 0.34 });
   const ac = QC.g.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < nb; i++) cae.setColorAt(i, BOLAS_C[i % 8]);
   M.anim.push((t) => {
@@ -761,11 +811,19 @@ export function rio(M: Mundo, v: number) {
     uniforms: { uC: { value: new THREE.Color('#ffc04a') }, uK: { value: k } },
     vertexShader: 'varying vec3 vN, vV; void main(){ vec4 mv = modelViewMatrix * vec4( position, 1.0 ); vV = normalize( - mv.xyz ); vN = normalize( normalMatrix * normal ); gl_Position = projectionMatrix * mv; }',
     fragmentShader: `uniform vec3 uC; uniform float uK; varying vec3 vN, vV; void main(){ float f = 1.0 - abs( dot( normalize( vN ), normalize( vV ) ) ); vec3 r = reflect( - normalize( vV ), normalize( vN ) );
-      float b = smoothstep( 0.93, 0.985, dot( normalize( r ), normalize( vec3( -0.5, 0.75, 0.6 ) ) ) ) + 0.5 * smoothstep( 0.965, 0.99, dot( normalize( r ), normalize( vec3( 0.7, 0.2, 0.7 ) ) ) );
+      float b = 0.85 * smoothstep( 0.962, 0.985, dot( normalize( r ), normalize( vec3( -0.62, 0.72, 0.42 ) ) ) ) + 0.35 * smoothstep( 0.990, 0.997, dot( normalize( r ), normalize( vec3( -0.35, 0.90, 0.30 ) ) ) );
       gl_FragColor = vec4( uC * ( 0.10 + 1.15 * pow( f, 2.6 ) ) * uK + vec3( b ) * uK, 1.0 ); }`,
     side: lado, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   }));
   for (const [s, k] of [[THREE.BackSide, 0.6], [THREE.FrontSide, 1]] as [THREE.Side, number][]) { const m = cristal(s, k); m.layers.set(NOINK); m.renderOrder = 5; B.add(m); }
+  const borde = new THREE.Mesh(new THREE.SphereGeometry(rad * 1.002, 48, 32), new THREE.ShaderMaterial({
+    vertexShader: 'varying vec3 vN, vV; void main(){ vec4 mv = modelViewMatrix * vec4( position, 1.0 ); vV = normalize( - mv.xyz ); vN = normalize( normalMatrix * normal ); gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'varying vec3 vN, vV; void main(){ float f = 1.0 - abs( dot( normalize( vN ), normalize( vV ) ) ); gl_FragColor = vec4( mix( vec3( 1.0, 0.72, 0.26 ), vec3( 0.95, 0.36, 0.08 ), smoothstep( 0.70, 1.0, f ) ), 0.05 + 0.80 * smoothstep( 0.45, 1.0, f ) * f * f ); }',
+    transparent: true, depthWrite: false,
+  }));
+  borde.layers.set(NOINK);
+  borde.renderOrder = 4;
+  B.add(borde);
   const aro = mesh(new THREE.TorusGeometry(rad * 1.001, 0.0045, 8, 80), new THREE.MeshBasicMaterial({ color: '#ffdf9a' }), false);
   aro.rotation.x = PI / 2;
   aro.layers.set(NOINK);
@@ -776,7 +834,7 @@ export function rio(M: Mundo, v: number) {
   luces(M, B, Array.from({ length: 9 }, (_, i) => ({ p: [0.3 * Math.cos(i * 0.7), -0.22 + 0.05 * Math.sin(i * 2), 0.3 * Math.sin(i * 0.7)] as P3, c: BOLAS_C[i % 8], s: 0.28, t: -1, f: 0.6 })), { k: 1 });
   M.anim.push((t) => {
     const f = t * 30;
-    B.visible = f >= 932 && f < 962;
+    B.visible = f >= 934.5 && f < 960.5;
     B.position.set(BOLON[0] + 0.02 * Math.sin(t * 1.1), BOLON[1] + 0.035 * Math.sin(t * 1.9), BOLON[2]);
     B.rotation.set(0.05 * Math.sin(t * 1.4), 0.5 * (t - sg(947)), 0.06 * Math.sin(t * 1.2));
     hb.material.opacity = 0.28 + 0.04 * Math.sin(t * 4);
