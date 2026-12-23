@@ -371,6 +371,10 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
     - Letras que aparecen en una pantalla: crecen de 0.55 a 1 en su sitio, nunca pasan de 1 (se montaban unas sobre otras).
     - Resplandores y destellos de cámara: detrás de la cara o encima del objeto, nunca delante de los ojos.
     - El detector de rendijas confunde la ropa y las cortinas rosas o moradas con agujeros: mirar a ojo lo que diga del estadio y la calle.
+    - Quien cae girando (`giro`) se mete en el suelo si nadie lo sube: pierna, brazo y barriga salían cortados en recto. Con `firme`
+      (-1 o 1) una pierna se queda recta en el suelo y `alza` va por llaves: punto más bajo = 0.92·escala + alza − 0.00246·(lo que
+      baja el dibujo ya girado). Mirar SIEMPRE el borde de abajo a tamaño real: si falta la línea negra, está hundido.
+    - `nube`: apoyarla con `pos` y = +0.055 × `tam`. Con y negativa el suelo la corta y se queda sin contorno por abajo.
 
 ## 5. Render (unas 2–3 h con desenfoque de movimiento)
 Renderizar desde una copia congelada para poder seguir editando `src/` mientras tanto:
@@ -390,6 +394,10 @@ su propia carpeta congelada). Baja también el tamaño con el que dibuja el moto
 sistema mató una). **Repetir solo unos cuadros:** se dibujan otra vez en trozos de 20 o menos (2–4 procesos), en una carpeta nueva,
 y `python3 herramientas/juntar.py <salida.mp4> <total> <carpeta buena> <carpeta corregida>` los mete en su sitio cuadro a cuadro
 (gana la última carpeta). En Mozart, arreglar 75 cuadros costó 5 minutos en vez de media hora.
+Lo hace `bash herramientas/render_cuadros.sh <Comp> out/arreglos <procesos> a-b a-b …` desde la copia congelada.
+**No terminar el turno con un render en marcha:** el ordenador de la nube se apaga a los pocos minutos y mata los procesos (el
+23-12-2026 se perdieron cuatro horas así). Mientras se dibuja, seguir trabajando (repasar trozos, subtítulos, manual); si se ha
+parado, lanzar otra vez lo que falte: los trozos terminados se conservan en el disco.
 **Disco:** `fotos.mjs` y `choques.mjs` ya borran su copia temporal; si el disco se llena, mirar `/tmp/remotion-webpack-bundle-*`
 (el 22-12-2026 había 287, 30 GB).
 

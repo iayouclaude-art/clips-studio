@@ -35,7 +35,7 @@ export const TOMAS: Toma[] = [
     c(74, [0.55, 1.25, 4.8], [0.12, 1.42, 0], 41),
   ], { golpes: [0], lineas: [{ f: -2, d: 12 }], efectos: [
       { tipo: 'golpe', f: -2, pos: [0.02, 1.5, -0.45], tam: 3.1, sem: 3 },
-      { tipo: 'nube', f: -3, pos: [-1.15, -0.05, 0.35], tam: 1.0, vel: [-1.6, 0, 0.3], sem: 1 }, { tipo: 'nube', f: -3, pos: [1.15, -0.05, 0.35], tam: 1.0, vel: [1.6, 0, 0.3], sem: 2 },
+      { tipo: 'nube', f: -3, pos: [-1.15, 0.055, 0.35], tam: 1.0, vel: [-1.6, 0, 0.3], sem: 1 }, { tipo: 'nube', f: -3, pos: [1.15, 0.055, 0.35], tam: 1.0, vel: [1.6, 0, 0.3], sem: 2 },
     ], zooms: [{ f: 54, k: 0.42, foco: CARA_AZUL }], beat: 'gancho' }),
   toma('S01b', 75, 104, 'estadio', 0, 'Can you tell which?', [
     act('rojo', 0, 0, 'quieto', 'nervous', 0, {
@@ -222,7 +222,7 @@ export const TOMAS: Toma[] = [
   ], [
     c(678, [-0.3, 1.0, 5.9], [0.0, 1.35, 0], 46),
     c(703, [-0.45, 0.95, 7.0], [0.16, 1.42, 0], 48),
-  ], { golpes: [682], lineas: [{ f: 681, d: 14 }], efectos: [{ tipo: 'golpe', f: 680, pos: [0.0, 1.32, -0.6], tam: 2.5, sem: 7 }, { tipo: 'nube', f: 681, pos: [0.45, -0.02, 0.45], tam: 0.95, vel: [1.2, 0, 0.4], sem: 4 }], beat: 'giro' }),
+  ], { golpes: [682], lineas: [{ f: 681, d: 14 }], efectos: [{ tipo: 'golpe', f: 680, pos: [0.0, 1.32, -0.6], tam: 2.5, sem: 7 }, { tipo: 'nube', f: 681, pos: [0.45, 0.052, 0.45], tam: 0.95, vel: [1.2, 0, 0.4], sem: 4 }], beat: 'giro' }),
   toma('S10b', 704, 731, 'mates', 2, 'eighty percent!', [
     act('alto', 0.5, -2.05, 'asustarse', 'shock', 1, { alzado: -0.46 }),
     act('bajo', 1.52, -2.0, 'senalar', 'shock', -1, { alzado: -0.40, cambios: [{ f: 716, expr: 'laugh', mira: 0 }] }),
@@ -261,12 +261,15 @@ export const TOMAS: Toma[] = [
   ], { beat: 'pregunta' }),
   toma('S12b', 826, 876, 'estadio', 2, 'lose the next time they meet?', [
     act('rojo', -0.72, 0.05, 'quieto', 'determined', 1, {
+      // cae como un árbol: el pie izquierdo no se levanta y ni el brazo ni la barriga se meten en el suelo (alza, medida)
       sumo: {
+        firme: -1,
         llaves: [
           { f: 826, l: { x: 20, y: 640 }, r: { x: 548, y: 690 } }, { f: 837, l: { x: 20, y: 640 }, r: { x: 548, y: 690 } },
           { f: 841, curva: 'salida', tilt: -3, l: { x: -40, y: 190, mano: 'abierta', dir: -130 }, r: { x: 640, y: 190, mano: 'abierta', dir: -50 } }, { f: 842, l: { codo: -1, capa: 'atras' }, r: { codo: -1, capa: 'cara' } },
-          { f: 848, tilt: -8, headTilt: -10, l: { x: 60, y: 160, dir: -95 }, r: { x: 400, y: 210, dir: -100 }, giro: -8 },
-          { f: 858, giro: -34, alza: 0.02, vuela: 0.5 }, { f: 869, curva: 'recta', giro: -84, alza: -0.46, vuela: 0.9 }, { f: 872, giro: -80, alza: -0.40 }, { f: 875, giro: -86, alza: -0.47, vuela: 1 },
+          { f: 848, tilt: -8, headTilt: -10, l: { x: 60, y: 160, dir: -95 }, r: { x: 400, y: 210, dir: -100 }, giro: -8, alza: 0.045 },
+          { f: 858, giro: -34, alza: 0.075, vuela: 0.5 }, { f: 862, curva: 'recta', giro: -52, alza: -0.04, vuela: 0.65 }, { f: 866, curva: 'recta', giro: -70, alza: -0.25, vuela: 0.8, l: { x: 165, y: 140 } },
+          { f: 869, curva: 'recta', giro: -84, alza: -0.40, vuela: 0.9 }, { f: 872, giro: -80, alza: -0.36 }, { f: 875, giro: -86, alza: -0.383, vuela: 1 },
         ],
       },
       cambios: [{ f: 838, expr: 'agony' }, { f: 868, expr: 'dazed' }],
@@ -279,7 +282,7 @@ export const TOMAS: Toma[] = [
     c(826, [0.5, 1.25, 5.7], [0.1, 1.34, 0], 46),
     c(838, [0.3, 1.2, 5.3], [0.08, 1.32, 0], 46),
     c(875, [-0.35, 0.85, 6.5], [-0.24, 1.08, 0], 48),
-  ], { golpes: [869], efectos: [{ tipo: 'golpe', f: 836, pos: [-0.17, 1.14, 0.12], tam: 0.42, sem: 4 }, { tipo: 'nube', f: 868, pos: [-1.75, -0.05, -0.75], tam: 1.1, vel: [-0.9, 0, 0], sem: 6 }, { tipo: 'nube', f: 868, pos: [-0.2, -0.05, 0.35], tam: 0.8, vel: [0.7, 0, 0.3], sem: 8 }], beat: 'pregunta' }),
+  ], { golpes: [869], efectos: [{ tipo: 'golpe', f: 836, pos: [-0.17, 1.14, 0.12], tam: 0.42, sem: 4 }, { tipo: 'nube', f: 868, pos: [-1.75, 0.06, -0.75], tam: 1.1, vel: [-0.9, 0, 0], sem: 6 }, { tipo: 'nube', f: 868, pos: [-0.2, 0.045, 0.35], tam: 0.8, vel: [0.7, 0, 0.3], sem: 8 }], beat: 'pregunta' }),
   // ------------------------------------------------------------------ S13 · el trato, a oscuras
   toma('S13', 876, 916, 'vestuario', 0, "You see, it's a trade:", [
     act('azul', 0, -0.55, 'quieto', 'nervous', -1, {

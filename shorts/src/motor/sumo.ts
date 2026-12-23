@@ -49,6 +49,8 @@ export interface SumoToma {
   /** cuadro absoluto desde el que suda cada uno */
   suda?: number;
   sudaCon?: number;
+  /** cae de lado: la pierna que se queda recta en el suelo mientras la otra vuela (-1 la izquierda del cuadro, 1 la derecha) */
+  firme?: -1 | 1;
   /** hasta qué punto miran a la cámara las pupilas (0 = al frente) */
   ojos?: number;
   ojosCon?: number;
@@ -157,7 +159,7 @@ export function dibujarSumo(e: EntradaSumo): DibujoSumo {
       y: r1(b.y + 2 * Math.sin(t * 1.7 + 2 * k) + (q.paso ? k * bal * 20 : 0) + (q.vuela ? q.vuela * 22 * Math.sin(t * 13 + 2 * k) : 0)),
     });
     return {
-      seed: sem, light, reloj: r3(t), agacha: r3(q.agacha), inclina: r3(q.inclina), vuela: r3(q.vuela), ...(q.paso ? { anda: r3(ph) } : {}),
+      seed: sem, light, reloj: r3(t), agacha: r3(q.agacha), inclina: r3(q.inclina), vuela: r3(q.vuela), ...(s.firme ? { firme: s.firme } : {}), ...(q.paso ? { anda: r3(ph) } : {}),
       tilt: r1(q.tilt + 0.7 * Math.sin(t * 1.6) + bal * 2.4), headTilt: r1(q.headTilt + 1.7 * Math.sin(t * 1.15 + 1) - bal * 2),
       l: mv(q.bl, -1), r: mv(q.br, 1),
     };

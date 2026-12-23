@@ -52,6 +52,8 @@ export interface OpcSumo {
   pisa?: number;
   /** cae o vuela: brazos y piernas abiertos (0..1) */
   vuela?: number;
+  /** al caer de lado, la pierna que se queda recta apoyada en el suelo (-1 la izquierda del cuadro, 1 la derecha) */
+  firme?: -1 | 1;
   /** andando de frente: fase del paso (0..1) */
   anda?: number;
   /** echado hacia delante: la cabeza baja y tapa el pecho (0..1) */
@@ -332,6 +334,9 @@ const doblado = (p: Pen, S: P2, E: P2, H: P2, ws: number[], col: string, light: 
     if (k === 'a' ? i < n || i > n + 18 : i < 2 * n + 19) return false;
     return (x - E[0]) * da[0] + (y - E[1]) * da[1] < -1 || (x - E[0]) * db[0] + (y - E[1]) * db[1] > 1;
   };
+  // en la pierna, la espinilla adelgaza enseguida y su borde caía por dentro de la tapa del muslo (que ahí no lleva tinta):
+  // quedaba un hueco en el contorno de la rodilla con agacha 0,14-0,38
+  const pasaRodilla = (k: 'a' | 'b', x: number, y: number) => enc === 'a' && k === 'b' && (x - E[0]) * da[0] + (y - E[1]) * da[1] > 0;
   for (const k of [deb, enc] as const) {
     const q = T[k];
     const otro = T[k === 'a' ? 'b' : 'a'];
@@ -340,7 +345,7 @@ const doblado = (p: Pen, S: P2, E: P2, H: P2, ws: number[], col: string, light: 
       if (k === 'a' && o.cuerpo && q.ts[i] <= (o.corte ?? 0.3) * 2 && caeEn(o.cuerpo, x, y)) return false;
       // lo que tapa la mano no se repasa (asomaban rayitas sueltas por debajo de la palma)
       if (o.tapa && Math.hypot(x - H[0], y - H[1]) < o.tapa) return false;
-      if (k === deb || cerca(k, q.ts[i])) return !dentro(otro, x, y);
+      if (k === deb || cerca(k, q.ts[i])) return pasaRodilla(k, x, y) || !dentro(otro, x, y);
       return true;
     }), ow, light, (x, y) => ((!!o.cuerpo && caeEn(o.cuerpo, x, y) && lejos(o.cuerpo, x, y) > ow * 1.1) || caeEn(otro.cont, x, y)) && lejos(otro.cont, x, y) > ow * 1.1);
   }
@@ -814,6 +819,7 @@ export function luchadorFrente(p: Pen, S: Sumo, o: OpcSumo) {
   // ---- piernas ----
   for (const s of [-1, 1] as const) {
     const sube = Math.max(0, pis * s);
+    const vp = o.firme === s ? 0 : v; // la pierna que se queda en el suelo no se abre
     const h: P2 = [cx + s * 92, cad - 4];
     let k: P2 = [cx + s * (122 + 146 * g), cad + 108 - 128 * g];
     let f: P2 = [cx + s * (120 + 128 * g), 940];
@@ -826,15 +832,15 @@ export function luchadorFrente(p: Pen, S: Sumo, o: OpcSumo) {
       k = [cx + s * (122 + 130 * sube), cad + 108 - 92 * sube];
       f = [cx + s * (120 + 214 * sube), 940 - 214 * sube];
     }
-    if (v) {
+    if (vp) {
       k = [cx + s * (150 + 50 * v), cad + 92 - 20 * v];
       f = [cx + s * (180 + 90 * v), Math.min(cad + 186 - 34 * v, 878) + 9 * Math.sin(t * 19 + s)];
     }
     // en cuclillas la rodilla se cierra: muslo delante, espinilla detrás
     if (cierra(h, k, f, 0.86)) doblado(p, h, k, f, [94, 92, 74, 58, 47], skin, light, ow, { punta: 0.25, encima: 'a' });
     else miembro(p, ejeBrazo(h, k, f), [94, 92, 74, 58, 47], skin, light, ow, { punta: 0.25 });
-    if (!v && g < 0.35) p.stroke(curve([k[0] - 26, k[1] + 8], [k[0], k[1] + 20], [k[0] + 26, k[1] + 8]), 2.4 * u, mix(INK, skin, 0.2));
-    if (v || sube > 0.2) planta(p, f[0] + s * 10, f[1] + 22, s, s * 28, skin, light, ow, 1.02);
+    if (!vp && g < 0.35) p.stroke(curve([k[0] - 26, k[1] + 8], [k[0], k[1] + 20], [k[0] + 26, k[1] + 8]), 2.4 * u, mix(INK, skin, 0.2));
+    if (vp || sube > 0.2) planta(p, f[0] + s * 10, f[1] + 22, s, s * 28, skin, light, ow, 1.02);
     else pie(p, f[0], f[1] + 35, s, skin, light, ow);
   }
   // ---- tronco ----
