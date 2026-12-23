@@ -152,6 +152,8 @@ export interface OpcEscultura {
   /** color que multiplica al suyo (la misma talla en otro tono) */
   tinte?: string;
   dosCaras?: boolean;
+  /** hojas pintadas encima (copas vistas de lejos): dibujo repetido, metros que mide, y cuánto se nota (0-1) */
+  hojas?: { t: THREE.Texture; mide: number; fuerza?: number };
 }
 /** escultura ya colocada: posición, tamaño y giro */
 export function ponerEscultura(R: THREE.Object3D, nombre: string, x: number, y: number, z: number, k = 1, yaw = 0, o: OpcEscultura = { luz: 0.35 }) {
@@ -166,7 +168,7 @@ export function ponerEscultura(R: THREE.Object3D, nombre: string, x: number, y: 
 /** material de dos tonos de una escultura (img = su imagen de color; sin ella, el color va en los vértices) */
 function materialDe(img: string | undefined, o: OpcEscultura): THREE.Material {
   const relieve = IMAGENES.get(img + '_n');
-  const k = `${o.brillo}|${o.pulido}|${o.luz}|${o.propia}|${o.tinte ?? ''}|${o.dosCaras ?? ''}|${img ?? ''}`;
+  const k = `${o.brillo}|${o.pulido}|${o.luz}|${o.propia}|${o.tinte ?? ''}|${o.dosCaras ?? ''}|${img ?? ''}|${o.hojas ? `${o.hojas.mide}_${o.hojas.fuerza ?? 1}` : ''}`;
   let m = MATS.get(k);
   if (!m) {
     m = twoTone(new THREE.MeshPhongMaterial({ ...(img ? { map: IMAGENES.get(img), ...(relieve ? { normalMap: relieve, normalMapType: THREE.ObjectSpaceNormalMap } : {}) } : { vertexColors: true }), color: o.tinte ?? '#ffffff', specular: o.brillo ?? '#000000', shininess: o.pulido ?? 30, side: o.dosCaras ? THREE.DoubleSide : THREE.FrontSide }));
@@ -177,9 +179,24 @@ function materialDe(img: string | undefined, o: OpcEscultura): THREE.Material {
       const a = 'float sunTerm = sunVis * smoothstep( 0.0, uTerm, ndl );';
       if (!sh.fragmentShader.includes(a)) throw new Error('esculturas.ts: cambió twoTone');
       sh.fragmentShader = sh.fragmentShader.replace(a, `float sunTerm = mix( sunVis * smoothstep( 0.0, uTerm * 2.6, ndl ), 1.0, ${(o.luz ?? 0).toFixed(3)} );`);
+      if (o.hojas) {
+        // se proyecta por los tres lados en metros del mundo: todas las copas llevan hojas del mismo tamaño
+        sh.uniforms.tHojas = { value: o.hojas.t };
+        sh.vertexShader = 'varying vec3 vHp, vHn;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+          #ifdef USE_INSTANCING
+            vHp = ( instanceMatrix * vec4( position, 1.0 ) ).xyz; vHn = mat3( instanceMatrix ) * normal;
+          #else
+            vHp = ( modelMatrix * vec4( position, 1.0 ) ).xyz; vHn = mat3( modelMatrix ) * normal;
+          #endif`);
+        sh.fragmentShader = 'uniform sampler2D tHojas;\nvarying vec3 vHp, vHn;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+          vec3 hW = pow( abs( normalize( vHn ) ), vec3( 5.0 ) ); hW /= hW.x + hW.y + hW.z;
+          vec3 hQ = vHp / ${o.hojas.mide.toFixed(3)};
+          vec3 hC = texture2D( tHojas, hQ.zy ).rgb * hW.x + texture2D( tHojas, hQ.xz ).rgb * hW.y + texture2D( tHojas, hQ.xy ).rgb * hW.z;
+          diffuseColor.rgb *= mix( vec3( 1.0 ), hC * 2.3, ${(o.hojas.fuerza ?? 1).toFixed(3)} );`);
+      }
       if (o.propia) sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `outgoingLight += diffuseColor.rgb * ${o.propia.toFixed(3)};\n#include <opaque_fragment>`);
     };
-    m.customProgramCacheKey = () => `escultura_${(o.luz ?? 0).toFixed(3)}_${(o.propia ?? 0).toFixed(3)}`;
+    m.customProgramCacheKey = () => `escultura_${(o.luz ?? 0).toFixed(3)}_${(o.propia ?? 0).toFixed(3)}_${o.hojas ? `${o.hojas.mide}_${o.hojas.fuerza ?? 1}` : ''}`;
     MATS.set(k, m);
   }
   return m;

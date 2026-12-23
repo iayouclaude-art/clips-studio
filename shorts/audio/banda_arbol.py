@@ -370,7 +370,7 @@ c.lista(3.0)
 t = F(729)
 c = Pieza('L el cartel', t, F(825), cola=1.4, antes=.15)
 for f, d, m in ((729, 13, 74), (743, 6.5, 76), (750, 6.5, 79), (757, 6.5, 83), (764, 6.5, 81), (771, 6.5, 79), (778, 6.5, 74), (785, 6.5, 76), (792, 6.5, 79), (799, 6, 83), (805, 5, 81), (810, 14, 79)):
-    c.unisono(F(f), m, d / FPS, .5 if f < 771 else .42, con=('violines', 'violines2'))
+    c.unisono(F(f), m, d / FPS, .5 if f < 771 else .42 if f < 810 else .26, con=('violines', 'violines2'))
     if f < 771:
         madera(c, 'flauta', F(f), m, d / FPS, .45)
         c.pon('trompa', F(f), m - 12, d / FPS, .4, capa='trompas', suelta=.14, legato=True)
@@ -386,12 +386,13 @@ for f, z, a in ((729, 743, 'G/B'), (743, 757, 'C'), (757, 764, 'G/D'), (764, 771
     for k, m in enumerate((bm + 12,) + ac):
         c.toca('arpa', 46, F(f) + k * .07, 1.0, m + 12, .5)
 for f, m in zip((752, 756, 765, 770, 775, 780, 794, 799, 804, 810), (86, 88, 91, 86, 88, 91, 86, 91, 93, 95)):
-    c.pon('glock', F(f), m, 1.0, .62)
-    c.toca('celesta', 8, F(f), .8, m - 12, .5)
+    if f < 810:  # en «home» solo queda el acorde: la voz baja mucho
+        c.pon('glock', F(f), m, 1.0, .45)
+        c.toca('celesta', 8, F(f), .8, m - 12, .45)
 cascabeleo(c, t, F(14), 3, .4)
-c.golpe('triangulo', F(810), .5)
-c.aj.update(coro=-1, trompas=-2)
-c.lista(-1.0)
+c.golpe('triangulo', F(819), .4)
+c.aj.update(coro=-1, trompas=-2, glock=-3, oboe=-2)
+c.lista(-2.0)
 
 # ---- M · «three hundred thirty-one rebels do!»: la melodía hecha charanga de pueblo (papayera): tuba, clarinetes, trompeta y platillos
 t = F(825)
@@ -418,8 +419,8 @@ cascabeleo(c, t, q, 7, .5)
 c.golpe('plato', F(861), .4)
 c.acorde(F(885), (43, 50, 55, 59, 62, 67, 71, 74, 79), .28, .88, timbal=43, plato=.5)  # «do!»
 c.acorde(t + 7 * q, (43, 50, 55, 59, 62, 67, 71, 74, 79, 83), .15, .85, timbal=43, plato=.35)
-c.aj.update(acordeon=-5, clarinete=1, platos=-3)
-c.lista(1.0)
+c.aj.update(acordeon=-5, clarinete=1, platos=-3, trompetas=-1)
+c.lista(0.0)
 
 # ---- N · el río de bolas de luz: vals de celesta y arpa
 t = F(901)
@@ -436,9 +437,9 @@ for b, d, bm, ac in ((0, 2, 43, (59, 62, 67)), (2, 1, 40, (59, 64, 67)), (3, 1, 
     for x in range(d):
         for k, m in enumerate((bm + 12, ac[0], ac[1], ac[2], ac[1] + 12, ac[2] + 12)):
             c.toca('arpa', 46, t + (b + x + k / 6) * q, 1.1, m, .62 - .03 * k)
-for k, f in enumerate((906, 912, 919, 926, 934, 946, 955, 966, 972)):
+for k, f in enumerate((906, 912, 919, 926, 941, 946, 955, 966, 972)):
     c.pon('glock', F(f), (91, 98, 95, 93, 98, 91, 95, 98, 91)[k], .9, .4)
-c.golpe('triangulo', F(932), .4)
+c.golpe('triangulo', F(956), .35)
 for m in (55, 59, 62):
     c.pon('trompa', F(961), m, F(990) - F(961), .35, capa='trompas', suelta=.2, legato=True)
 c.lista(-1.0)
@@ -557,9 +558,9 @@ for f, d, m in NOTAS:
     d /= FPS
     largo(c, 'chelos', F(f), m - 24, d, .6, 1.0)
     if f >= 1275:
-        c.unisono(F(f), m, d, .6, con=('violines', 'violines2'))
-        madera(c, 'flauta', F(f), m, d, .45)
-        c.pon('trompa', F(f), m - 12, d, .42, capa='trompas', suelta=.16, legato=True)
+        c.unisono(F(f), m - 12, d, .5, con=('violines2', 'violas') if m < 80 else ('violines2',))
+        madera(c, 'flauta', F(f), m, d, .3)
+        c.pon('trompa', F(f), m - 12, d, .36, capa='trompas', suelta=.16, legato=True)
     else:
         largo(c, 'violines2', F(f), m - 12, d, .4, .7)
     c.toca('celesta', 8, F(f), 1.0, m, .5)
@@ -576,8 +577,8 @@ for f, z, bm, ac in ((1233, 1247, 43, (59, 62, 67)), (1247, 1254, 42, (57, 62, 6
             c.toca('coro', 52, F(f), d + .04, m, .55)
 c.golpe('platillo_crece_medio', F(1289), .25)
 c.golpe('triangulo', F(1289), .4)
-c.aj.update(platos=-6, coro=-2, trompas=-2)
-c.lista(-1.5)
+c.aj.update(platos=-6, coro=-4, trompas=-3, flauta=-3, celesta=-3)
+c.lista(-3.0)
 
 # ---- S · «You can hide from an army…»: otra vez de puntillas, con la caja de los soldados muy bajita; algo crece detrás
 t = F(1315)
@@ -625,8 +626,8 @@ toca()
 # el gancho: el latigazo de la cámara y los soldados que asoman
 efecto('campanillas', 0.0, -17, .2, dura=1.4, sale=.6)
 efecto('silbido_aire', F(40), -15, .2, graves=130)
-efecto('hojas_2', F(46), -12, .3, dura=.5, sale=.2)
-efecto('hojas_1', F(51), -13, -.1, 2, dura=.45, sale=.2)
+efecto('hojas_2', F(46), -12, .3, dura=.5, sale=.2, agudos=7500)
+efecto('hojas_1', F(51), -13, -.1, 2, dura=.45, sale=.2, agudos=7500)
 efecto('bip', F(54), -21, -.4, dura=.12)
 # el cajón que no era una bomba
 for k in range(4):
@@ -641,10 +642,10 @@ efecto('silbido_suave', F(155) - .1, -19, -.2)
 efecto('silbido_suave', F(165) - .1, -19, .2, -1)
 efecto('periquito', F(169), -20, .1, 3, dura=.4, sale=.12)
 for f, p_, n_ in ((177, -.5, 'hojas_1'), (184, 0, 'hojas_3'), (197, .5, 'hojas_2')):
-    efecto(n_, F(f) - .02, -13, p_, dura=.4, sale=.18)
+    efecto(n_, F(f) - .02, -13, p_, dura=.4, sale=.18, agudos=7500)
 # el arbusto que anda
 for k, u in enumerate(PASO):
-    efecto(f'hojas_{1 + k % 3}', u - .02, -13, -.3 + .15 * k, 1, dura=.24, sale=.1)
+    efecto(f'hojas_{1 + k % 3}', u - .02, -13, -.3 + .15 * k, 1, dura=.24, sale=.1, agudos=7500)
     efecto(f'paso_bota_{1 + k}', u, -17, -.3 + .15 * k)
 # el teléfono, el sillón y el rotafolio
 efecto('telefono_antiguo', F(254) + .02, -12, .15, dura=.62, sale=.1)
@@ -661,11 +662,11 @@ efecto('papel_pasa', F(366), -13, -.2, 1)
 efecto('sollozo', F(386), -16, .2, dura=.6, sale=.2)
 # los helicópteros, las cuerdas y las botas
 efecto('helicoptero_pasa', F(396), -13, -.1, desde=1.6, dura=2.4, sale=1.0)
-efecto('helicoptero', F(396), -14, .1, dura=2.75, sale=.5)
-efecto('cuerda_1', F(431), -14, -.4, dura=.8, sale=.3)
-efecto('cuerda_2', F(440), -15, .4, dura=.8, sale=.3)
+efecto('helicoptero', F(396), -17, .1, dura=2.75, sale=.5)
+efecto('cuerda_1', F(431), -18, -.4, dura=.7, sale=.3, agudos=8000)
+efecto('cuerda_2', F(442), -19, .4, dura=.7, sale=.3, agudos=8000)
 efecto('cuerpo_cae', F(467), -15, 0, 3, agudos=2500, dura=.3, sale=.12)
-efecto('hojas_3', F(467), -15, 0, dura=.35, sale=.15)
+efecto('hojas_3', F(467), -15, 0, dura=.35, sale=.15, agudos=7500)
 efecto('paso_bota_3', F(471), -13, -.4)
 efecto('paso_bota_5', F(474), -13, .4)
 efecto('campanillas', TA, -14, .1, dura=1.3, sale=.7)
@@ -678,22 +679,22 @@ efecto('oh_hombre', F(570), -16, 0, dura=.4, sale=.12)
 efecto('risa_hombre', F(552), -19, .4, dura=1.0, sale=.35)
 for f in (585, 594):
     efecto('bip', F(f), -16, 0, dura=.13, sale=.03)
-efecto('rana_croa', F(589), -13, -.4, dura=.5, sale=.15)
+efecto('rana_croa', F(586), -17, -.4)
 efecto('clic_1', F(604), -11, 0)
 efecto('bip', F(604) + .03, -13, 0, 5, dura=.3, sale=.05)
 # de puntillas en la oscuridad
 for k, f in enumerate((612, 620, 628, 636)):
-    efecto(f'hojas_{1 + k % 3}', F(f), -19, (-1) ** k * .25, -1, dura=.28, sale=.12)
-efecto('hojas_2', F(640), -13, 0, dura=.6, sale=.25)
+    efecto(f'hojas_{1 + k % 3}', F(f), -19, (-1) ** k * .25, -1, dura=.28, sale=.12, agudos=7500)
+efecto('hojas_2', F(640), -13, 0, dura=.6, sale=.25, agudos=7500)
 efecto('buho', F(647), -17, .5, dura=.9, sale=.3)
-efecto('hojas_1', F(663), -16, -.3, dura=.35, sale=.15)
+efecto('hojas_1', F(663), -16, -.3, dura=.35, sale=.15, agudos=7500)
 efecto('palos', F(671), -15, .1, -2, dura=.14)
 # ¡luces!
 efecto('interruptor_gordo', MERRY - .02, -7, 0, dura=.7, sale=.3)
 efecto('campanillas', MERRY + .02, -12, .2, dura=2.4, sale=1.0)
 efecto('sorpresa_grupo', F(706), -15, 0, dura=.7, sale=.3)
 for k, f in enumerate((752, 756, 765, 770, 775, 780, 794, 799, 804, 810)):
-    efecto(f'clic_{1 + k % 2}', F(f), -19, -.2 + .04 * k)
+    efecto(f'clic_{1 + k % 2}', F(f) - .03, -25, -.2 + .04 * k)
 efecto('sollozo', F(817), -15, .1, dura=.55, sale=.2)
 # salen de la selva: vivas, besos y confeti
 pasos(F(826), F(860), 3.2, -19, -.3, .1, 'zapatilla')
@@ -701,11 +702,11 @@ efecto('viva_grupo', F(860), -14, 0, dura=1.35, sale=.5)
 efecto('spray', F(861), -17, -.3, dura=.3, sale=.15)
 efecto('palmada_1', F(872), -18, .3, dura=.3)
 # el río
-for k, f in enumerate((904, 909, 914, 919, 925, 931)):
-    efecto(f'plop_{1 + k % 4}', F(f), -13 + R.normal(0, 1), -.35 + .13 * k, R.normal(0, 1.5), dura=.4, sale=.15)
-efecto('agua_1', F(935) - .05, -16, 0, dura=1.0, sale=.4)
-efecto('papel_abre', F(964), -15, .1, dura=.5, sale=.2)
-efecto('sorbe_mocos', F(983), -14, .1, dura=.35, sale=.1)
+for k, f in enumerate((904, 909, 914, 919, 925, 930)):
+    efecto(f'plop_{1 + k % 4}', F(f), (-13 if f < 930 else -17) + R.normal(0, 1), -.35 + .13 * k, R.normal(0, 1.5), dura=.4, sale=.15, agudos=6000)
+efecto('agua_1', F(941), -21, 0, dura=.8, sale=.4)
+efecto('papel_abre', F(971), -19, .1, dura=.3, sale=.12)
+efecto('sorbe_mocos', F(986), -17, .1, dura=.3, sale=.1)
 # la maleta, la puerta y la chancla
 efecto('cojin_2', F(993), -13, 0)
 efecto('clic_1', F(999), -12, -.2)
@@ -724,14 +725,14 @@ efecto('abeja', FOTO2, -17, .2, dura=.5, sale=.2)
 efecto('ninos_risa', TODA, -17, 0, dura=1.1, sale=.5)
 efecto('guacamaya_1', F(1121), -17, .5, dura=.6, sale=.25)
 # se ríen… hasta que él se reconoce
-efecto('risas_tres', F(1136), -13, 0, dura=1.2, sale=.4)
+efecto('risas_tres', F(1135), -17, 0, dura=1.05, sale=.4)
 efecto('silbido_aire2', F(1180), -17)
 efecto('sorpresa_hombre', F(1194), -11, 0, -1, dura=.6, sale=.2)
 efecto('silbido_suave', F(1207), -20, .2, -2)
 efecto('sollozo', F(1297), -17, -.1, dura=.6, sale=.25)
 # la patrulla, mamá detrás del arbusto y el tirón de oreja
 pasos(F(1316), F(1340), 3.0, -16, -.5, .1, 'bota')
-efecto('hojas_2', F(1332), -13, .3, dura=.5, sale=.2)
+efecto('hojas_2', F(1332), -13, .3, dura=.5, sale=.2, agudos=7500)
 efecto('silbido_aire', F(1346) - .1, -14, 0, graves=130)
 efecto('ay_hombre', F(1355), -11, .2, dura=.55, sale=.15)
 

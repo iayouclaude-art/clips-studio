@@ -41,6 +41,49 @@ const RIO_FS = `varying vec3 vP; varying float vU; uniform float uT; uniform vec
     c = mix( uOrilla, c, smoothstep( 0.0, 0.10, min( vU, 1.0 - vU ) ) );
     c = mix( c, uNiebla, smoothstep( uNd.x, uNd.y, d ) );
     gl_FragColor = vec4( c, 1.0 ); }`;
+/** hojas apretadas que se repiten sin junta: se proyectan sobre las copas que se ven desde el aire (0.5 = deja el color igual) */
+const copaTex = () => {
+  const T = 512;
+  const t = ctex('hojasCopa', T, T, (g, r) => {
+    g.fillStyle = 'rgb(66,84,80)';
+    g.fillRect(0, 0, T, T);
+    const hoja = (x: number, y: number, a: number, L: number, w: number, c: string, b: string) => {
+      g.save();
+      g.translate(x, y);
+      g.rotate(a);
+      g.beginPath();
+      g.moveTo(-L / 2, 0);
+      g.quadraticCurveTo(-L * 0.08, -w, L / 2, 0);
+      g.quadraticCurveTo(-L * 0.08, w, -L / 2, 0);
+      g.fillStyle = c;
+      g.fill();
+      g.lineWidth = 2.2;
+      g.strokeStyle = 'rgba(22,44,40,0.62)';
+      g.stroke();
+      g.beginPath();
+      g.moveTo(-L * 0.36, -w * 0.1);
+      g.quadraticCurveTo(0, -w * 0.32, L * 0.32, -w * 0.06);
+      g.lineWidth = 2.6;
+      g.strokeStyle = b;
+      g.stroke();
+      g.restore();
+    };
+    const capa = (n: number, L0: number, tonos: [string, string][]) => {
+      for (let i = 0; i < n; i++) {
+        const x = T * r(), y = T * r(), a = 6.283 * r(), L = L0 * (0.8 + 0.5 * r()), w = L * (0.3 + 0.1 * r());
+        const [c, b] = tonos[Math.floor(r() * tonos.length)];
+        for (const dx of [-T, 0, T]) for (const dy of [-T, 0, T]) if (x + dx > -L && x + dx < T + L && y + dy > -L && y + dy < T + L) hoja(x + dx, y + dy, a, L, w, c, b);
+      }
+    };
+    capa(330, 46, [['rgb(88,106,96)', 'rgb(104,124,104)'], ['rgb(80,100,100)', 'rgb(98,118,112)']]);
+    capa(250, 44, [['rgb(112,128,104)', 'rgb(140,154,112)'], ['rgb(104,124,112)', 'rgb(128,146,120)'], ['rgb(124,134,98)', 'rgb(150,160,108)']]);
+    capa(120, 42, [['rgb(150,158,106)', 'rgb(186,190,122)'], ['rgb(138,154,112)', 'rgb(172,184,126)'], ['rgb(168,166,102)', 'rgb(200,196,120)']]);
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.NoColorSpace; // es un multiplicador, no un color
+  t.anisotropy = 4;
+  return t;
+};
 /** luna enorme con sus mares, o sol de atardecer con su cerco */
 const lunaTex = () => ctex('lunaSelva', 512, 512, (g, r) => {
   const q = g.createRadialGradient(220, 210, 40, 256, 256, 250);
@@ -132,17 +175,30 @@ export function selvaire(M: Mundo, v: number, noche: boolean) {
     const k = 2.5 + 0.0062 * d + 1.4 * hh(i, 83);
     if (Math.abs(x - cauce(z)) < mitad(z) + 1.6 * k) continue;
     const p = { x, y: loma(x, z) + 1.4 * k + 3.2 * hh(i, 84), z, k, ky: 0.8 + 0.4 * hh(i, 85), yaw: hh(i, 86) * 6.28, c: tinte(i, d) };
-    (d < 118 && Math.abs(x) < 34 ? C : L).push(p);
+    (d < 175 && Math.abs(x) < 62 ? C : L).push(p);
   }
-  if (!noche)
-    for (let i = 0, n = 0; i < 900 && n < 150; i++) { // copas enormes junto a la cámara: nada de claros vacíos
-      const x = (hh(i, 281) - 0.5) * 92, z = 66 - 96 * hh(i, 282), k = 2.6 + 1.7 * hh(i, 283);
-      if (Math.abs(x - cauce(z)) < mitad(z) + 1.25 * k || [...L, ...C].some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < 9.5 * k)) continue;
-      (Math.abs(x - cauce(z)) < 22 ? C : L).push({ x, y: loma(x, z) + 1.2 * k + 2.4 * hh(i, 284), z, k, ky: 0.8 + 0.4 * hh(i, 285), yaw: hh(i, 286) * 6.28, c: tinte(i + 4000, 40) });
+  for (let i = 0, n = 0; i < 5200 && n < 620; i++) { // copas que tapan los claros: desde el aire no se ve el suelo
+      const w = hh(i, 282) ** 1.3, z = 66 - 250 * w, x = cauce(z) + (hh(i, 281) - 0.5) * (110 + 130 * w), k = 2.5 + 1.7 * hh(i, 283);
+      if (Math.abs(x - cauce(z)) < mitad(z) + 1.2 * k || [...L, ...C].some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < 8.5 * k)) continue;
+      (Math.abs(x - cauce(z)) < 34 && z > -60 ? C : L).push({ x, y: loma(x, z) + 1.2 * k + 2.4 * hh(i, 284), z, k, ky: 0.8 + 0.4 * hh(i, 285), yaw: hh(i, 286) * 6.28, c: tinte(i + 4000, 40) });
       n++;
     }
-  siembra(R, 'copamini', L, { luz: 0.34, sombra: false });
-  siembra(R, 'copalejos', C, { luz: 0.34 });
+  // matas en las dos orillas: el agua llega hasta las hojas
+  for (let i = 0, z = 78; z > -300; i++, z -= 2.6 + 0.012 * Math.max(0, -z))
+    for (const s of [-1, 1]) {
+      const j = i * 2 + (s > 0 ? 1 : 0), k = 0.95 + 1.7 * hh(j, 291) ** 2 + 0.002 * Math.max(0, -z);
+      L.push({ x: cauce(z) + s * (mitad(z) + 0.3 * k + 2.2 * hh(j, 292)), y: 0.5 + 0.7 * k, z: z + 1.2 * hh(j, 293), k, ky: 0.75 + 0.3 * hh(j, 294), yaw: hh(j, 295) * 6.28, c: tinte(j + 7000, 40) });
+    }
+  // y donde todavía asoma el suelo, un árbol pequeño (una copa mide 2.3 m de radio por cada unidad de k)
+  for (let i = 0; i < 5000; i++) {
+    const z = 70 - 210 * hh(i, 296), s = i % 2 ? 1 : -1, x = cauce(z) + s * (mitad(z) + 2.5 + 40 * hh(i, 297) ** 1.4);
+    if ([...L, ...C].some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < (1.85 * p.k) ** 2)) continue;
+    const k = 1.8 + 0.7 * hh(i, 298);
+    L.push({ x, y: loma(x, z) + 1.0 * k + 0.6, z, k, ky: 0.85 + 0.3 * hh(i, 299), yaw: hh(i, 300) * 6.28, c: tinte(i + 9000, 40) });
+  }
+  const hojas = { t: copaTex(), mide: 15 };
+  siembra(R, 'copamini', L, { luz: 0.34, sombra: false, hojas });
+  siembra(R, 'copalejos', C, { luz: 0.34, hojas });
   // el terreno, por debajo de las copas, y el río que serpentea
   const T = new THREE.PlaneGeometry(760, 820, 48, 52).rotateX(-PI / 2);
   const tp = T.attributes.position;
