@@ -11,7 +11,7 @@ import re
 import numpy as np
 from pocketsphinx import Decoder, get_model_path
 
-NUM = {'thirtytwo': 'thirty two', 'fiftyfifty': 'fifty fifty', '1930s': 'nineteen thirties', '1769': 'seventeen sixty nine', '1690s': 'sixteen nineties', 'redhanded': 'red handed', '1974': 'nineteen seventy four', '1944': 'nineteen forty four',
+NUM = {'thirtytwo': 'thirty two', 'thirtyone': 'thirty one', 'seventyfive': 'seventy five', 'fiftyfifty': 'fifty fifty', '1930s': 'nineteen thirties', '1769': 'seventeen sixty nine', '1690s': 'sixteen nineties', 'redhanded': 'red handed', '1974': 'nineteen seventy four', '1944': 'nineteen forty four',
        '1945': 'nineteen forty five', '29': 'twenty nine', '235': 'two thirty five'}
 EXTRA = {'mapmakers': 'M AE P M EY K ER Z', 'agloe': 'AE G L OW', 'unluckily': 'AH N L AH K AH L IY',
          'kempelen': 'K EH M P AH L AH N', "magician's": 'M AH JH IH SH AH N Z',
