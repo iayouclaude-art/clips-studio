@@ -134,6 +134,13 @@ export function selvaire(M: Mundo, v: number, noche: boolean) {
     const p = { x, y: loma(x, z) + 1.4 * k + 3.2 * hh(i, 84), z, k, ky: 0.8 + 0.4 * hh(i, 85), yaw: hh(i, 86) * 6.28, c: tinte(i, d) };
     (d < 118 && Math.abs(x) < 34 ? C : L).push(p);
   }
+  if (!noche)
+    for (let i = 0, n = 0; i < 900 && n < 150; i++) { // copas enormes junto a la cámara: nada de claros vacíos
+      const x = (hh(i, 281) - 0.5) * 92, z = 66 - 96 * hh(i, 282), k = 2.6 + 1.7 * hh(i, 283);
+      if (Math.abs(x - cauce(z)) < mitad(z) + 1.25 * k || [...L, ...C].some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < 9.5 * k)) continue;
+      (Math.abs(x - cauce(z)) < 22 ? C : L).push({ x, y: loma(x, z) + 1.2 * k + 2.4 * hh(i, 284), z, k, ky: 0.8 + 0.4 * hh(i, 285), yaw: hh(i, 286) * 6.28, c: tinte(i + 4000, 40) });
+      n++;
+    }
   siembra(R, 'copamini', L, { luz: 0.34, sombra: false });
   siembra(R, 'copalejos', C, { luz: 0.34 });
   // el terreno, por debajo de las copas, y el río que serpentea
@@ -375,7 +382,7 @@ export function guerra(M: Mundo, v: number) {
     // el teléfono rojo de las urgencias: salta en la mesa hasta que el general lo descuelga
     const T = ponerEscultura(R, 'telrojo', 0.55, CASO.y, -0.55, 1.35, -0.28, { luz: 0.55, brillo: '#8a5a50', pulido: 60 });
     const A = ponerEscultura(R, 'auricular', 0.55, CASO.y + 0.3, -0.55, 1.35, -0.28, { luz: 0.55, brillo: '#8a5a50', pulido: 60 });
-    const h = halo(R, 0.55, CASO.y + 0.26, -0.3, '#ff3a22', 2.0, 0.6);
+    const h = halo(R, 0.55, CASO.y + 0.26, -0.95, '#ff3a22', 1.9, 0.6);
     ponerEscultura(R, 'flexo', -0.98, CASO.y, -1.12, 1.05, 0.2, { luz: 0.5, brillo: '#5a6a50', pulido: 40 });
     halo(R, -0.74, CASO.y + 0.54, -1.06, '#ffd07a', 1.3, 0.55);
     for (let i = 0; i < 4; i++) caja(R, 0.34, 0.035, 0.46, col(['#e8dcb8', '#c8a878', '#d8cba8', '#b8463a'][i]), -0.42 + 0.02 * i, CASO.y + i * 0.036, -0.68, 0.1 * i - 0.1);
@@ -448,8 +455,8 @@ export function guerra(M: Mundo, v: number) {
       });
       const casa = uno((f - 366) / 8);
       M.focos = [
-        { p: [0.2, 2.9, 1.2], a: [0, 1.5, -1.7], r: 7, abre: 34, borde: 0.6, color: casa > 0.5 ? '#ffd890' : '#fff0d0', k: 1.5 },
-        { p: [0, 1.6, 0.4], r: 6.5, color: casa > 0.5 ? '#ffb864' : '#ffd8b0', k: 0.55 + 0.35 * casa },
+        { p: [0.2, 2.9, 1.2], a: [0, 1.5, -1.7], r: 7, abre: 34, borde: 0.6, color: casa > 0.5 ? '#ffd890' : '#fff0d0', k: 0.62 },
+        { p: [0, 1.6, 0.4], r: 6.5, color: casa > 0.5 ? '#ffb864' : '#ffd8b0', k: 0.42 + 0.25 * casa },
         { p: [0, 2.7, 2.2], a: [0, 1.0, 2.7], r: 6.5, abre: 58, borde: 0.8, color: '#ffd48a', k: 1.0 },
         { p: [-2.6, 1.8, -0.8], r: 4.5, color: '#ff4fa0', k: 0.35 },
         { p: [2.8, 2.4, 0.4], r: 6, color: '#8ad0a0', k: 0.4 },
@@ -489,12 +496,12 @@ export function guerra(M: Mundo, v: number) {
       G.position.x = CASO.x + (f > ABRE - 12 && f < ABRE ? 0.008 * Math.sin(f * 2.4) : 0);
       C.position.set(0, 0.16 + 0.56 * s + 0.02 * Math.sin(f * 0.25), 0.06 + 0.1 * s);
       C.rotation.set(1.05 * s, 0.35 * Math.sin(f * 0.11) * s, 0.12 * s);
-      h.material.opacity = 0.26 * on;
-      hc.material.opacity = 0.14 * on;
-      k.uK.value = 0.24 * on;
+      h.material.opacity = 0.12 * on;
+      hc.material.opacity = 0.08 * on;
+      k.uK.value = 0.1 * on;
       for (const q of ray) { q.m.rotation.z = q.a + t * 0.7; (q.m.material as THREE.MeshBasicMaterial).opacity = 0.16 * on; }
       M.focos = [
-        { p: [0, CASO.y + 0.9, CASO.z + 0.75], r: 4.6, color: '#ffcf7a', k: 0.95 * on },
+        { p: [0, CASO.y + 0.9, CASO.z + 0.75], r: 4.6, color: '#ffcf7a', k: 0.8 * on },
         { p: [0, 2.7, -0.6], a: [0, 0.8, -1.0], r: 7, abre: 46, borde: 0.8, color: '#d8e8d0', k: 0.95 - 0.5 * on },
         { p: [-2.9, 1.6, -2.4], r: 4.5, color: '#6af0b0', k: 0.5 },
         { p: [2.4, 2.2, 1.2], r: 6, color: '#a8c8f0', k: 0.35 },
@@ -710,8 +717,6 @@ export function rio(M: Mundo, v: number) {
     hb.material.opacity = 0.28 + 0.04 * Math.sin(t * 4);
   });
   luciernagas(M, 40, [3, 2.0, -6], [22, 3.6, 24], 0.8, 0.26);
-  perezoso(M, -2.6, 3.0, -1.6, 0.9, sg(955), sg(995), { tinte: '#d8c8d8' });
-  liana(R, [-5.5, 3.7, -1.9], [-0.6, 3.3, -1.5], 0.25, 0.05, '#5a4a34');
   M.base = { mundo: 0.95, figuras: 0.95 };
   M.anim.push((t) => {
     const f = t * 30;
@@ -889,7 +894,7 @@ export function salida(M: Mundo, v: number) {
   M.anim.push((t) => {
     for (let i = 0; i < n; i++) {
       const y = 4.2 - ((t * (0.55 + 0.35 * hh(i, 1)) + 4.2 * hh(i, 2)) % 4.2);
-      q.position.set((hh(i, 3) - 0.5) * 9 + 0.3 * Math.sin(t * 2 + i), y, -6.5 + 9 * hh(i, 4) + 0.2 * Math.cos(t * 1.7 + i));
+      q.position.set((hh(i, 3) - 0.5) * 9 + 0.3 * Math.sin(t * 2 + i), y, -9.5 + 7.6 * hh(i, 4) + 0.2 * Math.cos(t * 1.7 + i));
       q.rotation.set(t * 5 + i, t * 3 + i * 2, i);
       q.updateMatrix();
       I.setMatrixAt(i, q.matrix);

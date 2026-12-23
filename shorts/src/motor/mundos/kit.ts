@@ -365,7 +365,7 @@ export { rng };
 // (crestas, valles y destellos de waterNear/waterFar). Los colores se ponen por luz en cada cuadro (ponerAgua).
 const WATER_DECL = `#include <common>
 varying vec3 vWP;
-uniform vec3 wNearC, wMidC, wFarC, wCrest, wTrough, wGlint, wShade;
+uniform vec3 wNearC, wMidC, wFarC, wCrest, wTrough, wGlint, wShade; uniform float wGk;
 uniform sampler2D wNearTex, wFarTex;
 uniform float wTime;`;
 const WATER_COL = `
@@ -378,11 +378,11 @@ const WATER_COL = `
   vec4 mk = mix(texture2D(wNearTex, wp / 8.0), texture2D(wFarTex, wp / 40.0 + 0.37), smoothstep(25.0, 90.0, wd));
   wc = mix(wc, wTrough, mk.g * 0.6);
   wc = mix(wc, wCrest, mk.r * 0.7);
-  wc = mix(wc, wGlint, mk.b * (0.3 + 0.5 * wf));
+  wc = mix(wc, wGlint, wGk * mk.b * (0.3 + 0.5 * wf));
   diffuseColor.rgb = wc;`;
 export const AGUA = {
   wNearC: { value: new THREE.Color() }, wMidC: { value: new THREE.Color() }, wFarC: { value: new THREE.Color() },
-  wCrest: { value: new THREE.Color() }, wTrough: { value: new THREE.Color() }, wGlint: { value: new THREE.Color() },
+  wCrest: { value: new THREE.Color() }, wTrough: { value: new THREE.Color() }, wGlint: { value: new THREE.Color() }, wGk: { value: 1 },
   wShade: { value: new THREE.Vector3(0.5, 0.56, 0.72) }, wNearTex: { value: null as THREE.Texture | null },
   wFarTex: { value: null as THREE.Texture | null }, wTime: { value: 0 },
 };
@@ -432,6 +432,7 @@ export function ponerAgua(luz: string, t: number) {
   untone(pal.crest, AGUA.wCrest.value);
   untone(pal.trough, AGUA.wTrough.value);
   untone(pal.glint, AGUA.wGlint.value);
+  AGUA.wGk.value = luz === 'ocaso' ? 0 : 1; // al ocaso, con el agua oscura, los destellos rectos parecían arañazos
   AGUA.wShade.value.set(...pal.shade);
   AGUA.wTime.value = t;
 }

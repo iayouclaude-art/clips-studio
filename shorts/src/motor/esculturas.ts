@@ -32,7 +32,7 @@ const DE: Record<string, string[]> = {
   comisaria: ['muroliso', 'ventananoche', 'corcho', 'cajap', 'movilcerrado', 'flexo', 'archivador', 'tarima', 'pila'],
   movil: ['movil'],
   // --- vídeo del árbol de la selva
-  jungla: ['ceibal', 'copamini', 'copalejos', 'helechol', 'plataneral', 'palmal', 'matorrall', 'monsteral', 'ceiba', 'helecho', 'monstera', 'matorral', 'heliconia', 'tronco', 'arbolnav', 'panelnav', 'cajon', 'tapacajon', 'sensor', 'estrella', 'cartel'],
+  jungla: ['roca', 'ceibal', 'copamini', 'copalejos', 'helechol', 'plataneral', 'palmal', 'matorrall', 'monsteral', 'ceiba', 'helecho', 'monstera', 'matorral', 'heliconia', 'tronco', 'arbolnav', 'panelnav', 'cajon', 'tapacajon', 'sensor', 'estrella', 'cartel'],
   selvaire: ['copalejos', 'copamini', 'tepuy', 'helico', 'aspas', 'estrella'],
   guerra: ['muroguerra', 'mapamural', 'mesaguerra', 'atril', 'telrojo', 'auricular', 'maletin', 'tapam', 'chancla', 'archivador', 'monitores', 'tarima', 'flexo'],
   agencia: ['muroagencia', 'sillahuevo', 'monsteral', 'sofa', 'lampapie', 'tarima', 'ventanafiesta'],

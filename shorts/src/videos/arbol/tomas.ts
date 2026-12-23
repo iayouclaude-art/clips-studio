@@ -21,20 +21,20 @@ export const TOMAS: Toma[] = [
   // ------------------------------------------------------------------ S1 · el gancho: el árbol encendido y los que esperan
   toma('S01a', 0, 63, 'jungla', 0, 'This Christmas tree is a military trap!', [
     act('rebelde', -1.0, 3.55, 'quieto', 'wow', 1, { cambios: [{ f: 24, expr: 'love' }, { f: 36, expr: 'wow' }] }),
-    act('cmd1', 3.0, -1.0, 'quieto', 'evil', -1, { ...asoma(0, 47, 3.0, -1.0, -0.2), cambios: [{ f: 57, expr: 'grin' }] }),
-    act('cmd2', 4.3, -1.5, 'quieto', 'evil', -1, asoma(0, 50, 4.3, -1.5, -0.1)),
-    act('cmd4', 3.72, -2.5, 'quieto', 'evil', -1, asoma(0, 53, 3.72, -2.5, 0.12)),
+    act('cmd1', 3.2, -1.0, 'quieto', 'evil', -1, { ...asoma(0, 47, 3.2, -1.0, -0.2), cambios: [{ f: 57, expr: 'grin' }] }),
+    act('cmd2', 4.42, -1.5, 'quieto', 'evil', -1, asoma(0, 50, 4.42, -1.5, -0.1)),
+    act('cmd4', 4.0, -2.5, 'quieto', 'evil', -1, asoma(0, 53, 4.0, -2.5, 0.16)),
   ], [
     c(0, [-0.55, 0.62, 7.3], [0.25, 7.6, -24], 60),
     c(40, [-0.45, 0.72, 6.6], [0.3, 7.4, -24], 58),
-    c(51, [1.8, 0.98, 5.0], [3.1, 1.02, -1.0], 45, S),
-    c(62, [2.0, 1.0, 4.4], [3.25, 1.05, -1.0], 43),
+    c(51, [1.8, 0.98, 5.2], [3.2, 1.02, -1.0], 45, S),
+    c(62, [2.0, 1.0, 4.7], [3.35, 1.05, -1.0], 43),
   ], { ...N, golpes: [52], beat: 'gancho', dof: { cInf: 10, nitido: [[0.2, 9, -20]] } }),
   toma('S01b', 63, 100, 'jungla', 1, "But there's no bomb.", [
     act('rebelde', -0.42, 0.02, 'cortar', 'nervous', 1, { lleva: 'alicates', globo: 'sudor', globoF: 60, cambios: [{ f: 74, expr: 'scared' }, { f: 84, expr: 'pained' }] }),
   ], [
-    c(63, [0.75, 1.35, 3.35], [0.16, 1.08, 0.05], 42),
-    c(99, [0.45, 1.36, 2.65], [0.06, 1.16, 0.05], 41),
+    c(63, [0.6, 1.35, 3.5], [0.02, 1.1, 0.05], 42),
+    c(99, [0.3, 1.36, 2.9], [-0.06, 1.18, 0.05], 41),
   ], { ...N, beat: 'gancho' }),
   toma('S01c', 100, 125, 'jungla', 1, 'Just lights!', [
     act('rebelde', -0.42, 0.02, 'cortar', 'shock', 1, { lleva: 'alicates', cambios: [{ f: 107, expr: 'nervous', accion: 'quieto', lleva: 'nada' }, { f: 111, expr: 'wow', mira: 0 }] }),
@@ -53,28 +53,27 @@ export const TOMAS: Toma[] = [
     act('rebelde', 0.05, 0.5, 'sentado', 'determined', 0, { asiento: 0.62 }),
   ], [c(145, [0.6, 1.12, 3.3], [0.02, 1.15, 0.3], 42), c(154, [0.55, 1.13, 3.15], [0.02, 1.16, 0.3], 42)], { beat: 'escalada' }),
   toma('S03a2', 155, 165, 'jungla', 2, 'forty', [
-    act('rebelde_barba', 0.05, 0.5, 'sentado', 'think', 0, { asiento: 0.62 }),
+    act('rebelde_barba', 0.05, 0.5, 'sentado', 'think', 0, { asiento: 0.62, semilla: 4 }),
   ], [c(155, [0.54, 1.13, 3.12], [0.02, 1.16, 0.3], 42), c(164, [0.49, 1.14, 2.97], [0.02, 1.18, 0.3], 42)], { ...N, beat: 'escalada' }),
   toma('S03a3', 165, 177, 'jungla', 2, 'years,', [
     act('rebelde_viejo', 0.05, 0.5, 'sentado', 'tired', 0, { asiento: 0.62, cambios: [{ f: 170, expr: 'confused' }] }),
   ], [c(165, [0.48, 1.15, 3.0], [0.02, 1.2, 0.3], 43), c(176, [0.42, 1.17, 2.82], [0.02, 1.22, 0.3], 43)], { hora: 'atardecer', beat: 'escalada' }),
   toma('S03b', 177, 212, 'jungla', 2, 'rebels hide in the jungle,', [
-    act('rebelde', -0.95, -3.0, 'quieto', 'evil', 1, { ...asoma(177, 193, -0.95, -3.0, -0.12), cambios: [{ f: 206, expr: 'whistle' }] }),
+    act('rebelde', -0.92, -3.0, 'quieto', 'evil', 1, { ...asoma(177, 193, -0.92, -3.0, -0.12), cambios: [{ f: 206, expr: 'whistle' }] }),
     act('reb2', 1.0, -3.62, 'quieto', 'smile', -1, { ...asoma(177, 195, 1.0, -3.62, -0.12), cambios: [{ f: 205, expr: 'grin' }] }),
     act('reb3', -0.1, -5.15, 'quieto', 'evil', 0, asoma(177, 197, -0.1, -5.15, 0.02)),
-    act('reb4', 1.95, -5.9, 'quieto', 'lick', -1, asoma(177, 199, 1.95, -5.9, 0.1)),
   ], [
-    c(177, [0.12, 0.86, 3.3], [0.02, 1.12, -3.4], 48),
-    c(193, [0.06, 0.9, 2.75], [0.02, 1.2, -3.4], 46),
-    c(211, [0.0, 0.95, 2.35], [0.02, 1.25, -3.4], 46),
+    c(177, [0.06, 0.8, 3.4], [-0.04, 1.34, -3.4], 48),
+    c(193, [0.0, 0.84, 3.2], [-0.06, 1.4, -3.4], 47),
+    c(211, [-0.05, 0.88, 2.9], [-0.06, 1.46, -3.4], 47),
   ], { beat: 'escalada' }),
   toma('S03c', 212, 254, 'jungla', 2, "and the army can't get them out.", [
-    act('cmd2', -0.42, 0.85, 'mirar', 'determined', -1, { lleva: 'prismaticos', cambios: [{ f: 239, accion: 'quieto', lleva: 'nada', expr: 'confused', mira: 0 }] }),
+    act('cmd2', -0.34, 0.85, 'mirar', 'determined', -1, { lleva: 'prismaticos', cambios: [{ f: 239, accion: 'quieto', lleva: 'nada', expr: 'confused', mira: 0 }] }),
     act('cmd1', 0.72, -2.1, 'mirar', 'neutral', 1, { lleva: 'prismaticos', cambios: [{ f: 244, expr: 'angry' }] }),
     act('rebelde', 1.35, -1.05, 'puntillas', 'nervous', -1, { hastaX: 0.42, paso: 0.95 }),
   ], [
-    c(212, [0.4, 1.12, 4.5], [0.14, 1.12, -0.3], 46),
-    c(253, [0.18, 1.14, 4.0], [0.06, 1.14, -0.3], 45),
+    c(212, [0.36, 1.12, 4.7], [0.06, 1.16, -0.3], 46),
+    c(253, [0.14, 1.14, 4.3], [0.0, 1.18, -0.3], 45),
   ], { beat: 'escalada', dof: { cInf: 9 } }),
   // ------------------------------------------------------------------ S4 · la llamada
   toma('S04a', 254, 289, 'guerra', 0, 'So the government calls…', [
@@ -83,10 +82,10 @@ export const TOMAS: Toma[] = [
   ], [
     c(254, [0.75, 1.1, 1.7], [0.2, 1.2, -1.2], 44),
     c(270, [0.45, 1.2, 1.4], [0.08, 1.26, -1.4], 43),
-    c(288, [0.15, 1.33, 1.15], [-0.12, 1.36, -1.6], 42),
+    c(288, [0.02, 1.33, 1.3], [-0.34, 1.36, -1.6], 42),
   ], { golpes: [258], zooms: [{ f: 273, k: 0.12 }], beat: 'giro' }),
   toma('S04b', 289, 327, 'agencia', 0, 'an advertising guy!', [
-    act('creativo', 0, 0.14, 'sentado', 'evil', 0, { desde: 301, asiento: 0.78, habla: [], cambios: [{ f: 308, expr: 'laugh' }, { f: 315, expr: 'wow' }] }),
+    act('creativo', 0, 0.3, 'sentado', 'evil', 0, { desde: 301, asiento: 0.78, alzado: 0.055, habla: [], cambios: [{ f: 308, expr: 'laugh' }, { f: 315, expr: 'wow' }] }),
   ], [
     c(289, [0.7, 1.0, 4.6], [0, 1.15, -0.4], 46),
     c(303, [0.3, 1.1, 3.6], [0, 1.22, -0.3], 44, S),
@@ -102,8 +101,8 @@ export const TOMAS: Toma[] = [
   toma('S05b', 346, 357, 'guerra', 1, "Don't shoot", [
     act('creativo', 1.02, -1.25, 'dedo', 'determined', -1),
   ], [
-    c(346, [0.35, 1.42, 1.75], [0.25, 1.45, -1.7], 44),
-    c(356, [0.25, 1.43, 1.45], [0.22, 1.46, -1.7], 43),
+    c(346, [0.5, 1.38, 2.5], [0.36, 1.4, -1.7], 44),
+    c(356, [0.44, 1.4, 2.25], [0.35, 1.42, -1.7], 44),
   ], { golpes: [348], beat: 'giro' }),
   toma('S05b2', 357, 368, 'guerra', 1, 'them.', [
     act('general', -0.36, 2.7, 'asustarse', 'shock', 0),
@@ -115,8 +114,8 @@ export const TOMAS: Toma[] = [
   toma('S05c', 368, 382, 'guerra', 1, 'Make them', [
     act('creativo', 1.02, -1.25, 'presentar', 'love', -1),
   ], [
-    c(368, [0.55, 1.36, 2.2], [0.38, 1.4, -1.7], 43),
-    c(381, [0.45, 1.38, 1.85], [0.34, 1.42, -1.7], 43),
+    c(368, [0.52, 1.36, 2.5], [0.4, 1.4, -1.7], 44),
+    c(381, [0.46, 1.38, 2.25], [0.38, 1.42, -1.7], 44),
   ], { beat: 'giro' }),
   toma('S05d', 382, 400, 'guerra', 1, 'homesick!', [
     act('general', -0.36, 2.7, 'llorar', 'cry', 0, { lleva: 'panuelo' }),
@@ -197,7 +196,7 @@ export const TOMAS: Toma[] = [
     c(704, [0.15, 1.4, 3.8], [0.2, 9.7, -23], 64),
   ], { ...N, golpes: [688], dof: { cInf: 0 }, beat: 'climax' }),
   toma('S10', 705, 729, 'jungla', 0, 'Christmas!', [
-    act('rebelde', 0.0, 2.35, 'asustarse', 'shock', 0, { cambios: [{ f: 712, expr: 'wow', accion: 'quieto' }] }),
+    act('rebelde', 0.0, 2.35, 'asustarse', 'shock', 0, { semilla: 9, cambios: [{ f: 712, expr: 'wow', accion: 'quieto' }] }),
     act('reb3', 0.74, 3.15, 'asustarse', 'shock', -1, { cambios: [{ f: 716, expr: 'wow', accion: 'quieto' }] }),
     act('reb2', -0.72, 3.05, 'quieto', 'shock', 1, { cambios: [{ f: 714, expr: 'love' }] }),
   ], [
@@ -239,8 +238,8 @@ export const TOMAS: Toma[] = [
   ], { cifra: { texto: '331', f: 848 }, beat: 'consecuencia' }),
   toma('S12b', 861, 901, 'salida', 0, 'thirty-one rebels do!', [
     act('reb3', -0.42, -4.3, 'abrazar', 'smile_closed', 0, { con: 'mama2', conExpr: 'love', conCambios: [{ f: 880, expr: 'laugh' }] }),
-    act('rebelde', 0.95, -5.7, 'celebrar', 'wow', -1),
-    act('hija', 0.72, -3.4, 'celebrar', 'laugh', -1),
+    act('rebelde', 0.42, -5.9, 'celebrar', 'wow', -1),
+    act('hija', 0.92, -3.6, 'celebrar', 'laugh', -1),
     act('papa', 2.0, -7.0, 'saludar', 'grin', -1),
     act('hermana', -1.85, -6.6, 'celebrar', 'wow', 1),
   ], [
@@ -260,11 +259,11 @@ export const TOMAS: Toma[] = [
     c(960, [0.78, 0.52, 4.9], [0.92, 0.24, 3.3], 38),
   ], { dof: { cInf: 14, foco: [0.9, 0.2, 3.5] }, beat: 'escalada' }),
   toma('S13c', 961, 992, 'rio', 0, 'with letters from home.', [
-    act('rebelde', -2.15, 1.9, 'quieto', 'confused', 0, { lleva: 'carta', cambios: [{ f: 970, expr: 'wow' }, { f: 979, expr: 'sad' }, { f: 985, expr: 'cry' }] }),
+    act('rebelde', -2.35, 1.75, 'quieto', 'confused', 0, { lleva: 'carta', cambios: [{ f: 970, expr: 'wow' }, { f: 979, expr: 'sad' }, { f: 985, expr: 'cry' }] }),
   ], [
-    c(961, [-0.7, 0.95, 4.5], [-2.0, 1.15, 1.9], 43),
-    c(991, [-1.1, 1.1, 3.95], [-2.08, 1.28, 1.9], 42),
-  ], { beat: 'escalada' }),
+    c(961, [-3.95, 1.0, 4.15], [-2.2, 1.12, 1.75], 44),
+    c(991, [-3.6, 1.12, 3.75], [-2.28, 1.24, 1.75], 43),
+  ], { beat: 'escalada', dof: { cInf: 7 } }),
   // ------------------------------------------------------------------ S14 · el arma secreta
   toma('S14a', 992, 1020, 'guerra', 2, 'But their best weapon?', [
     act('general', -0.55, -1.95, 'quieto', 'stern', 1, { cambios: [{ f: 1005, expr: 'shock' }] }),
@@ -290,28 +289,36 @@ export const TOMAS: Toma[] = [
     c(1062, [-0.05, 1.12, 2.5], [0.16, 1.18, -1.4], 45),
     c(1085, [0.08, 1.16, 2.15], [0.16, 1.2, -1.4], 45),
   ], { golpes: [1062], beat: 'explicacion' }),
-  toma('S15b', 1086, 1135, 'jungla', 2, 'baby photos all over the jungle!', [], [
-    c(1086, [0.5, 1.55, 1.2], [-1.6, 1.7, -2.2], 50),
-    c(1098, [0.2, 1.6, -0.8], [1.6, 1.85, -5], 52, { glide: true }),
-    c(1116, [0.0, 1.7, -3.6], [0.0, 1.9, -11], 58, { glide: true }),
-    c(1134, [0.1, 1.9, -5.6], [0.1, 2.0, -14], 60),
-  ], { dof: { cInf: 5 }, beat: 'explicacion' }),
+  toma('S15b', 1086, 1096, 'jungla', 2, 'baby photos', [], [
+    c(1086, [-0.85, 1.86, 0.11], [-1.75, 1.84, -1.9], 42),
+    c(1095, [-1.02, 1.86, -0.26], [-1.75, 1.85, -1.9], 42),
+  ], { dof: { cInf: 9, foco: [-1.75, 1.8, -1.9] }, golpes: [1086], beat: 'explicacion' }),
+  toma('S15b2', 1096, 1106, 'jungla', 2, '', [], [
+    c(1096, [1.06, 2.05, -2.3], [2.0, 2.04, -4.4], 42),
+    c(1105, [1.23, 2.06, -2.67], [2.0, 2.05, -4.4], 42),
+  ], { dof: { cInf: 9, foco: [2.0, 2.0, -4.4] }, golpes: [1096], beat: 'explicacion' }),
+  toma('S15b3', 1106, 1135, 'jungla', 2, 'all over the jungle!', [
+    act('reb4', 0.52, -7.2, 'mirar', 'confused', -1, { cambios: [{ f: 1120, accion: 'pensar', expr: 'think' }] }),
+    act('reb3', -0.75, -8.6, 'quieto', 'shock', 1, { cambios: [{ f: 1124, expr: 'confused' }] }),
+  ], [
+    c(1106, [0.35, 1.1, -0.3], [0.05, 2.35, -8], 56),
+    c(1134, [-0.05, 1.25, -1.5], [0.0, 2.5, -8], 56),
+  ], { dof: { cInf: 4 }, beat: 'explicacion' }),
   // ------------------------------------------------------------------ S16 · ¿quién es ese niño?
   toma('S16a', 1135, 1177, 'jungla', 2, 'Nobody knows who these kids are…', [
-    act('reb2', 0.06, -19.75, 'encogerse', 'confused', 1, { cambios: [{ f: 1152, accion: 'senalar', expr: 'laugh' }] }),
-    act('reb4', -0.72, -20.5, 'pensar', 'think', 1, { cambios: [{ f: 1157, accion: 'carcajada', expr: 'laugh' }] }),
-    act('reb3', 2.02, -20.0, 'quieto', 'think', -1, { cambios: [{ f: 1155, accion: 'carcajada', expr: 'laugh' }] }),
+    act('reb2', 0.05, -19.75, 'encogerse', 'confused', 1, { cambios: [{ f: 1152, accion: 'senalar', expr: 'laugh' }] }),
+    act('reb3', 1.98, -19.7, 'quieto', 'think', -1, { cambios: [{ f: 1155, accion: 'carcajada', expr: 'laugh' }] }),
   ], [
-    c(1135, [0.35, 1.35, -14.9], [0.72, 1.45, -20.4], 46),
-    c(1176, [0.45, 1.42, -15.5], [0.74, 1.48, -20.4], 45),
+    c(1135, [0.8, 1.32, -13.7], [1.0, 1.42, -20.4], 46),
+    c(1176, [0.95, 1.4, -14.4], [1.0, 1.46, -20.4], 45),
   ], { hora: 'atardecer', beat: 'explicacion' }),
   toma('S16b', 1177, 1233, 'jungla', 2, 'except the rebel staring at himself!', [
     act('rebelde', 0.02, -19.8, 'quieto', 'nervous', 1, { hasta: 1207, globo: 'sudor', globoF: 1180, cambios: [{ f: 1196, expr: 'shock' }] }),
     act('rebelde_sin', 0.02, -19.8, 'quieto', 'scared', 0, { desde: 1207, globo: 'sudor', globoF: 1180, lleva: 'sombrero', cambios: [{ f: 1220, expr: 'nervous' }] }),
   ], [
     c(1177, [0.98, 1.85, -18.7], [1.02, 1.9, -20.5], 44),
-    c(1192, [0.6, 1.45, -15.5], [0.58, 1.5, -20.0], 42, { glide: true }),
-    c(1232, [0.56, 1.46, -16.0], [0.56, 1.52, -20.0], 41),
+    c(1192, [0.6, 1.42, -14.9], [0.52, 1.48, -20.0], 42, { glide: true }),
+    c(1232, [0.55, 1.44, -15.3], [0.5, 1.5, -20.0], 42),
   ], { hora: 'atardecer', beat: 'explicacion' }),
   // ------------------------------------------------------------------ S17 · «fuiste mi niño»
   toma('S17a', 1233, 1280, 'jungla', 2, 'It says: before you were a rebel,', [], [
@@ -326,13 +333,13 @@ export const TOMAS: Toma[] = [
   ], { hora: 'atardecer', beat: 'remate' }),
   // ------------------------------------------------------------------ S18 · el remate
   toma('S18a', 1315, 1347, 'jungla', 0, 'You can hide from an army…', [
-    act('rebelde', 3.12, 1.62, 'quieto', 'nervous', -1, { alzado: -0.42, globo: 'sudor', globoF: 1310, cambios: [{ f: 1322, mira: 1 }, { f: 1330, expr: 'evil', mira: 0 }] }),
-    act('cmd1', 1.6, -3.0, 'caminar', 'stern', 1, { hastaX: 3.9 }),
-    act('cmd2', 0.7, -3.3, 'caminar', 'determined', 1, { hastaX: 3.0 }),
-    act('mama', 3.78, 0.75, 'jarras', 'angry', -1, { escala: 0.88, ruta: [{ f: 1315, x: 3.78, z: 0.75, alzado: -1.75 }, { f: 1331, x: 3.78, z: 0.75, alzado: -1.75 }, { f: 1341, x: 3.78, z: 0.75, alzado: 0.12 }] }),
+    act('rebelde', 3.02, 1.62, 'quieto', 'nervous', -1, { alzado: -0.46, globo: 'sudor', globoF: 1310, cambios: [{ f: 1322, mira: 1 }, { f: 1330, expr: 'evil', mira: 0 }] }),
+    act('cmd1', 1.75, -1.4, 'caminar', 'stern', 1, { hastaX: 3.55, alzado: 0.5 }),
+    act('cmd2', 0.75, -1.9, 'caminar', 'determined', 1, { hastaX: 2.5, alzado: 0.58 }),
+    act('mama', 3.62, 0.75, 'jarras', 'angry', -1, { escala: 0.88, ruta: [{ f: 1315, x: 3.62, z: 0.75, alzado: -1.75 }, { f: 1331, x: 3.62, z: 0.75, alzado: -1.75 }, { f: 1341, x: 3.62, z: 0.75, alzado: 0.24 }] }),
   ], [
-    c(1315, [2.85, 1.25, 5.0], [3.12, 1.25, 0], 43),
-    c(1346, [2.98, 1.28, 4.7], [3.2, 1.3, 0], 42),
+    c(1315, [2.85, 1.2, 5.1], [3.06, 1.32, 0], 44),
+    c(1346, [2.95, 1.24, 4.85], [3.14, 1.38, 0], 43),
   ], { ...N, beat: 'remate' }),
   toma('S18b', 1347, 1384, 'jungla', 0, 'but not from your mom!', [
     act('mama', 0.35, 3.2, 'tirar_oreja', 'furious', 0, { con: 'rebelde', conExpr: 'pained', ruta: [{ f: 1347, x: 0.35, z: 3.1, alzado: 0 }, { f: 1384, x: -0.3, z: 3.3, alzado: 0, recto: true }], conCambios: [{ f: 1366, expr: 'agony' }], cambios: [{ f: 1372, expr: 'angry' }] }),

@@ -515,6 +515,228 @@
   "segundos": 3.28,
   "web": "https://freesound.org/s/82610/"
  },
+ "helicoptero": {
+  "id": 187678,
+  "titulo": "Helicopter Loop.flac",
+  "segundos": 5.6,
+  "web": "https://freesound.org/s/187678/"
+ },
+ "helicoptero_pasa": {
+  "id": 161579,
+  "titulo": "Helicopter Flyover",
+  "segundos": 7.0,
+  "web": "https://freesound.org/s/161579/"
+ },
+ "selva_dia": {
+  "id": 222635,
+  "titulo": "Ambient noise Kauai.wav",
+  "segundos": 12.0,
+  "web": "https://freesound.org/s/222635/"
+ },
+ "selva_noche": {
+  "id": 414400,
+  "titulo": "Mineiros Brasil selva - 3.12.17 - midnight frog chorus short.wav",
+  "segundos": 14.0,
+  "web": "https://freesound.org/s/414400/"
+ },
+ "rana_croa": {
+  "id": 251938,
+  "titulo": "frog.mp3",
+  "segundos": 0.31,
+  "web": "https://freesound.org/s/251938/"
+ },
+ "ranas": {
+  "id": 396490,
+  "titulo": "Frogs on a summer night 3.MP3",
+  "segundos": 2.7,
+  "web": "https://freesound.org/s/396490/"
+ },
+ "guacamaya_1": {
+  "id": 66524,
+  "titulo": "Birds Kea.mp3",
+  "segundos": 1.12,
+  "web": "https://freesound.org/s/66524/"
+ },
+ "guacamaya_2": {
+  "id": 66524,
+  "titulo": "Birds Kea.mp3",
+  "segundos": 1.04,
+  "web": "https://freesound.org/s/66524/"
+ },
+ "periquito": {
+  "id": 86281,
+  "titulo": "agapornis_roseicollis_by_xv920_vogels_1.wav",
+  "segundos": 0.18,
+  "web": "https://freesound.org/s/86281/"
+ },
+ "telefono_antiguo": {
+  "id": 332073,
+  "titulo": "Telephone Ring (old German W48)",
+  "segundos": 2.3,
+  "web": "https://freesound.org/s/332073/"
+ },
+ "tijera": {
+  "id": 240473,
+  "titulo": "Scissors.wav",
+  "segundos": 0.16,
+  "web": "https://freesound.org/s/240473/"
+ },
+ "bip": {
+  "id": 324415,
+  "titulo": "Vandierdonck_Joan_2015_2016_alarm_beep.wav",
+  "segundos": 0.57,
+  "web": "https://freesound.org/s/324415/"
+ },
+ "interruptor_gordo": {
+  "id": 340717,
+  "titulo": "Power_Hose_Gen_Turn_On.wav",
+  "segundos": 2.3,
+  "web": "https://freesound.org/s/340717/"
+ },
+ "clic_1": {
+  "id": 249931,
+  "titulo": "pressing a light toggle switch",
+  "segundos": 0.16,
+  "web": "https://freesound.org/s/249931/"
+ },
+ "clic_2": {
+  "id": 249931,
+  "titulo": "pressing a light toggle switch",
+  "segundos": 0.16,
+  "web": "https://freesound.org/s/249931/"
+ },
+ "rio_suave": {
+  "id": 412748,
+  "titulo": "creek.MP3",
+  "segundos": 10.0,
+  "web": "https://freesound.org/s/412748/"
+ },
+ "plop_1": {
+  "id": 189504,
+  "titulo": "water splash.wav",
+  "segundos": 0.29,
+  "web": "https://freesound.org/s/189504/"
+ },
+ "plop_2": {
+  "id": 272392,
+  "titulo": "Object Drops In Water.wav",
+  "segundos": 0.32,
+  "web": "https://freesound.org/s/272392/"
+ },
+ "plop_3": {
+  "id": 406775,
+  "titulo": "WaterVariations-020.wav",
+  "segundos": 0.33,
+  "web": "https://freesound.org/s/406775/"
+ },
+ "plop_4": {
+  "id": 410335,
+  "titulo": "Water drop / Splash",
+  "segundos": 0.42,
+  "web": "https://freesound.org/s/410335/"
+ },
+ "cuerda_1": {
+  "id": 97573,
+  "titulo": "Zipper11.wav",
+  "segundos": 0.92,
+  "web": "https://freesound.org/s/97573/"
+ },
+ "cuerda_2": {
+  "id": 352849,
+  "titulo": "Small Zipper",
+  "segundos": 0.58,
+  "web": "https://freesound.org/s/352849/"
+ },
+ "hojas_1": {
+  "id": 178615,
+  "titulo": "The Rustle of a Bush",
+  "segundos": 1.08,
+  "web": "https://freesound.org/s/178615/"
+ },
+ "hojas_2": {
+  "id": 259697,
+  "titulo": "footsteps over dry leaves .WAV",
+  "segundos": 0.85,
+  "web": "https://freesound.org/s/259697/"
+ },
+ "hojas_3": {
+  "id": 259697,
+  "titulo": "footsteps over dry leaves .WAV",
+  "segundos": 0.95,
+  "web": "https://freesound.org/s/259697/"
+ },
+ "sorbe_mocos": {
+  "id": 346677,
+  "titulo": "Sniffles_05.wav",
+  "segundos": 0.44,
+  "web": "https://freesound.org/s/346677/"
+ },
+ "sollozo": {
+  "id": 343411,
+  "titulo": "Crying Male",
+  "segundos": 0.82,
+  "web": "https://freesound.org/s/343411/"
+ },
+ "llora_hombre": {
+  "id": 343411,
+  "titulo": "Crying Male",
+  "segundos": 1.5,
+  "web": "https://freesound.org/s/343411/"
+ },
+ "bebe_rie": {
+  "id": 416702,
+  "titulo": "Baby Laugh.wav",
+  "segundos": 0.57,
+  "web": "https://freesound.org/s/416702/"
+ },
+ "campanillas": {
+  "id": 50400,
+  "titulo": "chimes_part_1.wav",
+  "segundos": 3.35,
+  "web": "https://freesound.org/s/50400/"
+ },
+ "buho": {
+  "id": 159727,
+  "titulo": "Crickets and Owl",
+  "segundos": 0.96,
+  "web": "https://freesound.org/s/159727/"
+ },
+ "ay_hombre": {
+  "id": 221543,
+  "titulo": "Injury scream",
+  "segundos": 0.61,
+  "web": "https://freesound.org/s/221543/"
+ },
+ "oh_hombre": {
+  "id": 50924,
+  "titulo": "Vocal Man Hit 'Ohhh'.aif",
+  "segundos": 0.36,
+  "web": "https://freesound.org/s/50924/"
+ },
+ "abeja": {
+  "id": 103047,
+  "titulo": "BEE_buzzin_02.wav",
+  "segundos": 0.6,
+  "web": "https://freesound.org/s/103047/"
+ },
+ "risa_bruja": {
+  "id": 179924,
+  "titulo": "Laughing Witch (or Old Woman) in a Rocking Chair",
+  "segundos": 1.75,
+  "web": "https://freesound.org/s/179924/"
+ },
+ "risa_bruja2": {
+  "id": 223851,
+  "titulo": "Witch Laugh",
+  "segundos": 1.02,
+  "web": "https://freesound.org/s/223851/"
+ },
+ "risa_mujeres": {
+  "id": 143251,
+  "titulo": "laughter_2femails.wav",
+  "segundos": 1.8,
+  "web": "https://freesound.org/s/143251/"
+ },
  "paso_zapatilla_1": {
   "id": 272547,
   "titulo": "lino_11c_sneakers_run.wav",
@@ -640,12 +862,5 @@
   "titulo": "lino_14c_lightshoes_run.wav",
   "segundos": 0.24,
   "web": "https://freesound.org/s/272548/"
- },
- "cantante_sol": {
-  "id": 213261,
-  "titulo": "Man sings \"My way\"",
-  "segundos": 4.15,
-  "web": "https://freesound.org/s/213261/",
-  "nota": "nota sol (G4) afinada con Praat a partir de cantante_nota, vibrato de ópera"
  }
 }

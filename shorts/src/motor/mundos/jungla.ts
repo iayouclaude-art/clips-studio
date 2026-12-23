@@ -11,9 +11,9 @@ import { ctex } from '../skill/paint';
 import { twoTone } from '../skill/shade';
 import { escultura, esculturas, ponerEscultura, type OpcEscultura } from '../esculturas';
 import type { Mundo } from './base';
-import { caja, col, glow, halo, hh, lam, mesh, rayo, roca, suelo, sueloTex } from './kit';
+import { caja, col, glow, halo, hh, lam, mesh, rayo, suelo, sueloTex } from './kit';
 import { barra, rebote, suave, uno } from './londres';
-import { afiche, guacamayas, ojosEnMata, ojosQueAndan, perezoso, rana, visera } from './selva_dibujos';
+import { afiche, guacamayas, ojosEnMata, ojosQueAndan, perezoso, polaroid, rana, visera } from './selva_dibujos';
 
 const PI = Math.PI;
 const FPS = 30;
@@ -179,7 +179,7 @@ export function siembra(R: THREE.Object3D, nombre: string, L: Mata[], o: OpcEscu
 }
 const BLANCO = new THREE.Color(1, 1, 1);
 /** puntos al azar a una distancia del hueco libre (m), separados entre sí */
-export function sitios(n: number, sem: number, libre: (x: number, z: number) => number, d: [number, number], sep: number, zona: [number, number, number, number]): { x: number; z: number; d: number; i: number }[] {
+export function sitiosLibres(n: number, sem: number, libre: (x: number, z: number) => number, d: [number, number], sep: number, zona: [number, number, number, number]): { x: number; z: number; d: number; i: number }[] {
   const L: { x: number; z: number; d: number; i: number }[] = [];
   for (let j = 0; j < n * 40 && L.length < n; j++) {
     const x = zona[0] + hh(j, sem) * (zona[1] - zona[0]);
@@ -190,6 +190,7 @@ export function sitios(n: number, sem: number, libre: (x: number, z: number) => 
   }
   return L;
 }
+export const sitios = sitiosLibres;
 const tono = (i: number, lejos: number, frio = 0.0) => {
   const k = (0.82 + 0.36 * hh(i, 91)) * (1 - 0.45 * lejos);
   return new THREE.Color(k * (1 - 0.25 * frio) * (0.92 + 0.2 * hh(i, 92)), k, k * (0.9 + 0.35 * frio * hh(i, 93)));
@@ -210,6 +211,25 @@ export function liana(R: THREE.Object3D, a: P3, b: P3, cae: number, r = 0.035, c
   const m = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 42, r, 5), col(color), false);
   R.add(m);
   return m;
+}
+/** cuerda de lianas con fotos de niño colgadas de una pinza: se mecen con el aire */
+function tendedero(M: Mundo, R: THREE.Object3D, a: P3, b: P3, cae: number, n: number, k: number, sem: number) {
+  liana(R, a, b, cae, 0.022, '#6b4a2a');
+  for (let i = 0; i < n; i++) {
+    const u = (i + 0.7 + 0.25 * (hh(i, 81 + sem) - 0.5)) / (n + 0.4);
+    const G = new THREE.Group();
+    G.position.set(a[0] + (b[0] - a[0]) * u + 0.09 * Math.sin(u * 17 + a[0]), a[1] + (b[1] - a[1]) * u - cae * 4 * u * (1 - u), a[2] + (b[2] - a[2]) * u + 0.09 * Math.cos(u * 13 + a[2]));
+    const yaw = 0.34 * (hh(i, 84 + sem) - 0.5), ro = 0.2 * (hh(i, 87 + sem) - 0.5);
+    G.scale.setScalar(k * (0.94 + 0.16 * hh(i, 90 + sem)));
+    R.add(G);
+    const f = (i * 2 + sem * 3 + (i > 2 ? 1 : 0)) % 6;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.46, 0.006), lam('polaroid' + f, () => ({ map: polaroid(f), emissiveMap: polaroid(f), emissive: '#fff2d8', emissiveIntensity: 0.42 })));
+    m.position.set(0, -0.25, 0.03);
+    m.castShadow = true;
+    G.add(m);
+    for (const x of [-0.13, 0.13]) caja(G, 0.028, 0.085, 0.05, col('#d9a25c'), x, -0.055, 0.03, 0);
+    M.anim.push((t) => G.rotation.set(0.07 * Math.sin(t * 2.1 + i * 1.7 + sem), yaw + 0.1 * Math.sin(t * 1.3 + i * 2.3), ro + 0.055 * Math.sin(t * 1.9 + i + sem * 2)));
+  }
 }
 /** suelo de hojarasca y musgo */
 export const HOJAS = (dia: boolean) =>
@@ -239,9 +259,11 @@ export function varas(R: THREE.Object3D, L: { x: number; z: number; h: number; r
   return I;
 }
 /** la selva que rodea un hueco: troncos con sus copas, palmeras, plataneras, matorrales y helechos */
-export function selvaAlrededor(M: Mundo, sem: number, libre: (x: number, z: number) => number, zona: [number, number, number, number], o: { ceibas: number; palmas: number; platanos: number; matas: number; helechos: number; techo?: number; frio?: number; fondo?: number }) {
+export function selvaAlrededor(M: Mundo, sem: number, libre: (x: number, z: number) => number, zona: [number, number, number, number], o: { ceibas: number; palmas: number; platanos: number; matas: number; helechos: number; techo?: number; frio?: number; fondo?: number; quita?: (x: number, z: number) => boolean }) {
   const R = M.root;
   const fr = o.frio ?? 0;
+  // `quita`: sitios que se dejan vacíos sin mover el resto de la selva (delante de una cámara)
+  const sitios = (...a: Parameters<typeof sitiosLibres>) => sitiosLibres(...a).filter((p) => !o.quita?.(p.x, p.z));
   const lejos = (d: number) => uno(d / (o.fondo ?? 26));
   const T = sitios(o.ceibas, sem, libre, [1.6, 30], 4.2, zona);
   siembra(R, 'ceibal', T.map((p) => ({ x: p.x, z: p.z, y: -0.05, k: 0.8 + 0.5 * hh(p.i, 11), yaw: hh(p.i, 12) * 6.28, c: tono(p.i, lejos(p.d) * 0.7, fr) })), { luz: 0.3 });
@@ -325,12 +347,14 @@ function lagunaMesh(M: Mundo, arb: P3) {
   m.position.y = 0.02;
   M.root.add(m);
   M.anim.push((t) => (U.uT.value = t));
-  // piedras con musgo y juncos en la orilla
+  // piedras esculpidas en la orilla, con un tono de musgo
+  const PI_: Mata[] = [];
   for (let i = 0; i < 26; i++) {
     const a = (i / 26) * PI * 2 + hh(i, 41) * 0.2;
-    const k = orilla(a) * (1.03 + 0.05 * hh(i, 42));
-    roca(M.root, LAG.x + Math.cos(a) * LAG.a * k, LAG.z + Math.sin(a) * LAG.b * k, 0.2 + 0.34 * hh(i, 43), i, i % 3 ? '#5d6a58' : '#4c6240');
+    const k = orilla(a) * (1.03 + 0.05 * hh(i, 42)), s = (0.2 + 0.34 * hh(i, 43)) * 1.3;
+    PI_.push({ x: LAG.x + Math.cos(a) * LAG.a * k, y: -0.03, z: LAG.z + Math.sin(a) * LAG.b * k, k: s, ky: 0.8 + 0.35 * hh(i, 44), yaw: hh(i, 45) * 6.28, c: new THREE.Color(i % 3 ? '#b8c4a0' : '#8fb474') });
   }
+  siembra(M.root, 'roca', PI_, { luz: 0.4 });
   return U;
 }
 
@@ -515,7 +539,7 @@ function letrero(M: Mundo) {
     const w = r.p.map(([t]) => anchoDe(t) * e * 1.0);
     const hueco = 0.2;
     let x = -(w.reduce((a, b) => a + b, 0) + hueco * (w.length - 1)) / 2;
-    const cab = Math.min(1, 3.05 / (-2 * x));
+    const cab = Math.min(1, 2.7 / (-2 * x));
     r.p.forEach(([t, s], i) => {
       const cx = (x + w[i] / 2) * cab;
       x += w[i] + hueco;
@@ -702,7 +726,10 @@ function rincon(M: Mundo) {
   const R = M.root;
   suelo(R, HOJAS(false), 90, 4.2, 0, 0, 0);
   const libre = (x: number, z: number) => (Math.sqrt((x / 5.2) ** 2 + ((z - 1.6) / 5.6) ** 2) - 1) * 5.4;
-  selvaAlrededor(M, 700, libre, [-26, 26, -28, 20], { ceibas: 20, palmas: 9, platanos: 22, matas: 40, helechos: 40, techo: 34, frio: 0.5, fondo: 18 });
+  selvaAlrededor(M, 700, libre, [-26, 26, -28, 20], {
+    ceibas: 20, palmas: 9, platanos: 22, matas: 40, helechos: 40, techo: 34, frio: 0.5, fondo: 18,
+    quita: (x, z) => Math.hypot((x - 9.35) / 2.9, (z - 8.6) / 3.3) < 1,
+  });
   ponerEscultura(R, 'ceiba', -2.7, -0.05, -4.6, 1.0, 0.5, { luz: 0.4 });
   ponerEscultura(R, 'monstera', 2.7, 0, -1.9, 1.15, 0.8, { luz: 0.45 });
   ponerEscultura(R, 'heliconia', 3.5, 0, -3.0, 1.0, 2.0, { luz: 0.45 });
@@ -861,6 +888,22 @@ function sendero(M: Mundo, noche: boolean) {
     const g = ponerEscultura(R, 'ceibal', c.x - Math.sin(c.yaw) * d, -0.05, c.z - Math.cos(c.yaw) * d, 0.5, GIRO[i], { luz: 0.45 });
     g.scale.set(0.5, 1, 0.5);
   }
+  // sus copas (sin ellas se veía el tronco cortado contra el cielo)
+  siembra(R, 'copamini', TR.flatMap((c, i) => Array.from({ length: 6 }, (_, j) => {
+    const d = 0.66 * c.k, a = j * 1.26 + i, r = j ? 1.7 + 0.5 * hh(i * 7 + j, 71) : 0;
+    return { x: c.x - Math.sin(c.yaw) * d + Math.cos(a) * r, y: 13.1 + (j ? -0.5 : 1.0) + 0.9 * hh(i * 7 + j, 72), z: c.z - Math.cos(c.yaw) * d + Math.sin(a) * r, k: 0.9 + 0.35 * hh(i * 7 + j, 73), c: tono(i * 7 + j, 0.1, 0) };
+  })), { luz: 0.4 });
+  // «por toda la selva»: fotos de niño tendidas de tronco a tronco, como la ropa
+  const F = new THREE.Group();
+  R.add(F);
+  entre(M, F, 1000, 1135);
+  for (const [i, [a, b, cae, n, k]] of ([
+    [[-2.0, 3.85, -2.3], [2.27, 3.75, -4.7], 0.62, 6, 1.0],
+    [[2.27, 4.5, -4.9], [-2.32, 4.2, -7.5], 0.6, 6, 1.05],
+    [[-2.32, 5.6, -7.6], [2.42, 5.3, -10.0], 0.7, 6, 1.15],
+    [[2.42, 5.0, -10.3], [-2.34, 4.8, -13.0], 0.7, 6, 1.15],
+    [[-2.6, 6.3, -13.0], [2.54, 6.0, -15.2], 0.8, 6, 1.3],
+  ] as [P3, P3, number, number, number][]).entries()) tendedero(M, F, a, b, cae, n, k, i);
   CARTELES.forEach((c) => {
     const G = new THREE.Group();
     G.position.set(c.x, c.y, c.z);
@@ -868,7 +911,7 @@ function sendero(M: Mundo, noche: boolean) {
     G.scale.setScalar(c.k);
     P.add(G);
     ponerEscultura(G, 'cartel', 0, 0, 0, 1, 0, { luz: 0.7 });
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 1.1), lam('afiche' + c.foto, () => ({ map: afiche(c.foto) })));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 1.1), lam('afiche' + c.foto, () => ({ map: afiche(c.foto), emissiveMap: afiche(c.foto), emissive: '#fff2d8', emissiveIntensity: 0.4 })));
     m.position.z = 0.047;
     m.receiveShadow = true;
     G.add(m);
@@ -877,10 +920,12 @@ function sendero(M: Mundo, noche: boolean) {
   if (!noche)
     for (const [x, z, r, w] of [[-3.2, -3.2, 0.3, 1.5], [0.6, -5.8, 0.22, 2.0], [3.0, -9, 0.3, 1.6], [-1.6, -12.5, 0.2, 2.0], [1.8, -17, 0.26, 2.2], [-3.4, -21, 0.3, 2.0]]) rayo(R, x, 6.4, z, w, 13.6, '#ffeeb0', 0.2, 0, 0).rotation.z = r;
   luciernagas(M, 30, [0, 1.7, -9], [9, 3, 26], noche ? 0.8 : 0.22, 0.2);
-  perezoso(M, 1.7, 3.35, -2.2, 0.9, 0, sg(500));
+  perezoso(M, 0.92, 3.2, -2.2, 0.9, 0, sg(500));
   guacamayas(M, [[-3.4, 5.0, -9, 1], [2.6, 5.8, -13, -1]], sg(1086), sg(1140));
   M.base = { mundo: noche ? 0.8 : 1, figuras: 1 };
-  M.focos = noche ? [{ p: [1.5, 2.6, 2.8], r: 9, color: '#a8f0d0', k: 0.6 }, { p: [-2, 1.0, 1.8], r: 5, color: '#ffb052', k: 0.35 }] : [{ p: [0.4, 2.6, -17.4], r: 6.5, color: '#ffd58a', k: 0.45 }];
+  M.focos = noche ? [{ p: [1.5, 2.6, 2.8], r: 9, color: '#a8f0d0', k: 0.6 }, { p: [-2, 1.0, 1.8], r: 5, color: '#ffb052', k: 0.35 }] : [{ p: [0.4, 2.6, -17.4], r: 6.5, color: '#ffd58a', k: 0.45 }, { p: [0.6, 1.6, -17.6], r: 7.5, color: '#ff9a4a', k: 0 }];
+  // al atardecer (los guerrilleros delante del cartel) entra luz naranja baja: el suelo no se queda azul
+  if (!noche) M.anim.push((t) => (M.focos[1].k = t >= sg(1135) - 1e-4 && t < sg(1280) ? 0.85 : 0));
 }
 
 export function jungla(M: Mundo, v: number, noche: boolean) {

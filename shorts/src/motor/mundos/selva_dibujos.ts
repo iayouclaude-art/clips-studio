@@ -144,6 +144,40 @@ const FOTOS: (() => Foto)[] = [
     },
   }),
 ];
+/** la foto n de niño dentro del recuadro (x, y, w, h), con su borde y su brillo */
+const pintaFoto = (g: CanvasRenderingContext2D, n: number, x: number, y: number, w: number, h: number) => {
+  g.fillStyle = INK;
+  g.fillRect(x - 10, y - 10, w + 20, h + 20);
+  g.save();
+  g.beginPath();
+  g.rect(x, y, w, h);
+  g.clip();
+  g.translate(x, y);
+  const F = FOTOS[n]();
+  F.fondo(g, w, h);
+  g.translate(w / 2 - 300 * F.k, -F.y * F.k);
+  g.scale(F.k, F.k);
+  const p = new Pen(g);
+  F.antes?.(p);
+  bodyFront(p, F.o, { mode: 'stand', light: -2.2, look: 0, ...F.op });
+  p.rot = null;
+  F.despues?.(p);
+  g.restore();
+  g.fillStyle = 'rgba(255,255,255,0.14)';
+  g.beginPath();
+  g.moveTo(x, y + 250); g.lineTo(x + 330, y); g.lineTo(x + 500, y); g.lineTo(x, y + 390);
+  g.fill();
+};
+/** foto suelta de las que cuelgan de las lianas: la misma foto en papel blanco, con un corazón debajo */
+export const polaroid = (n: number): THREE.Texture =>
+  ctex('polaroid_' + n, 512, 512, (g) => {
+    g.scale(512 / 1008, 512 / 1008);
+    g.fillStyle = '#fffaf0';
+    g.fillRect(0, 0, 1008, 1008);
+    pintaFoto(g, n, 58, 58, 892, 736);
+    const q = new Pen(g);
+    for (const [x, t, c] of [[504, 40, '#e2263a'], [420, 26, '#ff7aa8'], [588, 26, '#ff7aa8']] as [number, number, string][]) corazon(q, x, 900, t, c, 7);
+  });
 /** cartel: foto de niño arriba y, debajo, lo que le escribe su madre (rotulador) */
 export const afiche = (n: number): THREE.Texture => {
   const W = n ? 504 : 1008, H = n ? 660 : 1320, e = W / 1008;
@@ -153,29 +187,7 @@ export const afiche = (n: number): THREE.Texture => {
     g.fillRect(0, 0, 1008, 1320);
     for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(150,110,60,${0.03 + 0.05 * r()})`; g.beginPath(); g.ellipse(1008 * r(), 1320 * r(), 20 + 90 * r(), 14 + 50 * r(), r() * 3, 0, 7); g.fill(); }
     // la foto, con su borde
-    const [x, y, w, h] = [58, 58, 892, 736];
-    g.fillStyle = INK;
-    g.fillRect(x - 10, y - 10, w + 20, h + 20);
-    g.save();
-    g.beginPath();
-    g.rect(x, y, w, h);
-    g.clip();
-    g.translate(x, y);
-    const F = FOTOS[n]();
-    F.fondo(g, w, h);
-    g.translate(w / 2 - 300 * F.k, -F.y * F.k);
-    g.scale(F.k, F.k);
-    const p = new Pen(g);
-    F.antes?.(p);
-    bodyFront(p, F.o, { mode: 'stand', light: -2.2, look: 0, ...F.op });
-    p.rot = null;
-    F.despues?.(p);
-    g.restore();
-    // brillo de la foto
-    g.fillStyle = 'rgba(255,255,255,0.14)';
-    g.beginPath();
-    g.moveTo(x, y + 250); g.lineTo(x + 330, y); g.lineTo(x + 500, y); g.lineTo(x, y + 390);
-    g.fill();
+    pintaFoto(g, n, 58, 58, 892, 736);
     // el texto
     g.textAlign = 'center';
     g.textBaseline = 'middle';

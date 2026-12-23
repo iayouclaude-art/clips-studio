@@ -12,7 +12,15 @@ T={'piedra_desliza':('a heavy stone slab sliding down, stone grinding on stone',
  'cojin':('a soft thump, someone hit by a pillow',.35),'camaras':('many camera shutters clicking at a press conference',1.6),'sirena':('a police car siren wailing',2.2),
  'movil_vibra':('a mobile phone vibrating on a table',.9),'mensaje':('a mobile phone message notification',.7),'teclas':('typing a text message on a phone keypad',1.0),
  'estadio':('a huge crowd roaring and cheering in a stadium',3),'escuela':('a school bell ringing',1.5),'esfuerzo':('a strong man grunting with effort',.6),
- 'pena':('a man sighing sadly',.9),'bocina':('an old car horn honking',.7),'confeti':('a party popper going off',.4),'madera':('two wooden clappers hit once, sharp clack',.25)}
+ 'pena':('a man sighing sadly',.9),'bocina':('an old car horn honking',.7),'confeti':('a party popper going off',.4),'madera':('two wooden clappers hit once, sharp clack',.25),
+ 'helicoptero':('a military helicopter flying low overhead, rotor blades chopping',3),'selva':('birds and insects in a tropical jungle by day',4),'ranas':('a single tree frog croaking',.8),
+ 'guacamayo':('a macaw parrot squawking loudly',.8),'telefono':('an old rotary telephone ringing, mechanical bell',1.4),'corte_cable':('cutting a wire with pliers, a sharp snip',.3),
+ 'bip':('a bomb timer beeping',.8),'chispa':('a short electric spark, a zap',.5),'interruptor':('a big electric power switch being thrown, heavy clunk',.6),
+ 'rio':('a calm river flowing gently',4),'plop':('a small ball falling into water, plop',.4),'cuerda':('sliding fast down a rope, a long zip',.9),
+ 'hojas':('someone moving through a leafy bush, leaves rustling',1.0),'sonarse':('a man blowing his nose loudly',.8),'llanto_hombre':('a man sobbing and crying',1.2),
+ 'pestillo':('opening the metal latches of a suitcase, click',.4),'bebe':('a baby giggling happily',1.2),'silla':('an office chair spinning and squeaking',.7),
+ 'campanilla':('magic sparkling chimes, a wind chime glissando',1.5),'buho':('an owl hooting at night',1.2),'ay':('a man yelling ouch in pain',.5),'mosca':('a mosquito buzzing close to the ear',.9),
+ 'risa_hombre':('a man laughing out loud, ha ha ha',1.2),'tela':('a big sheet pulled off quickly, fabric flapping',.5)}
 MAL=['static noise','a digital glitch','a distorted recording','silence','electronic synthesizer sound','a person talking']
 tit={l.split('\t')[0]:l.split('\t')[3] for l in open('/home/user/sonidos_cc0/indice.tsv')}
 S=json.load(open(C+'lista_todo.json')); mal=E.texto(MAL)
