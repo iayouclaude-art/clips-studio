@@ -209,11 +209,17 @@ const trazo = (p: Pen, q: P2[], gs: number[], a0: Punta, a1: Punta, col: string 
 };
 /** raya del cuerpo (pecho, michelín) que se retira afilándose donde pasa un brazo por delante: cortada en seco por el relleno
  *  del brazo parecía un error */
-const rayaPiel = (p: Pen, q: P2[], g: number, col: string, brazos: P2[][]) => {
-  const ve = q.map(([x, y]) => !brazos.some((b) => caeEn(b, x, y) || lejos(b, x, y) < 13));
+const rayaPiel = (p: Pen, q: P2[], g: number, col: string, brazos: P2[][], par?: P2[]) => {
+  const vista = (x: P2[]) => x.map(([a, b]) => !brazos.some((c) => caeEn(c, a, b) || lejos(c, a, b) < 13));
+  const ve = vista(q);
   if (ve.every(Boolean)) {
     p.stroke(q, g, col);
     return;
+  }
+  if (par) { // `par` = la raya gemela del otro lado: con las dos cortadas y casi nada de una, la otra sola parecía una cicatriz
+    const parte = (v: boolean[]) => v.filter(Boolean).length / v.length;
+    const [a, b] = [parte(ve), parte(vista(par))];
+    if (b < 1 && Math.min(a, b) < 0.45) return;
   }
   let [a, b, i0] = [0, 0, -1];
   for (let i = 0; i <= q.length; i++) {
@@ -921,8 +927,9 @@ export function luchadorFrente(p: Pen, S: Sumo, o: OpcSumo) {
       const [mx, my] = [(brazos[0].H[0] + brazos[1].H[0]) / 2, (brazos[0].H[1] + brazos[1].H[1]) / 2];
       delante.push([[mx - 74, my - 190], [mx + 74, my - 190], [mx + 74, my + 60], [mx - 74, my + 60]]);
     }
+    const pecho = (s: number) => curve([cx + fx + s * 12, y(0.3)], [cx + fx + s * 92, y(0.415)], [cx + fx + s * 168, y(0.27)], 22);
     for (const s of [-1, 1]) {
-      rayaPiel(p, curve([cx + fx + s * 12, y(0.3)], [cx + fx + s * 92, y(0.415)], [cx + fx + s * 168, y(0.27)], 22), 3 * u, t0, delante);
+      rayaPiel(p, pecho(s), 3 * u, t0, delante, pecho(-s));
       rayaPiel(p, curve([cx + s * 0.97 * a, y(0.5)], [cx + s * 0.8 * a, y(0.535)], [cx + s * 0.7 * a, y(0.5)], 14), 2.5 * u, t0, delante);
     }
     p.stroke(curve([cx + fx - 9, y(0.6)], [cx + fx, y(0.625)], [cx + fx + 9, y(0.6)], 6), 3 * u, t0);

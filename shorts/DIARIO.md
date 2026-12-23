@@ -340,6 +340,38 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
   el sitio de la mano en el dibujo, no ángulos.
 - `variante: 0` en `retoques.json` no hace nada (se toma como «sin poner»): usar un múltiplo del número de variantes.
 
+19. **El molde de la referencia, comparado cuadro a cuadro con sus últimos vídeos (23-12-2026, el usuario: «el siguiente hazlo mejor,
+    estilo Ricks Clips, y historias como las suyas»).** El vídeo del sumo (`src/videos/sumo/`) es el modelo a copiar en adelante:
+    - **Una luz dominante distinta por escena** (noche morada y foco dorado, cielo azul con alfombra roja, vapor turquesa, verde de
+      pantalla, azul de comisaría…): al pasar el vídeo deprisa, cada idea es de un color.
+    - **Cabezas casi blancas** con una sola sombra suave, contorno oscuro grueso y caras simples, delante de fondos medio oscuros y
+      desenfocados. Uno o dos personajes GRANDES por toma; algo desenfocado en primer término; cámara baja o alta, nunca a la altura
+      de los ojos toda la historia.
+    - **Un objeto héroe** en plano muy cercano y con letras que se leen (la calculadora con su tira de papel, el tablón de quince
+      combates con ✓ y ✗, el móvil del mensaje).
+    - **Al menos una vista gigantesca** (el estadio entero con miles de espectadores).
+    - **Historia de uno del que se ríen y luego tiene razón**, después el mecanismo, y la última palabra con ironía.
+    - **Ritmo:** unas 20 tomas grandes por minuto (34 con los cambios de plano en 45 s), 3–5 s por sitio, reacciones que cambian dentro.
+20. **Tomas escritas a mano** (sin `plan.mjs` ni `retoques.json`): `src/videos/<id>/tomas.ts` con `toma()`, `act()` y `c()` →
+    `npx esbuild herramientas/plan_manual.ts --bundle --platform=node --format=esm --outfile=out/plan_manual.mjs --log-level=warning --external:esbuild && node out/plan_manual.mjs src/videos/<id>`.
+    Escribe `proyecto.json` y avisa de clones, cámaras paradas o temblonas y cuadros que no encadenan. **Hay que repetirlo después de
+    cada cambio en `tomas.ts`**: las fotos y el render leen `proyecto.json` (dos jueces nuevos «no salían» por eso).
+    Toda escultura que use un lugar tiene que estar en su lista de `src/motor/esculturas.ts`.
+21. **Trucos y trampas del sumo:**
+    - Efecto `golpe` (estrella de cómic naranja): SIEMPRE detrás de las caras (z más lejos que los personajes). `nube`: polvo de dibujo.
+    - `lluvia(M, R, n, geo, mat, centro, caja, velocidad, colores, k, desde, hueco, tope)`: `hueco` deja libre el centro delante de las
+      caras y `tope` (0.05) esconde el papelito que pasa pegado a la cámara (salió una hoja verde gigante delante del coche). Si un
+      `M.anim.push` cambia el `hueco`, va ANTES de llamar a `lluvia`; si no, el primer cuadro usa el valor viejo.
+    - Papeles y sobres que caen: `MeshBasicMaterial`; con luz de escena, los del suelo se ven negros.
+    - Brazos: una sola pieza con su tinta entera; la raya del antebrazo sigue hasta el codo (si no, quedan «bigotes» junto a la mano), y
+      las dos rayas del pecho van a la par: si los brazos dejan ver solo una, parece una cicatriz (`rayaPiel` con `par`).
+    - Las manos heredan el gesto de la llave anterior: poner `mano` en cada llave que lo cambie. El codo solo cambia de lado con el brazo
+      estirado del todo.
+    - Límites del dibujo ancho: puños hasta x ≈ 672; mano abierta, que señala o con un objeto, entre 0 y 600.
+    - Letras que aparecen en una pantalla: crecen de 0.55 a 1 en su sitio, nunca pasan de 1 (se montaban unas sobre otras).
+    - Resplandores y destellos de cámara: detrás de la cara o encima del objeto, nunca delante de los ojos.
+    - El detector de rendijas confunde la ropa y las cortinas rosas o moradas con agujeros: mirar a ojo lo que diga del estadio y la calle.
+
 ## 5. Render (unas 2–3 h con desenfoque de movimiento)
 Renderizar desde una copia congelada para poder seguir editando `src/` mientras tanto:
 `rm -rf /home/user/render_<id> && mkdir -p /home/user/render_<id> && cp -r src herramientas package.json tsconfig.json /home/user/render_<id>/ && cp -rL public /home/user/render_<id>/ && ln -s $PWD/node_modules /home/user/render_<id>/node_modules`
@@ -364,7 +396,8 @@ y `python3 herramientas/juntar.py <salida.mp4> <total> <carpeta buena> <carpeta 
 ## 6. Sonido, subtítulos y montaje
 1. **Banda sonora con instrumentos y efectos GRABADOS** (desde el 22-12-2026: al usuario la música sintetizada de Mozart le sonó
    «bug»; un modelo que escucha la clasificó como «música de videojuego antiguo» en todos los tramos). Se escribe
-   `audio/banda_<id>.py` tomando **`audio/banda_mozart.py`** como modelo (los demás `banda_*.py` son de los de antes: no copiarlos):
+   `audio/banda_<id>.py` tomando **`audio/banda_sumo.py`** como modelo: empieza con `from banda_comun import *` (mesa de instrumentos, salas,
+   efectos, ambiente y mezcla, iguales para todos) y solo lleva sus piezas y su lista de efectos (los `banda_*.py` de antes de Mozart: no copiarlos):
    - `audio/orquesta.py`: `pon` toca notas grabadas (violines, violas, chelos, contrabajos, trompas, trompetas, trombones, tuba,
      maderas, timbales, xilófono… en arco, salto, pizzicato o trémolo), `golpe` la percusión (bombo, caja, platos, yunque, freno,
      pandereta…) y `bancos` lo que falte (clavecín 6, acordeón 8:21, coro 52, campanas 14) con el banco libre
@@ -384,6 +417,9 @@ y `python3 herramientas/juntar.py <salida.mp4> <total> <carpeta buena> <carpeta 
      palabras) y «qué parece» (`… herramientas/oidos/parece.py musica out/<id>/mezcla_musica.wav src/videos/<id>`: la música no puede
      salir como «videojuego» ni los efectos como «fallo» o «ruido»). En un contenedor nuevo, antes: `bash herramientas/oidos/instala.sh`.
      Si una palabra queda tapada, `$V herramientas/quien_tapa.py out/<id>/mezcla src/videos/<id>` dice si es la música o un efecto.
+   - **Cuando el dictado falla en una palabra** (sumo, 23-12-2026): dictar por separado voz+música y voz+efectos y se ve quién la tapa. «servants»
+     salía «service» por la charanga (la música calla en esa palabra) y «washing» salía «watching» por el siseo del cepillo (casi nada
+     hasta que acaba la palabra). Un trombón corto tocado a toda fuerza da latigazos que se oyen como chasquidos: a media (≤ 0.45).
    - ¿Falta un efecto? `herramientas/sonidos/LEEME.md` explica cómo buscarlo entre 19 873 grabaciones libres.
 2. Subtítulos:
    `$V herramientas/subtitulos.py src/videos/<id>/palabras.json out/<id>/subs.ass --caras out/caras_<Comp>.json`

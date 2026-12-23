@@ -361,8 +361,11 @@ function banderas(M: Mundo, R: THREE.Object3D, L: { x: number; z: number; k: num
     }
   });
 }
-/** papelitos (confeti, pétalos o sobres) que caen girando dentro de una caja que se repite */
-export function lluvia(M: Mundo, R: THREE.Object3D, n: number, geo: THREE.BufferGeometry, mat: THREE.Material, c: P3, t: P3, v: number, colores: string[] | null, k = 1, desde = -1e9, hueco?: { z: number; x: number }) {
+/** papelitos (confeti, pétalos o sobres) que caen girando dentro de una caja que se repite.
+ *  `tope`: lo grande que puede verse uno (parte del alto de la pantalla); el que pasa pegado a la cámara se esconde, que parecía una hoja gigante */
+export function lluvia(M: Mundo, R: THREE.Object3D, n: number, geo: THREE.BufferGeometry, mat: THREE.Material, c: P3, t: P3, v: number, colores: string[] | null, k = 1, desde = -1e9, hueco?: { z: number; x: number }, tope = 0) {
+  geo.computeBoundingSphere();
+  const radio = geo.boundingSphere!.radius;
   const m = new THREE.InstancedMesh(geo, mat, n);
   m.frustumCulled = false;
   m.castShadow = false;
@@ -371,9 +374,10 @@ export function lluvia(M: Mundo, R: THREE.Object3D, n: number, geo: THREE.Buffer
   const C = new THREE.Color();
   if (colores) for (let i = 0; i < n; i++) m.setColorAt(i, C.set(colores[i % colores.length]));
   const q = new THREE.Object3D();
-  M.anim.push((s0) => {
+  M.anim.push((s0, cam) => {
     const e = s0 - desde;
     m.visible = e > 0;
+    const alto = tope ? Math.tan(((cam as THREE.PerspectiveCamera).fov * Math.PI) / 360) : 0;
     for (let i = 0; i < n; i++) {
       const vel = v * (0.75 + 0.5 * hh(i, 81));
       const y = ((hh(i, 82) * t[1] - e * vel) % t[1] + t[1]) % t[1];
@@ -381,7 +385,9 @@ export function lluvia(M: Mundo, R: THREE.Object3D, n: number, geo: THREE.Buffer
       // `hueco`: por delante de esa z no caen en el centro (tapaban las caras)
       if (hueco && q.position.z > hueco.z && Math.abs(q.position.x) < hueco.x) q.position.x += (q.position.x < 0 ? -1 : 1) * hueco.x;
       q.rotation.set(e * (2 + 3 * hh(i, 85)) + i, e * (1 + 2 * hh(i, 86)) + i * 2, i);
-      q.scale.setScalar(k * (0.7 + 0.6 * hh(i, 87)));
+      const g = k * (0.7 + 0.6 * hh(i, 87));
+      const ve = tope ? (radio * g) / (q.position.distanceTo(cam.position) * alto) : 0; // parte del alto que ocupa
+      q.scale.setScalar(g * (ve > tope ? 0 : 1));
       q.updateMatrix();
       m.setMatrixAt(i, q.matrix);
     }
@@ -425,7 +431,7 @@ export function torneo(M: Mundo, v: number) {
   // cerezos y pétalos
   [[-13, -12, 7.2], [-15.5, -21, 8.6], [13.2, -13, 7.6], [15.8, -22, 8.8], [-19, -29, 9.4], [20, -30, 9.6], [8.6, -20.5, 6.8], [6.2, -9.5, 5.6], [12.4, -7.8, 6.4]].forEach(([x, z, h], i) => ponerEscultura(R, 'cerezo', x, 0, z, h / 4.9, i * 1.7, { luz: 0.45 }));
   const petalo = new THREE.PlaneGeometry(0.075, 0.055);
-  lluvia(M, R, 240, petalo, new THREE.MeshBasicMaterial({ color: '#ffb9d2', side: THREE.DoubleSide }), [0, 0, -5], [20, 8, 16], 0.7, null);
+  lluvia(M, R, 240, petalo, new THREE.MeshBasicMaterial({ color: '#ffb9d2', side: THREE.DoubleSide }), [0, 0, -5], [20, 8, 16], 0.7, null, 1, -1e9, undefined, 0.05);
   // banderas a los dos lados
   const L: { x: number; z: number; k: number; h?: number }[] = [];
   for (let i = 0; i < 9; i++) for (const q of [-1, 1]) L.push({ x: q * 2.2 + (q < 0 ? -0.82 : 0), z: -3.6 - i * 2.7, k: i * 2 + (q > 0 ? 3 : 0), h: 6.35 });
@@ -466,7 +472,7 @@ export function torneo(M: Mundo, v: number) {
   P.flases = 0.02;
   if (v === 0) {
     const co = ['#e2333c', '#f2c02e', '#3f8fff', '#ffffff', '#38c27a', '#ff7ab0'];
-    lluvia(M, R, 260, new THREE.PlaneGeometry(0.09, 0.06), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), [0, 0, -4], [9, 6.5, 10], 1.6, co, 1, s(300));
+    lluvia(M, R, 260, new THREE.PlaneGeometry(0.09, 0.06), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), [0, 0, -4], [9, 6.5, 10], 1.6, co, 1, s(300), undefined, 0.05);
     // sobres de premio a manta alrededor del campeón (van con el coche)
     const E = new THREE.Group();
     R.add(E);
