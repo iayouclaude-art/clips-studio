@@ -323,12 +323,6 @@
   "segundos": 0.39,
   "web": "https://freesound.org/s/383201/"
  },
- "palmada_2": {
-  "id": 383201,
-  "titulo": "Slap - Cartoony",
-  "segundos": 0.18,
-  "web": "https://freesound.org/s/383201/"
- },
  "choque_cuerpos": {
   "id": 395361,
   "titulo": "Hit 1",
@@ -378,10 +372,10 @@
   "web": "https://freesound.org/s/318088/"
  },
  "camara_1": {
-  "id": 195826,
-  "titulo": "Camera Shutter",
-  "segundos": 0.28,
-  "web": "https://freesound.org/s/195826/"
+  "id": 142906,
+  "titulo": "photo-flash-canon5D.aif",
+  "segundos": 0.37,
+  "web": "https://freesound.org/s/142906/"
  },
  "camara_2": {
   "id": 249321,
@@ -390,10 +384,10 @@
   "web": "https://freesound.org/s/249321/"
  },
  "camara_3": {
-  "id": 151792,
-  "titulo": "Focal TLR 35mm Camera - 1/15sec Shutter (WAV)",
-  "segundos": 0.31,
-  "web": "https://freesound.org/s/151792/"
+  "id": 249321,
+  "titulo": "canon 40D camera shutter.wav",
+  "segundos": 0.22,
+  "web": "https://freesound.org/s/249321/"
  },
  "moneda_gira": {
   "id": 91482,
@@ -402,10 +396,10 @@
   "web": "https://freesound.org/s/91482/"
  },
  "moneda_cae": {
-  "id": 91482,
-  "titulo": "coin that turns on itself wood.wav",
-  "segundos": 0.39,
-  "web": "https://freesound.org/s/91482/"
+  "id": 213979,
+  "titulo": "coin clatter 3.wav",
+  "segundos": 0.91,
+  "web": "https://freesound.org/s/213979/"
  },
  "papel_pasa": {
   "id": 211246,

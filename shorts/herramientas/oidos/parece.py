@@ -11,7 +11,9 @@ FR = {'musica': ['a professional recording of a real orchestra', 'low quality MI
       'efectos': ['people running footsteps', 'people walking footsteps', 'a woman gasping', 'a man gasping', 'a crowd gasping', 'a crowd screaming', 'a crowd laughing',
                   'a crowd talking at a party', 'children playing', 'evil laugh', 'a bus passing by', 'a train arriving at a station', 'subway station ambience',
                   'spray paint can', 'metal smashing', 'glass breaking', 'coins falling', 'keys jingling', 'a clock ticking', 'a door slamming', 'a heavy stone thud',
-                  'a dog whining', 'crickets at night', 'wind', 'water splashing', 'fire crackling', 'a horse galloping', 'a whoosh', 'static noise', 'a glitch']}
+                  'a dog whining', 'crickets at night', 'wind', 'water splashing', 'fire crackling', 'a horse galloping', 'a whoosh', 'static noise', 'a glitch',
+                  'a loud slap', 'a man grunting with effort', 'a man sighing', 'a crowd cheering in a stadium', 'an old typewriter', 'scrubbing with a brush', 'writing with a pencil',
+                  'a bell ringing', 'camera shutters clicking', 'a police siren', 'a phone vibrating', 'typing on a phone keypad', 'a doorbell ding', 'a car horn', 'paper rustling', 'a pillow hit']}
 L = FR.get(sys.argv[1]) or sys.argv[1].split('|')
 x, sr = sf.read(sys.argv[2], always_2d=True)
 assert sr == 48000
