@@ -285,7 +285,7 @@ cada una). Ninguna de estas cinco está en su canal.
 
 | Nº | Historia | Qué hay en YouTube (Shorts) | Datos |
 |---|---|---|---|
-| 36 (hecha: vídeo 14) | **Sumo: las matemáticas los pillaron sin ver un combate** | Nadie en dibujos. 4 Shorts con gráficos o fotos, el mayor con 2.600 visitas | Confirmado |
+| 36 (hecha: vídeo 14) | **Sumo: las matemáticas los pillaron revisando 32.000 combates** | Nadie en dibujos. 4 Shorts con gráficos o fotos, el mayor con 2.600 visitas | Confirmado |
 | 33 | **La silla trampa del rey** | Nadie. Las bromas con sillas llegan a 187 y 76 millones | Confirmado (ver «Nº 33») |
 | 37 | **Palomas que ganaron una carrera en tren bala** | 5 pequeños de las dos últimas semanas (máximo 1.300), uno en este estilo (del 21-12) | Confirmado |
 | 38 | **El árbol de Navidad de la selva (Colombia, 2010)** | 4 o 5 pequeños (máximo 1.900) | Confirmado; pega con Navidad |
