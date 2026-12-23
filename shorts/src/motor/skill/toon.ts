@@ -2573,6 +2573,21 @@ export const fxNube = (p: Pen, t: number, s = 0) => {
   bola(-0.2, -0.36, 0.66, 0); g.fillStyle = "#fff6df"; g.fill();
   g.restore();
 };
+/** [generador] estrella de golpe de cómic (500 x 500): tres estrellas de picos una dentro de otra, con su contorno. Sale de
+ *  golpe, gira un poco y se encoge. Se pone POR DETRÁS de quien recibe (los rayos negros de fxBurst cruzaban las caras) */
+export const fxGolpe = (p: Pen, t: number, s = 0) => {
+  const h = (i: number) => { const v = Math.sin(i * 127.1 + s * 74.7) * 43758.5453; return v - Math.floor(v); };
+  const crece = 1 - (1 - Math.min(1, t / 0.22)) ** 3, q = Math.max(0, (t - 0.5) / 0.5), k = (0.45 + 0.55 * crece) * (1 - q * q);
+  if (k < 0.08) return;
+  const n = 12, a0 = h(99) * 360 + 14 * t;
+  const est = (e: number, d: number): P2[] => Array.from({ length: n * 2 }, (_, i) => {
+    const a = rad(a0 + (i * 180) / n + d), r = (i % 2 ? 128 : 196 + 46 * h(i)) * e * k;
+    return [250 + r * Math.cos(a), 250 + r * Math.sin(a)];
+  });
+  p.poly(est(1, 0), "#ff7a2e", 10);
+  p.poly(est(0.74, 3), "#ffd02e", 0);
+  p.poly(est(0.46, 8), "#fffbe6", 0);
+};
 /** [generador] cascote que salta (128 x 128): trocito de azulejo con contorno, dando vueltas */
 export const fxCascote = (p: Pen, t: number, s = 0) => {
   const h = (k: number) => { const v = Math.sin(s * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };

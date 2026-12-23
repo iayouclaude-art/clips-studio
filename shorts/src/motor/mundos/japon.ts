@@ -362,7 +362,7 @@ function banderas(M: Mundo, R: THREE.Object3D, L: { x: number; z: number; k: num
   });
 }
 /** papelitos (confeti, pétalos o sobres) que caen girando dentro de una caja que se repite */
-export function lluvia(M: Mundo, R: THREE.Object3D, n: number, geo: THREE.BufferGeometry, mat: THREE.Material, c: P3, t: P3, v: number, colores: string[] | null, k = 1, desde = -1e9) {
+export function lluvia(M: Mundo, R: THREE.Object3D, n: number, geo: THREE.BufferGeometry, mat: THREE.Material, c: P3, t: P3, v: number, colores: string[] | null, k = 1, desde = -1e9, hueco?: { z: number; x: number }) {
   const m = new THREE.InstancedMesh(geo, mat, n);
   m.frustumCulled = false;
   m.castShadow = false;
@@ -378,6 +378,8 @@ export function lluvia(M: Mundo, R: THREE.Object3D, n: number, geo: THREE.Buffer
       const vel = v * (0.75 + 0.5 * hh(i, 81));
       const y = ((hh(i, 82) * t[1] - e * vel) % t[1] + t[1]) % t[1];
       q.position.set(c[0] + (hh(i, 83) - 0.5) * t[0] + 0.25 * Math.sin(e * 2.1 + i), c[1] + y, c[2] + (hh(i, 84) - 0.5) * t[2] + 0.2 * Math.cos(e * 1.7 + i * 2));
+      // `hueco`: por delante de esa z no caen en el centro (tapaban las caras)
+      if (hueco && q.position.z > hueco.z && Math.abs(q.position.x) < hueco.x) q.position.x += (q.position.x < 0 ? -1 : 1) * hueco.x;
       q.rotation.set(e * (2 + 3 * hh(i, 85)) + i, e * (1 + 2 * hh(i, 86)) + i * 2, i);
       q.scale.setScalar(k * (0.7 + 0.6 * hh(i, 87)));
       q.updateMatrix();
@@ -476,7 +478,7 @@ export function torneo(M: Mundo, v: number) {
     E.add(Q);
     ponerEscultura(Q, 'sombrillaf', 0, 0, 0, 0.92, 0, { luz: 0.6, propia: 0.1 });
     // flases de los fotógrafos
-    const F = [[-0.62, 341], [0.82, 344], [0.1, 347], [-0.62, 350], [0.82, 352]].map(([x, f]) => ({ h: halo(R, x, 1.52, -9.6, '#ffffff', 2.6, 0), f }));
+    const F = [[-0.62, 341], [0.82, 344], [0.1, 347], [-0.62, 350], [0.82, 352]].map(([x, f]) => ({ h: halo(R, x, 1.62, -9.6, '#ffffff', x === 0.1 ? 1.5 : 1.9, 0), f }));
     M.anim.push((t) => {
       const f = t * FPS;
       E.position.z = cocheEn(f).z;

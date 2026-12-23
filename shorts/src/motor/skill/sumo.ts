@@ -160,29 +160,141 @@ const miembro = (p: Pen, eje: P2[], ws: number[], col: string, light: number, ow
     o.ts?.push(...ts);
     return cont;
   }
-  tintaVisible(p, cont, cont.map(([x, y], i) => !o.cuerpo || ts[i] > (o.corte ?? 0.3) || !caeEn(o.cuerpo, x, y)), ow);
+  tintaVisible(p, cont, cont.map(([x, y], i) => !o.cuerpo || ts[i] > (o.corte ?? 0.3) || !caeEn(o.cuerpo, x, y)), ow, light, o.cuerpo && ((x, y) => caeEn(o.cuerpo!, x, y) && lejos(o.cuerpo!, x, y) > ow * 1.1));
   return cont;
 };
-/** repasa con tinta solo los trozos del contorno que se ven */
-const tintaVisible = (p: Pen, cont: P2[], ve: boolean[], ow: number) => {
+/** distancia de un punto a un contorno cerrado */
+const lejos = (q: P2[], x: number, y: number) => {
+  let m = 1e9;
+  for (let i = 0, j = q.length - 1; i < q.length; j = i++) {
+    const [ax, ay] = q[j];
+    const [dx, dy] = [q[i][0] - ax, q[i][1] - ay];
+    const k = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+    m = Math.min(m, Math.hypot(x - ax - dx * k, y - ay - dy * k));
+  }
+  return m;
+};
+/** raya de tinta de grosor variable (uno por punto) que se afila en las puntas que quedan sueltas sobre la piel, como un
+ *  trazo de pincel (antes acababan en seco, con la punta redonda, y parecían rayas cortadas) */
+type Punta = 0 | 1 | 2;
+const trazo = (p: Pen, q: P2[], gs: number[], a0: Punta, a1: Punta, col: string = INK) => {
+  const d = [0];
+  for (let i = 1; i < q.length; i++) d.push(d[i - 1] + Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]));
+  const L = d[d.length - 1];
+  const s = (x: number, a: Punta) => {
+    if (!a) return 1;
+    const k = clamp(x / Math.min(a === 1 ? 78 : 34, L * (a0 && a1 ? 0.5 : 0.8)), 0, 1);
+    const b = a === 1 ? 0.1 : 0.5;
+    return b + (1 - b) * k * k * (3 - 2 * k);
+  };
+  const A: P2[] = [];
+  const B: P2[] = [];
+  const codos: [number, number, number][] = [];
+  q.forEach(([x, y], i) => {
+    const a = q[Math.max(0, i - 1)];
+    const b = q[Math.min(q.length - 1, i + 1)];
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const w = 0.5 * gs[i] * s(d[i], a0) * s(L - d[i], a1);
+    A.push([x - ((b[1] - a[1]) / l) * w, y + ((b[0] - a[0]) / l) * w]);
+    B.push([x + ((b[1] - a[1]) / l) * w, y - ((b[0] - a[0]) / l) * w]);
+    if ((!i && a0 !== 1) || (i === q.length - 1 && a1 !== 1)) codos.push([x, y, w]);
+    else if (i && i < q.length - 1) {
+      const u = [x - a[0], y - a[1]];
+      const v = [b[0] - x, b[1] - y];
+      if (u[0] * v[0] + u[1] * v[1] < 0.93 * Math.hypot(u[0], u[1]) * Math.hypot(v[0], v[1])) codos.push([x, y, w]); // esquina
+    }
+  });
+  p.poly([...A, ...B.reverse()], col, 0);
+  for (const [x, y, w] of codos) p.dot(x, y, w, col);
+};
+/** raya del cuerpo (pecho, michelín) que se retira afilándose donde pasa un brazo por delante: cortada en seco por el relleno
+ *  del brazo parecía un error */
+const rayaPiel = (p: Pen, q: P2[], g: number, col: string, brazos: P2[][]) => {
+  const ve = q.map(([x, y]) => !brazos.some((b) => caeEn(b, x, y) || lejos(b, x, y) < 13));
   if (ve.every(Boolean)) {
-    p.poly(cont, null, ow);
+    p.stroke(q, g, col);
+    return;
+  }
+  let [a, b, i0] = [0, 0, -1];
+  for (let i = 0; i <= q.length; i++) {
+    if (i < q.length && ve[i]) { if (i0 < 0) i0 = i; }
+    else if (i0 >= 0) { if (i - i0 > b - a) [a, b] = [i0, i]; i0 = -1; }
+  }
+  const s = q.slice(a, b);
+  const l = s.reduce((x, c, i) => (i ? x + Math.hypot(c[0] - s[i - 1][0], c[1] - s[i - 1][1]) : 0), 0);
+  if (s.length > 2 && l > 34) trazo(p, s, s.map(() => g), a ? 1 : 0, b < q.length ? 1 : 0, col);
+};
+/** sombra propia pegada al borde: una tira a lo largo del contorno, más ancha cuanto más da la espalda a la luz. `w(i)` = ancho */
+const sombraBorde = (p: Pen, cont: P2[], ve: boolean[], w: (i: number) => number, light: number, col: string) => {
+  const m = cont.length;
+  let area = 0;
+  for (let i = 0; i < m; i++) area += cont[i][0] * cont[(i + 1) % m][1] - cont[(i + 1) % m][0] * cont[i][1];
+  const sg = area > 0 ? 1 : -1;
+  const [lx, ly] = [Math.cos(light), Math.sin(light)];
+  const den = cont.map(([x, y], i): P2 => {
+    const a = cont[(i + m - 2) % m];
+    const b = cont[(i + 2) % m];
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const [nx, ny] = [(sg * (b[1] - a[1])) / l, (sg * (a[0] - b[0])) / l]; // hacia fuera
+    const k = Math.max(0, -(nx * lx + ny * ly)) * w(i);
+    return [x - nx * k, y - ny * k];
+  });
+  const g = p.g;
+  g.fillStyle = col;
+  g.beginPath();
+  const k0 = ve.findIndex((x, i) => x && !ve[(i + m - 1) % m]);
+  for (let i = 0, run: number[] = []; i <= m; i++) {
+    const j = ((k0 < 0 ? 0 : k0) + i) % m;
+    if (i < m && ve[j]) run.push(j);
+    else {
+      if (run.length > 1) {
+        if (k0 < 0) run.push(run[0]);
+        [...run.map((x) => cont[x]), ...run.slice().reverse().map((x) => den[x])].forEach(([x0, y0], q) => { const [x, y] = p.P(x0, y0); if (q) g.lineTo(x, y); else g.moveTo(x, y); });
+        g.closePath();
+      }
+      run = [];
+    }
+  }
+  g.fill('nonzero');
+};
+/** grosor de la tinta en cada punto de un contorno, como inkRing: más gruesa en el lado de la sombra */
+const gruesos = (cont: P2[], ow: number, light: number) => {
+  const m = cont.length;
+  let area = 0;
+  for (let i = 0; i < m; i++) area += cont[i][0] * cont[(i + 1) % m][1] - cont[(i + 1) % m][0] * cont[i][1];
+  const sg = area > 0 ? 1 : -1;
+  const th = thickAngle(light);
+  return cont.map((_, i) => {
+    const a = cont[(i + m - 2) % m];
+    const b = cont[(i + 2) % m];
+    return ow * (1 + 0.36 * Math.cos(Math.atan2(sg * (a[0] - b[0]), sg * (b[1] - a[1])) - th));
+  });
+};
+/** repasa con tinta solo los trozos del contorno que se ven. `suelta`: ¿esa punta acaba en medio de la piel? */
+const tintaVisible = (p: Pen, cont: P2[], ve: boolean[], ow: number, light: number, suelta?: (x: number, y: number) => Punta | boolean) => {
+  const gs = gruesos(cont, ow, light);
+  if (ve.every(Boolean)) {
+    trazo(p, [...cont, cont[0]], [...gs, gs[0]], 0, 0);
     return;
   }
   const m = cont.length;
   const k0 = ve.findIndex((x, i) => x && !ve[(i + m - 1) % m]);
   if (k0 < 0) return;
   let run: P2[] = [];
+  let g: number[] = [];
   let largo = 0;
   for (let i = 0; i <= m; i++) {
     const j = (k0 + i) % m;
     if (i < m && ve[j]) {
       if (run.length) largo += Math.hypot(cont[j][0] - run[run.length - 1][0], cont[j][1] - run[run.length - 1][1]);
       run.push(cont[j]);
+      g.push(gs[j]);
     } else {
-      // los trocitos sueltos (menos de dos gruesos de tinta) son restos, no contorno
-      if (run.length > 1 && largo > ow * 2) p.stroke(run, ow);
+      // los trocitos con una punta suelta en la piel son restos, no contorno (parecían bigotes junto a la mano)
+      const [a0, a1] = run.length > 1 ? [Number(suelta?.(...run[0]) ?? 0) as Punta, Number(suelta?.(...run[run.length - 1]) ?? 0) as Punta] : [0 as Punta, 0 as Punta];
+      if (run.length > 1 && largo > (a0 === 1 || a1 === 1 ? 84 : suelta ? ow * 0.6 : ow * 2)) trazo(p, run, g, a0, a1);
       run = [];
+      g = [];
       largo = 0;
     }
   }
@@ -205,17 +317,182 @@ const doblado = (p: Pen, S: P2, E: P2, H: P2, ws: number[], col: string, light: 
       return Math.hypot(x - a, y - b) < w * 0.955;
     });
   const cerca = (k: 'a' | 'b', u: number) => (k === 'a' ? u > 0.5 : u < 0.5); // lado de la articulación
+  // la tapa redonda de la articulación solo se repasa por fuera del codo: por dentro dejaba un bulto de tinta con escalón
+  const dir = (a: P2, b: P2): P2 => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+  const [da, db] = [dir(S, E), dir(E, H)];
+  const tapaDentro = (k: 'a' | 'b', i: number, x: number, y: number) => {
+    const m = T[k].cont.length;
+    const n = (m - 38) / 2;
+    if (k === 'a' ? i < n || i > n + 18 : i < 2 * n + 19) return false;
+    return (x - E[0]) * da[0] + (y - E[1]) * da[1] < -1 || (x - E[0]) * db[0] + (y - E[1]) * db[1] > 1;
+  };
   for (const k of [deb, enc] as const) {
     const q = T[k];
     const otro = T[k === 'a' ? 'b' : 'a'];
     tintaVisible(p, q.cont, q.cont.map(([x, y], i) => {
+      if (tapaDentro(k, i, x, y)) return false;
       if (k === 'a' && o.cuerpo && q.ts[i] <= (o.corte ?? 0.3) * 2 && caeEn(o.cuerpo, x, y)) return false;
       // lo que tapa la mano no se repasa (asomaban rayitas sueltas por debajo de la palma)
       if (o.tapa && Math.hypot(x - H[0], y - H[1]) < o.tapa) return false;
       if (k === deb || cerca(k, q.ts[i])) return !dentro(otro, x, y);
       return true;
-    }), ow);
+    }), ow, light, (x, y) => ((!!o.cuerpo && caeEn(o.cuerpo, x, y) && lejos(o.cuerpo, x, y) > ow * 1.1) || caeEn(otro.cont, x, y)) && lejos(otro.cont, x, y) > ow * 1.1);
   }
+};
+const rgba = (hex: string, a: number) => { const v = parseInt(hex.slice(1), 16); return `rgba(${v >> 16},${(v >> 8) & 255},${v & 255},${a})`; };
+/** punto donde se cruzan dos segmentos (null si no se tocan) */
+const cruce = (a: P2, b: P2, c: P2, d: P2): P2 | null => {
+  const [rx, ry, sx, sy] = [b[0] - a[0], b[1] - a[1], d[0] - c[0], d[1] - c[1]];
+  const k = rx * sy - ry * sx;
+  if (Math.abs(k) < 1e-9) return null;
+  const t = ((c[0] - a[0]) * sy - (c[1] - a[1]) * sx) / k;
+  const u = ((c[0] - a[0]) * ry - (c[1] - a[1]) * rx) / k;
+  return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? [a[0] + rx * t, a[1] + ry * t] : null;
+};
+interface FormaBrazo { cont: P2[]; ts: number[]; eje: P2[]; T: number[]; ancho: (t: number) => number; X?: P2; kX: number; cosb: number; cruza: boolean; interior: (i: number) => boolean; ax: number; ay: number; la: number }
+const uni = (a: P2, b: P2) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l, l]; };
+/** contorno y eje de un brazo, sin dibujarlo */
+const formaBrazo = (S: P2, E: P2, H: P2, ws: number[]): FormaBrazo => {
+  const [ax, ay, la] = uni(S, E);
+  const [bx, by, lb] = uni(E, H);
+  const cosb = ax * bx + ay * by;
+  const k0 = clamp((cosb + 0.15) / 0.85, 0, 1);
+  const abre = k0 * k0 * (3 - 2 * k0);
+  const A: P2 = [E[0] - ax * la * (0.07 + 0.38 * abre), E[1] - ay * la * (0.07 + 0.38 * abre)];
+  const B: P2 = [E[0] + bx * lb * (0.07 + 0.43 * abre), E[1] + by * lb * (0.07 + 0.43 * abre)];
+  const eje: P2[] = [];
+  for (let i = 0; i < 16; i++) eje.push([S[0] + ((A[0] - S[0]) * i) / 16, S[1] + ((A[1] - S[1]) * i) / 16]);
+  for (let i = 0; i <= 18; i++) {
+    const t = i / 18;
+    const s = 1 - t;
+    eje.push([s * s * A[0] + 2 * s * t * E[0] + t * t * B[0], s * s * A[1] + 2 * s * t * E[1] + t * t * B[1]]);
+  }
+  for (let i = 1; i <= 16; i++) eje.push([B[0] + ((H[0] - B[0]) * i) / 16, B[1] + ((H[1] - B[1]) * i) / 16]);
+  const n = eje.length;
+  const d = [0];
+  for (let i = 1; i < n; i++) d.push(d[i - 1] + Math.hypot(eje[i][0] - eje[i - 1][0], eje[i][1] - eje[i - 1][1]));
+  const T = d.map((x) => x / d[n - 1]);
+  const ancho = (t: number) => {
+    const v = t * (ws.length - 1);
+    const k = Math.min(ws.length - 2, Math.floor(v));
+    const f = v - k;
+    return ws[k] + (ws[k + 1] - ws[k]) * f * f * (3 - 2 * f);
+  };
+  const an = (i: number) => uni(eje[Math.max(0, i - 1)], eje[Math.min(n - 1, i + 1)]);
+  type Lado = { q: P2[]; ts: number[]; X?: P2 };
+  const lado = (sg: 1 | -1): Lado => ({ q: eje.map(([x, y], i) => { const [dx, dy] = an(i); const g = ancho(T[i]); return [x + sg * dy * g, y - sg * dx * g] as P2; }), ts: T.slice() });
+  // por dentro del codo las dos paralelas se cruzan: se corta el lazo y queda la esquina
+  const sinLazo = (l: Lado): Lado => {
+    const { q, ts } = l;
+    for (let i = 0; i < q.length - 2; i++)
+      for (let j = q.length - 2; j > i + 1; j--) {
+        const X = cruce(q[i], q[i + 1], q[j], q[j + 1]);
+        if (X) return { q: [...q.slice(0, i + 1), X, ...q.slice(j + 1)], ts: [...ts.slice(0, i + 1), (ts[i] + ts[j + 1]) / 2, ...ts.slice(j + 1)], X };
+      }
+    return l;
+  };
+  const dentroSg = ax * by - ay * bx > 0 ? -1 : 1;
+  const L1 = dentroSg > 0 ? sinLazo(lado(1)) : lado(1);
+  const L2 = dentroSg < 0 ? sinLazo(lado(-1)) : lado(-1);
+  const cont: P2[] = [...L1.q];
+  const ts = [...L1.ts];
+  const tapa = (i: number, sg: 1 | -1) => {
+    const [dx, dy] = an(i);
+    for (let j = 1; j < 16; j++) {
+      const a = (Math.PI * j) / 16;
+      const c = Math.cos(a) * ancho(T[i]);
+      const s = Math.sin(a) * ancho(T[i]);
+      cont.push([eje[i][0] + sg * (dy * c + dx * s), eje[i][1] + sg * (-dx * c + dy * s)]);
+      ts.push(T[i]);
+    }
+  };
+  tapa(n - 1, 1);
+  cont.push(...L2.q.slice().reverse());
+  ts.push(...L2.ts.slice().reverse());
+  tapa(0, -1);
+  const X = L1.X ?? L2.X;
+  const n1 = L1.q.length;
+  return {
+    cont, ts, eje, T, ancho, X, cosb, cruza: !!X, ax, ay, la,
+    kX: X ? (L1.X ? L1 : L2).ts[(L1.X ? L1 : L2).q.indexOf(X)] : 0,
+    interior: (i) => (dentroSg > 0 ? i < n1 : i >= n1 + 15 && i < n1 + 15 + L2.q.length),
+  };
+};
+/** Brazo gordo de una sola pieza: hombro, codo y muñeca con un único contorno. Casi recto, el codo es una curva; cuanto más se
+ *  dobla más se cierra, y por dentro queda la esquina limpia con su pliegue. Nace del cuerpo sin raya, la sombra entra poco a
+ *  poco y deja su propia sombra en la barriga. `sobre`: los cuerpos en los que cae esa sombra */
+const brazoGordo = (p: Pen, S: P2, E: P2, H: P2, ws: number[], col: string, light: number, ow: number, o: { cuerpo?: P2[]; corte?: number; tapa?: number; sombra?: string; cara?: boolean; sobre?: P2[][] } = {}) => {
+  const f = formaBrazo(S, E, H, ws);
+  const { cont, ts, eje, T, ancho, X, kX, cosb, interior, ax, ay, la } = f;
+  const g = p.g;
+  const cu = o.cuerpo;
+  const corte = o.corte ?? 0.3;
+  const degrada = (c: string, al: number) => {
+    const [x0, y0] = p.P(S[0] + ax * la * 0.35, S[1] + ay * la * 0.35);
+    const [x1, y1] = p.P(E[0], E[1]);
+    const gr = g.createLinearGradient(x0, y0, x1, y1);
+    gr.addColorStop(0, rgba(c, 0));
+    gr.addColorStop(1, rgba(c, al));
+    return gr;
+  };
+  // sombra que deja en la barriga (y en la faja), al lado contrario de la luz
+  const sobre = o.sobre ?? (cu ? [cu] : []);
+  if (sobre.length) {
+    const camino = (q: P2[], dx = 0, dy = 0) => {
+      q.forEach(([x0, y0], i) => { const [x, y] = p.P(x0, y0); if (i) g.lineTo(x + dx, y + dy); else g.moveTo(x + dx, y + dy); });
+      g.closePath();
+    };
+    g.save();
+    g.beginPath();
+    for (const q of sobre) camino(q);
+    g.clip('nonzero');
+    for (const d of [13, 21, 30]) {
+      g.beginPath();
+      camino(cont, -Math.cos(light) * d, -Math.sin(light) * d);
+      g.fillStyle = degrada('#3a2458', 0.1);
+      g.fill();
+    }
+    g.restore();
+  }
+  p.poly(cont, col, 0);
+  const enB = (x: number, y: number) => eje.some(([a, b], i) => T[i] > 0.52 && Math.hypot(x - a, y - b) < ancho(T[i]) * 0.95);
+  const cerrado = cosb < 0.2 && !f.cruza; // tan doblado que ni se cruzan: el antebrazo tapa la raya de dentro del brazo
+  const enCu = cu ? cont.map(([x, y]) => caeEn(cu, x, y)) : [];
+  const deCu = cu ? cont.map(([x, y], i) => (ts[i] <= corte && enCu[i] ? lejos(cu, x, y) : 99)) : [];
+  // codo doblado delante de la barriga: por dentro solo se dibuja la raya del antebrazo (con las dos salía una punta de flecha)
+  const aX = X && cu && caeEn(cu, X[0], X[1]) ? lejos(cu, X[0], X[1]) : 0;
+  const plegado = !!X && cosb < 0.5 && aX > ow;
+  const tapado = cont.map(([x, y], i) => (plegado && interior(i) && ts[i] < kX) || (cerrado && ts[i] < 0.5 && enB(x, y)));
+  // sombra propia en cuatro pasos, entrando desde el hombro
+  const som = o.sombra ?? mul(col, shSkin(col));
+  p.clip(cont, () => {
+    for (const [q, al] of [[8, 0.2], [16, 0.22], [25, 0.26], [35, 0.32]] as P2[])
+      sombraBorde(p, cont, tapado.map((x) => !x), (i) => { const k = cu ? clamp((ts[i] - 0.1) / 0.42, 0, 1) : 1; return q * k * k * (3 - 2 * k); }, light, rgba(som, al));
+  });
+  tintaVisible(p, cont, cont.map(([x, y], i) => {
+    if (tapado[i]) return false;
+    // la esquina cae casi en la raya del cuerpo: la del antebrazo acaba ahí (asomaba un muñón con la punta redonda)
+    if (plegado && aX < 32 && interior(i) && caeEn(cu!, x, y) && Math.hypot(x - X![0], y - X![1]) < 70) return false;
+    if (cu && ts[i] <= corte && enCu[i] && deCu[i] > 2.5) return false;
+    return !(o.tapa && Math.hypot(x - H[0], y - H[1]) < o.tapa);
+  }), ow, light, (x, y) => {
+    if (o.tapa && Math.hypot(x - H[0], y - H[1]) < o.tapa + 18) return 0; // sigue por debajo de la mano
+    if (!cu) return 0;
+    const l = lejos(cu, x, y);
+    return l < ow * 1.1 ? 2 : caeEn(cu, x, y) ? 1 : 0;
+  });
+  if (cu) {
+    // el relleno del brazo se comía media raya del cuerpo donde van juntas: se repasa el trozo del hombro
+    const cerca = o.cara ? 62 : 105;
+    tintaVisible(p, cu, cu.map(([x, y]) => Math.hypot(x - S[0], y - S[1]) < cerca && (!caeEn(cont, x, y) || lejos(cont, x, y) < 2.5)), ow, light, () => 2);
+  }
+  // pliegue del codo
+  if (X && cosb < 0.5 && !plegado) {
+    const [ex, ey, l] = uni(X, E);
+    const q = Math.min(20, l * 0.4) * clamp((0.5 - cosb) / 0.4, 0, 1);
+    if (q > 5 && Math.hypot(X[0] - H[0], X[1] - H[1]) > 62) pincel(p, [X, [X[0] + ex * q * 0.5, X[1] + ey * q * 0.5], [X[0] + ex * q, X[1] + ey * q]], ow * 0.8, ow * 0.12, INK);
+  }
+  return f;
 };
 /** codo de un brazo de dos tramos iguales que va de S a H */
 const codoDe = (S: P2, H: P2, L: number, lado: number): P2 => {
@@ -262,12 +539,18 @@ const mano = (p: Pen, H: P2, dir: number, tipo: Mano, col: string, light: number
     p.arc(H[0], H[1], r * 0.98, r * 0.92, (dir * 180) / Math.PI + 120, (dir * 180) / Math.PI + 240, ow * 0.9);
     return;
   }
-  if (tipo === 'dedo') p.line([c(10, -lado * r * 0.3), c(r * 1.95, -lado * r * 0.34)], col, r * 0.5);
-  const f = ellPts(H[0], H[1], r * 1.04, r * 0.98);
+  // puño: los dedos doblados son tres rayas que nacen en el borde de fuera y se afilan; el pulgar cruza por encima
+  const dedo = tipo === 'dedo';
+  if (dedo) p.line([c(8, lado * r * 0.2), c(r * 2.02, lado * r * 0.16)], col, r * 0.52);
+  const f = cerrada([c(-r * 0.98, 0), c(-r * 0.72, -r * 0.76), c(r * 0.08, -r * 0.99), c(r * 0.8, -r * 0.74), c(r * 1.06, 0), c(r * 0.8, r * 0.74), c(r * 0.08, r * 0.99), c(-r * 0.72, r * 0.76)], 6);
   p.gradFill(f, col, mul(col, shSkin(col)), light, 0.4);
   p.poly(f, null, ow);
-  for (const k of [-0.42, 0.02, 0.44]) p.stroke([c(r * 0.42, k * r), c(r * 0.92, k * r * 0.96)], ow * 0.55);
-  p.stroke([c(-r * 0.1, lado * r * 0.62), c(r * 0.42, lado * r * 0.5), c(r * 0.5, lado * r * 0.12)], ow * 0.6);
+  for (const k of dedo ? [-0.6, -0.14] : [-0.6, -0.16, 0.28]) {
+    const s = lado * r * k;
+    const e = r * 1.04 * Math.sqrt(1 - k * k * 0.92);
+    pincel(p, [c(e, s), c((e + r * 0.26) / 2, s * 0.97), c(r * 0.22, s * 0.88)], ow * 0.66, ow * 0.2, INK);
+  }
+  if (r > 20) p.band([c(-r * 0.5, lado * r * 0.6), c(-r * 0.04, lado * r * 0.66), c(r * 0.36, lado * r * 0.52)], col, r * 0.36, ow * 0.5, 'round');
 };
 /** pie gordo visto de frente, apoyado en y: empeine alto, talón corto y los dedos hacia fuera (lado = -1 | 1) */
 const pie = (p: Pen, x: number, y: number, lado: number, col: string, light: number, ow: number, k = 1, giro = 0) => {
@@ -436,7 +719,7 @@ const gala = (p: Pen, S: Sumo, cx: number, yb: number, a: number, u: number, lig
 };
 
 /** objetos que llevan en la mano */
-const objetoS = (p: Pen, tipo: NonNullable<OpcSumo['objeto']>, H: P2, u: number, ow: number, t: number, lado: number, light: number) => {
+const objetoS = (p: Pen, tipo: NonNullable<OpcSumo['objeto']>, H: P2, u: number, ow: number, t: number, lado: number, light: number, col = '#5c74f0') => {
   const [x, y] = H;
   if (tipo === 'disco_blanco' || tipo === 'disco_negro') {
     const b = tipo === 'disco_blanco';
@@ -445,9 +728,15 @@ const objetoS = (p: Pen, tipo: NonNullable<OpcSumo['objeto']>, H: P2, u: number,
     p.poly(d, null, ow);
     p.arc(x, y - 40, 47, 47, 0, 360, 2.2 * u, b ? '#d9d2e4' : '#4b4458');
   } else if (tipo === 'movil') {
-    // móvil de tapa, diminuto en esas manos; la pantalla mira al que escribe
-    p.poly(rotPts([[x - 20, y - 86], [x + 20, y - 86], [x + 20, y - 26], [x - 20, y - 26]], rad(4 * lado), x, y - 26), '#e2e6ee', ow * 0.8);
-    p.poly([[x - 20, y - 26], [x + 20, y - 26], [x + 22, y + 26], [x - 22, y + 26]], '#c9cedb', ow * 0.8);
+    // móvil de tapa del color de su faja, diminuto en esas manos; la pantalla mira al que escribe
+    const osc = shade(col, 0.7);
+    const R = (q: P2[]) => rotPts(q, rad(3 * lado), x, y - 22);
+    p.poly(R([[x - 30, y - 112], [x - 24, y - 120], [x + 24, y - 120], [x + 30, y - 112], [x + 30, y - 24], [x - 30, y - 24]]), col, ow * 0.8);
+    p.poly(R([[x - 21, y - 109], [x + 21, y - 109], [x + 21, y - 40], [x - 21, y - 40]]), '#d9f1ff', ow * 0.42);
+    for (const [k, w] of [[0, 28], [1, 20], [2, 25]] as P2[]) p.stroke(R([[x - 14, y - 97 + k * 15], [x - 14 + w, y - 97 + k * 15]]), 2.2 * u, '#5b7fc4');
+    p.poly([[x - 30, y - 24], [x + 30, y - 24], [x + 32, y + 40], [x + 24, y + 48], [x - 24, y + 48], [x - 32, y + 40]], col, ow * 0.8);
+    p.stroke([[x - 27, y - 22], [x + 27, y - 22]], 3 * u, osc);
+    for (let i = 0; i < 9; i++) p.dot(x + ((i % 3) - 1) * 17, y - 5 + Math.floor(i / 3) * 16, 5.4, '#eef2ff');
   } else if (tipo === 'cepillo') {
     p.band([[x - 8 * lado, y + 46], [x + 24 * lado, y - 150]], '#c98a4a', 7 * u, 2 * u, 'round');
     const q = rotPts([[x + 24 * lado - 40, y - 180], [x + 24 * lado + 40, y - 180], [x + 24 * lado + 40, y - 146], [x + 24 * lado - 40, y - 146]], rad(10 * lado), x + 24 * lado, y - 160);
@@ -537,37 +826,91 @@ export function luchadorFrente(p: Pen, S: Sumo, o: OpcSumo) {
   const lado = (s: number): P2[] => [[cx + s * 62, y(-0.035)], [cx + s * 150, y(0.02)], [cx + s * 193, y(0.16)], [cx + s * (0.88 * a), y(0.38)], [cx + s * a, y(0.64)], [cx + s * 0.95 * a, y(0.82)], [cx + s * 0.62 * a, y(0.965)]];
   const cuerpo = cerrada([...lado(1), [cx, y(1)], ...lado(-1).reverse()], 8);
   const brazos: { S: P2; H: P2; s: -1 | 1; b: BrazoS }[] = [];
+  /** hombro: el brazo que baja nace tangente a la línea del cuerpo (si no, quedaba un escalón junto al cuello) */
+  const hombro = (s: -1 | 1, H: P2, codo: number): P2 => {
+    const S0: P2 = [cx + s * 156, y(0.115)];
+    let q = S0;
+    for (let it = 0; it < 4; it++) {
+      const E = codoDe(q, H, 138, codo);
+      const l = Math.hypot(E[0] - q[0], E[1] - q[1]) || 1;
+      const [ex, ey] = [((E[0] - q[0]) / l) * s, (E[1] - q[1]) / l]; // hacia fuera y hacia abajo
+      // brazo en alto: el hombro no se mueve (ahí sí hay esquina con el cuello)
+      const alza = clamp((0.12 - ey - (ex < 0 ? 0.35 : 0)) / 0.4, 0, 1);
+      const w = 1 - alza * alza * (3 - 2 * alza);
+      if (!w) return S0;
+      const fi = clamp(Math.atan2(ey, ex), rad(24), rad(74)); // la normal del brazo, contada desde arriba hacia fuera
+      const N: P2 = [s * Math.sin(fi), -Math.cos(fi)];
+      let T0: P2 = S0;
+      let m = -1e9;
+      for (const c of cuerpo) {
+        if ((c[0] - cx) * s < 70 || c[1] > y(0.21)) continue;
+        const v = c[0] * N[0] + c[1] * N[1];
+        if (v > m) [m, T0] = [v, c];
+      }
+      q = [S0[0] + clamp(T0[0] - N[0] * 56 - S0[0], -60, 60) * w, S0[1] + clamp(T0[1] - N[1] * 56 - S0[1], -60, 60) * w];
+    }
+    return q;
+  };
   for (const s of [-1, 1] as const) {
     const b = (s < 0 ? o.l : o.r) ?? (v ? { x: cx + s * (330 - 10 * Math.sin(t * 17 + s)), y: hom - 60 + 26 * Math.sin(t * 13 + s * 2), mano: 'abierta' as Mano, codo: -1 } : { x: cx + s * (292 + 3 * Math.sin(t * 2.1 + s)), y: y(0.74), codo: 1 });
-    brazos.push({ S: [cx + s * 156, y(0.115)], H: [b.x, b.y], s, b });
+    brazos.push({ S: b.capa === 'atras' ? [cx + s * 156, y(0.115)] : hombro(s, [b.x, b.y], (b.codo ?? 1) * s), H: [b.x, b.y], s, b });
   }
+  /** el móvil entre las dos manos y los dos pulgares tecleando por turnos */
+  const teclea = () => {
+    const [I, D] = [brazos[0].H, brazos[1].H];
+    const x = (I[0] + D[0]) / 2;
+    const yy = (I[1] + D[1]) / 2 - 12;
+    objetoS(p, 'movil', [x, yy], u, ow, t, 1, light, mix(S.faja, '#ffffff', 0.22));
+    for (const s of [-1, 1]) {
+      const h = s < 0 ? I : D;
+      const k = Math.max(0, Math.sin(t * 17 + (s > 0 ? Math.PI : 0)));
+      p.line([[h[0] - s * 16, h[1] - 17 - 2 * k], [x + s * 15, yy + 11 - 9 * k]], skin, 22);
+    }
+  };
+  const ANCHOS = [56, 59, 50, 41, 33];
+  // el hombro de un brazo que pasa por delante de la cara se comía la raya de la barbilla: se repasa donde solo la tapa el hombro
+  let mandibula: P2[] = [];
+  const barbilla = (b: FormaBrazo) => {
+    const ej = b.eje.map(([x, y]) => p.P(x, y));
+    const tapa = (x: number, y: number, a: number, z: number) => ej.some(([i, j], n) => b.T[n] >= a && b.T[n] <= z && Math.hypot(x - i, y - j) < b.ancho(b.T[n]) + 5);
+    const giro = p.rot;
+    p.rot = null;
+    tintaVisible(p, mandibula, mandibula.map(([x, y]) => x > -900 && tapa(x, y, 0, 0.4) && !tapa(x, y, 0.5, 1)), ow, light);
+    p.rot = giro;
+  };
   const pinta = (q: (typeof brazos)[number]) => {
     const E = codoDe(q.S, q.H, 138, (q.b.codo ?? 1) * q.s);
-    const oB = q.b.capa === 'atras' ? {} : { cuerpo, corte: q.b.capa === 'cara' ? 0.2 : 0.34 };
-    if (cierra(q.S, E, q.H)) doblado(p, q.S, E, q.H, [56, 59, 50, 41, 33], skin, light, ow, { ...oB, tapa: 35 * (q.b.k ?? 1) * 1.12 });
-    else miembro(p, ejeBrazo(q.S, E, q.H), [56, 59, 50, 41, 33], skin, light, ow, oB);
+    const oB = q.b.capa === 'atras' ? {} : { cuerpo, corte: q.b.capa === 'cara' ? 0.2 : 0.34, cara: q.b.capa === 'cara' };
+    const forma = brazoGordo(p, q.S, E, q.H, ANCHOS, skin, light, ow, { ...oB, tapa: 35 * (q.b.k ?? 1) * (q.b.mano === 'palma' || q.b.mano === 'abierta' ? 0.96 : 0.8) });
+    if (q.b.capa === 'cara') barbilla(forma);
     const dir = Math.atan2(q.H[1] - E[1], q.H[0] - E[0]);
     const lleva = o.objeto && (o.objeto === 'sobres' ? true : o.objetoEn === 'dos' ? q.s > 0 : (o.objetoEn ?? 'r') === (q.s > 0 ? 'r' : 'l'));
+    if (lleva && o.objeto === 'movil' && o.objetoEn === 'dos') {
+      mano(p, q.H, q.b.dir == null ? dir : rad(q.b.dir), 'puno', skin, light, ow * 0.9, q.s, 35 * (q.b.k ?? 1));
+      return teclea();
+    }
     const atras = lleva && (o.objeto === 'cepillo' || o.objeto === 'abanico' || o.objeto === 'lapiz' || o.objeto === 'movil' || o.objeto === 'sobres');
+    const colMovil = mix(S.faja, '#ffffff', 0.22);
     const M: P2 = o.objetoEn === 'dos' && o.objeto !== 'sobres' ? [(brazos[0].H[0] + brazos[1].H[0]) / 2, q.H[1]] : q.H;
-    if (atras) objetoS(p, o.objeto!, M, u, ow, t, q.s, light);
-    if (lleva && !atras) objetoS(p, o.objeto!, M, u, ow, t, q.s, light);
+    if (atras) objetoS(p, o.objeto!, M, u, ow, t, q.s, light, colMovil);
+    if (lleva && !atras) objetoS(p, o.objeto!, M, u, ow, t, q.s, light, colMovil);
     mano(p, q.H, q.b.dir == null ? dir : rad(q.b.dir), q.b.mano ?? 'puno', skin, light, ow * 0.9, q.s, 35 * (q.b.k ?? 1));
   };
   for (const q of brazos) if (q.b.capa === 'atras') pinta(q);
   p.shadedFill(cuerpo, skin, mul(skin, shSkin(skin)), light, 250, 0.4, 0.98, 1.3);
+  canto(p, cuerpo, skin, light, u);
   p.clip(cuerpo, () => {
     // pecho, ombligo y pliegues
     const t0 = mix(INK, skin, 0.12);
     const fx = facing * 16;
+    const delante = brazos.filter((q) => q.b.capa !== 'atras').map((q) => formaBrazo(q.S, codoDe(q.S, q.H, 138, (q.b.codo ?? 1) * q.s), q.H, ANCHOS).cont);
     for (const s of [-1, 1]) {
-      p.stroke(curve([cx + fx + s * 12, y(0.3)], [cx + fx + s * 92, y(0.415)], [cx + fx + s * 168, y(0.27)], 14), 3 * u, t0);
-      p.stroke(curve([cx + s * 0.97 * a, y(0.5)], [cx + s * 0.8 * a, y(0.535)], [cx + s * 0.7 * a, y(0.5)], 8), 2.5 * u, t0);
+      rayaPiel(p, curve([cx + fx + s * 12, y(0.3)], [cx + fx + s * 92, y(0.415)], [cx + fx + s * 168, y(0.27)], 22), 3 * u, t0, delante);
+      rayaPiel(p, curve([cx + s * 0.97 * a, y(0.5)], [cx + s * 0.8 * a, y(0.535)], [cx + s * 0.7 * a, y(0.5)], 14), 2.5 * u, t0, delante);
     }
     p.stroke(curve([cx + fx - 9, y(0.6)], [cx + fx, y(0.625)], [cx + fx + 9, y(0.6)], 6), 3 * u, t0);
     p.stroke(curve([cx + fx - 42, y(0.665)], [cx + fx, y(0.69)], [cx + fx + 42, y(0.665)], 8), 1.9 * u, mix(INK, skin, 0.4));
   });
-  canto(p, cuerpo, skin, light, u);
   p.inkRing(cuerpo, ow, thick);
   if (S.gala) gala(p, S, cx, y(0.79), a, u, light, t);
   else faja(p, S, cx, y(0.835), a, u, light, t, cuerpo);
@@ -581,6 +924,7 @@ export function luchadorFrente(p: Pen, S: Sumo, o: OpcSumo) {
   const qy = cad + (chin - cad) * c;
   p.rot = Ah ? [rad(Ah), cx, chin, qx - cx, qy - chin] : null;
   cabeza(p, S, cx + facing * 10, chin - H.b, o, H, light);
+  mandibula = blobPts(cx + facing * 10, chin - H.b, H).map(([x, y]) => (y > chin - 1.05 * H.b ? p.P(x, y) : [-999, -999]));
   p.rot = A ? [rad(A), cx, cad] : null;
   for (const q of brazos) if (q.b.capa === 'cara') pinta(q);
   p.rot = null;
@@ -677,10 +1021,10 @@ export function parejaSumo(p: Pen, A: Sumo, B: Sumo, o: OpcPareja) {
       p.band([[x, y(790 + i * 3)], [x + v * 0.4, y(838 + i * 2)], [x + v, y(886)]], i % 2 ? fl : shade(fl, 0.84), 4.4 * u, 1.3 * u, 'round');
     }
   };
-  const brazo = (c: C, S: P2, H: P2, codo: number, atras = false) => {
+  const brazo = (c: C, S: P2, H: P2, codo: number, corte: number, atras = false) => {
     const E = codoDe(S, H, 168, codo);
     const col = atras ? mul(c.skin, [0.86, 0.83, 0.93]) : c.skin;
-    miembro(p, ejeBrazo(S, E, H), [62, 64, 54, 45, 36], col, light, ow, { cuerpo: c.cuerpo, corte: 0.3 });
+    brazoGordo(p, S, E, H, [62, 64, 54, 45, 36], col, light, ow, { cuerpo: c.cuerpo, corte, tapa: 30, sobre: [R.cuerpo, L.cuerpo] });
     mano(p, H, Math.atan2(H[1] - E[1], H[0] - E[0]), 'puno', col, light, ow * 0.9, c.s * codo, 38);
   };
   const cajas: [number, number, number, number][] = [];
@@ -700,8 +1044,8 @@ export function parejaSumo(p: Pen, A: Sumo, B: Sumo, o: OpcPareja) {
   pierna(L, false);
   tronco(L);
   // el brazo de la izquierda pasa por debajo y agarra la faja; el de la derecha abraza por encima la espalda del otro
-  brazo(L, [L.X(166), L.hom[1] + 62], [R.X(214), 716 + R.sube], 1);
-  brazo(R, [R.X(150), R.hom[1] + 34], [L.X(266), 566 + L.sube], -1);
+  brazo(L, [L.X(166), L.hom[1] + 62], [R.X(214), 716 + R.sube], 1, 0.08);
+  brazo(R, [R.X(150), R.hom[1] + 34], [L.X(266), 566 + L.sube], -1, 0.13);
   // cabezas: la del que está detrás primero, y las dos se aprietan
   const yb = 330 + 4 * Math.sin(t * 2.2);
   cab(R, o.b, R.X(110) + tie(5), yb + R.sube + 4, 7 + 1.6 * Math.sin(t * 2.9));
@@ -779,31 +1123,33 @@ export function espaldaSumo(p: Pen, S: Sumo, o: { light?: number; reloj?: number
   const tor = (s: number): P2[] => [[cx + s * 66, 392], [cx + s * 150, 410], [cx + s * 214, 452], [cx + s * 236, 560], [cx + s * 262, 700], [cx + s * 286, 830], [cx + s * 280, 1010]];
   const q = cerrada([...tor(1), ...tor(-1).reverse()], 8);
   p.shadedFill(q, skin, mul(skin, shSkin(skin)), light, 330, 0.4, 0.98, 1.3);
+  const colgando = [-1, 1].map((s) => formaBrazo([cx + s * 178, 498], [cx + s * 300, 700], [cx + s * 312, 985], [80, 84, 68, 60, 54]).cont);
   p.clip(q, () => {
     const t0 = mix(INK, skin, 0.15);
     p.stroke(curve([cx, 480], [cx + 6, 640], [cx, 880], 14), 2.8 * u, mix(INK, skin, 0.3));
     for (const s of [-1, 1]) {
-      p.stroke(curve([cx + s * 62, 520], [cx + s * 150, 560], [cx + s * 158, 660], 12), 3 * u, t0);
+      rayaPiel(p, curve([cx + s * 62, 520], [cx + s * 150, 560], [cx + s * 158, 660], 18), 3 * u, t0, colgando);
       p.stroke(curve([cx + s * 262, 706], [cx + s * 190, 752], [cx + s * 118, 724], 10), 2.6 * u, t0);
       p.stroke(curve([cx + s * 282, 812], [cx + s * 196, 856], [cx + s * 104, 826], 10), 2.6 * u, t0);
     }
-    // espuma: primero todos los bordes y luego los blancos encima, para que sea una nube y no bolas sueltas
-    const h = (i: number, k: number) => { const x = Math.sin(i * 91.7 + k * 47.3) * 43758.5; return x - Math.floor(x); };
-    const n = Math.round(30 * (o.espuma ?? 1));
-    const bolas = Array.from({ length: n }, (_, i) => {
-      const g = i % 3;
-      const c0: P2 = [[cx - 96, 590], [cx + 70, 640], [cx - 10, 760]][g] as P2;
-      const r = 17 + 27 * h(i, 1);
-      return [c0[0] + (h(i, 3) - 0.5) * 190, c0[1] + (h(i, 2) - 0.5) * 90 + ((t * 13 + 40 * h(i, 4)) % 40) + (h(i, 5) > 0.8 ? 60 : 0), r] as [number, number, number];
-    });
-    for (const [x, y, r] of bolas) p.ell(x, y, r + 2.4 * u, r + 2.2 * u, mix(INK, '#7f8fc0', 0.45), 0);
-    for (const [x, y, r] of bolas) p.ell(x, y, r, r * 0.97, '#ffffff', 0);
-    for (const [x, y, r] of bolas) p.arc(x, y, r * 0.72, r * 0.7, 20, 95, 1.5 * u, '#c9d6f2');
   });
   canto(p, q, skin, light, u);
   p.inkRing(q, ow, thick);
   // brazos caídos a los lados, con el hombro fundido en la espalda
-  for (const s of [-1, 1] as const) miembro(p, ejeBrazo([cx + s * 186, 496], [cx + s * 306, 690], [cx + s * 312, 985]), [76, 82, 68, 60, 54], skin, light, ow, { cuerpo: q, corte: 0.3 });
+  for (const s of [-1, 1] as const) brazoGordo(p, [cx + s * 178, 498], [cx + s * 300, 700], [cx + s * 312, 985], [80, 84, 68, 60, 54], skin, light, ow, { cuerpo: q, corte: 0.3 });
+  // espuma: primero todos los bordes y luego los blancos encima, para que sea una nube y no bolas sueltas. Va delante de los
+  // brazos (su relleno la cortaba) y cada bola crece arriba y se deshace abajo, para que no salte al volver a empezar
+  const h = (i: number, k: number) => { const x = Math.sin(i * 91.7 + k * 47.3) * 43758.5; return x - Math.floor(x); };
+  const n = Math.round(30 * (o.espuma ?? 1));
+  const bolas = Array.from({ length: n }, (_, i) => {
+    const c0 = ([[cx - 96, 590], [cx + 70, 640], [cx - 10, 760]] as P2[])[i % 3];
+    const v = (t * 0.33 + h(i, 4)) % 1;
+    const k = Math.min(1, v * 5, (1 - v) * 5);
+    return [c0[0] + (h(i, 3) - 0.5) * 190, c0[1] + (h(i, 2) - 0.5) * 90 + 40 * v + (h(i, 5) > 0.8 ? 60 : 0), (17 + 27 * h(i, 1)) * k * (2 - k)] as [number, number, number];
+  }).filter((b) => b[2] > 2);
+  for (const [x, y, r] of bolas) p.ell(x, y, r + 2.4 * u, r + 2.2 * u, mix(INK, '#7f8fc0', 0.45), 0);
+  for (const [x, y, r] of bolas) p.ell(x, y, r, r * 0.97, '#ffffff', 0);
+  for (const [x, y, r] of bolas) p.arc(x, y, r * 0.72, r * 0.7, 20, 95, 1.5 * u, '#c9d6f2');
   // cabeza por detrás: pelo entero, orejas y toalla
   const H = headBlob(5, 124, 0);
   const hc = 292;

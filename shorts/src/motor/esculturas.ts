@@ -27,7 +27,7 @@ const DE: Record<string, string[]> = {
   sento: ['murofuji', 'suelobano', 'tina', 'cubeta', 'banqueta', 'farolp', 'shoji'],
   mates: ['muroliso', 'ventananoche', 'librero', 'pizarra', 'tarima', 'calculadora', 'pila', 'flexo', 'moneda'],
   vestuario: ['taquillas', 'shoji', 'tatami', 'farolp', 'banqueta', 'cojin', 'tarima'],
-  aula: ['pizarrac', 'ventanac', 'pupitre', 'muroliso', 'tarima'],
+  aula: ['pizarrac', 'ventanac', 'pupitre', 'muroliso', 'tarima', 'lampara'],
   prensa: ['biombo', 'mesaprensa', 'micros', 'muroliso'],
   comisaria: ['muroliso', 'ventananoche', 'corcho', 'cajap', 'movilcerrado', 'flexo', 'archivador', 'tarima', 'pila'],
   movil: ['movil'],

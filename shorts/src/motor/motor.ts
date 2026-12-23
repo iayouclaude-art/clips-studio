@@ -9,7 +9,7 @@
 //  - la cifra importante va discreta arriba del cuadro (como Marks en Alex.tsx).
 // El mismo código sirve para la vista previa del navegador, la exportación a MP4 y el render de PC con Remotion.
 import * as THREE from 'three';
-import { BUILD, bodyFront, bodySide, fxBurst, fxPuff, fxNube, fxCascote, fxResplandor, RESPLANDOR, fxSplash, fxStars, type ArmAngles, type FrontOpts, type Objeto, type Pen } from './skill/toon';
+import { BUILD, bodyFront, bodySide, fxBurst, fxPuff, fxNube, fxCascote, fxGolpe, fxResplandor, RESPLANDOR, fxSplash, fxStars, type ArmAngles, type FrontOpts, type Objeto, type Pen } from './skill/toon';
 import { Actor, Fx, Pool, SU, blob, light2D, pideTarjeta, tier, type Stage } from './skill/troop';
 import { NOINK } from './skill/ink';
 import { CadenaSkill } from './post';
@@ -28,6 +28,7 @@ const EFECTOS: Record<Efecto['tipo'], { cw: number; ch: number; dur: number; w: 
   polvo: { cw: 300, ch: 300, dur: 14, w: 1.0, yk: 0, y0: 0.32, soft: true, draw: (p, t) => fxPuff(p, t) },
   nube: { cw: 512, ch: 512, dur: 19, w: 1.0, yk: 0, y0: 0.34, tapa: true, draw: (p, t, s) => fxNube(p, t, s) },
   cascote: { cw: 128, ch: 128, dur: 22, w: 0.16, yk: 0, tapa: true, cae: true, draw: (p, t, s) => fxCascote(p, t, s) },
+  golpe: { cw: 500, ch: 500, dur: 10, w: 1.4, yk: 0, tapa: true, draw: (p, t, s) => fxGolpe(p, t, s) },
   estrellas: { cw: 420, ch: 210, dur: 60, w: 0.75, yk: 1.02, loop: true, draw: (p, t) => fxStars(p, t) },
   chapuzon: { cw: 800, ch: 800, dur: 18, w: 1.8, yk: 0, y0: 0.8, draw: (p, t) => fxSplash(p, t) },
 };

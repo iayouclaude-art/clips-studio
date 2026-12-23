@@ -335,10 +335,10 @@ def pizarrac(p):
     R = Relieve(x.shape, PIZV)
     R.h = (0.02 + 0.002 * np.sin(x * 3 + 2 * np.sin(y * 4))).astype(F)
     T = 'PermanentMarker'
-    R.capa(texto(x, y, 'MATH TEST', 1.8, 1.62, 0.23, T), 0.032, AMAR, 0.004)
-    R.capa(_tiza(x, y, segm2(x, y, (0.86, 1.44), (2.76, 1.46)), 0.012), 0.03, AMAR, 0.006)
-    R.capa(texto(x, y, '7 + 8 = ?', 1.75, 0.98, 0.42, T), 0.032, TIZA, 0.004)
-    R.capa(texto(x, y, 'NO COPYING!', 1.8, 0.42, 0.17, T), 0.032, ROSA, 0.004)
+    R.capa(texto(x, y, 'MATH TEST', 1.8, 1.67, 0.24, T), 0.032, AMAR, 0.004)
+    R.capa(_tiza(x, y, segm2(x, y, (0.84, 1.48), (2.78, 1.50)), 0.012), 0.03, AMAR, 0.006)
+    R.capa(texto(x, y, '7 + 8 = ?', 1.78, 0.70, 0.36, T), 0.032, TIZA, 0.004)
+    R.capa(texto(x, y, 'NO COPYING!', 1.8, 1.20, 0.23, T), 0.032, ROSA, 0.004)
     for a, b_, c in ((0.45, 0.60, 0.17), (3.15, 0.62, 0.15)):  # garabatos
         q = np.hypot((x - a) / 1.12, y - b_) - c
         for d in (q, np.hypot(x - a, y - b_ - c - 0.03) - 0.045, np.hypot(x - a - 0.055, y - b_ - 0.02) - 0.002, np.hypot(x - a + 0.055, y - b_ - 0.02) - 0.002,

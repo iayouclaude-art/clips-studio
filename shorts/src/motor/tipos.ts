@@ -174,7 +174,8 @@ export interface Inserto {
 
 /** efecto 2D plano dentro de la escena (dibujos fx* de toon.ts) */
 export interface Efecto {
-  tipo: 'impacto' | 'polvo' | 'nube' | 'cascote' | 'estrellas' | 'chapuzon';
+  /** golpe = estrella de cómic opaca, centrada en `pos` (ponerla detrás de las caras: z algo menor) */
+  tipo: 'impacto' | 'polvo' | 'nube' | 'cascote' | 'golpe' | 'estrellas' | 'chapuzon';
   /** cuadro absoluto en que empieza */
   f: number;
   /** personaje sobre el que sale (cabeza para impacto/estrellas, pies para polvo) o punto fijo */

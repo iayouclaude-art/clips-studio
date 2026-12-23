@@ -8,7 +8,7 @@ import { imagenDe, lamina, ponerEscultura, type OpcEscultura } from '../escultur
 import type { Mundo } from './base';
 import { AZUL, CARA, ROJO, calculadora, lluvia, pared, piso } from './japon';
 import { caja, col, glow, halo, hh, lam, mesh, rayo } from './kit';
-import { COSA, METALICO, barra, cil, plano, rebote, suave, uno } from './londres';
+import { COSA, METALICO, barra, cil, globoLuz, plano, rebote, suave, uno } from './londres';
 import { cono, dice, polvillo } from './sumo';
 
 const PI = Math.PI;
@@ -280,7 +280,7 @@ export function mates(M: Mundo, v: number) {
     S.receiveShadow = true;
     S.frustumCulled = false;
     R.add(S);
-    lluvia(M, R, 46, new THREE.PlaneGeometry(0.22, 0.30), new THREE.MeshBasicMaterial({ map: HOJA(), side: THREE.DoubleSide, color: '#cfc8c0' }), [0, 0, -0.9], [5.4, 3.2, 3.4], 0.8, null);
+    lluvia(M, R, 46, new THREE.PlaneGeometry(0.22, 0.30), new THREE.MeshBasicMaterial({ map: HOJA(), side: THREE.DoubleSide, color: '#cfc8c0' }), [0, 0, -0.9], [5.4, 3.2, 3.4], 0.8, null, 1, -1e9, { z: -2.05, x: 1.12 });
 
   } else if (v === 1) {
     const G = new THREE.Group();
@@ -371,7 +371,7 @@ export function vestuario(M: Mundo, v: number) {
   if (v < 3) cono(R, [0, Y - 0.3, -0.75], [0, 0.03, -0.75], 0.25, 1.7, v === 2 ? '#8fb6ff' : '#ffc074', 0.2);
   M.focos =
     v === 0
-      ? [{ p: [0, 2.62, -0.4], r: 6.5, a: [0, 0, -0.55], abre: 40, borde: 0.7, color: '#ffc27a', k: 1.15 }, { p: [0, 1.5, -5.4], r: 4.2, color: '#ff9a5a', k: 0.45 }]
+      ? [{ p: [0, 2.62, -0.4], r: 6.5, a: [0, 0, -0.55], abre: 40, borde: 0.7, color: '#ffc27a', k: 1.0 }, { p: [0, 1.5, -5.4], r: 4.2, color: '#ff9a5a', k: 0.45 }, { p: [0, 2.1, 3.4], r: 6.5, a: [0, 1.85, -0.55], abre: 22, borde: 0.9, color: '#ffdcae', k: 0.72 }]
       : v === 1
         ? [{ p: [0, 2.6, 0.4], r: 7, a: [0, 0.8, -0.8], abre: 48, borde: 0.7, color: '#ffbe6a', k: 1.1 }, { p: [-2.6, 1.6, 0.8], r: 5, color: '#ff7a4a', k: 0.6 }]
         : v === 2
@@ -385,14 +385,37 @@ export function aula(M: Mundo) {
   const R = M.root;
   const X = 3.6;
   const Z = -3.2;
-  const H = 3.2;
+  const H = 3.95;
   const op: OpcEscultura = { luz: 0.6, propia: 0.05, tinte: '#ffe6b4' };
   piso(R, 'tarima', -X, X, Z, 6.4, { luz: 0.45 });
-  pared(R, 'muroliso', [-X, Z], [X, Z], H, op);
-  pared(R, 'ventanac', [-X, 6.4], [-X, Z], H, { luz: 0.85, propia: 0.22 });
-  pared(R, 'muroliso', [X, Z], [X, 6.4], H, op);
+  pared(R, 'muroliso', [-X, Z], [X, Z], 3.2, op);
+  pared(R, 'ventanac', [-X, 6.4], [-X, Z], 3.2, { luz: 0.85, propia: 0.22 });
+  pared(R, 'muroliso', [X, Z], [X, 6.4], 3.2, op);
+  // friso alto con el abecedario, como en cualquier clase
+  const fr = lam('frisoAula', () => ({ color: '#e8b878' }));
+  plano(R, 7.2, 0.75, fr, 0, 3.575, Z + 0.01, 0);
+  for (const q of [-1, 1]) plano(R, 9.6, 0.75, fr, q * (X - 0.01), 3.575, 1.6, -q * PI / 2);
+  for (const y of [3.2, 3.9]) caja(R, 7.2, 0.07, 0.08, col('#a8703f'), 0, y - 0.03, Z + 0.04);
+  const LE = ['#e2473c', '#2f7fd6', '#f0a01e', '#2fa35a', '#9a4fd0'];
+  [...'ABCDEFGHI'].forEach((q, i) => {
+    const tx = ctex('letraAula' + q, 200, 230, (g) => {
+      g.fillStyle = '#fffdf4';
+      g.fillRect(0, 0, 200, 230);
+      g.strokeStyle = LE[i % 5];
+      g.lineWidth = 12;
+      g.strokeRect(9, 9, 182, 212);
+      g.fillStyle = LE[i % 5];
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.font = '120px Cabina';
+      g.fillText(q + q.toLowerCase(), 100, 122);
+    });
+    const c = plano(R, 0.46, 0.52, lam('letraAulaM' + q, () => ({ map: tx, emissive: '#ffffff', emissiveMap: tx, emissiveIntensity: 0.12 })), (i - 4) * 0.62, 3.55, Z + 0.05, 0);
+    c.rotation.z = 0.03 * Math.sin(i * 2.7);
+  });
   plano(R, 7.2, 9.6, col('#f0dcb8'), 0, H, 1.6, 0, PI / 2).receiveShadow = false;
-  lamina(R, 'pizarrac', [0, 3.6], [0, 2.0], 1, 1, (u, w) => [-1.8 + u, 0.95 + w, Z + 0.07], { luz: 0.6, propia: 0.08 });
+  for (const x of [-1.9, 1.9]) globoLuz(R, x, H, -0.9, 0.9, '#ffe2a4', 0.35);
+  lamina(R, 'pizarrac', [0, 3.6], [0, 2.0], 1, 1, (u, w) => [-1.8 + u, 1.12 + w, Z + 0.07], { luz: 0.6, propia: 0.08 });
   caja(R, 4.6, 0.16, 0.9, col('#a8703f'), 0, 0, Z + 0.45);
   // reloj de pared y dibujos de los niños
   const N = ['#ff8a6a', '#7ac8ff', '#ffd45a', '#9ae07a', '#d99aff'];
@@ -434,7 +457,7 @@ export function aula(M: Mundo) {
     if (z > 0 && Math.abs(x) < 1.2) continue; // sitio de los dos gigantes, delante
     ponerEscultura(R, 'pupitre', x, 0, z, 1, 0, COSA);
   }
-  for (const q of [-1, 1]) ponerEscultura(R, 'pupitre', q * 0.63, 0, 0.98, 1.06, q * -0.04, COSA);
+  for (const q of [-1, 1]) ponerEscultura(R, 'pupitre', q * 0.68, 0, 0.98, 1.06, q * -0.04, COSA);
   polvillo(M, 90, [-1, 1.6, 0], [5, 2.6, 5], '#ffe6b0', 0.6);
   M.focos = [
     { p: [-7, 5.6, 0.4], r: 15, a: [0.4, 0.6, -0.2], abre: 30, borde: 0.5, color: '#ffd68a', k: 0.95 },
@@ -480,12 +503,13 @@ export function prensa(M: Mundo) {
   caja(R, 6.4, 0.2, 3.0, col('#7a4a2a'), 0, 0, -1.9);
   ponerEscultura(R, 'biombo', 0.3, 0.2, -2.85, 0.74, 0, { luz: 0.55, propia: 0.05, brillo: '#6a5430', pulido: 30 });
   ponerEscultura(R, 'mesaprensa', 0, 0.2, -1.05, 1, 0, { luz: 0.5, propia: 0.03 });
-  ponerEscultura(R, 'micros', 0, 0.99, -0.8, 0.62, 0, { luz: 0.5, brillo: '#5a5a60', pulido: 36 });
-  ponerEscultura(R, 'micros', -0.78, 0.99, -0.82, 0.5, 0.2, { luz: 0.5, brillo: '#5a5a60', pulido: 36 });
-  ponerEscultura(R, 'micros', 0.78, 0.99, -0.82, 0.5, -0.2, { luz: 0.5, brillo: '#5a5a60', pulido: 36 });
+  ponerEscultura(R, 'micros', 0, 0.99, -0.8, 0.54, 0, { luz: 0.5, brillo: '#5a5a60', pulido: 36 });
+  ponerEscultura(R, 'micros', -0.62, 0.99, -0.82, 0.46, 0.2, { luz: 0.5, brillo: '#5a5a60', pulido: 36 });
+  ponerEscultura(R, 'micros', 0.62, 0.99, -0.82, 0.46, -0.2, { luz: 0.5, brillo: '#5a5a60', pulido: 36 });
   // el cajón en que se suben los dos luchadores, detrás de los jefes
   caja(R, 3.0, 0.26, 0.7, col('#5a3220'), 0, 0.2, -2.32);
-  const F = [halo(R, -1.3, 1.45, 2.0, '#ffffff', 5, 0), halo(R, 1.35, 1.5, 2.1, '#ffffff', 5, 0), halo(R, 0.1, 1.2, 2.4, '#ffffff', 5, 0)];
+  // los flases saltan en las esquinas de abajo, donde estarían los fotógrafos: llenos, en medio, lavaban todo el cuadro
+  const F = [halo(R, -0.95, 0.72, 0.5, '#ffffff', 2.3, 0), halo(R, 0.95, 0.76, 0.5, '#ffffff', 2.3, 0), halo(R, 0.1, 0.5, 0.6, '#ffffff', 2.0, 0)];
   const fl = { p: [0, 1.7, 2.4] as P3, r: 9, color: '#eef4ff', k: 0 };
   M.focos = [
     { p: [0, 3.05, 1.2], r: 7, a: [0, 0.9, -1.4], abre: 42, borde: 0.7, color: '#fff4e0', k: 0.75 },
@@ -502,10 +526,10 @@ export function prensa(M: Mundo) {
       FLASES.forEach((c, j) => {
         if (j % 3 === i && f >= c) q = Math.max(q, Math.exp(-(f - c) * 0.55));
       });
-      (h.material as THREE.SpriteMaterial).opacity = q;
+      (h.material as THREE.SpriteMaterial).opacity = 0.85 * q;
       k = Math.max(k, q);
     });
-    fl.k = 0.85 * k;
+    fl.k = 0.62 * k;
   });
 }
 
