@@ -219,7 +219,7 @@ const rayaPiel = (p: Pen, q: P2[], g: number, col: string, brazos: P2[][], par?:
   if (par) { // `par` = la raya gemela del otro lado: con las dos cortadas y casi nada de una, la otra sola parecía una cicatriz
     const parte = (v: boolean[]) => v.filter(Boolean).length / v.length;
     const [a, b] = [parte(ve), parte(vista(par))];
-    if (b < 1 && Math.min(a, b) < 0.45) return;
+    if (b < 1 && Math.min(a, b) < 0.36 && Math.max(a, b) < 0.6) return;
   }
   let [a, b, i0] = [0, 0, -1];
   for (let i = 0; i <= q.length; i++) {

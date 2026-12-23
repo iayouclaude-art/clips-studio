@@ -69,7 +69,13 @@ Cada día se hace la primera historia **pendiente**.
    Personajes nuevos: Mozart fantasma con gorra de guardia, la banda, el jefe de estación, el padre fiestero y el tenor.
    **v2 (22-12-2026)**, porque el usuario vio fallos («está bugeado»): música con orquesta grabada, efectos de verdad, sin puntos
    negros ni rendijas, y rehechos la escena de los pilares (bolso, puño, spray), los altavoces, el autobús y el salón de Viena.
-   Entregada a las 21:55 (hora de España) como `mozart_v2_subtitulos.mp4`; la v1 no se sube.
+   Entregada a las 21:55 (hora de España) como `mozart_v2_subtitulos.mp4`; la v1 no se sube. El usuario la subió esa noche.
+14. Math Caught These Sumo Wrestlers Cheating (Japón, 1989–2011). Carpeta `src/videos/sumo/`. Entregado el 23-12-2026
+   (`entregas/sumo/`), para subir el miércoles 23-12 a las 21:00. Voz hecha con vidIQ (14 créditos). Pedido del usuario: «el siguiente
+   hazlo mejor, estilo Ricks Clips, y historias como las suyas iguales». Primer vídeo con las tomas escritas a mano (`tomas.ts`):
+   34 tomas en 45 s y una luz distinta por escena. Lugares nuevos: estadio con miles de personas, calle del torneo con desfile, baño
+   de madera, aula de los matemáticos, vestuario, clase del cole, rueda de prensa, comisaría, el móvil del mensaje. Personajes nuevos:
+   luchadores de sumo (`src/motor/skill/sumo.ts`), árbitro, jueces, los dos cerebritos, jefazos y policía.
 
 Rechazadas por el usuario (no se hacen): The Great Emu War (Australia, 1932); Why Casino Dice Are See-Through (19-12-2026,
 pidió otro tema «más interesante»).
@@ -279,7 +285,7 @@ cada una). Ninguna de estas cinco está en su canal.
 
 | Nº | Historia | Qué hay en YouTube (Shorts) | Datos |
 |---|---|---|---|
-| 36 | **Sumo: las matemáticas los pillaron sin ver un combate** | Nadie en dibujos. 4 Shorts con gráficos o fotos, el mayor con 2.600 visitas | Confirmado |
+| 36 (hecha: vídeo 14) | **Sumo: las matemáticas los pillaron sin ver un combate** | Nadie en dibujos. 4 Shorts con gráficos o fotos, el mayor con 2.600 visitas | Confirmado |
 | 33 | **La silla trampa del rey** | Nadie. Las bromas con sillas llegan a 187 y 76 millones | Confirmado (ver «Nº 33») |
 | 37 | **Palomas que ganaron una carrera en tren bala** | 5 pequeños de las dos últimas semanas (máximo 1.300), uno en este estilo (del 21-12) | Confirmado |
 | 38 | **El árbol de Navidad de la selva (Colombia, 2010)** | 4 o 5 pequeños (máximo 1.900) | Confirmado; pega con Navidad |
