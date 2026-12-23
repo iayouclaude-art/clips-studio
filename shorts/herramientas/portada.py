@@ -36,11 +36,13 @@ def main():
     if im.size != (1080, 1920):
         raise SystemExit(f'la foto mide {im.size}: sácala a escala 1 (1080x1920)')
     informe = opcion('--color', '')
-    if informe:  # la misma curva de luz que el vídeo, pero sin bajarle la saturación: en pequeño tiene que llamar la atención
-        from color import aplicar, curva
-        c = json.load(open(informe))
+    c = json.load(open(informe)) if informe else {}
+    if 'curva' in c:  # la misma receta que el vídeo, frenando los colores la mitad: en pequeño tiene que llamar la atención
+        from color import aplicar
         a = np.asarray(im, np.float32) / 255
-        im = Image.fromarray((aplicar(a, curva(c['antes'], c['meta']), max(c['saturacion'], 1.0)) * 255 + 0.5).astype(np.uint8))
+        im = Image.fromarray((aplicar(a, c['curva'], c['freno'] * 0.5, c['oro']) * 255 + 0.5).astype(np.uint8))
+    elif informe:
+        print('el informe de color es de los antiguos: la portada sale sin retocar (repite color.py para que salga igual que el vídeo)')
     letra = ImageFont.truetype(os.path.join(AQUI, 'fuentes', 'ClipsSubBlack.ttf'), tam)
     lineas = texto.split('|')
     borde = round(tam * 0.066)

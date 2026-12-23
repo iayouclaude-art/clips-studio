@@ -449,8 +449,13 @@ parado, lanzar otra vez lo que falte: los trozos terminados se conservan en el d
    LUMINANCIA (LUT 3D) y no toca el color: la curva por canal de antes quemaba los vídeos (Onoda: 22 % de píxeles con
    la saturación al tope; referencia, 1 %). El motor ya saca el color bueno: `LOOK` en `src/motor/mundos/base.ts`. `bash herramientas/acabar.sh <id> <Comp> <carpeta>` hace color, subtítulos,
    montaje, versión móvil y comprobaciones de una vez.
-   Lleva negros/medios/luces a Y' 0.105 / 0.38 / 0.77 (con 0.86 en las luces el dorado se volvía crema) y baja la
-   saturación solo si pasa de 0.52. Mirar un antes/después de 6 cuadros; p50 distinto con el tercer argumento.
+   **Desde el 23-12-2026 (sumo):** frena la saturación solo donde se pasa (`freno`: S' = S·(1 − freno·S²), sin tocar el
+   brillo de cada color), aclara un poco los amarillos (`oro`) y mueve la luz por negros 0.105, medios 0.38 y el
+   BLANCO DE LAS PIELES (se deja si está entre 0.86 y 0.92; referencia 0.88). Antes usaba p95 como techo y bajaba
+   todo el color por igual: con dos luchadores blancos llenando el cuadro las pieles salían grises (0.82) y el oro
+   mostaza (0.66; referencia 0.91). Antes de codificar, mirar SIEMPRE la hoja de prueba (10 s):
+   `$V herramientas/color.py out/<Comp>_mudo.mp4 x.mp4 --prueba out/<id>/color.jpg` (arriba antes, abajo después):
+   blancos blancos, oro dorado y rojos vivos sin chillar. p50 distinto con el tercer argumento.
 4. Montaje (con el mudo ya corregido):
    `bash herramientas/montar.sh out/<Comp>_mudo_color.mp4 out/<id>/mezcla.wav out/<id>/subs.ass entregas/<id>/<id>`
 
