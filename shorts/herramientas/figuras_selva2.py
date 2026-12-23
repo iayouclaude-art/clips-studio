@@ -399,8 +399,8 @@ def chancla(p):
     P.mas(t, AMAR, 0.008)
     for k in range(6):
         a = k * 1.0472
-        P.mas(elip(p, (0.215 + 0.052 * np.cos(a), 0.180 + 0.010, 0.052 * np.sin(a)), (0.042, 0.018, 0.042)), BLANCO, 0.004)
-    P.mas(esf(p, (0.215, 0.200, 0), 0.028), NARANJA, 0.002)
+        P.mas(elip(p, (0.215 + 0.052 * np.cos(a), 0.180 + 0.010, 0.052 * np.sin(a)), (0.042, 0.018, 0.042)), ROSA, 0.004)
+    P.mas(esf(p, (0.215, 0.200, 0), 0.028), AMAR, 0.002)
     return P
 
 

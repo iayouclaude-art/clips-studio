@@ -519,7 +519,7 @@ function letrero(M: Mundo) {
   bombillas(G, L, 0.04, Q.U);
   const h = halo(G, 0, 3, 0.6, '#ffb24a', 7, 0);
   M.anim.push((t) => {
-    G.visible = t >= sg(727);
+    G.visible = t >= sg(727) && t < sg(1000);
     let n = 0;
     for (const a of act) {
       const u = t - a.t;
@@ -532,6 +532,14 @@ function letrero(M: Mundo) {
   return G;
 }
 
+/** comandos colgados del árbol (de a a b): sitio de las suelas y hacia dónde miran; la cuerda pasa por la mano que agarra */
+export const COLGADOS: { x: number; y: number; z: number; mira: -1 | 1; a: number; b: number }[] = [
+  { x: -0.95, y: 3.7, z: -16.1, mira: 1, a: 484, b: 520 },
+  { x: 2.3, y: 7.4, z: -17.7, mira: -1, a: 484, b: 520 },
+  { x: -2.5, y: 9.4, z: -18.6, mira: 1, a: 484, b: 520 },
+  { x: 1.0, y: 13.2, z: -19.4, mira: -1, a: 484, b: 548 },
+  { x: -1.55, y: 21.9, z: -22.4, mira: 1, a: 520, b: 548 },
+];
 // ------------------------------------------------------------------------------------------------ el claro del árbol
 /** sensor en su tronco: el ojo rojo parpadea; con `t`, se queda encendido (te ha visto) */
 export function sensor(M: Mundo, R: THREE.Object3D, x: number, y: number, z: number, yaw: number, k: number, visto = 1e9) {
@@ -586,6 +594,9 @@ function claro(M: Mundo) {
   });
   visera(M);
   perezoso(M, 1.3, 3.3, 2.6, 0.9, sg(520), sg(900));
+  perezoso(M, 1.62, 3.35, 2.3, 0.9, sg(1310), sg(1400), { gorro: true });
+  liana(R, [-3.4, 4.6, 2.4], [5.2, 4.1, 2.2], 0.35, 0.055, '#4a4a2c');
+  for (const c of COLGADOS) entre(M, barra(R, [c.x - c.mira * 0.3, c.y - 1.6, c.z - 0.02], [c.x - c.mira * 0.3, c.y + 17, c.z - 0.02], 0.022, col('#d8b46a'), false, 7) as unknown as THREE.Object3D, c.a, c.b);
   M.base = { mundo: 1, figuras: 1 };
   M.anim.push((t) => {
     const e = estadoArbol(t);
@@ -739,6 +750,8 @@ export const CARTELES: { x: number; y: number; z: number; yaw: number; k: number
 ];
 /** matorrales donde se esconden (los ojos parpadean dentro) */
 export const MATAS: [number, number, number][] = [[-1.55, -2.5, 0.95], [1.5, -3.3, 1.05], [-0.15, -4.9, 1.0], [2.9, -5.2, 1.15], [-2.9, -5.4, 1.2]];
+/** por dónde pasa la mata que anda (el actor va dentro, un poco más atrás) */
+export const ANDANTE = { x0: 1.75, x1: -0.35, z: -1.55 };
 function sendero(M: Mundo, noche: boolean) {
   const R = M.root;
   suelo(R, HOJAS(true), 120, 4.6, 0, -10, 0);
@@ -753,9 +766,17 @@ function sendero(M: Mundo, noche: boolean) {
   const antes = new THREE.Group(); // lo que solo está antes de los carteles
   R.add(antes);
   entre(M, antes, 0, 500);
-  ponerEscultura(antes, 'tronco', 0, 0, 0, 1, 0.06, { luz: 0.5 });
+  entre(M, ponerEscultura(antes, 'tronco', 0, 0, 0, 1, 0.06, { luz: 0.5 }), 0, 177);
   siembra(antes, 'matorral', MATAS.map(([x, z, k], i) => ({ x, z, k, yaw: i * 1.7, c: tono(i + 5, 0) })), { luz: 0.45 });
   ojosEnMata(M, antes, MATAS);
+  const an = ponerEscultura(antes, 'matorral', 0, 0, ANDANTE.z + 0.3, 0.98, 0.7, { luz: 0.45 });
+  entre(M, an, 212, 254);
+  M.anim.push((t) => {
+    const f = t * 30, u = (f - 212) / 42, paso = f * 0.36;
+    an.position.x = ANDANTE.x0 + (ANDANTE.x1 - ANDANTE.x0) * u + 0.03 * Math.sin(paso);
+    an.position.y = 0.44 + 0.05 * Math.abs(Math.sin(paso));
+    an.rotation.z = 0.07 * Math.sin(paso);
+  });
   ponerEscultura(R, 'heliconia', -3.6, 0, -1.6, 1.05, 0.4, { luz: 0.5 });
   ponerEscultura(R, 'heliconia', 3.9, 0, -2.2, 1.0, 2.1, { luz: 0.5 });
   ponerEscultura(R, 'monstera', 4.0, 0, 1.0, 1.1, 0.2, { luz: 0.5 });
