@@ -295,6 +295,22 @@ export const ojosEnMata = (M: Mundo, R: THREE.Object3D, MATAS: [number, number, 
   });
 };
 
+/** los ojos de la mata que anda: van con ella, miran a los soldados y parpadean de vez en cuando */
+export const ojosQueAndan = (M: Mundo, R: THREE.Object3D, mata: THREE.Object3D, a: number, b: number) => {
+  const T = [0, 0.5, 1].map((c) => ojos(0, c));
+  const m = tarjeta(R, T[0], 0.86, 0.53, '#d8dcc8');
+  M.anim.push((t, cam) => {
+    const f = t * 30;
+    m.visible = f >= a - 0.01 && f < b - 0.01;
+    if (!m.visible) return;
+    const dx = cam.position.x - mata.position.x, dz = cam.position.z - mata.position.z, d = Math.hypot(dx, dz);
+    m.position.set(mata.position.x + (dx / d) * 0.84, mata.position.y + 0.72, mata.position.z + (dz / d) * 0.84);
+    deCara(m, cam);
+    const q = (f - a) % 23;
+    (m.material as THREE.MeshBasicMaterial).map = T[q > 19 ? 2 : q > 18 || q > 21.5 ? 1 : 0];
+  });
+};
+
 // ------------------------------------------------------------------------------------------------ perezoso
 const perezosoTex = (n: number, gorro: boolean) => ctex(`perezoso_${n}_${gorro}`, 512, 512, (g) => {
   const p = new Pen(g), piel = '#b89a72', osc = '#7d6246', som = '#8a6e50';

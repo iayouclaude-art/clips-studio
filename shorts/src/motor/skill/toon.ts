@@ -364,8 +364,8 @@ const DEF_LIGHT = rad(-120);
 export type Expr = "neutral" | "stern" | "grin" | "laugh" | "whistle" | "nervous" | "shock" | "relief" | "relief_open" | "dazed"
   | "pained" | "smile" | "smile_closed" | "lick" | "shout"
   // [generador] expresiones añadidas para las emociones de las historias
-  | "sad" | "cry" | "angry" | "furious" | "scared" | "think" | "confused" | "evil" | "love" | "tired" | "bored" | "shy" | "proud" | "determined" | "sing" | "agony";
-type EyeK = "dot" | "small" | "lid" | "slit" | "happy" | "dash" | "squeeze" | "shock" | "shockHalf" | "spiral";
+  | "sad" | "cry" | "angry" | "furious" | "scared" | "think" | "confused" | "evil" | "love" | "tired" | "bored" | "shy" | "proud" | "determined" | "sing" | "agony" | "wow";
+type EyeK = "dot" | "small" | "lid" | "slit" | "happy" | "dash" | "squeeze" | "shock" | "shockHalf" | "wow" | "spiral";
 type MouthK = "dash" | "frown" | "smirk" | "smile" | "smileWide" | "grin" | "laugh" | "o" | "O" | "wave" | "teeth" | "lick" | "opera";
 /** eyes [back, front], brows [inner, outer] offsets in u (+ = down), mouth kind */
 const FACE: Record<Expr, { eye: [EyeK, EyeK]; brow: [number, number]; mouth: MouthK }> = {
@@ -402,8 +402,10 @@ const FACE: Record<Expr, { eye: [EyeK, EyeK]; brow: [number, number]; mouth: Mou
   // cantar ópera a pleno pulmón y no soportar lo que se oye
   sing: { eye: ["happy", "happy"], brow: [-6, -3], mouth: "opera" },
   agony: { eye: ["squeeze", "squeeze"], brow: [4, -3], mouth: "teeth" },
+  // maravillado: ojos grandes con brillo y la boca abierta en sonrisa
+  wow: { eye: ["wow", "wow"], brow: [-9, -7], mouth: "grin" },
 };
-const halfLid = (k: EyeK): EyeK => (k === "dot" || k === "small" ? "lid" : k === "lid" ? "slit" : k === "shock" ? "shockHalf" : k);
+const halfLid = (k: EyeK): EyeK => (k === "dot" || k === "small" ? "lid" : k === "lid" ? "slit" : k === "shock" || k === "wow" ? "shockHalf" : k);
 const eyeKind = (k: EyeK, lid: number): EyeK =>
   lid >= 1 && k !== "happy" && k !== "squeeze" && k !== "spiral" ? "dash" : lid > 0 ? halfLid(k) : k;
 const lidOf = (b: boolean | number | undefined) => (b === true ? 1 : Number(b) || 0);
@@ -421,6 +423,12 @@ const eye = (p: Pen, kind: EyeK, x: number, ey: number, u: number, side: number,
     case "shock": case "shockHalf":
       p.ell(x, ey, 11 * u, 11 * u, WHITE, 2.6 * u); p.dot(lx - side * 1.5 * u, ey + 1.5 * u, 3 * u);
       if (kind === "shockHalf") { p.ell(x, ey, 11 * u, 11 * u, skin, 0, 180, 360); p.stroke([[x - 11 * u, ey], [x + 11 * u, ey]], 2.6 * u); }
+      break;
+    case "wow":
+      p.ell(x, ey, 12 * u, 13 * u, WHITE, 2.8 * u);
+      p.ell(lx, ey + 0.6 * u, 7 * u, 8.4 * u, INK, 0);
+      p.dot(lx - 2.4 * u, ey - 3 * u, 2.7 * u, WHITE);
+      p.dot(lx + 2.6 * u, ey + 3.4 * u, 1.3 * u, WHITE);
       break;
     default: {
       const s: P2[] = [];
@@ -506,7 +514,7 @@ export const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr,
     const kind = eyeKind(F.eye[(facing ? side === facing : side > 0) ? 1 : 0], lid);
     eye(p, kind, x, ey, u, side, look, skin);
     const [dI, dO] = F.brow;
-    cejas(p, kind === "shock" || kind === "shockHalf", x, ey, u, brim, tope, [x - side * 8.5 * u, dI], [x + side * 8.5 * u, dO], ([a, b]) => taper(p, a, b, 5 * u, 2.5 * u));
+    cejas(p, kind === "shock" || kind === "shockHalf" || kind === "wow", x, ey, u, brim, tope, [x - side * 8.5 * u, dI], [x + side * 8.5 * u, dO], ([a, b]) => taper(p, a, b, 5 * u, 2.5 * u));
   }
   const mx = cx + 8 * u * facing, my = cy + 20 * u;
   if (talk > 0.1) talkMouth(p, mx, my, u, Math.min(1, talk)); else mouth(p, F.mouth, mx, my, u); // [generador] habla
@@ -534,7 +542,7 @@ const faceSide = (p: Pen, hx: number, hy: number, W: number, expr: Expr, lid: nu
   const kind = eyeKind(F.eye[1], lid);
   eye(p, kind, ex, ey, u, 1, 0.6, skin);
   const [dI, dO] = F.brow;
-  cejas(p, kind === "shock" || kind === "shockHalf", ex, ey, u, brim, tope, [ex + 8 * u, dI], [ex - 7 * u, dO - 1], ([a, b]) => taper(p, a, b, 5 * u, 2.5 * u));
+  cejas(p, kind === "shock" || kind === "shockHalf" || kind === "wow", ex, ey, u, brim, tope, [ex + 8 * u, dI], [ex - 7 * u, dO - 1], ([a, b]) => taper(p, a, b, 5 * u, 2.5 * u));
   p.stroke([[hx + 44 * u, hy + 4 * u], [hx + 47.5 * u, hy + 9 * u], [hx + 43 * u, hy + 10 * u]], 3 * u);
   if (talk > 0.1) talkMouth(p, hx + 33 * u, hy + 21 * u, u, Math.min(1, talk), 0.62); else mouth(p, F.mouth, hx + 33 * u, hy + 21 * u, u, 0.62); // [generador] habla
   if (moustache) taper(p, [hx + 41 * u, hy + 13.5 * u], [hx + 25 * u, hy + (stout ? 11.5 : 16) * u], stout ? 5.5 * u : 4.5 * u, 1.6 * u, moustache);

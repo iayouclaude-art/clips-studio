@@ -11,9 +11,9 @@ import { ctex } from '../skill/paint';
 import { twoTone } from '../skill/shade';
 import { escultura, esculturas, ponerEscultura, type OpcEscultura } from '../esculturas';
 import type { Mundo } from './base';
-import { col, glow, halo, hh, lam, mesh, rayo, roca, suelo, sueloTex } from './kit';
+import { caja, col, glow, halo, hh, lam, mesh, rayo, roca, suelo, sueloTex } from './kit';
 import { barra, rebote, suave, uno } from './londres';
-import { afiche, guacamayas, ojosEnMata, perezoso, rana, visera } from './selva_dibujos';
+import { afiche, guacamayas, ojosEnMata, ojosQueAndan, perezoso, rana, visera } from './selva_dibujos';
 
 const PI = Math.PI;
 const FPS = 30;
@@ -217,6 +217,27 @@ export const HOJAS = (dia: boolean) =>
     ? sueloTex('hojasSelva', '#6d6a34', ['#58702c', '#7f8742', '#6a5230', '#4c6a2a'], ['#8a6a3a', '#b08a4a', '#3f5a24', '#a8762e', '#5a7a30'], 320)
     : sueloTex('hojasSelvaN', '#5a5a34', ['#3f5c2c', '#6a6a3a', '#54442c', '#38542a'], ['#7a6238', '#96794a', '#34502a', '#8a6630', '#4c6a34'], 320);
 
+/** troncos delgados y algo torcidos, para que ninguna copa quede en el aire */
+export function varas(R: THREE.Object3D, L: { x: number; z: number; h: number; r: number; i: number }[]) {
+  const g = new THREE.CylinderGeometry(0.62, 1, 1, 9, 5).translate(0, 0.5, 0);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const y = p.getY(i), e = 1 + 0.9 * Math.exp(-y * 16);
+    p.setXYZ(i, p.getX(i) * e + 0.9 * Math.sin(y * 3.4) * y * (1 - y), y, p.getZ(i) * e + 0.7 * Math.sin(y * 4.6 + 1) * y * (1 - y));
+  }
+  g.computeVertexNormals();
+  const I = new THREE.InstancedMesh(g, lam('vara', () => ({ color: '#ffffff' })), L.length);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color();
+  L.forEach((v, i) => {
+    q.setFromEuler(e.set(0, hh(v.i, 5) * 6.28, 0));
+    I.setMatrixAt(i, m.compose(new THREE.Vector3(v.x, -0.05, v.z), q, new THREE.Vector3(v.r, v.h, v.r)));
+    I.setColorAt(i, c.set(['#8a6a44', '#7c6a48', '#96724a', '#6e6a4a'][v.i % 4]).multiplyScalar(0.75 + 0.35 * hh(v.i, 6)));
+  });
+  I.castShadow = I.receiveShadow = true;
+  I.frustumCulled = false;
+  R.add(I);
+  return I;
+}
 /** la selva que rodea un hueco: troncos con sus copas, palmeras, plataneras, matorrales y helechos */
 export function selvaAlrededor(M: Mundo, sem: number, libre: (x: number, z: number) => number, zona: [number, number, number, number], o: { ceibas: number; palmas: number; platanos: number; matas: number; helechos: number; techo?: number; frio?: number; fondo?: number }) {
   const R = M.root;
@@ -234,7 +255,9 @@ export function selvaAlrededor(M: Mundo, sem: number, libre: (x: number, z: numb
     }
   });
   // techo de copas sueltas, más atrás
-  for (const p of sitios(o.techo ?? 40, sem + 20, libre, [5, 40], 2.6, zona)) C.push({ x: p.x, y: 8 + 7 * hh(p.i, 17), z: p.z, k: 1.3 + 0.9 * hh(p.i, 18), c: tono(p.i, lejos(p.d) * 0.8, fr) });
+  const V = sitios(o.techo ?? 40, sem + 20, libre, [5, 40], 2.6, zona);
+  for (const p of V) C.push({ x: p.x, y: 8 + 7 * hh(p.i, 17), z: p.z, k: 1.3 + 0.9 * hh(p.i, 18), c: tono(p.i, lejos(p.d) * 0.8, fr) });
+  varas(R, V.map((p) => ({ x: p.x, z: p.z, h: 8.4 + 7 * hh(p.i, 17), r: 0.17 + 0.14 * hh(p.i, 19), i: p.i })));
   siembra(R, 'copamini', C, { luz: 0.4 });
   siembra(R, 'palmal', sitios(o.palmas, sem + 40, libre, [2.2, 22], 2.8, zona).map((p) => ({ x: p.x, z: p.z, k: 0.75 + 0.45 * hh(p.i, 21), yaw: hh(p.i, 22) * 6.28, c: tono(p.i, lejos(p.d) * 0.7, fr) })), { luz: 0.35 });
   siembra(R, 'plataneral', sitios(o.platanos, sem + 60, libre, [1.0, 13], 1.9, zona).map((p) => ({ x: p.x, z: p.z, k: 0.8 + 0.6 * hh(p.i, 23), yaw: hh(p.i, 24) * 6.28, c: tono(p.i, lejos(p.d) * 0.7, fr) })), { luz: 0.35 });
@@ -431,10 +454,8 @@ const RENGLONES: { y: number; h: number; p: [string, number][]; c: string }[] = 
   { y: 2.36, h: 0.66, p: [['YOU', sg(794)], ['CAN', sg(799)]], c: '#ffc93c' },
   { y: 1.62, h: 0.66, p: [['COME', sg(804)], ['HOME', sg(810)]], c: '#ffc93c' },
 ];
-const letra = (txt: string, c: string, on: boolean) => {
-  const W = 1024;
+const letra = (txt: string, c: string, on: boolean, W: number) => {
   const Hh = 256;
-  let ancho = W;
   const t = ctex(`letrero_${txt}_${c}_${on}`, W, Hh, (g) => {
     g.font = `200px Cabina, sans-serif`;
     g.textAlign = 'center';
@@ -456,7 +477,7 @@ const letra = (txt: string, c: string, on: boolean) => {
       // filamento de bombillas por dentro de cada letra
       g.save();
       g.globalCompositeOperation = 'source-atop';
-      for (let j = 0; j < 7; j++) for (let i = 0; i < 38; i++) {
+      for (let j = 0; j < 7; j++) for (let i = 0; i < W / 27; i++) {
         g.fillStyle = 'rgba(255,255,255,0.85)';
         g.beginPath();
         g.arc(14 + i * 27 + (j % 2) * 13, 44 + j * 28, 5.5, 0, 7);
@@ -470,9 +491,7 @@ const letra = (txt: string, c: string, on: boolean) => {
       g.fillStyle = '#6e5a3e';
       g.fillText(txt, W / 2, y);
     }
-    ancho = 0;
   });
-  void ancho;
   return t;
 };
 /** ancho relativo de cada palabra (para juntarlas en su renglón) */
@@ -501,7 +520,8 @@ function letrero(M: Mundo) {
       const cx = (x + w[i] / 2) * cab;
       x += w[i] + hueco;
       for (const on of [false, true]) {
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(1024 * e * cab, r.h * cab), new THREE.MeshBasicMaterial({ map: letra(t, r.c, on), transparent: true, depthWrite: false, color: on ? new THREE.Color(1.5, 1.35, 1.15) : new THREE.Color(0.5, 0.5, 0.5) }));
+        const W = Math.ceil((anchoDe(t) + 130) / 4) * 4;
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(W * e * cab, r.h * cab), new THREE.MeshBasicMaterial({ map: letra(t, r.c, on, W), transparent: true, depthWrite: false, color: on ? new THREE.Color(1.5, 1.35, 1.15) : new THREE.Color(0.5, 0.5, 0.5) }));
         m.position.set(cx, r.y, on ? 0.085 : 0.075);
         m.layers.set(NOINK);
         m.renderOrder = on ? 3 : 2;
@@ -534,11 +554,11 @@ function letrero(M: Mundo) {
 
 /** comandos colgados del árbol (de a a b): sitio de las suelas y hacia dónde miran; la cuerda pasa por la mano que agarra */
 export const COLGADOS: { x: number; y: number; z: number; mira: -1 | 1; a: number; b: number }[] = [
-  { x: -0.95, y: 3.7, z: -16.1, mira: 1, a: 484, b: 520 },
-  { x: 2.3, y: 7.4, z: -17.7, mira: -1, a: 484, b: 520 },
-  { x: -2.5, y: 9.4, z: -18.6, mira: 1, a: 484, b: 520 },
-  { x: 1.0, y: 13.2, z: -19.4, mira: -1, a: 484, b: 548 },
-  { x: -1.55, y: 21.9, z: -22.4, mira: 1, a: 520, b: 548 },
+  { x: -0.95, y: 3.7, z: -14.9, mira: 1, a: 484, b: 520 },
+  { x: 2.3, y: 7.4, z: -16.0, mira: -1, a: 484, b: 520 },
+  { x: -2.5, y: 9.4, z: -16.8, mira: 1, a: 484, b: 520 },
+  { x: 1.0, y: 13.2, z: -18.0, mira: -1, a: 484, b: 548 },
+  { x: -1.55, y: 21.9, z: -22.0, mira: 1, a: 520, b: 548 },
 ];
 // ------------------------------------------------------------------------------------------------ el claro del árbol
 /** sensor en su tronco: el ojo rojo parpadea; con `t`, se queda encendido (te ha visto) */
@@ -593,9 +613,18 @@ function claro(M: Mundo) {
     return q;
   });
   visera(M);
+  const F = new THREE.Group();
+  R.add(F);
+  M.anim.push((t) => (F.visible = (t > sg(704.5) && t < sg(728.5)) || (t > sg(811.5) && t < sg(824.5))));
+  siembra(F, 'matorral', [[-2.7, 6.2, 1.05, 0.4], [-1.0, 7.0, 0.95, 2.2], [0.9, 6.7, 1.05, 4.0], [2.6, 6.3, 1.1, 5.1], [4.4, 7.4, 1.2, 1.0], [-4.5, 7.3, 1.2, 3.0]].map(([x, z, k, yaw], i) => ({ x, z, k, yaw, c: tono(i + 160, 0.1, 0.2) })), { luz: 0.45 });
+  siembra(F, 'ceibal', [[-3.0, 9.6, 0.8, 0.3], [2.4, 10.4, 0.9, 2.0], [6.2, 11.6, 0.9, 4.0], [-6.6, 11.4, 0.95, 1.2]].map(([x, z, k, yaw], i) => ({ x, z, k, yaw, c: tono(i + 170, 0.2, 0.3) })), { luz: 0.35 });
+  siembra(F, 'plataneral', [[-1.9, 8.4, 1.0], [0.4, 9.0, 1.1], [4.0, 9.0, 1.05], [-5.2, 9.2, 1.1]].map(([x, z, k], i) => ({ x, z, k, yaw: i * 1.7, c: tono(i + 180, 0.15, 0.3) })), { luz: 0.4 });
+  siembra(F, 'copamini', Array.from({ length: 26 }, (_, i) => ({ x: -9 + 18 * hh(i, 61), y: 4.6 + 7.5 * hh(i, 62), z: 10.5 + 5 * hh(i, 63), k: 1.2 + 0.6 * hh(i, 64), c: tono(i + 190, 0.25, 0.3) })), { luz: 0.4 });
+  // donde se esconde al final: una mata delante de él
+  entre(M, ponerEscultura(R, 'matorral', 3.25, -0.05, 2.15, 0.82, 1.3, { luz: 0.5 }), 1310, 1347);
   perezoso(M, 1.3, 3.3, 2.6, 0.9, sg(520), sg(900));
-  perezoso(M, 1.62, 3.35, 2.3, 0.9, sg(1310), sg(1400), { gorro: true });
-  liana(R, [-3.4, 4.6, 2.4], [5.2, 4.1, 2.2], 0.35, 0.055, '#4a4a2c');
+  perezoso(M, 1.02, 3.12, 2.2, 0.95, sg(1340), sg(1400), { gorro: true });
+  entre(M, liana(R, [2.0, 3.0, 1.25], [0.5, 3.52, 2.12], 0.03, 0.05, '#5a4a2c'), 1340, 1400);
   for (const c of COLGADOS) entre(M, barra(R, [c.x - c.mira * 0.3, c.y - 1.6, c.z - 0.02], [c.x - c.mira * 0.3, c.y + 17, c.z - 0.02], 0.022, col('#d8b46a'), false, 7) as unknown as THREE.Object3D, c.a, c.b);
   M.base = { mundo: 1, figuras: 1 };
   M.anim.push((t) => {
@@ -613,8 +642,16 @@ function claro(M: Mundo) {
       { p: [0.2, 3.4, 5.2], r: 11, color: '#ffc27a', k: 0.62 * k * p },
       { p: [2.0, 1.4, 3.0], r: 4.6, color: '#ff4a2a', k: t < sg(63) ? 0.9 * rojo : 0 },
       // linternas de los comandos mientras adornan el árbol a oscuras
-      { p: [-4.5, 1.2, ARBOL.z + 14], a: [0.5, 9, ARBOL.z + 3], r: 30, abre: 30, borde: 0.7, color: '#ffe2a4', k: t > sg(430) && t < sg(600) ? 1.5 : 0 },
-      { p: [5.2, 1.2, ARBOL.z + 13], a: [-0.5, 15, ARBOL.z + 3], r: 34, abre: 26, borde: 0.7, color: '#a8f0d8', k: t > sg(430) && t < sg(600) ? 1.4 : 0 },
+      t < sg(63)
+        ? { p: [3.5, 2.2, 1.7], r: 6.5, color: '#ffc27a', k: 1.0 }
+        : t > sg(608) && t < sg(638)
+          ? { p: [0.2, 0.75, 4.7], r: 3.6, color: '#ffd89a', k: 1.25 }
+          : (t > sg(705) && t < sg(729)) || (t > sg(812) && t < sg(826))
+            ? { p: [0.1, 2.3, 0.6], r: 6.5, color: t < sg(760) ? '#ffc46a' : '#ffb45a', k: 1.05 * p }
+            : { p: [-4.5, 1.2, ARBOL.z + 14], a: [0.5, 9, ARBOL.z + 3], r: 30, abre: 30, borde: 0.7, color: '#ffe2a4', k: t > sg(430) && t < sg(600) ? 1.5 : 0 },
+      (t > sg(705) && t < sg(729)) || (t > sg(812) && t < sg(826))
+        ? { p: [-1.9, 1.5, 1.2], r: 5, color: '#ff5fb0', k: 0.5 }
+        : { p: [5.2, 1.2, ARBOL.z + 13], a: [-0.5, 15, ARBOL.z + 3], r: 34, abre: 26, borde: 0.7, color: '#a8f0d8', k: t > sg(430) && t < sg(600) ? 1.4 : 0 },
     ];
     M.base.mundo = t > sg(600) && t < T_MERRY ? 0.62 : 0.9;
     M.base.figuras = t > sg(600) && t < T_MERRY ? 0.8 : 0.92;
@@ -623,6 +660,23 @@ function claro(M: Mundo) {
 
 // ------------------------------------------------------------------------------------------------ el rincón
 /** hilera de luces enroscada (el rebelde del cajón y el comando enredado): punto a lo largo de u (0..1) */
+const ALTA = 0.3; // canto de la tapa del cajón
+const tablaTex = () => ctex('tablaTapa', 512, 128, (g, r) => {
+  g.fillStyle = '#d98a44';
+  g.fillRect(0, 0, 512, 128);
+  for (let i = 0; i < 46; i++) {
+    g.strokeStyle = `rgba(${r() < 0.5 ? '120,62,24' : '255,196,130'},${0.12 + 0.2 * r()})`;
+    g.lineWidth = 1 + 3 * r();
+    const y = 128 * r();
+    g.beginPath();
+    g.moveTo(0, y);
+    g.bezierCurveTo(160, y + 9 * (r() - 0.5), 340, y + 9 * (r() - 0.5), 512, y);
+    g.stroke();
+  }
+  g.fillStyle = 'rgba(70,30,12,0.75)';
+  g.fillRect(0, 62, 512, 5);
+  for (const x of [18, 494]) for (const y of [32, 96]) { g.fillStyle = '#6a4a36'; g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill(); g.fillStyle = '#e8d8c0'; g.beginPath(); g.arc(x - 2, y - 2, 3, 0, 7); g.fill(); }
+});
 const enrosca = (c: P3, r: number, y0: number, y1: number, n: number, v: number, sem = 0): P3[] =>
   Array.from({ length: n }, (_, i) => {
     const u = i / (n - 1);
@@ -662,7 +716,14 @@ function rincon(M: Mundo) {
   R.add(B);
   entre(M, B, 55, 126);
   const cj = ponerEscultura(B, 'cajon', CAJON[0], 0, CAJON[2], 1.02, -0.1, { luz: 0.55, brillo: '#2a241c', pulido: 18 });
-  const tp = ponerEscultura(B, 'tapacajon', CAJON[0], 0.74, CAJON[2], 1.02, -0.1, { luz: 0.55, brillo: '#2a241c', pulido: 18 });
+  // tapa honda: tapa los adornos hasta que salta
+  const tp = new THREE.Group();
+  tp.position.set(CAJON[0], 0.74, CAJON[2]);
+  tp.rotation.y = -0.1;
+  B.add(tp);
+  ponerEscultura(tp, 'tapacajon', 0, ALTA, 0, 1.05, 0, { luz: 0.55, brillo: '#2a241c', pulido: 18 });
+  const tabla = lam('tablaTapa', () => ({ map: tablaTex() }));
+  for (const [w, d, x, z] of [[1.6, 0.05, 0, 0.47], [1.6, 0.05, 0, -0.47], [0.05, 0.92, 0.775, 0], [0.05, 0.92, -0.775, 0]]) caja(tp, w, ALTA + 0.06, d, tabla, x, -0.02, z);
   const tL = dice('just');
   const cbl = liana(B, [CAJON[0] - 0.25, 0.7, 0.42], [-0.32, 1.02, 0.36], 0.16, 0.017, '#d8231c');
   const piloto = mesh(new THREE.SphereGeometry(0.045, 16, 12), new THREE.MeshBasicMaterial({ color: '#ff2a1a' }), false);
@@ -670,16 +731,16 @@ function rincon(M: Mundo) {
   piloto.layers.set(NOINK);
   B.add(piloto);
   const hp = halo(B, CAJON[0] + 0.36, 0.92, 0.36, '#ff3a22', 0.9, 0.8);
-  const hl = halo(B, CAJON[0], 1.1, 0.2, '#ffd27a', 5.5, 0);
-  const T1 = ristra(M, B, [[CAJON[0], 0.6, 0.1], [CAJON[0] - 0.1, 1.5, 0.35], [0.3, 1.9, 0.5], ...enrosca([-0.42, 0, 0.02], 0.52, 1.55, 0.35, 40, 4.2, 0.6)], 0.085, tL + 0.03, 0.42);
-  const T2 = ristra(M, B, [[CAJON[0] + 0.1, 0.6, 0], [CAJON[0] + 0.5, 1.7, 0.1], [1.7, 1.25, -0.2], [2.4, 1.9, -0.9], [2.0, 2.9, -1.4], [0.6, 2.5, -1.2], [-0.9, 3.0, -1.4], [-2.2, 2.3, -1.2]], 0.12, tL + 0.12, 0.4);
+  const hl = halo(B, CAJON[0], 1.0, -0.6, '#ffd27a', 4.2, 0);
+  const T1 = ristra(M, B, [[CAJON[0], 0.6, 0.1], [CAJON[0] - 0.1, 1.5, 0.35], [0.3, 1.9, 0.5], ...enrosca([-0.42, 0, 0.02], 0.52, 1.55, 0.35, 40, 4.2, 0.6)], 0.085, tL + 0.03, 0.42, { talla: 0.27 });
+  const T2 = ristra(M, B, [[CAJON[0] + 0.1, 0.6, 0], [CAJON[0] + 0.5, 1.7, 0.1], [1.7, 1.25, -0.2], [2.4, 1.9, -0.9], [2.0, 2.9, -1.4], [0.6, 2.5, -1.2], [-0.9, 3.0, -1.4], [-2.2, 2.3, -1.2]], 0.12, tL + 0.12, 0.4, { talla: 0.34 });
   // --- el enredo del comando (dos mil luces)
   const E = new THREE.Group();
   R.add(E);
   entre(M, E, 546, 586);
   const t2 = dice('lights', 1) - 0.12;
-  const T3 = ristra(M, E, [[-1.9, 0.02, 0.9], [-1.2, 0.03, 0.55], ...enrosca([0, 0, 0.02], 0.5, 0.12, 1.62, 64, 6.4, 2.4), [0.7, 1.25, 0.3], [1.5, 0.6, 0.1], [2.3, 1.7, -0.6], [2.0, 2.7, -1.2]], 0.07, t2, 0.3);
-  const T4 = ristra(M, E, [[-2.5, 2.7, -1.1], [-1.3, 2.35, -0.9], [0, 2.75, -1.1], [1.3, 2.3, -0.9], [2.6, 2.8, -1.3]], 0.13, t2 + 0.12, 0.25);
+  const T3 = ristra(M, E, [[-1.9, 0.02, 0.9], [-1.2, 0.03, 0.55], ...enrosca([0, 0, 0.02], 0.5, 0.12, 1.62, 64, 6.4, 2.4), [0.7, 1.25, 0.3], [1.5, 0.6, 0.1], [2.3, 1.7, -0.6], [2.0, 2.7, -1.2]], 0.07, t2, 0.3, { talla: 0.25 });
+  const T4 = ristra(M, E, [[-2.5, 2.7, -1.1], [-1.3, 2.35, -0.9], [0, 2.75, -1.1], [1.3, 2.3, -0.9], [2.6, 2.8, -1.3]], 0.13, t2 + 0.12, 0.25, { talla: 0.36 });
   void T3;
   void T4;
   // --- el sensor de cerca, en su tronco, a un lado del rincón
@@ -689,8 +750,8 @@ function rincon(M: Mundo) {
   const tr = ponerEscultura(S, 'ceiba', 0, -0.6, -0.62, 0.62, 2.0, { luz: 0.45 });
   tr.scale.set(0.62, 1.0, 0.62);
   sensor(M, S, 0, SENSOR[1], 0.12, 0, 1, sg(604));
-  ponerEscultura(S, 'monstera', -1.25, 0.2, -0.75, 0.9, 1.0, { luz: 0.45 });
-  ponerEscultura(S, 'helecho', 1.15, 0.35, -0.7, 0.8, 2.4, { luz: 0.45 });
+  ponerEscultura(S, 'monstera', -1.55, -0.3, -1.3, 0.9, 1.0, { luz: 0.45 });
+  ponerEscultura(S, 'helecho', 1.65, 0.0, -1.3, 0.8, 2.4, { luz: 0.45 });
   liana(S, [-0.85, 4.4, 0.05], [0.95, 3.2, 0.12], 0.9, 0.05, '#4a5a2a');
   rana(M, S, sg(584), sg(612));
   M.base = { mundo: 0.8, figuras: 0.9 };
@@ -711,7 +772,7 @@ function rincon(M: Mundo) {
     const pip = Math.sin(t * 22) > 0 ? 1 : 0.15;
     piloto.visible = u < 0;
     hp.material.opacity = u < 0 ? 0.9 * pip : 0;
-    hl.material.opacity = 0.75 * on * Math.exp(-1.2 * Math.max(0, u)) + 0.18 * on;
+    hl.material.opacity = 0.42 * on * Math.exp(-1.6 * Math.max(0, u)) + 0.12 * on;
     const enredo = t > sg(546) && t < sg(586);
     const e2 = suave((t - t2) / 0.12);
     const sen = t > sg(583) && t < sg(612);
@@ -749,9 +810,9 @@ export const CARTELES: { x: number; y: number; z: number; yaw: number; k: number
   { x: -3.4, y: 1.9, z: -23.2, yaw: 0.35, k: 0.9, foto: 5 },
 ];
 /** matorrales donde se esconden (los ojos parpadean dentro) */
-export const MATAS: [number, number, number][] = [[-1.55, -2.5, 0.95], [1.5, -3.3, 1.05], [-0.15, -4.9, 1.0], [2.9, -5.2, 1.15], [-2.9, -5.4, 1.2]];
+export const MATAS: [number, number, number][] = [[-0.98, -2.4, 0.92], [1.02, -3.0, 0.98], [-0.12, -4.5, 1.0], [1.95, -5.2, 1.1], [-1.9, -5.4, 1.15]];
 /** por dónde pasa la mata que anda (el actor va dentro, un poco más atrás) */
-export const ANDANTE = { x0: 1.75, x1: -0.35, z: -1.55 };
+export const ANDANTE = { x0: 1.35, x1: 0.42, z: -0.75 };
 function sendero(M: Mundo, noche: boolean) {
   const R = M.root;
   suelo(R, HOJAS(true), 120, 4.6, 0, -10, 0);
@@ -777,6 +838,12 @@ function sendero(M: Mundo, noche: boolean) {
     an.position.y = 0.44 + 0.05 * Math.abs(Math.sin(paso));
     an.rotation.z = 0.07 * Math.sin(paso);
   });
+  ojosQueAndan(M, antes, an, 212, 254);
+  // hojas borrosas en primer término mientras aparecen los escondidos
+  const pt = new THREE.Group();
+  antes.add(pt);
+  entre(M, pt, 177, 212);
+  siembra(pt, 'monsteral', [[-0.66, 1.65, 0.62, 0.4], [0.72, 1.5, 0.66, 2.4]].map(([x, z, k, yaw], i) => ({ x, y: -0.18, z, k, yaw, c: tono(i + 90, 0) })), { luz: 0.5 });
   ponerEscultura(R, 'heliconia', -3.6, 0, -1.6, 1.05, 0.4, { luz: 0.5 });
   ponerEscultura(R, 'heliconia', 3.9, 0, -2.2, 1.0, 2.1, { luz: 0.5 });
   ponerEscultura(R, 'monstera', 4.0, 0, 1.0, 1.1, 0.2, { luz: 0.5 });
@@ -787,9 +854,11 @@ function sendero(M: Mundo, noche: boolean) {
   R.add(P);
   entre(M, P, 1000, 1400);
   const TR = CARTELES.filter((c) => c.y < 3);
+  // giro de cada tronco para que ninguna raíz asome por delante de su cartel (calculado con la malla de la ceiba)
+  const GIRO = [5.98, 4.52, 3.62, 4.47, 5.73, 4.37, 3.67, 6.18, 3.57, 4.42];
   for (const [i, c] of TR.entries()) {
-    const d = 0.62 * c.k;
-    const g = ponerEscultura(R, 'ceibal', c.x - Math.sin(c.yaw) * d, -0.05, c.z - Math.cos(c.yaw) * d, 0.5, i * 1.3, { luz: 0.45 });
+    const d = 0.66 * c.k;
+    const g = ponerEscultura(R, 'ceibal', c.x - Math.sin(c.yaw) * d, -0.05, c.z - Math.cos(c.yaw) * d, 0.5, GIRO[i], { luz: 0.45 });
     g.scale.set(0.5, 1, 0.5);
   }
   CARTELES.forEach((c) => {

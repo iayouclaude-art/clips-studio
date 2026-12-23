@@ -34,8 +34,10 @@ const loma = (x: number, z: number) => {
 const RIO_FS = `varying vec3 vP; varying float vU; uniform float uT; uniform vec3 uCerca, uLejos, uOrilla; uniform vec3 uNiebla; uniform vec2 uNd;
   void main(){ float d = length( vP - cameraPosition ); float k = smoothstep( 40.0, 420.0, d );
     vec3 c = mix( uCerca, uLejos, k );
-    float o = sin( vP.x * 0.35 + 1.6 * sin( vP.z * 0.21 ) + uT * 0.7 ) * sin( vP.z * 0.9 + 1.3 * sin( vP.x * 0.27 ) - uT * 1.1 );
-    c += ( uLejos * 0.55 + 0.05 ) * smoothstep( 0.55, 0.95, o ) * ( 1.0 - 0.5 * k );
+    float o = sin( vP.x * 0.35 + 1.6 * sin( vP.z * 0.21 ) + 2.3 * sin( vP.z * 0.083 + vP.x * 0.31 ) + uT * 0.7 ) * sin( vP.z * 0.9 + 1.3 * sin( vP.x * 0.27 ) + 1.9 * sin( vP.x * 0.53 - vP.z * 0.17 ) - uT * 1.1 );
+    float mm = sin( vP.x * 0.13 + vP.z * 0.061 + 0.6 ) * sin( vP.z * 0.047 - vP.x * 0.09 + 1.7 );
+    c += ( uLejos * 0.55 + 0.05 ) * smoothstep( 0.62, 0.95, o ) * smoothstep( -0.15, 0.35, mm ) * ( 1.0 - 0.5 * k );
+    c = mix( c, uLejos, 0.22 * smoothstep( 0.0, 0.8, mm ) );
     c = mix( uOrilla, c, smoothstep( 0.0, 0.10, min( vU, 1.0 - vU ) ) );
     c = mix( c, uNiebla, smoothstep( uNd.x, uNd.y, d ) );
     gl_FragColor = vec4( c, 1.0 ); }`;
@@ -120,7 +122,8 @@ export function selvaire(M: Mundo, v: number, noche: boolean) {
     if (u < 0.045) return new THREE.Color(2.3 * e, 1.7 * e, 0.42 * e); // guayacanes en flor
     if (u < 0.075) return new THREE.Color(2.2 * e, 0.75 * e, 1.25 * e);
     if (u < 0.12) return new THREE.Color(1.7 * e, 0.86 * e, 0.5 * e);
-    return new THREE.Color(e * (0.82 + 0.4 * hh(i, 93)), e, e * (0.7 + 0.3 * hh(i, 94)) * (1 - 0.1 * uno(d / 500)));
+    const q = new THREE.Color(e * (0.82 + 0.4 * hh(i, 93)), e, e * (0.7 + 0.3 * hh(i, 94)) * (1 - 0.1 * uno(d / 500)));
+    return noche ? q : new THREE.Color(q.r * 1.42, q.g * 1.26, q.b * 0.6);
   };
   for (let i = 0; i < N * 2 && L.length + C.length < N; i++) {
     const d = Math.sqrt(hh(i, 81)) * 640;
@@ -138,7 +141,7 @@ export function selvaire(M: Mundo, v: number, noche: boolean) {
   const tp = T.attributes.position;
   for (let i = 0; i < tp.count; i++) { const x = tp.getX(i), z = tp.getZ(i) - 320; tp.setZ(i, z); tp.setY(i, Math.abs(x - cauce(z)) < mitad(z) + 14 ? -1.5 : loma(x, z) + 0.6); }
   T.computeVertexNormals();
-  R.add(mesh(T, col(noche ? '#16302a' : '#33501f'), false));
+  R.add(new THREE.Mesh(T, new THREE.MeshBasicMaterial({ color: noche ? '#0c2420' : '#2c4a1a' }))); // plano y sin sombras: solo asoma entre las copas
   const pos: number[] = [], uv: number[] = [], idx: number[] = [];
   const NZ = 150;
   for (let j = 0; j <= NZ; j++) {
@@ -262,9 +265,9 @@ const pagina = (n: number) => ctex('pagina_' + n, 880, 688, (g, r) => {
     p.stroke(curve([286, 352], [250, 300], [286, 268]), 11);
     p.dot(290, 262, 13, '#ff8a2a');
     for (const [x, y, R0] of [[330, 500, 86], [540, 500, 86]]) { p.ell(x, y, R0, R0, '#b0763a', 15); p.ell(x, y, 20, 20, '#5a3a20', 8); for (let k = 0; k < 6; k++) p.stroke([[x + 24 * Math.cos(k * 1.047), y + 24 * Math.sin(k * 1.047)], [x + 78 * Math.cos(k * 1.047), y + 78 * Math.sin(k * 1.047)]], 10); }
-    p.stroke([[170, 130], [716, 590]], 58, '#d81e30');
-    p.stroke([[716, 130], [170, 590]], 58, '#d81e30');
-    T('NOPE!', 716, 86, 104, '#d81e30', 0.1);
+    p.stroke([[214, 116], [668, 540]], 54, '#d81e30');
+    p.stroke([[668, 116], [214, 540]], 54, '#d81e30');
+    T('NOPE!', 440, 632, 104, '#d81e30', -0.02);
   } else {
     // la casa, la mamá y el árbol, como los pintaría un niño
     g.fillStyle = '#bfeaf8';
@@ -390,13 +393,13 @@ export function guerra(M: Mundo, v: number) {
       A.visible = llama;
       A.position.y = CASO.y + 0.3 + r * 0.055 * Math.abs(Math.sin(f * 2.1));
       A.rotation.z = 0.16 * r * Math.sin(f * 2.6 + 0.6);
-      h.material.opacity = 0.1 + 0.6 * r;
+      h.material.opacity = 0.05 + 0.3 * r;
       const g = 0.5 + 0.5 * Math.sin(f * 0.42);
       hr.material.opacity = llama ? 0.3 + 0.6 * g : 0.2;
       M.focos = [
         { p: [0, 2.5, -1.0], a: [0, 0.8, -1.05], r: 7, abre: 58, borde: 0.75, color: '#ffd48a', k: 1.25 },
         { p: [0.4, 1.5, 1.6], r: 5.5, color: '#ffc890', k: 0.62 },
-        { p: [0.55, 1.35, -0.2], r: 2.6, color: '#ff3a22', k: 0.95 * r },
+        { p: [0.55, 1.35, -0.2], r: 2.6, color: '#ff3a22', k: 0.7 * r },
         { p: [-2.1, 2.9, -2.2], r: 5.5, color: '#ff2a1a', k: llama ? 1.0 * g : 0.25 },
         { p: [2.8, 2.4, -1.4], r: 5, color: '#8ad0a0', k: 0.4 },
       ];
@@ -486,12 +489,12 @@ export function guerra(M: Mundo, v: number) {
       G.position.x = CASO.x + (f > ABRE - 12 && f < ABRE ? 0.008 * Math.sin(f * 2.4) : 0);
       C.position.set(0, 0.16 + 0.56 * s + 0.02 * Math.sin(f * 0.25), 0.06 + 0.1 * s);
       C.rotation.set(1.05 * s, 0.35 * Math.sin(f * 0.11) * s, 0.12 * s);
-      h.material.opacity = 0.6 * on;
-      hc.material.opacity = 0.42 * on;
-      k.uK.value = 0.55 * on;
-      for (const q of ray) { q.m.rotation.z = q.a + t * 0.7; (q.m.material as THREE.MeshBasicMaterial).opacity = 0.2 * on; }
+      h.material.opacity = 0.26 * on;
+      hc.material.opacity = 0.14 * on;
+      k.uK.value = 0.24 * on;
+      for (const q of ray) { q.m.rotation.z = q.a + t * 0.7; (q.m.material as THREE.MeshBasicMaterial).opacity = 0.16 * on; }
       M.focos = [
-        { p: [0, CASO.y + 0.6, CASO.z + 0.15], r: 5.6, color: '#ffc85a', k: 1.7 * on },
+        { p: [0, CASO.y + 0.9, CASO.z + 0.75], r: 4.6, color: '#ffcf7a', k: 0.95 * on },
         { p: [0, 2.7, -0.6], a: [0, 0.8, -1.0], r: 7, abre: 46, borde: 0.8, color: '#d8e8d0', k: 0.95 - 0.5 * on },
         { p: [-2.9, 1.6, -2.4], r: 4.5, color: '#6af0b0', k: 0.5 },
         { p: [2.4, 2.2, 1.2], r: 6, color: '#a8c8f0', k: 0.35 },
@@ -556,7 +559,10 @@ export function agencia(M: Mundo) {
     for (let i = 0; i < n; i++) {
       const a = hh(i, 1) * 6.28 + f * 0.05 * (0.6 + hh(i, 2)) , r = 1.15 + 1.25 * hh(i, 3);
       const y = 0.35 + 2.4 * ((hh(i, 4) + 1 - ((f * 0.006 * (0.6 + 0.8 * hh(i, 5))) % 1)) % 1);
-      q.position.set(Math.cos(a) * r, y, -0.7 + Math.sin(a) * r * 0.62);
+      let x = Math.cos(a) * r;
+      const z = -0.7 + Math.sin(a) * r * 0.62;
+      if (z > -0.75 && Math.abs(x) < 1.0) x = (x < 0 ? -1 : 1) * (1.0 + 0.35 * hh(i, 6));
+      q.position.set(x, y, z);
       q.rotation.set(f * 0.11 + i, f * 0.08 + i * 2, i);
       q.updateMatrix();
       N.setMatrixAt(i, q.matrix);
@@ -577,9 +583,9 @@ export const CANOA: P3 = [3.7, -0.04, -1.6];
 export const BOLON: P3 = [0.9, 0.2, 3.3];
 export function rio(M: Mundo, v: number) {
   const R = M.root;
-  agua(R, 170, 260, 0, -100, 0);
+  agua(R, 170, 260, 0, -100, 0).receiveShadow = false; // sin sombras de copas: se veían como polígonos azules
   const orillaM = (s: number) => {
-    const g = new THREE.PlaneGeometry(1, 1, 16, 90);
+    const g = new THREE.PlaneGeometry(1, 1, 22, 300);
     const p = g.attributes.position;
     const uvA = g.attributes.uv;
     for (let i = 0; i < p.count; i++) {
@@ -622,6 +628,7 @@ export function rio(M: Mundo, v: number) {
   const at = Q.g.attributes.position as THREE.BufferAttribute;
   const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e4 = new THREE.Euler(), a3 = new THREE.Vector3(), b3 = new THREE.Vector3();
   M.anim.push((t, cam) => {
+    const macro = t > sg(931) && t < sg(962);
     for (const s of S0) {
       const z = s.z - 0.32 * (t - sg(900)) * (0.7 + 0.6 * s.u);
       const x0 = RX0(z) + 0.5, x1 = RX1(z) - 0.5;
@@ -629,6 +636,7 @@ export function rio(M: Mundo, v: number) {
       // hueco para la canoa y para el bolón del primer plano
       const dx = x - CANOA[0], dz = (z - CANOA[2]) * 2.2, d = Math.hypot(dx, dz);
       if (d < 2.4) x += ((dx < 0 ? -1 : 1) * (2.4 - d));
+      if (macro && z > 1.6 && Math.abs(x - BOLON[0]) < 1.7) x = BOLON[0] + (x < BOLON[0] ? -1 : 1) * (1.7 + 0.5 * s.u);
       const y = 0.035 + 0.03 * Math.sin(t * 2.1 + s.w * 3);
       at.setXYZ(s.i, x, y + 0.03, z);
       bola.setMatrixAt(s.i, m4.makeScale(s.r, s.r, s.r).setPosition(x, y, z));
@@ -686,20 +694,20 @@ export function rio(M: Mundo, v: number) {
     side: lado, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   }));
   for (const [s, k] of [[THREE.BackSide, 0.6], [THREE.FrontSide, 1]] as [THREE.Side, number][]) { const m = cristal(s, k); m.layers.set(NOINK); m.renderOrder = 5; B.add(m); }
-  const aro = mesh(new THREE.TorusGeometry(rad * 1.004, 0.012, 8, 64), new THREE.MeshBasicMaterial({ color: '#fff0c0' }), false);
+  const aro = mesh(new THREE.TorusGeometry(rad * 1.001, 0.0045, 8, 80), new THREE.MeshBasicMaterial({ color: '#ffdf9a' }), false);
   aro.rotation.x = PI / 2;
   aro.layers.set(NOINK);
   B.add(aro);
   const RO = ponerEscultura(B, 'rollo', 0, -0.03, 0, 1.12, 0, { luz: 0.8, propia: 0.16 });
   RO.rotation.set(0.1, 0.25, 0.34);
-  const hb = halo(B, 0, 0, -0.1, '#ffc45a', 2.7, 0.5);
+  const hb = halo(B, 0, 0, -0.5, '#ffc45a', 2.4, 0.3);
   luces(M, B, Array.from({ length: 9 }, (_, i) => ({ p: [0.3 * Math.cos(i * 0.7), -0.22 + 0.05 * Math.sin(i * 2), 0.3 * Math.sin(i * 0.7)] as P3, c: BOLAS_C[i % 8], s: 0.28, t: -1, f: 0.6 })), { k: 1 });
   M.anim.push((t) => {
     const f = t * 30;
     B.visible = f >= 932 && f < 962;
     B.position.set(BOLON[0] + 0.02 * Math.sin(t * 1.1), BOLON[1] + 0.035 * Math.sin(t * 1.9), BOLON[2]);
     B.rotation.set(0.05 * Math.sin(t * 1.4), 0.5 * (t - sg(947)), 0.06 * Math.sin(t * 1.2));
-    hb.material.opacity = 0.46 + 0.06 * Math.sin(t * 4);
+    hb.material.opacity = 0.28 + 0.04 * Math.sin(t * 4);
   });
   luciernagas(M, 40, [3, 2.0, -6], [22, 3.6, 24], 0.8, 0.26);
   perezoso(M, -2.6, 3.0, -1.6, 0.9, sg(955), sg(995), { tinte: '#d8c8d8' });
@@ -837,8 +845,8 @@ export function salida(M: Mundo, v: number) {
   // sendero de tierra que sale de la selva hacia el pueblo
   const forma = new THREE.Shape();
   const P: P2[] = [];
-  for (let i = 0; i <= 26; i++) { const z = 2 - i * 1.6; P.push([0.9 * Math.sin(z * 0.17) - 1.5 - 0.35 * Math.sin(z * 0.9) - Math.max(0, z + 7) * 0.62, -z]); }
-  for (let i = 26; i >= 0; i--) { const z = 2 - i * 1.6; P.push([0.9 * Math.sin(z * 0.17) + 1.5 + 0.35 * Math.sin(z * 1.1 + 1) + Math.max(0, z + 7) * 0.62, -z]); }
+  for (let i = 0; i <= 138; i++) { const z = 2 - i * 0.3; P.push([0.9 * Math.sin(z * 0.17) - 1.5 - 0.35 * Math.sin(z * 0.9) - Math.max(0, z + 7) * 0.62, -z]); }
+  for (let i = 138; i >= 0; i--) { const z = 2 - i * 0.3; P.push([0.9 * Math.sin(z * 0.17) + 1.5 + 0.35 * Math.sin(z * 1.1 + 1) + Math.max(0, z + 7) * 0.62, -z]); }
   P.forEach(([x, y], i) => (i ? forma.lineTo(x, y) : forma.moveTo(x, y)));
   const g = new THREE.ShapeGeometry(forma, 8);
   const uvA = g.attributes.uv, pa = g.attributes.position;
@@ -847,6 +855,14 @@ export function salida(M: Mundo, v: number) {
   cam.position.y = 0.016;
   cam.receiveShadow = true;
   R.add(cam);
+  // helechos y matas que rompen el borde del sendero
+  const orl: Mata[] = [];
+  for (let i = 0; i < 60; i++) {
+    const z = -6.5 - 22 * hh(i, 71), s = i % 2 ? 1 : -1;
+    const e = 0.9 * Math.sin(z * 0.17) + s * (1.62 + 0.35 * Math.sin(z * (s > 0 ? 1.1 : 0.9) + (s > 0 ? 1 : 0)) * s + Math.max(0, z + 7) * 0.62 + 0.55 * hh(i, 72));
+    orl.push({ x: e, z, k: 0.3 + 0.34 * hh(i, 73), c: new THREE.Color(0.9 + 0.3 * hh(i, 74), 1 + 0.15 * hh(i, 75), 0.75) });
+  }
+  siembra(R, 'helechol', orl, { luz: 0.42 });
   const centro = (z: number) => 0.9 * Math.sin(z * 0.17);
   const libre = (x: number, z: number) => (z > -7 ? Math.min(12 - 0, Math.abs(x) - 11.5) : Math.abs(x - centro(z)) - (2.0 + Math.max(0, z + 12) * 1.4));
   selvaAlrededor(M, 2300, libre, [-30, 30, -58, -5], { ceibas: 26, palmas: 16, platanos: 28, matas: 54, helechos: 50, techo: 56, frio: 0, fondo: 34 });
@@ -859,8 +875,8 @@ export function salida(M: Mundo, v: number) {
   farolitos(M, R, Array.from({ length: 10 }, (_, i) => { const s = i % 2 ? 1 : -1, z = -2.6 - Math.floor(i / 2) * 1.5; return [centro(z) + s * (1.95 + Math.max(0, z + 7) * 0.5), 0, z] as P3; }), 0.7);
   siembra(R, 'heliconia', [[-3.6, -5.2, 0.95, 0.3], [3.8, -5.4, 1.0, 1.9], [-2.9, -8.4, 1.0, 1.1], [3.2, -8.8, 0.9, 2.6]].map(([x, z, k, yaw]) => ({ x, z, k, yaw })), { luz: 0.48 });
   // el sol entra por el hueco del camino
-  halo(R, centro(-40), 5.0, -44, '#fff0c0', 30, 0.85);
-  halo(R, centro(-34), 3.2, -34, '#ffd890', 15, 0.5);
+  halo(R, centro(-40), 5.0, -44, '#ffe6a8', 26, 0.5);
+  halo(R, centro(-34), 3.2, -34, '#ffd080', 14, 0.34);
   for (const [x, z, r, w] of [[-2.6, -12, 0.34, 1.8], [1.6, -15, -0.26, 2.0], [-0.6, -20, 0.12, 2.6], [3.0, -10, -0.42, 1.5]]) rayo(R, x, 5.8, z, w, 13, '#ffe6a8', 0.24, 0, 0).rotation.z = r;
   // pétalos y papelillos que tira la gente
   const n = 110;
