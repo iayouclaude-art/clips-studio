@@ -60,6 +60,10 @@ const blot = (g: CanvasRenderingContext2D, x: number, y: number, rad: number, c:
   g.fillStyle = gr;
   g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
 };
+/** repite lo que se pinta junto al borde en el lado contrario: la baldosa encaja y no deja rayas rectas en el suelo */
+const enBucle = (x: number, y: number, r: number, f: (x: number, y: number) => void) => {
+  for (const dx of [0, -1024, 1024]) for (const dy of [0, -1024, 1024]) if (x + dx + r > 0 && x + dx - r < 1024 && y + dy + r > 0 && y + dy - r < 1024) f(x + dx, y + dy);
+};
 /** suelo pintado genérico: color base + manchas suaves amplias + motas */
 export const sueloTex = (key: string, base: string, manchas: string[], motas: string[], n = 220) =>
   ctex('suelo_' + key, 1024, 1024, (g, r) => {
@@ -67,14 +71,14 @@ export const sueloTex = (key: string, base: string, manchas: string[], motas: st
     g.fillRect(0, 0, 1024, 1024);
     for (let i = 0; i < n; i++) {
       const c = new THREE.Color(manchas[i % manchas.length]);
-      blot(g, U(r, 0, 1024), U(r, 0, 1024), U(r, 40, 160), `${Math.round(c.r * 255)},${Math.round(c.g * 255)},${Math.round(c.b * 255)}`, U(r, 0.12, 0.3));
+      const x = U(r, 0, 1024), y = U(r, 0, 1024), rad = U(r, 40, 160), a = U(r, 0.12, 0.3);
+      enBucle(x, y, rad, (X, Y) => blot(g, X, Y, rad, `${Math.round(c.r * 255)},${Math.round(c.g * 255)},${Math.round(c.b * 255)}`, a));
     }
     for (let i = 0; i < n * 6; i++) {
       g.fillStyle = motas[i % motas.length];
       g.globalAlpha = U(r, 0.25, 0.6);
-      g.beginPath();
-      g.ellipse(U(r, 0, 1024), U(r, 0, 1024), U(r, 1.5, 5), U(r, 1, 3), U(r, 0, 3), 0, 6.3);
-      g.fill();
+      const x = U(r, 0, 1024), y = U(r, 0, 1024), a = U(r, 1.5, 5), b = U(r, 1, 3), q = U(r, 0, 3);
+      enBucle(x, y, 5, (X, Y) => { g.beginPath(); g.ellipse(X, Y, a, b, q, 0, 6.3); g.fill(); });
     }
     g.globalAlpha = 1;
   });

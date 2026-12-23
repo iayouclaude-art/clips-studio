@@ -21,7 +21,7 @@ export const TOMAS: Toma[] = [
   // ------------------------------------------------------------------ S1 · el gancho: el árbol encendido y los que esperan
   toma('S01a', 0, 63, 'jungla', 0, 'This Christmas tree is a military trap!', [
     act('rebelde', -1.0, 3.55, 'quieto', 'wow', 1, { cambios: [{ f: 24, expr: 'love' }, { f: 36, expr: 'wow' }] }),
-    act('cmd1', 3.2, -1.0, 'quieto', 'evil', -1, { ...asoma(0, 47, 3.2, -1.0, -0.2), cambios: [{ f: 57, expr: 'grin' }] }),
+    act('cmd1', 3.36, -1.0, 'quieto', 'evil', -1, { ...asoma(0, 47, 3.36, -1.0, -0.2), cambios: [{ f: 57, expr: 'grin' }] }),
     act('cmd2', 4.42, -1.5, 'quieto', 'evil', -1, asoma(0, 50, 4.42, -1.5, -0.1)),
     act('cmd4', 4.0, -2.5, 'quieto', 'evil', -1, asoma(0, 53, 4.0, -2.5, 0.16)),
   ], [
@@ -101,8 +101,8 @@ export const TOMAS: Toma[] = [
   toma('S05b', 346, 357, 'guerra', 1, "Don't shoot", [
     act('creativo', 1.02, -1.25, 'dedo', 'determined', -1),
   ], [
-    c(346, [0.5, 1.38, 2.5], [0.36, 1.4, -1.7], 44),
-    c(356, [0.44, 1.4, 2.25], [0.35, 1.42, -1.7], 44),
+    c(346, [0.55, 1.38, 2.7], [0.43, 1.4, -1.7], 44),
+    c(356, [0.5, 1.4, 2.45], [0.43, 1.42, -1.7], 44),
   ], { golpes: [348], beat: 'giro' }),
   toma('S05b2', 357, 368, 'guerra', 1, 'them.', [
     act('general', -0.36, 2.7, 'asustarse', 'shock', 0),
@@ -114,8 +114,8 @@ export const TOMAS: Toma[] = [
   toma('S05c', 368, 382, 'guerra', 1, 'Make them', [
     act('creativo', 1.02, -1.25, 'presentar', 'love', -1),
   ], [
-    c(368, [0.52, 1.36, 2.5], [0.4, 1.4, -1.7], 44),
-    c(381, [0.46, 1.38, 2.25], [0.38, 1.42, -1.7], 44),
+    c(368, [0.55, 1.36, 2.72], [0.42, 1.4, -1.7], 44),
+    c(381, [0.5, 1.38, 2.47], [0.42, 1.42, -1.7], 44),
   ], { beat: 'giro' }),
   toma('S05d', 382, 400, 'guerra', 1, 'homesick!', [
     act('general', -0.36, 2.7, 'llorar', 'cry', 0, { lleva: 'panuelo' }),

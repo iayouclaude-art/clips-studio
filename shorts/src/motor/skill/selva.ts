@@ -196,9 +196,12 @@ export const selvaSombrero = (p: Pen, o: Outfit, H: Blob, cx: number, hc: number
       const ny = yb - 0.46 * HH;
       for (const [k, h] of [[-9, 15], [9, 13], [0, 19]] as const) { // pollitos con el pico abierto
         const q = R1(x + k * u, ny - h * u);
-        p.ell(q[0], q[1], 7 * u, 7.4 * u, '#ffd84a', 1.7 * u);
-        p.poly([[q[0] - 2.6 * u, q[1] + 0.4 * u], [q[0], q[1] - 6 * u], [q[0] + 2.6 * u, q[1] + 0.4 * u], [q[0], q[1] + 3.4 * u]], '#f0722c', 1.1 * u);
-        for (const s of [-1, 1]) p.dot(q[0] + s * 3.8 * u, q[1] - 0.6 * u, 1.3 * u);
+        for (const s of [-1, 0, 1]) p.stroke([[q[0] + s * 0.8 * u, q[1] - 6.4 * u], [q[0] + s * 3 * u, q[1] - (s ? 10 : 11.4) * u]], 1.5 * u, INK); // plumitas
+        p.ell(q[0], q[1], 7.6 * u, 7.6 * u, '#ffd84a', 1.7 * u);
+        for (const s of [-1, 1]) { p.ell(q[0] + s * 3.5 * u, q[1] - 2.4 * u, 2.5 * u, 2.7 * u, '#ffffff', 0.9 * u); p.dot(q[0] + s * 3.1 * u, q[1] - 2.6 * u, 1.15 * u); }
+        // pico abierto de par en par, pidiendo comida
+        p.poly(suave([[q[0] - 4.6 * u, q[1] + 1.6 * u], [q[0], q[1] - 0.6 * u], [q[0] + 4.6 * u, q[1] + 1.6 * u], [q[0], q[1] + 6.2 * u]], true, 4), '#ff8a2a', 1.1 * u);
+        p.poly(suave([[q[0] - 2.8 * u, q[1] + 1.9 * u], [q[0], q[1] + 0.9 * u], [q[0] + 2.8 * u, q[1] + 1.9 * u], [q[0], q[1] + 4.6 * u]], true, 4), '#8a1c34', 0);
       }
       const n = suave([[x - 25 * u, ny - 8 * u], [x, ny - 4 * u], [x + 25 * u, ny - 8 * u], [x + 19 * u, ny + 6 * u], [x, ny + 11 * u], [x - 19 * u, ny + 6 * u]], true, 5);
       p.poly(R(n), '#8a5f34', 2.2 * u);

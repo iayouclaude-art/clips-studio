@@ -710,7 +710,8 @@ const enrosca = (c: P3, r: number, y0: number, y1: number, n: number, v: number,
   });
 export function ristra(M: Mundo, R: THREE.Object3D, pts: P3[], cada: number, t0: number, dur: number, o: { cable?: string; talla?: number } = {}) {
   const C = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
-  const cable = mesh(new THREE.TubeGeometry(C, pts.length * 4, 0.011, 5), col(o.cable ?? '#1f4a34'), false);
+  const cable = mesh(new THREE.TubeGeometry(C, pts.length * 8, 0.012, 6), col(o.cable ?? '#1f5a3a'), false);
+  cable.layers.set(NOINK); // con la tinta por los dos lados parecía una cadena
   R.add(cable);
   const n = Math.floor(C.getLength() / cada);
   const L: Bombilla[] = Array.from({ length: n }, (_, i) => {
@@ -766,7 +767,8 @@ function rincon(M: Mundo) {
   R.add(E);
   entre(M, E, 546, 586);
   const t2 = dice('lights', 1) - 0.12;
-  const T3 = ristra(M, E, [[-1.9, 0.02, 0.9], [-1.2, 0.03, 0.55], ...enrosca([0, 0, 0.02], 0.5, 0.12, 1.62, 64, 6.4, 2.4), [0.7, 1.25, 0.3], [1.5, 0.6, 0.1], [2.3, 1.7, -0.6], [2.0, 2.7, -1.2]], 0.07, t2, 0.3, { talla: 0.25 });
+  const T3 = ristra(M, E, [[-1.9, 0.02, 0.9], [-1.2, 0.03, 0.55], // la última vuelta salta del cuello al casco: así no le tapa los ojos, y el cable se va por encima del compañero
+    ...enrosca([0, 0, 0.02], 0.5, 0.12, 1.62, 64, 6.4, 2.4).map(([x, y, z]): P3 => [x, y < 1.29 ? y : 1.29 + (y - 1.29) * 2.2, z]), [0.75, 2.2, -0.5], [1.5, 2.12, -0.9], [2.4, 2.75, -1.2]], 0.07, t2, 0.3, { talla: 0.25 });
   const T4 = ristra(M, E, [[-2.5, 2.7, -1.1], [-1.3, 2.35, -0.9], [0, 2.75, -1.1], [1.3, 2.3, -0.9], [2.6, 2.8, -1.3]], 0.13, t2 + 0.12, 0.25, { talla: 0.36 });
   void T3;
   void T4;
@@ -920,7 +922,7 @@ function sendero(M: Mundo, noche: boolean) {
   if (!noche)
     for (const [x, z, r, w] of [[-3.2, -3.2, 0.3, 1.5], [0.6, -5.8, 0.22, 2.0], [3.0, -9, 0.3, 1.6], [-1.6, -12.5, 0.2, 2.0], [1.8, -17, 0.26, 2.2], [-3.4, -21, 0.3, 2.0]]) rayo(R, x, 6.4, z, w, 13.6, '#ffeeb0', 0.2, 0, 0).rotation.z = r;
   luciernagas(M, 30, [0, 1.7, -9], [9, 3, 26], noche ? 0.8 : 0.22, 0.2);
-  perezoso(M, 0.92, 3.2, -2.2, 0.9, 0, sg(500));
+  perezoso(M, 0.84, 3.2, -2.2, 0.9, sg(177), sg(500));
   guacamayas(M, [[-3.4, 5.0, -9, 1], [2.6, 5.8, -13, -1]], sg(1086), sg(1140));
   M.base = { mundo: noche ? 0.8 : 1, figuras: 1 };
   M.focos = noche ? [{ p: [1.5, 2.6, 2.8], r: 9, color: '#a8f0d0', k: 0.6 }, { p: [-2, 1.0, 1.8], r: 5, color: '#ffb052', k: 0.35 }] : [{ p: [0.4, 2.6, -17.4], r: 6.5, color: '#ffd58a', k: 0.45 }, { p: [0.6, 1.6, -17.6], r: 7.5, color: '#ff9a4a', k: 0 }];
