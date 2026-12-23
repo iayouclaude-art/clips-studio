@@ -248,13 +248,13 @@ const guacamaya = (n: number, w: number) => ctex('guacamaya_' + n, 512, 420, (g)
   for (const y of [164, 171]) p.stroke([[354, y], [374, y + 1]], 2, '#d84a5a');
   ala(0, 0, 0);
 });
-/** guacamayas que cruzan volando: [x del centro, y, z, sentido] entre dos momentos */
-export const guacamayas = (M: Mundo, L: [number, number, number, number][], t0: number, t1: number, k = 1.5, largo = 7) => {
+/** guacamayas que cruzan volando: [x del centro, y, z, sentido] entre dos momentos; con `desde`, no se ven hasta ese segundo */
+export const guacamayas = (M: Mundo, L: [number, number, number, number][], t0: number, t1: number, k = 1.5, largo = 7, desde = t0) => {
   const N = 6, T = Array.from({ length: N }, (_, i) => guacamaya(i, Math.cos((i / N) * PI * 2) * (Math.cos((i / N) * PI * 2) > 0 ? 1 : 0.72)));
   L.forEach(([x, y, z, s], i) => {
     const m = tarjeta(M.root, T[0], k * 1.22, k);
     M.anim.push((t, cam) => {
-      m.visible = t >= t0 && t < t1;
+      m.visible = t >= desde && t < t1;
       if (!m.visible) return;
       const u = (t - t0) / (t1 - t0), v = u * 2 - 1;
       m.position.set(x + s * v * largo, y + 0.5 * Math.sin(u * 5 + i * 2) + 0.5 * v * v, z + 0.6 * Math.sin(u * 4 + i));

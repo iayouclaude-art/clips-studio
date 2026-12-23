@@ -449,9 +449,10 @@ t = F(992)
 MAMA = F(1020)
 c = Pieza('O el arma secreta', t, F(1046), cola=.8, antes=.1)
 for f, m in ((992, 40), (995, 40), (998, 41), (1001, 40)):
-    c.arco('chelos', F(f), m + 12, .1, .7)
-    c.arco('bajos', F(f), m, .1, .7)
-    c.golpe('caja', F(f), .45)
+    z = .7 if f > 992 else .32
+    c.arco('chelos', F(f), m + 12, .1, z)
+    c.arco('bajos', F(f), m, .1, z)
+    c.golpe('caja', F(f), .45 if f > 992 else .12)  # el primero cae en la «B» de «But»
 c.redoble(t, F(1004) - .02, 40, .12, .6)
 for m in (52, 59, 64, 68, 71, 76):
     c.toca('coro', 52, F(1004), .42, m, .85)
@@ -648,7 +649,7 @@ for k, u in enumerate(PASO):
     efecto(f'hojas_{1 + k % 3}', u - .02, -13, -.3 + .15 * k, 1, dura=.24, sale=.1, agudos=7500)
     efecto(f'paso_bota_{1 + k}', u, -17, -.3 + .15 * k)
 # el teléfono, el sillón y el rotafolio
-efecto('telefono_antiguo', F(254) + .02, -12, .15, dura=.62, sale=.1)
+efecto('telefono_antiguo', F(254) + .02, -12, .15, dura=.8, sale=.4)  # cortado en seco sonaba a fallo: la campana se apaga sola
 efecto('clic_2', F(272), -13, .1)
 efecto('silbido_aire2', F(290), -16, -.3)
 efecto('silbido_aire', F(297), -18, .3, 2, graves=130)
@@ -659,7 +660,7 @@ efecto('papel_pasa', F(345), -13, -.2)
 efecto('mazo_1', F(348), -17, -.2, 3, dura=.16)
 efecto('sorpresa_hombre2', F(358), -15, .2, dura=.45, sale=.12)
 efecto('papel_pasa', F(366), -13, -.2, 1)
-efecto('sollozo', F(386), -16, .2, dura=.6, sale=.2)
+efecto('sollozo', F(387), -18, .2, desde=.48, dura=.6, sale=.3)
 # los helicópteros, las cuerdas y las botas
 efecto('helicoptero_pasa', F(396), -13, -.1, desde=1.6, dura=2.4, sale=1.0)
 efecto('helicoptero', F(396), -17, .1, dura=2.75, sale=.5)
@@ -695,7 +696,7 @@ efecto('campanillas', MERRY + .02, -12, .2, dura=2.4, sale=1.0)
 efecto('sorpresa_grupo', F(706), -15, 0, dura=.7, sale=.3)
 for k, f in enumerate((752, 756, 765, 770, 775, 780, 794, 799, 804, 810)):
     efecto(f'clic_{1 + k % 2}', F(f) - .03, -25, -.2 + .04 * k)
-efecto('sollozo', F(817), -15, .1, dura=.55, sale=.2)
+efecto('sollozo', F(818), -19, .1, desde=.5, dura=.6, sale=.35)
 # salen de la selva: vivas, besos y confeti
 pasos(F(826), F(860), 3.2, -19, -.3, .1, 'zapatilla')
 efecto('viva_grupo', F(860), -14, 0, dura=1.35, sale=.5)
@@ -708,7 +709,7 @@ efecto('agua_1', F(941), -21, 0, dura=.8, sale=.4)
 efecto('papel_abre', F(971), -19, .1, dura=.3, sale=.12)
 efecto('sorbe_mocos', F(986), -17, .1, dura=.3, sale=.1)
 # la maleta, la puerta y la chancla
-efecto('cojin_2', F(993), -13, 0)
+efecto('cojin_2', F(993), -18, 0)
 efecto('clic_1', F(999), -12, -.2)
 efecto('clic_2', F(1001), -12, .2)
 efecto('campanillas', F(1004), -14, 0, 3, dura=.6, sale=.3)
@@ -717,7 +718,7 @@ efecto('silbido_aire', F(1033) - .1, -13, .2, graves=130)
 efecto('palmada_1', F(1037), -15, .2, 1, dura=.25)
 # las fotos de bebé
 efecto('papel_abre', F(1061), -15, 0, dura=.45, sale=.15)
-efecto('risa_bruja', F(1072), -14, 0, dura=.55, sale=.2)
+efecto('risa_bruja', F(1068), -14, 0, desde=.47, dura=.7, sale=.25)
 efecto('silbido_suave', FOTO1 - .1, -17)
 efecto('bebe_rie', FOTO1, -14, -.1, dura=.75, sale=.25)
 efecto('silbido_suave', FOTO2 - .1, -17, 0, 2)
@@ -729,7 +730,7 @@ efecto('risas_tres', F(1135), -17, 0, dura=1.05, sale=.4)
 efecto('silbido_aire2', F(1180), -17)
 efecto('sorpresa_hombre', F(1194), -11, 0, -1, dura=.6, sale=.2)
 efecto('silbido_suave', F(1207), -20, .2, -2)
-efecto('sollozo', F(1297), -17, -.1, dura=.6, sale=.25)
+efecto('sollozo', F(1294), -20, -.1, desde=.3, dura=1.0, sale=.45)
 # la patrulla, mamá detrás del arbusto y el tirón de oreja
 pasos(F(1316), F(1340), 3.0, -16, -.5, .1, 'bota')
 efecto('hojas_2', F(1332), -13, .3, dura=.5, sale=.2, agudos=7500)
