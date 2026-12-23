@@ -851,28 +851,42 @@ export function luchadorFrente(p: Pen, S: Sumo, o: OpcSumo) {
   const lado = (s: number): P2[] => [[cx + s * 62, y(-0.035)], [cx + s * 150, y(0.02)], [cx + s * 193, y(0.16)], [cx + s * (0.88 * a), y(0.38)], [cx + s * a, y(0.64)], [cx + s * 0.95 * a, y(0.82)], [cx + s * 0.62 * a, y(0.965)]];
   const cuerpo = cerrada([...lado(1), [cx, y(1)], ...lado(-1).reverse()], 8);
   const brazos: { S: P2; H: P2; s: -1 | 1; b: BrazoS }[] = [];
-  /** hombro: el brazo que baja nace tangente a la línea del cuerpo (si no, quedaba un escalón junto al cuello) */
+  /** hombro: el brazo que baja nace tangente a la línea del cuerpo (si no, quedaba un escalón junto al cuello).
+   * Contorno fino y pasos a medias: con pocos puntos el hombro iba a saltos y el codo temblaba con la mano quieta (lo mide herramientas/codos.mjs) */
+  const orilla = cerrada([...lado(1), [cx, y(1)], ...lado(-1).reverse()], 48).filter((c) => Math.abs(c[0] - cx) >= 70 && c[1] <= y(0.21));
   const hombro = (s: -1 | 1, H: P2, codo: number): P2 => {
     const S0: P2 = [cx + s * 156, y(0.115)];
-    let q = S0;
-    for (let it = 0; it < 4; it++) {
+    const lomo = orilla.filter((c) => (c[0] - cx) * s > 0);
+    // hacia fuera y hacia abajo
+    const rumbo = (q: P2): P2 => {
       const E = codoDe(q, H, 138, codo);
       const l = Math.hypot(E[0] - q[0], E[1] - q[1]) || 1;
-      const [ex, ey] = [((E[0] - q[0]) / l) * s, (E[1] - q[1]) / l]; // hacia fuera y hacia abajo
+      return [((E[0] - q[0]) / l) * s, (E[1] - q[1]) / l];
+    };
+    const r0 = rumbo(S0);
+    let q = S0;
+    for (let it = 0; it < 12; it++) {
+      // el hombro movido solo cuenta a medias: entero se realimenta y, con la mano cerca del pecho, saltaba entre dos posturas
+      const r1 = rumbo(q);
+      const [ex, ey] = [r0[0] + (r1[0] - r0[0]) * 0.5, r0[1] + (r1[1] - r0[1]) * 0.5];
       // brazo en alto: el hombro no se mueve (ahí sí hay esquina con el cuello)
-      const alza = clamp((0.12 - ey - (ex < 0 ? 0.35 : 0)) / 0.4, 0, 1);
+      const alza = clamp((0.12 - ey - 0.35 * clamp(-ex / 0.12, 0, 1)) / 0.4, 0, 1);
       const w = 1 - alza * alza * (3 - 2 * alza);
-      if (!w) return S0;
       const fi = clamp(Math.atan2(ey, ex), rad(24), rad(74)); // la normal del brazo, contada desde arriba hacia fuera
       const N: P2 = [s * Math.sin(fi), -Math.cos(fi)];
-      let T0: P2 = S0;
-      let m = -1e9;
-      for (const c of cuerpo) {
-        if ((c[0] - cx) * s < 70 || c[1] > y(0.21)) continue;
-        const v = c[0] * N[0] + c[1] * N[1];
-        if (v > m) [m, T0] = [v, c];
-      }
-      q = [S0[0] + clamp(T0[0] - N[0] * 56 - S0[0], -60, 60) * w, S0[1] + clamp(T0[1] - N[1] * 56 - S0[1], -60, 60) * w];
+      // punto de apoyo: media de los que casi tocan (el lomo es casi recto y el punto exacto lo recorría de golpe con 3° de giro)
+      const v = lomo.map((c) => c[0] * N[0] + c[1] * N[1]);
+      const m = Math.max(...v);
+      let [px, py, pw] = [0, 0, 0];
+      lomo.forEach((c, i) => {
+        const k = Math.exp((v[i] - m) / 4);
+        px += c[0] * k;
+        py += c[1] * k;
+        pw += k;
+      });
+      const T0: P2 = [px / pw, py / pw];
+      const r: P2 = [S0[0] + clamp(T0[0] - N[0] * 56 - S0[0], -60, 60) * w, S0[1] + clamp(T0[1] - N[1] * 56 - S0[1], -60, 60) * w];
+      q = [q[0] + (r[0] - q[0]) * 0.5, q[1] + (r[1] - q[1]) * 0.5];
     }
     return q;
   };

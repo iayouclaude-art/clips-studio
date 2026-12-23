@@ -476,6 +476,11 @@ parado, lanzar otra vez lo que falte: los trozos terminados se conservan en el d
 - Mirar una hoja con 1 de cada 10 cuadros de todo el vídeo y escuchar el principio y el final.
 - **Lo que parpadea** (desde el 22-12-2026): `$V herramientas/parpadeo.py <mudo> src/videos/<id> out/<id>/p1.json 0 330` y otras
   tres partes a la vez (menos de un minuto). Dice el peor cuadro de cada toma y dónde: mirar esos a tamaño real con sus vecinos.
+- **Brazos que saltan** (luchadores de sumo, desde el 23-12-2026): `node herramientas/codos.mjs src/videos/<id>` ANTES del render (3 s).
+  Lista los cuadros donde el codo se mueve mucho más que la mano. Solo valen los gestos rápidos (tirar, caer, levantar los brazos):
+  con la mano quieta o escribiendo tiene que salir 0. (Copiando los deberes, el codo saltaba 87 con la mano a 12: parecía un parpadeo.)
+- **Si se arregla un dibujo a mitad del render**, los trozos ya hechos se quedan con el dibujo viejo. Mirar en TODO el vídeo unido dónde
+  salía ese fallo, no solo donde se vio (la rodilla abierta seguía en dos planos más), y repetir planos enteros, no cuadros sueltos.
 - Hojas directamente de los trozos, sin esperar a juntar: `bash herramientas/hojat.sh <trozos> <desde> <hasta> <paso> <columnas>
   <ancho> <salida.jpg>`. Con 2 cuadros por toma a 480 px de ancho para el conjunto, y `mitades.sh` para el detalle.
 - 1080x1920, menos de 60 s, imagen y audio presentes.

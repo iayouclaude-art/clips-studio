@@ -309,6 +309,13 @@ Fuentes: South China Morning Post, CGTN, Inquirer/AFP, Shanghai Daily (Shine).
 movimiento en árboles de unos 25 m (la CBS habla de nueve) junto a los caminos de la guerrilla. El cartel: «If Christmas
 can come to the jungle, you can come home». Durante la campaña dejaron las armas 331 personas, un 30 % más que el año
 anterior. Fuentes: Wikipedia «Operation Christmas», CBS 60 Minutes, RNZ (19-12-2010), charla TED de J. M. Sokoloff.
+Más datos (23-12-2026): dos helicópteros Black Hawk llevaron a los soldados a la Serranía de la Macarena; con 200 ingenieros y
+soldados tardaron más de cuatro días en adornar un árbol de 23 m (web del ejército, vía Colombia Reports). 331 personas ≈ 5 % de la
+guerrilla de entonces (TED). **Ojo:** la cifra la da la campaña y un estudio de 19.504 desmovilizados (2002–2017) no encontró efecto:
+decir «that Christmas, 331 rebels came home», nunca «gracias a». 2011, «Rivers of Light»: casi 7.000 bolas luminosas con cartas y
+regalos de las familias flotando por los ríos. Navidad de 2013, «You are my son»: carteles por la selva con fotos de cuando eran
+niños («Before you were a guerrilla, you were my son»); 218 madres volvieron a ver a sus hijos (CBS). Remate: contra una madre no
+hay ejército que valga. Fuentes: Coffee or Die, Colombia Reports, CBS 60 Minutes, D&AD 2014, The World (16-12-2013).
 
 **Nº 39, pájaros.** 26-4-2021: un hombre aterriza en el JFK con 35 pinzones en rulos del pelo, cosidos a la chaqueta y al
 pantalón. Son para concursos de canto en Brooklyn y Queens; un campeón vale 10.000 dólares. Fuentes: NBC, CBS, Irish Times.
