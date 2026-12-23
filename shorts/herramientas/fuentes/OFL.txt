@@ -1,4 +1,5 @@
 Copyright 2019 The Work Sans Project Authors (https://github.com/weiweihuanghuang/Work-Sans)
+Copyright 2021 The Yuji Project Authors (https://github.com/Kinutafontfactory/Yuji)  [YujiBoku.ttf, recortada a los signos que usa el vídeo del sumo]
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

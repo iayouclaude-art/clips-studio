@@ -24,16 +24,16 @@ const FPS = 30;
 const PAL = (P as unknown as { palabras: { w: string; a: number; b: number }[] }).palabras;
 /** segundo del vídeo en que la voz dice la palabra (n = cuál de las veces que sale) */
 export const dice = (w: string, n = 0) => (PAL.filter((x) => x.w.toLowerCase().replace(/[^a-z]/g, '') === w)[n]?.a ?? 1e7) / FPS;
-const uno = (x: number) => Math.max(0, Math.min(1, x));
-const suave = (x: number) => uno(x) ** 2 * (3 - 2 * uno(x));
+export const uno = (x: number) => Math.max(0, Math.min(1, x));
+export const suave = (x: number) => uno(x) ** 2 * (3 - 2 * uno(x));
 /** llega pasándose un poco y vuelve */
-const rebote = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2);
+export const rebote = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2);
 
 // ------------------------------------------------------------------------------------------------ piezas sueltas
-const MURO: OpcEscultura = { luz: 0.62, propia: 0.05 };
-const COSA: OpcEscultura = { luz: 0.45, brillo: '#2a2a30', pulido: 26 };
-const METALICO: OpcEscultura = { luz: 0.45, brillo: '#6a6460', pulido: 34 };
-const plano = (R: THREE.Object3D, w: number, h: number, mat: THREE.Material, x: number, y: number, z: number, yaw = 0, rx = 0) => {
+export const MURO: OpcEscultura = { luz: 0.62, propia: 0.05 };
+export const COSA: OpcEscultura = { luz: 0.45, brillo: '#2a2a30', pulido: 26 };
+export const METALICO: OpcEscultura = { luz: 0.45, brillo: '#6a6460', pulido: 34 };
+export const plano = (R: THREE.Object3D, w: number, h: number, mat: THREE.Material, x: number, y: number, z: number, yaw = 0, rx = 0) => {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
   m.position.set(x, y, z);
   m.rotation.set(rx, yaw, 0);
@@ -41,13 +41,13 @@ const plano = (R: THREE.Object3D, w: number, h: number, mat: THREE.Material, x: 
   R.add(m);
   return m;
 };
-const cil = (R: THREE.Object3D, r0: number, r1: number, h: number, mat: THREE.Material, x: number, y: number, z: number, seg = 16, cast = true) => {
+export const cil = (R: THREE.Object3D, r0: number, r1: number, h: number, mat: THREE.Material, x: number, y: number, z: number, seg = 16, cast = true) => {
   const m = mesh(new THREE.CylinderGeometry(r0, r1, h, seg), mat, cast);
   m.position.set(x, y, z);
   R.add(m);
   return m;
 };
-const barra = (R: THREE.Object3D, a: P3, b: P3, r: number, mat: THREE.Material, cast = false, seg = 8) => {
+export const barra = (R: THREE.Object3D, a: P3, b: P3, r: number, mat: THREE.Material, cast = false, seg = 8) => {
   const A = new THREE.Vector3(...a);
   const d = new THREE.Vector3(...b).sub(A);
   const m = mesh(new THREE.CylinderGeometry(r, r, d.length(), seg), mat, cast);
@@ -57,7 +57,7 @@ const barra = (R: THREE.Object3D, a: P3, b: P3, r: number, mat: THREE.Material, 
   return m;
 };
 /** piezas iguales repetidas (traviesas, peldaños lejanos) */
-const muchas = (R: THREE.Object3D, geo: THREE.BufferGeometry, mat: THREE.Material, n: number, f: (i: number) => P3, cast = false) => {
+export const muchas = (R: THREE.Object3D, geo: THREE.BufferGeometry, mat: THREE.Material, n: number, f: (i: number) => P3, cast = false) => {
   const m = new THREE.InstancedMesh(geo, mat, n);
   const q = new THREE.Matrix4();
   for (let i = 0; i < n; i++) m.setMatrixAt(i, q.makeTranslation(...f(i)));
@@ -68,7 +68,7 @@ const muchas = (R: THREE.Object3D, geo: THREE.BufferGeometry, mat: THREE.Materia
   return m;
 };
 /** lámpara colgada del techo con su globo encendido (y = altura del techo) */
-function globoLuz(R: THREE.Object3D, x: number, y: number, z: number, k = 1, color = '#ffe2a4', brillo = 0.5) {
+export function globoLuz(R: THREE.Object3D, x: number, y: number, z: number, k = 1, color = '#ffe2a4', brillo = 0.5) {
   ponerEscultura(R, 'lampara', x, y, z, k, 0, { luz: 0.6, brillo: '#8a6a34', pulido: 30, sombra: false });
   const b = mesh(new THREE.SphereGeometry(0.2 * k, 20, 14), glow('#fff3d2'), false);
   b.position.set(x, y - 0.84 * k, z);
@@ -103,7 +103,7 @@ const LETRERO = (txt: string, fondo: string, tinta: string, w: number, h: number
     g.fillStyle = br;
     g.fillRect(0, 0, W, H);
   });
-function letrero(R: THREE.Object3D, txt: string, x: number, y: number, z: number, w: number, h: number, o: { fondo?: string; tinta?: string; borde?: string; yaw?: number; luz?: boolean; letra?: string } = {}) {
+export function letrero(R: THREE.Object3D, txt: string, x: number, y: number, z: number, w: number, h: number, o: { fondo?: string; tinta?: string; borde?: string; yaw?: number; luz?: boolean; letra?: string } = {}) {
   const t = LETRERO(txt, o.fondo ?? '#1f3f9a', o.tinta ?? '#ffffff', w, h, o.borde, o.letra);
   const G = new THREE.Group();
   G.position.set(x, y, z);

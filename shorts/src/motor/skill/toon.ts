@@ -40,6 +40,8 @@ export type Outfit = {
   ghost?: string; wig?: "caballero" | "dama"; wigCol?: string; frac?: string; waist?: string; jabot?: string; shield2?: string;
   hatBand?: string; hatText?: string; vest?: string; hood?: "abajo" | "puesta"; chain?: string; studs?: string; flowers?: string;
   tux?: string; fullBeard?: string; bandaid?: boolean; stubble?: boolean; mole?: boolean; earring?: string;
+  /** vídeo del sumo (23-12-2026): cinta en la frente (color), con su sol rojo y el nudo */
+  headband?: string;
 };
 // [generador] tipos de las extensiones
 export type HairStyle = "short" | "long" | "ponytail" | "curly" | "spiky" | "mohawk" | "bun" | "cresta";
@@ -49,7 +51,7 @@ export type Animal = { kind: AnimalKind; fur: string; inner: string };
  *  (positivo = hacia fuera del cuerpo, negativo = cruza por delante), y si la mano va delante del torso */
 /** ángulos del brazo y del antebrazo; el tercero dice por dónde va: true = delante del cuerpo, "encima" = también por encima de la
  *  cabeza ("dedo" y "palma", además, con la mano dibujada), y "cara", "menton", "ojos" y "cruz" llevan la mano a su sitio */
-export type ArmAngles = [number, number, (boolean | "cara" | "menton" | "ojos" | "encima" | "dedo" | "palma" | "cruz" | "punto" | "oreja")?]; // "oreja": palma tapando el oído; "punto": los dos números son x, y del lienzo donde va la mano
+export type ArmAngles = [number, number, (boolean | "cara" | "menton" | "ojos" | "encima" | "dedo" | "palma" | "cruz" | "punto" | "oreja" | "boca")?]; // "boca": el primer número (0..1) lleva la mano del pecho a la boca; "oreja": palma tapando el oído; "punto": los dos números son x, y del lienzo donde va la mano
 export type ArmPose = { l?: ArmAngles; r?: ArmAngles };
 export type P2 = [number, number];
 
@@ -472,7 +474,7 @@ const talkMouth = (p: Pen, mx: number, my: number, u: number, open: number, k = 
 
 /** [generador] hasta dónde baja por la frente el pelo o el sombrero (en u sobre los ojos): las cejas van siempre por debajo */
 const frente = (o: Outfit): number =>
-  o.hat === "guard" ? (o.wig ? 21 : 17) : o.wig ? 21 : o.hood === "puesta" ? 21 : o.hat === "hair" ? 20 : o.hat === "han_helmet" ? 15 : o.hat === "guan" ? 20 : o.hat === "mian" ? 22 : 99;
+  o.hat === "guard" ? (o.wig ? 21 : 17) : o.wig ? 21 : o.hood === "puesta" ? 21 : o.hat === "hair" ? 20 : o.hat === "han_helmet" ? 15 : o.hat === "guan" ? 20 : o.hat === "mian" ? 22 : o.headband ? 20 : o.hat === "eboshi" ? 24 : 99;
 /** [generador] dónde va la gota de sudor quieta (en u desde el centro de la cara; x hacia donde mira): siempre sobre la piel.
  *  El gorro de lana llega casi a los ojos; la capucha estrecha la cara; de perfil el pelo tapa la sien y la gota baja por la mejilla */
 const sitioGota = (o: Outfit, perfil: boolean): P2 => {
@@ -843,7 +845,7 @@ const glassesOn = (p: Pen, o: Outfit, cx: number, cy: number, W: number, facing:
 };
 
 /** sombreros que la skill no trae (casco, vaquero, mago, chef, fiesta, pirata, boina, birrete, policía, bombero, gorro) */
-const GENERIC_HATS = new Set(["helmet", "cowboy", "wizard", "chef", "party", "pirate", "beret", "grad", "police", "fire", "beanie", "turban", "bicorne", "tricorne", "fedora", "guan", "mian", "han_helmet", "guard"]);
+const GENERIC_HATS = new Set(["eboshi", "helmet", "cowboy", "wizard", "chef", "party", "pirate", "beret", "grad", "police", "fire", "beanie", "turban", "bicorne", "tricorne", "fedora", "guan", "mian", "han_helmet", "guard"]);
 const hatGeneric = (p: Pen, o: Outfit, H: Blob, cx: number, hc: number, light: number, ow: number, side: boolean) => {
   if (!o.hat || !GENERIC_HATS.has(o.hat)) return;
   const W = 2 * H.a, HH = 2 * H.b, u = W / 100, crown = hc - H.b, col = o.hatColor ?? "#3a3d47", a = H.rot, deg = (a * 180) / Math.PI;
@@ -860,6 +862,14 @@ const hatGeneric = (p: Pen, o: Outfit, H: Blob, cx: number, hc: number, light: n
   const brim = (y: number, w: number, h: number, c: string) => { const [bx, by] = R([[cx + (side ? 10 * u : 0), y]])[0]; p.ell(bx, by, w, h, c, ow, 0, 360, deg); };
   const sx = side ? 12 * u : 0;
   switch (o.hat) {
+    case "eboshi": { // [generador] gorro alto lacado del árbitro de sumo, caído hacia atrás, con su cordón morado
+      const yb = crown + 0.27 * HH, s = side ? -1 : 1;
+      const f = suave([[cx - 0.4 * W, yb], [cx - 0.43 * W, crown - 0.06 * HH], [cx - 0.33 * W, crown - 0.34 * HH], [cx - 0.02 * W * s, crown - 0.47 * HH], [cx + 0.3 * W, crown - 0.36 * HH], [cx + 0.42 * W, crown - 0.06 * HH], [cx + 0.4 * W, yb]], true, 6);
+      fill(f, "#231d30", 0.42 * W);
+      p.clip(R(f), () => conAlfa(p, 0.55, () => { p.stroke(R(curve([cx - 0.24 * W, crown + 0.1 * HH], [cx - 0.27 * W, crown - 0.16 * HH], [cx - 0.14 * W, crown - 0.33 * HH])), 5 * u, "#8c84ac"); p.stroke(R(curve([cx - 0.36 * W, crown - 0.02 * HH], [cx, crown + 0.07 * HH], [cx + 0.36 * W, crown - 0.02 * HH])), 2.2 * u, "#6a6288"); }));
+      const c = curve([cx - 0.43 * W, yb - 1 * u], [cx, yb + 7 * u], [cx + 0.43 * W, yb - 1 * u]);
+      p.stroke(R(c), 9 * u); p.stroke(R(c), 5.6 * u, o.hatColor ?? "#7a4ad0");
+    } break;
     case "helmet": case "fire": {
       const c = o.hat === "fire" ? "#c8322c" : col, yb = crown + 0.36 * HH;
       fill(dome(yb, 1.1), c, H.a);
@@ -1541,6 +1551,13 @@ const caraExtra = (p: Pen, o: Outfit, H: Blob, cx: number, hc: number, facing: n
     for (const k of [-8, -6, 6, 8]) p.dot(...(R([[tx + k * u, y + (k % 4 ? 1 : -1) * u]])[0]), 0.8 * u, "#a8683c");
   }
   if (o.mole) p.dot(x + 14 * u, hc + 14 * u, 2.1 * u);
+  if (o.headband) { // cinta de aficionado: tira blanca con el sol rojo y el nudo a un lado
+    const y0 = hc - 0.62 * b, y1 = hc - 0.36 * b, w0 = 0.86 * a, w1 = 1.0 * a, s = facing < 0 ? 1 : -1, X = cx + (side ? 4 * u : 0);
+    for (const k of [-1, 1]) p.poly(suave([[X + s * 0.95 * a, y0 + 6 * u], [X + s * (1.16 + 0.05 * k) * a, y0 + (6 + 13 * k) * u - 6 * u], [X + s * 1.36 * a, y0 + (8 + 17 * k) * u], [X + s * 1.12 * a, y0 + (9 + 6 * k) * u]], true, 5), o.headband, 1.9 * u);
+    const f: P2[] = [[X - w0, y0 + 2 * u], ...curve([X - w0, y0 + 2 * u], [X, y0 + 7 * u], [X + w0, y0 + 2 * u]), [X + w1, y1], ...curve([X + w1, y1], [X, y1 + 6 * u], [X - w1, y1])];
+    p.shadedFill(f, o.headband, mul(o.headband, [0.78, 0.74, 0.9]), Math.PI * 1.25, a); p.poly(f, null, 2.2 * u);
+    p.ell(x, (y0 + y1) / 2 + 4.4 * u, 6 * u, 6 * u, "#e2362f", 0);
+  }
   // el pendiente va en la oreja de detrás: si mira a la izquierda, a la derecha (si no, caía encima de la tirita)
   if (o.earring && !side) for (const s of [facing < 0 ? 1 : -1]) { p.arc(cx + s * 0.97 * a, hc + 0.36 * b, 4.6 * u, 5.4 * u, 0, 360, 4.4 * u); p.arc(cx + s * 0.97 * a, hc + 0.36 * b, 4.6 * u, 5.4 * u, 0, 360, 2.4 * u, o.earring); }
 };
@@ -1581,7 +1598,9 @@ export const arcoD = (p: Pen, m: P2, d: number, L: number, u: number) => {
   p.poly([T(-6 * u, 0), T(8 * u, 0), T(7 * u, 8.6 * u), T(-5 * u, 8.6 * u)], "#2c2233", 1.2 * u);
   p.dot(...T(1 * u, 4.4 * u), 1.7 * u, "#f4efe0");
 };
-export type Objeto = "bolso" | "panuelo" | "spray" | "impertinentes" | "batuta";
+export type Objeto = "bolso" | "panuelo" | "spray" | "impertinentes" | "batuta" | "gunbai" | "palomitas" | "abanico" | "movil" | "lupa" | "camara";
+/** los que van delante de la cara, no en la mano */
+const EN_LA_CARA = new Set<Objeto | undefined>(["impertinentes", "lupa", "camara"]);
 /** objeto pequeño en una mano; `t` = segundos (para que se mueva) */
 const objetoMano = (p: Pen, tipo: Objeto, x: number, y: number, u: number, t: number, light: number, s: number) => {
   if (tipo === "bolso") {
@@ -1611,6 +1630,69 @@ const objetoMano = (p: Pen, tipo: Objeto, x: number, y: number, u: number, t: nu
   } else if (tipo === "batuta") {
     p.band([[x, y], [x + s * 38 * u, y - 34 * u]], "#fbf7ec", 2.6 * u, 1.2 * u, "round");
     p.ell(x, y, 5 * u, 5 * u, "#a5522a", 1.3 * u);
+  } else if (tipo === "gunbai") { // abanico de madera lacada del árbitro, con su sol y el cordón con borla
+    const a = rad(s * (14 + 2.5 * Math.sin(t * 2.3))), R = (q: P2[]) => rotPts(q, a, x, y);
+    const co = suave([[x, y + 13 * u], [x + s * 5 * u + 2 * u * Math.sin(t * 3), y + 30 * u], [x + s * 2 * u + 4 * u * Math.sin(t * 3 + 0.6), y + 46 * u]], false, 6);
+    p.stroke(co, 4.4 * u); p.stroke(co, 2.4 * u, "#d6293a");
+    const b = co[co.length - 1];
+    p.poly([[b[0] - 2.6 * u, b[1] - 2 * u], [b[0] + 2.6 * u, b[1] - 2 * u], [b[0] + 5 * u, b[1] + 14 * u], [b[0] - 5 * u, b[1] + 14 * u]], "#d6293a", 1.8 * u);
+    p.band(R([[x, y + 14 * u], [x, y - 20 * u]]), "#5a2c1a", 6.4 * u, 1.7 * u, "round");
+    const m: P2[] = [[4, -15], [19, -20], [25, -34], [17, -46], [23, -58], [16, -72], [0, -77]];
+    const f = R(suave([...m.map(([i, j]) => [x + i * u, y + j * u] as P2), ...m.slice(0, -1).reverse().map(([i, j]) => [x - i * u, y + j * u] as P2)], true, 6));
+    p.shadedFill(f, "#2c1a40", "#170c26", light, 30 * u); p.poly(f, null, 6 * u); p.poly(f, null, 3 * u);
+    p.path(f, true); p.g.lineWidth = 2.6 * u; p.g.strokeStyle = "#f3c33f"; p.g.stroke();
+    p.ell(...R([[x, y - 58 * u]])[0], 9.5 * u, 9.5 * u, "#e2362f", 1.6 * u);
+    p.ell(...R([[x, y - 33 * u]])[0], 8 * u, 8 * u, "#f3c33f", 1.6 * u);
+    p.stroke(R([[x, y - 72 * u], [x, y - 20 * u]]), 1.8 * u, "#f3c33f");
+    p.dot(x, y, 6.4 * u);
+  } else if (tipo === "palomitas") { // cubo a rayas con sus palomitas
+    const X = x - s * 4 * u, Y = y - 6 * u, f: P2[] = [[X - 19 * u, Y - 14 * u], [X + 19 * u, Y - 14 * u], [X + 14 * u, Y + 24 * u], [X - 14 * u, Y + 24 * u]];
+    for (const [i, j, k] of [[-13, -20, 7], [0, -24, 8], [12, -20, 7], [-6, -28, 6.4], [7, -29, 6.4], [-17, -15, 5.6], [17, -15, 5.6]]) p.ell(X + i * u, Y + j * u, k * u, k * 0.86 * u, "#fff3c4", 1.7 * u);
+    for (const [i, j] of [[-12, -21], [1, -25], [11, -22], [-6, -30], [6, -31]]) p.dot(X + i * u, Y + j * u, 2.3 * u, "#f2c544");
+    p.poly(f, "#fffdf6", 0);
+    p.clip(f, () => { for (const k of [-15, -3.4, 8.2]) p.poly([[X + k * u, Y - 15 * u], [X + (k + 6.4) * u, Y - 15 * u], [X + (k * 0.74 + 5) * u, Y + 26 * u], [X + k * 0.74 * u, Y + 26 * u]], "#e2362f", 0); });
+    p.poly(f, null, 2.4 * u);
+    p.dot(x, y + 4 * u, 6.2 * u);
+  } else if (tipo === "abanico") { // paipái redondo
+    const a = rad(s * 8 + 15 * Math.sin(t * 8.5)), R = (q: P2[]) => rotPts(q, a, x, y);
+    p.band(R([[x, y + 9 * u], [x, y - 20 * u]]), "#e0b070", 4 * u, 1.4 * u, "round");
+    const c = R([[x, y - 38 * u]])[0], rx = (20 + 3 * Math.cos(t * 8.5)) * u;
+    p.ell(c[0], c[1], rx, 22 * u, "#fffdf6", 2.4 * u, 0, 360, (a * 180) / Math.PI);
+    p.ell(c[0], c[1], rx * 0.5, 11 * u, "#e2362f", 0, 0, 360, (a * 180) / Math.PI);
+    p.dot(x, y, 6.2 * u);
+  } else if (tipo === "movil") { // móvil de tapa abierto, con la pantalla encendida
+    const R = (q: P2[]) => rotPts(q, rad(-s * 7), x, y);
+    const c = (x0: number, y0: number, x1: number, y1: number, k: string) => { const f = R(rrect(x + x0 * u, y + y0 * u, x + x1 * u, y + y1 * u, 3 * u)); p.poly(f, k, 2 * u); };
+    c(-10, -9, 10, 14, "#d9d2e6"); c(-10, -35, 10, -9, "#d9d2e6");
+    p.poly(R(rrect(x - 7.4 * u, y - 32 * u, x + 7.4 * u, y - 13 * u, 1.4 * u)), "#9ff0ff", 1 * u);
+    for (const j of [-4, 1, 6]) for (const i of [-5, 0, 5]) p.dot(...R([[x + i * u, y + j * u]])[0], 1.5 * u, "#7a7290");
+    p.dot(x - s * 9 * u, y + 6 * u, 5.4 * u);
+  }
+};
+/** lupa delante de un ojo: el ojo se ve enorme y recorre la escena; mango hasta la mano de la barbilla */
+const lupa = (p: Pen, cx: number, hc: number, u: number, facing: number, t: number, mano: P2) => {
+  const s = facing < 0 ? -1 : 1, x = cx + 7 * u * facing + s * 13.5 * u, y = hc - 1 * u, r = 22 * u, m = 7 * u * Math.sin(t * 2.1), n = 3 * u * Math.sin(t * 1.3 + 1);
+  p.band([[x + s * 0.72 * r, y + 0.72 * r], [mano[0], mano[1] + 6 * u]], "#6a3a20", 6.6 * u, 1.7 * u, "round");
+  p.ell(x, y, r, r, "#e6f6ff", 0);
+  p.ell(x, y + 1 * u, 17.5 * u, 15.5 * u, "#ffffff", 2.2 * u);
+  p.dot(x + m, y + 1 * u + n, 8.2 * u); p.dot(x + m - 2.8 * u, y - 2 * u + n, 2.5 * u, "#ffffff");
+  p.arc(x, y, r, r, 0, 360, 7.4 * u); p.arc(x, y, r, r, 0, 360, 4.2 * u, "#f3c33f");
+  conAlfa(p, 0.75, () => p.stroke(curve([x - 13 * u, y - 5 * u], [x - 11 * u, y - 13 * u], [x - 4 * u, y - 15 * u]), 2.4 * u, "#ffffff"));
+};
+/** cámara de prensa tapando media cara; el flash salta a ratos (`t` = segundos con su desfase) */
+const camaraCara = (p: Pen, cx: number, hc: number, u: number, facing: number, t: number, light: number) => {
+  const x = cx + 6 * u * facing, y = hc + 1 * u, B = rrect(x - 33 * u, y - 15 * u, x + 33 * u, y + 20 * u, 5 * u);
+  p.poly(rrect(x - 14 * u, y - 25 * u, x + 14 * u, y - 11 * u, 3 * u), "#3a3846", 2.4 * u);
+  p.shadedFill(B, "#34323f", "#1d1b26", light, 34 * u); p.poly(B, null, 2.6 * u);
+  p.poly(rrect(x - 18 * u, y - 41 * u, x + 18 * u, y - 24 * u, 3 * u), "#4a4858", 2.4 * u);
+  p.poly(rrect(x - 14 * u, y - 38 * u, x + 14 * u, y - 27 * u, 2 * u), "#fff6d6", 1.2 * u);
+  p.ell(x, y + 3 * u, 16.5 * u, 16.5 * u, "#22202b", 2.4 * u); p.ell(x, y + 3 * u, 11.5 * u, 11.5 * u, "#3a5c96", 1.6 * u);
+  p.dot(x - 4 * u, y - 1 * u, 3.4 * u, "#cfe6ff"); p.ell(x + 25 * u, y - 8 * u, 4 * u, 3 * u, "#e2362f", 1 * u);
+  const k = (t * 0.62) % 1;
+  if (k < 0.1) { // fogonazo de cuatro puntas
+    const r = (k < 0.05 ? 46 : 30) * u, q: P2[] = [];
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * 2 * Math.PI, d = i % 4 === 0 ? r : i % 2 === 0 ? 0.55 * r : 0.26 * r; q.push([x + Math.cos(a) * d, y - 32 * u + Math.sin(a) * d]); }
+    p.poly(q, "#ffffff", 0);
   }
 };
 /** impertinentes de ópera delante de los ojos, con su mango dorado hasta la mano */
@@ -1859,6 +1941,11 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
         const larga = !!o.beard && !!o.cross;
         const Hd: P2 = ap[2] === "cara" ? [300 + side * 0.43 * W, hc + 0.4 * H.b] : ap[2] === "ojos" ? [300 + side * 0.27 * W, hc + 0.2 * H.b] : [300 + side * 0.13 * W, chin + (larga ? 0.16 : -0.03) * HH];
         arms.push({ pts: [sa(side), ap[2] === "menton" ? [tcx + side * 0.66 * W, S[1] + 0.46 * HH] : [tcx + side * 0.7 * W, S[1] + 0.14 * HH], Hd], front: false, cara: true });
+        continue;
+      }
+      if (ap[2] === "boca") { // [generador] del cubo de palomitas a la boca
+        const k = clamp(ap[0], 0, 1), Hd = lerp2([300 + side * 0.10 * W, chin + 0.44 * HH], [300 + side * 0.11 * W, hc + 0.66 * H.b], k);
+        arms.push({ pts: [sa(side), lerp2([tcx + side * 0.80 * W, S[1] + 0.42 * HH], [tcx + side * 0.86 * W, S[1] + 0.24 * HH], k), Hd], front: k < 0.4, cara: k >= 0.4 });
         continue;
       }
       if (ap[2] === "oreja") { // [generador] la palma tapa el oído, con el codo abierto hacia fuera
@@ -2112,7 +2199,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   }
   arms.forEach((a, i) => { if (!a.front && !a.cara && !(o.shield && i === 0)) drawArm(a); });
   if (vio) { violinD(p, vQ, vA, vL, u, light, ow); arcoD(p, vM, bA, bL, u); } // [generador]
-  if (opts.objeto && opts.objeto !== "impertinentes") { const m = arms[facing < 0 ? 0 : arms.length - 1]; if (m && !m.cara) objetoMano(p, opts.objeto, m.pts[2][0], m.pts[2][1], u, opts.reloj ?? 0, light, facing < 0 ? -1 : 1); } // [generador]
+  if (opts.objeto && !EN_LA_CARA.has(opts.objeto)) { const m = arms[facing < 0 ? 0 : arms.length - 1]; if (m && !m.cara) objetoMano(p, opts.objeto, m.pts[2][0], m.pts[2][1], u, opts.reloj ?? 0, light, facing < 0 ? -1 : 1); } // [generador]
   // in front of the body: hands holding props
   for (const a of arms) if (a.front) {
     drawArm(a);
@@ -2187,6 +2274,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   caraExtra(p, o, H, 300, hc, facing, false); // [generador]
   glassesOn(p, o, 300, hc, W, facing, false); // [generador]
   if (opts.objeto === "impertinentes") impertinentes(p, 300, hc, u, facing, [300 + 0.5 * W, hc + 0.62 * H.b]); // [generador]
+  if (opts.objeto === "lupa") lupa(p, 300, hc, u, facing, opts.reloj ?? 0, [300 + (facing < 0 ? -1 : 1) * 0.13 * W, chin - 0.03 * HH]); // [generador]
+  if (opts.objeto === "camara") camaraCara(p, 300, hc, u, facing, (opts.reloj ?? 0) + seed * 0.37, light); // [generador]
   if (opts.sweat) sweatOn(p, 300, hc, W, H.b, opts.sweat, false); // [generador]
   p.rot = A ? [rad(A), 300, hipY] : null;
   for (const a of arms) if (a.cara) drawArm(a);
@@ -2353,7 +2442,7 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
   }
   if (!opts.oidos) { // [generador]
     p.stroke(curve(near[0], near[1], near[2]), 6.4 * u); p.dot(near[2][0], near[2][1], 6.4 * u);
-    if (opts.objeto && opts.objeto !== "impertinentes") objetoMano(p, opts.objeto, near[2][0], near[2][1], u, opts.reloj ?? 0, light, 1);
+    if (opts.objeto && !EN_LA_CARA.has(opts.objeto)) objetoMano(p, opts.objeto, near[2][0], near[2][1], u, opts.reloj ?? 0, light, 1);
   }
   // ---- head ----
   const hx = 300 + 4 * u;

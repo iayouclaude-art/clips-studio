@@ -5,7 +5,7 @@ import { LIGHTS, LOOK, type LightPreset, type WorldLook } from './skill/lights';
 import type { Clima, Hora, Lugar, Toma } from './tipos';
 import { camAt } from './camara';
 
-export type Luz = 'day' | 'jungle' | 'golden' | 'night' | 'interior' | 'interior_golden' | 'interior_night' | 'workshop' | 'museum_night' | 'storm' | 'space';
+export type Luz = 'day' | 'jungle' | 'golden' | 'night' | 'interior' | 'interior_golden' | 'interior_night' | 'workshop' | 'museum_night' | 'storm' | 'space' | 'arena';
 
 const NIGHT: LightPreset = {
   ...LIGHTS.day,
@@ -75,6 +75,15 @@ const SPACE: LightPreset = {
   charTint: [1.0, 0.97, 0.95], charShade: 0.8,
   fog: '#000000', fogNear: 400, fogFar: 1200,
 };
+// el estadio de sumo (23-12-2026): el sol de la escena cae casi a plomo, como el foco del techo colgante; la luz de verdad la
+// ponen los charcos de cada combate (Mundo.focos) y fuera de ellos todo se queda en penumbra violeta
+const ARENA: LightPreset = {
+  ...LIGHTS.day,
+  az: 40, el: 74,
+  lit: [1.42, 1.34, 1.26], shade: [0.32, 0.27, 0.42], lift: [0.05, 0.04, 0.09], term: 0.24,
+  charTint: [1.0, 0.98, 0.98], charShade: 0.86, actorShadow: true,
+  fog: '#1c1438', fogNear: 16, fogFar: 78,
+};
 export const PRESETS: Record<Luz, LightPreset> = {
   day: LIGHTS.day,
   jungle: JUNGLE,
@@ -87,6 +96,7 @@ export const PRESETS: Record<Luz, LightPreset> = {
   museum_night: MUSEUM_NIGHT,
   storm: STORM,
   space: SPACE,
+  arena: ARENA,
 };
 
 /** cielo pintado por elevación (5 paradas) para cada luz; las de noche y tormenta no están en la skill */
@@ -102,6 +112,7 @@ export const SKIES: Record<Luz, WorldLook['sky']> = {
   museum_night: { c: ['#4a68c0', '#3a55a8', '#2c4290', '#1f3170', '#152352'], e: [0, 4, 10, 22, 45] },
   storm: { c: ['#9aa3ae', '#8a939f', '#77808d', '#656d7b', '#4f5664'], e: [0, 4, 10, 20, 40] },
   space: { c: ['#05060c', '#04050a', '#030409', '#020307', '#010205'], e: [0, 4, 10, 20, 40] },
+  arena: { c: ['#1c1438', '#171030', '#120c28', '#0d0920', '#080618'], e: [0, 4, 10, 20, 40] },
 };
 export const CLOUDS: Record<Luz, { lit: string; mid: string; shade: string } | null> = {
   day: LOOK.day.cloud,
@@ -115,6 +126,7 @@ export const CLOUDS: Record<Luz, { lit: string; mid: string; shade: string } | n
   museum_night: null,
   storm: { lit: '#b9bec7', mid: '#9aa0ab', shade: '#727986' },
   space: null,
+  arena: null,
 };
 
 /** Etalonaje de la skill (grade.ts solo trae día y atardecer) y cuánto se aplica */
@@ -130,12 +142,14 @@ export const GRADE_OF: Record<Luz, { light: 'day' | 'golden'; amount: number }> 
   museum_night: { light: 'day', amount: 0.7 },
   storm: { light: 'day', amount: 0.6 },
   space: { light: 'day', amount: 0.5 },
+  arena: { light: 'day', amount: 0.55 },
 };
 
-export const INTERIORES: Lugar[] = ['casa', 'salon', 'carcel', 'sala', 'turco', 'ceca', 'pizza', 'hoy', 'mapas', 'museo', 'buhardilla', 'metro', 'portal', 'libreria', 'corte', 'taller', 'tubo', 'vestibulo', 'despacho', 'escalera', 'viena', 'fiesta'];
+export const INTERIORES: Lugar[] = ['casa', 'salon', 'carcel', 'sala', 'turco', 'ceca', 'pizza', 'hoy', 'mapas', 'museo', 'buhardilla', 'metro', 'portal', 'libreria', 'corte', 'taller', 'tubo', 'vestibulo', 'despacho', 'escalera', 'viena', 'fiesta', 'estadio', 'sento', 'mates', 'vestuario', 'aula', 'prensa', 'comisaria', 'movil'];
 
 export function luzDe(lugar: Lugar, hora: Hora, clima: Clima): Luz {
   if (lugar === 'espacio') return 'space';
+  if (lugar === 'estadio') return 'arena';
   // el museo de noche, cerrado y en penumbra (antes luz de luna azul: todo salía azul)
   if (lugar === 'museo' && hora === 'noche') return 'museum_night';
   if (lugar === 'taller' && hora === 'noche') return 'workshop';

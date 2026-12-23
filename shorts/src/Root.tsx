@@ -16,6 +16,7 @@ import ghost from './videos/ghost/proyecto.json';
 import onoda from './videos/onoda/proyecto.json';
 import carro from './videos/carro/proyecto.json';
 import mozart from './videos/mozart/proyecto.json';
+import sumo from './videos/sumo/proyecto.json';
 
 const P = lustig as unknown as Proyecto;
 const PES = lustigES as unknown as Proyecto;
@@ -31,6 +32,7 @@ const PGH = ghost as unknown as Proyecto;
 const PON = onoda as unknown as Proyecto;
 const PCA = carro as unknown as Proyecto;
 const PMZ = mozart as unknown as Proyecto;
+const PSU = sumo as unknown as Proyecto;
 
 export const Root = () => (
   <>
@@ -48,6 +50,7 @@ export const Root = () => (
     <Composition id="Onoda" component={Short} durationInFrames={PON.total} fps={PON.fps} width={1080} height={1920} defaultProps={{ proyecto: PON, escala: 1 }} />
     <Composition id="Carro" component={Short} durationInFrames={PCA.total} fps={PCA.fps} width={1080} height={1920} defaultProps={{ proyecto: PCA, escala: 1 }} />
     <Composition id="Mozart" component={Short} durationInFrames={PMZ.total} fps={PMZ.fps} width={1080} height={1920} defaultProps={{ proyecto: PMZ, escala: 1 }} />
+    <Composition id="Sumo" component={Short} durationInFrames={PSU.total} fps={PSU.fps} width={1080} height={1920} defaultProps={{ proyecto: PSU, escala: 1 }} />
     <Composition id="LustigES" component={Short} durationInFrames={PES.total} fps={PES.fps} width={1080} height={1920} defaultProps={{ proyecto: PES, escala: 1 }} />
   </>
 );

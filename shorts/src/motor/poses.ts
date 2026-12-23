@@ -307,6 +307,43 @@ export function poseDe(e: EntradaPose): PoseCuadro {
       front.tilt = q(-7 + 13 * k, 0.05);
       break;
     }
+    case 'teclear': {
+      // las dos manos sobre las teclas, una y otra, cada vez más deprisa
+      const a = Math.abs(Math.sin(t * 13));
+      const b = Math.abs(Math.sin(t * 13 + 1.5));
+      arms({ l: [30 + 4 * a, -70 + 24 * a, true], r: [30 + 4 * b, -70 + 24 * b, true] });
+      front.headTilt = q(3 * Math.sin(t * 3.1), 0.05);
+      front.tilt = q(1.5 * Math.sin(t * 2.2), 0.05);
+      break;
+    }
+    case 'carcajada': {
+      // se dobla de risa con las manos en la barriga; la cabeza va atrás y adelante
+      const g = Math.sin(t * 15);
+      arms({ l: [34, -72 + 4 * g, true], r: [34, -72 - 4 * g, true] });
+      front.tilt = q(7 * Math.sin(t * 2.9) + 1.6 * g, 0.05);
+      front.headTilt = q(-9 * Math.sin(t * 2.9 + 0.5), 0.05);
+      out.lift = 0.02 * Math.abs(g);
+      if (e.expr === 'neutral' || e.expr === 'smile') front.expr = 'laugh';
+      break;
+    }
+    case 'comer': {
+      // palomitas: el cubo en una mano y la otra del cubo a la boca
+      const p = fr(t * 0.95);
+      const k = p < 0.3 ? smooth(p / 0.3) : p < 0.45 ? 1 : p < 0.7 ? 1 - smooth((p - 0.45) / 0.25) : 0;
+      arms(facing < 0 ? { l: [26, -66, true], r: [q(k, 0.02), 0, 'boca'] } : { r: [26, -66, true], l: [q(k, 0.02), 0, 'boca'] });
+      break;
+    }
+    case 'foto':
+      arms({ l: [0, 0, 'cara'], r: [0, 0, 'cara'] });
+      front.tilt = q(2.4 * Math.sin(t * 1.9), 0.05);
+      break;
+    case 'abanicar': {
+      const lado = facing < 0 ? 'l' : 'r';
+      const k = Math.sin(t * 8.5);
+      arms({ [lado]: [70 + 6 * k, 118 + 10 * k] });
+      front.tilt = q(2.2 * k, 0.05);
+      break;
+    }
     case 'flotar':
       gesto();
       break;

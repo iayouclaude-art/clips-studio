@@ -8,7 +8,7 @@ import type { SumoToma } from './sumo';
 
 export type V3 = [number, number, number];
 
-export type Lugar = 'pueblo' | 'campo' | 'bosque' | 'playa' | 'casa' | 'ciudad' | 'desierto' | 'montana' | 'espacio' | 'castillo' | 'paris' | 'salon' | 'estacion' | 'carcel' | 'medieval' | 'sala' | 'ermita' | 'isla' | 'bahia' | 'sanfran' | 'muellesf' | 'turco' | 'ceca' | 'pizza' | 'hoy' | 'mapas' | 'agloe' | 'museo' | 'buhardilla' | 'anden' | 'metro' | 'cabina' | 'portal' | 'frente' | 'rin' | 'selva' | 'libreria' | 'patio' | 'corte' | 'taller' | 'tubo' | 'vestibulo' | 'calleelm' | 'despacho' | 'escalera' | 'viena' | 'fiesta';
+export type Lugar = 'pueblo' | 'campo' | 'bosque' | 'playa' | 'casa' | 'ciudad' | 'desierto' | 'montana' | 'espacio' | 'castillo' | 'paris' | 'salon' | 'estacion' | 'carcel' | 'medieval' | 'sala' | 'ermita' | 'isla' | 'bahia' | 'sanfran' | 'muellesf' | 'turco' | 'ceca' | 'pizza' | 'hoy' | 'mapas' | 'agloe' | 'museo' | 'buhardilla' | 'anden' | 'metro' | 'cabina' | 'portal' | 'frente' | 'rin' | 'selva' | 'libreria' | 'patio' | 'corte' | 'taller' | 'tubo' | 'vestibulo' | 'calleelm' | 'despacho' | 'escalera' | 'viena' | 'fiesta' | 'estadio' | 'torneo' | 'sento' | 'mates' | 'vestuario' | 'aula' | 'prensa' | 'comisaria' | 'movil';
 export type Hora = 'dia' | 'atardecer' | 'noche';
 export type Clima = 'despejado' | 'lluvia' | 'nieve' | 'niebla';
 
@@ -43,7 +43,13 @@ export type Accion =
   | 'huir'
   | 'opera'
   | 'flotar'
-  | 'mazo';
+  | 'mazo'
+  /** vídeo del sumo: teclear deprisa, reírse a carcajadas agarrándose la barriga, comer palomitas, hacer fotos, dar aire */
+  | 'teclear'
+  | 'carcajada'
+  | 'comer'
+  | 'foto'
+  | 'abanicar';
 
 export type Globo = 'ninguno' | 'exclamacion' | 'interrogacion' | 'corazon' | 'enfado' | 'idea' | 'sudor' | 'zzz' | 'musica' | 'puntos';
 
@@ -119,7 +125,7 @@ export interface ActorToma {
   lleva?: Lleva;
 }
 
-export type Lleva = 'nada' | 'cuadro' | 'cuadro_oculto' | 'carta' | 'fusil_mano' | 'bolso' | 'panuelo' | 'spray' | 'impertinentes' | 'batuta';
+export type Lleva = 'nada' | 'cuadro' | 'cuadro_oculto' | 'carta' | 'fusil_mano' | 'bolso' | 'panuelo' | 'spray' | 'impertinentes' | 'batuta' | 'gunbai' | 'palomitas' | 'abanico' | 'movil' | 'lupa' | 'camara';
 
 /** Llave de cámara, igual que en story.ts de la skill: glide = deslizamiento suave (smootherstep) */
 export interface ClaveCam {

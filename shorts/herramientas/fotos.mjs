@@ -3,11 +3,11 @@
 import { bundle } from '@remotion/bundler';
 import { renderStill, selectComposition } from '@remotion/renderer';
 import path from 'node:path';
-import { readFileSync, rmSync } from 'node:fs';
+import { lstatSync, readFileSync, rmSync, unlinkSync } from 'node:fs';
 const [id, prefix, frames, escala = '0.5', proyectoJson] = process.argv.slice(2);
 const B = '/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell';
 const chromiumOptions = { gl: 'swangle' };
-const serveUrl = await bundle({ entryPoint: path.resolve('src/index.ts'), publicDir: path.resolve('public') });
+const serveUrl = await bundle({ entryPoint: path.resolve('src/index.ts'), publicDir: path.resolve('public'), symlinkPublicDir: true }); // enlace en vez de copiar 300 MB
 // interruptores para mirar por dentro (REMOTION_TINTA=3 enseña la máscara de la tinta: ver src/motor/skill/ink.ts)
 const envVariables = Object.fromEntries(Object.entries(process.env).filter(([k]) => k.startsWith('REMOTION_')));
 const base = await selectComposition({ serveUrl, id, chromiumOptions, browserExecutable: B, envVariables });
@@ -26,5 +26,7 @@ const una = async () => {
   }
 };
 await Promise.all(Array.from({ length: Math.min(Number(process.env.HILOS ?? 4), cola.length) }, una));
-// el paquete lleva una copia de public/ (cientos de MB): si se queda, en unos días llena el disco
+// el paquete se borra al acabar; primero se quita el enlace a public/, para no tocar los archivos de verdad
+const enlace = path.join(serveUrl, 'public');
+if (lstatSync(enlace).isSymbolicLink()) unlinkSync(enlace);
 rmSync(serveUrl, { recursive: true, force: true });

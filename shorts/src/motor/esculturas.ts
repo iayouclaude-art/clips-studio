@@ -21,6 +21,16 @@ const DE: Record<string, string[]> = {
   escalera: ['peldano', 'balaustra', 'luzesc', 'dovesc', 'marco', 'altavoz'],
   viena: ['muroviena', 'parquet', 'arana', 'columnav', 'cortinav', 'sillav'],
   fiesta: ['murofiesta', 'ventanafiesta', 'tarima', 'alfombraf', 'sofa', 'boombox', 'bolaespejos', 'mesafiesta', 'globos', 'banderines', 'puertacasa', 'lampapie'],
+  // --- vídeo del sumo
+  estadio: ['dohyo', 'tejado', 'borla', 'cestasal', 'cubo', 'cojin', 'marcoret', 'tablero', 'ficha', 'calculadora'],
+  torneo: ['kokugi', 'torre', 'tablero', 'ficha', 'sombrillaf', 'cerezo', 'farolp', 'camarafoto'],
+  sento: ['murofuji', 'suelobano', 'tina', 'cubeta', 'banqueta', 'farolp', 'shoji'],
+  mates: ['muroliso', 'ventananoche', 'librero', 'pizarra', 'tarima', 'mesaof', 'calculadora', 'pila', 'flexo', 'moneda'],
+  vestuario: ['taquillas', 'shoji', 'tatami', 'farolp', 'banqueta', 'cojin', 'ficha', 'muroliso', 'tarima'],
+  aula: ['pizarrac', 'ventanac', 'pupitre', 'muroliso', 'tarima'],
+  prensa: ['biombo', 'mesaprensa', 'micros', 'camarafoto', 'muroliso', 'alfombraf', 'ficha'],
+  comisaria: ['muroliso', 'ventananoche', 'corcho', 'cajap', 'movilcerrado', 'mesaof', 'flexo', 'archivador', 'tarima', 'pila'],
+  movil: ['movil'],
 };
 /** Tallas planas: el color no va en los vértices sino en una imagen sacada de la propia escultura (esculpir.py <figura>
  *  --hornear), nítida a cualquier distancia. x0, y0, w, h = trozo de la figura que cubre la imagen, en metros. Con `tabla`,
@@ -39,11 +49,14 @@ const PLANAS: Record<string, { img: string; x0: number; y0: number; w: number; h
         ['estacion', -4.8, 0, 9.6, 5.8], ['casas', 0, 0, 7.2, 8.4], ['acera', 0, 0, 2.4, 2.4], ['asfalto', 0, 0, 3.6, 3.6],
         ['murodesp', 0, 0, 2.4, 3.4], ['murollaves', 0, 0, 2.4, 3.4], ['tarima', 0, 0, 2.4, 2.4],
         ['muroviena', 0, 0, 3.2, 6.0], ['parquet', 0, 0, 1.2, 1.2], ['murofiesta', 0, 0, 2.4, 3.0], ['ventanafiesta', 0, 0, 2.4, 3.0], ['alfombraf', -1.52, -1.52, 3.04, 3.04],
+        ['murofuji', 0, 0, 6.0, 3.5], ['suelobano', 0, 0, 2.4, 2.4], ['shoji', 0, 0, 3.6, 2.9], ['tatami', 0, 0, 1.8, 1.8], ['taquillas', 0, 0, 2.4, 2.4],
+        ['librero', 0, 0, 2.4, 3.0], ['pizarra', 0, 0, 3.6, 2.0], ['pizarrac', 0, 0, 3.6, 2.0], ['muroliso', 0, 0, 2.4, 3.2], ['ventananoche', 0, 0, 2.4, 1.9],
+        ['ventanac', 0, 0, 2.4, 3.2], ['corcho', 0, 0, 3.0, 1.9],
       ] as const
     ).map(([n, x0, y0, w, h]) => [n, { img: n, x0, y0, w, h, lamina: true }]),
   ),
 };
-const LONDRES = ['tubo', 'vestibulo', 'calleelm', 'despacho', 'escalera', 'viena', 'fiesta'];
+const LONDRES = ['tubo', 'vestibulo', 'calleelm', 'despacho', 'escalera', 'viena', 'fiesta', 'estadio', 'torneo', 'sento', 'mates', 'vestuario', 'aula', 'prensa', 'comisaria', 'movil'];
 const CACHE = new Map<string, THREE.BufferGeometry[]>();
 const MATS = new Map<string, THREE.Material>();
 const IMAGENES = new Map<string, THREE.Texture>();
@@ -73,6 +86,7 @@ const letras = () =>
         ['Rotulador', 'PermanentMarker'],
         ['Cabina', 'Cabin-Bold'],
         ['Marquesina', 'Limelight'],
+        ['Pincel', 'YujiBoku'],
       ] as const
     ).map(async ([n, f]) => {
       const c = new FontFace(n, `url(${staticFile(`fuentes/${f}.ttf`)})`);

@@ -15,7 +15,7 @@ import { NOINK } from './skill/ink';
 import { CadenaSkill } from './post';
 import { camAt, insertoEn, velPantalla } from './camara';
 import { EscenaInserto } from './insertos';
-import { GRADE_OF, PRESETS, luzDe, solDeToma, type Luz } from './luz';
+import { GRADE_OF, INTERIORES, PRESETS, luzDe, solDeToma, type Luz } from './luz';
 import { crearMundo } from './mundos/lugares';
 import { ponerFocos, type Mundo } from './mundos/base';
 import { parpadeo, parpadeoCara, poseDe, SE_MUEVE, SIN_CONTACTO } from './poses';
@@ -165,6 +165,9 @@ function manosEnCorro(L: EnCorro[], puestos: { x: number; y: number; z: number; 
     });
   }
 }
+
+/** objetos que se dibujan en una mano o delante de la cara (skill/toon.ts), no como cuadro a dos manos */
+const EN_MANO = new Set<string>(['bolso', 'panuelo', 'spray', 'impertinentes', 'batuta', 'gunbai', 'palomitas', 'abanico', 'movil', 'lupa', 'camara']);
 
 export class Motor {
   /** lienzo final (2D): imagen 3D + fundidos + cifra */
@@ -416,7 +419,7 @@ export class Motor {
     const W = this.W;
     const H = this.H;
     const noche = t.hora === 'noche';
-    const interior = t.lugar === 'salon' || t.lugar === 'carcel' || t.lugar === 'casa' || t.lugar === 'sala' || t.lugar === 'turco' || t.lugar === 'ceca' || t.lugar === 'pizza' || t.lugar === 'hoy' || t.lugar === 'mapas' || t.lugar === 'museo' || t.lugar === 'buhardilla' || t.lugar === 'metro' || t.lugar === 'portal' || t.lugar === 'libreria' || t.lugar === 'corte' || t.lugar === 'taller' || t.lugar === 'tubo' || t.lugar === 'vestibulo' || t.lugar === 'despacho' || t.lugar === 'escalera' || t.lugar === 'viena' || t.lugar === 'fiesta';
+    const interior = INTERIORES.includes(t.lugar);
     const tono = noche ? (interior ? [255, 205, 140] : [190, 210, 255]) : t.hora === 'atardecer' ? [255, 190, 120] : [255, 236, 190];
     g.save();
     g.globalCompositeOperation = 'lighter';
@@ -703,7 +706,7 @@ export class Motor {
         pz = b.z + (pz - b.z) * pos;
       }
       // objetos de una mano (van con el dibujo, no son un cuadro a dos manos)
-      const objeto: Objeto | undefined = lleva === 'bolso' || lleva === 'panuelo' || lleva === 'spray' || lleva === 'impertinentes' || lleva === 'batuta' ? lleva : undefined;
+      const objeto: Objeto | undefined = EN_MANO.has(lleva) ? (lleva as Objeto) : undefined;
       const conObjeto = objeto ? { objeto, reloj: Math.round((f / fps) * 1000) / 1000 } : {};
       if (objeto) lleva = 'nada';
       donde.set(a.personaje, { x: px, z: pz, y, alto: alto * ks });
