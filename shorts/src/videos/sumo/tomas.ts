@@ -56,6 +56,8 @@ export const TOMAS: Toma[] = [
   // ------------------------------------------------------------------ S3 · la vista gigantesca
   toma('S03', 135, 181, 'estadio', 0, "Eleven thousand fans can't.", [
     act('rojo', 0, 0, 'quieto', 'pained', 0, { sumo: { modo: 'agarre', con: 'azul', exprCon: 'pained', llaves: [{ f: 135, empuje: -0.3 }, { f: 160, empuje: 0.4 }, { f: 180, empuje: 0 }] } }),
+    act('juez1', -4.75, -0.05, 'pensar', 'confused', 1, { alzado: -0.44, escala: 1.12 }),
+    act('juez3', 4.75, -0.05, 'encogerse', 'confused', -1, { alzado: -0.44, escala: 1.12 }),
   ], [
     c(135, [1.2, 5.6, 13.0], [0, 1.0, 0], 46),
     c(168, [0.4, 16.2, 32.5], [0, 2.6, 0], 60, { curva: 'salida' }),

@@ -317,6 +317,210 @@
   "segundos": 4.1,
   "web": "https://freesound.org/s/213261/"
  },
+ "palmada_1": {
+  "id": 383201,
+  "titulo": "Slap - Cartoony",
+  "segundos": 0.39,
+  "web": "https://freesound.org/s/383201/"
+ },
+ "palmada_2": {
+  "id": 383201,
+  "titulo": "Slap - Cartoony",
+  "segundos": 0.18,
+  "web": "https://freesound.org/s/383201/"
+ },
+ "choque_cuerpos": {
+  "id": 395361,
+  "titulo": "Hit 1",
+  "segundos": 0.52,
+  "web": "https://freesound.org/s/395361/"
+ },
+ "cuerpo_cae": {
+  "id": 346692,
+  "titulo": "Body fall_04.wav",
+  "segundos": 0.4,
+  "web": "https://freesound.org/s/346692/"
+ },
+ "cuerpo_cae2": {
+  "id": 346694,
+  "titulo": "Body fall_02.wav",
+  "segundos": 0.45,
+  "web": "https://freesound.org/s/346694/"
+ },
+ "cojin_1": {
+  "id": 207824,
+  "titulo": "Thump.wav",
+  "segundos": 0.51,
+  "web": "https://freesound.org/s/207824/"
+ },
+ "cojin_2": {
+  "id": 164583,
+  "titulo": "Thump 3.wav",
+  "segundos": 0.53,
+  "web": "https://freesound.org/s/164583/"
+ },
+ "palos": {
+  "id": 368522,
+  "titulo": "Claves_Oneshot_Smartphone_Recording_03",
+  "segundos": 0.3,
+  "web": "https://freesound.org/s/368522/"
+ },
+ "esfuerzo_hombre": {
+  "id": 399626,
+  "titulo": "Male grunt.MP3",
+  "segundos": 0.44,
+  "web": "https://freesound.org/s/399626/"
+ },
+ "suspiro_hombre": {
+  "id": 318088,
+  "titulo": "Sigh_3_Male",
+  "segundos": 1.02,
+  "web": "https://freesound.org/s/318088/"
+ },
+ "camara_1": {
+  "id": 195826,
+  "titulo": "Camera Shutter",
+  "segundos": 0.28,
+  "web": "https://freesound.org/s/195826/"
+ },
+ "camara_2": {
+  "id": 249321,
+  "titulo": "canon 40D camera shutter.wav",
+  "segundos": 0.21,
+  "web": "https://freesound.org/s/249321/"
+ },
+ "camara_3": {
+  "id": 151792,
+  "titulo": "Focal TLR 35mm Camera - 1/15sec Shutter (WAV)",
+  "segundos": 0.31,
+  "web": "https://freesound.org/s/151792/"
+ },
+ "moneda_gira": {
+  "id": 91482,
+  "titulo": "coin that turns on itself wood.wav",
+  "segundos": 1.3,
+  "web": "https://freesound.org/s/91482/"
+ },
+ "moneda_cae": {
+  "id": 91482,
+  "titulo": "coin that turns on itself wood.wav",
+  "segundos": 0.39,
+  "web": "https://freesound.org/s/91482/"
+ },
+ "papel_pasa": {
+  "id": 211246,
+  "titulo": "PageRustle",
+  "segundos": 0.68,
+  "web": "https://freesound.org/s/211246/"
+ },
+ "papel_abre": {
+  "id": 332112,
+  "titulo": "newspaper_open_point.wav",
+  "segundos": 0.9,
+  "web": "https://freesound.org/s/332112/"
+ },
+ "cepillo_1": {
+  "id": 119129,
+  "titulo": "Brushing Teeth 1.wav",
+  "segundos": 0.3,
+  "web": "https://freesound.org/s/119129/"
+ },
+ "cepillo_2": {
+  "id": 119129,
+  "titulo": "Brushing Teeth 1.wav",
+  "segundos": 0.32,
+  "web": "https://freesound.org/s/119129/"
+ },
+ "cepillo_3": {
+  "id": 119129,
+  "titulo": "Brushing Teeth 1.wav",
+  "segundos": 0.31,
+  "web": "https://freesound.org/s/119129/"
+ },
+ "agua_1": {
+  "id": 333350,
+  "titulo": "Splashing water bathroom",
+  "segundos": 1.75,
+  "web": "https://freesound.org/s/333350/"
+ },
+ "agua_2": {
+  "id": 333350,
+  "titulo": "Splashing water bathroom",
+  "segundos": 1.0,
+  "web": "https://freesound.org/s/333350/"
+ },
+ "sirena": {
+  "id": 268809,
+  "titulo": "Police Car Siren in Traffic",
+  "segundos": 4.0,
+  "web": "https://freesound.org/s/268809/"
+ },
+ "movil_vibra": {
+  "id": 349483,
+  "titulo": "Vibrating Mobile Phone 2 x 1500ms",
+  "segundos": 1.48,
+  "web": "https://freesound.org/s/349483/"
+ },
+ "movil_aviso": {
+  "id": 415763,
+  "titulo": "Doorbell Notification",
+  "segundos": 0.68,
+  "web": "https://freesound.org/s/415763/"
+ },
+ "teclas_movil": {
+  "id": 392159,
+  "titulo": "Typingphone.wav",
+  "segundos": 3.05,
+  "web": "https://freesound.org/s/392159/"
+ },
+ "estadio": {
+  "id": 430046,
+  "titulo": "Crowd cheer.wav",
+  "segundos": 9.3,
+  "web": "https://freesound.org/s/430046/"
+ },
+ "estadio_viva": {
+  "id": 221567,
+  "titulo": "cheering and clapping crowd 2",
+  "segundos": 4.65,
+  "web": "https://freesound.org/s/221567/"
+ },
+ "estadio_ruge": {
+  "id": 130568,
+  "titulo": "RoaringCrowd.wav",
+  "segundos": 5.5,
+  "web": "https://freesound.org/s/130568/"
+ },
+ "timbre_escuela": {
+  "id": 323238,
+  "titulo": "Bell better mic off axis2.wav",
+  "segundos": 0.9,
+  "web": "https://freesound.org/s/323238/"
+ },
+ "bocina_coche": {
+  "id": 423990,
+  "titulo": "Car horn beep beep two beeps honk honk",
+  "segundos": 0.55,
+  "web": "https://freesound.org/s/423990/"
+ },
+ "maquina_sumar": {
+  "id": 346473,
+  "titulo": "Typewriter_samples.aif",
+  "segundos": 2.35,
+  "web": "https://freesound.org/s/346473/"
+ },
+ "maquina_tecla": {
+  "id": 170546,
+  "titulo": "Shortest Sound Typewriter",
+  "segundos": 0.15,
+  "web": "https://freesound.org/s/170546/"
+ },
+ "lapiz_escribe": {
+  "id": 82610,
+  "titulo": "scribble.mp3",
+  "segundos": 3.28,
+  "web": "https://freesound.org/s/82610/"
+ },
  "paso_zapatilla_1": {
   "id": 272547,
   "titulo": "lino_11c_sneakers_run.wav",
