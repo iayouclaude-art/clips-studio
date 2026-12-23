@@ -76,6 +76,12 @@ Cada día se hace la primera historia **pendiente**.
    34 tomas en 45 s y una luz distinta por escena. Lugares nuevos: estadio con miles de personas, calle del torneo con desfile, baño
    de madera, aula de los matemáticos, vestuario, clase del cole, rueda de prensa, comisaría, el móvil del mensaje. Personajes nuevos:
    luchadores de sumo (`src/motor/skill/sumo.ts`), árbitro, jueces, los dos cerebritos, jefazos y policía.
+15. This Christmas Tree Was a Military Trap (Colombia, Operación Navidad, 2010–2013). Carpeta `src/videos/arbol/`. Hecho el 23-12-2026
+   (`entregas/arbol/`), para subir el jueves 24-12 (Nochebuena) a las 18:00. Voz hecha con vidIQ (14 créditos). 48 planos en 46 s con
+   las tomas escritas a mano. Lugares nuevos esculpidos (`src/motor/mundos/jungla.ts`, `jungla2.ts`, `herramientas/figuras_selva.py`):
+   selva de noche con el árbol gigante, selva desde el aire, sala del coronel con la maqueta, agencia rosa del publicista, helicópteros
+   con la luna, río con bolas de luz, calle del pueblo, casa de la mamá y selva de día llena de fotos. Personajes nuevos: el rebelde del
+   tupé, su cuadrilla, los comandos, el coronel, el publicista y la mamá. Sin banderas ni insignias de la guerrilla y sin armas a la vista.
 
 Rechazadas por el usuario (no se hacen): The Great Emu War (Australia, 1932); Why Casino Dice Are See-Through (19-12-2026,
 pidió otro tema «más interesante»).
@@ -288,7 +294,7 @@ cada una). Ninguna de estas cinco está en su canal.
 | 36 (hecha: vídeo 14) | **Sumo: las matemáticas los pillaron revisando 32.000 combates** | Nadie en dibujos. 4 Shorts con gráficos o fotos, el mayor con 2.600 visitas | Confirmado |
 | 33 | **La silla trampa del rey** | Nadie. Las bromas con sillas llegan a 187 y 76 millones | Confirmado (ver «Nº 33») |
 | 37 | **Palomas que ganaron una carrera en tren bala** | 5 pequeños de las dos últimas semanas (máximo 1.300), uno en este estilo (del 21-12) | Confirmado |
-| 38 | **El árbol de Navidad de la selva (Colombia, 2010)** | 4 o 5 pequeños (máximo 1.900) | Confirmado; pega con Navidad |
+| 38 (hecha: vídeo 15) | **El árbol de Navidad de la selva (Colombia, 2010)** | 4 o 5 pequeños (máximo 1.900) | Confirmado; pega con Navidad |
 | 39 | **Pájaros en rulos dentro del pantalón (JFK)** | Ningún Short en dibujos; solo noticias | Confirmado, falta la regla del concurso |
 
 **Nº 36, sumo.** Cada torneo son 15 combates y hacen falta 8 victorias para no bajar de categoría. El último día, el

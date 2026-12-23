@@ -889,8 +889,10 @@ function sendero(M: Mundo, noche: boolean) {
   const GIRO = [5.98, 4.52, 3.62, 4.47, 5.73, 4.37, 3.67, 6.18, 3.57, 4.42];
   for (const [i, c] of TR.entries()) {
     const d = 0.66 * c.k;
-    const g = ponerEscultura(R, 'ceibal', c.x - Math.sin(c.yaw) * d, -0.05, c.z - Math.cos(c.yaw) * d, 0.5, GIRO[i], { luz: 0.45 });
+    const g = ponerEscultura(R, 'ceibal', c.x - Math.sin(c.yaw) * d, -0.05, c.z - Math.cos(c.yaw) * d, 0.5, GIRO[i], { luz: 0.451 });
     g.scale.set(0.5, 1, 0.5);
+    // con el sol tan bajo, la sombra empezaba a 40 cm del tronco y quedaban manchas de luz debajo: que tape la cara de delante
+    g.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m) m.shadowSide = THREE.FrontSide; });
   }
   // sus copas (sin ellas se veía el tronco cortado contra el cielo)
   siembra(R, 'copamini', TR.flatMap((c, i) => Array.from({ length: 6 }, (_, j) => {

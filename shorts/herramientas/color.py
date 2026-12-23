@@ -22,6 +22,7 @@ import numpy as np
 
 META = {'p5': 0.105, 'p50': 0.38, 'piel': [0.86, 0.92], 'sat90': 0.82, 'tope': 0.03}
 ORO = 0.2
+ROJO = 0.75
 N = 33
 # YouTube y los móviles leen un vertical de 1080 como BT.709: si se graba en 601 sin etiqueta, rojos y verdes se corren
 BT709 = ['-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709']
@@ -71,10 +72,12 @@ def frena(rgb, a, oro=ORO):
     mx, mn = rgb.max(-1), rgb.min(-1)
     d = mx - mn
     s = d / np.maximum(mx, 1e-4)
-    o = mx[..., None] - (mx[..., None] - rgb) * (1 - a * s ** 2)[..., None]
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
     dd = np.maximum(d, 1e-4)
     h = np.where(mx == r, ((g - b) / dd) % 6, np.where(mx == g, (b - r) / dd + 2, (r - g) / dd + 4)) * 60
+    # los rojos se frenan mucho menos: con el freno entero, la boina y los botones rojos salían rosados (23-12-2026)
+    rojo = np.exp(-((((h + 176) % 360 - 180) / 16) ** 2))
+    o = mx[..., None] - (mx[..., None] - rgb) * (1 - a * (1 - ROJO * rojo) * s ** 2)[..., None]
     paso = lambda x, p, q: np.clip((x - p) / (q - p), 0, 1) ** 2 * (3 - 2 * np.clip((x - p) / (q - p), 0, 1))
     w = np.exp(-((h - 47) / 12) ** 2) * paso(s, 0.4, 0.7) * paso(mx, 0.4, 0.7)
     return o * (np.maximum(mx, 1e-4) ** (-oro * w))[..., None]

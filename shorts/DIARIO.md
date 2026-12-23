@@ -392,6 +392,11 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
     - **Ristra de luces alrededor de alguien:** la última vuelta salta del cuello al sombrero, nunca por delante de los ojos.
     - **Personaje en una orilla o cuesta:** mirar que se vean los zapatos; en el río estaba hundido 23 cm (se arregla con `alzado`).
     - **La misma cifra en dos tomas seguidas** ya no se apaga en el corte.
+    - **Atardecer y objetos grandes:** con el sol a 7° la sombra empieza a 40 cm del objeto y debajo de los troncos quedaban manchas de luz
+      marrones. Se quita con `material.shadowSide = THREE.FrontSide` en esa escultura (con su propio valor de `luz` para no tocar a las demás).
+    - **Color:** `color.py` frena mucho menos los rojos (`ROJO`): con el freno entero, la boina y el botón rojo salían rosados.
+    - **Repetir cuadros con dos `render_cuadros.sh` a la vez:** en la misma carpeta, dar a cada uno tramos distintos; si los dos llegan al
+      mismo, escriben el mismo archivo.
     - **Efectos de sonido muy cortos:** probarlos sueltos con `oidos/parece.py`. Un timbre cortado en seco suena a «fallo», una risa puede
       empezar por la aspiración y un sollozo de medio segundo sonaba a risa de bruja: elegir el trozo con `desde` y dejar cola en `sale`.
 
