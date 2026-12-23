@@ -375,6 +375,25 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
       (-1 o 1) una pierna se queda recta en el suelo y `alza` va por llaves: punto más bajo = 0.92·escala + alza − 0.00246·(lo que
       baja el dibujo ya girado). Mirar SIEMPRE el borde de abajo a tamaño real: si falta la línea negra, está hundido.
     - `nube`: apoyarla con `pos` y = +0.055 × `tam`. Con y negativa el suelo la corta y se queda sin contorno por abajo.
+22. **Trucos y trampas del árbol de la selva (`src/videos/arbol/`, 24-12-2026):**
+    - **Barridos de cámara:** si dos llaves piden más velocidad que el límite (`VEL_MAX`), el motor mete un salto a mitad de la toma: el
+      personaje desaparecía de un cuadro a otro, con un cuadro fantasma. Ahora `plan_manual` avisa («el barrido de cámara es demasiado
+      rápido y salta»): alargar el barrido (con `glide`) o partir la toma en dos con un corte limpio.
+    - **Luces y objetos junto a un corte:** lo que se enciende o aparece a 1–4 cuadros de un corte se ve como un destello (el sensor salía
+      dos cuadros a oscuras; la bola del primer plano asomaba tres cuadros antes). Pasar
+      `python3 herramientas/bordes.py src/videos/<id> src/motor/mundos/<lugar>.ts` y ajustar al cuadro exacto del corte (±0.5).
+    - **Selva vista desde el aire:** copas con hojas pintadas (`hojas` en `ponerEscultura`/`siembra`, textura `copaTex`) y muchas; lisas
+      parecían piedras, y los claros vacíos se tapan con copas pequeñas.
+    - **Agua:** la de la skill al atardecer dibuja rayitas rosas que parecen gusanos. Para un río, `aguaRio` de `jungla2.ts`: ondas largas
+      de borde suave, color por distancia y el reflejo de la barca. Luces que flotan: `luces(…, { flota: true })`; sin eso el agua corta el
+      resplandor en línea recta. Bolas de luz con `bolaLuz` (cristal); de un solo color parecen confeti.
+    - **Rayos de luz:** punta y nacimiento transparentes (color por vértice). Con el borde duro parecen cristales rotos.
+    - **Telas:** una tabla plana canta mucho; malla con pliegues y colores por vértice, y separada de lo que tapa.
+    - **Ristra de luces alrededor de alguien:** la última vuelta salta del cuello al sombrero, nunca por delante de los ojos.
+    - **Personaje en una orilla o cuesta:** mirar que se vean los zapatos; en el río estaba hundido 23 cm (se arregla con `alzado`).
+    - **La misma cifra en dos tomas seguidas** ya no se apaga en el corte.
+    - **Efectos de sonido muy cortos:** probarlos sueltos con `oidos/parece.py`. Un timbre cortado en seco suena a «fallo», una risa puede
+      empezar por la aspiración y un sollozo de medio segundo sonaba a risa de bruja: elegir el trozo con `desde` y dejar cola en `sale`.
 
 ## 5. Render (unas 2–3 h con desenfoque de movimiento)
 Renderizar desde una copia congelada para poder seguir editando `src/` mientras tanto:
