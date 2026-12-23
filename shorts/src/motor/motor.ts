@@ -336,7 +336,7 @@ export class Motor {
       g.restore();
     }
     // cifra arriba del cuadro (de la toma que está encima)
-    for (const c of capas) this.cifra(p.tomas[c.i], f, c.alpha);
+    for (const c of capas) this.cifra(p.tomas[c.i], f, c.alpha, !!p.tomas[c.i].cifra && p.tomas[c.i + 1]?.cifra?.texto === p.tomas[c.i].cifra?.texto);
   }
 
   private acum: HTMLCanvasElement | null = null;
@@ -877,11 +877,11 @@ export class Motor {
   }
 
   /** cifra importante: discreta, arriba del cuadro, sin caja (Marks de Alex.tsx: y 300 de 1920, 88 px + 42 px) */
-  private cifra(t: Toma, f: number, alpha: number) {
+  private cifra(t: Toma, f: number, alpha: number, sigue = false) {
     const c = t.cifra;
     if (!c || f < c.f) return;
     const pop = smooth((f - c.f) / 6);
-    const out = 1 - smooth((f - (t.b - 6)) / 6);
+    const out = sigue ? 1 : 1 - smooth((f - (t.b - 6)) / 6); // si la toma siguiente lleva la misma cifra, no se apaga en el corte
     if (pop <= 0 || out <= 0) return;
     const g = this.ctx;
     const k = this.H / 1920;
