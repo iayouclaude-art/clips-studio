@@ -288,7 +288,7 @@ export function selvaire(M: Mundo, v: number, noche: boolean) {
   }
   M.base = { mundo: noche ? 0.95 : 1, figuras: 1 };
   if (noche) M.anim.push((t) => {
-    const des = t > sg(430) && t < sg(466);
+    const des = t > sg(430.5) && t < sg(463.5);
     M.focos = des
       ? [{ p: [RAPEL.x, RAPEL.y + 1.6, RAPEL.z + 2.6], r: 15, color: '#ffb45a', k: 1.25 }, { p: [RAPEL.x - 4, RAPEL.y - 5, RAPEL.z + 5], r: 14, color: '#a8f0d0', k: 0.75 }]
       : [{ p: [-6, 53, -12], r: 26, color: '#ffc070', k: 0.8 }, { p: [9, 60, -40], r: 26, color: '#ffc070', k: 0.8 }];
@@ -700,7 +700,7 @@ export function rio(M: Mundo, v: number) {
   const at = Q.g.attributes.position as THREE.BufferAttribute;
   const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e4 = new THREE.Euler(), a3 = new THREE.Vector3(), b3 = new THREE.Vector3();
   M.anim.push((t, cam) => {
-    const macro = t > sg(931) && t < sg(962);
+    const macro = t > sg(934.5) && t < sg(960.5);
     for (const s of S0) {
       const z = s.z - 0.32 * (t - sg(900)) * (0.7 + 0.6 * s.u);
       const x0 = RX0(z) + 0.5, x1 = RX1(z) - 0.5;

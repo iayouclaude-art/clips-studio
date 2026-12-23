@@ -563,7 +563,7 @@ function letrero(M: Mundo) {
   bombillas(G, L, 0.04, Q.U);
   const h = halo(G, 0, 3, 0.6, '#ffb24a', 7, 0);
   M.anim.push((t) => {
-    G.visible = t >= sg(727) && t < sg(1000);
+    G.visible = t >= sg(728.5) && t < sg(1000);
     let n = 0;
     for (const a of act) {
       const u = t - a.t;
@@ -668,12 +668,12 @@ function claro(M: Mundo) {
       // linternas de los comandos mientras adornan el árbol a oscuras
       t < sg(63)
         ? { p: [3.5, 2.2, 1.7], r: 6.5, color: '#ffc27a', k: 1.0 }
-        : t > sg(608) && t < sg(638)
+        : t > sg(610.5) && t < sg(637.5)
           ? { p: [0.2, 0.75, 4.7], r: 3.6, color: '#ffd89a', k: 1.25 }
-          : (t > sg(705) && t < sg(729)) || (t > sg(812) && t < sg(826))
+          : (t > sg(704.5) && t < sg(728.5)) || (t > sg(811.5) && t < sg(824.5))
             ? { p: [0.1, 2.3, 0.6], r: 6.5, color: t < sg(760) ? '#ffc46a' : '#ffb45a', k: 1.05 * p }
             : { p: [-4.5, 1.2, ARBOL.z + 14], a: [0.5, 9, ARBOL.z + 3], r: 30, abre: 30, borde: 0.7, color: '#ffe2a4', k: t > sg(430) && t < sg(600) ? 1.5 : 0 },
-      (t > sg(705) && t < sg(729)) || (t > sg(812) && t < sg(826))
+      (t > sg(704.5) && t < sg(728.5)) || (t > sg(811.5) && t < sg(824.5))
         ? { p: [-1.9, 1.5, 1.2], r: 5, color: '#ff5fb0', k: 0.5 }
         : { p: [5.2, 1.2, ARBOL.z + 13], a: [-0.5, 15, ARBOL.z + 3], r: 34, abre: 26, borde: 0.7, color: '#a8f0d8', k: t > sg(430) && t < sg(600) ? 1.4 : 0 },
     ];
@@ -765,7 +765,7 @@ function rincon(M: Mundo) {
   // --- el enredo del comando (dos mil luces)
   const E = new THREE.Group();
   R.add(E);
-  entre(M, E, 546, 586);
+  entre(M, E, 548, 584);
   const t2 = dice('lights', 1) - 0.12;
   const T3 = ristra(M, E, [[-1.9, 0.02, 0.9], [-1.2, 0.03, 0.55], // la última vuelta salta del cuello al casco: así no le tapa los ojos, y el cable se va por encima del compañero
     ...enrosca([0, 0, 0.02], 0.5, 0.12, 1.62, 64, 6.4, 2.4).map(([x, y, z]): P3 => [x, y < 1.29 ? y : 1.29 + (y - 1.29) * 2.2, z]), [0.75, 2.2, -0.5], [1.5, 2.12, -0.9], [2.4, 2.75, -1.2]], 0.07, t2, 0.3, { talla: 0.25 });
@@ -802,9 +802,9 @@ function rincon(M: Mundo) {
     piloto.visible = u < 0;
     hp.material.opacity = u < 0 ? 0.9 * pip : 0;
     hl.material.opacity = 0.42 * on * Math.exp(-1.6 * Math.max(0, u)) + 0.12 * on;
-    const enredo = t > sg(546) && t < sg(586);
+    const enredo = t > sg(547.5) && t < sg(583.5);
     const e2 = suave((t - t2) / 0.12);
-    const sen = t > sg(583) && t < sg(612);
+    const sen = t > sg(583.5) && t < sg(610.5);
     const visto = t > sg(604) ? 1 : 0;
     M.focos = enredo
       ? [{ p: [0.4, 1.7, 2.6], r: 9, color: '#ffc06a', k: 0.25 + 1.0 * e2 }, { p: [-2.2, 1.2, 1.6], r: 7, color: '#ff5fc0', k: 0.6 * e2 }, { p: [2.4, 1.6, 1.4], r: 7, color: '#4ad8ff', k: 0.6 * e2 }]
