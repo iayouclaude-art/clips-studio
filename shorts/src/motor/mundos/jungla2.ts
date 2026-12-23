@@ -487,22 +487,27 @@ export function guerra(M: Mundo, v: number) {
       return g;
     });
     // la tela que lo tapa
-    const tg = new THREE.PlaneGeometry(1.62, 1.62, 26, 26);
+    const tg = new THREE.PlaneGeometry(1.62, 1.62, 72, 26);
     const t0 = (tg.attributes.position as THREE.BufferAttribute).clone();
-    const tela = mesh(tg, lam('telaCab', () => ({ color: '#ff4f8a', side: THREE.DoubleSide })));
+    tg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(t0.count * 3).fill(1), 3));
+    const tela = mesh(tg, lam('telaCab', () => ({ color: '#ff5a96', vertexColors: true, side: THREE.DoubleSide })));
     G.add(tela);
     M.anim.push((t) => {
       const f = t * 30;
       const u = uno((f - 329) / 11);
       tela.visible = f < 342;
-      const p = tg.attributes.position as THREE.BufferAttribute;
+      const p = tg.attributes.position as THREE.BufferAttribute, tc = tg.attributes.color as THREE.BufferAttribute;
       for (let i = 0; i < p.count; i++) {
         const x = t0.getX(i), y = t0.getY(i), k = uno((y + 0.81) / 1.62);
+        // pliegues de tela pesada: nacen juntos arriba y se abren abajo; el fondo del pliegue va oscuro
+        const fp = x * (15 - 3 * k) + 0.6 + 1.2 * Math.sin(y * 2.3 + x * 1.7) + 2.2 * u * Math.sin(y * 3.1 - f * 0.8);
+        const pl = Math.sin(fp), som = 0.76 + 0.34 * Math.sin(fp - 0.8) * (1 - 0.45 * k) + 0.10 * k + 0.12 * u * Math.sin(x * 5 + y * 7 - f * 0.9);
+        tc.setXYZ(i, Math.min(1.12, som * 1.05), som * som, som);
         const cae = Math.max(0, Math.abs(x) - 0.62);
-        const on = 0.045 * Math.sin(x * 13 + 0.6) * (1 - 0.7 * k) + 0.1 * u * Math.sin(x * 5 + y * 7 - f * 0.9);
-        p.setXYZ(i, x * (1 - 0.12 * k) - u * u * (2.6 + 1.2 * k), 1.36 + y - cae * 0.55 + u * (1.1 * k + 0.5) - 1.4 * u * u * (1 - k), 0.26 - 0.17 * (y / 0.81) * 0.6 + on - cae * 0.25 + 0.5 * u);
+        const on = 0.055 * pl * (1 - 0.7 * k) + 0.1 * u * Math.sin(x * 5 + y * 7 - f * 0.9);
+        p.setXYZ(i, x * (1 - 0.12 * k) - u * u * (2.6 + 1.2 * k), 1.36 + y - cae * 0.55 - 0.035 * pl * (1 - k) * (1 - k) + u * (1.1 * k + 0.5) - 1.4 * u * u * (1 - k), 0.37 - 0.17 * (y / 0.81) * 0.6 + on - cae * 0.25 + 0.5 * u);
       }
-      p.needsUpdate = true;
+      p.needsUpdate = tc.needsUpdate = true;
       tg.computeVertexNormals();
       hojas.forEach((h, n) => {
         const s = n < 2 ? uno((f - HOJAS_F[n + 1] + 4) / 7) : 0;
