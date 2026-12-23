@@ -349,6 +349,83 @@ export function poseDe(e: EntradaPose): PoseCuadro {
       arms({ [lado]: [46, 118 + q(1.5 * Math.sin(t * 2.3), 0.1)] });
       break;
     }
+    case 'colgar': {
+      // una mano en la cuerda (por encima de la cabeza) y en la otra algo muy delicado; las piernas patalean un poco
+      const k = Math.sin(t * 2.2);
+      front.mode = 'stroll';
+      front.phase = q(fr(t * 0.5), 1 / 240);
+      front.lift = 46;
+      arms(facing < 0 ? { r: [131, 196, 'encima'], l: [58 + 4 * k, 96 + 6 * k] } : { l: [131, 196, 'encima'], r: [58 + 4 * k, 96 + 6 * k] });
+      front.tilt = q(5 * Math.sin(t * 1.5), 0.05);
+      front.headTilt = q(-4 * Math.sin(t * 1.5 + 0.6), 0.05);
+      break;
+    }
+    case 'puntillas': {
+      // de puntillas: pasos lentos y muy altos, manos colgando delante como un ladrón de dibujos
+      const phase = q(fr(t * 0.55 * (e.paso ?? 1)), 1 / 240);
+      if (e.deLado) {
+        out.perfil = true;
+        Object.assign(side, { mode: 'march', phase, stride: 0.8, stomp: 1.8, sigilo: true } as SideOpts);
+      } else {
+        front.mode = 'march';
+        front.phase = phase;
+        front.lift = 92;
+        const b = 5 * Math.sin(phase * TAU * 2);
+        arms({ l: [30, -118 + b, true], r: [30, -118 - b, true] });
+      }
+      break;
+    }
+    case 'cortar': {
+      // el pulso le tiembla: las dos manos delante, la herramienta en la del lado al que mira
+      const j = Math.sin(e.f * 2.9) * 1.6, m = facing < 0;
+      const cerca: ArmAngles = [30 + j, -58 + 1.5 * j, true], otra: ArmAngles = [24 - j, -84 - j, true];
+      arms(m ? { l: cerca, r: otra } : { r: cerca, l: otra });
+      out.dx = 0.004 * Math.sin(e.f * 2.9);
+      front.tilt = q((m ? -1 : 1) * 5 + 0.7 * j, 0.05);
+      front.headTilt = q((m ? -1 : 1) * 7 + 1.4 * Math.sin(t * 2.6), 0.05);
+      break;
+    }
+    case 'alcanzar': {
+      // estira un brazo con todo el cuidado del mundo (colgar una bola); el otro, de contrapeso
+      const k = smooth(tl / 0.5), v = Math.sin(e.f * 1.7) * 0.8, m = facing < 0;
+      const alto: ArmAngles = [40 + 62 * k + v, 60 + 88 * k + 1.5 * v, 'encima'], bajo: ArmAngles = [40, 66 + 3 * Math.sin(t * 3)];
+      arms(m ? { l: alto, r: bajo } : { r: alto, l: bajo });
+      front.tilt = q((m ? -1 : 1) * 6 * k, 0.05);
+      front.headTilt = q((m ? -1 : 1) * (5 + 1.5 * Math.sin(t * 1.9)), 0.05);
+      break;
+    }
+    case 'mirar': // con prismáticos: barre despacio de lado a lado
+      arms({ l: [0, 0, 'cara'], r: [0, 0, 'cara'] });
+      front.headTilt = q(3 * Math.sin(t * 1.2), 0.05);
+      front.tilt = q(4.5 * Math.sin(t * 0.95), 0.05);
+      break;
+    case 'telefono': {
+      const k = Math.sin(t * 5.1) * 0.5 + e.habla * 0.5;
+      const libre: ArmAngles = [34 + 8 * k, -84 - 30 * k, true];
+      arms(facing < 0 ? { l: [0, 0, 'tel'], r: libre } : { r: [0, 0, 'tel'], l: libre });
+      front.headTilt = q((facing < 0 ? -1 : 1) * 5 + 2 * Math.sin(t * 2.1), 0.05);
+      break;
+    }
+    case 'presentar': {
+      // «¡ta-chán!»: los dos brazos abiertos con las palmas arriba
+      const k = smooth(tl / 0.18), v = 4 * Math.sin(t * 5);
+      arms({ l: [24 + 56 * k, 30 + (104 + v) * k], r: [24 + 56 * k, 30 + (104 - v) * k] });
+      front.tilt = q(-3 * k + 1.5 * Math.sin(t * 2.6), 0.05);
+      break;
+    }
+    case 'jarras':
+      arms({ l: [52, -58, true], r: [52, -58, true] });
+      front.headTilt = q(4 * Math.sin(t * 1.9), 0.05);
+      front.tilt = q(1.4 * Math.sin(t * 3.4), 0.05);
+      break;
+    case 'firmes':
+      arms({ r: [0, 0, 'visera'] });
+      front.tilt = q(0.4 * Math.sin(t * 1.7), 0.05);
+      front.headTilt = 0;
+      break;
+    case 'abrazar': // el dibujo de los dos lo pone el motor (skill/selva.ts, dibujaPareja)
+    case 'tirar_oreja':
+      break;
     case 'flotar':
       gesto();
       break;
@@ -367,6 +444,6 @@ export function poseDe(e: EntradaPose): PoseCuadro {
 }
 
 /** Acciones que llevan al personaje de un punto a otro */
-export const SE_MUEVE: Accion[] = ['caminar', 'correr', 'irse', 'huir', 'violin', 'flotar', 'opera'];
+export const SE_MUEVE: Accion[] = ['caminar', 'correr', 'irse', 'huir', 'violin', 'flotar', 'opera', 'puntillas'];
 /** Acciones sin sombra de contacto (en el aire o tumbado: la sombra de la tarjeta ya basta) */
-export const SIN_CONTACTO: Accion[] = ['saltar', 'caer', 'tumbado'];
+export const SIN_CONTACTO: Accion[] = ['saltar', 'caer', 'tumbado', 'colgar'];

@@ -40,6 +40,7 @@ export { ESTATURA } from './reparto';
 import { ESTATURA } from './reparto';
 import { cerdoLado, perroLado, poseCerdo, posePerro } from './animales';
 import { caraEn, dibujarSumo } from './sumo';
+import { OBJETOS_SELVA, SEPARA, dibujaPareja } from './skill/selva';
 
 const hash = (s: string) => {
   let h = 2166136261;
@@ -168,7 +169,7 @@ function manosEnCorro(L: EnCorro[], puestos: { x: number; y: number; z: number; 
 }
 
 /** objetos que se dibujan en una mano o delante de la cara (skill/toon.ts), no como cuadro a dos manos */
-const EN_MANO = new Set<string>(['bolso', 'panuelo', 'spray', 'impertinentes', 'batuta', 'gunbai', 'palomitas', 'abanico', 'movil', 'lupa', 'camara']);
+const EN_MANO = new Set<string>(['bolso', 'panuelo', 'spray', 'impertinentes', 'batuta', 'gunbai', 'palomitas', 'abanico', 'movil', 'lupa', 'camara', ...OBJETOS_SELVA]);
 
 export class Motor {
   /** lienzo final (2D): imagen 3D + fundidos + cifra */
@@ -642,6 +643,24 @@ export class Motor {
           const k = Math.max(0, 1 - dib.alza * 2);
           for (const s of dib.ancha ? [-1, 1] : [0]) blob(st, sun, x + right.x * s * 0.62 * ks, suelo, z + right.z * s * 0.62 * ks, 1.95 * ks, k, false);
         }
+        continue;
+      }
+      // dos en un dibujo (skill/selva.ts): se abrazan, o uno se lleva al otro de la oreja
+      const pareja = a.con && (a.accion === 'abrazar' || a.accion === 'tirar_oreja') ? this.fichas.get(a.con) : undefined;
+      if (pareja) {
+        const o2 = pareja.p.outfit, dc = cam.position.distanceTo(new THREE.Vector3(x, suelo + 1.2, z));
+        const c1 = caraEn(a.expr, 0, a.cambios, f), c2 = caraEn(a.conExpr ?? 'neutral', 0, a.conCambios, f);
+        const modo = a.accion === 'abrazar' ? ('abrazo' as const) : ('oreja' as const);
+        const anda = via || mueve ? { mode: 'stroll' as const, phase: Math.round((((f / fps) * 1.1) % 1) * 240) / 240, lift: 60 } : { mode: 'stand' as const };
+        const guino = (n: number, caras: number[]) => (dc < 25 ? parpadeoCara(f, n, caras) : 0);
+        const suda = a.globo === 'sudor' ? { sweat: Math.max(0, Math.round(((f - (a.globoF ?? t.a + 4)) / fps) * 1000) / 1000) } : {};
+        const oa: FrontOpts = { ...anda, expr: c1.expr, light, seed: semilla, blink: guino(semilla * 13 + ficha.n * 7, c1.caras), talk: Math.round(habla * 5) / 5, ...suda };
+        const ob: FrontOpts = { ...anda, ...(anda.phase !== undefined ? { phase: (anda.phase + 0.37) % 1 } : {}), expr: c2.expr, light, seed: pareja.semilla, blink: guino(pareja.semilla * 13 + pareja.n * 7, c2.caras), talk: a.conHabla ? Math.round(this.hablaEn(p, { ...a, habla: a.conHabla }, f, semilla + 3) * 5) / 5 : 0 };
+        const reloj = Math.round((f / fps) * 1000) / 1000, kB = a.conEscala ?? 0.86, ks = a.escala ?? 1;
+        puestos.push({ key: `Y|${sig}|${pareja.sig}|${modo}|${kB}|${reloj}|${JSON.stringify(oa)}|${JSON.stringify(ob)}`, draw: (pen) => dibujaPareja(pen, modo, o, o2, oa, ob, kB, reloj), x, y: suelo, z, mirror: false, roll: 0, size: tier(dc / ks), escala: ks, ancha: true });
+        donde.set(a.personaje, { x, z, y: suelo, alto: alto * ks });
+        const sp = SEPARA[modo] * SU * ks;
+        if (dc < 60) for (const s of [-1, 1]) blob(st, sun, x + right.x * s * sp, suelo, z + right.z * s * sp, ks, 1, !suelo);
         continue;
       }
       // cambios de cara y gesto en su palabra (de golpe, como la referencia); el gesto nuevo arranca de cero

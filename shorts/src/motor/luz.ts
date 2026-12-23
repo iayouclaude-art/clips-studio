@@ -189,6 +189,7 @@ export function luzDe(lugar: Lugar, hora: Hora, clima: Clima): Luz {
   if (lugar === 'espacio') return 'space';
   if (lugar === 'jungla' && hora === 'noche') return 'selvanoche';
   if (lugar === 'jungla' && hora === 'dia') return 'jungle';
+  if (lugar === 'selvaire' && hora === 'noche') return 'selvanoche';
   if (lugar === 'rio') return 'ocaso';
   if (lugar === 'salida') return 'alba';
   if (lugar === 'estadio') return 'arena';

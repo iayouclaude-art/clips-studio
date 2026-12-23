@@ -51,7 +51,21 @@ export type Accion =
   | 'foto'
   | 'abanicar'
   /** un puño en alto a un lado, quieto: lleva un palo (parasol, bandera) */
-  | 'sostener';
+  | 'sostener'
+  /** vídeo de la selva: colgado de una cuerda, de puntillas, cortar un cable con pulso, alcanzar algo con mucho cuidado, mirar
+   *  con prismáticos, hablar por teléfono, «¡ta-chán!», manos en las caderas, saludo militar, y a dos en una tarjeta ancha
+   *  (`con`): abrazarse y llevar a alguien de la oreja */
+  | 'colgar'
+  | 'puntillas'
+  | 'cortar'
+  | 'alcanzar'
+  | 'mirar'
+  | 'telefono'
+  | 'presentar'
+  | 'jarras'
+  | 'firmes'
+  | 'abrazar'
+  | 'tirar_oreja';
 
 export type Globo = 'ninguno' | 'exclamacion' | 'interrogacion' | 'corazon' | 'enfado' | 'idea' | 'sudor' | 'zzz' | 'musica' | 'puntos';
 
@@ -125,9 +139,16 @@ export interface ActorToma {
   sumo?: SumoToma;
   /** objeto en las manos: un cuadro delante del pecho o escondido bajo la ropa ('nada' lo suelta en un cambio) */
   lleva?: Lleva;
+  /** 'abrazar' y 'tirar_oreja': el otro de la pareja (queda a la derecha de la pantalla), su cara, su boca y su tamaño */
+  con?: string;
+  conExpr?: Expr;
+  conCambios?: { f: number; expr?: Expr }[];
+  conHabla?: { a: number; b: number }[];
+  conEscala?: number;
 }
 
-export type Lleva = 'nada' | 'cuadro' | 'cuadro_oculto' | 'carta' | 'fusil_mano' | 'bolso' | 'panuelo' | 'spray' | 'impertinentes' | 'batuta' | 'gunbai' | 'palomitas' | 'abanico' | 'movil' | 'lupa' | 'camara';
+export type Lleva = 'nada' | 'cuadro' | 'cuadro_oculto' | 'carta' | 'fusil_mano' | 'bolso' | 'panuelo' | 'spray' | 'impertinentes' | 'batuta' | 'gunbai' | 'palomitas' | 'abanico' | 'movil' | 'lupa' | 'camara'
+  | 'alicates' | 'prismaticos' | 'telefono' | 'cafe' | 'album' | 'chancla' | 'bola' | 'estrellita' | 'linterna' | 'sombrero' | 'foto' | 'globito';
 
 /** Llave de cámara, igual que en story.ts de la skill: glide = deslizamiento suave (smootherstep) */
 export interface ClaveCam {

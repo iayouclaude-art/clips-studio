@@ -3,6 +3,7 @@
 // seeded side bulge + tilt), bean torsos, single-stroke limbs with ink-dot hands, a thick-thin plum outline weighted
 // away from the light, soft painted crescents, deadpan lidded eyes, no blush, no catchlights.
 // Design space 600 x 1000 units (soles at y = 975); the canvas transform scales it.
+import { OBJETOS_SELVA, frenteSelva, objetoSelva, prismaticos, selvaCara, selvaCintura, selvaDelante, selvaDetras, selvaFalda, selvaHombros, selvaPeto, selvaSombrero, selvaTorso, type ObjetoSelva, type Selva } from "./selva";
 export const INK = "#241726";
 export const SKIN = "#ffe2c2";
 const WHITE = "#ffffff";
@@ -42,6 +43,8 @@ export type Outfit = {
   tux?: string; fullBeard?: string; bandaid?: boolean; stubble?: boolean; mole?: boolean; earring?: string;
   /** vídeo del sumo (23-12-2026): cinta en la frente (color), con su sol rojo y el nudo */
   headband?: string;
+  /** vídeo de la selva (23-12-2026): sombreros con hojas, casco de comando, camuflaje, medallas, delantal… (selva.ts) */
+  selva?: Selva;
 };
 // [generador] tipos de las extensiones
 export type HairStyle = "short" | "long" | "ponytail" | "curly" | "spiky" | "mohawk" | "bun" | "cresta";
@@ -51,7 +54,7 @@ export type Animal = { kind: AnimalKind; fur: string; inner: string };
  *  (positivo = hacia fuera del cuerpo, negativo = cruza por delante), y si la mano va delante del torso */
 /** ángulos del brazo y del antebrazo; el tercero dice por dónde va: true = delante del cuerpo, "encima" = también por encima de la
  *  cabeza ("dedo" y "palma", además, con la mano dibujada), y "cara", "menton", "ojos" y "cruz" llevan la mano a su sitio */
-export type ArmAngles = [number, number, (boolean | "cara" | "menton" | "ojos" | "encima" | "dedo" | "palma" | "cruz" | "punto" | "oreja" | "boca")?]; // "boca": el primer número (0..1) lleva la mano del pecho a la boca; "oreja": palma tapando el oído; "punto": los dos números son x, y del lienzo donde va la mano
+export type ArmAngles = [number, number, (boolean | "cara" | "menton" | "ojos" | "encima" | "dedo" | "palma" | "cruz" | "punto" | "oreja" | "boca" | "tel" | "visera")?]; // "boca": el primer número (0..1) lleva la mano del pecho a la boca; "oreja": palma tapando el oído; "punto": los dos números son x, y del lienzo donde va la mano
 export type ArmPose = { l?: ArmAngles; r?: ArmAngles };
 export type P2 = [number, number];
 
@@ -474,7 +477,7 @@ const talkMouth = (p: Pen, mx: number, my: number, u: number, open: number, k = 
 
 /** [generador] hasta dónde baja por la frente el pelo o el sombrero (en u sobre los ojos): las cejas van siempre por debajo */
 const frente = (o: Outfit): number =>
-  o.hat === "guard" ? (o.wig ? 21 : 17) : o.wig ? 21 : o.hood === "puesta" ? 21 : o.hat === "hair" ? 20 : o.hat === "han_helmet" ? 15 : o.hat === "guan" ? 20 : o.hat === "mian" ? 22 : o.headband ? 20 : o.hat === "eboshi" ? 24 : 99;
+  frenteSelva(o) ?? (o.hat === "guard" ? (o.wig ? 21 : 17) : o.wig ? 21 : o.hood === "puesta" ? 21 : o.hat === "hair" ? 20 : o.hat === "han_helmet" ? 15 : o.hat === "guan" ? 20 : o.hat === "mian" ? 22 : o.headband ? 20 : o.hat === "eboshi" ? 24 : 99);
 /** [generador] dónde va la gota de sudor quieta (en u desde el centro de la cara; x hacia donde mira): siempre sobre la piel.
  *  El gorro de lana llega casi a los ojos; la capucha estrecha la cara; de perfil el pelo tapa la sien y la gota baja por la mejilla */
 const sitioGota = (o: Outfit, perfil: boolean): P2 => {
@@ -1598,11 +1601,12 @@ export const arcoD = (p: Pen, m: P2, d: number, L: number, u: number) => {
   p.poly([T(-6 * u, 0), T(8 * u, 0), T(7 * u, 8.6 * u), T(-5 * u, 8.6 * u)], "#2c2233", 1.2 * u);
   p.dot(...T(1 * u, 4.4 * u), 1.7 * u, "#f4efe0");
 };
-export type Objeto = "bolso" | "panuelo" | "spray" | "impertinentes" | "batuta" | "gunbai" | "palomitas" | "abanico" | "movil" | "lupa" | "camara";
+export type Objeto = "bolso" | "panuelo" | "spray" | "impertinentes" | "batuta" | "gunbai" | "palomitas" | "abanico" | "movil" | "lupa" | "camara" | ObjetoSelva;
 /** los que van delante de la cara, no en la mano */
-const EN_LA_CARA = new Set<Objeto | undefined>(["impertinentes", "lupa", "camara"]);
+const EN_LA_CARA = new Set<Objeto | undefined>(["impertinentes", "lupa", "camara", "prismaticos"]);
 /** objeto pequeño en una mano; `t` = segundos (para que se mueva) */
 const objetoMano = (p: Pen, tipo: Objeto, x: number, y: number, u: number, t: number, light: number, s: number) => {
+  if (OBJETOS_SELVA.has(tipo)) return objetoSelva(p, tipo as ObjetoSelva, x, y, u, t, light, s);
   if (tipo === "bolso") {
     const a = rad(9 * Math.sin(t * 9)), R = (q: P2[]) => rotPts(q, a, x, y);
     p.stroke(R(suave([[x, y - 1 * u], [x - 12 * u, y + 12 * u], [x - 13 * u, y + 25 * u]], false, 5)), 5 * u); p.stroke(R(suave([[x, y - 1 * u], [x + 12 * u, y + 12 * u], [x + 13 * u, y + 25 * u]], false, 5)), 5 * u);
@@ -1745,6 +1749,7 @@ const faldon = (p: Pen, o: Outfit, dp: P2[], cx: number, a: number, chin: number
   p.clip(dp, () => {
     if (o.pattern) estampado(p, o.pattern, o.patternCol ?? mix(o.dress!, "#ffffff", 0.24), u, cx, a, chin + 0.66 * HH, yb - (o.trim ? 17 : 6) * u);
     tela(p, o.dress!, u, cx, a, chin + 0.3 * HH, yb, [[-0.78, 0.66], [-0.42, 0.4], [0.02, 0.3], [0.42, 0.44], [0.8, 0.7]]);
+    selvaFalda(p, o, cx, a, chin, yb, HH, u);
     if (o.trim) cenefa(p, o.trim, u, cx, a, yb);
   });
   canto(p, dp, o.dress!, light, u);
@@ -1780,6 +1785,8 @@ export type FrontOpts = {
   violin?: number; objeto?: Objeto; reloj?: number;
   /** [generador] sentado en alto: del asiento a la suela, en cabezas (las piernas cuelgan por delante). Sin él, sentado en el suelo */
   asiento?: number;
+  /** [generador] sin brazos (los pone el dibujo del abrazo) */
+  sinBrazos?: boolean;
 };
 
 const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
@@ -1953,6 +1960,11 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
         arms.push({ pts: [sa(side), [tcx + side * 0.99 * W, S[1] - 0.06 * HH], Hd], front: false, cara: true, mano: "palma", fuera: side, dedos: rad(-90 - side * 10) });
         continue;
       }
+      if (ap[2] === "tel" || ap[2] === "visera") { // [generador] auricular pegado a la oreja, o la mano en la visera (saludo militar)
+        const Hd: P2 = ap[2] === "tel" ? [300 + side * 0.47 * W, hc + 0.34 * H.b] : [300 + side * 0.4 * W, hc - 0.36 * H.b];
+        arms.push({ pts: [sa(side), [tcx + side * (ap[2] === "tel" ? 0.86 : 1.02) * W, S[1] + (ap[2] === "tel" ? 0.24 : 0.0) * HH], Hd], front: false, cara: true, ...(ap[2] === "visera" ? { mano: "palma" as const, fuera: side, dedos: rad(side > 0 ? -166 : -14) } : {}) });
+        continue;
+      }
       if (ap[2] === "cruz") { // brazos cruzados delante del pecho
         arms.push({ pts: [sa(side), [tcx + side * 0.6 * W, S[1] + 0.34 * HH], [tcx - side * 0.24 * W, S[1] + (side < 0 ? 0.2 : 0.33) * HH]], front: true, sinPuno: true });
         continue;
@@ -1969,6 +1981,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       arms.push({ pts: [sa(side), E, cabe([E[0] + side * L2 * Math.sin(a2), E[1] + L2 * Math.cos(a2)])], front: !!ap[2] && !encima, cara: encima, mano, fuera: side });
     }
   }
+  if (opts.sinBrazos) arms.length = 0; // [generador]
   const drawArm = (a: Arm) => {
     p.stroke(brazo(a.pts[0], a.pts[1], a.pts[2]), 6.4 * u); // trazo negro por delante del cuerpo, como la referencia
     if (o.frac && !a.sinPuno) { // [generador] puño vuelto de la casaca: se abre hacia la mano, con galón, botón y volante de encaje
@@ -2039,6 +2052,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     const sp = blobPts(300, chin + 0.12 * HH, Sw);
     p.gradFill(sp, o.jacket, mul(o.jacket, SH_CLOTH), light);
     p.clip(sp, () => tela(p, o.jacket, u, 300, Sw.a, chin - 0.1 * HH, chin + 0.42 * HH, [[-0.72, 0.5], [0.72, 0.5]]));
+    if (o.selva) p.clip(sp, () => { selvaTorso(p, o, 300, Sw.a, chin, chin + 0.42 * HH, HH, u, light); selvaPeto(p, o, 300, Sw.a, chin, HH, u); });
     canto(p, sp, o.jacket, light, u);
     p.inkRing(sp, ow * 0.9, thick);
     if (o.cross) { // [generador] túnica cruzada (la tira de arriba baja del hombro derecho de la pantalla) y faja con cabo
@@ -2141,7 +2155,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       }
       if (o.sash) p.band([[tcx - 1.3 * T.a, torsoBot - 0.32 * HH], [tcx + 1.3 * T.a, torsoBot - 0.32 * HH]], o.sash, 0.13 * HH, 1.8 * u);
       ropaExtra(p, o, tcx + 2 * u * facing, T.a, chin, torsoBot, HH, u, light); // [generador]
-      for (let i = o.lamellar || o.frac || o.studs || o.hood || o.vest || o.tux || o.flowers ? 9 : o.collar ? 2 : 0; i < 4; i++) {
+      selvaTorso(p, o, tcx + 2 * u * facing, T.a, chin, torsoBot, HH, u, light); // [generador]
+      for (let i = o.lamellar || o.frac || o.studs || o.hood || o.vest || o.tux || o.flowers || o.selva?.arnes || o.selva?.medallas || o.selva?.parches || o.selva?.disfraz ? 9 : o.collar ? 2 : 0; i < 4; i++) {
         const y = chin + 0.12 * HH + i * 0.2 * HH + (o.collar ? 0.06 * HH : 0);
         if (o.apron && y > chin + 0.4 * HH) continue;
         if (o.sash && Math.abs(y - (torsoBot - 0.32 * HH)) < 0.08 * HH) continue;
@@ -2198,6 +2213,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     p.stroke([[xa + 30 * u, yy + 6 * u], [tcx + 0.1 * T.a, yy + 22 * u], [tcx + 0.9 * T.a, yy + 4 * u]], 2.2 * u, "#5a4a30");
   }
   arms.forEach((a, i) => { if (!a.front && !a.cara && !(o.shield && i === 0)) drawArm(a); });
+  selvaHombros(p, o, tcx, T.a, chin, HH, u); // [generador]
   if (vio) { violinD(p, vQ, vA, vL, u, light, ow); arcoD(p, vM, bA, bL, u); } // [generador]
   if (opts.objeto && !EN_LA_CARA.has(opts.objeto)) { const m = arms[facing < 0 ? 0 : arms.length - 1]; if (m && !m.cara) objetoMano(p, opts.objeto, m.pts[2][0], m.pts[2][1], u, opts.reloj ?? 0, light, facing < 0 ? -1 : 1); } // [generador]
   // in front of the body: hands holding props
@@ -2232,6 +2248,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       p.dot(hx, hy, 5.5 * u);
     }
   }
+  selvaCintura(p, o, tcx, T.a, torsoBot, HH, u, light); // [generador]
   if (prop === "shako") { // carried by the left hand
     const [hx, hy] = arms[0].pts[2];
     p.poly([[hx - 14 * u, hy + 3 * u], [hx + 14 * u, hy + 3 * u], [hx + 16 * u, hy + 30 * u], [hx - 16 * u, hy + 30 * u]], "#3a3d47", 2.2 * u);
@@ -2246,6 +2263,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   capuchaAtras(p, o, H, 300, hc, light, thick, ow, false); // [generador]
   pelucaAtras(p, o, H, 300, hc, light, thick, ow, false, vio || !!o.shield2); // [generador] la coleta, al lado contrario del violín
   earsBehind(p, o, H, 300, hc, light, thick, ow, false); // [generador]
+  selvaDetras(p, o, H, 300, hc, light, ow, false); // [generador]
   const hp = blobPts(300, hc, H);
   if (o.hair && (o.hat === "greek" || o.hat === "greek_gold")) {
     for (const sx of [-1, 1]) {
@@ -2263,22 +2281,27 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       pincel(p, curve([bx + k * W, y0 + a0 * HH], [bx + k * 0.86 * W - 1.5 * u, y0 + ((a0 + a1) / 2) * HH], [bx + k * 0.52 * W + 0.01 * W, y0 + a1 * HH]), w * u, 0.6 * u, mix(o.beard, "#5a5078", 0.42));
   } else if (o.beard) p.ell(300 + 2 * u * facing, hc + 0.88 * H.b, 0.27 * W, 0.2 * HH, o.beard, ow * 0.8);
   barbaCerrada(p, o, hp, H, 300, hc, light, ow, facing); // [generador]
+  selvaCara(p, o, hp, H, 300, hc, light, ow, facing, false); // [generador]
   hatOn(p, o, hp, H, 300, hc, light, seed, facing, false);
   hairTop(p, o, H, 300, hc, light, ow); // [generador]
   capuchaDelante(p, o, H, 300, hc, light, ow, false); // [generador]
   pelucaDelante(p, o, H, 300, hc, light, ow, false); // [generador]
   hatGeneric(p, o, H, 300, hc, light, ow, false); // [generador]
+  selvaSombrero(p, o, H, 300, hc, light, ow, facing, false); // [generador]
   const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap" && o.hat !== "beanie";
   faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout", opts.talk ?? 0, frente(o), !!opts.sweat, sitioGota(o, false));
   snoutOn(p, o, 300, hc, W, facing, false); // [generador]
   caraExtra(p, o, H, 300, hc, facing, false); // [generador]
   glassesOn(p, o, 300, hc, W, facing, false); // [generador]
+  selvaDelante(p, o, H, 300, hc, light, ow, facing, false); // [generador]
+  if (opts.objeto === "prismaticos") prismaticos(p, 300, hc, u, facing, opts.reloj ?? 0, light); // [generador]
   if (opts.objeto === "impertinentes") impertinentes(p, 300, hc, u, facing, [300 + 0.5 * W, hc + 0.62 * H.b]); // [generador]
   if (opts.objeto === "lupa") lupa(p, 300, hc, u, facing, opts.reloj ?? 0, [300 + (facing < 0 ? -1 : 1) * 0.13 * W, chin - 0.03 * HH]); // [generador]
   if (opts.objeto === "camara") camaraCara(p, 300, hc, u, facing, (opts.reloj ?? 0) + seed * 0.37, light); // [generador]
   if (opts.sweat) sweatOn(p, 300, hc, W, H.b, opts.sweat, false); // [generador]
   p.rot = A ? [rad(A), 300, hipY] : null;
   for (const a of arms) if (a.cara) drawArm(a);
+  if (opts.objeto && !EN_LA_CARA.has(opts.objeto)) { const m = arms[facing < 0 ? 0 : arms.length - 1]; if (m?.cara) objetoMano(p, opts.objeto, m.pts[2][0], m.pts[2][1], u, opts.reloj ?? 0, light, facing < 0 ? -1 : 1); } // [generador] con el brazo por encima de la cara (el teléfono en la oreja)
   p.rot = null;
 };
 
@@ -2294,6 +2317,8 @@ export type SideOpts = {
   sweat?: number;
   /** [generador] se tapa los oídos mientras anda, u objeto en la mano */
   oidos?: boolean; objeto?: Objeto; reloj?: number;
+  /** [generador] de puntillas: las dos manos delante, colgando */
+  sigilo?: boolean;
 };
 
 /** two-bone leg, knee bending forward (+x) */
@@ -2385,6 +2410,11 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
     near = [S, [(S[0] + hN[0]) / 2, (S[1] + hN[1]) / 2 + 0.06 * HH], hN];
     far = [S, [(S[0] + hN[0]) / 2 - 4 * u, (S[1] + hN[1]) / 2 - 0.02 * HH], [hN[0] - 6 * u, hN[1] - 0.08 * HH]];
   } else if (rifle) { near = [S, [S[0] - 4 * u, S[1] + 0.42 * HH], B0]; far = mode === "march" ? swingArm(rad(30) * nearFwd) : swingArm(0); }
+  else if (opts.sigilo) { // [generador]
+    const v = 5 * u * Math.sin(two * phase * 2);
+    near = [S, [S[0] + 13 * u, S[1] + 0.27 * HH], [S[0] + 45 * u, S[1] + 0.12 * HH + v]];
+    far = [S, [S[0] + 20 * u, S[1] + 0.2 * HH], [S[0] + 58 * u, S[1] - 0.02 * HH - v]];
+  }
   else { near = swingArm(rad(-30) * nearFwd); far = mode === "march" ? swingArm(rad(30) * nearFwd) : null; }
   if (far) { p.stroke(curve(far[0], far[1], far[2]), 6.2 * u, farArm); p.dot(far[2][0], far[2][1], 6.2 * u); }
   let falda: P2[] = tp;
@@ -2422,7 +2452,9 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
     }
     if (o.cross) { p.band([[tcx + 0.95 * T.a, chin - 0.12 * HH], [tcx + 0.1 * T.a, chin + 0.4 * HH]], o.cross, 9 * u, 1.5 * u); p.band([[tcx + 0.1 * T.a, chin - 0.12 * HH], [tcx + 0.85 * T.a, chin + 0.4 * HH]], o.cross, 9 * u, 1.5 * u); }
     ropaExtra(p, o, tcx + 0.5 * T.a, T.a, chin, torsoBot, HH, u, light); // [generador]
-    if (!o.dress && !o.lamellar && !o.frac && !o.studs && !o.hood && !o.vest && !o.tux) for (let i = 0; i < 3; i++) { const y = chin + 0.16 * HH + i * 0.24 * HH; p.dot(tcx + 0.8 * T.a, y, 3 * u, INK); p.dot(tcx + 0.8 * T.a, y, 2.2 * u, o.buttons ?? shade(o.jacket, 0.7)); }
+    selvaTorso(p, o, tcx + 0.4 * T.a, T.a, chin, tunica ? chin + 0.42 * HH : torsoBot, HH, u, light); // [generador]
+    if (tunica) selvaPeto(p, o, tcx + 0.4 * T.a, T.a, chin, HH, u);
+    if (!o.dress && !o.lamellar && !o.frac && !o.studs && !o.hood && !o.vest && !o.tux && !o.selva) for (let i = 0; i < 3; i++) { const y = chin + 0.16 * HH + i * 0.24 * HH; p.dot(tcx + 0.8 * T.a, y, 3 * u, INK); p.dot(tcx + 0.8 * T.a, y, 2.2 * u, o.buttons ?? shade(o.jacket, 0.7)); }
   });
   canto(p, cu, o.lamellar ?? o.jacket, light, u);
   p.inkRing(cu, tunica ? ow * 0.9 : ow, thick);
@@ -2451,20 +2483,24 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
   capuchaAtras(p, o, H, hx, hc, light, thick, ow, true); // [generador]
   pelucaAtras(p, o, H, hx, hc, light, thick, ow, true); // [generador]
   earsBehind(p, o, H, hx, hc, light, thick, ow, true); // [generador]
+  selvaDetras(p, o, H, hx, hc, light, ow, true); // [generador]
   const hp = blobPts(hx, hc, H);
   p.shadedFill(hp, skin, mul(skin, shSkin(skin)), light, H.a);
   p.inkRing(hp, ow, thick);
   if (o.beard) p.ell(hx + 22 * u, hc + 0.86 * H.b, 0.2 * W, 0.18 * HH, o.beard, ow * 0.8); // [generador] barba de perfil
+  selvaCara(p, o, hp, H, hx, hc, light, ow, 1, true); // [generador]
   hatOn(p, o, hp, H, hx, hc, light, seed, 1, true);
   hairTop(p, o, H, hx, hc, light, ow, true); // [generador]
   capuchaDelante(p, o, H, hx, hc, light, ow, true); // [generador]
   pelucaDelante(p, o, H, hx, hc, light, ow, true); // [generador]
   hatGeneric(p, o, H, hx, hc, light, ow, true); // [generador]
+  selvaSombrero(p, o, H, hx, hc, light, ow, 1, true); // [generador]
   const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap" && o.hat !== "beanie";
   faceSide(p, hx, hc, W, expr, lid, brim, skin, o.moustache, o.build === "stout", opts.talk ?? 0, frente(o), !!opts.sweat, sitioGota(o, true));
   snoutOn(p, o, hx, hc, W, 1, true); // [generador]
   caraExtra(p, o, H, hx, hc, 1, true); // [generador]
   glassesOn(p, o, hx, hc, W, 1, true); // [generador]
+  selvaDelante(p, o, H, hx, hc, light, ow, 1, true); // [generador]
   if (opts.sweat) sweatOn(p, hx, hc, W, H.b, opts.sweat, true); // [generador]
   if (opts.oidos) { // [generador] andando con la palma en el oído
     const M: P2 = [hx - 0.15 * W, hc + 0.2 * H.b];
