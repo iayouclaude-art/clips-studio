@@ -629,7 +629,7 @@ export class Motor {
         const dib = dibujarSumo({
           s: a.sumo ?? {}, S: ficha.p.sumo, S2: otro?.p.sumo ?? null, f, fps, semilla: a.semilla ?? ficha.p.sumo.cabeza ?? semilla, semilla2: otro?.p.sumo?.cabeza ?? otro?.semilla ?? 5, light,
           a: { expr: c1.expr, mira: c1.mira, blink: guino(semilla * 13 + ficha.n * 7, c1.caras), talk: habla },
-          b: { expr: c2.expr, mira: c2.mira, blink: guino((otro?.semilla ?? 5) * 13 + (otro?.n ?? 1) * 7, c2.caras), talk: 0 },
+          b: { expr: c2.expr, mira: c2.mira, blink: guino((otro?.semilla ?? 5) * 13 + (otro?.n ?? 1) * 7, c2.caras), talk: a.sumo?.hablaCon ? this.hablaEn(p, { ...a, habla: a.sumo.hablaCon }, f, semilla + 3) : 0 },
         });
         // gira alrededor de la barriga, no de los pies: volando daba la vuelta como una puerta
         const pv = 0.92 * ks;

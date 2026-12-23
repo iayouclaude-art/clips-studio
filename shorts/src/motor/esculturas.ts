@@ -23,13 +23,13 @@ const DE: Record<string, string[]> = {
   fiesta: ['murofiesta', 'ventanafiesta', 'tarima', 'alfombraf', 'sofa', 'boombox', 'bolaespejos', 'mesafiesta', 'globos', 'banderines', 'puertacasa', 'lampapie'],
   // --- vídeo del sumo
   estadio: ['dohyo', 'tejado', 'borla', 'cestasal', 'cubo', 'cojin', 'marcoret', 'tablero', 'ficha', 'calculadora'],
-  torneo: ['kokugi', 'torre', 'tablero', 'ficha', 'sombrillaf', 'cerezo', 'farolp', 'camarafoto'],
+  torneo: ['kokugi', 'torre', 'tablero', 'ficha', 'sombrillaf', 'cerezo', 'farolp', 'coche', 'acera'],
   sento: ['murofuji', 'suelobano', 'tina', 'cubeta', 'banqueta', 'farolp', 'shoji'],
-  mates: ['muroliso', 'ventananoche', 'librero', 'pizarra', 'tarima', 'mesaof', 'calculadora', 'pila', 'flexo', 'moneda'],
-  vestuario: ['taquillas', 'shoji', 'tatami', 'farolp', 'banqueta', 'cojin', 'ficha', 'muroliso', 'tarima'],
+  mates: ['muroliso', 'ventananoche', 'librero', 'pizarra', 'tarima', 'calculadora', 'pila', 'flexo', 'moneda'],
+  vestuario: ['taquillas', 'shoji', 'tatami', 'farolp', 'banqueta', 'cojin', 'tarima'],
   aula: ['pizarrac', 'ventanac', 'pupitre', 'muroliso', 'tarima'],
-  prensa: ['biombo', 'mesaprensa', 'micros', 'camarafoto', 'muroliso', 'alfombraf', 'ficha'],
-  comisaria: ['muroliso', 'ventananoche', 'corcho', 'cajap', 'movilcerrado', 'mesaof', 'flexo', 'archivador', 'tarima', 'pila'],
+  prensa: ['biombo', 'mesaprensa', 'micros', 'muroliso'],
+  comisaria: ['muroliso', 'ventananoche', 'corcho', 'cajap', 'movilcerrado', 'flexo', 'archivador', 'tarima', 'pila'],
   movil: ['movil'],
 };
 /** Tallas planas: el color no va en los vértices sino en una imagen sacada de la propia escultura (esculpir.py <figura>

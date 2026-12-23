@@ -44,6 +44,8 @@ export interface SumoToma {
   exprCon?: Expr;
   miraCon?: -1 | 0 | 1;
   cambiosCon?: { f: number; expr?: Expr; mira?: -1 | 0 | 1 }[];
+  /** frases que dice el otro (agarre y trato), como `habla` en el actor */
+  hablaCon?: { a: number; b: number }[];
   /** cuadro absoluto desde el que suda cada uno */
   suda?: number;
   sudaCon?: number;
@@ -68,7 +70,7 @@ export function caraEn(expr: Expr, mira: -1 | 0 | 1, cambios: { f: number; expr?
 }
 
 type Estado = Required<Omit<LlaveSumo, 'f' | 'curva' | 'l' | 'r'>> & { l?: Partial<BrazoS>; r?: Partial<BrazoS> };
-const CERO: Estado = { agacha: 0, inclina: 0, vuela: 0, tilt: 0, headTilt: 0, paso: 0, giro: 0, alza: 0, empuje: 0, fuerza: 1, va: 0, alto: 640, sep: 262, espuma: 1 };
+const CERO: Estado = { agacha: 0, inclina: 0, vuela: 0, tilt: 0, headTilt: 0, paso: 0, giro: 0, alza: 0, empuje: 0, fuerza: 1, va: 0, alto: 640, sep: 306, espuma: 1 };
 const L = (a: number, b: number, t: number) => a + (b - a) * t;
 /** mano en reposo: colgando separada de la cadera; en cuclillas, sobre la rodilla */
 const reposo = (s: 1 | -1, g: number): BrazoS => {

@@ -1,7 +1,8 @@
 // Japón para el corto del sumo (24-12-2026). Todo lo que se ve de cerca está esculpido (herramientas/figuras_sumo.py y
 // figuras_sumo2.py); aquí se coloca, se ilumina y se mueve. Regla de este vídeo: cada escena, una luz dominante distinta.
 //  - estadio: la pista bajo su techo colgante, las gradas llenas y los focos. Variantes = ambiente de luz:
-//    0 combate del gancho (blanco y oro), 1 último día (cálido contra azul), 2 revancha (rojo y morado), 3 combate final.
+//    0 combate del gancho y del final (blanco y oro), 1 último día (cálido contra azul, con el tablero de cada uno),
+//    2 revancha (rojo y morado), 3 el lanzamiento (blanco frío), 4 el público que se ríe (naranja).
 import * as THREE from 'three';
 import V from '../../videos/sumo/palabras.json';
 import { NOINK } from '../skill/ink';
@@ -12,6 +13,7 @@ import { lamina, ponerEscultura } from '../esculturas';
 import type { Foco, Mundo } from './base';
 import { caja, col, glow, halo, hh, lam, mesh, rayo, sueloTex } from './kit';
 import { COSA, METALICO, MURO, barra, cil, muchas, plano, rebote, suave, uno } from './londres';
+import { AZUL, ROJO, calculadora, marcador, type Ficha } from './japon';
 import { publico, type Asiento, type Publico } from './publico';
 
 const PI = Math.PI;
@@ -101,7 +103,7 @@ const banda = (R: THREE.Object3D, r0: number, y0: number, r1: number, y1: number
   return m;
 };
 /** asientos de una fila, separados `paso` metros por la planta; deja libres los pasillos */
-const fila = (L: Asiento[], r: number, y: number, paso: number, lejos: number, sem: number, k = 1) => {
+const fila = (L: Asiento[], r: number, y: number, paso: number, lejos: number, sem: number, otro = false, k = 1) => {
   const N = 1440;
   let n = sem * 1000;
   let resto = hh(sem, 3) * paso;
@@ -120,7 +122,8 @@ const fila = (L: Asiento[], r: number, y: number, paso: number, lejos: number, s
         return q * r < (j < 2 ? 1.25 : 0.62);
       });
       // el hueco de los dos cerebritos, al fondo, detrás de la pista
-      const hueco = Math.abs(x1) < 1.75 && z1 < -5.4 && z1 > -8.9;
+      // (y en la escena de las risas, otro enfrente para los hinchas)
+      const hueco = Math.abs(x1) < 1.75 && ((z1 < -5.4 && z1 > -8.9) || (otro && z1 > 5.4 && z1 < 8.0));
       if (!pas && !hueco && hh(n, 4) > 0.03) L.push({ x: x1 + (hh(n, 5) - 0.5) * 0.12, y, z: z1 + (hh(n, 6) - 0.5) * 0.12, lejos: Math.min(1, Math.max(0, lejos + (hh(n, 7) - 0.5) * 0.16)), k });
     }
     x0 = x1;
@@ -179,11 +182,33 @@ const CLIMAS: Clima[] = [
   { arriba: '#ffd38a', ka: 1.15, izq: '#ff8a3a', ki: 0.7, der: '#3f8fff', kd: 0.95, base: [0.27, 0.46], cerca: [0.62, 0.5, 0.62], lejos: [0.1, 0.11, 0.32], haz: '#ffc878', kh: 0.17, animo: 0.22, flases: 0.012 },
   { arriba: '#ffb0a0', ka: 0.95, izq: '#ff3d5a', ki: 1.0, der: '#9a4dff', kd: 1.05, base: [0.24, 0.44], cerca: [0.62, 0.36, 0.56], lejos: [0.17, 0.06, 0.26], haz: '#ff8f9a', kh: 0.19, animo: 0.3, flases: 0.012 },
   { arriba: '#fff6e2', ka: 1.3, izq: '#5fd0ff', ki: 0.6, der: '#ffbf5a', kd: 0.65, base: [0.32, 0.52], cerca: [0.74, 0.68, 0.78], lejos: [0.12, 0.15, 0.36], haz: '#eaf2ff', kh: 0.19, animo: 0.42, flases: 0.018 },
+  { arriba: '#ffc98a', ka: 1.1, izq: '#ff7a2e', ki: 0.95, der: '#ffd45a', kd: 0.8, base: [0.36, 0.6], cerca: [0.86, 0.62, 0.5], lejos: [0.3, 0.12, 0.16], haz: '#ffb45a', kh: 0.17, animo: 0.9, flases: 0.006 },
 ];
+
+/** cojines que el público tira: salen de `a` en el cuadro f, llegan a `b` d cuadros después, rebotan y caen al suelo `y` */
+function cojines(M: Mundo, L: { f: number; d: number; a: P3; b: P3; y: number; r?: P3 }[]) {
+  L.forEach((q, i) => {
+    const c = ponerEscultura(M.root, 'cojin', 0, 0, 0, 1.15, 0, { luz: 0.45, tinte: ['#ffffff', '#ff9aa8', '#9ab8ff', '#ffe08a'][i % 4] });
+    const v = q.r ?? [(hh(i, 7) - 0.5) * 2.6, 1.4 + hh(i, 8), 0.8 + hh(i, 9) * 1.4];
+    M.anim.push((s) => {
+      const f = s * FPS;
+      const e = (f - q.f) / q.d;
+      c.visible = e > 0;
+      if (e <= 0) return;
+      if (e < 1) c.position.set(q.a[0] + (q.b[0] - q.a[0]) * e, q.a[1] + (q.b[1] - q.a[1]) * e + 1.1 * Math.sin(e * PI) * 0.5, q.a[2] + (q.b[2] - q.a[2]) * e);
+      else {
+        const w = (f - q.f - q.d) / FPS;
+        c.position.set(q.b[0] + v[0] * w, Math.max(q.y + 0.05, q.b[1] + v[1] * w - 6 * w * w), q.b[2] + v[2] * w);
+      }
+      const g = Math.min(e, 1) * 9 + Math.max(0, Math.min(1.2, (f - q.f - q.d) / FPS)) * 7;
+      c.rotation.set(1.2 + g * 0.6 + i, g + i * 2, 0.4);
+    });
+  });
+}
 
 export function estadio(M: Mundo, v: number) {
   const R = M.root;
-  const C = CLIMAS[v % 4];
+  const C = CLIMAS[v % CLIMAS.length];
   const SU = -0.56; // suelo de la sala; la pista queda a y = 0
   // --- suelo y pista
   const t = rep(MOQUETA(), 14, 14);
@@ -217,7 +242,7 @@ export function estadio(M: Mundo, v: number) {
   const laton = lam('gradaLaton', () => ({ color: '#b98a3e' }));
   const muro = lam('gradaMuro', () => ({ color: '#2c2148' }));
   const L: Asiento[] = [];
-  fila(L, 5.95, SU, 0.72, 0, 1);
+  fila(L, 5.95, SU, 0.72, 0, 1, v === 4);
   let y = SU;
   for (let i = 0; i < 14; i++) {
     const r = 6.7 + i * 1.14;
@@ -226,7 +251,7 @@ export function estadio(M: Mundo, v: number) {
     banda(R, r, y1, r + 1.14, y1, peld);
     banda(R, r + 0.03, y1 + 0.2, r + 0.03, y1 + 0.25, laton, 96);
     y = y1;
-    fila(L, r + 0.62, y1, 0.62, 0.05 + (i / 14) * 0.5, 10 + i);
+    fila(L, r + 0.62, y1, 0.62, 0.05 + (i / 14) * 0.5, 10 + i, v === 4);
   }
   const rf = 6.7 + 14 * 1.14;
   // pared del pasillo con sus luces y las puertas
@@ -314,14 +339,53 @@ export function estadio(M: Mundo, v: number) {
   M.focos = L0;
   M.base = { mundo: C.base[0], figuras: C.base[1] };
 
-  const P: Publico = publico(R, L, M.anim, 3 + v);
-  P.cerca.setRGB(...C.cerca);
-  P.lejos.setRGB(...C.lejos);
+  // (antes que el público: si se decide después, los de delante se agachan un cuadro tarde)
+  const cen = new THREE.Vector3(0, 1, 0);
+  let P: Publico | null = null;
+  M.anim.push((q, cam) => {
+    if (!P) return;
+    const d = cam.position.distanceTo(cen);
+    P.abre = cam.position.y < 4 ? d - 4.6 : 0;
+    // de cerca, el público es fondo: más oscuro y más morado para que las caras destaquen; de lejos, se ve entero
+    const k = 0.7 + 0.3 * suave((d - 6) / 12);
+    P.cerca.setRGB(C.cerca[0] * k, C.cerca[1] * k * 0.98, C.cerca[2] * k);
+    P.lejos.setRGB(...C.lejos);
+  });
+  P = publico(R, L, M.anim, 3 + v);
   P.animo = C.animo;
   P.flases = C.flases;
-  const cen = new THREE.Vector3(0, 1, 0);
+  if (v === 0) {
+    // la mesita de los dos cerebritos, con su calculadora gigante
+    const tela = lam('telaMesita', () => ({ color: '#b3202c' }));
+    caja(R, 2.0, 0.6, 0.86, tela, 0, SU, -5.86);
+    caja(R, 2.08, 0.05, 0.94, lam('tapaMesita', () => ({ color: '#d8323c' })), 0, SU + 0.6, -5.86);
+    for (let i = 0; i < 26; i++) caja(R, 0.05, 0.1, 0.02, lam('flecoMesita', () => ({ color: '#f3c33f' })), -0.98 + i * 0.0784, SU + 0.5, -5.42);
+    const f0 = 219;
+    calculadora(M, R, 0, SU + 0.65, -5.76, 0.98, 0, (q) => {
+      const f = q * FPS;
+      if (f >= f0) return Math.floor((f - f0) / 4) % 2 && f < f0 + 12 ? ' ' : 'GOTCHA!';
+      return String(1000000 + Math.floor(hh(Math.floor(f / 2), 3) * 8999999));
+    }, [[0, 0.62, -0.60], [0.04, 1.02, -0.62], [0.16, 1.42, -0.36], [0.44, 1.46, 0.02], [0.86, 1.05, 0.34], [1.12, 0.42, 0.52], [1.2, -0.2, 0.66], [1.3, -0.62, 1.1], [1.5, -0.64, 1.9]]);
+    L0.push({ p: [0, SU + 1.42, -5.55], r: 2.7, color: '#5dff92', k: 1.0 });
+  } else if (v === 1) {
+    // el tablero de cada uno, detrás de su rincón: siete victorias contra ocho
+    const cuenta = (n: number): Ficha[] => Array.from({ length: 14 }, (_, i) => ({ t: -9, v: i < n ? 1 : -1 }));
+    for (const [q, x, n, id, expr] of [[ROJO, -1.5, 7, 'rojoSudor', 'nervous'], [AZUL, 1.5, 8, 'azulFeliz', 'grin']] as const) {
+      caja(R, 2.3, 0.95, 0.8, lam('peanaTablero', () => ({ color: '#6a3a22' })), x, SU, -4.55);
+      marcador(M, R, x, SU + 0.95, -4.5, 0.92, x < 0 ? 0.12 : -0.12, { q, id, o: { expr, seed: q.cabeza } }, cuenta(n));
+    }
+  } else if (v === 4) {
+    // la lluvia de cojines encima de los cerebritos
+    cojines(M, [
+      { f: 768, d: 9, a: [1.6, 2.4, -1.2], b: [-0.52, 0.98, -6.75], y: SU },
+      { f: 773, d: 9, a: [-2.0, 2.8, -1.6], b: [0.5, 0.86, -6.7], y: SU },
+      { f: 777, d: 10, a: [0.4, 3.2, -1.0], b: [-0.3, 1.2, -6.75], y: SU },
+      { f: 781, d: 9, a: [2.2, 2.0, -1.8], b: [0.7, 1.05, -6.7], y: SU },
+      { f: 770, d: 14, a: [-2.8, 2.2, -2.0], b: [-1.6, 0.3, -7.4], y: 0.14 },
+      { f: 776, d: 12, a: [2.8, 2.6, -2.2], b: [1.5, 0.5, -7.6], y: 0.14 },
+    ]);
+  }
   M.anim.push((q, cam) => {
-    P.abre = cam.position.y < 4 ? cam.position.distanceTo(cen) - 4.6 : 0;
     // la luz con cuerpo solo se ve desde lejos: con la cámara dentro o al lado, lo velaba todo de marrón
     const lejos = suave((cam.position.distanceTo(cen) - 10) / 9);
     campana.uK.value = C.kh * lejos;

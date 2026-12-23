@@ -17,6 +17,7 @@ from barro import F, Pieza, cajar, cap, elip, esf, espiral, motas, perfil, poli2
 import figuras_londres as londres
 import figuras_sumo as sumo
 import figuras_sumo2 as sumo2
+import figuras_sumo3 as sumo3
 import figuras_tubo as tubo
 import figuras_wei as wei
 
@@ -954,7 +955,7 @@ def ver(ruta, partes, giros, alto=760):
     cv2.imwrite(ruta, np.hstack(tiras))
 
 
-FIG = {'estatua': estatua, 'leon': leon, 'trono': trono, 'pino': pino, 'pico': pico, 'terraza': terraza, 'roca': roca, 'mata': mata, **wei.FIG, **tubo.FIG, **londres.FIG, **sumo.FIG, **sumo2.FIG}
+FIG = {'estatua': estatua, 'leon': leon, 'trono': trono, 'pino': pino, 'pico': pico, 'terraza': terraza, 'roca': roca, 'mata': mata, **wei.FIG, **tubo.FIG, **londres.FIG, **sumo.FIG, **sumo2.FIG, **sumo3.FIG}
 # trozos de cada figura: caja y celda relativa (la cabeza de la estatua va más fina) y triángulos que se guardan
 PARTES = {
     'estatua': {'esc': 1.0, 'cajas': [((-0.36, -0.01, -0.36), (0.92, 1.145, 0.36), 1.0, 90000), ((-0.24, 1.145, -0.24), (0.92, 1.72, 0.24), 0.68, 60000)]},
@@ -967,14 +968,14 @@ PARTES = {
     'mata': {'esc': 2.0, 'cajas': [((-0.75, -0.05, -0.75), (0.75, 0.95, 0.75), 2.2, 5000)]},
 }
 
-for _m in (wei, tubo, londres, sumo, sumo2):
+for _m in (wei, tubo, londres, sumo, sumo2, sumo3):
     PARTES.update(_m.PARTES)
     for _f in _m.FIG:
         PINTA[_f] = {k: tuple(v) for k, v in _m.COLOR.items()}
     ARRIBA.update(_m.ARRIBA)
     VETEADO.update(getattr(_m, 'VETEADO', {}))
     BARNIZ.update(getattr(_m, 'BARNIZ', {}))
-for _m in (tubo, londres, sumo, sumo2):
+for _m in (tubo, londres, sumo, sumo2, sumo3):
     TEXTURA.update(_m.TEXTURA)
     PLANAS.update(_m.PLANAS)
 

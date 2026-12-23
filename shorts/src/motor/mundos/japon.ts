@@ -1,0 +1,403 @@
+// Los demás sitios del corto del sumo (24-12-2026): la calle del torneo, el baño, el despacho de los economistas, el
+// vestuario, el aula, la rueda de prensa, la comisaría y el móvil gigante. Las piezas, esculpidas (herramientas/figuras_sumo*.py).
+// Cada sitio tiene su luz: calle de mediodía, baño de farol y vapor, despacho de noche con la pantalla verde, vestuario con
+// una sola lámpara, aula de mañana con rayos, prensa con flases, comisaría azul y móvil en negro.
+import * as THREE from 'three';
+import { NOINK } from '../skill/ink';
+import { ctex } from '../skill/paint';
+import { Pen } from '../skill/toon';
+import { luchadorFrente, type OpcSumo, type Sumo } from '../skill/sumo';
+import { esculturas, imagenDe, lamina, ponerEscultura, type OpcEscultura } from '../esculturas';
+import type { Foco, Mundo } from './base';
+import { caja, col, glow, halo, hh, lam, mesh, rayo } from './kit';
+import { COSA, METALICO, barra, cil, plano, rebote, suave, uno } from './londres';
+import { publico, type Asiento } from './publico';
+import { cono, dice, polvillo } from './sumo';
+
+const PI = Math.PI;
+const FPS = 30;
+type P3 = [number, number, number];
+/** cuadro del vídeo → segundos */
+const s = (f: number) => f / FPS;
+
+export const ROJO: Sumo = { faja: '#d6293a', flecos: '#f0a23a', cejas: true, tirita: true, cabeza: 3 };
+export const AZUL: Sumo = { faja: '#2456c9', flecos: '#7fb4ff', barriga: 1.1, lunar: true, cabeza: 5 };
+
+/** pared con una talla plana, de (x0, z0) a (x1, z1): la cara buena mira a la izquierda de quien la recorre */
+export const pared = (R: THREE.Object3D, n: string, a: [number, number], b: [number, number], h: number, o: OpcEscultura, u0 = 0, y0 = 0) => {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const dx = (b[0] - a[0]) / L;
+  const dz = (b[1] - a[1]) / L;
+  return lamina(R, n, [u0, u0 + L], [0, h], 1, 1, (u, w) => [a[0] + dx * (u - u0), y0 + w, a[1] + dz * (u - u0)], o);
+};
+export const piso = (R: THREE.Object3D, n: string, x0: number, x1: number, z0: number, z1: number, o: OpcEscultura, y = 0) => lamina(R, n, [0, x1 - x0], [0, z1 - z0], 1, 1, (u, w) => [x0 + u, y, z1 - w], o);
+
+// ------------------------------------------------------------------------------------------------ el tablero de victorias
+export const CARA = (q: Sumo, id: string, o: OpcSumo) =>
+  ctex('caraSumo' + id, 512, 512, (g) => {
+    const f = g.createRadialGradient(256, 210, 40, 256, 256, 300);
+    f.addColorStop(0, '#fff6dc');
+    f.addColorStop(1, '#f2c25a');
+    g.fillStyle = f;
+    g.fillRect(0, 0, 512, 512);
+    g.save();
+    g.translate(256 - 300 * 1.22, 268 - 288 * 1.22);
+    g.scale(1.22, 1.22);
+    luchadorFrente(new Pen(g), q, { reloj: 0.4, facing: 0, light: -2.2, ...o });
+    g.restore();
+  });
+export interface Ficha {
+  /** segundo en que cae y resultado: 1 blanca (gana), -1 negra (pierde) */
+  t: number;
+  v: 1 | -1;
+}
+/** tablero esculpido con sus quince huecos: cada ficha entra girando y se clava; arriba, la cara del luchador */
+export function marcador(M: Mundo, R: THREE.Object3D, x: number, y: number, z: number, k: number, yaw: number, cara: { q: Sumo; id: string; o: OpcSumo }, fichas: Ficha[]) {
+  const G = new THREE.Group();
+  G.position.set(x, y + 0.63 * k, z);
+  G.rotation.y = yaw;
+  G.scale.setScalar(k);
+  R.add(G);
+  ponerEscultura(G, 'tablero', 0, 0, 0, 1, 0, { luz: 0.5, propia: 0.03, brillo: '#4a3a1c', pulido: 30 });
+  const m = new THREE.Mesh(new THREE.CircleGeometry(0.424, 44), lam('medallon' + cara.id, () => ({ map: CARA(cara.q, cara.id, cara.o), emissive: '#ffffff', emissiveMap: CARA(cara.q, cara.id, cara.o), emissiveIntensity: 0.12 })));
+  m.position.set(0, 2.28, 0.322);
+  G.add(m);
+  const D = fichas.map((q, i) => {
+    const d = ponerEscultura(G, 'ficha', (i % 5 - 2) * 0.44, 1.36 - Math.floor(i / 5) * 0.44, 0.045, 1.02, 0, { luz: 0.6, propia: 0.06, brillo: '#6a6a70', pulido: 40 });
+    return { d, q };
+  });
+  M.anim.push((t) => {
+    for (const { d, q } of D) {
+      const e = (t - q.t) / 0.24;
+      d.visible = e > 0;
+      if (e <= 0) continue;
+      const j = rebote(e);
+      d.rotation.y = (q.v > 0 ? 0 : PI) + (1 - j) * PI * 3;
+      d.position.z = 0.045 + 0.55 * (1 - suave(e));
+      d.scale.setScalar(1.02 * (0.6 + 0.4 * suave(e * 1.6)));
+    }
+  });
+  return G;
+}
+
+// ------------------------------------------------------------------------------------------------ la calculadora gigante
+const SEG: Record<string, string> = { '0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg', '-': 'g', G: 'afedc', O: 'abcdef', T: 'fged', C: 'afed', H: 'fgbce', A: 'abcefg', L: 'fed', E: 'afged', R: 'ge', S: 'afgcd', ' ': '' };
+const PANTALLA = (txt: string) =>
+  ctex('pantallaCalc' + txt, 1024, 368, (g) => {
+    g.fillStyle = '#0a2416';
+    g.fillRect(0, 0, 1024, 368);
+    for (let i = 0; i < 46; i++) {
+      g.fillStyle = 'rgba(120,255,160,0.035)';
+      g.fillRect(0, i * 8, 1024, 3);
+    }
+    g.lineCap = 'round';
+    const L = [...txt];
+    const H = 236;
+    const paso = Math.min(150, 940 / L.length);
+    const W = paso * 0.7;
+    const x0 = 1024 - 52 - paso * L.length + paso - W;
+    L.forEach((c, i) => {
+      const x = x0 + i * paso;
+      const y = 66;
+      for (const [k, color, w] of [[0, 'rgba(90,255,140,0.28)', 44], [1, '#7dffa0', 22]] as const) {
+        void k;
+        g.strokeStyle = g.fillStyle = color;
+        g.lineWidth = w;
+        const li = (a: number, b: number, d: number, e: number) => {
+          g.beginPath();
+          g.moveTo(a, b);
+          g.lineTo(d, e);
+          g.stroke();
+        };
+        if (c === '%') {
+          li(x + W - 12, y + 10, x + 12, y + H - 10);
+          for (const [a, b] of [[20, 36], [W - 20, H - 36]]) {
+            g.beginPath();
+            g.arc(x + a, y + b, 20, 0, 7);
+            g.stroke();
+          }
+          continue;
+        }
+        if (c === '!') {
+          li(x + W / 2, y + 8, x + W / 2, y + H * 0.66);
+          li(x + W / 2, y + H - 6, x + W / 2, y + H - 5);
+          continue;
+        }
+        const S: Record<string, [number, number, number, number]> = { a: [16, 0, W - 16, 0], b: [W, 18, W, H / 2 - 16], c: [W, H / 2 + 16, W, H - 18], d: [16, H, W - 16, H], e: [0, H / 2 + 16, 0, H - 18], f: [0, 18, 0, H / 2 - 16], g: [16, H / 2, W - 16, H / 2] };
+        for (const q of SEG[c.toUpperCase()] ?? '') li(x + S[q][0], y + S[q][1], x + S[q][2], y + S[q][3]);
+      }
+    });
+  });
+const TIRA = () =>
+  ctex('tiraCalc', 256, 1024, (g) => {
+    g.fillStyle = '#fffdf4';
+    g.fillRect(0, 0, 256, 1024);
+    g.font = '44px Cabina';
+    g.textAlign = 'right';
+    g.textBaseline = 'middle';
+    for (let i = 0; i < 16; i++) {
+      const y = 32 + i * 64;
+      const r = hh(i, 71);
+      const rojo = i % 5 === 2;
+      if (rojo) {
+        g.fillStyle = '#ffd9dc';
+        g.fillRect(10, y - 28, 236, 56);
+      }
+      g.fillStyle = rojo ? '#d6202c' : '#2a3a8a';
+      g.fillText(rojo ? '7-7  !!' : `${7 + Math.round(r * 5)}-${Math.round(hh(i, 72) * 8)}   ${r > 0.5 ? '+' : '-'}`, 232, y);
+      g.fillStyle = 'rgba(40,50,90,0.14)';
+      g.fillRect(0, y + 31, 256, 2);
+    }
+  });
+/** la calculadora de los cerebritos: la pantalla echa números (texto según el segundo) y el papel sale a chorro */
+export function calculadora(M: Mundo, R: THREE.Object3D, x: number, y: number, z: number, k: number, yaw: number, texto: (t: number) => string, papel: P3[] | null, luz = 1) {
+  const G = new THREE.Group();
+  G.position.set(x, y, z);
+  G.rotation.y = yaw;
+  G.scale.setScalar(k);
+  R.add(G);
+  const c = ponerEscultura(G, 'calculadora', 0, 0, 0, 1, 0, { luz: 0.55, propia: 0.05, brillo: '#4a4a50', pulido: 36 });
+  const mp = new THREE.MeshBasicMaterial({ map: PANTALLA('0') });
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(0.735, 0.262), mp);
+  p.position.set(0, 0.392, -0.216);
+  p.rotation.x = -0.62;
+  G.add(p);
+  const h = halo(G, 0, 0.42, -0.12, '#6dff9a', 1.5, 0.34 * luz);
+  M.anim.push((t) => {
+    mp.map = PANTALLA(texto(t));
+    // tiembla al ritmo de las teclas
+    c.position.y = 0.006 * Math.abs(Math.sin(t * 41));
+    (h.material as THREE.SpriteMaterial).opacity = luz * (0.3 + 0.07 * Math.sin(t * 23));
+  });
+  if (papel) {
+    const cur = new THREE.CatmullRomCurve3(papel.map((q) => new THREE.Vector3(...q)));
+    const N = 90;
+    const pos: number[] = [];
+    const uv: number[] = [];
+    const idx: number[] = [];
+    const L = cur.getLength();
+    for (let i = 0; i <= N; i++) {
+      const q = cur.getPointAt(i / N);
+      const tw = 0.10 * Math.sin((i / N) * 9);
+      pos.push(q.x - 0.24, q.y + tw * 0.4, q.z, q.x + 0.24, q.y - tw * 0.4, q.z);
+      uv.push(0, (i / N) * (L / 1.9), 1, (i / N) * (L / 1.9));
+      if (i < N) {
+        const e = i * 2;
+        idx.push(e, e + 1, e + 3, e, e + 3, e + 2);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    const tex = TIRA().clone();
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.needsUpdate = true;
+    const mt = lam('tiraCalc' + x + z, () => ({ map: tex, side: THREE.DoubleSide, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.14 }));
+    const me = mesh(g, mt);
+    me.userData.tintaSuave = 0.7;
+    G.add(me);
+    M.anim.push((t) => (tex.offset.y = -(t * 0.9) % 1));
+  }
+  return G;
+}
+
+// ------------------------------------------------------------------------------------------------ la calle del torneo
+const NOBORI: [string, string, string][] = [
+  ['大相撲', '#e2362f', '#ffffff'],
+  ['横綱', '#2f6fe0', '#ffffff'],
+  ['勝山', '#f2b92e', '#1c1822'],
+  ['青海', '#1fa08c', '#ffffff'],
+  ['赤富士', '#8a45d8', '#ffffff'],
+  ['力士', '#ff6a2a', '#ffffff'],
+  ['祝勝', '#f0f0f4', '#d6202c'],
+];
+const TELA = (k: number) =>
+  ctex('nobori' + k, 192, 960, (g) => {
+    const [txt, f, t] = NOBORI[k % NOBORI.length];
+    g.fillStyle = f;
+    g.fillRect(0, 0, 192, 960);
+    g.fillStyle = 'rgba(255,255,255,0.9)';
+    g.fillRect(0, 0, 192, 60);
+    g.fillRect(0, 900, 192, 60);
+    g.fillStyle = f;
+    for (let i = 0; i < 6; i++) g.fillRect(i * 32, i % 2 ? 0 : 30, 32, 30);
+    for (let i = 0; i < 6; i++) g.fillRect(i * 32, i % 2 ? 900 : 930, 32, 30);
+    g.fillStyle = t;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    const n = txt.length;
+    const q = Math.min(176, 760 / n);
+    g.font = `${q}px Pincel`;
+    [...txt].forEach((c, i) => g.fillText(c, 96, 90 + (780 * (i + 0.5)) / n));
+  });
+const RAYAS = () =>
+  ctex('rayasKohaku', 256, 128, (g) => {
+    for (let i = 0; i < 4; i++) {
+      g.fillStyle = i % 2 ? '#fffaf4' : '#e2333c';
+      g.fillRect(i * 64, 0, 64, 128);
+    }
+    const s = g.createLinearGradient(0, 0, 0, 128);
+    s.addColorStop(0, 'rgba(0,0,0,0)');
+    s.addColorStop(1, 'rgba(60,10,40,0.25)');
+    g.fillStyle = s;
+    g.fillRect(0, 0, 256, 128);
+  });
+/** banderas de tela que ondean, cada una en su caña */
+function banderas(M: Mundo, R: THREE.Object3D, L: { x: number; z: number; k: number; h?: number }[]) {
+  const cana = col('#7a4a2a');
+  const T: { at: THREE.BufferAttribute; b: Float32Array; f: number }[] = [];
+  for (const [i, q] of L.entries()) {
+    const h = q.h ?? 5.4;
+    barra(R, [q.x, 0, q.z], [q.x, h + 0.1, q.z], 0.045, cana, true);
+    barra(R, [q.x, h - 0.08, q.z], [q.x + 0.82, h - 0.08, q.z], 0.025, cana, true);
+    const g = new THREE.PlaneGeometry(0.78, 3.9, 3, 14).translate(0.42, -1.98, 0);
+    const m = mesh(g, lam('nobori' + (q.k % 7), () => ({ map: TELA(q.k), side: THREE.DoubleSide })));
+    m.position.set(q.x, h - 0.08, q.z);
+    R.add(m);
+    const at = g.attributes.position as THREE.BufferAttribute;
+    T.push({ at, b: (at.array as Float32Array).slice(), f: i * 1.7 });
+  }
+  M.anim.push((t) => {
+    for (const { at, b, f } of T) {
+      for (let i = 0; i < at.count; i++) {
+        const x = b[i * 3];
+        const y = b[i * 3 + 1];
+        const a = (x / 0.8) * (0.35 + (-y / 3.9) * 0.65);
+        at.setZ(i, 0.30 * a * Math.sin(t * 5.2 + y * 1.9 + f) + 0.10 * a * Math.sin(t * 9.1 + x * 5 + f));
+        at.setX(i, x - 0.05 * a * (1 + Math.sin(t * 5.2 + y * 1.9 + f + 1)));
+      }
+      at.needsUpdate = true;
+    }
+  });
+}
+/** papelitos (confeti, pétalos o sobres) que caen girando dentro de una caja que se repite */
+export function lluvia(M: Mundo, R: THREE.Object3D, n: number, geo: THREE.BufferGeometry, mat: THREE.Material, c: P3, t: P3, v: number, colores: string[] | null, k = 1, desde = -1e9) {
+  const m = new THREE.InstancedMesh(geo, mat, n);
+  m.frustumCulled = false;
+  m.castShadow = false;
+  m.layers.set(NOINK);
+  R.add(m);
+  const C = new THREE.Color();
+  if (colores) for (let i = 0; i < n; i++) m.setColorAt(i, C.set(colores[i % colores.length]));
+  const q = new THREE.Object3D();
+  M.anim.push((s0) => {
+    const e = s0 - desde;
+    m.visible = e > 0;
+    for (let i = 0; i < n; i++) {
+      const vel = v * (0.75 + 0.5 * hh(i, 81));
+      const y = ((hh(i, 82) * t[1] - e * vel) % t[1] + t[1]) % t[1];
+      q.position.set(c[0] + (hh(i, 83) - 0.5) * t[0] + 0.25 * Math.sin(e * 2.1 + i), c[1] + y, c[2] + (hh(i, 84) - 0.5) * t[2] + 0.2 * Math.cos(e * 1.7 + i * 2));
+      q.rotation.set(e * (2 + 3 * hh(i, 85)) + i, e * (1 + 2 * hh(i, 86)) + i * 2, i);
+      q.scale.setScalar(k * (0.7 + 0.6 * hh(i, 87)));
+      q.updateMatrix();
+      m.setMatrixAt(i, q.matrix);
+    }
+    m.instanceMatrix.needsUpdate = true;
+  });
+  return m;
+}
+const SOBRE = () =>
+  ctex('sobreDinero', 160, 260, (g) => {
+    g.fillStyle = '#fffdf6';
+    g.fillRect(0, 0, 160, 260);
+    g.strokeStyle = '#c9b98a';
+    g.lineWidth = 4;
+    g.strokeRect(3, 3, 154, 254);
+    g.fillStyle = '#d6202c';
+    g.fillRect(0, 112, 160, 12);
+    g.fillStyle = '#e8b830';
+    g.fillRect(0, 128, 160, 12);
+    g.strokeStyle = '#d6202c';
+    g.lineWidth = 9;
+    for (const s of [-1, 1]) {
+      g.beginPath();
+      g.ellipse(80 + s * 24, 116, 22, 13, s * 0.4, 0, 7);
+      g.stroke();
+    }
+    g.fillStyle = '#1c1822';
+    g.font = '58px Pincel';
+    g.textAlign = 'center';
+    g.fillText('祝', 80, 74);
+    g.fillText('大', 80, 220);
+  });
+/** 0 mediodía de fiesta · 1 el tablero bajo la tormenta (la octava ficha sale negra) */
+export function torneo(M: Mundo, v: number) {
+  const R = M.root;
+  const op: OpcEscultura = { luz: 0.55, propia: 0.03 };
+  lamina(R, 'acera', [0, 110], [0, 70], 1, 1, (u, w) => [-55 + u, 0, 22 - w], { ...op, tinte: '#ffe6c8' });
+  // alfombra roja del desfile, del estadio a la cámara
+  plano(R, 3.6, 46, lam('alfombraRoja', () => ({ color: '#c8283a' })), 0, 0.012, -9, 0, -PI / 2);
+  for (const x of [-1.72, 1.72]) plano(R, 0.1, 46, lam('ribeteOro', () => ({ color: '#f0c040' })), x, 0.018, -9, 0, -PI / 2);
+  ponerEscultura(R, 'kokugi', 0, 0, -37, 0.95, 0, { luz: 0.45, propia: 0.04 });
+  ponerEscultura(R, 'torre', -9.2, 0, -17, 0.98, 0.35, { luz: 0.45 });
+  // cerezos y pétalos
+  [[-13, -12, 7.2], [-15.5, -21, 8.6], [13.2, -13, 7.6], [15.8, -22, 8.8], [-19, -29, 9.4], [20, -30, 9.6], [8.6, -20.5, 6.8], [6.2, -9.5, 5.6], [12.4, -7.8, 6.4]].forEach(([x, z, h], i) => ponerEscultura(R, 'cerezo', x, 0, z, h / 4.9, i * 1.7, { luz: 0.45 }));
+  const petalo = new THREE.PlaneGeometry(0.075, 0.055);
+  lluvia(M, R, 240, petalo, new THREE.MeshBasicMaterial({ color: '#ffb9d2', side: THREE.DoubleSide }), [0, 0, -5], [20, 8, 16], 0.7, null);
+  // banderas a los dos lados
+  const L: { x: number; z: number; k: number; h?: number }[] = [];
+  for (let i = 0; i < 9; i++) for (const q of [-1, 1]) L.push({ x: q * 5.6 + (q < 0 ? -0.82 : 0), z: -3.6 - i * 2.7, k: i * 2 + (q > 0 ? 3 : 0) });
+  for (let i = 0; i < 5; i++) L.push({ x: 6.9 + i * 1.5, z: -7.4 - (i % 2) * 0.6, k: i + 2, h: 5.0 });
+  banderas(M, R, L);
+  // guirnaldas de faroles de lado a lado
+  const cuerda = col('#2a2230');
+  for (let j = 0; j < 4; j++) {
+    const z = -6 - j * 5.4;
+    const n = 9;
+    let ant: P3 | null = null;
+    for (let i = 0; i <= n; i++) {
+      const x = -5.6 + (i / n) * 11.2;
+      const y = 5.5 - 0.7 * Math.sin((i / n) * PI);
+      if (ant) barra(R, ant, [x, y, z], 0.014, cuerda);
+      ant = [x, y, z];
+      if (i > 0 && i < n) {
+        const f = ponerEscultura(R, 'farolp', x, y - 0.42, z, 0.62, 0, { luz: 0.6, propia: 0.12, tinte: i % 2 ? '#ffffff' : '#ff9a8a' });
+        M.anim.push((t) => (f.rotation.z = 0.10 * Math.sin(t * 2.1 + i + j * 2)));
+      }
+    }
+  }
+  // vallas con la tela de rayas de las fiestas y el público detrás
+  const tela = lam('kohaku', () => ({ map: (() => { const t = RAYAS().clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(16, 1); t.needsUpdate = true; return t; })() }));
+  const A: Asiento[] = [];
+  for (const q of [-1, 1]) {
+    const m = mesh(new THREE.BoxGeometry(24, 0.92, 0.06), tela);
+    m.position.set(q * 2.35, 0.46, -14.4);
+    m.rotation.y = PI / 2;
+    R.add(m);
+    caja(R, 0.12, 0.08, 24.2, col('#e8c860'), q * 2.35, 0.9, -14.4);
+    for (let f = 0; f < 4; f++) for (let i = 0; i < 38; i++) A.push({ x: q * (2.75 + f * 0.62) + (hh(i, 11 + f) - 0.5) * 0.14, y: 0.42 + f * 0.16, z: -2.6 - i * 0.62 - (f % 2) * 0.3, lejos: 0 });
+  }
+  const P = publico(R, A, M.anim, 21);
+  P.cerca.setRGB(1, 0.97, 0.95);
+  P.lejos.setRGB(0.9, 0.9, 1);
+  P.animo = 0.72;
+  P.flases = 0.02;
+  if (v === 0) {
+    const co = ['#e2333c', '#f2c02e', '#3f8fff', '#ffffff', '#38c27a', '#ff7ab0'];
+    lluvia(M, R, 260, new THREE.PlaneGeometry(0.09, 0.06), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), [0, 0, -4], [9, 6.5, 10], 1.6, co, 1, s(300));
+    lluvia(M, R, 46, new THREE.PlaneGeometry(0.19, 0.31), new THREE.MeshBasicMaterial({ map: SOBRE(), side: THREE.DoubleSide, color: '#eeeeee' }), [0, 0, -3.4], [4.6, 5.4, 4.4], 1.9, null, 1, s(326));
+  }
+  // el coche del campeón: viene hacia la cámara y se hunde de atrás con cada bote
+  const C = new THREE.Group();
+  R.add(C);
+  ponerEscultura(C, 'coche', 0, 0, 0, 1.12, 0, { luz: 0.45, propia: 0.03, brillo: '#8a8488', pulido: 46 });
+  M.anim.push((t) => {
+    const f = t * FPS;
+    const q = cocheEn(f);
+    C.visible = v === 0 && f >= 299;
+    C.position.set(q.x, q.y, q.z);
+    C.rotation.set(q.hunde, q.yaw, 0.010 * Math.sin(f * 0.7));
+  });
+  // el tablero, a un lado de la plaza
+  const T = [262, 265, 268, 271, 274, 277, 280, 283];
+  const F: Ficha[] = v === 0 ? T.map((f) => ({ t: s(f - 3), v: 1 as const })) : [...Array.from({ length: 7 }, (_, i) => ({ t: -9 + i, v: 1 as const })), { t: s(384), v: -1 as const }];
+  marcador(M, R, 9, 0, -3, 1.0, 0, v === 0 ? { q: ROJO, id: 'rojoFeliz', o: { expr: 'laugh', seed: 3 } } : { q: ROJO, id: 'rojoMal', o: { expr: 'shock', seed: 3 } }, F);
+}
+/** dónde está el coche del desfile en cada cuadro (lo usan el decorado y los que van montados) */
+export const cocheEn = (f: number) => {
+  const e = f - 300;
+  const bote = Math.abs(Math.sin(e * 0.21));
+  return { x: 0, y: -0.03 * bote, z: -6.2 + e * 0.052, yaw: 0.10, hunde: -0.055 - 0.02 * bote };
+};

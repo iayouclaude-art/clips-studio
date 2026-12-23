@@ -18,6 +18,8 @@ import { libreria, selva } from './onoda';
 import { corteWei, patioWei, tallerWei } from './wei';
 import { calleElm, despacho, escalera, fiesta, tubo, vestibulo, viena } from './londres';
 import { estadio } from './sumo';
+import { torneo } from './japon';
+import { aula, comisaria, mates, movil, prensa, sento, vestuario } from './japon_dentro';
 import { cobbleHD, grassHD, rep, stoneHD } from '../skill/paint';
 import {
   ACERA,
@@ -534,7 +536,7 @@ const INGLES: Lugar[] = ['tubo', 'vestibulo', 'despacho', 'escalera', 'viena', '
 /** Construye un lugar (una vez por lugar, variante y si es de noche: las ventanas encendidas cambian) */
 export function crearMundo(lugar: Lugar, variante: number, noche: boolean): Mundo {
   const interior = lugar === 'casa' || lugar === 'salon' || lugar === 'carcel' || lugar === 'sala' || lugar === 'turco' || lugar === 'ceca' || lugar === 'pizza' || lugar === 'hoy' || lugar === 'mapas' || lugar === 'museo' || lugar === 'buhardilla' || lugar === 'metro' || lugar === 'portal' || lugar === 'libreria' || lugar === 'corte' || lugar === 'taller' || INGLES.includes(lugar);
-  const niebla: Record<string, [number, number]> = { estadio: [16, 78], bosque: [18, 160], ciudad: [40, 320], paris: [70, 900], estacion: [30, 260], medieval: [60, 700], ermita: [90, 700], isla: [90, 1200], bahia: [90, 1200], sanfran: [80, 1500], muellesf: [140, 2400], anden: [60, 520], cabina: [120, 1400], frente: [70, 700], rin: [70, 600], selva: [35, 420], patio: [45, 420] };
+  const niebla: Record<string, [number, number]> = { estadio: [16, 78], torneo: [42, 190], bosque: [18, 160], ciudad: [40, 320], paris: [70, 900], estacion: [30, 260], medieval: [60, 700], ermita: [90, 700], isla: [90, 1200], bahia: [90, 1200], sanfran: [80, 1500], muellesf: [140, 2400], anden: [60, 520], cabina: [120, 1400], frente: [70, 700], rin: [70, 600], selva: [35, 420], patio: [45, 420] };
   const M = new Mundo({ interior, niebla: niebla[lugar] });
   switch (lugar) {
     case 'pueblo':
@@ -660,6 +662,30 @@ export function crearMundo(lugar: Lugar, variante: number, noche: boolean): Mund
     case 'estadio':
       estadio(M, variante);
       break;
+    case 'torneo':
+      torneo(M, variante);
+      break;
+    case 'sento':
+      sento(M);
+      break;
+    case 'mates':
+      mates(M, variante);
+      break;
+    case 'vestuario':
+      vestuario(M, variante);
+      break;
+    case 'aula':
+      aula(M);
+      break;
+    case 'prensa':
+      prensa(M);
+      break;
+    case 'comisaria':
+      comisaria(M);
+      break;
+    case 'movil':
+      movil(M, variante);
+      break;
     case 'estacion':
       estacion(M, variante, noche);
       break;
@@ -726,6 +752,14 @@ export const LUGARES: { id: Lugar; nombre: string }[] = [
   { id: 'viena', nombre: 'Salón de baile de Viena, siglo XVIII' },
   { id: 'fiesta', nombre: 'Fiesta en el salón de casa' },
   { id: 'estadio', nombre: 'Estadio de sumo' },
+  { id: 'torneo', nombre: 'Calle del torneo de sumo con el tablero de victorias (0 fiesta y desfile, 1 tormenta)' },
+  { id: 'sento', nombre: 'Baño japonés con la tina y el monte Fuji' },
+  { id: 'mates', nombre: 'Despacho de los economistas de noche (0 cuentas, 1 moneda, 2 pizarra)' },
+  { id: 'vestuario', nombre: 'Pasillo de taquillas del estadio (0 una lámpara, 1 cálido, 2 azul, 3 móvil)' },
+  { id: 'aula', nombre: 'Aula de colegio por la mañana' },
+  { id: 'prensa', nombre: 'Rueda de prensa con biombo dorado y flases' },
+  { id: 'comisaria', nombre: 'Comisaría de noche con la caja de móviles' },
+  { id: 'movil', nombre: 'Móvil de tapa gigante con el mensaje (0) y la respuesta (1)' },
   { id: 'carcel', nombre: 'Celda' },
   { id: 'medieval', nombre: 'Plaza medieval con catedral' },
   { id: 'sala', nombre: 'Sala de gremio (interior medieval)' },

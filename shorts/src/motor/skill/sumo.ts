@@ -85,7 +85,7 @@ const caeEn = (q: P2[], x: number, y: number) => {
 /** Miembro gordo: grosor distinto en cada tramo, redondo por los dos lados. Se funde con el cuerpo: el trozo de contorno que
  *  cae dentro de `cuerpo` antes de `corte` (parte del largo) no lleva tinta, así el hombro no se ve pegado encima.
  *  `punta`: 1 = remate redondo; menos = más chato (el tobillo, que lo tapa el pie) */
-const miembro = (p: Pen, eje: P2[], ws: number[], col: string, light: number, ow: number, o: { cuerpo?: P2[]; corte?: number; punta?: number; sombra?: string } = {}) => {
+const miembro = (p: Pen, eje: P2[], ws: number[], col: string, light: number, ow: number, o: { cuerpo?: P2[]; corte?: number; punta?: number; sombra?: string; ts?: number[]; seco?: boolean } = {}) => {
   const n = eje.length;
   const an = (i: number) => {
     const a = eje[Math.max(0, i - 1)];
@@ -147,13 +147,22 @@ const miembro = (p: Pen, eje: P2[], ws: number[], col: string, light: number, ow
       conAlfa(p, al, () => p.poly([...dentroL, ...fuera.reverse()], som, 0));
     }
   });
-  const ve = cont.map(([x, y], i) => !o.cuerpo || ts[i] > (o.corte ?? 0.3) || !caeEn(o.cuerpo, x, y));
+  if (o.seco) {
+    o.ts?.push(...ts);
+    return cont;
+  }
+  tintaVisible(p, cont, cont.map(([x, y], i) => !o.cuerpo || ts[i] > (o.corte ?? 0.3) || !caeEn(o.cuerpo, x, y)), ow);
+  return cont;
+};
+/** repasa con tinta solo los trozos del contorno que se ven */
+const tintaVisible = (p: Pen, cont: P2[], ve: boolean[], ow: number) => {
   if (ve.every(Boolean)) {
     p.poly(cont, null, ow);
-    return cont;
+    return;
   }
   const m = cont.length;
   const k0 = ve.findIndex((x, i) => x && !ve[(i + m - 1) % m]);
+  if (k0 < 0) return;
   let run: P2[] = [];
   for (let i = 0; i <= m; i++) {
     const j = (k0 + i) % m;
@@ -163,7 +172,34 @@ const miembro = (p: Pen, eje: P2[], ws: number[], col: string, light: number, ow
       run = [];
     }
   }
-  return cont;
+};
+/** Miembro muy doblado (codo o rodilla cerrados): dos tramos rectos y gordos, uno por encima del otro, y la tinta al final
+ *  solo donde toca. Con un solo tubo el contorno de dentro se cruzaba consigo mismo y salían rayitas y «huesos» en la muñeca.
+ *  `encima`: qué tramo va delante (en los brazos el antebrazo; en las piernas en cuclillas, el muslo) */
+const doblado = (p: Pen, S: P2, E: P2, H: P2, ws: number[], col: string, light: number, ow: number, o: { cuerpo?: P2[]; corte?: number; punta?: number; encima?: 'a' | 'b' } = {}) => {
+  const recta = (a: P2, b: P2): P2[] => Array.from({ length: 12 }, (_, i) => [a[0] + ((b[0] - a[0]) * i) / 11, a[1] + ((b[1] - a[1]) * i) / 11]);
+  const T = { a: { eje: recta(S, E), ws: ws.slice(0, 3), ts: [] as number[], cont: [] as P2[] }, b: { eje: recta(E, H), ws: ws.slice(2), ts: [] as number[], cont: [] as P2[] } };
+  const enc = o.encima ?? 'b';
+  const deb = enc === 'b' ? 'a' : 'b';
+  // el de debajo se funde con el cuerpo (si es el del hombro) y el de encima, con el de debajo
+  for (const k of [deb, enc] as const) T[k].cont = miembro(p, T[k].eje, T[k].ws, col, light, ow, { punta: k === 'b' ? o.punta : 1, seco: true, ts: T[k].ts, ...(k === 'a' && o.cuerpo ? { cuerpo: o.cuerpo, corte: (o.corte ?? 0.3) * 2 } : k === 'b' ? { cuerpo: T.a.cont, corte: 0.6 } : {}) });
+  const dentro = (q: { eje: P2[]; ws: number[] }, x: number, y: number) =>
+    q.eje.some(([a, b], i) => {
+      const v = (i / (q.eje.length - 1)) * (q.ws.length - 1);
+      const k = Math.min(q.ws.length - 2, Math.floor(v));
+      const w = q.ws[k] + (q.ws[k + 1] - q.ws[k]) * (v - k);
+      return Math.hypot(x - a, y - b) < w * 0.955;
+    });
+  const cerca = (k: 'a' | 'b', u: number) => (k === 'a' ? u > 0.5 : u < 0.5); // lado de la articulación
+  for (const k of [deb, enc] as const) {
+    const q = T[k];
+    const otro = T[k === 'a' ? 'b' : 'a'];
+    tintaVisible(p, q.cont, q.cont.map(([x, y], i) => {
+      if (k === 'a' && o.cuerpo && q.ts[i] <= (o.corte ?? 0.3) * 2 && caeEn(o.cuerpo, x, y)) return false;
+      if (k === deb || cerca(k, q.ts[i])) return !dentro(otro, x, y);
+      return true;
+    }), ow);
+  }
 };
 /** codo de un brazo de dos tramos iguales que va de S a H */
 const codoDe = (S: P2, H: P2, L: number, lado: number): P2 => {
@@ -173,6 +209,12 @@ const codoDe = (S: P2, H: P2, L: number, lado: number): P2 => {
   const l = Math.max(L, d * 0.503);
   const h = Math.sqrt(Math.max(0, l * l - (d * d) / 4));
   return [S[0] + dx / 2 + ((lado * dy) / d) * h, S[1] + dy / 2 - ((lado * dx) / d) * h];
+};
+/** ¿la articulación está tan cerrada (menos de ~105°) que un solo tubo se pisaría a sí mismo? */
+const cierra = (S: P2, E: P2, H: P2) => {
+  const a = [E[0] - S[0], E[1] - S[1]];
+  const b = [H[0] - E[0], H[1] - E[1]];
+  return a[0] * b[0] + a[1] * b[1] < 0.26 * Math.hypot(a[0], a[1]) * Math.hypot(b[0], b[1]);
 };
 const ejeBrazo = (S: P2, E: P2, H: P2): P2[] => {
   const out: P2[] = [];
@@ -447,9 +489,10 @@ export function luchadorFrente(p: Pen, S: Sumo, o: OpcSumo) {
       k = [cx + s * (150 + 50 * v), cad + 92 - 20 * v];
       f = [cx + s * (180 + 90 * v), cad + 186 - 34 * v + 10 * Math.sin(t * 19 + s)];
     }
-    const eje = ejeBrazo(h, k, f);
-    miembro(p, eje, [94, 92, 74, 58, 47], skin, light, ow, { punta: 0.25 });
-    if (!v) p.stroke(curve([k[0] - 26, k[1] + 8], [k[0], k[1] + 20], [k[0] + 26, k[1] + 8]), 2.4 * u, mix(INK, skin, 0.2));
+    // en cuclillas la rodilla se cierra: muslo delante, espinilla detrás
+    if (cierra(h, k, f)) doblado(p, h, k, f, [94, 92, 74, 58, 47], skin, light, ow, { punta: 0.25, encima: 'a' });
+    else miembro(p, ejeBrazo(h, k, f), [94, 92, 74, 58, 47], skin, light, ow, { punta: 0.25 });
+    if (!v && g < 0.35) p.stroke(curve([k[0] - 26, k[1] + 8], [k[0], k[1] + 20], [k[0] + 26, k[1] + 8]), 2.4 * u, mix(INK, skin, 0.2));
     if (v || sube > 0.2) planta(p, f[0] + s * 10, f[1] + 22, s, s * 28, skin, light, ow, 1.02);
     else pie(p, f[0], f[1] + 35, s, skin, light, ow);
   }
@@ -467,8 +510,9 @@ export function luchadorFrente(p: Pen, S: Sumo, o: OpcSumo) {
   }
   const pinta = (q: (typeof brazos)[number]) => {
     const E = codoDe(q.S, q.H, 138, (q.b.codo ?? 1) * q.s);
-    const eje = ejeBrazo(q.S, E, q.H);
-    miembro(p, eje, [56, 59, 50, 41, 33], skin, light, ow, q.b.capa === 'atras' ? {} : { cuerpo, corte: q.b.capa === 'cara' ? 0.2 : 0.34 });
+    const oB = q.b.capa === 'atras' ? {} : { cuerpo, corte: q.b.capa === 'cara' ? 0.2 : 0.34 };
+    if (cierra(q.S, E, q.H)) doblado(p, q.S, E, q.H, [56, 59, 50, 41, 33], skin, light, ow, oB);
+    else miembro(p, ejeBrazo(q.S, E, q.H), [56, 59, 50, 41, 33], skin, light, ow, oB);
     const dir = Math.atan2(q.H[1] - E[1], q.H[0] - E[0]);
     const lleva = o.objeto && (o.objetoEn === 'dos' ? q.s > 0 : (o.objetoEn ?? 'r') === (q.s > 0 ? 'r' : 'l'));
     const atras = lleva && (o.objeto === 'cepillo' || o.objeto === 'abanico' || o.objeto === 'lapiz' || o.objeto === 'movil');
@@ -669,7 +713,7 @@ export function dosSumo(p: Pen, A: Sumo, B: Sumo, o: OpcDos) {
   const uno = (S: Sumo, q: OpcSumo, s: 1 | -1) => {
     g.save();
     g.translate(-s * sep, 0);
-    const H: BrazoS = { x: mx + s * sep - s * (m === 'apreton' ? 26 : 52), y: my + (m === 'apreton' ? 0 : 12), capa: 'cuerpo', mano: m === 'apreton' ? 'puno' : 'abierta', codo: 1 };
+    const H: BrazoS = { x: mx + s * sep - s * (m === 'apreton' ? 26 : 52), y: my + (m === 'apreton' ? 0 : 12), capa: 'cuerpo', mano: m === 'apreton' ? 'puno' : 'abierta', codo: -1 };
     luchadorFrente(p, S, { light, reloj: t, ...q, ...(m ? (s > 0 ? { r: H } : { l: H }) : {}) });
     g.restore();
   };
