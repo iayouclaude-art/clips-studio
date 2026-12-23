@@ -464,6 +464,9 @@ parado, lanzar otra vez lo que falte: los trozos terminados se conservan en el d
    referencia; `montar.sh` la carga sola.
    Si un subtítulo tapa algo importante que no es una cara, añadir `--fijo <seg inicio>-<seg fin>:1480` (o 880 para
    subirlo) en `src/videos/<id>/fijo.txt` (una sola línea; `acabar.sh` lo lee solo) y volver a montar. Mirar siempre la hoja.
+   Tampoco puede tapar letras de la escena que hay que leer (un cartel, «TOP SECRET» en una maleta): vale cualquier altura libre, p. ej.
+   `--fijo 36.19-36.86:1170`. Dentro de una toma todos van a la misma altura salvo que se fije cada palabra; se acepta un cambio solo si
+   coincide con un golpe (abrir la maleta). Para rehacer solo los subtítulos: `bash herramientas/resubtitular.sh <id> <Comp>` (2 min).
    Las alturas se eligen todas a la vez (22-12-2026): dentro del mismo plano el subtítulo no salta de sitio salvo que
    haga falta para no tapar una cara. Al final escribe «N cambian de altura dentro de un plano» y cuáles: lo bueno es 0;
    si sale alguno, mirarlo en la hoja y fijarlo.
