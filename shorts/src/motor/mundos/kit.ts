@@ -422,9 +422,10 @@ export function materialAgua() {
 type PalAgua = { near: string; mid: string; far: string; crest: string; trough: string; glint: string; shade: [number, number, number] };
 const AGUA_NOCHE: PalAgua = { near: '#0e2a52', mid: '#123766', far: '#1d2d5c', crest: '#3c6aa8', trough: '#081a38', glint: '#cfe0ff', shade: [0.35, 0.4, 0.62] };
 const AGUA_GRIS: PalAgua = { near: '#3f6f7e', mid: '#355e78', far: '#4c6378', crest: '#9cc0c8', trough: '#22404f', glint: '#e8f0f4', shade: [0.5, 0.54, 0.64] };
+const AGUA_OCASO: PalAgua = { near: '#2c4a98', mid: '#5b4aa8', far: '#c876b4', crest: '#ff9cbc', trough: '#1c2766', glint: '#ffe6c8', shade: [0.62, 0.55, 0.75] };
 /** colores del agua para la luz del cuadro (los mismos de la skill en día y atardecer) */
 export function ponerAgua(luz: string, t: number) {
-  const pal: PalAgua = luz === 'golden' ? (LOOK.golden.water as PalAgua) : luz === 'night' ? AGUA_NOCHE : luz === 'storm' ? AGUA_GRIS : (LOOK.day.water as PalAgua);
+  const pal: PalAgua = luz === 'golden' ? (LOOK.golden.water as PalAgua) : luz === 'night' ? AGUA_NOCHE : luz === 'storm' ? AGUA_GRIS : luz === 'ocaso' ? AGUA_OCASO : (LOOK.day.water as PalAgua);
   untone(pal.near, AGUA.wNearC.value);
   untone(pal.mid, AGUA.wMidC.value);
   untone(pal.far, AGUA.wFarC.value);

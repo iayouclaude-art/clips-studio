@@ -5,7 +5,7 @@ import { LIGHTS, LOOK, type LightPreset, type WorldLook } from './skill/lights';
 import type { Clima, Hora, Lugar, Toma } from './tipos';
 import { camAt } from './camara';
 
-export type Luz = 'day' | 'jungle' | 'golden' | 'night' | 'interior' | 'interior_golden' | 'interior_night' | 'workshop' | 'museum_night' | 'storm' | 'space' | 'arena';
+export type Luz = 'day' | 'jungle' | 'golden' | 'night' | 'interior' | 'interior_golden' | 'interior_night' | 'workshop' | 'museum_night' | 'storm' | 'space' | 'arena' | 'selvanoche' | 'ocaso' | 'alba';
 
 const NIGHT: LightPreset = {
   ...LIGHTS.day,
@@ -84,6 +84,32 @@ const ARENA: LightPreset = {
   charTint: [1.0, 0.98, 0.98], charShade: 0.86, actorShadow: true,
   fog: '#1c1438', fogNear: 16, fogFar: 78,
 };
+// --- vídeo del árbol de la selva (23-12-2026). La selva de noche no es azul: luna verde agua entre las copas y, encima, la luz
+// cálida de cada escena (el árbol encendido, la alarma, las linternas), que ponen los charcos de Mundo.focos
+const SELVANOCHE: LightPreset = {
+  ...LIGHTS.day,
+  az: 55, el: 46,
+  lit: [0.5, 0.74, 0.68], shade: [0.1, 0.17, 0.19], lift: [0.018, 0.04, 0.045], lambert: 0.35, sideK: 0.84, term: 0.2,
+  charTint: [0.95, 0.98, 0.98], charShade: 0.84, charGrad: 0.09, bodyGrad: 0.22, sideTint: [0.88, 0.92, 0.96],
+  blob: [0.5, 0.56, 0.58], actorShadow: false,
+  top: '#0a2233', hor: '#2f7f78', fog: '#10393c', fogNear: 14, fogFar: 90, sunCol: '#c8ffe8', sunI: 1.5,
+};
+// el río al anochecer: cielo rosa y violeta para que las bolas doradas brillen
+const OCASO: LightPreset = {
+  ...LIGHTS.golden,
+  az: 40, el: 16,
+  lit: [1.12, 0.74, 0.86], shade: [0.24, 0.17, 0.38], lift: [0.05, 0.03, 0.1], term: 0.14,
+  charTint: [1.0, 0.9, 0.95], charShade: 0.84, actorShadow: false,
+  fog: '#9a5fa6', fogNear: 30, fogFar: 260,
+};
+// amanecer melocotón, con bruma y sol bajo: la salida de la selva
+const ALBA: LightPreset = {
+  ...LIGHTS.golden,
+  az: 35, el: 20,
+  lit: [1.52, 1.2, 0.86], shade: [0.42, 0.36, 0.44], lift: [0.06, 0.045, 0.05], term: 0.16,
+  charTint: [1.0, 0.95, 0.88], charShade: 0.88, actorShadow: true,
+  fog: '#ffd2a4', fogNear: 16, fogFar: 150,
+};
 export const PRESETS: Record<Luz, LightPreset> = {
   day: LIGHTS.day,
   jungle: JUNGLE,
@@ -97,6 +123,9 @@ export const PRESETS: Record<Luz, LightPreset> = {
   storm: STORM,
   space: SPACE,
   arena: ARENA,
+  selvanoche: SELVANOCHE,
+  ocaso: OCASO,
+  alba: ALBA,
 };
 
 /** cielo pintado por elevación (5 paradas) para cada luz; las de noche y tormenta no están en la skill */
@@ -113,6 +142,9 @@ export const SKIES: Record<Luz, WorldLook['sky']> = {
   storm: { c: ['#9aa3ae', '#8a939f', '#77808d', '#656d7b', '#4f5664'], e: [0, 4, 10, 20, 40] },
   space: { c: ['#05060c', '#04050a', '#030409', '#020307', '#010205'], e: [0, 4, 10, 20, 40] },
   arena: { c: ['#1c1438', '#171030', '#120c28', '#0d0920', '#080618'], e: [0, 4, 10, 20, 40] },
+  selvanoche: { c: ['#3a8f80', '#24706e', '#17525a', '#0f3846', '#0a2233'], e: [0, 6, 16, 30, 55] },
+  ocaso: { c: ['#ffb68c', '#f57f9a', '#b05fbe', '#5f41a4', '#2b2368'], e: [0, 5, 13, 27, 52] },
+  alba: { c: ['#fff2cc', '#ffdca4', '#ffb99a', '#cda6cc', '#8fb0e4'], e: [0, 5, 13, 26, 50] },
 };
 export const CLOUDS: Record<Luz, { lit: string; mid: string; shade: string } | null> = {
   day: LOOK.day.cloud,
@@ -127,6 +159,9 @@ export const CLOUDS: Record<Luz, { lit: string; mid: string; shade: string } | n
   storm: { lit: '#b9bec7', mid: '#9aa0ab', shade: '#727986' },
   space: null,
   arena: null,
+  selvanoche: null,
+  ocaso: { lit: '#ffb09a', mid: '#d0709e', shade: '#7a4a9c' },
+  alba: { lit: '#fff1d6', mid: '#ffd0a8', shade: '#d9a0b0' },
 };
 
 /** Etalonaje de la skill (grade.ts solo trae día y atardecer) y cuánto se aplica */
@@ -143,12 +178,19 @@ export const GRADE_OF: Record<Luz, { light: 'day' | 'golden'; amount: number }> 
   storm: { light: 'day', amount: 0.6 },
   space: { light: 'day', amount: 0.5 },
   arena: { light: 'day', amount: 0.55 },
+  selvanoche: { light: 'day', amount: 0.6 },
+  ocaso: { light: 'golden', amount: 0.45 },
+  alba: { light: 'golden', amount: 0.6 },
 };
 
-export const INTERIORES: Lugar[] = ['casa', 'salon', 'carcel', 'sala', 'turco', 'ceca', 'pizza', 'hoy', 'mapas', 'museo', 'buhardilla', 'metro', 'portal', 'libreria', 'corte', 'taller', 'tubo', 'vestibulo', 'despacho', 'escalera', 'viena', 'fiesta', 'estadio', 'sento', 'mates', 'vestuario', 'aula', 'prensa', 'comisaria', 'movil'];
+export const INTERIORES: Lugar[] = ['casa', 'salon', 'carcel', 'sala', 'turco', 'ceca', 'pizza', 'hoy', 'mapas', 'museo', 'buhardilla', 'metro', 'portal', 'libreria', 'corte', 'taller', 'tubo', 'vestibulo', 'despacho', 'escalera', 'viena', 'fiesta', 'estadio', 'sento', 'mates', 'vestuario', 'aula', 'prensa', 'comisaria', 'movil', 'guerra', 'agencia'];
 
 export function luzDe(lugar: Lugar, hora: Hora, clima: Clima): Luz {
   if (lugar === 'espacio') return 'space';
+  if (lugar === 'jungla' && hora === 'noche') return 'selvanoche';
+  if (lugar === 'jungla' && hora === 'dia') return 'jungle';
+  if (lugar === 'rio') return 'ocaso';
+  if (lugar === 'salida') return 'alba';
   if (lugar === 'estadio') return 'arena';
   // el museo de noche, cerrado y en penumbra (antes luz de luna azul: todo salía azul)
   if (lugar === 'museo' && hora === 'noche') return 'museum_night';

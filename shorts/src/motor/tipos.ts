@@ -8,7 +8,7 @@ import type { SumoToma } from './sumo';
 
 export type V3 = [number, number, number];
 
-export type Lugar = 'pueblo' | 'campo' | 'bosque' | 'playa' | 'casa' | 'ciudad' | 'desierto' | 'montana' | 'espacio' | 'castillo' | 'paris' | 'salon' | 'estacion' | 'carcel' | 'medieval' | 'sala' | 'ermita' | 'isla' | 'bahia' | 'sanfran' | 'muellesf' | 'turco' | 'ceca' | 'pizza' | 'hoy' | 'mapas' | 'agloe' | 'museo' | 'buhardilla' | 'anden' | 'metro' | 'cabina' | 'portal' | 'frente' | 'rin' | 'selva' | 'libreria' | 'patio' | 'corte' | 'taller' | 'tubo' | 'vestibulo' | 'calleelm' | 'despacho' | 'escalera' | 'viena' | 'fiesta' | 'estadio' | 'torneo' | 'sento' | 'mates' | 'vestuario' | 'aula' | 'prensa' | 'comisaria' | 'movil';
+export type Lugar = 'pueblo' | 'campo' | 'bosque' | 'playa' | 'casa' | 'ciudad' | 'desierto' | 'montana' | 'espacio' | 'castillo' | 'paris' | 'salon' | 'estacion' | 'carcel' | 'medieval' | 'sala' | 'ermita' | 'isla' | 'bahia' | 'sanfran' | 'muellesf' | 'turco' | 'ceca' | 'pizza' | 'hoy' | 'mapas' | 'agloe' | 'museo' | 'buhardilla' | 'anden' | 'metro' | 'cabina' | 'portal' | 'frente' | 'rin' | 'selva' | 'libreria' | 'patio' | 'corte' | 'taller' | 'tubo' | 'vestibulo' | 'calleelm' | 'despacho' | 'escalera' | 'viena' | 'fiesta' | 'estadio' | 'torneo' | 'sento' | 'mates' | 'vestuario' | 'aula' | 'prensa' | 'comisaria' | 'movil' | 'jungla' | 'selvaire' | 'guerra' | 'agencia' | 'rio' | 'hogar' | 'salida';
 export type Hora = 'dia' | 'atardecer' | 'noche';
 export type Clima = 'despejado' | 'lluvia' | 'nieve' | 'niebla';
 

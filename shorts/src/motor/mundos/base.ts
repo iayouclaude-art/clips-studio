@@ -255,7 +255,7 @@ export class Mundo {
         c.quaternion.copy(cam.quaternion);
       }
       if (this.stars) {
-        this.stars.visible = luz === 'night' || luz === 'space';
+        this.stars.visible = luz === 'night' || luz === 'space' || luz === 'selvanoche';
         this.stars.position.copy(cam.position);
       }
     }

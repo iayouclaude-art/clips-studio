@@ -31,6 +31,14 @@ const DE: Record<string, string[]> = {
   prensa: ['biombo', 'mesaprensa', 'micros', 'muroliso'],
   comisaria: ['muroliso', 'ventananoche', 'corcho', 'cajap', 'movilcerrado', 'flexo', 'archivador', 'tarima', 'pila'],
   movil: ['movil'],
+  // --- vídeo del árbol de la selva
+  jungla: ['ceibal', 'copamini', 'copalejos', 'helechol', 'plataneral', 'palmal', 'matorrall', 'monsteral', 'ceiba', 'helecho', 'monstera', 'matorral', 'heliconia', 'tronco', 'arbolnav', 'panelnav', 'cajon', 'tapacajon', 'sensor', 'estrella', 'cartel'],
+  selvaire: ['copalejos', 'copamini', 'tepuy', 'helico', 'aspas', 'estrella'],
+  guerra: ['muroguerra', 'mapamural', 'mesaguerra', 'atril', 'telrojo', 'auricular', 'maletin', 'tapam', 'chancla', 'archivador', 'monitores', 'tarima', 'flexo'],
+  agencia: ['muroagencia', 'sillahuevo', 'monsteral', 'sofa', 'lampapie', 'tarima', 'ventanafiesta'],
+  rio: ['ceibal', 'copamini', 'plataneral', 'palmal', 'matorrall', 'canoa', 'cajon', 'rollo'],
+  hogar: ['fachada', 'hojapuerta', 'palmal', 'plataneral', 'matorrall', 'heliconia', 'monsteral', 'copamini', 'banderines'],
+  salida: ['fachada', 'hojapuerta', 'ceibal', 'copamini', 'palmal', 'plataneral', 'matorrall', 'helechol', 'heliconia', 'banderines'],
 };
 /** Tallas planas: el color no va en los vértices sino en una imagen sacada de la propia escultura (esculpir.py <figura>
  *  --hornear), nítida a cualquier distancia. x0, y0, w, h = trozo de la figura que cubre la imagen, en metros. Con `tabla`,
@@ -52,11 +60,12 @@ const PLANAS: Record<string, { img: string; x0: number; y0: number; w: number; h
         ['murofuji', 0, 0, 6.0, 3.5], ['suelobano', 0, 0, 2.4, 2.4], ['shoji', 0, 0, 3.6, 2.9], ['tatami', 0, 0, 1.8, 1.8], ['taquillas', 0, 0, 2.4, 2.4],
         ['librero', 0, 0, 2.4, 3.0], ['pizarra', 0, 0, 3.6, 2.0], ['pizarrac', 0, 0, 3.6, 2.0], ['muroliso', 0, 0, 2.4, 3.2], ['ventananoche', 0, 0, 2.4, 1.9],
         ['ventanac', 0, 0, 2.4, 3.2], ['corcho', 0, 0, 3.0, 1.9],
+        ['muroguerra', 0, 0, 2.4, 3.6], ['mapamural', 0, 0, 3.4, 2.2], ['muroagencia', 0, 0, 4.8, 3.2],
       ] as const
     ).map(([n, x0, y0, w, h]) => [n, { img: n, x0, y0, w, h, lamina: true }]),
   ),
 };
-const LONDRES = ['tubo', 'vestibulo', 'calleelm', 'despacho', 'escalera', 'viena', 'fiesta', 'estadio', 'torneo', 'sento', 'mates', 'vestuario', 'aula', 'prensa', 'comisaria', 'movil'];
+const LONDRES = ['tubo', 'vestibulo', 'calleelm', 'despacho', 'escalera', 'viena', 'fiesta', 'estadio', 'torneo', 'sento', 'mates', 'vestuario', 'aula', 'prensa', 'comisaria', 'movil', 'jungla', 'selvaire', 'guerra', 'agencia', 'rio', 'hogar', 'salida'];
 const CACHE = new Map<string, THREE.BufferGeometry[]>();
 const MATS = new Map<string, THREE.Material>();
 const IMAGENES = new Map<string, THREE.Texture>();
