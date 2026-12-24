@@ -899,5 +899,161 @@
   "titulo": "Metal Boom",
   "segundos": 1.47,
   "web": "https://freesound.org/s/209772/"
+ },
+ "pedo_1": {
+  "id": 435265,
+  "titulo": "Farts_28.wav",
+  "segundos": 0.72,
+  "web": "https://freesound.org/s/435265/"
+ },
+ "pedo_2": {
+  "id": 435272,
+  "titulo": "Farts_11.wav",
+  "segundos": 1.15,
+  "web": "https://freesound.org/s/435272/"
+ },
+ "pedo_3": {
+  "id": 324527,
+  "titulo": "Fart 8.wav",
+  "segundos": 1.42,
+  "web": "https://freesound.org/s/324527/"
+ },
+ "pedo_4": {
+  "id": 435242,
+  "titulo": "Farts_04.wav",
+  "segundos": 1.42,
+  "web": "https://freesound.org/s/435242/"
+ },
+ "pedo_chico": {
+  "id": 435249,
+  "titulo": "Farts_05.wav",
+  "segundos": 0.6,
+  "web": "https://freesound.org/s/435249/"
+ },
+ "hierro_1": {
+  "id": 214232,
+  "titulo": "Cell door 4.aiff",
+  "segundos": 1.07,
+  "web": "https://freesound.org/s/214232/"
+ },
+ "hierro_2": {
+  "id": 214232,
+  "titulo": "Cell door 4.aiff",
+  "segundos": 1.07,
+  "web": "https://freesound.org/s/214232/"
+ },
+ "grilletes": {
+  "id": 193058,
+  "titulo": "ratchet.wav",
+  "segundos": 0.27,
+  "web": "https://freesound.org/s/193058/"
+ },
+ "candado": {
+  "id": 386218,
+  "titulo": "Steel - Combination drop short",
+  "segundos": 0.34,
+  "web": "https://freesound.org/s/386218/"
+ },
+ "cadena_cae": {
+  "id": 386213,
+  "titulo": "Steel - Chain drop",
+  "segundos": 0.42,
+  "web": "https://freesound.org/s/386213/"
+ },
+ "cadena_golpe": {
+  "id": 340534,
+  "titulo": "Metallic_Chain_Dropping_Onto_Wood.wav",
+  "segundos": 0.34,
+  "web": "https://freesound.org/s/340534/"
+ },
+ "cadenas": {
+  "id": 431156,
+  "titulo": "Rattling_chain_necklace_01.wav",
+  "segundos": 1.19,
+  "web": "https://freesound.org/s/431156/"
+ },
+ "chorro": {
+  "id": 167118,
+  "titulo": "Shower head squirt number 1",
+  "segundos": 4.8,
+  "web": "https://freesound.org/s/167118/"
+ },
+ "agua_cae": {
+  "id": 163734,
+  "titulo": "pouring water 01.wav",
+  "segundos": 4.9,
+  "web": "https://freesound.org/s/163734/"
+ },
+ "gota_1": {
+  "id": 166319,
+  "titulo": "Water_drop_7.wav",
+  "segundos": 0.2,
+  "web": "https://freesound.org/s/166319/"
+ },
+ "gota_2": {
+  "id": 166320,
+  "titulo": "Water_drop_6.wav",
+  "segundos": 0.17,
+  "web": "https://freesound.org/s/166320/"
+ },
+ "gota_3": {
+  "id": 166315,
+  "titulo": "Water_drop_3.wav",
+  "segundos": 0.2,
+  "web": "https://freesound.org/s/166315/"
+ },
+ "desague": {
+  "id": 137028,
+  "titulo": "Drain glug.wav",
+  "segundos": 0.82,
+  "web": "https://freesound.org/s/137028/"
+ },
+ "burbujas": {
+  "id": 317656,
+  "titulo": "Bubbles 10032015_1.aif",
+  "segundos": 0.68,
+  "web": "https://freesound.org/s/317656/"
+ },
+ "cuerda_reloj": {
+  "id": 125320,
+  "titulo": "Clock Wind.wav",
+  "segundos": 1.57,
+  "web": "https://freesound.org/s/125320/"
+ },
+ "escaner": {
+  "id": 168885,
+  "titulo": "Sci-Fi Sensors",
+  "segundos": 1.25,
+  "web": "https://freesound.org/s/168885/"
+ },
+ "trago_1": {
+  "id": 418853,
+  "titulo": "clean wet gulps.wav",
+  "segundos": 0.23,
+  "web": "https://freesound.org/s/418853/"
+ },
+ "trago_2": {
+  "id": 418853,
+  "titulo": "clean wet gulps.wav",
+  "segundos": 0.42,
+  "web": "https://freesound.org/s/418853/"
+ },
+ "trago_3": {
+  "id": 418853,
+  "titulo": "clean wet gulps.wav",
+  "segundos": 0.38,
+  "web": "https://freesound.org/s/418853/"
+ },
+ "trago_4": {
+  "id": 418853,
+  "titulo": "clean wet gulps.wav",
+  "segundos": 0.38,
+  "web": "https://freesound.org/s/418853/"
+ },
+ "copa_golpe": {
+  "id": 164220,
+  "titulo": "Thud_metallic_1.wav",
+  "segundos": 0.46,
+  "web": "https://freesound.org/s/164220/"
  }
 }

@@ -43,13 +43,23 @@ P = {  # nombre: (id, desde, hasta, entrada, salida)
  'sorbe_mocos': ('346677', .22, .66, .01, .08), 'sollozo': ('343411', 5.2, 6.75, .01, .25), 'llora_hombre': ('343411', 2.2, 3.7, .03, .35), 'bebe_rie': ('416702', .05, .62, .01, .12),
  'campanillas': ('50400', .05, 3.4, .005, .9), 'buho': ('159727', .8, 1.76, .02, .12), 'ay_hombre': ('221543', .24, .85, .004, .12), 'oh_hombre': ('50924', 0, .36, .002, .05), 'abeja': ('103047', 1.5, 2.1, .08, .15),
  'risa_bruja': ('179924', .15, 1.9, .01, .2), 'risa_bruja2': ('223851', .08, 1.1, .005, .15), 'risa_mujeres': ('143251', 1.15, 2.95, .01, .2),
- 'risa_hombre': ('381275', 1.62, 2.95, .01, .2), 'risas_tres': ('399089', 0, 2.8, .005, .35), 'tela_tira': ('244976', 0, .5, .003, .12),}
+ 'risa_hombre': ('381275', 1.62, 2.95, .01, .2), 'risas_tres': ('399089', 0, 2.8, .005, .35), 'tela_tira': ('244976', 0, .5, .003, .12),
+ # vídeo 16: la silla trampa
+ 'pedo_1': ('435265', 0, .72, .004, .08), 'pedo_2': ('435272', 0, 1.15, .003, .2), 'pedo_3': ('324527', .2, 1.62, .004, .2), 'pedo_4': ('435242', 0, 1.42, .003, .12), 'pedo_chico': ('435249', 0, .6, .002, .1),
+ 'hierro_1': ('214232', 1.28, 2.35, .002, .3), 'hierro_2': ('214232', 3.53, 4.6, .002, .3), 'grilletes': ('193058', .05, .32, .002, .04), 'candado': ('386218', 0, .34, .001, .1),
+ 'cadena_cae': ('386213', 0, .42, .001, .15), 'cadena_golpe': ('340534', .08, .42, .001, .1), 'cadenas': ('431156', .36, 1.55, .01, .2),
+ 'chorro': ('167118', .1, 4.9, .05, .5), 'agua_cae': ('163734', 2.2, 7.1, .1, .5), 'gota_1': ('166319', .29, .49, .002, .04), 'gota_2': ('166320', .26, .43, .002, .04), 'gota_3': ('166315', .18, .38, .002, .04),
+ 'desague': ('137028', .1, .92, .01, .1), 'burbujas': ('317656', .1, .78, .01, .1), 'cuerda_reloj': ('125320', .18, 1.75, .005, .06), 'escaner': ('168885', 0, 1.25, .02, .15),
+ 'trago_1': ('418853', .07, .30, .004, .06), 'trago_2': ('418853', .92, 1.34, .004, .06), 'trago_3': ('418853', 1.9, 2.28, .004, .06), 'trago_4': ('418853', 2.76, 3.14, .004, .06), 'copa_golpe': ('164220', .2, .66, .001, .1),}
 import subprocess
 faltan = sorted({v[0] for v in P.values() if not os.path.exists(D + v[0] + '.wav')})
 if faltan:
     print(subprocess.run([sys.executable, '-I', os.path.join(AQUI, 'saca.py'), ','.join(faltan)], capture_output=True, text=True).stdout[:3000])
-ind = {}
+# lo que ya está guardado no se vuelve a escribir (para rehacer uno: borrarlo antes de indice.json) y nada se retira solo
+ind = json.load(open(O + 'indice.json')) if os.path.exists(O + 'indice.json') else {}
+hecho = lambda n: n in ind and os.path.exists(O + n + '.ogg')
 for n, (i, a, b, fi, fo) in P.items():
+    if hecho(n): continue
     x, sr = sf.read(D + i + '.wav'); x = x.mean(1)[int(a * sr):int(b * sr)].copy()
     x -= x.mean(); x = signal.sosfiltfilt(signal.butter(2, 30, 'highpass', fs=sr, output='sos'), x)
     k = int(fi * sr); x[:k] *= np.linspace(0, 1, k); k = int(fo * sr); x[-k:] *= np.linspace(1, 0, k) ** 1.5
@@ -58,6 +68,7 @@ for n, (i, a, b, fi, fo) in P.items():
     ind[n] = dict(id=int(i), titulo=TIT[i].strip(), segundos=round(len(x) / sr, 2), web=f'https://freesound.org/s/{i}/')
 # pasos sueltos, de grabaciones de estudio de gente corriendo: se cortan de uno en uno
 for clase, i in (('zapatilla', '272547'), ('bota', '272557'), ('zapato', '272548')):
+    if all(hecho(f'paso_{clase}_{k}') for k in range(1, 8)): continue
     x, sr = sf.read(D + i + '.wav'); x = x.mean(1); x -= x.mean()
     x = signal.sosfiltfilt(signal.butter(2, 70, 'highpass', fs=sr, output='sos'), x)
     y = signal.sosfiltfilt(signal.butter(2, [90, 9000], 'bandpass', fs=sr, output='sos'), x)
@@ -71,8 +82,7 @@ for clase, i in (('zapatilla', '272547'), ('bota', '272557'), ('zapato', '272548
         z *= .85 / np.abs(z).max(); n = f'paso_{clase}_{k + 1}'
         sf.write(O + n + '.ogg', z.astype(np.float32), sr, format='OGG', subtype='VORBIS', compression_level=.3)
         ind[n] = dict(id=int(i), titulo=TIT[i].strip(), segundos=.24, web=f'https://freesound.org/s/{i}/')
-for f in os.listdir(O):
-    if f.endswith('.ogg') and f[:-4] not in ind and f != 'cantante_sol.ogg':
-        os.replace(O + f, '/home/user/sonidos_cc0/retirados_' + f)
+for f in sorted(os.listdir(O)):
+    if f.endswith('.ogg') and f[:-4] not in ind: print('sin apuntar en indice.json:', f)
 json.dump(ind, open(O + 'indice.json', 'w'), indent=1, ensure_ascii=False)
 print(len(ind), 'efectos', sum(os.path.getsize(O + f) for f in os.listdir(O)) // 1024, 'KB')
