@@ -589,9 +589,16 @@ Desde el 13-12-2026 el usuario sube los vídeos a @clumsycenturies. No se public
     candado se colaba un cuadro antes del corte. Nada se enciende con un «si pasa de X»: entra poco a poco (`cae` en `toon.ts`). Se ven
     solo comparando cuadros seguidos de cada cambio de postura.
   - **Rastro a escalones en un barrido:** las pasadas del desenfoque se contaban a la distancia adonde mira la cámara (el castillo, lejos)
-    y los personajes, cerca, dejaban copias sueltas. Ahora cuenta el que más se mueva (`velPunto` en `camara.ts`, tope 44).
+    y los personajes, cerca, dejaban copias sueltas. Ahora cuenta el que más se mueva, donde esté de verdad en ese cuadro (`motor/estela.ts`,
+    tope 44). Para ver qué cuadros piden más: `herramientas/pasadas.mts` (sin dibujar nada).
   - **Agua que se acumula:** un charco en alto tiene que bajar por algún sitio; el de la alfombra salía suelto, sin nada que lo uniera
     (`cascada()` en `mundos/silla.ts`).
+  - **Raya de tinta donde se juntan dos cosas** (agua sobre escultura, charco y cascada): la tinta compara hacia dónde mira cada superficie.
+    Las dos necesitan el mismo `userData.tintaSuave`, o la normal del suelo inclinada hacia la cámara en la zona de contacto (`charco(…, tapa)`).
+  - **Nube cortada por el suelo:** el humo o la peste sale de donde se fabrica (la boca de la bocina, el asiento), nunca a ras de suelo.
+  - **Objeto cortado por el borde al llegar** (depósito de la pistola de agua): mirar el primer cuadro en que se lee, no solo el último.
+  - **Alguien no reacciona:** cada golpe de la historia (el segundo pedo) necesita que todos los que se ven cambien de cara, también los del fondo.
+  - **Fleco o cenefa que asoma en negro** junto a un objeto: a ese tamaño solo se ve su tinta. Se mete debajo o se quita en ese plano.
 - **«Está bugeado» (Mozart v1, 22-12-2026).** Se dio por bueno mirando hojas pequeñas. Tenía puntos negros que parpadeaban, tres
   grafiteros iguales, el cristal del autobús pixelado, letras y manos encima de caras, y una música de sintetizador con 4 silencios,
   3 cortes a tijera y notas que resbalaban. Por eso existen el punto 18 de «Plan y escenas» y las tres revisiones del sonido.

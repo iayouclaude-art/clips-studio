@@ -43,13 +43,12 @@ export const sitioDe = (t: Toma, a: ActorToma, f: number): V3 => {
  *  contornos aún salían repetidos en escalones (22-12-2026). Si la cámara mira lejos, quien está cerca del lente corre
  *  mucho más: se mira también a cada personaje, donde esté en ese cuadro (24-12-2026). */
 export function muestras(t: Toma, f: number): number {
-  const fa = f - OBTURADOR / 2, fb = f + OBTURADOR / 2;
-  const a = camAt(t, fa), b = camAt(t, fb);
+  const a = camAt(t, f - OBTURADOR / 2), b = camAt(t, f + OBTURADOR / 2);
   let px = velPantalla(a, b); // px a 1080x1920 mientras el obturador está abierto
   for (const ac of t.actores) {
     if ((ac.desde !== undefined && f < ac.desde) || (ac.hasta !== undefined && f >= ac.hasta)) continue;
-    const p = sitioDe(t, ac, fa), q = sitioDe(t, ac, fb), e = ac.escala ?? 1;
-    for (const h of [0.2, 1.5]) px = Math.max(px, velPunto(a, b, [p[0], p[1] + h * e, p[2]], [q[0], q[1] + h * e, q[2]]));
+    const [x, y, z] = sitioDe(t, ac, f), e = ac.escala ?? 1; // en todas las muestras está en el mismo sitio: solo se mueve la cámara
+    for (const h of [0.2, 1.5]) px = Math.max(px, velPunto(a, b, [x, y + h * e, z]));
   }
   if (!(px > 7 * OBTURADOR)) return 1;
   return Math.min(44, Math.max(3, Math.ceil(px / 2.4) + 1));

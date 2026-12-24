@@ -77,11 +77,10 @@ export function velPantalla(a: EstadoCam, b: EstadoCam): number {
   }
   return s / n;
 }
-/** lo que se mueve en pantalla un punto del mundo (px a 1080x1920) entre dos estados de cámara; 0 si no se ve en ninguno.
- *  `w2`: dónde está el punto en el segundo estado, si él también se mueve */
-export function velPunto(a: EstadoCam, b: EstadoCam, w: V3, w2: V3 = w): number {
-  const P = [a, b].map((c, i) => {
-    const { fw, rt, up, fpx } = base(c), d = sub(i ? w2 : w, c.pos), z = dot(d, fw);
+/** lo que se mueve en pantalla un punto del mundo (px a 1080x1920) entre dos estados de cámara; 0 si no se ve en ninguno */
+export function velPunto(a: EstadoCam, b: EstadoCam, w: V3): number {
+  const P = [a, b].map((c) => {
+    const { fw, rt, up, fpx } = base(c), d = sub(w, c.pos), z = dot(d, fw);
     return z < 0.6 ? null : [(dot(d, rt) / z) * fpx, (dot(d, up) / z) * fpx];
   });
   const [p, q] = P;
