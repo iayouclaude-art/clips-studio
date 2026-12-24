@@ -438,6 +438,11 @@ su propia carpeta congelada). Baja también el tamaño con el que dibuja el moto
 **Mejor que un borrador (silla, 24-12-2026):** lanzar ya el bueno y mirar cada trozo según termina (hoja de 20 cuadros con su número
 real; los golpes y la cámara rápida, cuadro a cuadro a buen tamaño). Lo que haya que arreglar se apunta como lista de cuadros y se
 repite solo eso al final con `render_cuadros.sh` + `juntar.py`. Empezar por los trozos más difíciles.
+Herramientas para mirar (en `herramientas/revision/`, con `/opt/voz/venv/bin/python`): `vigila.sh <Comp> <trozos> <hojas> <n>` hace
+la hoja de cada trozo según acaba; `trozo.py <trozo.mp4> <sal.jpg> <alto> <cols> <paso> <primer cuadro> [desde] [hasta]` (paso 1 =
+cuadros seguidos); `recorte.py <trozos> <sal.jpg> <x,y,w,h> <cols> <f,f,…> [escala]` amplía la misma zona en muchos cuadros (así se
+ve dónde empieza y acaba un fallo pequeño); `subs_hoja.py <subs.ass> <trozos> <sal.jpg> <alto> <cols> <desde> <hasta>` pone cada
+subtítulo sobre su cuadro sin montar el vídeo; `final.py` hace lo mismo que `trozo.py` con el vídeo final; `pega.py` junta fotos.
 **Lo que más tarda es la cámara rápida:** cada cuadro se dibuja hasta 14 veces (desenfoque de movimiento). Desde el
 22-12-2026 esas pasadas comparten las sombras y se reparten las muestras del lente: misma imagen, un 25 % menos de tiempo.
 **Memoria:** con un render en marcha, una sola tanda de fotos a la vez (el 22-12-2026 dos tandas juntas agotaron los 16 GB y el
@@ -599,6 +604,9 @@ Desde el 13-12-2026 el usuario sube los vídeos a @clumsycenturies. No se public
   - **Objeto cortado por el borde al llegar** (depósito de la pistola de agua): mirar el primer cuadro en que se lee, no solo el último.
   - **Alguien no reacciona:** cada golpe de la historia (el segundo pedo) necesita que todos los que se ven cambien de cara, también los del fondo.
   - **Fleco o cenefa que asoma en negro** junto a un objeto: a ese tamaño solo se ve su tinta. Se mete debajo o se quita en ese plano.
+  - **Rayita del mueble encima de la pierna de quien se sienta:** la tinta no se dibujaba solo si el personaje estaba 8 cm por delante; pegado a
+    la silla, la línea del faldón le cruzaba la media blanca. Desde el 24-12-2026 basta 1 cm (`ink.ts`). Se busca ampliando las piernas
+    en todos los planos sentados (`revision/recorte.py`), porque en la hoja normal es un guion de 4 píxeles.
 - **«Está bugeado» (Mozart v1, 22-12-2026).** Se dio por bueno mirando hojas pequeñas. Tenía puntos negros que parpadeaban, tres
   grafiteros iguales, el cristal del autobús pixelado, letras y manos encima de caras, y una música de sintetizador con 4 silencios,
   3 cortes a tijera y notas que resbalaban. Por eso existen el punto 18 de «Plan y escenas» y las tres revisiones del sonido.

@@ -153,6 +153,15 @@ void main() {
     zm = min(zm, dist(tMainDepth, vUv + vec2(0.0, texel.y)));
     zm = min(zm, dist(tMainDepth, vUv - vec2(0.0, texel.y)));
     if (zm < zc * 0.985 - 0.03) { gl_FragColor = vec4(0.0); return; }
+    // [generador 24-12-2026] un personaje casi pegado al mundo (una pierna a 5 cm del faldon de la silla): la linea de detras se
+    // le dibujaba encima. Basta con que este 1 cm por delante de lo mas cercano del mundo en 2 px a la redonda (asi no cuentan
+    // los bordes del propio mundo, que con el suavizado de bordes caen medio pixel mas alla).
+    if (zm < zc * 0.997 - 0.008) {
+      float zw = zc;
+      for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++)
+        if (abs(i) + abs(j) < 4) zw = min(zw, dist(tDepth, vUv + vec2(float(i), float(j)) * texel));
+      if (zm < zw * 0.997 - 0.008) { gl_FragColor = vec4(0.0); return; }
+    }
   }
 
   float t = clamp(log(zc / dNear) / log(dFar / dNear), 0.0, 1.0);
