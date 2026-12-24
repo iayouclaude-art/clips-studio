@@ -14,10 +14,10 @@ export const FIN = {
   pesa: 1524,
   /** «nobody lost on purpose!»: plano general, y el cuadro en que se les cae */
   general: 1545,
-  cae: 1568,
+  cae: 1580,
   /** «¡ta-chán!»: brazos arriba desde el suelo */
-  viva: 1606,
-  fin: 1630,
+  viva: 1618,
+  fin: 1642,
 };
 /** en qué cuadro aterriza cada expulsado en el montón, y el hatillo */
 export const CAIDAS = [FIN.echados - 20, FIN.echados + 3, FIN.echados + 13, FIN.echados + 24, FIN.echados + 35];

@@ -35,7 +35,11 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
   4. El momento en que se rompe.
   5. `suerte` / `desgracia`: «Luckily… / Unluckily…».
   6. `giro`: la explicación con una comparación cotidiana, empezando con un giro fijo («Here's the thing…»).
-  7. `remate`: sorpresa final. El vídeo termina en la última palabra.
+  7. `desenlace` y `remate`: **contar cómo acaba** (qué les pasó a los protagonistas) y luego la sorpresa, que enlaza con la primera
+     frase del vídeo. El 23-12-2026 el del sumo cortaba en el chiste del mensaje y el usuario lo vio «no completo»: nadie decía qué fue de
+     los tramposos. Antes de grabar la voz, preguntarse «¿y qué pasó después?»; si el guion no lo contesta, falta el final.
+     Detrás de la última palabra, **1–1,5 s con un remate visual y el acorde final entero** (la copa se les cae y levantan los brazos):
+     nunca cortar pegado a la última sílaba.
 - La voz nunca describe lo que ya se ve.
 - Cada frase lleva:
   - `lugar`, `hora`, `clima`;
@@ -399,6 +403,25 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
       mismo, escriben el mismo archivo.
     - **Efectos de sonido muy cortos:** probarlos sueltos con `oidos/parece.py`. Un timbre cortado en seco suena a «fallo», una risa puede
       empezar por la aspiración y un sollozo de medio segundo sonaba a risa de bruja: elegir el trozo con `desde` y dejar cola en `sale`.
+23. **Escenas que comparten tiempos con el decorado (final del sumo v2, 24-12-2026):**
+    - **Una sola línea de tiempo:** `src/videos/sumo/final.ts` tiene los cuadros clave (`FIN`) y las curvas (vuelos, caída de la copa).
+      La leen las tomas, los decorados y la música (`banda_sumo.py`), así que mover un golpe lo mueve en los tres sitios a la vez.
+    - **Dos personajes que levantan algo pesado:** acción `alzar` y `manos: [{f, l, r}]` en el actor (puntos del MUNDO, cuadro a cuadro):
+      las manos no se separan del objeto aunque se tambalee. Con ángulos de brazo la copa flotaba por encima de ellos.
+    - **Montón de gente tumbada:** las tarjetas de los tumbados miran todas a la cámara desde el centro del cuerpo (`encara`, automático);
+      antes el brazo de uno salía cortado en recto por el de al lado.
+    - **Celebrar desde el suelo:** acción `sentado_viva`. Las estrellas de mareo ya siguen la cabeza de quien está sentado.
+    - **Que la cámara se balancee con ellos** cuando algo pesa: llaves de cámara calculadas con la misma curva que el objeto.
+    - **Luces que se apagan por filas:** tres escalones a 7 cuadros uno de otro, cada uno con su «clac»; de golpe parecía un fallo.
+    - **Caerse de culo no es cambiar de postura:** de pie a sentado en un cuadro se ve como un salto del vídeo. La caída lleva su curva
+      (`culazo` en `sumo/tomas.ts`: 4 cuadros en el aire con las piernas abiertas y 4 bajando), y la cara de dolor llega al tocar el suelo.
+    - **Tumbados en el suelo, a su altura justa:** cuatro centímetros de más hacia abajo y el suelo corta la mano y los dedos del pie en
+      línea recta. Lo mismo con el polvo junto a una pared: si la nube la cruza, sale cortada en vertical; que nazca delante de ella.
+      Solo se ve recortando el cuadro a tamaño real por abajo.
+    - **Añadir frases al final con la misma voz:** `herramientas/anadir_voz.py` prepara las tomas, las compara con las de antes (tono y
+      volumen) y las pega con sus tiempos por palabra (`cierre.json` guarda qué toma va en cada frase).
+    - **Nunca dos `juntar.py` escribiendo el mismo fichero:** el vídeo sale roto («Invalid NAL unit size»). Unir en una carpeta nueva,
+      contar los cuadros y solo entonces ponerlo en su sitio.
 
 ## 5. Render (unas 2–3 h con desenfoque de movimiento)
 Renderizar desde una copia congelada para poder seguir editando `src/` mientras tanto:

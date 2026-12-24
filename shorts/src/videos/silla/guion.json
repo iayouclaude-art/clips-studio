@@ -1,0 +1,134 @@
+{
+ "titulo": "The King's Chair Nobody Could Escape",
+ "personajes": [],
+ "frases": [
+  {
+   "texto": "If a king ever offers you this chair… run!",
+   "beat": "gancho"
+  },
+  {
+   "texto": "It grabs you, it soaks your pants, and then… it farts!",
+   "beat": "gancho"
+  },
+  {
+   "texto": "Denmark.",
+   "beat": "lugar"
+  },
+  {
+   "texto": "It's the sixteen seventies, and you're a guest at the royal castle.",
+   "beat": "lugar"
+  },
+  {
+   "texto": "The king smiles. Please, have a seat!",
+   "beat": "escalada"
+  },
+  {
+   "texto": "You sit down, and…",
+   "beat": "escalada",
+   "pausa": 0.55
+  },
+  {
+   "texto": "Everybody heard that!",
+   "beat": "escalada"
+  },
+  {
+   "texto": "You try to get up, but two metal arms snap shut!",
+   "beat": "escalada"
+  },
+  {
+   "texto": "Then you hear running water… and it's running down your legs!",
+   "beat": "escalada"
+  },
+  {
+   "texto": "The whole court cries laughing, and you laugh too. He's the king!",
+   "beat": "momento"
+  },
+  {
+   "texto": "So how does it work?",
+   "beat": "giro"
+  },
+  {
+   "texto": "There's a water tank in the back, pipes in the arms, and a bellows under the seat!",
+   "beat": "giro"
+  },
+  {
+   "texto": "Basically, a whoopee cushion with handcuffs and a water gun!",
+   "beat": "giro"
+  },
+  {
+   "texto": "In Austria, the chair won't let go until you finish a giant glass of wine!",
+   "beat": "escalada"
+  },
+  {
+   "texto": "Finally, the king sets you free. You stand up, with the last of your dignity, and…",
+   "beat": "desenlace",
+   "pausa": 0.55
+  },
+  {
+   "texto": "Yep. It farts twice!",
+   "beat": "desenlace"
+  },
+  {
+   "texto": "So who fell for it? Historians still haven't found one victim who admits it!",
+   "beat": "remate"
+  },
+  {
+   "texto": "The chair's still in a castle today. Go ahead… have a seat!",
+   "beat": "remate"
+  }
+ ],
+ "fuentes": [
+  {
+   "dato": "Silla trampa («wetting trap chair») del castillo de Rosenborg, Copenhague: atrapa a quien se sienta, le moja los pantalones y suena como un pedo; única conocida con los tres mecanismos juntos",
+   "url": [
+    "https://kongernessamling.dk/en/rosenborg/denmarks-oldest-whoopee-cushion",
+    "https://uniavisen.dk/en/soaked-and-humiliated-the-danish-courts-cruelest-joke-revealed/",
+    "https://pure.kb.dk/da/publications/wet-trousers-entrapment-and-good-sports-the-wetting-trap-chair-at/"
+   ]
+  },
+  {
+   "dato": "Aparece por primera vez en el inventario de la Cámara de Arte real en 1673 (corte de Cristián V, rey de 1670 a 1699)",
+   "url": [
+    "https://kongernessamling.dk/en/rosenborg/denmarks-oldest-whoopee-cushion",
+    "https://www.ku.dk/ikk/om-instituttet/nyheder/drilleri-og-magt-ved-christian-5s-hof",
+    "https://uniavisen.dk/en/soaked-and-humiliated-the-danish-courts-cruelest-joke-revealed/"
+   ]
+  },
+  {
+   "dato": "Mecanismo: dos barras escondidas en los reposabrazos, depósito de agua detrás del respaldo, tubos y un fuelle en el asiento",
+   "url": [
+    "https://uniavisen.dk/en/soaked-and-humiliated-the-danish-courts-cruelest-joke-revealed/",
+    "https://kongernessamling.dk/en/rosenborg/conservation-in-focus"
+   ]
+  },
+  {
+   "dato": "Suena dos veces: al sentarse (descripción de 1775) y al levantarse cuando te sueltan (página de conservación del museo)",
+   "url": [
+    "https://kongernessamling.dk/en/rosenborg/conservation-in-focus",
+    "https://www.tandfonline.com/doi/full/10.1080/14629712.2025.2467604"
+   ]
+  },
+  {
+   "dato": "Ambras (Innsbruck, Austria): unas cadenas ocultas sujetaban al invitado hasta que se bebía entera la copa de bienvenida; luego firmaba en un libro que se conserva",
+   "url": [
+    "https://www.schlossambras-innsbruck.at/en/discovering-the-castle/sites-in-the-castle/the-castle-grounds/bacchus-grotto",
+    "https://www.lonelyplanet.com/points-of-interest/schloss-ambras/1081831",
+    "https://lex.dk/Ambras"
+   ]
+  },
+  {
+   "dato": "No se ha encontrado ningún escrito que cuente cómo se usó ni quién se sentó en ella",
+   "url": [
+    "https://uniavisen.dk/en/soaked-and-humiliated-the-danish-courts-cruelest-joke-revealed/",
+    "https://pure.kb.dk/da/publications/wet-trousers-entrapment-and-good-sports-the-wetting-trap-chair-at/"
+   ]
+  },
+  {
+   "dato": "La silla sigue en el castillo de Rosenborg (sala de las regalías, desde la primavera de 2025)",
+   "url": [
+    "https://kongernessamling.dk/en/rosenborg/denmarks-oldest-whoopee-cushion",
+    "https://uniavisen.dk/en/soaked-and-humiliated-the-danish-courts-cruelest-joke-revealed/"
+   ]
+  }
+ ]
+}

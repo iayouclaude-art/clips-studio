@@ -887,5 +887,17 @@
   "segundos": 4.15,
   "web": "https://freesound.org/s/213261/",
   "nota": "nota sol (G4) afinada con Praat a partir de cantante_nota, vibrato de ópera"
+ },
+ "olla": {
+  "id": 134816,
+  "titulo": "pan 1.wav",
+  "segundos": 0.59,
+  "web": "https://freesound.org/s/134816/"
+ },
+ "compuerta": {
+  "id": 209772,
+  "titulo": "Metal Boom",
+  "segundos": 1.47,
+  "web": "https://freesound.org/s/209772/"
  }
 }

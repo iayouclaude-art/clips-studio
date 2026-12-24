@@ -76,6 +76,8 @@ Cada día se hace la primera historia **pendiente**.
    34 tomas en 45 s y una luz distinta por escena. Lugares nuevos: estadio con miles de personas, calle del torneo con desfile, baño
    de madera, aula de los matemáticos, vestuario, clase del cole, rueda de prensa, comisaría, el móvil del mensaje. Personajes nuevos:
    luchadores de sumo (`src/motor/skill/sumo.ts`), árbitro, jueces, los dos cerebritos, jefazos y policía.
+   **v2 (24-12-2026)**, porque el usuario la vio sin terminar («no esta completo creo»): final nuevo de 9 s con la misma voz (14 créditos
+   de vidIQ): los echan del estadio, se cancela el torneo y los cerebritos ganan una copa que pesa demasiado.
 15. This Christmas Tree Was a Military Trap (Colombia, Operación Navidad, 2010–2013). Carpeta `src/videos/arbol/`. Hecho el 23-12-2026
    (`entregas/arbol/`), para subir el jueves 24-12 (Nochebuena) a las 18:00. Voz hecha con vidIQ (14 créditos). 48 planos en 46 s con
    las tomas escritas a mano. Lugares nuevos esculpidos (`src/motor/mundos/jungla.ts`, `jungla2.ts`, `herramientas/figuras_selva.py`):

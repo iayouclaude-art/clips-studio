@@ -30,7 +30,7 @@ const expulsado = (i: number, id: string, lado: 1 | -1, cara: ActorToma['expr'])
     const [x, y, z] = vuelo(e, y1 - 0.383);
     const u = f - t;
     // en el aire no lleva sombra de contacto (alza >= 0.5); el de abajo del todo sí
-    const alza = i === 0 ? -0.3 : 1;
+    const alza = i === 0 ? -0.262 : 1; // −0,3 lo hundía 4 cm: la mano y los dedos del pie salían cortados en recto
     ruta.push({ f, x: x + (e >= 1 ? 0.10 * ((i * 7) % 3 - 1) : 0), z: z + 0.035 * i, alzado: i === 0 ? 0 : y - alza - (e >= 1 ? hunde(f, i) : 0), recto: true });
     llaves.push({ f, curva: 'recta', alza, vuela: e < 1 ? 1 : 0.35 + 0.65 * Math.exp(-u / 5), giro: lado * (88 + 360 * (1 - e)) + (u > 0 ? 5 * Math.exp(-u / 5) * Math.sin(u * 1.1) : 0) });
   }
@@ -47,6 +47,8 @@ const volador = (id: string, t: number, d: number, lado: 1 | -1, alto: number): 
   }
   return act(id, 0.3, -23.6, 'quieto', lado > 0 ? 'shock' : 'shout', 0, { desde: t, hasta: t + d, ruta, sumo: { llaves } });
 };
+/** un brinco hacia atrás y al suelo: a mitad del brinco ya van sentados en el aire (0,5 más bajos que de pie) y caen de culo en el cuadro 8 */
+const culazo = (k: number) => k < 4 ? 0.26 * Math.sin((k / 8) * Math.PI) : 0.76 * (1 - Math.min(1, (k - 4) / 4) ** 1.6);
 /** los cerebritos van debajo de la copa, con las manos en el canto de su base; cuando se les escurre, salen hacia fuera y acaban
  *  sentados uno a cada lado */
 const conCopa = (s: 1 | -1, a: number, b: number): Pick<ActorToma, 'ruta' | 'manos'> => {
@@ -56,7 +58,7 @@ const conCopa = (s: 1 | -1, a: number, b: number): Pick<ActorToma, 'ruta' | 'man
       const u = Math.max(0, Math.min(1, (f - FIN.cae) / 8));
       const q = u * (2 - u);
       const x0 = s * 0.46 + copaEn(Math.min(f, FIN.cae)).x;
-      return { f, x: x0 + (s * 0.94 - x0) * q, z: 0.1 + 0.62 * q, alzado: f <= FIN.cae ? salto(f) : 0.26 * Math.sin(u * Math.PI), recto: true };
+      return { f, x: x0 + (s * 0.94 - x0) * q, z: 0.1 + 0.62 * q, alzado: f <= FIN.cae ? salto(f) : culazo(f - FIN.cae), recto: true };
     }),
     manos: F.map((f) => {
       const [fuera, dentro] = [cantoCopa(f, s * 0.36, 0.1), cantoCopa(f, s * 0.12, 0.1)];
@@ -510,8 +512,8 @@ export const TOMAS: Toma[] = [
     c(FIN.echados + 26, [1.65, 1.5, -4.5], [-0.34, 2.3, -13], 46),
     c(FIN.vacio - 1, [1.45, 2.2, -3.4], [-0.4, 2.85, -13], 46),
   ], { hora: 'atardecer', dof: { cInf: 7 }, golpes: CAIDAS.slice(1), efectos: [
-      { tipo: 'nube', f: CAIDAS[1], pos: [-1.9, 0.05, -12.8], tam: 1.0, vel: [-1.4, 0, 0.3], sem: 1 }, { tipo: 'nube', f: CAIDAS[1], pos: [0.3, 0.05, -12.8], tam: 1.0, vel: [1.4, 0, 0.3], sem: 2 },
-      { tipo: 'nube', f: CAIDAS[3], pos: [-1.9, 0.05, -12.8], tam: 1.1, vel: [-1.6, 0, 0.3], sem: 5 }, { tipo: 'nube', f: CAIDAS[3], pos: [0.3, 0.05, -12.8], tam: 1.1, vel: [1.6, 0, 0.3], sem: 6 },
+      { tipo: 'nube', f: CAIDAS[1], pos: [-1.88, 0.04, -12.45], tam: 0.72, vel: [-0.1, 0, 0.9], sem: 1 }, { tipo: 'nube', f: CAIDAS[1], pos: [0.3, 0.05, -12.8], tam: 1.0, vel: [1.4, 0, 0.3], sem: 2 },
+      { tipo: 'nube', f: CAIDAS[3], pos: [-1.86, 0.042, -12.45], tam: 0.76, vel: [-0.1, 0, 0.9], sem: 5 }, { tipo: 'nube', f: CAIDAS[3], pos: [0.3, 0.05, -12.8], tam: 1.1, vel: [1.6, 0, 0.3], sem: 6 },
     ], beat: 'desenlace' }),
   // ------------------------------------------------------------------ S23 · el torneo entero, cancelado: el estadio vacío y el cartel que cae
   toma('S23', FIN.vacio, FIN.ganan, 'estadio', 6, 'A whole tournament, canceled!', [
@@ -540,12 +542,12 @@ export const TOMAS: Toma[] = [
     ...[0, 5, 10, 15, FIN.general - 1 - FIN.pesa].map((k) => {
       const x = copaEn(FIN.pesa + k).x * 0.85;
       const e = k / (FIN.general - 1 - FIN.pesa);
-      return c(FIN.pesa + k, [x + 0.22 - 0.3 * e, 1.35 + 0.05 * e, 3.95 - 0.35 * e], [x, 1.74 - 0.04 * e, 0], 44);
+      return c(FIN.pesa + k, [x + 0.22 - 0.3 * e, 1.3 + 0.05 * e, 4.05 - 0.3 * e], [x, 2.02 - 0.04 * e, 0], 44);
     }),
   ], { beat: 'remate' }),
   toma('S25b', FIN.general, FIN.fin, 'estadio', 7, 'nobody lost on purpose!', [
-    act('alto', -0.46, 0.1, 'alzar', 'agony', 0, { paso: 1.7, ...conCopa(-1, FIN.general, FIN.fin), cambios: [{ f: FIN.cae - 6, expr: 'scared' }, { f: FIN.cae, expr: 'shock', accion: 'asustarse' }, { f: FIN.cae + 8, expr: 'pained', accion: 'sentado' }, { f: COPA_SUELO, expr: 'shock' }, { f: COPA_SUELO + 7, expr: 'dazed' }, { f: FIN.viva, expr: 'laugh', accion: 'sentado_viva' }] }),
-    act('bajo', 0.46, 0.1, 'alzar', 'shout', 0, { paso: 1.7, ...conCopa(1, FIN.general, FIN.fin), cambios: [{ f: FIN.cae - 8, expr: 'agony' }, { f: FIN.cae, expr: 'shock', accion: 'asustarse' }, { f: FIN.cae + 8, expr: 'pained', accion: 'sentado' }, { f: COPA_SUELO, expr: 'shock' }, { f: COPA_SUELO + 10, expr: 'dazed' }, { f: FIN.viva + 2, expr: 'laugh', accion: 'sentado_viva' }] }),
+    act('alto', -0.46, 0.1, 'alzar', 'agony', 0, { paso: 1.7, ...conCopa(-1, FIN.general, FIN.fin), cambios: [{ f: FIN.cae - 6, expr: 'scared' }, { f: FIN.cae, expr: 'shock', accion: 'asustarse' }, { f: FIN.cae + 4, accion: 'sentado' }, { f: FIN.cae + 8, expr: 'pained' }, { f: COPA_SUELO, expr: 'shock' }, { f: COPA_SUELO + 7, expr: 'dazed' }, { f: FIN.viva, expr: 'laugh', accion: 'sentado_viva' }] }),
+    act('bajo', 0.46, 0.1, 'alzar', 'shout', 0, { paso: 1.7, ...conCopa(1, FIN.general, FIN.fin), cambios: [{ f: FIN.cae - 8, expr: 'agony' }, { f: FIN.cae, expr: 'shock', accion: 'asustarse' }, { f: FIN.cae + 4, accion: 'sentado' }, { f: FIN.cae + 8, expr: 'pained' }, { f: COPA_SUELO, expr: 'shock' }, { f: COPA_SUELO + 10, expr: 'dazed' }, { f: FIN.viva + 2, expr: 'laugh', accion: 'sentado_viva' }] }),
   ], [
     c(FIN.general, [0.6, 0.9, 6.6], [0, 1.95, 0], 47),
     c(FIN.cae - 1, [0.3, 0.95, 7.0], [0, 1.95, 0], 47),

@@ -96,6 +96,26 @@
   {
    "texto": "Will do! I'll put up a little resistance, to make it look good!",
    "beat": "remate"
+  },
+  {
+   "texto": "Busted!",
+   "beat": "desenlace"
+  },
+  {
+   "texto": "Over twenty wrestlers kicked out!",
+   "beat": "desenlace"
+  },
+  {
+   "texto": "A whole tournament, canceled!",
+   "beat": "desenlace"
+  },
+  {
+   "texto": "So the nerds win…",
+   "beat": "cierre"
+  },
+  {
+   "texto": "and this time, nobody lost on purpose!",
+   "beat": "cierre"
   }
  ],
  "fuentes": [
@@ -160,6 +180,14 @@
    "url": [
     "https://www.espn.co.uk/olympics/news/story?id=6094670",
     "https://en.wikipedia.org/wiki/Match-fixing_in_professional_sumo"
+   ]
+  },
+  {
+   "dato": "1 y 11 de abril de 2011: más de veinte luchadores obligados a dejar el sumo (y varios maestros castigados) por amañar combates; en febrero se suspendió el torneo de marzo en Osaka",
+   "url": [
+    "https://www.japantimes.co.jp/news/2011/04/02/national/slew-of-wrestlers-forced-out-of-sumo/",
+    "https://www.japantimes.co.jp/sports/2011/04/12/sumo/two-more-wrestlers-forced-to-quit-sumo",
+    "https://www.japantimes.co.jp/news/2011/02/06/national/sumo-in-crisis-as-jsa-axes-spring-tourney/"
    ]
   }
  ]

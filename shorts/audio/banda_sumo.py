@@ -659,36 +659,32 @@ efecto('silbido_aire2', F(1341) - .15, -16)
 efecto('esfuerzo_hombre', F(1342), -12, 0, -1)
 # ---- el final
 u = F(X['foco'])
-efecto('interruptor_gordo', u - .01, -5, 0, -4, eco=.6)
+efecto('interruptor_gordo', u - .07, -5, 0, -4, desde=.9, dura=.7, sale=.4, eco=.6)  # el «clac» está al segundo justo de la grabación
 efecto('portazo_grave', u, -11, 0, -2)
 efecto('sorpresa_grupo', u + .1, -12, 0, dura=.7, sale=.3)
-efecto('sirena', u + .1, -21, .3, dura=.85, sale=.35)
+efecto('sirena', u + .05, -19, .3, desde=.1, dura=.95, sale=.35)
 # los echan: silbido por el aire, batacazo encima del anterior y un quejido
 efecto('portazo', F(X['echados']) - .03, -13, .3)
 for k, f in enumerate(CAEN):
     efecto('silbido_aire2' if k % 2 else 'silbido_aire', F(f) - .3, -17, .35 - .15 * k, 2 * k, graves=130)
     efecto('cuerpo_cae' if k % 2 else 'cuerpo_cae2', F(f), -7, -.15, 1.5 * k, agudos=3000)
     efecto('choque_cuerpos', F(f), -10, -.15, 1.5 * k, dura=.3, sale=.15)
-    efecto(('esfuerzo_hombre', 'ay_hombre')[k % 2], F(f) + .03, -15, -.2, (-3, 0, 1, 3)[k], dura=.4, sale=.15)
-efecto('grito_hombre', F(X['echados'] + 8), -20, .6, 1, dura=.6, sale=.3)
+    efecto(('esfuerzo_hombre', 'ay_hombre')[k % 2], F(f) + .03, -15, -.2, (-3, 0, 1, 3)[k], sale=.15)
 efecto('silbido_aire2', F(HATILLO) - .32, -16, .2, 4)
 efecto('cojin_1', F(HATILLO), -7, -.1, -2)
-efecto('palos', F(HATILLO), -17, -.1, -2, dura=.12)
 efecto('risa_publico', F(X['echados'] + 20), -19, -.5, desde=.2, dura=1.1, sale=.5)
 # el estadio vacío: tres filas de focos que se apagan, cadenas y el cartelazo
 for k, n_ in ((7, -11), (14, -10), (21, -9)):
-    efecto('interruptor_gordo', F(X['vacio'] + k), n_, (-.4, .4, 0)[k // 7 - 1], -k / 7, eco=.8)
+    efecto('interruptor_gordo', F(X['vacio'] + k) - .07, n_, (-.4, .4, 0)[k // 7 - 1], -k / 7, desde=.9, dura=.55, sale=.35, eco=.8)
 u = F(X['cartel'])
 efecto('llaves', u - .3, -11, 0, -7, dura=.55, sale=.2)
 efecto('silbido_aire', u - .32, -15, graves=110)
-efecto('golpe_metal', u, -8, 0, -5, eco=.7)
-efecto('mazo_1', u, -6, 0, -3, eco=.6)
-efecto('portazo_grave', u, -8, 0, -3)
-efecto('sollozo', u + .5, -15, 0, 2, dura=.5, sale=.2)
+efecto('compuerta', u, -4, 0, 0, dura=1.1, sale=.5, eco=.7)
+efecto('golpe_metal', u, -10, 0, -5, eco=.6)
+efecto('mazo_1', u, -9, 0, -3, eco=.5)
 # campeones: la grada entera, la copa que pesa y la que se les cae
 u = F(X['ganan'])
-efecto('estadio_viva', u - .05, -13, 0, desde=.3, dura=2.7, sale=.8)
-efecto('viva_grupo', u + .02, -14, 0, dura=1.2, sale=.5)
+efecto('estadio_viva', u - .05, -11, 0, desde=.3, dura=3.0, sale=.9)
 efecto('campanillas', u + .05, -20, .2, dura=.8, sale=.4)
 for f, n_, h, p_ in ((X['pesa'] + 7, -14, -1, .3), (X['general'] - 2, -13, 1, -.3), (X['general'] + 13, -13, -2, .2)):
     efecto('esfuerzo_hombre', F(f), n_, p_, h, dura=.45, sale=.15)
@@ -699,13 +695,14 @@ efecto('ay_hombre', u + .03, -13, -.3, 2, dura=.4, sale=.15)
 efecto('cuerpo_cae2', u + F(8), -10, -.4, 2, agudos=2600)
 efecto('cuerpo_cae', u + F(8) + .02, -11, .4, 1, agudos=2600)
 u = F(SUELO)
-efecto('golpe_metal', u, -4, 0, -7, eco=.6)
-efecto('copas', u, -10, 0, -9, dura=.9, sale=.5, eco=.6)
+efecto('golpe_metal', u, -4, 0, -5, eco=.6)  # con la olla debajo suena a trofeo de metal; con copas sonaba a cristal roto
+efecto('olla', u, -4, 0, -7, eco=.6)
 efecto('portazo_grave', u, -6, 0, -2)
 efecto('grito_sorpresa_publico', u + .04, -13, 0, dura=.8, sale=.4)
 efecto('golpe_metal', u + F(6), -11, .1, -4, eco=.5)
-efecto('moneda_gira', u + F(7), -15, 0, -12, dura=.6, sale=.3)
-efecto('estadio_viva', F(X['viva']) - .1, -13, 0, desde=.5, dura=DUR - F(X['viva']) + .1, sale=.55)
+efecto('olla', u + F(6), -13, .1, -4, eco=.5)
+efecto('moneda_gira', u + F(8), -14, 0, -8, dura=.75, sale=.35)
+efecto('estadio_viva', F(X['viva']) - .3, -11, 0, desde=.2, dura=DUR - F(X['viva']) + .3, sale=.6)
 
 # ---- el sonido de cada sitio, muy bajo
 CAMA = {'estadio': ('estadio', 0), 'torneo': ('estadio', -4), 'mates': ('reloj', -12), 'sento': ('agua_1', -10), 'vestuario': ('murmullo_salon', -10), 'aula': ('ninos', -12),
