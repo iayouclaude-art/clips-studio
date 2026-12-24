@@ -30,13 +30,16 @@ export interface Gentio {
   cerca: THREE.Color;
   lejos: THREE.Color;
   mesh: THREE.InstancedMesh;
+  /** las sombras de contacto, y mover a uno (k = 0 lo esconde): marineros que dan vueltas al cabrestante */
+  sombra: THREE.InstancedMesh;
+  pon: (i: number, x: number, y: number, z: number, k?: number) => void;
 }
 
 const VS_DECL = `#include <common>
 attribute vec4 aDato; uniform float uT, uAnimo; uniform vec2 uGestos; varying float vLejos;`;
 
 /** `gestos[i]` = los dibujos de la persona i (el 0, en calma; todos con el mismo número de gestos) */
-export function gentio(R: THREE.Object3D, sitios: Sitio[], gente: { o: Outfit; gestos: FrontOpts[] }[], anim: ((t: number, cam: THREE.PerspectiveCamera) => void)[], semilla = 1): Gentio {
+export function gentio(R: THREE.Object3D, sitios: Sitio[], gente: { o: Outfit; gestos: FrontOpts[] }[], anim: ((t: number, cam: THREE.PerspectiveCamera) => void)[], semilla = 1, o: { ciclo?: number } = {}): Gentio {
   const P = gente.length;
   const N = gente[0].gestos.length;
   const filas = Math.ceil((P * N) / COLS);
@@ -76,8 +79,14 @@ export function gentio(R: THREE.Object3D, sitios: Sitio[], gente: { o: Outfit; g
     set animo(v) { Un.uAnimo.value = v; },
     get gestos(): [number, number] { return [Un.uGestos.value.x, Un.uGestos.value.y]; },
     set gestos(v) { Un.uGestos.value.set(...v); },
-    cerca, lejos, mesh: null as unknown as THREE.InstancedMesh,
+    cerca, lejos, mesh: null as unknown as THREE.InstancedMesh, sombra: null as unknown as THREE.InstancedMesh,
+    pon: (i, x, y, z, k = 1) => {
+      G.mesh.setMatrixAt(i, q.makeScale(k, k, k).setPosition(x, k ? y : -900, z));
+      G.sombra.setMatrixAt(i, q.makeScale(k, 1, k).setPosition(x, k ? y + 0.016 : -900, z));
+      G.mesh.instanceMatrix.needsUpdate = G.sombra.instanceMatrix.needsUpdate = true;
+    },
   };
+  const q = new THREE.Matrix4();
   const mat = new THREE.MeshBasicMaterial({ map: atlas, alphaTest: 0.4, alphaToCoverage: true, side: THREE.DoubleSide });
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, Un);
@@ -88,7 +97,7 @@ export function gentio(R: THREE.Object3D, sitios: Sitio[], gente: { o: Outfit; g
     float s1 = aDato.y;
     float paso = floor( uT * ( 1.3 + 1.2 * s1 ) + s1 * 17.0 );
     float azar = fract( sin( paso * 12.9898 + s1 * 78.233 ) * 43758.5453 );
-    float pose = s1 * 0.86 + 0.07 < uAnimo ? uGestos.x + floor( azar * ( uGestos.y - uGestos.x + 0.999 ) ) : 0.0;
+    float pose = ${o.ciclo ? `1.0 + mod( floor( uT * ${o.ciclo.toFixed(2)} + s1 * 97.0 ), ${N - 1}.0 )` : 's1 * 0.86 + 0.07 < uAnimo ? uGestos.x + floor( azar * ( uGestos.y - uGestos.x + 0.999 ) ) : 0.0'};
     float n = aDato.x * ${N}.0 + pose;
     vMapUv = vec2( ( mod( n, ${COLS}.0 ) + uv.x ) / ${COLS}.0, 1.0 - ( floor( n / ${COLS}.0 ) + 1.0 - uv.y ) / ${filas}.0 );
   }`)
@@ -102,7 +111,7 @@ export function gentio(R: THREE.Object3D, sitios: Sitio[], gente: { o: Outfit; g
     vec3 arriba = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz );
     vec3 lado = normalize( cross( arriba, normalize( - mvPosition.xyz ) ) );
     float giro = ( 0.05 + 0.05 * s1 ) * on * sin( uT * ( 2.2 + 2.0 * s1 ) + s1 * 20.0 );
-    vec2 q = vec2( position.x + giro * position.y, position.y ) * aDato.z;
+    vec2 q = vec2( position.x + giro * position.y, position.y ) * aDato.z * instanceMatrix[ 0 ][ 0 ];
     mvPosition.xyz += lado * q.x + arriba * ( q.y + bote );
     vLejos = aDato.w;
   }
@@ -111,9 +120,8 @@ export function gentio(R: THREE.Object3D, sitios: Sitio[], gente: { o: Outfit; g
       .replace('#include <common>', '#include <common>\nuniform vec3 uCerca, uLejos; varying float vLejos;')
       .replace('#include <opaque_fragment>', 'outgoingLight *= mix( uCerca, uLejos, vLejos );\n#include <opaque_fragment>');
   };
-  mat.customProgramCacheKey = () => `gentio${N}_${filas}`;
+  mat.customProgramCacheKey = () => `gentio${N}_${filas}_${o.ciclo ?? 0}`;
   const m = new THREE.InstancedMesh(geo, mat, sitios.length);
-  const q = new THREE.Matrix4();
   sitios.forEach((s, i) => m.setMatrixAt(i, q.makeTranslation(s.x, s.y ?? 0, s.z)));
   m.frustumCulled = false;
   m.layers.set(NOINK);
@@ -126,6 +134,7 @@ export function gentio(R: THREE.Object3D, sitios: Sitio[], gente: { o: Outfit; g
   s.layers.set(NOINK);
   s.renderOrder = 1;
   R.add(s);
+  G.sombra = s;
   anim.push((t) => (Un.uT.value = t));
   return G;
 }

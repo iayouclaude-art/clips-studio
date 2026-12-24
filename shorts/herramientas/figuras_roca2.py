@@ -572,7 +572,7 @@ def motonr(p):
     P = Pieza(x.shape)
     c = 0.92
     q = np.maximum(elip(p, (0, c, 0), (0.36, 0.42, 0.60)), np.abs(z) - 0.25)
-    P.mas(q + 0.005 * np.sin(y * 60 + 2 * np.sin(x * 9)), MADM, 0.01)
+    P.mas(q + 0.0022 * np.sin(y * 74 + 3 * np.sin(x * 7)), MADM, 0.01)
     for zz in (-0.135, 0.0, 0.135):
         P.menos(np.maximum(np.abs(z - zz) - 0.042, elip(p, (0, c, 0), (0.60, 0.36, 0.60))), 0.008, NOGAL2)
         P.mas(np.maximum(np.hypot(x, y - c) - 0.285 - 0.02 * ss(0.012, 0.03, np.abs(z - zz)), np.abs(z - zz) - 0.034), LATON)
@@ -592,7 +592,7 @@ def motonrr(p):
     x, y, z = p
     P = Pieza(x.shape)
     q = np.maximum(elip(p, (0, 0, 0), (0.34, 0.40, 0.60)), np.abs(z) - 0.25)
-    P.mas(q + 0.005 * np.sin(y * 60 + 2 * np.sin(x * 9)), MADM, 0.01)
+    P.mas(q + 0.0022 * np.sin(y * 74 + 3 * np.sin(x * 7)), MADM, 0.01)
     for zz in (-0.135, 0.0, 0.135):
         P.menos(np.maximum(np.abs(z - zz) - 0.042, elip(p, (0, 0, 0), (0.60, 0.34, 0.60))), 0.008, NOGAL2)
         P.mas(np.maximum(np.hypot(x, y) - 0.270 - 0.02 * ss(0.012, 0.03, np.abs(z - zz)), np.abs(z - zz) - 0.034), LATON)
@@ -625,19 +625,41 @@ def plumar(p):
     xc = 0.16 * y ** 2
     P.mas(np.maximum(np.hypot(x - xc, z) - 0.013 - 0.004 * (1 - y), np.abs(y - 0.5) - 0.48), CREMA)
     P.mas(cap(p, (0, 0.0, 0), (0.004, 0.10, 0), 0.004, 0.018), NOCHE)
-    an = 0.135 * ss(0.24, 0.42, y) * (1 - 0.72 * ss(0.72, 1.0, y))
+    an = 0.135 * ss(0.24, 0.42, y) * np.maximum(1 - ss(0.66, 1.02, y), 0) ** 0.7
     corte = 0.030 * np.maximum(0, 1 - np.abs(y - 0.55) / 0.030) + 0.040 * np.maximum(0, 1 - np.abs(y - 0.78) / 0.026)
     u = x - xc
     ho = np.where(u > 0, u / 1.0, -u / 0.62)
     P.mas(np.maximum(np.maximum(ho - an + corte + 0.006 * np.sin(y * 90 - ho * 60), np.abs(z + 0.10 * u * u) - 0.010 - 0.004 * np.sin(y * 70 - ho * 90)), np.maximum(0.24 - y, y - 1.0)) * 0.6, BLANCO, 0.004)
-    P.m = np.where((P.m == BLANCO) & (y > 0.86), AZUL, P.m).astype(np.int8)
     return P
 
 
-FIG = {'palor': palor, 'lazor': lazor, 'motonr': motonr, 'motonrr': motonrr, 'palancar': palancar, 'plumar': plumar,
+def coronar(p):
+    """moneda de oro con una corona en relieve por las dos caras: 1 m de diámetro (se encoge en la escena)"""
+    x, y, z = p
+    P = Pieza(x.shape)
+    r, a = np.hypot(x, y), np.arctan2(y, x)
+    w = np.abs(z)
+    P.mas(np.maximum(r - 0.5 - 0.004 * np.cos(a * 90), w - 0.050), ORO)
+    P.mas(np.maximum(np.abs(r - 0.465) - 0.030, w - 0.070), ORO, 0.012)
+    b = (a / TAU * 44) % 1 - 0.5  # cuentas del borde
+    P.mas(np.hypot(np.hypot((r - 0.405), b * TAU * 0.405 / 44), w - 0.050) - 0.017, ORO, 0.006)
+    # la corona: banda, cinco puntas con bolas y arcos
+    P.mas(np.maximum(cajar((x, y + 0.15, 0 * z), (0, 0, 0), (0.215, 0.050, 1), 0.012), w - 0.078), ORO, 0.012)
+    for k in range(5):
+        cx = -0.19 + 0.095 * k
+        h = 0.13 + 0.05 * (k % 2 == 0) + 0.03 * (k == 2)
+        P.mas(np.maximum(np.maximum(np.abs(x - cx * (1 + 0.25 * (y + 0.1) / 0.2)) - 0.052 * (1 - (y + 0.10) / h), -0.11 - y), w - 0.074), ORO, 0.010)
+        P.mas(np.hypot(np.hypot(x - cx * (1 + 0.25 * h / 0.2), y - h + 0.085), w - 0.058) - 0.030, ORO, 0.008)
+    for k in range(4):
+        P.mas(np.hypot(np.hypot(x + 0.15 - 0.10 * k, y + 0.15), w - 0.076) - 0.020, ROJO if k % 2 else AZUL, 0.002)
+    return P
+
+
+FIG = {'coronar': coronar, 'palor': palor, 'lazor': lazor, 'motonr': motonr, 'motonrr': motonrr, 'palancar': palancar, 'plumar': plumar,
        'peldanor': peldanor, 'cofrer': cofrer, 'candador': candador, 'arcor': arcor, 'cubiertar': cubiertar, 'bordar': bordar, 'timonr': timonr, 'canonr': canonr, 'mastilr': mastilr,
        'muroalm': muroalm, 'mesaalm': mesaalm, 'barquitor': barquitor, 'globor': globor, 'muropub': muropub, 'barrar': barrar, 'chimeneap': chimeneap}
 PARTES = {
+    'coronar': {'esc': 1.0, 'cajas': [((-0.52, -0.52, -0.10), (0.52, 0.52, 0.10), 1.1, 5000)]},
     'palor': {'esc': 3.0, 'cajas': [((-0.46, -0.06, -0.40), (0.46, 12.04, 0.40), 2.2, 26000)]},
     'lazor': {'esc': 1.2, 'cajas': [((-0.52, -1.02, -0.52), (0.52, 0.52, 0.52), 1.2, 20000)]},
     'motonr': {'esc': 1.2, 'cajas': [((-0.44, -0.32, -0.42), (0.44, 1.42, 0.42), 1.2, 30000)]},
@@ -661,7 +683,7 @@ PARTES = {
     'barrar': {'esc': 1.2, 'cajas': [((-1.46, -0.02, -0.36), (1.46, 1.78, 0.50), 1.0, 60000)]},
     'chimeneap': {'esc': 1.4, 'cajas': [((-1.30, -0.03, -0.36), (1.30, 2.64, 0.66), 1.4, 60000)]},
 }
-TEXTURA = {'palor': 130, 'lazor': 520, 'motonr': 520, 'motonrr': 520, 'palancar': 300, 'plumar': 900, 'peldanor': 300, 'cofrer': 700, 'candador': 700, 'arcor': 500, 'bordar': 420, 'timonr': 520, 'canonr': 480, 'mastilr': 300, 'mesaalm': 440, 'barquitor': 900, 'globor': 600, 'barrar': 420, 'chimeneap': 400}
+TEXTURA = {'coronar': 260, 'palor': 130, 'lazor': 520, 'motonr': 520, 'motonrr': 520, 'palancar': 300, 'plumar': 900, 'peldanor': 300, 'cofrer': 700, 'candador': 700, 'arcor': 500, 'bordar': 420, 'timonr': 520, 'canonr': 480, 'mastilr': 300, 'mesaalm': 440, 'barquitor': 900, 'globor': 600, 'barrar': 420, 'chimeneap': 400}
 PLANAS = {
     'cubiertar': (((0, 0, -0.03), (3.0, 3.0, 0.07)), 0.0030),
     'muroalm': (((0, 0, -0.03), (3.2, 4.62, 0.32)), 0.0032),
