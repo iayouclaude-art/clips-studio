@@ -23,6 +23,7 @@ import { jungla } from './jungla';
 import { agencia, guerra, hogar, rio, salida, selvaire } from './jungla2';
 import { castillorey, gruta, museosilla, rayosx, salonrey } from './silla';
 import { treen } from './roca';
+import { almirantazgo, barco, callepueblo, pubtreen } from './roca2';
 import { aula, comisaria, mates, movil, prensa, sento, vestuario } from './japon_dentro';
 import { cobbleHD, grassHD, rep, stoneHD } from '../skill/paint';
 import {
@@ -536,7 +537,7 @@ function castillo(M: Mundo, v: number, noche: boolean) {
 }
 
 /** interiores del vídeo de Mozart (londres.ts) */
-const INGLES: Lugar[] = ['tubo', 'vestibulo', 'despacho', 'escalera', 'viena', 'fiesta', 'estadio', 'sento', 'mates', 'vestuario', 'aula', 'prensa', 'comisaria', 'movil', 'guerra', 'agencia', 'salonrey', 'rayosx', 'gruta', 'museosilla']; // y los del sumo y del árbol de la selva
+const INGLES: Lugar[] = ['tubo', 'vestibulo', 'despacho', 'escalera', 'viena', 'fiesta', 'estadio', 'sento', 'mates', 'vestuario', 'aula', 'prensa', 'comisaria', 'movil', 'guerra', 'agencia', 'salonrey', 'rayosx', 'gruta', 'museosilla', 'almirantazgo', 'pubtreen']; // y los del sumo y del árbol de la selva
 /** Construye un lugar (una vez por lugar, variante y si es de noche: las ventanas encendidas cambian) */
 export function crearMundo(lugar: Lugar, variante: number, noche: boolean): Mundo {
   const interior = lugar === 'casa' || lugar === 'salon' || lugar === 'carcel' || lugar === 'sala' || lugar === 'turco' || lugar === 'ceca' || lugar === 'pizza' || lugar === 'hoy' || lugar === 'mapas' || lugar === 'museo' || lugar === 'buhardilla' || lugar === 'metro' || lugar === 'portal' || lugar === 'libreria' || lugar === 'corte' || lugar === 'taller' || INGLES.includes(lugar);
@@ -729,6 +730,18 @@ export function crearMundo(lugar: Lugar, variante: number, noche: boolean): Mund
     case 'treen':
       treen(M, variante);
       break;
+    case 'barco':
+      barco(M, variante);
+      break;
+    case 'callepueblo':
+      callepueblo(M);
+      break;
+    case 'almirantazgo':
+      almirantazgo(M);
+      break;
+    case 'pubtreen':
+      pubtreen(M);
+      break;
     case 'estacion':
       estacion(M, variante, noche);
       break;
@@ -808,6 +821,10 @@ export const LUGARES: { id: Lugar; nombre: string }[] = [
   { id: 'gruta', nombre: 'Gruta del vino con la silla de cadenas' },
   { id: 'museosilla', nombre: 'Museo con los retratos y la silla trampa' },
   { id: 'treen', nombre: 'Acantilado de Cornualles con la roca que se mueve (0 de turistas, 1 grúas y gentío, 2 hoy)' },
+  { id: 'barco', nombre: 'Cubierta de un barco de la marina inglesa (0 el libro, 1 el cañón de la broma)' },
+  { id: 'callepueblo', nombre: 'Calle de un pueblo de granito con una carta gigante' },
+  { id: 'almirantazgo', nombre: 'Despacho del almirante' },
+  { id: 'pubtreen', nombre: 'Pub inglés con la cuenta enmarcada' },
   { id: 'torneo', nombre: 'Calle del torneo de sumo con el tablero de victorias (0 fiesta y desfile, 1 tormenta)' },
   { id: 'sento', nombre: 'Baño japonés con la tina y el monte Fuji' },
   { id: 'mates', nombre: 'Despacho de los economistas de noche (0 cuentas, 1 moneda, 2 pizarra)' },

@@ -8,7 +8,7 @@ from figuras_roca import (ARENA, CAL, CAL2, COLOR, FELD, GRAN, GRAN2, GRAN3, HIE
                           _bloque, _granito, _mamposteria, _polea, _soga)
 from figuras_selva import en_caja, ruido3  # noqa: F401
 from figuras_silla import CUERO, HIERRO, LATON, NOGAL, NOGAL2  # noqa: F401
-from figuras_tubo import (AMAR, AZUL, BLANCO, CREMA, CREMA2, CREMA3, HOJA, JUNTA, LUZ, NARANJA, NEGRO, NOCHE, ORO, ROBLE, ROBLE2, ROJO, ROSA, VERDE,  # noqa: F401
+from figuras_tubo import (AMAR, AZUL, BLANCO, CREMA, CREMA2, CREMA3, HOJA, JUNTA, LUZ, METAL, NARANJA, NEGRO, NOCHE, ORO, ROBLE, ROBLE2, ROJO, ROSA, VERDE,  # noqa: F401
                           VERDECL, VIDRIO, azar, losetas, rect, repetible, talla, texto)
 from figuras_wei import Relieve
 
@@ -661,26 +661,29 @@ def _alto_cabo(x):
 
 
 def _cabo():
-    r = np.random.default_rng(17)
+    r = np.random.default_rng(23)
     L = []
-    for j, (cz, dz) in enumerate(((0.62, 0.0), (-0.70, 0.30))):
+    for j, (cz, dz) in enumerate(((0.70, -0.35), (0.10, 0.0), (-0.80, 0.30))):
         x = -9.0
-        while x < 8.4:
-            w = r.uniform(0.85, 1.45)
+        while x < 8.6:
+            w = r.uniform(0.55, 1.75)
             cx = x + w / 2
-            H = float(_alto_cabo(cx)) + r.uniform(-0.55, 0.20) + dz
+            H = float(_alto_cabo(cx)) * (1.0 if j else r.uniform(0.35, 0.92)) + r.uniform(-0.45, 0.20) + dz
+            sale = r.uniform(-0.38, 0.42)
             y = -0.5
             while y < H:
-                a = min(r.uniform(0.7, 1.35), H - y + 0.12)
-                k = 1.0 - 0.10 * max(0.0, y / max(H, 0.5))
-                L.append((cx + r.uniform(-0.08, 0.08), y + a / 2, cz + r.uniform(-0.20, 0.20) - 0.22 * max(y, 0) / 4.7, w * 0.56 * k, a / 2 + 0.05, 0.86 * r.uniform(0.85, 1.05), r.uniform(0, 6), y + a >= H - 0.02))
+                a = r.uniform(0.9, 2.6)
+                if H - y - a < 0.5:
+                    a = H - y + 0.1
+                k = 1.0 - 0.16 * max(0.0, y / max(H, 0.5))
+                L.append((cx + r.uniform(-0.06, 0.06), y + a / 2, cz + sale - 0.30 * max(y, 0) / 4.7 + r.uniform(-0.10, 0.10), w * 0.57 * k, a / 2 + 0.06, 0.80 * r.uniform(0.85, 1.1), r.uniform(0, 6), y + a >= H - 0.02))
                 y += a
-            x += w * 0.94
+            x += w * 0.92
     # agujas sueltas en la punta y escollos al pie
-    for cx, cz, h, w in ((8.9, 0.1, 1.5, 0.95), (9.7, 0.3, 0.7, 0.8), (-6.4, 1.9, 0.5, 1.0), (-1.2, 2.0, 0.45, 0.9), (3.4, 1.9, 0.6, 1.0), (6.6, 1.7, 0.4, 0.8)):
+    for cx, cz, h, w in ((8.9, 0.1, 1.7, 0.85), (9.7, 0.3, 0.8, 0.75), (-6.4, 1.9, 0.5, 1.0), (-1.2, 2.1, 0.45, 0.9), (3.4, 2.0, 0.6, 1.0), (6.6, 1.8, 0.4, 0.8)):
         y = -0.5
         while y < h:
-            a = r.uniform(0.5, 0.75)
+            a = r.uniform(0.6, 1.1)
             L.append((cx, y + a / 2, cz, w * 0.52, a / 2 + 0.05, w * 0.5, r.uniform(0, 6), False))
             y += a
     return L
@@ -694,8 +697,8 @@ def cabor(p):
     x, y, z = p
     P = Pieza(x.shape)
     for i, (cx, cy, cz, bx, by, bz, s, _t) in enumerate(_CABO):
-        P.mas(_bloque(p, (cx, cy, cz), (bx, by, bz), 0.17, s, 0.05), GRAN if i % 3 else GRAN2, 0.04)
-    P.d = (P.d + 0.05 * ruido3(p, 1.9) + 0.018 * ruido3(p, 5.0, 1.0)).astype(F)
+        P.mas(_bloque(p, (cx, cy, cz), (bx, by, bz), 0.24, s, 0.10), (GRAN, GRAN, GRAN2, GRAN3)[i % 4], 0.10)
+    P.d = (P.d + 0.10 * ruido3(p, 1.1) + 0.04 * ruido3(p, 2.7, 1.0)).astype(F)
     _granito(P, p, 13.0, 1.0, 0.62, 0.0)
     P.m = np.where(y < 0.42 + 0.10 * np.sin(x * 2.3) * np.sin(z * 2.9), MICA, P.m).astype(np.int8)  # la marca de la marea
     # el prado: un manto que cuelga un poco por delante, con matas
@@ -713,7 +716,7 @@ def cabor(p):
     rep = np.zeros(x.shape, bool)
     for cx, cy, cz, bx, by, bz, s, _t in _CABO:
         rep |= (y > cy + by - 0.10) & (y < cy + by + 0.06) & (np.abs(x - cx) < bx) & (np.abs(z - cz) < bz + 0.1)
-    P.m = np.where(rep & (y > 0.9) & (ruido3(p, 0.8, 3.0) > 0.22) & ((P.m == GRAN) | (P.m == GRAN2) | (P.m == GRAN3)), HIERBA, P.m).astype(np.int8)
+    P.m = np.where(rep & (y > 0.9) & (ruido3(p, 0.8, 3.0) > 0.05) & ((P.m == GRAN) | (P.m == GRAN2) | (P.m == GRAN3)), HIERBA, P.m).astype(np.int8)
     # espuma alrededor
     es = smax(np.abs(y + 0.02) - 0.075, P.d - 0.30 - 0.16 * ruido3(p, 1.6, 5.0), 0.05)
     P.mas(es.astype(F), BLANCO, 0.0)
@@ -745,12 +748,95 @@ def ovejar(p):
     return P
 
 
-FIG = {'cabor': cabor, 'ovejar': ovejar, 'coronar': coronar, 'palor': palor, 'lazor': lazor, 'motonr': motonr, 'motonrr': motonrr, 'palancar': palancar, 'plumar': plumar,
+# ---------------------------------------------------------------- la gaviota que se ríe
+def gaviotar(p):
+    """gaviota de pie, riéndose con el pico abierto, mirando a +x; 0.62 de largo x 0.52 de alto"""
+    x, y, z = p
+    P = Pieza(x.shape)
+    # patas y pies palmeados
+    for a in (-1, 1):
+        P.mas(cap(p, (0.0, 0.20, a * 0.045), (0.012, 0.018, a * 0.055), 0.013, 0.012), NARANJA, 0.0)
+        P.mas(smax(elip(p, (0.040, 0.012, a * 0.058), (0.060, 0.016, 0.042)), -y - 0.002, 0.004), NARANJA, 0.004)
+    # cuerpo de huevo, pecho hinchado y cola
+    P.mas(smin(elip(p, (-0.01, 0.265, 0), (0.185, 0.112, 0.108)), elip(p, (0.095, 0.290, 0), (0.105, 0.108, 0.098)), 0.05), BLANCO, 0.0)
+    P.mas(smax(elip(p, (-0.235, 0.285, 0), (0.115, 0.028, 0.062)), -x - 0.335, 0.01), BLANCO, 0.03)
+    # cuello y cabeza
+    P.mas(cap(p, (0.125, 0.315, 0), (0.155, 0.430, 0), 0.075, 0.060), BLANCO, 0.045)
+    P.mas(elip(p, (0.172, 0.462, 0), (0.078, 0.068, 0.066)), BLANCO, 0.02)
+    # alas plegadas: gris azulado, con las plumas marcadas y las puntas negras cruzadas detrás
+    for a in (-1, 1):
+        q = _gira(p, (-0.045, 0.300, a * 0.092), 0.10)
+        w = elip(q, (0, 0, 0), (0.200, 0.080, 0.036)) + 0.006 * np.abs(np.sin(q[0] * 34 + 9 * q[1])) * (q[0] < 0.08)
+        P.mas(w, METAL, 0.004)
+        for i in range(3):
+            P.mas(cap(p, (-0.170, 0.300 - 0.016 * i, a * (0.080 - 0.006 * i)), (-0.345 + 0.030 * i, 0.302 - 0.026 * i, a * 0.026), 0.024, 0.008), NEGRO, 0.004)
+    # pico abierto de par en par: arriba con gancho, abajo caído; dentro, rojo
+    P.mas(tira(p, [(0.225, 0.476, 0), (0.300, 0.505, 0), (0.352, 0.508, 0)], [0.026, 0.021, 0.011]), AMAR, 0.004)
+    P.mas(cap(p, (0.350, 0.508, 0), (0.362, 0.488, 0), 0.010, 0.006), AMAR, 0.006)
+    P.mas(tira(p, [(0.220, 0.440, 0), (0.280, 0.400, 0), (0.325, 0.376, 0)], [0.024, 0.018, 0.009]), AMAR, 0.004)
+    P.mas(esf(p, (0.292, 0.390, 0), 0.0165), ROJO, 0.002)
+    P.mas(cap(p, (0.225, 0.458, 0), (0.262, 0.450, 0), 0.026, 0.012), ROJO, 0.0)
+    # ojos con párpado de risa
+    for a in (-1, 1):
+        P.mas(esf(p, (0.196, 0.482, a * 0.046), 0.0300), AMAR, 0.0)
+        P.mas(esf(p, (0.205, 0.485, a * 0.062), 0.0205), NEGRO, 0.0)
+    return P
+
+
+# ---------------------------------------------------------------- el mortero de la broma: «or you fire him!»
+def morteror(p):
+    """cañón gordo de caricatura apuntando al cielo sobre su cureña roja con cuatro ruedas; 1.9 de ancho x 1.72 de alto; la boca (y = 1.72) es un disco negro"""
+    x, y, z = p
+    P = Pieza(x.shape)
+    r = np.hypot(x, z)
+    # el tubo: panza abajo, cuello y labio arriba, con sus aros
+    P.mas(_tubo_mortero(r, y), NOCHE, 0.0)
+    for yy, rr, g in ((0.62, 0.660, 0.045), (1.06, 0.622, 0.038), (1.44, 0.588, 0.038)):
+        P.mas(np.hypot(r - rr, y - yy) - g, ORO, 0.0)
+    P.mas(np.hypot(r - 0.655, y - 1.655) - 0.080, ORO, 0.0)
+    # la boca, honda y negra
+    P.menos(np.maximum(r - 0.520, 1.655 - y), 0.02, NEGRO)
+    # muñones y ancla dorada en el frente
+    for a in (-1, 1):
+        P.mas(np.maximum(np.hypot(y - 0.72, z) - 0.115, np.abs(x - a * 0.72) - 0.17), HIERRO, 0.01)
+        P.mas(np.hypot(np.hypot(y - 0.72, z) - 0.115, x - a * 0.86) - 0.022, ORO, 0.0)
+    q = (x, y - 1.24, z - 0.605)
+    an = np.minimum(np.minimum(cap(q, (0, 0.11, 0), (0, -0.10, 0.01), 0.018, 0.018), cap(q, (-0.055, 0.075, 0), (0.055, 0.075, 0), 0.015, 0.015)), np.hypot(np.hypot(q[0], q[1] - 0.135) - 0.026, q[2]) - 0.011)
+    an = np.minimum(an, tira(q, [(-0.095, -0.045, 0.0), (-0.06, -0.095, 0.005), (0.0, -0.112, 0.012), (0.06, -0.095, 0.005), (0.095, -0.045, 0.0)], [0.012, 0.016, 0.019, 0.016, 0.012]))
+    P.mas(an, ORO, 0.006)
+    # la cureña: dos gualderas rojas escalonadas con filo dorado y ruedas
+    for a in (-1, 1):
+        g = np.minimum(cajar(p, (a * 0.80, 0.42, 0.0), (0.085, 0.24, 0.62), 0.03), cajar(p, (a * 0.80, 0.62, -0.05), (0.085, 0.20, 0.36), 0.03))
+        P.mas(g, ROJO, 0.0)
+        P.mas(cajar(p, (a * 0.80, 0.655, 0.46), (0.095, 0.022, 0.16), 0.01), ORO, 0.0)
+        P.mas(cajar(p, (a * 0.80, 0.825, -0.05), (0.095, 0.022, 0.37), 0.01), ORO, 0.0)
+        for b in (-0.42, 0.42):
+            ru = np.hypot(y - 0.20, z - b)
+            P.mas(smax(ru - 0.200, np.abs(x - a * 0.955) - 0.062, 0.02), ROBLE, 0.0)
+            P.mas(np.maximum(np.abs(ru - 0.196) - 0.016, np.abs(x - a * 0.955) - 0.068), HIERRO, 0.0)
+            P.mas(elip(p, (a * 1.01, 0.20, b), (0.045, 0.062, 0.062)), ORO, 0.0)
+    P.mas(cajar(p, (0, 0.28, 0.42), (0.78, 0.05, 0.05), 0.02), MADM, 0.0)
+    P.mas(cajar(p, (0, 0.28, -0.42), (0.78, 0.05, 0.05), 0.02), MADM, 0.0)
+    # el oído, por donde entra la mecha
+    P.mas(np.hypot(np.hypot(x - 0.42, z - 0.42) - 0.055, y - 0.60) - 0.022, ORO, 0.0)
+    return P
+
+
+def _tubo_mortero(r, y):
+    pts = [(0.30, 0.0), (0.32, 0.36), (0.46, 0.58), (0.70, 0.655), (1.02, 0.620), (1.36, 0.572), (1.52, 0.582), (1.60, 0.660), (1.72, 0.690)]
+    ys, rs = np.array([a for a, _ in pts]), np.array([b for _, b in pts])
+    R = np.interp(y, ys, rs)
+    return smax((r - R) * 0.86, np.maximum(0.30 - y, y - 1.72), 0.03)
+
+
+FIG = {'morteror': morteror, 'gaviotar': gaviotar, 'cabor': cabor, 'ovejar': ovejar, 'coronar': coronar, 'palor': palor, 'lazor': lazor, 'motonr': motonr, 'motonrr': motonrr, 'palancar': palancar, 'plumar': plumar,
        'peldanor': peldanor, 'cofrer': cofrer, 'candador': candador, 'arcor': arcor, 'cubiertar': cubiertar, 'bordar': bordar, 'timonr': timonr, 'canonr': canonr, 'mastilr': mastilr,
        'muroalm': muroalm, 'mesaalm': mesaalm, 'barquitor': barquitor, 'globor': globor, 'muropub': muropub, 'barrar': barrar, 'chimeneap': chimeneap}
 PARTES = {
+    'morteror': {'esc': 1.6, 'cajas': [((-1.12, -0.02, -0.80), (1.12, 1.84, 0.86), 1.8, 16000)]},
+    'gaviotar': {'esc': 0.45, 'cajas': [((-0.40, -0.01, -0.17), (0.40, 0.57, 0.17), 0.6, 9000)]},
     'cabor': {'esc': 9.0, 'cajas': [((-9.9, -0.5, -2.2), (10.4, 6.0, 2.8), 9.0, 46000)]},
-    'ovejar': {'esc': 0.9, 'cajas': [((-0.62, -0.02, -0.42), (0.72, 1.06, 0.42), 1.1, 9000)]},
+    'ovejar': {'esc': 0.9, 'cajas': [((-0.62, -0.02, -0.42), (0.72, 1.06, 0.42), 1.1, 1100)]},
     'coronar': {'esc': 1.0, 'cajas': [((-0.52, -0.52, -0.10), (0.52, 0.52, 0.10), 1.1, 5000)]},
     'palor': {'esc': 3.0, 'cajas': [((-0.46, -0.06, -0.40), (0.46, 12.04, 0.40), 2.2, 26000)]},
     'lazor': {'esc': 1.2, 'cajas': [((-0.52, -1.02, -0.52), (0.52, 0.52, 0.52), 1.2, 20000)]},
@@ -775,7 +861,7 @@ PARTES = {
     'barrar': {'esc': 1.2, 'cajas': [((-1.46, -0.02, -0.36), (1.46, 1.78, 0.50), 1.0, 60000)]},
     'chimeneap': {'esc': 1.4, 'cajas': [((-1.30, -0.03, -0.36), (1.30, 2.64, 0.66), 1.4, 60000)]},
 }
-TEXTURA = {'cabor': 62, 'ovejar': 240, 'coronar': 260, 'palor': 130, 'lazor': 520, 'motonr': 520, 'motonrr': 520, 'palancar': 300, 'plumar': 900, 'peldanor': 300, 'cofrer': 700, 'candador': 700, 'arcor': 500, 'bordar': 420, 'timonr': 520, 'canonr': 480, 'mastilr': 300, 'mesaalm': 440, 'barquitor': 900, 'globor': 600, 'barrar': 420, 'chimeneap': 400}
+TEXTURA = {'morteror': 300, 'gaviotar': 620, 'cabor': 62, 'ovejar': 240, 'coronar': 260, 'palor': 130, 'lazor': 520, 'motonr': 520, 'motonrr': 520, 'palancar': 300, 'plumar': 900, 'peldanor': 300, 'cofrer': 700, 'candador': 700, 'arcor': 500, 'bordar': 420, 'timonr': 520, 'canonr': 480, 'mastilr': 300, 'mesaalm': 440, 'barquitor': 900, 'globor': 600, 'barrar': 420, 'chimeneap': 400}
 PLANAS = {
     'cubiertar': (((0, 0, -0.03), (3.0, 3.0, 0.07)), 0.0030),
     'muroalm': (((0, 0, -0.03), (3.2, 4.62, 0.32)), 0.0032),

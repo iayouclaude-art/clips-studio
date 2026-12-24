@@ -55,6 +55,15 @@ export const G = {
   gruas: [di('giant'), di('cranes'), di('chains')],
   sube: [di('up') - 2, fin('goes') + 4],
   candado: di('padlock'),
+  /** el libro: lo cierra de golpe y lo tira por la borda */
+  cierra: di('took') + 3,
+  tira: di('personally') + 4,
+  /** la carta: letra a letra, de aquí a aquí */
+  carta: [di('village') - 4, di('navy', 1) + 6],
+  /** «or you FIRE him!»: el cañonazo cae en su palabra */
+  fuego: di('fire') + 1,
+  /** la cuenta se desenrolla hasta el suelo */
+  cuenta: di('bill') + 5,
   /** hoy: la abuela asoma y empuja */
   abuela: di('bring') - 2,
   empuja: fin('grandma', 1) + 4,

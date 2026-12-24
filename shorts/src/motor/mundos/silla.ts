@@ -72,7 +72,7 @@ const XR = 8, ZR = -7.4, FR = 8.6, HR = 6.2;
 export const TARIMA = 0.24;
 
 /** velas encendidas: una llama por punto, cada una con su temblor */
-function llamas(M: Mundo, R: THREE.Object3D, L: { p: P3; k?: number }[]) {
+export function llamas(M: Mundo, R: THREE.Object3D, L: { p: P3; k?: number }[]) {
   const F = esculturas(R, 'flama', L.length, { luz: 1, propia: 1.1, sombra: false });
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), s = new THREE.Vector3();
   for (const f of F) f.layers.set(NOINK);

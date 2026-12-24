@@ -45,11 +45,11 @@ const DE: Record<string, string[]> = {
   castillorey: ['castillod', 'pretil', 'topiario', 'copalejos', 'sueloc', 'murogruta', 'flama'],
   gruta: ['murogruta', 'sueloc', 'sillah', 'copon', 'barrilv', 'candelabro', 'flama', 'candado'],
   // --- vídeo de la roca que se mueve con un dedo
-  treen: ['roque', 'plataforma', 'cabor', 'ovejar', 'farallon', 'cespedr', 'sendero', 'tojo', 'mechonr', 'florecr', 'penar', 'peldanor', 'casasg', 'puestor', 'cofrer', 'coronar', 'cartelr', 'cartelt', 'tapal', 'palancar', 'palor', 'lazor', 'motonr', 'motonrr', 'cabrestante', 'bancada', 'candador', 'arcor'],
-  barco: ['cubiertar', 'bordar', 'timonr', 'canonr', 'mastilr', 'barrilv', 'tapal'],
+  treen: ['roque', 'plataforma', 'cabor', 'ovejar', 'gaviotar', 'farallon', 'cespedr', 'sendero', 'tojo', 'mechonr', 'florecr', 'penar', 'peldanor', 'casasg', 'puestor', 'cofrer', 'coronar', 'cartelr', 'cartelt', 'tapal', 'palancar', 'palor', 'lazor', 'motonr', 'motonrr', 'cabrestante', 'bancada', 'candador', 'arcor'],
+  barco: ['cubiertar', 'bordar', 'timonr', 'canonr', 'mastilr', 'barrilv', 'tapal', 'morteror', 'cabor', 'farallon'],
   almirantazgo: ['muroalm', 'mesaalm', 'barquitor', 'globor', 'tarimam', 'techor'],
-  pubtreen: ['muropub', 'barrar', 'chimeneap', 'cubiertar', 'marcor', 'banqueta'],
-  callepueblo: ['casasg', 'empedrado', 'puestor', 'cespedr', 'tojo', 'farallon'],
+  pubtreen: ['muropub', 'barrar', 'chimeneap', 'cubiertar', 'marcor', 'flama'],
+  callepueblo: ['casasg', 'empedrado', 'cespedr', 'plumar'],
   museosilla: ['muromus', 'tarimam', 'marcor', 'poste', 'noseas', 'peanam', 'sillat', 'cepo', 'candado', 'lupa', 'techor'],
 };
 /** Tallas planas: el color no va en los vértices sino en una imagen sacada de la propia escultura (esculpir.py <figura>

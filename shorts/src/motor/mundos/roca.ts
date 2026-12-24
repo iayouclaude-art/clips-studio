@@ -103,7 +103,7 @@ void main(){
   c = mix( c, uSol, s * ( 0.18 + 0.7 * o.x ) );
   gl_FragColor = vec4( c, 1.0 );
 }`;
-function mar(M: Mundo, R: THREE.Object3D, c: { cerca: string; medio: string; lejos: string; espuma: string; sol: string; dir: [number, number] }) {
+export function mar(M: Mundo, R: THREE.Object3D, c: { cerca: string; medio: string; lejos: string; espuma: string; sol: string; dir: [number, number] }) {
   const u = (h: string) => ({ value: untone(h) });
   const U = { uT: { value: 0 }, uCerca: u(c.cerca), uMedio: u(c.medio), uLejos: u(c.lejos), uEspuma: u(c.espuma), uSol: u(c.sol), uDir: { value: new THREE.Vector2(...c.dir).normalize() } };
   const m = new THREE.Mesh(
@@ -272,7 +272,7 @@ export function casita(R: THREE.Object3D, x: number, y: number, z: number, yaw: 
   R.add(G);
   return G;
 }
-function torreIglesia(R: THREE.Object3D, x: number, y: number, z: number, tinte: string) {
+export function torreIglesia(R: THREE.Object3D, x: number, y: number, z: number, tinte: string) {
   const T = new THREE.Color(tinte);
   const p = lam('torreR' + tinte, () => ({ color: new THREE.Color('#b4aeb4').multiply(T) })), q = lam('torreR2' + tinte, () => ({ color: new THREE.Color('#8f8996').multiply(T) })), n = lam('torreR3', () => ({ color: '#2a2438' }));
   caja(R, 5.2, 15, 5.2, p, x, y, z);
@@ -337,7 +337,7 @@ const GAVIOTA = () =>
     g.beginPath(); g.moveTo(244, 206); g.lineTo(268, 206); g.lineTo(256, 236); g.closePath(); g.fillStyle = '#ffb01e'; g.fill(); g.lineWidth = 7; g.stroke();
     g.fillStyle = T; g.beginPath(); g.arc(243, 184, 5, 0, 7); g.arc(269, 184, 5, 0, 7); g.fill();
   });
-function gaviotas(M: Mundo, R: THREE.Object3D, n: number, zona: P3, sem = 1) {
+export function gaviotas(M: Mundo, R: THREE.Object3D, n: number, zona: P3, sem = 1) {
   const mat = new THREE.MeshBasicMaterial({ map: GAVIOTA(), alphaTest: 0.5, side: THREE.DoubleSide, color: new THREE.Color(0.94, 0.94, 0.96) });
   for (let i = 0; i < n; i++) {
     const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 1), mat);
@@ -354,6 +354,32 @@ function gaviotas(M: Mundo, R: THREE.Object3D, n: number, zona: P3, sem = 1) {
       q.scale.set(k, k * (1 + 0.55 * b * Math.sin(t * 11 + i)), 1);
     });
   }
+}
+
+/** una gaviota que baja planeando, se posa en `en(f)` en el cuadro f0 y se ríe a sacudidas desde f1; se ve entre `a` y `b` */
+export function posada(M: Mundo, R: THREE.Object3D, a: number, b: number, f0: number, f1: number, en: (f: number) => P3, k = 1, yaw = 0, desde: P3 = [1.6, 1.5, 0.4]) {
+  const G = ponerEscultura(R, 'gaviotar', 0, 0, 0, k, yaw, { luz: 0.55 });
+  const V = new THREE.Mesh(new THREE.PlaneGeometry(2, 1), new THREE.MeshBasicMaterial({ map: GAVIOTA(), alphaTest: 0.5, side: THREE.DoubleSide, color: new THREE.Color(0.94, 0.94, 0.96) }));
+  V.layers.set(NOINK);
+  R.add(V);
+  M.anim.push((t, cam) => {
+    const f = t * 30, ve = f >= a && f < b, p = en(f), d = f - f0;
+    G.visible = ve && d >= 0;
+    V.visible = ve && d < 0 && d > -16;
+    if (V.visible) {
+      const u = 1 + d / 16, w = (1 - u) ** 1.4;
+      V.position.set(p[0] + desde[0] * w, p[1] + 0.26 * k + desde[1] * w, p[2] + desde[2] * w);
+      V.quaternion.copy(cam.quaternion);
+      V.rotateZ(0.35 * (1 - u));
+      V.scale.set(0.62 * k, 0.62 * k * (1 + 0.6 * Math.sin(f * 1.6)), 1);
+    }
+    if (G.visible) {
+      const as = Math.exp(-d / 4) * Math.cos(d * 1.1), h = f >= f1 ? Math.abs(Math.sin((f - f1) * 0.62)) : 0;
+      G.position.set(p[0], p[1], p[2]);
+      G.scale.set(k * (1 + 0.12 * as), k * (1 - 0.2 * as + 0.05 * h), k * (1 + 0.12 * as));
+      G.rotation.z = 0.05 + 0.16 * h;
+    }
+  });
 }
 
 // ================================================================================================ cuerdas y cadenas
@@ -540,7 +566,7 @@ function cabrestantes(M: Mundo, R: THREE.Object3D, giro: (f: number) => number, 
 const COLG = ['#e2457a', '#2fa8d8', '#f28a1e', '#3f9a4a', '#8a4ac2', '#d2342c', '#e8b03a', '#2f7ad8', '#2fa87a', '#c9502a', '#5a62c8', '#b84a8a'];
 const PELOS = ['#6a4028', '#2a1d2c', '#b5521f', '#d9a050', '#8a8494', '#ece6f2', '#3a2a22', '#a8441a'];
 /** turistas y vecinos de 1824: 24 vestidos distintos */
-const gente1824 = (): Outfit[] =>
+export const gente1824 = (): Outfit[] =>
   Array.from({ length: 24 }, (_, i) => {
     const c = COLG[(i * 5) % 12], c2 = COLG[(i * 5 + 4) % 12], v = i >= 12;
     const r = ([
@@ -553,7 +579,7 @@ const gente1824 = (): Outfit[] =>
     ] as Partial<Rasgos>[])[i % 6];
     return crearPersonaje('gen' + i, '', 'persona', { piel: '#f8f3ee', zapatos: '#2a1d2c', colorPelo: PELOS[(i * 3 + (i >> 3)) % 8], ...r }).outfit;
   });
-const gestosDe = (o: Outfit[], L: [Accion, Expr[], number][]) =>
+export const gestosDe = (o: Outfit[], L: [Accion, Expr[], number][]) =>
   o.map((q, i) => ({ o: q, gestos: L.map(([a, e, mira]) => ({ ...poseDe({ accion: a, expr: e[i % e.length], f: 7 + 5 * i, fl: 90, fps: 30, semilla: i, habla: 0, mira: mira * (i % 2 ? 1 : -1), dir: 1, deLado: false }).front, talk: 0 }) as FrontOpts) }));
 
 // ================================================================================================ el libro
@@ -730,7 +756,7 @@ function turistas(M: Mundo, R: THREE.Object3D) {
   const e = ESCALERA;
   ponerEscultura(R, 'peldanor', e.x, 0.0, e.z, 1, 0, MADERA);
   // el cartel de las 80 toneladas cae y se clava en su palabra
-  const f80 = di('eighty') + 1, ct = ponerEscultura(R, 'cartelt', -1.78, HP, 2.62, 0.98, 0.10, { luz: 0.5 });
+  const f80 = di('eighty') + 1, ct = ponerEscultura(R, 'cartelt', -1.93, HP, 2.62, 0.98, 0.10, { luz: 0.5 });
   M.anim.push((t) => {
     const f = t * 30, u = f - f80;
     ct.visible = f < E.s02 && u > -7;
@@ -745,6 +771,8 @@ function turistas(M: Mundo, R: THREE.Object3D) {
   ponerEscultura(P, 'puestor', 0, 0, 0, 1, 0, { luz: 0.5 });
   ponerEscultura(P, 'cofrer', CAJA[0], CAJA[1], CAJA[2], 0.92, 0.12, MADERA);
   monedero(M, P);
+  // una gaviota se posa en el sombrero del oficial y se ríe de él
+  posada(M, R, E.s09, E.s10, E.s09 + 14, E.s09 + 19, () => [4.35, HP + 1.75, 2.92], 0.86, 0.3);
   polilla(M, P);
   // la cola: baja la escalera y se pierde por las lomas
   const o = gente1824();
@@ -786,7 +814,7 @@ function turistas(M: Mundo, R: THREE.Object3D) {
       const a = anguloPalanca(f);
       q.position.set(-1.95 - metePalanca(f, i), HP + 0.20, z);
       q.rotation.set(0, PI, 0);
-      q.rotation.z = -a;
+      q.rotation.z = a; // primero sube y luego se da la vuelta: con -a se metían en el suelo
     });
   });
 }
