@@ -186,6 +186,14 @@ export function poseDe(e: EntradaPose): PoseCuadro {
       front.tilt = q(-2 * k + 1.2 * Math.sin(t * 5.5), 0.05);
       break;
     }
+    case 'dos': {
+      // dos dedos en uve, bien altos y sacudiéndolos: «¡dos veces!»
+      const lado = facing < 0 ? 'l' : 'r';
+      const k = smooth(tl / 0.16);
+      arms({ [lado]: [20 + 56 * k, 20 + (138 + 9 * Math.sin(t * 13)) * k, 'dos'] });
+      front.tilt = q(-3 * k + 1.6 * Math.sin(t * 6.5), 0.05);
+      break;
+    }
     case 'alto': {
       // palma abierta: «¡basta!»
       const lado = facing < 0 ? 'l' : 'r';
@@ -492,7 +500,7 @@ export function poseDe(e: EntradaPose): PoseCuadro {
     case 'ofrecer': {
       // «siéntese, por favor»: el brazo del lado al que mira señala con la palma abierta; el otro, a la espalda
       const k = smooth(tl / 0.24), v = 3 * Math.sin(t * 2.7), m = facing < 0;
-      const palma: ArmAngles = [28 + 50 * k + v, 30 + 72 * k + 1.5 * v, 'palma'], quieta: ArmAngles = [40, -44, true];
+      const palma: ArmAngles = [28 + 66 * k + v, 30 + 100 * k + 1.5 * v, 'palma'], quieta: ArmAngles = [40, -44, true];
       arms(m ? { l: palma, r: quieta } : { r: palma, l: quieta });
       front.tilt = q((m ? -1 : 1) * 6 * k, 0.05);
       front.headTilt = q((m ? -1 : 1) * 5 * k + 1.6 * Math.sin(t * 2.2), 0.05);

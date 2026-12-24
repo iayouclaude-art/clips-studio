@@ -103,8 +103,8 @@ const PUNTAS = (x: number, y: number, z: number, k: number, yaw: number): { p: P
 ];
 
 function salon(M: Mundo, R: THREE.Object3D, o: { velas?: boolean } = {}) {
-  const muro: OpcEscultura = { luz: 0.6, propia: 0.05, brillo: '#5a4a2c', pulido: 36 };
-  const vent: OpcEscultura = { luz: 0.7, propia: 0.2, brillo: '#5a4a2c', pulido: 36 };
+  const muro: OpcEscultura = { luz: 0.56, propia: 0.02, brillo: '#5a4a2c', pulido: 36, tinte: '#d2bfd0' };
+  const vent: OpcEscultura = { luz: 0.62, propia: 0.12, brillo: '#5a4a2c', pulido: 36, tinte: '#dccbd8' };
   piso(R, 'marmolr', -XR, XR, ZR, FR, { luz: 0.45, propia: 0.02, brillo: '#9a94a8', pulido: 90 });
   for (let i = 0; i < 5; i++) {
     const n = i % 2 ? 'murotapiz' : 'ventanalr', o = i % 2 ? muro : vent;
@@ -113,7 +113,7 @@ function salon(M: Mundo, R: THREE.Object3D, o: { velas?: boolean } = {}) {
     pared(R, n, [-XR, FR - 3.2 * i], [-XR, FR - 3.2 * (i + 1)], HR, o);
     pared(R, n, [XR, ZR + 3.2 * i], [XR, ZR + 3.2 * (i + 1)], HR, o);
   }
-  lamina(R, 'techor', [0, 16], [0, 16], 1, 1, (u, w) => [-XR + u, HR, ZR + w], { luz: 0.8, propia: 0.16 });
+  lamina(R, 'techor', [0, 16], [0, 16], 1, 1, (u, w) => [-XR + u, HR, ZR + w], { luz: 0.7, propia: 0.08, tinte: '#cdbccc' });
   const oro = lam('oroR', () => ({ color: '#e2ac42' }));
   for (const z of [ZR + 0.12, FR - 0.12]) caja(R, 2 * XR, 0.2, 0.24, oro, 0, HR - 0.2, z).castShadow = false;
   for (const x of [-XR + 0.12, XR - 0.12]) caja(R, 0.24, 0.2, FR - ZR, oro, x, HR - 0.2, (FR + ZR) / 2).castShadow = false;
@@ -153,9 +153,10 @@ export function chorro(R: THREE.Object3D, pts: P3[], r0: number, r1: number) {
   const N = 44, S = 12;
   const g = new THREE.TubeGeometry(curva, N, 1, S, false);
   // radio que cambia a lo largo: se reabre desde el eje
-  const p = g.attributes.position, c = new THREE.Vector3(), v = new THREE.Vector3();
+  const p = g.attributes.position, c = new THREE.Vector3(), v = new THREE.Vector3(), ejes: number[] = [];
   for (let i = 0; i <= N; i++) {
     curva.getPointAt(i / N, c);
+    ejes.push(c.x, c.y, c.z);
     const r = r0 + (r1 - r0) * (i / N);
     for (let j = 0; j <= S; j++) {
       const n = i * (S + 1) + j;
@@ -170,10 +171,17 @@ export function chorro(R: THREE.Object3D, pts: P3[], r0: number, r1: number) {
   }));
   m.frustumCulled = false;
   R.add(m);
+  const base = (p.array as Float32Array).slice();
   const llena = (a: number, b: number) => {
-    const i0 = Math.round(uno(a) * N), i1 = Math.round(uno(b) * N);
-    m.visible = i1 > i0;
+    const x0 = uno(a) * N, x1 = uno(b) * N, i0 = Math.floor(x0), i1 = Math.ceil(x1);
+    m.visible = x1 - x0 > 0.4;
     g.setDrawRange(i0 * S * 6, (i1 - i0) * S * 6);
+    // la punta que avanza y la cola que se acaba van en gota, no cortadas a tijera
+    for (let i = i0; i <= i1; i++) {
+      const cola = x0 > 0 ? (i - x0) / 9 : 1, punta = x1 < N ? (x1 - i) / 5 : 1, k = Math.sqrt(uno(Math.min(cola, punta)));
+      for (let n = i * (S + 1); n < (i + 1) * (S + 1); n++) for (let q = 0; q < 3; q++) (p.array as Float32Array)[n * 3 + q] = ejes[i * 3 + q] + (base[n * 3 + q] - ejes[i * 3 + q]) * k;
+    }
+    p.needsUpdate = true;
   };
   llena(0, 0);
   return { m, U, llena };
@@ -243,7 +251,7 @@ export function charco(M: Mundo, R: THREE.Object3D, x: number, y: number, z: num
 
 // ------------------------------------------------------------------------------------------------ la silla y su mecanismo
 /** bocas de los leones de los reposabrazos y adónde cae su agua, en metros de la silla */
-export const BOCA: P3 = [0.545, 0.9, 0.655];
+export const BOCA: P3 = [0.545, 0.9, 0.59];
 export interface Trampa {
   G: THREE.Group;
   /** 0 = hierros escondidos, 1 = cerrados (se pasa un poco y vuelve) */
@@ -255,16 +263,16 @@ export function sillaTrampa(R: THREE.Object3D, y: number, o: { cuerpo?: boolean 
   const G = new THREE.Group();
   G.position.set(0, y, 0);
   R.add(G);
-  const cuerpo = ponerEscultura(G, 'sillat', 0, 0, 0, 1, 0, ORO);
+  const cuerpo = ponerEscultura(G, 'sillat', 0, 0, -0.075, 1, 0, ORO); // un pelín atrás: las piernas de quien se sienta no se meten en el faldón
   cuerpo.visible = o.cuerpo !== false;
   const A = [1, -1].map((s) => {
     const p = new THREE.Group();
-    p.position.set(s * 0.56, 0.905, 0.575);
+    p.position.set(s * 0.56, 0.905, 0.61);
     G.add(p);
     ponerEscultura(p, 'cepo', 0, 0, 0, 1, 0, HIERRO).scale.x = s;
     return p;
   });
-  const C = ponerEscultura(G, 'candado', 0, 0.745, 0.7, 0.8, 0, { luz: 0.5, propia: 0.05, brillo: '#c9a050', pulido: 46 });
+  const C = ponerEscultura(G, 'candado', 0, 0.745, 0.735, 0.8, 0, { luz: 0.5, propia: 0.05, brillo: '#c9a050', pulido: 46 });
   const J = [1, -1].map((s) => chorro(G, [[s * BOCA[0], BOCA[1], BOCA[2]], [s * 0.42, 0.99, 0.75], [s * 0.26, 0.96, 0.72], [s * 0.15, 0.79, 0.62]], 0.026, 0.04));
   // y por las piernas abajo hasta la tarima
   const B = ([[0.17, 0.71, 0.017, 1.24], [0.27, 0.66, 0.009, 1.1], [-0.17, 0.72, 0.019, 1.24], [-0.05, 0.64, 0.008, 1.0]] as const).map(([x, z, r, k]) => chorro(G, [[x * 0.8, 0.8, z - 0.05], [x, 0.68, z + 0.02], [x * (1 + k) / 2, 0.36, z + 0.03], [x * k, 0.006, z + 0.05]], r, r * 1.7));
@@ -292,7 +300,7 @@ export function sillaTrampa(R: THREE.Object3D, y: number, o: { cuerpo?: boolean 
 }
 /** estado de los hierros en un cuadro: k (0 abiertos … 1 cerrados, con rebote) y el candado */
 export const estadoHierros = (f: number): [number, number] => {
-  const ev: [number, 0 | 1 | 2][] = [[-1, 0], [GOLPE.cierra[0], 1], [E.s02a, 0], [GOLPE.cierra[1], 1], [E.s03, 0], [GOLPE.cierra[2], 1], [GOLPE.abre, 2]];
+  const ev: [number, 0 | 1 | 2][] = [[-30, 1], [5, 2], [GOLPE.cierra[0], 1], [E.s02a, 0], [GOLPE.cierra[1], 1], [E.s03, 0], [GOLPE.cierra[2], 1], [GOLPE.abre, 2]];
   const u = ev.filter((e) => e[0] <= f).pop()!;
   const d = f - u[0];
   if (u[1] === 0) return [0, 0];
@@ -374,7 +382,7 @@ export function salonrey(M: Mundo, v: number) {
       { p: [0, 4.4, 5.0], r: 9, color: '#ffd8a0', k: 0.3 },
     ];
   });
-  M.base = { mundo: 0.4, figuras: 0.62 };
+  M.base = { mundo: 0.35, figuras: 0.6 };
 }
 // ================================================================================================ la silla por dentro
 /** cristal turquesa: el borde brilla y el centro deja ver; por encima de `uY` (m del mundo) todavía es la silla de oro */
@@ -420,8 +428,10 @@ export function rayosx(M: Mundo) {
   const D = new THREE.Group();
   V.add(D);
   const cobre: OpcEscultura = { luz: 0.55, propia: 0.16, brillo: '#e0a080', pulido: 44 };
-  ponerEscultura(D, 'deposito', 0, 0.97, -0.545, 1, PI, cobre);
-  for (const q of [1, -1]) ponerEscultura(D, 'tuberia', 0, 0, 0, 1, 0, cobre).scale.x = q;
+  const deposito = ponerEscultura(D, 'deposito', 0, 0.97, -0.545, 1, PI, cobre);
+  const tubos = new THREE.Group();
+  D.add(tubos);
+  for (const q of [1, -1]) ponerEscultura(tubos, 'tuberia', 0, 0, 0, 1, 0, cobre).scale.x = q;
   const FU = new THREE.Group();
   FU.position.set(0, 0.15, 0);
   D.add(FU);
@@ -470,11 +480,14 @@ export function rayosx(M: Mundo) {
   letrero('placaw', di('water', 1) + 1, fin('back') + 6, 1.1, deFrente(0.95, 2.06));
   letrero('placap', di('pipes'), fin('arms', 1) + 4, 1.0, deFrente(0.95, 1.72));
   letrero('placaf', di('seat', 1) - 1, E.s12 + 2, 1.12, () => [0, 1.12, 0.86]);
+  const sube = (f: number) => 0.2 + 3.1 * suave((f - BARRE[0]) / (BARRE[1] - BARRE[0]));
+  const pasa = (yc: number) => { let f = BARRE[0]; while (f < BARRE[1] && sube(f) < yc) f += 0.25; return f; };
+  const dentro = ([[deposito, 1.62], [tubos, 1.05], [FU, 0.6], [bocina, 0.56]] as [THREE.Object3D, number][]).map(([o, yc]) => { o.userData.y = o.position.y; return [o, yc, pasa(yc)] as const; });
   M.anim.push((t) => {
     const f = t * 30;
     const s12 = f >= E.s12;
     // el barrido: oro → cristal al empezar, y cristal → oro para la comparación
-    const y = f < E.s12 ? 0.2 + 3.1 * suave((f - BARRE[0]) / (BARRE[1] - BARRE[0])) : 3.3 - 3.2 * suave((f - E.s12) / 12);
+    const y = f < E.s12 ? sube(f) : 3.3 - 3.2 * suave((f - E.s12) / 12);
     const enCristal = f >= BARRE[0] && f < E.s12 + 12;
     oro.visible = !enCristal;
     cristal.visible = enCristal;
@@ -483,12 +496,19 @@ export function rayosx(M: Mundo) {
     linea.visible = enCristal && ((f > BARRE[0] && f < BARRE[1]) || s12);
     linea.position.y = y;
     V.rotation.y = s12 ? 0 : porLlaves(GIRO, f);
+    // cada pieza aparece cuando la luz pasa por su mitad (antes, su contorno se veía a través del oro)
+    for (const [o, yc, f0] of dentro) {
+      o.visible = y > yc;
+      const k = f < E.s12 ? 0.55 + 0.45 * rebote((f - f0) / 7) : 1;
+      o.scale.set(k, k, k);
+      o.position.y = o.userData.y + (1 - k) * (yc - TARIMA - o.userData.y);
+    }
     // fuelle: dos apretones y la bocina responde
     const ap = (a: number) => suave((f - a) / 5) * (1 - suave((f - a - 9) / 9));
     const k = Math.max(0.55 * ap(di('bellows') + 1), ap(di('seat', 1) - 2));
     fuelle.scale.set(1 + 0.06 * k, 1 - 0.62 * k, 1 + 0.06 * k);
-    bocina.scale.setScalar(1 + 0.22 * k * (1 + 0.25 * Math.sin(f * 2.4)));
-    bocina.position.y = 0.25 - 0.05 * k;
+    bocina.scale.multiplyScalar(1 + 0.22 * k * (1 + 0.25 * Math.sin(f * 2.4)));
+    bocina.position.y -= 0.05 * k;
     const a = uno((f - di('pipes') - 2) / 11), b = uno((f - fin('arms', 1) - 1) / 7);
     for (const j of J) { j.llena(b, a); j.U.uT.value = t; }
     gotas(t, a > 0.95 && b < 0.3 ? 1 : 0);
@@ -515,7 +535,7 @@ export function rayosx(M: Mundo) {
       { p: [3.6, 1.5, 0.4], r: 4.6, color: '#2fd0d8', k: 0.55 * osc },
       { p: [0, 4.6, -2.6], r: 9.5, color: '#ffc878', k: 0.62 * (1 - osc) },
     ];
-    M.base.mundo = 0.4 - 0.3 * osc;
+    M.base.mundo = 0.35 - 0.25 * osc;
     M.base.figuras = 0.62 - 0.2 * osc;
   });
 }
@@ -728,15 +748,15 @@ const PENDON = () =>
 export function gruta(M: Mundo) {
   const R = M.root;
   const X = 3.7, Z0 = -3.7, Z1 = 7, H = 2.7, B = 1.75;
-  const roca: OpcEscultura = { luz: 0.5, tinte: '#ffdcb8' };
-  piso(R, 'sueloc', -X, X, Z0, Z1, { luz: 0.5, tinte: '#ffd8b4', brillo: '#6a4030', pulido: 18 });
+  const roca: OpcEscultura = { luz: 0.62, tinte: '#e6cccc' };
+  piso(R, 'sueloc', -X, X, Z0, Z1, { luz: 0.5, tinte: '#b8a0b0', brillo: '#7a5050', pulido: 18 });
   pared(R, 'murogruta', [-X, Z0], [X, Z0], 4.6, roca);
   pared(R, 'murogruta', [-X, Z1], [-X, Z0], 3.0, roca);
   pared(R, 'murogruta', [X, Z0], [X, Z1], 3.0, roca);
   // bóveda de cañón y sus arcos
   const LB = 8.8;
-  lamina(R, 'sueloc', [0, LB], [-Z1, -Z0], 40, 1, (u, w) => [X * Math.cos((PI * u) / LB), H + B * Math.sin((PI * u) / LB), -w], { luz: 0.42, tinte: '#e8b890' });
-  const arco = lam('arcoG', () => ({ color: '#d8a878' }));
+  lamina(R, 'sueloc', [0, LB], [-Z1, -Z0], 40, 1, (u, w) => [X * Math.cos((PI * u) / LB), H + B * Math.sin((PI * u) / LB), -w], { luz: 0.42, tinte: '#a08498' });
+  const arco = lam('arcoG', () => ({ color: '#c0988c' }));
   for (const z of [-3.45, -1.2, 1.1, 3.4]) {
     const c = new THREE.CatmullRomCurve3(Array.from({ length: 25 }, (_, i) => new THREE.Vector3((X - 0.06) * Math.cos((PI * i) / 24), H + (B - 0.06) * Math.sin((PI * i) / 24), z)));
     const m = mesh(new THREE.TubeGeometry(c, 48, 0.15, 8, false), arco);
@@ -803,7 +823,7 @@ export function gruta(M: Mundo) {
     G.position.x = f > CADENA[0] && f < CADENA[0] + 10 ? 0.02 * Math.sin(f * 2.4) : 0;
     const w = 1 + 0.07 * Math.sin(t * 9.7) + 0.05 * Math.sin(t * 5.3 + 1);
     M.focos = [
-      { p: [0.6, 3.6, 3.4], a: [0, 1.0, 0.3], r: 8, abre: 30, borde: 0.8, color: '#ffdca4', k: 0.95 },
+      { p: [0.6, 3.6, 3.4], a: [0, 1.0, 0.3], r: 8.6, abre: 33, borde: 0.8, color: '#ffdca4', k: 1.15 },
       { p: [-1.95, 2.0, 1.4], r: 4.6, color: '#ff8f3a', k: 0.75 * w },
       { p: [2.02, 2.0, 1.2], r: 4.6, color: '#ff8f3a', k: 0.7 * w },
       { p: [-1.28, 2.0, -1.2], r: 4.2, color: '#ff9a40', k: 0.75 * w },
@@ -811,14 +831,14 @@ export function gruta(M: Mundo) {
       { p: [0, 3.4, -2.4], r: 4.6, color: '#8a4ad0', k: 0.5 },
     ];
   });
-  M.base = { mundo: 0.42, figuras: 0.62 };
+  M.base = { mundo: 0.86, figuras: 0.68 };
 }
 
 // ================================================================================================ el museo de hoy
 /** plano del muro y su alto */
 const ZM = -2.4, HM = 5.0;
 /** retratos: x, centro del hueco, tamaño y lo que pone su cartela */
-const RETRATOS: [number, number, number, string][] = [[-1.95, 2.42, 1, 'NOT ME'], [0, 2.42, 1, 'NOPE'], [1.95, 2.42, 1, 'WHO? ME?'], [XS, 4.02, 0.92, '']];
+const RETRATOS: [number, number, number, string][] = [[-1.95, 2.42, 1, 'NOT ME'], [0, 2.42, 1, 'NOPE'], [1.95, 2.42, 1, 'WHO? ME?'], [XS, 3.88, 0.92, '']];
 const CARTELA = (t: string) =>
   ctex('cartela' + t, 720, 180, (g) => {
     const d = g.createLinearGradient(0, 0, 0, 180);
@@ -845,6 +865,22 @@ const FONDO = (i: number) =>
     g.strokeStyle = '#f2c14a'; g.lineWidth = 14; g.beginPath(); g.moveTo(0, 318); g.quadraticCurveTo(50, 350, 96, 330); g.stroke();
     g.restore();
   });
+/** el lucernario del museo: cristales con luz de día entre nervios verdes y filo dorado (4 x 4 cristales) */
+const LUCERNARIO = () =>
+  ctex('lucernarioM', 1024, 1024, (g) => {
+    const d = g.createLinearGradient(0, 0, 1024, 1024);
+    d.addColorStop(0, '#e6f4ff'); d.addColorStop(0.55, '#a9d2f2'); d.addColorStop(1, '#7fb2e2');
+    g.fillStyle = d; g.fillRect(0, 0, 1024, 1024);
+    g.fillStyle = 'rgba(255,255,255,0.55)';
+    for (const [x, y, r] of [[190, 260, 120], [300, 230, 150], [420, 280, 110], [700, 720, 140], [820, 690, 170], [930, 740, 110]]) { g.beginPath(); g.ellipse(x, y, r, r * 0.42, 0, 0, 7); g.fill(); }
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { // brillo en cada cristal
+      g.fillStyle = 'rgba(255,255,255,0.28)'; g.beginPath(); g.moveTo(i * 256 + 40, j * 256 + 216); g.lineTo(i * 256 + 96, j * 256 + 216); g.lineTo(i * 256 + 216, j * 256 + 40); g.lineTo(i * 256 + 160, j * 256 + 40); g.closePath(); g.fill();
+    }
+    for (const [c, w] of [['#1f4438', 34], ['#3a6a56', 22], ['#e0b050', 5]] as const) {
+      g.strokeStyle = c; g.lineWidth = w;
+      for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 256, 0); g.lineTo(i * 256, 1024); g.stroke(); g.beginPath(); g.moveTo(0, i * 256); g.lineTo(1024, i * 256); g.stroke(); }
+    }
+  });
 /** cordón de terciopelo entre dos puntos */
 function cordon(R: THREE.Object3D, a: P3, b: P3, cae = 0.3) {
   const c = new THREE.CatmullRomCurve3([0, 0.18, 0.5, 0.82, 1].map((u) => new THREE.Vector3(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u - cae * (1 - (2 * u - 1) ** 2), a[2] + (b[2] - a[2]) * u)));
@@ -856,7 +892,17 @@ export function museosilla(M: Mundo) {
   const R = M.root;
   const x0 = -7, x1 = 19;
   piso(R, 'tarimam', x0, x1, ZM, 9, { luz: 0.5, brillo: '#a07040', pulido: 40 });
-  piso(R, 'techor', x0, x1, ZM, 9, { luz: 0.5 }, HM).scale.y = 1;
+  // techo: una franja de escayola junto a la pared y, detrás, el lucernario con la luz del día
+  const techo = (z0: number, z1: number, y: number, m: THREE.Material) => {
+    const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(PI / 2), uv = g.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * (x1 - x0)) / 4.4, (uv.getY(i) * (z1 - z0)) / 4.4);
+    const q = new THREE.Mesh(g, m);
+    q.position.set((x0 + x1) / 2, y, (z0 + z1) / 2);
+    R.add(q);
+  };
+  techo(ZM, -1.42, HM, lam('escayolaM', () => ({ color: '#efe6d4', emissive: '#6a6458', emissiveIntensity: 0.5 })));
+  techo(-1.5, 9, HM + 0.16, lam('cristalM', () => ({ color: '#223844', emissive: '#ffffff', emissiveMap: LUCERNARIO(), emissiveIntensity: 0.62 })));
+  caja(R, x1 - x0, 0.2, 0.1, lam('filoM', () => ({ color: '#d8a63c' })), (x0 + x1) / 2, HM - 0.02, -1.42).castShadow = false;
   const G = new THREE.Group();
   G.position.z = ZM;
   R.add(G);
@@ -920,7 +966,16 @@ export function museosilla(M: Mundo) {
     ponerEscultura(R, 'poste', XS + s * 1.42, 0, -1.55, 1, PI / 2, oro);
     cordon(R, [XS + s * 1.42, 0.865, 0.53], [XS + s * 1.42, 0.865, -1.46], 0.3);
   }
-  ponerEscultura(R, 'noseas', XS - 1.12, 0, 0.72, 0.86, 0.22, { luz: 0.6, propia: 0.06, brillo: '#ffe0d0', pulido: 40 });
+  // el cartel que nadie lee: el último pedo lo tumba
+  const cartel = new THREE.Group();
+  cartel.position.set(XS - 1.02, 0, 0.78);
+  R.add(cartel);
+  ponerEscultura(cartel, 'noseas', 0, 0, 0, 0.84, 0.12, { luz: 0.6, propia: 0.06, brillo: '#ffe0d0', pulido: 40 });
+  M.anim.push((t) => {
+    const c = t * 30 - GOLPE.pedo3 - 2, u = Math.max(0, Math.min(1, c / 9)), b = c > 9 ? 0.16 * Math.exp(-(c - 9) / 4) * Math.abs(Math.sin((c - 9) * 0.55)) : 0;
+    cartel.rotation.z = 1.5 * u * u - b;
+    cartel.position.x = XS - 1.02 - 0.3 * u;
+  });
   const chispa = halo(S, 0, 0.9, 0.85, '#ffe08a', 1.5, 0);
   polvillo(M, 40, [XS, 2, 0.5], [4, 3, 4], '#fff4d8', 0.35);
   M.anim.push((t) => {
@@ -943,15 +998,15 @@ export function museosilla(M: Mundo) {
     M.focos = f < E.s17
       ? [
           ...RETRATOS.slice(0, 3).map(([x, y]) => ({ p: [x, 4.6, 0.4] as P3, a: [x, y - 0.2, ZM] as P3, r: 5.4, abre: 25, borde: 0.6, color: '#fff0cc', k: 1.0 })),
-          { p: [0, 3.2, 4.4] as P3, r: 8, color: '#ffe6c8', k: 0.55 },
+          { p: [0, 3.2, 4.4] as P3, r: 8, color: '#ffe6c8', k: 0.7 },
         ]
       : [
           { p: [XS + 0.4, 4.7, 2.6] as P3, a: [XS, 1.1, zp] as P3, r: 7, abre: 26, borde: 0.65, color: '#fff2d2', k: 1.0 },
-          { p: [XS, 4.6, 0.9] as P3, a: [XS, 4.0, ZM] as P3, r: 5.4, abre: 26, borde: 0.6, color: '#fff0cc', k: 1.0 },
-          { p: [XS, 3.0, 5.0] as P3, r: 8, color: '#ffe6c8', k: 0.5 },
+          { p: [XS, 4.6, 0.9] as P3, a: [XS, 3.8, ZM] as P3, r: 5.4, abre: 26, borde: 0.6, color: '#fff0cc', k: 1.0 },
+          { p: [XS, 3.0, 5.0] as P3, r: 8, color: '#ffe6c8', k: 0.66 },
         ];
   });
-  M.base = { mundo: 0.4, figuras: 0.6 };
+  M.base = { mundo: 0.74, figuras: 0.66 };
 }
 void ctex;
 void PERSONAJES;

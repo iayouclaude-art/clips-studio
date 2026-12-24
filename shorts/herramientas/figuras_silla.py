@@ -431,7 +431,7 @@ def cojinp(p):
     P.menos(np.maximum((np.hypot(x / 0.100, z / 0.040) - 1) * 0.04, 0.64 - y), 0.006, GRANATE)
     # letras blancas en relieve y rayitas de «pfff»
     q = np.abs(z) - g + arr
-    for t, yy, h in (('WHOOPEE', 0.070, 0.112), ('CUSHION', -0.080, 0.096)):
+    for t, yy, h in (('WHOOPEE', 0.064, 0.088), ('CUSHION', -0.066, 0.080)):
         P.mas(np.maximum(np.maximum(texto(x, y, t, 0, yy, h), np.abs(q) - 0.014) * 0.7, -z), BLANCO)
     P.mas(np.maximum(np.maximum(np.abs(np.hypot(x, y) - 0.340) - 0.008, np.abs(q) - 0.010) * 0.7, -z), BLANCO)
     for k in range(5):

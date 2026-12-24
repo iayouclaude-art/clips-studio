@@ -57,7 +57,7 @@ export type Animal = { kind: AnimalKind; fur: string; inner: string };
  *  (positivo = hacia fuera del cuerpo, negativo = cruza por delante), y si la mano va delante del torso */
 /** ángulos del brazo y del antebrazo; el tercero dice por dónde va: true = delante del cuerpo, "encima" = también por encima de la
  *  cabeza ("dedo" y "palma", además, con la mano dibujada), y "cara", "menton", "ojos" y "cruz" llevan la mano a su sitio */
-export type ArmAngles = [number, number, (boolean | "cara" | "menton" | "ojos" | "encima" | "dedo" | "palma" | "cruz" | "punto" | "oreja" | "boca" | "tel" | "visera" | "nariz")?]; // "boca": el primer número (0..1) lleva la mano del pecho a la boca; "oreja": palma tapando el oído; "punto": los dos números son x, y del lienzo donde va la mano
+export type ArmAngles = [number, number, (boolean | "cara" | "menton" | "ojos" | "encima" | "dedo" | "dos" | "palma" | "cruz" | "punto" | "oreja" | "boca" | "tel" | "visera" | "nariz")?]; // "boca": el primer número (0..1) lleva la mano del pecho a la boca; "oreja": palma tapando el oído; "punto": los dos números son x, y del lienzo donde va la mano
 export type ArmPose = { l?: ArmAngles; r?: ArmAngles };
 export type P2 = [number, number];
 
@@ -1912,7 +1912,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const R1: P2 = o.spear ? lerp2([300 + 62 * u, 46], [300 + 132 * u, 14], rz) : [300 + 64 * u, crown - 0.32 * HH];
   const dosManos = prop === "painting" || prop === "painting_hidden" || prop === "letter" || prop === "rifle_offer"; // [generador] objetos que se sujetan con las dos manos
   const rifle = (!!o.rifle || !!o.spear) && (mode === "march" || mode === "stand" || mode === "stroll") && !opts.arms?.r && !dosManos; // [generador] con pose libre suelta el fusil
-  type Arm = { pts: [P2, P2, P2]; front: boolean; cara?: boolean; mano?: "dedo" | "palma"; fuera?: number; dedos?: number; sinPuno?: boolean };
+  type Arm = { pts: [P2, P2, P2]; front: boolean; cara?: boolean; mano?: "dedo" | "dos" | "palma"; fuera?: number; dedos?: number; sinPuno?: boolean };
   const arms: Arm[] = [];
   if (mode === "sit") for (const side of [-1, 1]) {
     if (side === 1 && Array.isArray(prop)) {
@@ -2019,7 +2019,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
         continue;
       }
       const E: P2 = [S[0] + side * L1 * Math.sin(a1), S[1] + L1 * Math.cos(a1)];
-      const mano = ap[2] === "dedo" || ap[2] === "palma" ? ap[2] : undefined, encima = !!mano || ap[2] === "encima";
+      const mano = ap[2] === "dedo" || ap[2] === "dos" || ap[2] === "palma" ? ap[2] : undefined, encima = !!mano || ap[2] === "encima";
       arms.push({ pts: [sa(side), E, cabe([E[0] + side * L2 * Math.sin(a2), E[1] + L2 * Math.cos(a2)])], front: !!ap[2] && !encima, cara: encima, mano, fuera: side });
     }
   }
@@ -2050,6 +2050,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       const [, E, M] = a.pts, dir = a.dedos ?? Math.atan2(M[1] - E[1], M[0] - E[0]);
       const dedo = (gir: number, l: number, w: number) => { const q = dir + rad(gir) * (a.fuera ?? 1); p.stroke([M, [M[0] + l * u * Math.cos(q), M[1] + l * u * Math.sin(q)]], w * u); };
       if (a.mano === "dedo") { dedo(0, 17, 5); dedo(-62, 9.5, 4.4); }
+      else if (a.mano === "dos") { dedo(-19, 27, 6.6); dedo(17, 27, 6.6); dedo(-76, 10, 5); }
       else { for (const g of [-26, -9, 8, 25]) dedo(g, 16.5, 4.2); dedo(-72, 12.5, 4.4); }
     }
   };

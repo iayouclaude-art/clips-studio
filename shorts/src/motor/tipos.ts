@@ -36,6 +36,8 @@ export type Accion =
   | 'corro'
   /** índice en alto (afirma u ordena), palma de «¡basta!» y brazos cruzados: caben en un primer plano, «senalar» no */
   | 'dedo'
+  /** dos dedos en alto, en uve: «¡dos veces!» */
+  | 'dos'
   | 'alto'
   | 'cruzar'
   /** vídeo de Mozart: tocar el violín, taparse los oídos (quieto, andando o corriendo), cantar ópera, flotar y dar mazazos */
