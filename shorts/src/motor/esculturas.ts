@@ -45,7 +45,7 @@ const DE: Record<string, string[]> = {
   castillorey: ['castillod', 'pretil', 'topiario', 'copalejos', 'sueloc', 'murogruta', 'flama'],
   gruta: ['murogruta', 'sueloc', 'sillah', 'copon', 'barrilv', 'candelabro', 'flama', 'candado'],
   // --- vídeo de la roca que se mueve con un dedo
-  treen: ['roque', 'plataforma', 'farallon', 'cespedr', 'sendero', 'tojo', 'mechonr', 'florecr', 'penar', 'peldanor', 'casasg', 'puestor', 'cofrer', 'coronar', 'cartelr', 'cartelt', 'tapal', 'palancar', 'palor', 'lazor', 'motonr', 'motonrr', 'cabrestante', 'bancada', 'candador', 'arcor'],
+  treen: ['roque', 'plataforma', 'cabor', 'ovejar', 'farallon', 'cespedr', 'sendero', 'tojo', 'mechonr', 'florecr', 'penar', 'peldanor', 'casasg', 'puestor', 'cofrer', 'coronar', 'cartelr', 'cartelt', 'tapal', 'palancar', 'palor', 'lazor', 'motonr', 'motonrr', 'cabrestante', 'bancada', 'candador', 'arcor'],
   barco: ['cubiertar', 'bordar', 'timonr', 'canonr', 'mastilr', 'barrilv', 'tapal'],
   almirantazgo: ['muroalm', 'mesaalm', 'barquitor', 'globor', 'tarimam', 'techor'],
   pubtreen: ['muropub', 'barrar', 'chimeneap', 'cubiertar', 'marcor', 'banqueta'],

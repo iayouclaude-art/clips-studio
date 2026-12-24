@@ -209,7 +209,7 @@ function praderio(R: THREE.Object3D, libre: (x: number, z: number) => boolean, t
   };
   siembra(R, 'mechonr', reparte(420, 71, [-24, 30, -6, 27], 0.42, [0.8, 1.6]), o);
   siembra(R, 'florecr', reparte(150, 81, [-20, 26, -4, 24], 0.7, [0.8, 1.35]), o);
-  siembra(R, 'penar', reparte(20, 95, [-30, 38, -4, 34], 2.4, [0.5, 1.5], 0.12), { ...GRANITO, ...(tinte ? { tinte } : {}) });
+  siembra(R, 'penar', reparte(20, 95, [-30, 38, -4, 34], 2.4, [0.5, 1.5], 0.12).filter((q) => Math.abs(q.x - 1) > 7.5 || q.z > 24), { ...GRANITO, ...(tinte ? { tinte } : {}) });
 }
 /** setos de piedra y zarza entre los bancales, y el pueblo con la torre de su iglesia en lo alto */
 function tierraAdentro(R: THREE.Object3D, tinte = '#ffffff') {
@@ -263,8 +263,8 @@ export function casita(R: THREE.Object3D, x: number, y: number, z: number, yaw: 
     h.position.x = l * (ancho / 2 - 0.02);
     G.add(h);
     // chimenea con su caperuza
-    caja(G, 0.62, 1.5, 0.62, piedra, l * (ancho / 2 - 0.55), H + C + 0.25, 0);
-    caja(G, 0.76, 0.14, 0.76, lam('capeR', () => ({ color: '#5a5462' })), l * (ancho / 2 - 0.55), H + C + 0.95, 0);
+    caja(G, 0.62, 1.5, 0.62, piedra, l * (ancho / 2 - 0.55), H + C - 0.5, 0);
+    caja(G, 0.76, 0.14, 0.76, lam('capeR', () => ({ color: '#5a5462' })), l * (ancho / 2 - 0.55), H + C + 0.96, 0);
   }
   G.position.set(x, y, z);
   G.rotation.y = yaw;
@@ -275,22 +275,41 @@ export function casita(R: THREE.Object3D, x: number, y: number, z: number, yaw: 
 function torreIglesia(R: THREE.Object3D, x: number, y: number, z: number, tinte: string) {
   const T = new THREE.Color(tinte);
   const p = lam('torreR' + tinte, () => ({ color: new THREE.Color('#b4aeb4').multiply(T) })), q = lam('torreR2' + tinte, () => ({ color: new THREE.Color('#8f8996').multiply(T) })), n = lam('torreR3', () => ({ color: '#2a2438' }));
-  caja(R, 5.2, 15, 5.2, p, x, y + 7.5, z);
+  caja(R, 5.2, 15, 5.2, p, x, y, z);
   for (const h of [5, 10, 14.6]) caja(R, 5.6, 0.45, 5.6, q, x, y + h, z);
-  for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { caja(R, 0.9, 3.0, 0.9, q, x + a * 2.4, y + 16, z + b * 2.4); }
-  for (const a of [-1, 0, 1]) for (const b of [-1, 1]) caja(R, 0.95, 0.9, 0.5, p, x + a * 1.5, y + 15.3, z + b * 2.5);
-  caja(R, 1.2, 2.6, 0.3, n, x, y + 12.0, z - 2.55);
-  caja(R, 7, 6, 15, p, x + 9.5, y + 3, z);
+  for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { caja(R, 0.9, 2.4, 0.9, q, x + a * 2.4, y + 15, z + b * 2.4); }
+  for (const a of [-1, 0, 1]) for (const b of [-1, 1]) caja(R, 0.95, 0.9, 0.5, p, x + a * 1.5, y + 15, z + b * 2.5);
+  caja(R, 1.2, 2.6, 0.3, n, x, y + 10.9, z - 2.55);
+  caja(R, 7, 6, 15, p, x + 9.5, y, z);
 }
-/** la costa: farallones de granito saliendo del mar, a los dos lados */
+/** la costa: dos cabos de granito a cada lado, islotes que salen del mar y peñas al borde de la hierba */
 function costa(R: THREE.Object3D, tinte?: string) {
   const o: OpcEscultura = { luz: 0.5, ...(tinte ? { tinte } : {}) };
-  const L: [number, number, number, number][] = [
-    [-34, -30, 3.3, 0.5], [-52, -46, 4.2, 0.3], [-30, -72, 2.6, -0.2], [-74, -92, 5.2, 0.2], [-44, -140, 4.0, 0.1], [40, -34, 3.4, -0.5], [58, -58, 4.4, -0.3], [34, -96, 2.4, 0.2], [82, -120, 5.4, -0.2], [14, -190, 3.0, 0], [-104, -190, 6.5, 0.1],
-  ];
-  siembra(R, 'farallon', L.map(([x, z, k, yaw], i) => ({ x, y: MAR - 0.6, z, k, yaw, c: new THREE.Color().setScalar(1 - 0.05 * (i % 3)) })), o);
-  // el corte de la costa bajo la hierba de los lados
-  siembra(R, 'farallon', [[-24, -13, 2.6, 0.25], [-44, -16, 2.8, 0.05], [-64, -15, 3.0, -0.1], [36, -15, 2.7, -0.25], [56, -17, 2.9, 0.0], [78, -16, 3.0, 0.1]].map(([x, z, k, yaw]) => ({ x, y: MAR - 0.6, z, k, yaw })), o);
+  // la cara buena del cabo mira hacia nosotros y la punta, mar adentro; los de la derecha son el mismo, en espejo
+  for (const [x, z, k, yaw, s] of [[-62, -58, 6.4, 1.42, 1], [-118, -190, 9.5, 1.15, 1], [66, -64, 6.0, -1.5, -1], [112, -170, 8.6, -1.2, -1]] as [number, number, number, number, number][]) {
+    const c = ponerEscultura(R, 'cabor', x, MAR, z, k, yaw, { ...o, sombra: false });
+    c.scale.x = k * s;
+  }
+  siembra(R, 'farallon', ([[-30, -86, 2.3, -0.2], [27, -104, 2.0, 0.2], [-52, -170, 3.0, 0.1], [10, -230, 2.8, 0]] as [number, number, number, number][]).map(([x, z, k, yaw]) => ({ x, y: MAR - 0.6, z, k, yaw })), o);
+  const L: Mata[] = [];
+  for (let i = 0; i < 26; i++) {
+    const x = i < 13 ? -11 - 4.6 * i + 2 * hh(i, 51) : 20 + 4.6 * (i - 13) + 2 * hh(i, 51), k = 1.1 + 1.7 * hh(i, 52), v = 0.9 + 0.14 * hh(i, 53);
+    const z = borde(x) - 0.6 + 1.6 * hh(i, 54);
+    L.push({ x, y: suelo(x, z) - 0.1 * k, z, k, ky: 0.8 + 0.5 * hh(i, 55), yaw: 6.28 * hh(i, 56), c: new THREE.Color(v, v, v) });
+  }
+  siembra(R, 'penar', L, { ...GRANITO, ...(tinte ? { tinte } : {}) });
+}
+/** ovejas pastando por las lomas */
+function ovejas(R: THREE.Object3D, tinte?: string) {
+  const L: Mata[] = [];
+  for (const [cx, cz, n] of [[-22, 34, 7], [14, 40, 9], [-30, 62, 8], [24, 66, 8], [-18, 84, 6], [16, 88, 6]] as [number, number, number][])
+    for (let i = 0; i < n; i++) {
+      const x = cx + 13 * (hh(i, cz) - 0.5), z = cz + 9 * (hh(i, cz + 1) - 0.5);
+      if (L.some((q) => Math.hypot(q.x - x, q.z - z) < 1.6)) continue;
+      const v = 0.94 + 0.08 * hh(i, cz + 2);
+      L.push({ x, y: suelo(x, z) - 0.02, z, k: 1.0 + 0.35 * hh(i, cz + 3), yaw: 6.28 * hh(i, cz + 4), c: new THREE.Color(v, v, v) });
+    }
+  siembra(R, 'ovejar', L, { luz: 0.6, ...(tinte ? { tinte } : {}) });
 }
 
 // ================================================================================================ las gaviotas
@@ -430,7 +449,7 @@ function cadenaViva(R: THREE.Object3D, r: number, max: number) {
 /** lazos de cadena pegados a la roca (metros de la figura, medidos con su distancia): dos por encima y la cintura */
 const LAZO1: P3[] = [[-1.15, 1.549, -1.62], [-1.15, 1.05, -1.47], [-1.15, 0.554, -1.266], [-1.15, 0.318, -0.868], [-1.15, 0.148, -0.316], [-1.15, 0.141, 0.1], [-1.15, 0.28, 0.762], [-1.15, 0.457, 1.143], [-1.15, 0.742, 1.469], [-1.15, 1.41, 1.746], [-1.15, 1.851, 1.828], [-1.15, 2.4, 1.63], [-1.15, 2.815, 1.429], [-1.15, 3.01, 1.017], [-1.15, 3.144, 0.487], [-1.15, 3.19, 0.0], [-1.15, 3.149, -0.576], [-1.15, 3.069, -0.858], [-1.15, 2.5, -1.17]];
 const LAZO2: P3[] = [[1.05, 1.864, -1.78], [1.05, 1.537, -1.764], [1.05, 0.768, -1.513], [1.05, 0.518, -1.309], [1.05, 0.279, -0.895], [1.05, 0.117, -0.324], [1.05, 0.117, 0.1], [1.05, 0.236, 0.783], [1.05, 0.432, 1.164], [1.05, 0.641, 1.362], [1.05, 1.0, 1.49], [1.05, 1.432, 1.62], [1.05, 1.9, 1.47], [1.05, 2.768, 1.168], [1.05, 3.043, 1.04], [1.05, 3.171, 0.786], [1.05, 3.19, 0.1], [1.05, 3.178, -0.589], [1.05, 3.146, -1.113], [1.05, 2.975, -1.419], [1.05, 2.4, -1.64]];
-const CINTURA: P3[] = [[0.17, 1.22, 1.61], [0.7, 1.22, 1.54], [1.484, 1.22, 1.484], [1.712, 1.22, 1.199], [1.859, 1.22, 0.677], [1.906, 1.22, 0.0], [1.86, 1.22, -0.7], [1.817, 1.22, -1.272], [1.699, 1.22, -1.426], [1.07, 1.22, -1.529], [-0.6, 1.22, -1.44], [-1.948, 1.22, -1.364], [-2.149, 1.22, -1.241], [-2.191, 1.22, -1.022], [-2.161, 1.22, -0.381], [-2.081, 1.22, 0.557], [-1.945, 1.22, 0.907], [-1.692, 1.22, 1.185], [-1.433, 1.22, 1.433], [-1.112, 1.22, 1.588], [-0.6, 1.22, 1.6], [-0.17, 1.22, 1.61]];
+const CINTURA: P3[] = [[0.05, 1.2, 1.96], [0.2, 1.215, 1.8], [0.42, 1.22, 1.6], [0.7, 1.22, 1.54], [1.484, 1.22, 1.484], [1.712, 1.22, 1.199], [1.859, 1.22, 0.677], [1.906, 1.22, 0.0], [1.86, 1.22, -0.7], [1.817, 1.22, -1.272], [1.699, 1.22, -1.426], [1.07, 1.22, -1.529], [-0.6, 1.22, -1.44], [-1.948, 1.22, -1.364], [-2.149, 1.22, -1.241], [-2.191, 1.22, -1.022], [-2.161, 1.22, -0.381], [-2.081, 1.22, 0.557], [-1.945, 1.22, 0.907], [-1.692, 1.22, 1.185], [-1.433, 1.22, 1.433], [-1.112, 1.22, 1.588], [-0.6, 1.22, 1.6], [-0.42, 1.22, 1.59], [-0.2, 1.215, 1.8], [-0.05, 1.2, 1.96]];
 const ENG1: P3 = [-1.15, 3.24, 0.05], ENG2: P3 = [1.05, 3.24, -0.1];
 
 interface Grua {
@@ -483,16 +502,16 @@ function grua(R: THREE.Object3D, pies: [P3, P3], cima: P3, vientos: P3[], tiro: 
   };
 }
 /** los cinco cabrestantes y sus sesenta marineros, doce en cada uno */
-export const CABS: [number, number][] = [[-9.4, 8.4], [-16.5, 11.6], [17.2, 8.8], [24.0, 12.2], [3.9, 14.2]];
+export const CABS: [number, number][] = [[-2.9, 7.4], [0.4, 11.4], [10.8, 7.4], [7.4, 11.4], [3.9, 15.4]];
 const marinero = () => {
   const c = ['#ffffff', '#6ac0e8', '#f28a4a', '#ffffff', '#e2574a', '#f2c14a', '#8ad0b8', '#ffffff'], p = ['#3a62b8', '#f2ead8', '#4a4a7a', '#2f4a8a', '#f2ead8', '#3a4a7a', '#4a3a5a', '#5a3a2a'];
   const r: Partial<Rasgos>[] = [{ sombrero: 'gorro', colorSombrero: '#d2342c', cara: 'barba' }, { pelo: 'coleta' }, { sombrero: 'boina', colorSombrero: '#2a2438', cara: 'bigote' }, { sombrero: 'gorro', colorSombrero: '#2440a8' }, { pelo: 'corto', cara: 'bigote', robusto: true }, { sombrero: 'boina', colorSombrero: '#2f5a4a' }, { pelo: 'coleta', cara: 'barba' }, { pelo: 'ninguno', robusto: true, cara: 'barba' }];
   return Array.from({ length: 8 }, (_, i) => crearPersonaje('mar' + i, '', 'persona', { piel: '#f8f3ee', pelo: 'corto', colorPelo: ['#3a2a22', '#c9702a', '#2a1d2c', '#8a5a2b', '#5a3420', '#d9a050', '#7a3a1a', '#c9c4d2'][i], chaqueta: c[i], pantalon: p[i], panuelo: ['#d2342c', '#f2c14a', '#2440a8', '#d2342c', '#ffffff', '#2440a8', '#d2342c', '#2fa87a'][i], zapatos: '#2a1d2c', ...r[i] }).outfit);
 };
-function cabrestantes(M: Mundo, R: THREE.Object3D, giro: (f: number) => number) {
-  const K = 0.92, G: THREE.Group[] = [];
+function cabrestantes(M: Mundo, R: THREE.Object3D, giro: (f: number) => number, ve: (f: number, c: number) => boolean) {
+  const K = 0.92, G: THREE.Group[] = [], B: THREE.Group[] = [];
   for (const [x, z] of CABS) {
-    ponerEscultura(R, 'bancada', x, suelo(x, z) - 0.02, z, K, 0.3 + x, MADERA);
+    B.push(ponerEscultura(R, 'bancada', x, suelo(x, z) - 0.02, z, K, 0.3 + x, MADERA));
     G.push(ponerEscultura(R, 'cabrestante', x, suelo(x, z), z, K, 0, MADERA));
   }
   const o = marinero();
@@ -503,12 +522,14 @@ function cabrestantes(M: Mundo, R: THREE.Object3D, giro: (f: number) => number) 
     const a = giro(t * 30);
     CABS.forEach(([x, z], c) => {
       const y = suelo(x, z), s = c % 2 ? 1 : -1;
+      const on = ve(t * 30, c);
+      G[c].visible = B[c].visible = on;
       G[c].rotation.y = -s * a - c;
       for (let j = 0; j < 12; j++) {
         // en cada barra dos hombres, un paso por detrás de ella
         const b = s * a + c + ((j >> 1) * PI) / 3, r = K * (j % 2 ? 1.74 : 1.16), at = b - s * (0.30 / r), px = x + r * Math.cos(at), pz = z + r * Math.sin(at), der = -Math.sin(at) * s > 0;
-        D.pon(c * 12 + j, px, y, pz, der ? 1 : 0);
-        I.pon(c * 12 + j, px, y, pz, der ? 0 : 1);
+        D.pon(c * 12 + j, px, y, pz, on && der ? 1 : 0);
+        I.pon(c * 12 + j, px, y, pz, on && !der ? 1 : 0);
       }
     });
   });
@@ -583,15 +604,21 @@ function lineas(g: CanvasRenderingContext2D, x: number, y: number, w: number, n:
   for (let i = 0; i < n; i++) { let a = x; const fin = x + w * (i === n - 1 ? 0.6 : 1); let k = 0; while (a < fin - 20) { const b = Math.min(fin, a + 26 + 74 * hh(k + i * 13, s)); g.beginPath(); g.moveTo(a, y + i * 34); g.lineTo(b, y + i * 34); g.stroke(); a = b + 18; k++; } }
   g.restore();
 }
-const papel = (k: string, f: () => THREE.Texture) => lam(k, () => ({ map: f() }));
+const PAPELES = new Map<string, THREE.Material>();
+/** papel que se tiene que leer: no se apaga a contraluz */
+export const papel = (k: string, f: () => THREE.Texture, c = 0.95) => {
+  let m = PAPELES.get(k);
+  if (!m) PAPELES.set(k, (m = new THREE.MeshBasicMaterial({ map: f(), color: new THREE.Color(c, c * 0.98, c * 0.95) })));
+  return m;
+};
 /** libro gigante de pie: la tapa gira en el lomo (x = 0) de cerrado (0) a abierto (1) y pasan tres hojas */
 export function libro(R: THREE.Object3D, k = 1) {
   const G = new THREE.Group();
   G.scale.setScalar(k);
   R.add(G);
   const rojo = lam('tapaRoja', () => ({ color: '#8f1f1c' })), canto = lam('cantoHojas', () => ({ color: '#ecd9ae' }));
-  caja(G, 1.6, 2.2, 0.05, rojo, 0.8, 1.1, -0.27);
-  caja(G, 1.5, 2.06, 0.20, canto, 0.78, 1.1, -0.145);
+  caja(G, 1.6, 2.2, 0.05, rojo, 0.8, 0, -0.27);
+  caja(G, 1.5, 2.06, 0.20, canto, 0.78, 0.07, -0.145);
   const der = mesh(new THREE.PlaneGeometry(1.5, 2.06), papel('hojaDer', HOJA_DER), false);
   der.position.set(0.78, 1.1, -0.043);
   G.add(der);
@@ -606,7 +633,7 @@ export function libro(R: THREE.Object3D, k = 1) {
   eje.add(izq);
   const hojas = [0, 1, 2].map((i) => {
     const h = new THREE.Group();
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.48, 2.04), lam('hojaSuelta', () => ({ color: '#f0deb4', side: THREE.DoubleSide })));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.48, 2.04), lam('hojaSuelta', () => ({ color: '#fff0cc', emissive: '#6a5a3a', side: THREE.DoubleSide })));
     m.position.set(0.76, 1.1, 0);
     m.castShadow = true;
     h.add(m);
@@ -644,10 +671,13 @@ export const anguloPalanca = (f: number) => {
   const p = (f0: number, A: number) => (f < f0 ? 0 : A * Math.sin(PI * uno((f - f0) / 15)));
   return 0.5 - p(di('one', 1), 0.12) - p(di('two'), 0.17) - (f < GOLPE.heave ? 0 : 0.42 * rebote((f - GOLPE.heave) / 9));
 };
+/** cuándo encaja cada barra bajo la roca, y cuánto le falta (m) en cada cuadro */
+export const CLANC = [di('some') + 3, di('iron') + 2, di('bars') + 1];
+export const metePalanca = (f: number, i: number) => 0.95 * (1 - suave((f - CLANC[2 - i] + 5) / 5));
 /** dónde va la mano del que empuja la barra i, a `s` metros de la punta */
 export const enPalanca = (f: number, i: number, s = 2.45): P3 => {
   const a = anguloPalanca(f);
-  return [-1.95 - s * Math.cos(a), HP + 0.20 + s * Math.sin(a), PALANCAS[i]];
+  return [-1.95 - s * Math.cos(a) - metePalanca(f, i), HP + 0.20 + s * Math.sin(a), PALANCAS[i]];
 };
 /** giro acumulado de los cabrestantes (rad) */
 const giroCab = (f: number) => {
@@ -675,6 +705,7 @@ export function treen(M: Mundo, v: number) {
   matas(R, 74, 31, (x, z) => !nada(x, z) && Math.hypot((x - 2) / 1.5, z - 7) > 7.2 && delCamino(x, z, 2.4) && puesto(x, z, 4) && cabs(x, z, 3.4) && escal(x, z, 1.4), [-36, 44, -10, 34], TI);
   praderio(R, (x, z) => !nada(x, z) && delCamino(x, z, 1.05) && puesto(x, z, 1.7) && cabs(x, z, 2.1) && escal(x, z, 0.2), TI);
   tierraAdentro(R, TI);
+  if (!tarde) ovejas(R);
   // la peña, sus compañeras y la roca
   const G: OpcEscultura = { ...GRANITO, ...(tarde ? { tinte: '#ffe8d4' } : {}) };
   ponerEscultura(R, 'plataforma', 0, HP, 0, KR, 0, G);
@@ -699,7 +730,7 @@ function turistas(M: Mundo, R: THREE.Object3D) {
   const e = ESCALERA;
   ponerEscultura(R, 'peldanor', e.x, 0.0, e.z, 1, 0, MADERA);
   // el cartel de las 80 toneladas cae y se clava en su palabra
-  const f80 = di('eighty') + 1, ct = ponerEscultura(R, 'cartelt', -0.72, HP, 3.02, 1.02, 0.06, { luz: 0.5 });
+  const f80 = di('eighty') + 1, ct = ponerEscultura(R, 'cartelt', -1.78, HP, 2.62, 0.98, 0.10, { luz: 0.5 });
   M.anim.push((t) => {
     const f = t * 30, u = f - f80;
     ct.visible = f < E.s02 && u > -7;
@@ -721,11 +752,16 @@ function turistas(M: Mundo, R: THREE.Object3D) {
   for (let i = 0; i < 8; i++) L.push({ x: e.x + e.largo * ((i + 0.5) / 9), y: e.alto * ((i + 1) / 9) - 0.02, z: e.z + 0.02 * (i % 2), quien: (i * 7 + 2) % 24 });
   for (let i = 0; i < 120; i++) { const p = enCamino(0.7 + 0.86 * i, (hh(i, 7) - 0.5) * 0.5); L.push({ x: p[0], y: p[1] + 0.03, z: p[2], quien: (i * 5 + 1 + Math.floor(i / 24)) % 24, k: 0.94 + 0.12 * hh(i, 8), lejos: uno(i / 150) }); }
   const cola = gentio(R, L, gestosDe(o, [['quieto', ['smile', 'grin', 'wow', 'smile_closed'], 0.5], ['celebrar', ['laugh', 'wow'], 0], ['saludar', ['grin', 'laugh'], 0.6], ['senalar', ['wow', 'grin'], 0.7]]), M.anim, 9);
+  const delante = L.map((p, i) => [i, p] as [number, Sitio]).filter(([, p]) => {
+    const dx = p.x - PUESTO.x, dz = p.z - PUESTO.z, c = Math.cos(PUESTO.yaw), s = Math.sin(PUESTO.yaw), u = dx * c - dz * s, w = dx * s + dz * c;
+    return Math.abs(u) < 2.6 && w > 0.4 && w < 8;
+  });
   cola.cerca.setRGB(1.0, 0.98, 0.94);
   cola.lejos.setRGB(0.86, 0.92, 1.02);
   M.anim.push((t) => {
     const f = t * 30, ve = f >= E.s04 && f < E.s06;
     cola.mesh.visible = cola.sombra.visible = ve;
+    for (const [i, p] of delante) cola.pon(i, p.x, p.y!, p.z, f >= E.s05 ? 0 : 1);
     cola.animo = 0.5;
     cola.gestos = [1, 3];
   });
@@ -746,9 +782,9 @@ function turistas(M: Mundo, R: THREE.Object3D) {
     const c = ponerEscultura(R, 'penar', -2.62, HP + 0.02, z, 0.24, i * 2.1, GRANITO);
     M.anim.push((t) => {
       const f = t * 30;
-      q.visible = c.visible = f >= E.s07 && f < E.s09;
-      const a = anguloPalanca(f), d = f - GOLPE.heave;
-      q.position.set(-1.95 + (d > 8 ? 0 : 0), HP + 0.20, z);
+      q.visible = c.visible = f >= CLANC[0] - 12 && f < E.s09;
+      const a = anguloPalanca(f);
+      q.position.set(-1.95 - metePalanca(f, i), HP + 0.20, z);
       q.rotation.set(0, PI, 0);
       q.rotation.z = -a;
     });
@@ -818,10 +854,11 @@ function maniobra(M: Mundo, R: THREE.Object3D, roca: THREE.Object3D) {
     g.G.position.y = d < 0 ? 0.26 * d * d : 0.42 * Math.abs(Math.sin(d * 0.55)) * Math.exp(-d / 3.4);
   };
   const l1 = cadena(roca, LAZO1, 0.055, true), l2 = cadena(roca, LAZO2, 0.055, true), ci = cadena(roca, CINTURA, 0.075);
-  cabrestantes(M, R, giroCab);
+  // mirando a tierra no están (taparían al gentío), y el de delante solo sale en su palabra
+  cabrestantes(M, R, giroCab, (f, c) => !(f >= E.s16 && f < E.s17) && f < E.s18 && (c < 4 || f >= E.s15b));
   // el candado: gigante, cuelga de los dos cabos de la cadena
   const K = new THREE.Group();
-  K.position.set(0, 1.22, 1.68);
+  K.position.set(0, 1.22, 1.95);
   roca.add(K);
   const cu = escultura('candador', { luz: 0.5, propia: 0.05, brillo: '#fff0c0', pulido: 60 }), ar = escultura('arcor', HIERRO);
   K.add(cu, ar);
@@ -829,7 +866,6 @@ function maniobra(M: Mundo, R: THREE.Object3D, roca: THREE.Object3D) {
   // el gentío: a los lados cuando se mira al mar; llenando la pradera y las lomas cuando se mira a tierra
   const o = gente1824();
   const g = gestosDe(o, [['quieto', ['wow', 'smile', 'shock', 'grin'], 0.4], ['celebrar', ['laugh', 'wow', 'shout'], 0], ['celebrar', ['shout', 'laugh'], 0], ['asustarse', ['shock', 'wow'], 0], ['carcajada', ['laughcry', 'laugh'], 0]]);
-  const libre = (x: number, z: number) => CABS.every((q) => Math.hypot(q[0] - x, q[1] - z) > 2.9);
   const siembraG = (n: number, sem: number, zona: [number, number, number, number], d0: number, d1: number, ok: (x: number, z: number) => boolean) => {
     // por filas, con los pies desordenados: más juntos cerca, más sueltos lejos
     const L: Sitio[] = [];
@@ -838,16 +874,16 @@ function maniobra(M: Mundo, R: THREE.Object3D, roca: THREE.Object3D) {
       const u = (z - zona[2]) / (zona[3] - zona[2]), d = d0 + (d1 - d0) * u;
       for (let x = zona[0] + (j % 2) * d * 0.5; x < zona[1]; x += d) {
         const i = L.length + j * 977, xx = x + (hh(i, sem) - 0.5) * d * 0.5, zz = z + (hh(i, sem + 1) - 0.5) * d * 0.5;
-        if (!ok(xx, zz) || !libre(xx, zz)) continue;
+        if (!ok(xx, zz)) continue;
         L.push({ x: xx, z: zz, y: suelo(xx, zz), quien: Math.floor(hh(i, sem + 2) * 24), k: 0.92 + 0.14 * hh(i, sem + 3), lejos: u });
       }
       z += d * 0.95;
     }
     return L.slice(0, n);
   };
-  const lados = gentio(R, [...siembraG(900, 3, [-46, -20, -7, 15], 1.15, 1.35, (x, z) => z > borde(x) + 1.4), ...siembraG(900, 5, [26, 50, -7, 16], 1.15, 1.35, (x, z) => z > borde(x) + 1.4)], g, M.anim, 5);
   const frente = gentio(R, siembraG(4200, 7, [-38, 44, 8.6, 74], 1.0, 1.75, (x, z) => Math.abs(x - 2) < 13 + z * 0.62), g, M.anim, 6);
-  for (const q of [lados, frente]) { q.cerca.setRGB(1.0, 0.93, 0.84); q.lejos.setRGB(0.92, 0.72, 0.62); }
+  frente.cerca.setRGB(1.0, 0.95, 0.88);
+  frente.lejos.setRGB(0.96, 0.80, 0.72);
   M.anim.push((t) => {
     const f = t * 30;
     cae(a, f, GOLPE.gruas[0]);
@@ -871,16 +907,12 @@ function maniobra(M: Mundo, R: THREE.Object3D, roca: THREE.Object3D) {
     K.rotation.z = d < 0 ? 0 : 0.16 * Math.cos(d * 0.8) * Math.exp(-d / 6);
     const tierra = (f >= E.s16 && f < E.s17) || (f >= E.s18 && f < E.s19);
     frente.mesh.visible = frente.sombra.visible = tierra;
-    lados.mesh.visible = lados.sombra.visible = !tierra;
-    const viva = f >= GOLPE.sube[1] - 2 && f < E.s18;
-    for (const q of [lados, frente]) {
-      q.animo = f < E.s16 ? 0.2 : f < E.s17 ? 0.55 : f < E.s18 ? (viva ? 1 : 0.4) : f < E.s19 ? (f > fin('little') ? 0.95 : 0) : 0.7;
-      q.gestos = f < E.s17 && f >= E.s16 ? [2, 4] : viva ? [1, 2] : f >= E.s18 ? [1, 4] : [1, 3];
-    }
+    frente.animo = f < E.s17 ? 0.55 : f > fin('little') - 2 ? 0.95 : 0.06;
+    frente.gestos = f < E.s17 ? [2, 4] : [1, 2];
   });
 }
 /** hoy: el cartel de no empujar */
 function hoy(R: THREE.Object3D) {
-  ponerEscultura(R, 'cartelr', 1.5, HP - 0.02, 2.95, 1.0, -0.08, { luz: 0.5 });
+  ponerEscultura(R, 'cartelr', -1.35, HP - 0.02, 2.75, 1.0, 0.1, { luz: 0.5 });
 }
 export { fin };

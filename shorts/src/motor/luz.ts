@@ -5,7 +5,7 @@ import { LIGHTS, LOOK, type LightPreset, type WorldLook } from './skill/lights';
 import type { Clima, Hora, Lugar, Toma } from './tipos';
 import { camAt } from './camara';
 
-export type Luz = 'day' | 'jungle' | 'golden' | 'night' | 'interior' | 'interior_golden' | 'interior_night' | 'workshop' | 'museum_night' | 'storm' | 'space' | 'arena' | 'selvanoche' | 'ocaso' | 'alba' | 'palacio' | 'gruta' | 'galeria';
+export type Luz = 'day' | 'jungle' | 'golden' | 'night' | 'interior' | 'interior_golden' | 'interior_night' | 'workshop' | 'museum_night' | 'storm' | 'space' | 'arena' | 'selvanoche' | 'ocaso' | 'alba' | 'palacio' | 'gruta' | 'galeria' | 'costa';
 
 const NIGHT: LightPreset = {
   ...LIGHTS.day,
@@ -132,6 +132,15 @@ const GALERIA: LightPreset = {
   charTint: [1.0, 0.985, 0.965], charShade: 0.88,
   fog: '#20302c', fogNear: 20, fogFar: 80,
 };
+// --- vídeo de la roca (25-12-2026): la tarde dorada del acantilado, con el sol bajo pero de lado. Con el de la skill (a contraluz) la
+// roca salía color ladrillo y la hierba, casi negra
+const COSTA: LightPreset = {
+  ...LIGHTS.golden,
+  az: 122, el: 26,
+  lit: [1.52, 1.14, 0.76], shade: [0.42, 0.34, 0.48], lift: [0.06, 0.045, 0.065], term: 0.16,
+  charTint: [1.0, 0.955, 0.89], charShade: 0.88, actorShadow: true,
+  fog: '#f6b78c', fogNear: 130, fogFar: 1500,
+};
 export const PRESETS: Record<Luz, LightPreset> = {
   day: LIGHTS.day,
   jungle: JUNGLE,
@@ -151,6 +160,7 @@ export const PRESETS: Record<Luz, LightPreset> = {
   palacio: PALACIO,
   gruta: GRUTA,
   galeria: GALERIA,
+  costa: COSTA,
 };
 
 /** cielo pintado por elevación (5 paradas) para cada luz; las de noche y tormenta no están en la skill */
@@ -173,6 +183,7 @@ export const SKIES: Record<Luz, WorldLook['sky']> = {
   palacio: LOOK.golden.sky,
   gruta: LOOK.golden.sky,
   galeria: LOOK.day.sky,
+  costa: { c: ['#ffd48c', '#ffae7e', '#f08c98', '#a77cc4', '#5a5cb4'], e: [0, 5, 13, 28, 54] },
 };
 export const CLOUDS: Record<Luz, { lit: string; mid: string; shade: string } | null> = {
   day: LOOK.day.cloud,
@@ -193,6 +204,7 @@ export const CLOUDS: Record<Luz, { lit: string; mid: string; shade: string } | n
   palacio: null,
   gruta: null,
   galeria: null,
+  costa: { lit: '#ffe0b0', mid: '#f8a48c', shade: '#b07ab8' },
 };
 
 /** Etalonaje de la skill (grade.ts solo trae día y atardecer) y cuánto se aplica */
@@ -215,6 +227,7 @@ export const GRADE_OF: Record<Luz, { light: 'day' | 'golden'; amount: number }> 
   palacio: { light: 'day', amount: 0.7 },
   gruta: { light: 'golden', amount: 0.55 },
   galeria: { light: 'day', amount: 0.7 },
+  costa: { light: 'golden', amount: 0.45 },
 };
 
 export const INTERIORES: Lugar[] = ['casa', 'salon', 'carcel', 'sala', 'turco', 'ceca', 'pizza', 'hoy', 'mapas', 'museo', 'buhardilla', 'metro', 'portal', 'libreria', 'corte', 'taller', 'tubo', 'vestibulo', 'despacho', 'escalera', 'viena', 'fiesta', 'estadio', 'sento', 'mates', 'vestuario', 'aula', 'prensa', 'comisaria', 'movil', 'guerra', 'agencia', 'salonrey', 'rayosx', 'gruta', 'museosilla'];
@@ -231,6 +244,7 @@ export function luzDe(lugar: Lugar, hora: Hora, clima: Clima): Luz {
   if (lugar === 'castillorey') return 'ocaso';
   if (lugar === 'gruta') return 'gruta';
   if (lugar === 'museosilla') return 'galeria';
+  if (lugar === 'treen' && hora === 'atardecer') return 'costa';
   // el museo de noche, cerrado y en penumbra (antes luz de luna azul: todo salía azul)
   if (lugar === 'museo' && hora === 'noche') return 'museum_night';
   if (lugar === 'taller' && hora === 'noche') return 'workshop';

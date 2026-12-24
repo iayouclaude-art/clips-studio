@@ -5,7 +5,7 @@ import numpy as np
 
 from barro import F, Pieza, cajar, cap, elip, esf, motas, perfil, poli2, segm2, smax, smin, ss, tira  # noqa: F401
 from figuras_roca import (ARENA, CAL, CAL2, COLOR, FELD, GRAN, GRAN2, GRAN3, HIERBA, HIERBA2, LIQN, MADM, MADM2, MICA, SOGA, SOGA2, TIERRA, TIERRA2, TURQ,  # noqa: F401
-                          _granito, _mamposteria, _polea, _soga)
+                          _bloque, _granito, _mamposteria, _polea, _soga)
 from figuras_selva import en_caja, ruido3  # noqa: F401
 from figuras_silla import CUERO, HIERRO, LATON, NOGAL, NOGAL2  # noqa: F401
 from figuras_tubo import (AMAR, AZUL, BLANCO, CREMA, CREMA2, CREMA3, HOJA, JUNTA, LUZ, NARANJA, NEGRO, NOCHE, ORO, ROBLE, ROBLE2, ROJO, ROSA, VERDE,  # noqa: F401
@@ -655,10 +655,102 @@ def coronar(p):
     return P
 
 
-FIG = {'coronar': coronar, 'palor': palor, 'lazor': lazor, 'motonr': motonr, 'motonrr': motonrr, 'palancar': palancar, 'plumar': plumar,
+# ---------------------------------------------------------------- el cabo de la costa: pared de granito con hierba encima que baja hacia la punta
+def _alto_cabo(x):
+    return 4.7 - 0.052 * np.maximum(0, x + 4.0) ** 1.55
+
+
+def _cabo():
+    r = np.random.default_rng(17)
+    L = []
+    for j, (cz, dz) in enumerate(((0.62, 0.0), (-0.70, 0.30))):
+        x = -9.0
+        while x < 8.4:
+            w = r.uniform(0.85, 1.45)
+            cx = x + w / 2
+            H = float(_alto_cabo(cx)) + r.uniform(-0.55, 0.20) + dz
+            y = -0.5
+            while y < H:
+                a = min(r.uniform(0.7, 1.35), H - y + 0.12)
+                k = 1.0 - 0.10 * max(0.0, y / max(H, 0.5))
+                L.append((cx + r.uniform(-0.08, 0.08), y + a / 2, cz + r.uniform(-0.20, 0.20) - 0.22 * max(y, 0) / 4.7, w * 0.56 * k, a / 2 + 0.05, 0.86 * r.uniform(0.85, 1.05), r.uniform(0, 6), y + a >= H - 0.02))
+                y += a
+            x += w * 0.94
+    # agujas sueltas en la punta y escollos al pie
+    for cx, cz, h, w in ((8.9, 0.1, 1.5, 0.95), (9.7, 0.3, 0.7, 0.8), (-6.4, 1.9, 0.5, 1.0), (-1.2, 2.0, 0.45, 0.9), (3.4, 1.9, 0.6, 1.0), (6.6, 1.7, 0.4, 0.8)):
+        y = -0.5
+        while y < h:
+            a = r.uniform(0.5, 0.75)
+            L.append((cx, y + a / 2, cz, w * 0.52, a / 2 + 0.05, w * 0.5, r.uniform(0, 6), False))
+            y += a
+    return L
+
+
+_CABO = _cabo()
+
+
+def cabor(p):
+    """cabo de Cornualles visto de lado: pared de bloques de granito con juntas, prado encima, escollos y espuma al pie; 19 x 5.6 m (se agranda en la escena)"""
+    x, y, z = p
+    P = Pieza(x.shape)
+    for i, (cx, cy, cz, bx, by, bz, s, _t) in enumerate(_CABO):
+        P.mas(_bloque(p, (cx, cy, cz), (bx, by, bz), 0.17, s, 0.05), GRAN if i % 3 else GRAN2, 0.04)
+    P.d = (P.d + 0.05 * ruido3(p, 1.9) + 0.018 * ruido3(p, 5.0, 1.0)).astype(F)
+    _granito(P, p, 13.0, 1.0, 0.62, 0.0)
+    P.m = np.where(y < 0.42 + 0.10 * np.sin(x * 2.3) * np.sin(z * 2.9), MICA, P.m).astype(np.int8)  # la marca de la marea
+    # el prado: un manto que cuelga un poco por delante, con matas
+    H = _alto_cabo(x)
+    borde = 0.55 + 0.30 * np.sin(x * 1.3 + 0.6) * np.sin(x * 0.57)
+    man = smax(np.abs(y - (H + 0.10 - 0.16 * ss(borde - 0.5, borde + 0.35, z) * (z - borde + 0.5) + 0.06 * ruido3(p, 1.4, 2.0))) - 0.24, z - borde - 0.22 - 0.10 * np.sin(x * 4.1), 0.16)
+    man = smax(smax(man, -z - 1.55, 0.2), np.abs(x + 1.9) - 7.4, 0.3)
+    P.mas(man.astype(F) * 0.8, HIERBA2, 0.05)
+    P.m = np.where((P.m == HIERBA2) & (ruido3(p, 1.2, 4.0) < -0.12), HIERBA, P.m).astype(np.int8)
+    r = np.random.default_rng(4)
+    M = np.stack([r.uniform(-8.6, 4.6, 46), np.zeros(46), r.uniform(-1.0, 0.55, 46)], 1)
+    M[:, 1] = _alto_cabo(M[:, 0]) + 0.34
+    P.mas(motas(p, M.astype(F), r.uniform(0.10, 0.24, 46).astype(F), 0.06, 3, 1.0), HIERBA, 0.04)
+    # repisas verdes en la pared
+    rep = np.zeros(x.shape, bool)
+    for cx, cy, cz, bx, by, bz, s, _t in _CABO:
+        rep |= (y > cy + by - 0.10) & (y < cy + by + 0.06) & (np.abs(x - cx) < bx) & (np.abs(z - cz) < bz + 0.1)
+    P.m = np.where(rep & (y > 0.9) & (ruido3(p, 0.8, 3.0) > 0.22) & ((P.m == GRAN) | (P.m == GRAN2) | (P.m == GRAN3)), HIERBA, P.m).astype(np.int8)
+    # espuma alrededor
+    es = smax(np.abs(y + 0.02) - 0.075, P.d - 0.30 - 0.16 * ruido3(p, 1.6, 5.0), 0.05)
+    P.mas(es.astype(F), BLANCO, 0.0)
+    return P
+
+
+# ---------------------------------------------------------------- una oveja
+_ro = np.random.default_rng(12)
+_ou = _ro.normal(size=(74, 3))
+_ou /= np.linalg.norm(_ou, axis=1)[:, None]
+_LANA = np.concatenate([_ou * np.array([0.40, 0.27, 0.27]) + np.array([0, 0.56, 0]), _ro.uniform(0.085, 0.125, (74, 1))], axis=1).astype(F)
+
+
+def ovejar(p):
+    """oveja de caricatura mirando a +x: lana de rizos, cara y patas negras; 1.1 x 0.95 m"""
+    x, y, z = p
+    P = Pieza(x.shape)
+    for a in (-1, 1):
+        for b in (-0.24, 0.24):
+            P.mas(cap(p, (b, 0.42, a * 0.13), (b + 0.01, 0.03, a * 0.14), 0.045, 0.04), NEGRO, 0.0)
+    P.mas(smin(elip(p, (0, 0.56, 0), (0.40, 0.27, 0.27)), motas(p, _LANA[:, :3], _LANA[:, 3], 0.03, 3, 1.0), 0.03), CREMA3, 0.0)
+    P.mas(elip(p, (0.47, 0.76, 0), (0.17, 0.125, 0.12)), NEGRO, 0.0)
+    for a in (-1, 1):
+        P.mas(elip(p, (0.38, 0.82, a * 0.15), (0.045, 0.035, 0.10)), NEGRO, 0.02)
+        P.mas(esf(p, (0.55, 0.81, a * 0.082), 0.036), BLANCO, 0.0)
+        P.mas(esf(p, (0.578, 0.815, a * 0.094), 0.017), NEGRO, 0.0)
+    P.mas(motas(p, np.array([[0.38, 0.90, 0.0], [0.34, 0.88, 0.07], [0.34, 0.88, -0.07]], F), np.array([0.08, 0.07, 0.07], F), 0.03, 3, 1.0), CREMA3, 0.0)
+    P.mas(esf(p, (-0.45, 0.62, 0), 0.075), CREMA3, 0.02)
+    return P
+
+
+FIG = {'cabor': cabor, 'ovejar': ovejar, 'coronar': coronar, 'palor': palor, 'lazor': lazor, 'motonr': motonr, 'motonrr': motonrr, 'palancar': palancar, 'plumar': plumar,
        'peldanor': peldanor, 'cofrer': cofrer, 'candador': candador, 'arcor': arcor, 'cubiertar': cubiertar, 'bordar': bordar, 'timonr': timonr, 'canonr': canonr, 'mastilr': mastilr,
        'muroalm': muroalm, 'mesaalm': mesaalm, 'barquitor': barquitor, 'globor': globor, 'muropub': muropub, 'barrar': barrar, 'chimeneap': chimeneap}
 PARTES = {
+    'cabor': {'esc': 9.0, 'cajas': [((-9.9, -0.5, -2.2), (10.4, 6.0, 2.8), 9.0, 46000)]},
+    'ovejar': {'esc': 0.9, 'cajas': [((-0.62, -0.02, -0.42), (0.72, 1.06, 0.42), 1.1, 9000)]},
     'coronar': {'esc': 1.0, 'cajas': [((-0.52, -0.52, -0.10), (0.52, 0.52, 0.10), 1.1, 5000)]},
     'palor': {'esc': 3.0, 'cajas': [((-0.46, -0.06, -0.40), (0.46, 12.04, 0.40), 2.2, 26000)]},
     'lazor': {'esc': 1.2, 'cajas': [((-0.52, -1.02, -0.52), (0.52, 0.52, 0.52), 1.2, 20000)]},
@@ -683,7 +775,7 @@ PARTES = {
     'barrar': {'esc': 1.2, 'cajas': [((-1.46, -0.02, -0.36), (1.46, 1.78, 0.50), 1.0, 60000)]},
     'chimeneap': {'esc': 1.4, 'cajas': [((-1.30, -0.03, -0.36), (1.30, 2.64, 0.66), 1.4, 60000)]},
 }
-TEXTURA = {'coronar': 260, 'palor': 130, 'lazor': 520, 'motonr': 520, 'motonrr': 520, 'palancar': 300, 'plumar': 900, 'peldanor': 300, 'cofrer': 700, 'candador': 700, 'arcor': 500, 'bordar': 420, 'timonr': 520, 'canonr': 480, 'mastilr': 300, 'mesaalm': 440, 'barquitor': 900, 'globor': 600, 'barrar': 420, 'chimeneap': 400}
+TEXTURA = {'cabor': 62, 'ovejar': 240, 'coronar': 260, 'palor': 130, 'lazor': 520, 'motonr': 520, 'motonrr': 520, 'palancar': 300, 'plumar': 900, 'peldanor': 300, 'cofrer': 700, 'candador': 700, 'arcor': 500, 'bordar': 420, 'timonr': 520, 'canonr': 480, 'mastilr': 300, 'mesaalm': 440, 'barquitor': 900, 'globor': 600, 'barrar': 420, 'chimeneap': 400}
 PLANAS = {
     'cubiertar': (((0, 0, -0.03), (3.0, 3.0, 0.07)), 0.0030),
     'muroalm': (((0, 0, -0.03), (3.2, 4.62, 0.32)), 0.0032),

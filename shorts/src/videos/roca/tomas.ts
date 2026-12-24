@@ -149,7 +149,7 @@ export const TOMAS: Toma[] = [
   ], [c(E.s12, [-1, 4.4, 6], [-1, 3.6, 0], 46), c(E.s14 - 1, [-1, 4.3, 5], [-1, 3.6, 0], 46)], { beat: 'consecuencia' }),
   // ------------------------------------------------------------------ S14 · ¿cómo se levanta?
   toma('S14', E.s14, E.s15, 'treen', 0, 'So how do you lift an eighty-ton rock?', [
-    act('oficial', 6.5, 2.35, 'empujar', 'agony', 1, { alzado: 0.84, paso: 1, manos: [{ f: E.s14, r: [7.55, 2.05, 1.9] }], globo: 'sudor', globoF: E.s14 - 10, cambios: [{ f: di('eighty', 1), expr: 'confused', accion: 'encogerse', mira: 0 }] }),
+    act('oficial', 6.5, 2.35, 'empujar', 'agony', 1, { alzado: 0.84, paso: 1, manos: [{ f: E.s14, r: [7.55, 2.05, 1.9] }], globo: 'sudor', globoF: E.s14 - 10, cambios: [{ f: di('eightyton'), expr: 'confused', accion: 'encogerse', mira: 0 }] }),
   ], [
     c(E.s14, [5.0, 2.9, 10.6], [7.8, 2.5, 0.8], 50),
     c(E.s15 - 1, [5.6, 2.5, 8.2], [7.6, 2.3, 0.8], 50),
@@ -185,16 +185,16 @@ export const TOMAS: Toma[] = [
     c(E.s18 - 1, [1.8, 3.0, 19.4], [1.4, 5.6, 0], 54),
   ], { golpes: [G.sube[1]], efectos: [nube(G.sube[1], [-2.0, 2.9, 2.2], [-2.4, 0.9, 0.8], 1.1, 10), nube(G.sube[1], [2.0, 2.9, 2.2], [2.4, 0.9, 0.8], 1.1, 11)], beat: 'remate' }),
   // ------------------------------------------------------------------ S18 · ¿se sigue moviendo?
-  toma('S18a', E.s18, di('a', 7) - 2, 'treen', 1, 'Does it still rock?', [
+  toma('S18a', E.s18, di('a', 2) - 2, 'treen', 1, 'Does it still rock?', [
     act('oficial', -3.06, 1.18, 'empujar', 'agony', 1, { ...EN, paso: 1.2, manos: manoIzq(E.s18, E.s19), globo: 'sudor', globoF: E.s18 - 20 }),
   ], [
     c(E.s18, [-4.9, 3.3, 7.0], [-2.0, 4.3, 0.6], 50),
-    c(di('a', 7) - 3, [-4.6, 3.3, 6.2], [-2.1, 4.2, 0.7], 50),
+    c(di('a', 2) - 3, [-4.6, 3.3, 6.2], [-2.1, 4.2, 0.7], 50),
   ], { beat: 'remate' }),
-  toma('S18b', di('a', 7) - 2, E.s19, 'treen', 1, 'A little.', [
+  toma('S18b', di('a', 2) - 2, E.s19, 'treen', 1, 'A little.', [
     act('oficial', 0.4, 2.5, 'celebrar', 'laugh', 0, EN),
   ], [
-    c(di('a', 7) - 2, [-0.6, 5.6, -3.4], [0.3, 3.2, 8], 52),
+    c(di('a', 2) - 2, [-0.6, 5.6, -3.4], [0.3, 3.2, 8], 52),
     c(E.s19 - 1, [-0.8, 6.2, -4.2], [0.3, 3.2, 8], 52),
   ], { beat: 'remate' }),
   // ------------------------------------------------------------------ S19 · la cadena y el candado
