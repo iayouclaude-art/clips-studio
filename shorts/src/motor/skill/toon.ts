@@ -490,7 +490,7 @@ const talkMouth = (p: Pen, mx: number, my: number, u: number, open: number, k = 
 
 /** [generador] hasta dónde baja por la frente el pelo o el sombrero (en u sobre los ojos): las cejas van siempre por debajo */
 const frente = (o: Outfit): number =>
-  frenteSelva(o) ?? frenteCorte(o) ?? (o.hat === "guard" ? (o.wig ? 21 : 17) : o.wig ? 21 : o.hood === "puesta" ? 21 : o.hat === "hair" ? 20 : o.hat === "han_helmet" ? 15 : o.hat === "guan" ? 20 : o.hat === "mian" ? 22 : o.headband ? 20 : o.hat === "eboshi" ? 24 : 99);
+  frenteSelva(o) ?? frenteCorte(o) ?? (o.hat === "cap" ? 13 : o.hat === "guard" ? (o.wig ? 21 : 17) : o.wig ? 21 : o.hood === "puesta" ? 21 : o.hat === "hair" ? 20 : o.hat === "han_helmet" ? 15 : o.hat === "guan" ? 20 : o.hat === "mian" ? 22 : o.headband ? 20 : o.hat === "eboshi" ? 24 : 99);
 /** [generador] dónde va la gota de sudor quieta (en u desde el centro de la cara; x hacia donde mira): siempre sobre la piel.
  *  El gorro de lana llega casi a los ojos; la capucha estrecha la cara; de perfil el pelo tapa la sien y la gota baja por la mejilla */
 const sitioGota = (o: Outfit, perfil: boolean): P2 => {
@@ -604,7 +604,7 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
   } else if (o.hat === "hair" && o.hairStyle === "cresta") { // [generador] lados rapados: solo la sombra del pelo
     p.clip(hp, () => conAlfa(p, 0.2, () => p.poly(suave([[cx - 1.2 * H.a, hc - 0.2 * H.b], [cx - 0.72 * H.a, hc - 0.5 * H.b], [cx, hc - 0.62 * H.b], [cx + 0.72 * H.a, hc - 0.5 * H.b], [cx + 1.2 * H.a, hc - 0.2 * H.b], [cx + 1.2 * H.a, hc - 1.3 * H.b], [cx - 1.2 * H.a, hc - 1.3 * H.b]], true, 5), "#3a2a4a", 0)));
   } else if (o.hat === "cap" || o.hat === "hair") {
-    const cut = crown + (o.hat === "cap" ? 0.3 : 0.21) * HH; // [generador] el flequillo deja ver la frente y las cejas enteras (la skill, 0.42; con 0.27 aún las pisaba)
+    const cut = crown + (o.hat === "cap" ? 0.255 : 0.21) * HH; // [generador] el flequillo deja ver la frente y las cejas enteras (la skill, 0.42; con 0.27 aún las pisaba)
     const keep = (x: number, y: number) => y < cut || (side && o.hat === "hair" && x < cx - 6 * u && y < hc + 0.42 * H.b);
     // start the arc at the first kept point after a dropped one, so the kept run is contiguous and the cut closes it
     const n = hp.length, startIdx = Math.max(0, hp.findIndex(([x, y], i) => keep(x, y) && !keep(hp[(i + n - 1) % n][0], hp[(i + n - 1) % n][1])));
@@ -623,10 +623,19 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
     }
     if (o.hat === "cap") {
       const deg = (a * 180) / Math.PI;
-      if (side) p.poly(R([[cx + 40 * u, cut - 2 * u], [cx + 74 * u, cut + 4 * u], [cx + 40 * u, cut + 6 * u]]), shade(col, 0.8), ow);
-      else {
-        const s = facing || (rnd(seed, 21) < 0.5 ? -1 : 1), [px, py] = R([[cx + s * 4 * u, cut + 1.5 * u]])[0];
-        p.ell(px, py, 32 * u, 0.06 * HH, shade(col, 0.8), ow, 0, 180, deg);
+      // [generador] la visera era una lenteja negra: ahora es una media luna con su color y su pespunte, y la gorra lleva costuras y botón
+      if (side) {
+        p.poly(R(suave([[cx + 30 * u, cut - 4 * u], [cx + 56 * u, cut - 3 * u], [cx + 76 * u, cut + 4 * u], [cx + 79 * u, cut + 9 * u], [cx + 60 * u, cut + 8 * u], [cx + 32 * u, cut + 5 * u]])), shade(col, 0.84), ow);
+        p.stroke(R([[cx + 40 * u, cut + 0.6 * u], [cx + 58 * u, cut + 1.4 * u], [cx + 70 * u, cut + 4.4 * u]]), 1.3 * u, shade(col, 1.12));
+      } else {
+        const s = facing || (rnd(seed, 21) < 0.5 ? -1 : 1), vx = cx + s * 3 * u, wv = 0.42 * W;
+        const borde = (k: number, w = 1) => Array.from({ length: 15 }, (_, i) => { const q = -1 + i / 7; return [vx + q * wv * w, cut - 1.5 * u + k * HH * Math.pow(1 - q * q, 0.62)] as P2; });
+        p.clip(arc, () => { for (const q of [-1, 1]) p.stroke(R([[vx, crown - 2 * u], [vx + q * 0.17 * W, crown + 0.1 * HH], [vx + q * 0.23 * W, cut]]), 1.2 * u, shade(col, 0.74)); });
+        const vis = R([...borde(0), ...borde(0.115).reverse()]); // el borde de arriba es la propia cinta: una sola línea
+        p.poly(vis, shade(col, 0.86), ow);
+        p.stroke(R(borde(0.05, 0.78)), 1.4 * u, shade(col, 1.12));
+        const [bx, by] = R([[vx, crown - 1.6 * u]])[0];
+        p.ell(bx, by, 4.2 * u, 2.6 * u, shade(col, 0.86), ow * 0.7, 0, 360, deg);
       }
     }
   } else if (o.hat === "tophat") {

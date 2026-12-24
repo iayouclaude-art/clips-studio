@@ -172,13 +172,16 @@ export function chorro(R: THREE.Object3D, pts: P3[], r0: number, r1: number) {
   m.frustumCulled = false;
   R.add(m);
   const base = (p.array as Float32Array).slice();
-  const llena = (a: number, b: number) => {
+  const llena = (a: number, b: number, lejos = false) => {
     const x0 = uno(a) * N, x1 = uno(b) * N, i0 = Math.floor(x0), i1 = Math.ceil(x1);
-    m.visible = x1 - x0 > 0.4;
+    // cuando se acaba, el último trozo se afina y se queda sin tinta: si no, parecía una llamita de pie en el suelo
+    const resto = x0 > 0 && x1 >= N ? uno((x1 - x0 - 20) / 16) : 1;
+    m.visible = x1 - x0 > 0.4 && resto > 0;
+    m.layers.set(lejos || resto < 0.75 ? NOINK : 0); // de lejos, el contorno se comía el agua
     g.setDrawRange(i0 * S * 6, (i1 - i0) * S * 6);
     // la punta que avanza y la cola que se acaba van en gota, no cortadas a tijera
     for (let i = i0; i <= i1; i++) {
-      const cola = x0 > 0 ? (i - x0) / 9 : 1, punta = x1 < N ? (x1 - i) / 5 : 1, k = Math.sqrt(uno(Math.min(cola, punta)));
+      const cola = x0 > 0 ? (i - x0) / 9 : 1, punta = x1 < N ? (x1 - i) / 5 : 1, k = Math.sqrt(uno(Math.min(cola, punta)) * resto);
       for (let n = i * (S + 1); n < (i + 1) * (S + 1); n++) for (let q = 0; q < 3; q++) (p.array as Float32Array)[n * 3 + q] = ejes[i * 3 + q] + (base[n * 3 + q] - ejes[i * 3 + q]) * k;
     }
     p.needsUpdate = true;
@@ -256,7 +259,7 @@ export interface Trampa {
   G: THREE.Group;
   /** 0 = hierros escondidos, 1 = cerrados (se pasa un poco y vuelve) */
   hierros: (k: number, candado: number) => void;
-  agua: (t: number, a: number, b: number) => void;
+  agua: (t: number, a: number, b: number, lejos?: boolean) => void;
   cuerpo: THREE.Group;
 }
 export function sillaTrampa(R: THREE.Object3D, y: number, o: { cuerpo?: boolean } = {}): Trampa {
@@ -290,9 +293,9 @@ export function sillaTrampa(R: THREE.Object3D, y: number, o: { cuerpo?: boolean 
       C.scale.setScalar(Math.max(0.01, 0.8 * c));
       C.rotation.z = 0.35 * (1 - c);
     },
-    agua: (t, a, b) => {
-      for (const j of J) { j.llena(b * 3, a * 3); j.U.uT.value = t; }
-      B.forEach((j, i) => { j.llena((b - 0.33) * 1.5, (a - 0.33 - 0.05 * i) * 1.5); j.U.uT.value = t; });
+    agua: (t, a, b, lejos = false) => {
+      for (const j of J) { j.llena(b * 3, a * 3, lejos); j.U.uT.value = t; }
+      B.forEach((j, i) => { j.llena((b - 0.33) * 1.5, (a * (1 + 0.08 * i) - 0.33 - 0.05 * i) * 1.5, lejos); j.U.uT.value = t; }); // cada uno sale un poco después, pero todos llegan al suelo
       S1(t, a > 0.33 && b < 0.33 ? 1 : 0);
       S2(t, a > 0.95 && b < 0.95 ? 1 : 0);
     },
@@ -353,14 +356,14 @@ export function salonrey(M: Mundo, v: number) {
   rayo(R, 5.6, 3.2, 1.0, 3.0, 6.4, '#ff9a6a', 0.12, -0.2, -1.2);
   polvillo(M, 90, [0, 2.4, 0.5], [7, 4, 8], '#ffe0a8', 0.4);
   const chispa = halo(R, 0, TARIMA + 0.9, 0.85, '#ffe08a', 1.5, 0);
-  M.anim.push((t) => {
+  M.anim.push((t, cam) => {
     const f = t * 30;
     const [k, c] = estadoHierros(f);
     T.hierros(k, c);
     const g = GOLPE.cierra.reduce((s, q) => Math.max(s, f >= q + 2 && f < q + 9 ? 1 - (f - q - 2) / 7 : 0), 0);
     chispa.material.opacity = 0.7 * g * g;
     chispa.scale.setScalar(0.7 + 1.0 * (1 - g));
-    T.agua(t, ...estadoAgua(f));
+    T.agua(t, ...estadoAgua(f), cam.position.length() > 6);
     const tb = temblor(f);
     T.G.position.x = 0.02 * tb;
     T.G.rotation.z = 0.012 * tb;
@@ -792,11 +795,18 @@ export function gruta(M: Mundo) {
   // --- la silla y sus cadenas escondidas
   const G = new THREE.Group();
   R.add(G);
-  ponerEscultura(G, 'sillah', 0, 0, 0, 1.06, 0, { luz: 0.5, propia: 0.05, brillo: '#c8a070', pulido: 40 });
+  ponerEscultura(G, 'sillah', 0, 0, -0.08, 1.06, 0, /* un pelín atrás: las arrugas del asiento se colaban en la barriga */ { luz: 0.5, propia: 0.05, brillo: '#c8a070', pulido: 40 });
   const K = [1, -1].map((s) => cadena(G, [[s * 0.5, 1.5, -0.28], [s * 0.46, 1.36, 0.2], [s * 0.3, 1.16, 0.62], [s * 0.1, 1.0, 0.7], [-s * 0.12, 0.88, 0.7], [-s * 0.32, 0.76, 0.6], [-s * 0.5, 0.66, 0.24], [-s * 0.52, 0.6, -0.1]]));
   const Q = ponerEscultura(G, 'candado', 0, 0.8, 0.77, 0.85, 0, { luz: 0.5, propia: 0.05, brillo: '#c9a050', pulido: 46 });
   // --- la copa gigante
   const V = ponerEscultura(R, 'copon', 0, 0, 1.0, 1.05, 0, { luz: 0.55, propia: 0.08, brillo: '#fff0d8', pulido: 70 });
+  // por debajo del pie: la escultura está abierta por el suelo y al beber se veía hueca
+  const pie = new THREE.Mesh(new THREE.LatheGeometry([[0, 0.042], [0.075, 0.038], [0.105, 0.022], [0.15, 0.016], [0.185, 0.004], [0.203, 0.006]].map(([x, y]) => new THREE.Vector2(x, y)), 48), lam('pieCopon', () => ({ side: THREE.DoubleSide, map: ctex('pieCopon', 8, 256, (g) => {
+    const d = g.createLinearGradient(0, 256, 0, 0); // del centro (abajo) al borde
+    for (const [q, c] of [[0, '#8a4a16'], [0.16, '#b8692a'], [0.2, '#f6b650'], [0.36, '#e39a34'], [0.41, '#7d3f12'], [0.47, '#ffce74'], [0.66, '#f0a83c'], [0.8, '#d98a2a'], [0.86, '#ffdf9a'], [1, '#e09a38']] as const) d.addColorStop(q, c);
+    g.fillStyle = d; g.fillRect(0, 0, 8, 256);
+  }) })));
+  V.add(pie);
   const sal = salpica(R, [[0.12, 1.05, 1.0], [-0.14, 1.08, 1.05], [0, 1.1, 0.9]], 34, { v: 2.2, r: 0.026, vida: 0.5 });
   (R.children[R.children.length - 1] as THREE.InstancedMesh).material = new THREE.MeshBasicMaterial({ color: untone('#8a1238') });
   polvillo(M, 60, [0, 1.8, 0.5], [6, 3, 6], '#ffc070', 0.6);
@@ -812,7 +822,9 @@ export function gruta(M: Mundo) {
     V.visible = d > -9;
     const cae = d < 0 ? ((-d) / 9) ** 1.6 * 3.4 : 0.16 * Math.abs(Math.sin(Math.min(d, 12) * 0.52)) * Math.exp(-d / 5);
     const b = suave((f - COPA.bebe) / 7), g = 1 - rebote((f - COPA.cae) / 7), z = suave((f - COPA.tira) / 9);
-    const th = -1.72 * b + (b >= 1 ? 0.05 * Math.sin(f * 1.6) : 0);
+    // la va empinando a tragos hasta apurarla: el pie acaba arriba y se le ve la cara por debajo
+    const tr = uno((f - COPA.bebe - 4) / (COPA.tira - COPA.bebe - 6)) * 3, em = (Math.floor(tr) + suave((tr % 1) * 1.6)) / 3;
+    const th = -(1.5 + 0.78 * em) * b;
     // la boca del cristal queda pegada a la del invitado
     const py = 1.31 - (1.1 * Math.cos(th) + 0.26 * Math.sin(th)), pz = 0.56 - (1.1 * Math.sin(th) - 0.26 * Math.cos(th));
     V.position.set(-3.4 * z, (cae * (1 - b) + py * b) * (1 - z) + (1.9 - 3.2 * (z - 0.35) ** 2) * z, 1.0 + (pz - 1.0) * b);
@@ -982,7 +994,7 @@ export function museosilla(M: Mundo) {
     const f = t * 30;
     for (const d of D) {
       const a = uno((f - d.f0) / 14);
-      d.j.forEach((j, i) => { j.llena(0, a * (1.2 - 0.2 * i)); j.U.uT.value = t; });
+      d.j.forEach((j, i) => { j.llena(0, a * (1.2 - 0.2 * i), true); j.U.uT.value = t; });
       d.ch(0.62 * suave((f - d.f0 - 10) / 46));
       d.s(t, a >= 1 ? 1 : 0);
     }

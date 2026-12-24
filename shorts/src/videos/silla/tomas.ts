@@ -166,7 +166,7 @@ export const TOMAS: Toma[] = [
       manos: [
         { f: E.s13, l: [-0.52, 1.02, 0.6], r: [0.52, 1.02, 0.6] }, { f: COPA.coge - 4, l: [-0.52, 1.02, 0.6], r: [0.52, 1.02, 0.6] },
         { f: COPA.coge, l: [-0.31, 0.84, 1.0], r: [0.31, 0.84, 1.0] }, { f: COPA.bebe, l: [-0.31, 0.84, 1.0], r: [0.31, 0.84, 1.0] },
-        { f: COPA.bebe + 6, l: [-0.3, 1.5, 1.0], r: [0.3, 1.5, 1.0] }, { f: COPA.tira + 1, l: [-0.3, 1.5, 1.0], r: [0.3, 1.5, 1.0] }, { f: COPA.tira + 6, l: [-0.62, 1.3, 0.6], r: [0.5, 1.0, 0.6] },
+        { f: COPA.bebe + 6, l: [-0.33, 1.42, 0.98], r: [0.33, 1.42, 0.98] }, { f: COPA.tira - 3, l: [-0.33, 1.66, 0.9], r: [0.33, 1.66, 0.9] }, { f: COPA.tira + 1, l: [-0.33, 1.66, 0.9], r: [0.33, 1.66, 0.9] }, { f: COPA.tira + 6, l: [-0.62, 1.3, 0.6], r: [0.5, 1.0, 0.6] },
       ],
       cambios: [
         { f: CADENA[0] + 3, accion: 'atrapado', expr: 'shock' }, { f: di('wouldnt'), expr: 'scared', mira: 1 }, { f: di('until'), expr: 'confused', mira: 0 }, { f: COPA.cae, expr: 'shock' },
