@@ -435,6 +435,9 @@ los 6 cuadros de fundido de la toma siguiente) y lanzar otra vez `render_paralel
 Al terminar, copiar `out/<Comp>_mudo.mp4` al proyecto y borrar `/home/user/tmp/remotion-webpack-bundle-*`.
 **Borrador para ver el movimiento** antes del bueno: `ESCALA=0.5 bash herramientas/render_paralelo.sh <Comp> <total> 60 4` (en
 su propia carpeta congelada). Baja también el tamaño con el que dibuja el motor; con `--scale` solo no se gana nada.
+**Mejor que un borrador (silla, 24-12-2026):** lanzar ya el bueno y mirar cada trozo según termina (hoja de 20 cuadros con su número
+real; los golpes y la cámara rápida, cuadro a cuadro a buen tamaño). Lo que haya que arreglar se apunta como lista de cuadros y se
+repite solo eso al final con `render_cuadros.sh` + `juntar.py`. Empezar por los trozos más difíciles.
 **Lo que más tarda es la cámara rápida:** cada cuadro se dibuja hasta 14 veces (desenfoque de movimiento). Desde el
 22-12-2026 esas pasadas comparten las sombras y se reparten las muestras del lente: misma imagen, un 25 % menos de tiempo.
 **Memoria:** con un render en marcha, una sola tanda de fotos a la vez (el 22-12-2026 dos tandas juntas agotaron los 16 GB y el
@@ -582,6 +585,13 @@ Desde el 13-12-2026 el usuario sube los vídeos a @clumsycenturies. No se public
     De lejos, los chorros también van sin tinta (`lejos`). Y todos tienen que llegar al suelo aunque salgan con retraso.
   - Un brazo que ofrece algo delante de una silla atraviesa el reposabrazos: palma más alta (`palma` en `poses.ts`) y el personaje más lejos.
   - `plan_manual` se lanza siempre desde `shorts/`; desde la raíz deja una carpeta `out/` suelta.
+  - **Cosas que aparecen de golpe uno o dos cuadros:** las colas de la casaca salían enteras al pasar un umbral (de sentado a de pie) y el
+    candado se colaba un cuadro antes del corte. Nada se enciende con un «si pasa de X»: entra poco a poco (`cae` en `toon.ts`). Se ven
+    solo comparando cuadros seguidos de cada cambio de postura.
+  - **Rastro a escalones en un barrido:** las pasadas del desenfoque se contaban a la distancia adonde mira la cámara (el castillo, lejos)
+    y los personajes, cerca, dejaban copias sueltas. Ahora cuenta el que más se mueva (`velPunto` en `camara.ts`, tope 44).
+  - **Agua que se acumula:** un charco en alto tiene que bajar por algún sitio; el de la alfombra salía suelto, sin nada que lo uniera
+    (`cascada()` en `mundos/silla.ts`).
 - **«Está bugeado» (Mozart v1, 22-12-2026).** Se dio por bueno mirando hojas pequeñas. Tenía puntos negros que parpadeaban, tres
   grafiteros iguales, el cristal del autobús pixelado, letras y manos encima de caras, y una música de sintetizador con 4 silencios,
   3 cortes a tijera y notas que resbalaban. Por eso existen el punto 18 de «Plan y escenas» y las tres revisiones del sonido.

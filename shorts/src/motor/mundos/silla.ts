@@ -118,7 +118,10 @@ function salon(M: Mundo, R: THREE.Object3D, o: { velas?: boolean } = {}) {
   for (const z of [ZR + 0.12, FR - 0.12]) caja(R, 2 * XR, 0.2, 0.24, oro, 0, HR - 0.2, z).castShadow = false;
   for (const x of [-XR + 0.12, XR - 0.12]) caja(R, 0.24, 0.2, FR - ZR, oro, x, HR - 0.2, (FR + ZR) / 2).castShadow = false;
   // la alfombra roja lleva hasta la tarima
-  alfombra(R, 0, 5.2, 2.3, 6.9, { campo: '#a81f36', a: '#c8344a', b: '#8a1428', borde: '#7a1026', oro: '#e8b84a', crema: '#ffe9b8', tile: 0.9, bw: 0.3 });
+  const suelta = new THREE.Group(); // en grupo aparte: en el plano del agua se mete bajo la tarima para que no asome el fleco
+  suelta.name = 'alfombra';
+  R.add(suelta);
+  alfombra(suelta, 0, 5.2, 2.3, 6.9, { campo: '#a81f36', a: '#c8344a', b: '#8a1428', borde: '#7a1026', oro: '#e8b84a', crema: '#ffe9b8', tile: 0.9, bw: 0.3 });
   ponerEscultura(R, 'peana', 0, 0, 0, 1, 0, { luz: 0.5, propia: 0.02, brillo: '#8a7a6a', pulido: 50 });
   // el trono de cuerno de narval, los leones de plata y los candelabros
   ponerEscultura(R, 'tronon', -5.3, 0, -5.3, 1, 0.72, { luz: 0.55, propia: 0.04, brillo: '#b8a070', pulido: 40 });
@@ -222,6 +225,7 @@ export function charco(M: Mundo, R: THREE.Object3D, x: number, y: number, z: num
     d[i] = i === 0 ? 0 : 1;
   }
   g.setAttribute('aD', new THREE.BufferAttribute(d, 1));
+  if (tapa) g.attributes.normal.setXYZ(0, 0, 0.2, 0.98); // donde le cae la cascada mira a cámara como ella; en el borde, como el suelo: así la tinta no marca la junta
   const U = { uT: { value: 0 }, uR: { value: 1 }, uA: { value: untone('#2b8fdc') }, uB: { value: untone('#7fd6ff') } };
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
     uniforms: U, transparent: true, depthWrite: false,
@@ -254,8 +258,8 @@ export function charco(M: Mundo, R: THREE.Object3D, x: number, y: number, z: num
 
 /** cascadita que baja los dos escalones de la tarima redonda (figuras_silla.py, `peana`): una lámina de agua pegada a su perfil, en
  *  la dirección `ang`; `pon(k)` = hasta dónde ha llegado (0..1) */
-function cascada(M: Mundo, R: THREE.Object3D, ang: number, ancho: number) {
-  const PERF: P2[] = [[1.16, 0.257], [1.4, 0.262], [1.462, 0.257], [1.484, 0.21], [1.488, 0.156], [1.52, 0.141], [1.72, 0.138], [1.802, 0.13], [1.824, 0.085], [1.828, 0.036], [1.88, 0.026], [2.1, 0.026]];
+function cascada(R: THREE.Object3D, ang: number, ancho: number) {
+  const PERF: P2[] = [[1.262, 0.2578], [1.3, 0.2595], [1.4, 0.262], [1.462, 0.257], [1.484, 0.21], [1.488, 0.156], [1.52, 0.141], [1.72, 0.138], [1.802, 0.13], [1.824, 0.085], [1.830, 0.040], [1.872, 0.0225]]; // acaba al pie del escalón, dentro del charco de la alfombra
   const curva = new THREE.CatmullRomCurve3(PERF.map(([r, y]) => new THREE.Vector3(r, y, 0)), false, 'catmullrom', 0.2);
   const N = 90, S = 24, P: number[] = [], U2: number[] = [], I: number[] = [], c = new THREE.Vector3();
   const L = curva.getLength();
@@ -264,7 +268,7 @@ function cascada(M: Mundo, R: THREE.Object3D, ang: number, ancho: number) {
     const w = ancho * (0.34 + 0.2 * (i / N) + 0.022 * Math.sin(i * 0.24 + 1));
     for (let j = 0; j <= S; j++) {
       const u = (j / S) * 2 - 1, a = ang + (u * w + 0.03 * Math.sin(i * 0.23)) / c.x;
-      P.push(c.x * Math.sin(a), c.y + 0.012 * (1 - u * u), c.x * Math.cos(a));
+      P.push(c.x * Math.sin(a), c.y + 0.012 * (1 - u * u) * suave((i / N - 0.02) / 0.14), c.x * Math.cos(a)); // nace a ras de la cinta lisa de la alfombra: sin escalón no hay tinta
       U2.push(u * w, (i / N) * L, w);
       if (i < N && j < S) { const n = i * (S + 1) + j; I.push(n, n + S + 1, n + 1, n + 1, n + S + 1, n + S + 2); }
     }
@@ -286,14 +290,22 @@ function cascada(M: Mundo, R: THREE.Object3D, ang: number, ancho: number) {
         vec3 c = mix( uA, uB, 0.35 + 0.45 * smoothstep( 0.30, 0.90, o ) + 0.25 * cae );
         c = mix( c, vec3( 1.0 ), ( 0.25 + 0.55 * cae ) * smoothstep( 0.72, 0.95, o ) );
         c = mix( c, uB * 1.25, 1.0 - smoothstep( 0.010, 0.026, abs( b - 0.042 ) ) );
-        float nace = smoothstep( 0.06, 0.26, vQ.y ); // sale del charco sin corte
+        float nace = smoothstep( 0.01, 0.13, vQ.y ); // sale del charco sin corte
         c = mix( c * mix( 1.0, 0.45, nace ), c, smoothstep( 0.0, 0.020, b ) );
         gl_FragColor = vec4( c, 0.92 * nace ); }`,
   }));
   m.renderOrder = 3;
+  m.userData.tintaSuave = 0.8; // igual que la tarima: con otra, la tinta marcaba una raya donde se juntan
   R.add(m);
-  M.anim.push((t) => (U.uT.value = t));
-  return (k: number) => { m.visible = k > 0.01; U.uF.value = k * (L + 0.06); };
+  const pie: P3[] = [-0.92, -0.6, -0.3, 0, 0.3, 0.6, 0.92].map((u) => { const a = ang + (u * ancho * 0.54) / 1.86; return [1.86 * Math.sin(a), 0.05, 1.86 * Math.cos(a)]; });
+  const gotas = salpica(R, pie, 46, { v: 1.15, r: 0.026, vida: 0.4, suelo: 0.03 });
+  return (k: number, t: number) => {
+    U.uT.value = t;
+    gotas(t, k > 0.97 ? 1 : 0);
+    m.visible = k > 0.01;
+    U.uF.value = k * (L + 0.06);
+    g.setDrawRange(0, Math.min(N, Math.ceil((N * (U.uF.value + 0.05)) / L)) * S * 6); // la tinta mira la malla entera: solo el tramo al que ya ha llegado el agua
+  };
 }
 
 // ------------------------------------------------------------------------------------------------ la silla y su mecanismo
@@ -303,7 +315,8 @@ export interface Trampa {
   G: THREE.Group;
   /** 0 = hierros escondidos, 1 = cerrados (se pasa un poco y vuelve) */
   hierros: (k: number, candado: number) => void;
-  agua: (t: number, a: number, b: number, lejos?: boolean) => void;
+  /** `lejos`: sin tinta; `finos`: solo los dos hilitos van sin tinta */
+  agua: (t: number, a: number, b: number, lejos?: boolean, finos?: boolean) => void;
   cuerpo: THREE.Group;
 }
 export function sillaTrampa(R: THREE.Object3D, y: number, o: { cuerpo?: boolean } = {}): Trampa {
@@ -337,9 +350,9 @@ export function sillaTrampa(R: THREE.Object3D, y: number, o: { cuerpo?: boolean 
       C.scale.setScalar(Math.max(0.01, 0.8 * c));
       C.rotation.z = 0.35 * (1 - c);
     },
-    agua: (t, a, b, lejos = false) => {
+    agua: (t, a, b, lejos = false, finos = false) => {
       for (const j of J) { j.llena(b * 3, a * 3, lejos); j.U.uT.value = t; }
-      B.forEach((j, i) => { j.llena((b - 0.33) * 1.5, (a * (1 + 0.08 * i) - 0.33 - 0.05 * i) * 1.5, lejos); j.U.uT.value = t; }); // cada uno sale un poco después, pero todos llegan al suelo
+      B.forEach((j, i) => { j.llena((b - 0.33) * 1.5, (a * (1 + 0.08 * i) - 0.33 - 0.05 * i) * 1.5, lejos || (finos && i % 2 === 1)); j.U.uT.value = t; }); // cada uno sale un poco después, pero todos llegan al suelo
       S1(t, a > 0.33 && b < 0.33 ? 1 : 0);
       S2(t, a > 0.95 && b < 0.95 ? 1 : 0);
     },
@@ -369,8 +382,9 @@ const temblor = (f: number) => PEDOS.reduce((s, p) => s + (f >= p && f < p + 26 
 export function salonrey(M: Mundo, v: number) {
   const R = M.root;
   salon(M, R);
+  const alf = R.getObjectByName('alfombra')!;
   const T = sillaTrampa(R, TARIMA);
-  const ch1 = charco(M, R, 0, TARIMA + 0.024, 0.62, 1.3), ch2 = charco(M, R, 0.15, 0.022, 2.24, 4.1, 1.5, true), baja = cascada(M, R, 0.07, 1.0);
+  const ch1 = charco(M, R, 0, TARIMA + 0.024, 0.62, 1.3), ch2 = charco(M, R, 0.15, 0.022, 2.24, 4.1, 1.5, true), baja = cascada(R, 0.07, 1.0);
   // --- la corte
   const L: Sitio[] = [];
   const mete = (n: number, x0: number, x1: number, z0: number, z1: number, sem: number, lejos = 0) => {
@@ -409,13 +423,14 @@ export function salonrey(M: Mundo, v: number) {
     const g = GOLPE.cierra.reduce((s, q) => Math.max(s, f >= q + 2 && f < q + 9 ? 1 - (f - q - 2) / 7 : 0), 0);
     chispa.material.opacity = 0.7 * g * g;
     chispa.scale.setScalar(0.7 + 1.0 * (1 - g));
-    T.agua(t, ...estadoAgua(f), cam.position.length() > 6);
+    T.agua(t, ...estadoAgua(f), cam.position.length() > 6, f >= E.s09);
     const tb = temblor(f);
     T.G.position.x = 0.02 * tb;
     T.G.rotation.z = 0.012 * tb;
     ch1(f < E.s03 ? 0.62 * suave((f - GOLPE.agua0 - 12) / 40) : f < GOLPE.agua1 ? 0 : 0.86 * suave((f - GOLPE.agua1 - 14) / 70));
-    ch2(f < GOLPE.agua1 ? 0 : 0.86 * suave((f - GOLPE.agua1 - 48) / 84));
-    baja(f < E.s09 || f >= E.s09b ? 0 : suave((f - GOLPE.agua1 - 46) / 20)); // el charco se desborda por los escalones y cae a la alfombra (solo se ve en el plano de toda la corte)
+    ch2(f < GOLPE.agua1 ? 0 : 0.86 * suave((f - GOLPE.agua1 - 20) / 84)); // al empezar el plano de la corte ya toca el pie de la cascada
+    alf.position.z = f >= E.s09 && f < E.s09b ? -0.38 : 0;
+    baja(f < E.s09 || f >= E.s09b ? 0 : suave((f - GOLPE.agua1 - 46) / 20), t); // el charco se desborda por los escalones y cae a la alfombra (solo se ve en el plano de toda la corte)
     // la corte: se aguanta la risa, estalla con el pedo, espera los hierros y se troncha con el agua
     const rie = (a: number, d = 7) => suave((f - a) / d);
     if (f < E.s03) { Q.animo = Math.max(rie(GOLPE.pedo0 + 1), f > E.s02a ? 0.45 : 0); Q.gestos = f > GOLPE.pedo0 ? [1, 4] : [1, 2]; }
@@ -558,7 +573,7 @@ export function rayosx(M: Mundo) {
     const k = Math.max(0.55 * ap(di('bellows') + 1), ap(di('seat', 1) - 2));
     fuelle.scale.set(1 + 0.06 * k, 1 - 0.62 * k, 1 + 0.06 * k);
     bocina.scale.multiplyScalar(1 + 0.22 * k * (1 + 0.25 * Math.sin(f * 2.4)));
-    bocina.position.y -= 0.05 * k;
+    bocina.position.y -= 0.01 * k; // casi nada: hinchada y más baja, el borde se metía en la alfombra
     const a = uno((f - di('pipes') - 2) / 11), b = uno((f - fin('arms', 1) - 1) / 7);
     for (const j of J) { j.llena(b, a); j.U.uT.value = t; }
     gotas(t, a > 0.95 && b < 0.3 ? 1 : 0);
@@ -572,7 +587,7 @@ export function rayosx(M: Mundo) {
     };
     llega(cojin, di('whoopee') - 1, [-2.4, 2.6, 2.4], [0, 1.42, 0.75], 1.08, 1, 0);
     llega(esposas, di('handcuffs') - 1, [2.4, 1.6, 2.4], [0, 0.72, 1.45], 1.0, -1, 1.7);
-    llega(pistola, di('water', 2) - 1, [-2.2, 3.4, 2.4], [0.06, 2.62, 0.8], 1.15, 1, 3.1);
+    llega(pistola, di('water', 2) - 1, [-2.2, 3.4, 2.4], [0.06, 2.55, 0.8], 1.0, 1, 3.1);
     // --- luces: se apagan las velas y queda un foco turquesa; en la comparación entra uno cálido de frente
     const osc = suave((f - E.s10 - 1) / 9), c = suave((f - E.s12) / 10);
     haz.uK.value = 0.1 * osc;

@@ -153,7 +153,7 @@ export const TOMAS: Toma[] = [
     c(fin('arms', 1) + 2, [0.1, 1.42, 3.35], [0.0, 1.1, 0.1], 41),
     c(di('bellows') + 1, [0.0, 0.95, 3.5], [0.0, 0.8, 0.2], 40, S),
     c(E.s12 - 1, [0.0, 0.92, 3.2], [0.0, 0.8, 0.2], 40),
-  ], { dof: { cInf: 8, nitido: [[0, 1.2, 0.3]] }, efectos: [pedo(di('seat', 1) + 2, [0, 0.36, 1.15], 0.72, 6)], beat: 'giro' }),
+  ], { dof: { cInf: 8, nitido: [[0, 1.2, 0.3]] }, efectos: [pedo(di('seat', 1) + 2, [-0.1, 0.6, 0.95], 0.7, 6)], beat: 'giro' }),
   toma('S12', E.s12, E.s13, 'rayosx', 0, 'Basically, a whoopee cushion with handcuffs and a water gun!', [], [
     c(E.s12, [0.2, 1.4, 5.6], [0, 1.55, 0], 42),
     c(di('gun') - 2, [0.05, 1.5, 5.0], [0, 1.58, 0], 42),
@@ -192,8 +192,8 @@ export const TOMAS: Toma[] = [
   ], { beat: 'desenlace' }),
   toma('S14b', E.s14b, E.s15, 'salonrey', 0, 'You stand up, with the last of your dignity, and…', [
     act('tu', 0, 0.5, 'sentado', 'proud', 0, { ...EN, ruta: [{ f: E.s14b, x: 0, z: 0.5, alzado: Y }, { f: di('stand'), x: 0, z: 0.5, alzado: Y }, { f: di('dignity'), x: 0, z: 0.7, alzado: Y }], levanta: [{ f: di('stand') - 2, k: 0 }, { f: di('last') + 4, k: 1 }], corte: [{ f: E.s14b, mojado: 1 }], cambios: [{ f: G.pedo2, expr: 'shock' }] }),
-    act('n1', -1.04, -1.25, 'quieto', 'smile_closed', 1, { alzado: 0.125, corte: rafaga(G.pedo2 + 1, -1) }),
-    act('d1', 1.04, -1.25, 'abanicar', 'smile_closed', -1, { alzado: 0.125, corte: rafaga(G.pedo2 + 1, 1) }),
+    act('n1', -1.04, -1.25, 'quieto', 'smile_closed', 1, { alzado: 0.125, corte: rafaga(G.pedo2 + 1, -1), cambios: [{ f: G.pedo2 + 2, expr: 'shock', accion: 'nariz' }] }),
+    act('d1', 1.04, -1.25, 'abanicar', 'smile_closed', -1, { alzado: 0.125, corte: rafaga(G.pedo2 + 1, 1), cambios: [{ f: G.pedo2 + 2, expr: 'shock', accion: 'nariz' }] }),
   ], [
     c(E.s14b, [0.3, 1.25, 4.4], [0, 1.4, 0.4], 43),
     c(G.pedo2 - 1, [0.12, 1.4, 3.4], [0, 1.55, 0.4], 42),

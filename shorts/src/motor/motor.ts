@@ -13,7 +13,8 @@ import { BUILD, bodyFront, bodySide, fxBurst, fxPuff, fxNube, fxCascote, fxGolpe
 import { Actor, Fx, Pool, SU, blob, light2D, pideTarjeta, tier, type Stage } from './skill/troop';
 import { NOINK } from './skill/ink';
 import { CadenaSkill } from './post';
-import { camAt, insertoEn, velPantalla, velPunto } from './camara';
+import { camAt, insertoEn } from './camara';
+import { enRuta, muestras, OBTURADOR } from './estela';
 import { EscenaInserto } from './insertos';
 import { GRADE_OF, INTERIORES, PRESETS, luzDe, solDeToma, type Luz } from './luz';
 import { crearMundo } from './mundos/lugares';
@@ -56,17 +57,6 @@ const smooth = (x: number) => {
   const t = Math.max(0, Math.min(1, x));
   return t * t * (3 - 2 * t);
 };
-/** punto de un camino por llaves en el cuadro f */
-const enRuta = (r: NonNullable<ActorToma['ruta']>, f: number) => {
-  const i = r.findIndex((k) => k.f >= f);
-  if (i < 0) return r[r.length - 1];
-  if (i === 0) return r[0];
-  const [p, q] = [r[i - 1], r[i]];
-  const v = (f - p.f) / (q.f - p.f);
-  const k = q.recto ? v : smooth(v);
-  return { x: p.x + (q.x - p.x) * k, z: p.z + (q.z - p.z) * k, alzado: p.alzado + (q.alzado - p.alzado) * k };
-};
-
 interface Escenario {
   key: string;
   mundo: Mundo;
@@ -128,8 +118,6 @@ export interface OpcMotor {
   cache?: number;
 }
 
-/** tiempo de obturación del desenfoque de movimiento, en cuadros (0.5 = media vuelta, como el cine) */
-const OBTURADOR = 0.5;
 
 /** uno de los que van de la mano: su tarjeta, su distancia al centro de la vuelta y sus opciones de dibujo */
 interface EnCorro {
@@ -337,7 +325,7 @@ export class Motor {
     // desenfoque de movimiento: si la cámara corre, el cuadro es la media de varias tomas dentro del tiempo de
     // obturación (media vuelta: de f-0.25 a f+0.25), como una cámara de verdad. Así los movimientos rápidos de la
     // referencia (100–230 px/cuadro) se ven suaves y no a tirones.
-    const n = this.muestras(p.tomas[capas[capas.length - 1].i], f);
+    const n = muestras(p.tomas[capas[capas.length - 1].i], f);
     if (n <= 1) this.dibujarCapas(p, capas, f, g);
     else {
       if (!this.acum) {
@@ -392,22 +380,6 @@ export class Motor {
       g.drawImage(this.gl.domElement, 0, 0, this.W, this.H);
       g.restore();
     });
-  }
-
-  /** cuántas muestras de desenfoque de movimiento necesita el cuadro: 1 si la cámara va despacio; si corre, una cada 2,4 px
-   *  (a la distancia del sujeto). Con 6 como mucho, las juntas del suelo se veían como 5 líneas repetidas y no como estela;
-   *  con 14, en los barridos de más de 65 px por cuadro los contornos aún salían repetidos en escalones (22-12-2026) */
-  private muestras(t: Toma, f: number): number {
-    const a = camAt(t, f - OBTURADOR / 2);
-    const b = camAt(t, f + OBTURADOR / 2);
-    let v = velPantalla(a, b) / OBTURADOR; // px por cuadro a 1080x1920
-    // si la cámara mira lejos, quien está cerca del lente corre mucho más y salía repetido en escalones (24-12-2026)
-    for (const ac of t.actores) {
-      const q = ac.ruta ? enRuta(ac.ruta, f) : ac;
-      for (const h of [0.2, 1.5]) v = Math.max(v, velPunto(a, b, [q.x, (q.alzado ?? 0) + h, q.z ?? 0]) / OBTURADOR);
-    }
-    if (!(v > 7)) return 1;
-    return Math.min(44, Math.max(3, Math.ceil((v * OBTURADOR) / 2.4) + 1));
   }
 
   /** Líneas de velocidad de manga (la referencia las usa cuando alguien se asusta): cuñas blancas finas que entran
