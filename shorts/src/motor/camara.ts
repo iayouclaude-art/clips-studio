@@ -77,6 +77,16 @@ export function velPantalla(a: EstadoCam, b: EstadoCam): number {
   }
   return s / n;
 }
+/** lo que se mueve en pantalla un punto del mundo (px a 1080x1920) entre dos estados de cámara; 0 si no se ve en ninguno */
+export function velPunto(a: EstadoCam, b: EstadoCam, w: V3): number {
+  const P = [a, b].map((c) => {
+    const { fw, rt, up, fpx } = base(c), d = sub(w, c.pos), z = dot(d, fw);
+    return z < 0.6 ? null : [(dot(d, rt) / z) * fpx, (dot(d, up) / z) * fpx];
+  });
+  const [p, q] = P;
+  if (!p || !q || (Math.abs(p[0]) > 700 && Math.abs(q[0]) > 700) || (Math.abs(p[1]) > 1100 && Math.abs(q[1]) > 1100)) return 0;
+  return Math.hypot(q[0] - p[0], q[1] - p[1]);
+}
 /** llave con lo que le queda de velocidad en las puntas del tramo (0 = frena del todo, 1 = velocidad constante) */
 type ClaveEf = ClaveCam & { resto?: number; salto?: boolean };
 const curvaDe = (k: ClaveEf) => {

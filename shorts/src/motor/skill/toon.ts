@@ -1541,17 +1541,20 @@ const colaFantasma = (p: Pen, o: Outfit, cx: number, a: number, y0: number, y1: 
     p.poly(j, null, ow * 0.62);
   }
 };
-/** faldones de la casaca: se abren a los lados por debajo de la cintura */
-const faldones = (p: Pen, o: Outfit, cx: number, a: number, y0: number, HH: number, u: number, light: number, ow: number, onda = 0) => {
-  if (!o.frac) return;
+const suave01 = (x: number) => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };
+/** faldones de la casaca: se abren a los lados por debajo de la cintura. `cae` = 0 recogidos detrás del cuerpo … 1 caídos del todo */
+const faldones = (p: Pen, o: Outfit, cx: number, a: number, y0: number, HH: number, u: number, light: number, ow: number, onda = 0, cae = 1) => {
+  if (!o.frac || cae <= 0) return;
   for (const s of [-1, 1]) {
     const d = 4 * u * Math.sin(onda + (s > 0 ? 1.1 : 0));
-    const f = suave([[cx + s * 0.5 * a, y0 - 0.26 * HH], [cx + s * 0.76 * a, y0 - 0.32 * HH], [cx + s * 1.12 * a + 0.4 * d, y0 + 0.02 * HH], [cx + s * 1.36 * a + d, y0 + 0.32 * HH], [cx + s * 1.44 * a + 1.5 * d, y0 + 0.6 * HH], [cx + s * 1.02 * a + d, y0 + 0.66 * HH], [cx + s * 0.66 * a, y0 + 0.36 * HH]], true, 6);
+    const q = (kx: number, ky: number, kd = 0): P2 => [cx + s * (0.7 + (kx - 0.7) * cae) * a + kd * d * cae, y0 + ((ky + 0.2) * cae - 0.2) * HH];
+    const f = suave([q(0.5, -0.26), q(0.76, -0.32), q(1.12, 0.02, 0.4), q(1.36, 0.32, 1), q(1.44, 0.6, 1.5), q(1.02, 0.66, 1), q(0.66, 0.36)], true, 6);
+    const ribete = suave([q(0.6, 0.02), q(0.74, 0.36), q(1.04, 0.6, 1), q(1.4, 0.54, 1.5)], false, 6);
     p.gradFill(f, o.jacket, mul(o.jacket, SH_CLOTH), light);
     p.clip(f, () => {
-      conAlfa(p, 0.7, () => pincel(p, curve([cx + s * 0.86 * a, y0 - 0.1 * HH], [cx + s * 1.02 * a, y0 + 0.26 * HH], [cx + s * 1.18 * a + d, y0 + 0.62 * HH]), 1.4 * u, 3.6 * u, shade(o.jacket, 0.5)));
-      p.stroke(suave([[cx + s * 0.6 * a, y0 + 0.02 * HH], [cx + s * 0.74 * a, y0 + 0.36 * HH], [cx + s * 1.04 * a + d, y0 + 0.6 * HH], [cx + s * 1.4 * a + 1.5 * d, y0 + 0.54 * HH]], false, 6), 5.6 * u, INK);
-      p.stroke(suave([[cx + s * 0.6 * a, y0 + 0.02 * HH], [cx + s * 0.74 * a, y0 + 0.36 * HH], [cx + s * 1.04 * a + d, y0 + 0.6 * HH], [cx + s * 1.4 * a + 1.5 * d, y0 + 0.54 * HH]], false, 6), 3.8 * u, o.frac!);
+      conAlfa(p, 0.7, () => pincel(p, curve(q(0.86, -0.1), q(1.02, 0.26), q(1.18, 0.62, 1)), 1.4 * u, 3.6 * u, shade(o.jacket, 0.5)));
+      p.stroke(ribete, 5.6 * u, INK);
+      p.stroke(ribete, 3.8 * u, o.frac!);
     });
     p.poly(f, null, ow * 0.9);
   }
@@ -2115,7 +2118,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   }
   if (o.shield && arms[0] && !arms[0].front && !arms[0].cara) drawArm(arms[0]);
   if (o.ghost) colaFantasma(p, o, 300, T.a, torsoBot - 0.24 * HH, 962, HH, u, phase, light, ow, thick); // [generador]
-  if (o.frac && !(cuelga && o.corte && lev < 0.5)) faldones(p, o, tcx, T.a, torsoBot, HH, u, light, ow, 2 * Math.PI * phase); // [generador] sentado, los faldones quedan debajo
+  if (o.frac) faldones(p, o, tcx, T.a, torsoBot, HH, u, light, ow, 2 * Math.PI * phase, cuelga && o.corte ? suave01((lev - 0.5) / 0.45) : 1); // [generador] sentado, los faldones quedan debajo; al levantarse van cayendo
   // torso / dress: shaded fill -> clothing clipped to it -> thick-thin ink ring
   if (dress) {
     const hem = (o.cross ? 0.8 : 0.35) * HH; // [generador] la túnica cruzada acaba por la rodilla: se ven las piernas

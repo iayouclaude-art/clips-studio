@@ -13,7 +13,7 @@ import { BUILD, bodyFront, bodySide, fxBurst, fxPuff, fxNube, fxCascote, fxGolpe
 import { Actor, Fx, Pool, SU, blob, light2D, pideTarjeta, tier, type Stage } from './skill/troop';
 import { NOINK } from './skill/ink';
 import { CadenaSkill } from './post';
-import { camAt, insertoEn, velPantalla } from './camara';
+import { camAt, insertoEn, velPantalla, velPunto } from './camara';
 import { EscenaInserto } from './insertos';
 import { GRADE_OF, INTERIORES, PRESETS, luzDe, solDeToma, type Luz } from './luz';
 import { crearMundo } from './mundos/lugares';
@@ -400,9 +400,14 @@ export class Motor {
   private muestras(t: Toma, f: number): number {
     const a = camAt(t, f - OBTURADOR / 2);
     const b = camAt(t, f + OBTURADOR / 2);
-    const v = velPantalla(a, b) / OBTURADOR; // px por cuadro a 1080x1920
+    let v = velPantalla(a, b) / OBTURADOR; // px por cuadro a 1080x1920
+    // si la cámara mira lejos, quien está cerca del lente corre mucho más y salía repetido en escalones (24-12-2026)
+    for (const ac of t.actores) {
+      const q = ac.ruta ? enRuta(ac.ruta, f) : ac;
+      for (const h of [0.2, 1.5]) v = Math.max(v, velPunto(a, b, [q.x, (q.alzado ?? 0) + h, q.z ?? 0]) / OBTURADOR);
+    }
     if (!(v > 7)) return 1;
-    return Math.min(32, Math.max(3, Math.ceil((v * OBTURADOR) / 2.4) + 1));
+    return Math.min(44, Math.max(3, Math.ceil((v * OBTURADOR) / 2.4) + 1));
   }
 
   /** Líneas de velocidad de manga (la referencia las usa cuando alguien se asusta): cuñas blancas finas que entran

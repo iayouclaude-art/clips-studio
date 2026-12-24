@@ -211,7 +211,7 @@ export function salpica(R: THREE.Object3D, de: P3[], n: number, o: { v?: number;
   };
 }
 /** charco de borde redondeado que crece; `pon(r)` = radio en metros */
-export function charco(M: Mundo, R: THREE.Object3D, x: number, y: number, z: number, sem: number, ancho = 1.25) {
+export function charco(M: Mundo, R: THREE.Object3D, x: number, y: number, z: number, sem: number, ancho = 1.25, tapa = false) {
   const g = new THREE.CircleGeometry(1, 96).rotateX(-PI / 2);
   const p = g.attributes.position;
   const d = new Float32Array(p.count);
@@ -241,7 +241,7 @@ export function charco(M: Mundo, R: THREE.Object3D, x: number, y: number, z: num
         gl_FragColor = vec4( c, 0.9 * smoothstep( 0.0, 0.008, b ) ); }`,
   }));
   m.position.set(x, y, z);
-  m.layers.set(NOINK);
+  m.layers.set(tapa ? 0 : NOINK); // `tapa`: que no se vea por encima la tinta de lo que hay debajo (el dibujo de la alfombra)
   m.renderOrder = 2;
   R.add(m);
   M.anim.push((t) => (U.uT.value = t));
@@ -250,6 +250,50 @@ export function charco(M: Mundo, R: THREE.Object3D, x: number, y: number, z: num
     m.scale.setScalar(Math.max(r, 0.01));
     U.uR.value = Math.max(r, 0.01);
   };
+}
+
+/** cascadita que baja los dos escalones de la tarima redonda (figuras_silla.py, `peana`): una lámina de agua pegada a su perfil, en
+ *  la dirección `ang`; `pon(k)` = hasta dónde ha llegado (0..1) */
+function cascada(M: Mundo, R: THREE.Object3D, ang: number, ancho: number) {
+  const PERF: P2[] = [[1.16, 0.257], [1.4, 0.262], [1.462, 0.257], [1.484, 0.21], [1.488, 0.156], [1.52, 0.141], [1.72, 0.138], [1.802, 0.13], [1.824, 0.085], [1.828, 0.036], [1.88, 0.026], [2.1, 0.026]];
+  const curva = new THREE.CatmullRomCurve3(PERF.map(([r, y]) => new THREE.Vector3(r, y, 0)), false, 'catmullrom', 0.2);
+  const N = 90, S = 24, P: number[] = [], U2: number[] = [], I: number[] = [], c = new THREE.Vector3();
+  const L = curva.getLength();
+  for (let i = 0; i <= N; i++) {
+    curva.getPointAt(i / N, c);
+    const w = ancho * (0.34 + 0.2 * (i / N) + 0.022 * Math.sin(i * 0.24 + 1));
+    for (let j = 0; j <= S; j++) {
+      const u = (j / S) * 2 - 1, a = ang + (u * w + 0.03 * Math.sin(i * 0.23)) / c.x;
+      P.push(c.x * Math.sin(a), c.y + 0.012 * (1 - u * u), c.x * Math.cos(a));
+      U2.push(u * w, (i / N) * L, w);
+      if (i < N && j < S) { const n = i * (S + 1) + j; I.push(n, n + S + 1, n + 1, n + 1, n + S + 1, n + S + 2); }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute('aQ', new THREE.Float32BufferAttribute(U2, 3));
+  g.setIndex(I);
+  g.computeVertexNormals();
+  const U = { uT: { value: 0 }, uF: { value: 0 }, uA: { value: untone('#2b8fdc') }, uB: { value: untone('#7fd6ff') } };
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
+    uniforms: U, transparent: true, side: THREE.DoubleSide,
+    vertexShader: 'attribute vec3 aQ; varying vec3 vQ, vN; void main(){ vQ = aQ; vN = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
+    fragmentShader: `varying vec3 vQ, vN; uniform float uT, uF; uniform vec3 uA, uB;
+      void main(){ float s = vQ.y - uT * 1.5, b = min( vQ.z - abs( vQ.x ) + 0.012 * sin( s * 21.0 + vQ.x * 9.0 ), uF + 0.05 * sin( vQ.x * 23.0 ) - vQ.y ); // metros hasta el borde
+        if ( b < 0.0 ) discard;
+        float cae = 1.0 - smoothstep( 0.35, 0.8, vN.y ); // en los saltos, espuma y rayas más juntas
+        float o = sin( vQ.x * 44.0 + 1.6 * sin( s * 9.0 ) + 0.9 * sin( s * 23.0 + vQ.x * 13.0 ) );
+        vec3 c = mix( uA, uB, 0.35 + 0.45 * smoothstep( 0.30, 0.90, o ) + 0.25 * cae );
+        c = mix( c, vec3( 1.0 ), ( 0.25 + 0.55 * cae ) * smoothstep( 0.72, 0.95, o ) );
+        c = mix( c, uB * 1.25, 1.0 - smoothstep( 0.010, 0.026, abs( b - 0.042 ) ) );
+        float nace = smoothstep( 0.06, 0.26, vQ.y ); // sale del charco sin corte
+        c = mix( c * mix( 1.0, 0.45, nace ), c, smoothstep( 0.0, 0.020, b ) );
+        gl_FragColor = vec4( c, 0.92 * nace ); }`,
+  }));
+  m.renderOrder = 3;
+  R.add(m);
+  M.anim.push((t) => (U.uT.value = t));
+  return (k: number) => { m.visible = k > 0.01; U.uF.value = k * (L + 0.06); };
 }
 
 // ------------------------------------------------------------------------------------------------ la silla y su mecanismo
@@ -326,7 +370,7 @@ export function salonrey(M: Mundo, v: number) {
   const R = M.root;
   salon(M, R);
   const T = sillaTrampa(R, TARIMA);
-  const ch1 = charco(M, R, 0, TARIMA + 0.024, 0.62, 1.3), ch2 = charco(M, R, 0.15, 0.022, 2.35, 4.1, 1.5);
+  const ch1 = charco(M, R, 0, TARIMA + 0.024, 0.62, 1.3), ch2 = charco(M, R, 0.15, 0.022, 2.24, 4.1, 1.5, true), baja = cascada(M, R, 0.07, 1.0);
   // --- la corte
   const L: Sitio[] = [];
   const mete = (n: number, x0: number, x1: number, z0: number, z1: number, sem: number, lejos = 0) => {
@@ -370,7 +414,8 @@ export function salonrey(M: Mundo, v: number) {
     T.G.position.x = 0.02 * tb;
     T.G.rotation.z = 0.012 * tb;
     ch1(f < E.s03 ? 0.62 * suave((f - GOLPE.agua0 - 12) / 40) : f < GOLPE.agua1 ? 0 : 0.86 * suave((f - GOLPE.agua1 - 14) / 70));
-    ch2(f < GOLPE.agua1 ? 0 : 0.8 * suave((f - GOLPE.agua1 - 60) / 90));
+    ch2(f < GOLPE.agua1 ? 0 : 0.86 * suave((f - GOLPE.agua1 - 48) / 84));
+    baja(f < E.s09 || f >= E.s09b ? 0 : suave((f - GOLPE.agua1 - 46) / 20)); // el charco se desborda por los escalones y cae a la alfombra (solo se ve en el plano de toda la corte)
     // la corte: se aguanta la risa, estalla con el pedo, espera los hierros y se troncha con el agua
     const rie = (a: number, d = 7) => suave((f - a) / d);
     if (f < E.s03) { Q.animo = Math.max(rie(GOLPE.pedo0 + 1), f > E.s02a ? 0.45 : 0); Q.gestos = f > GOLPE.pedo0 ? [1, 4] : [1, 2]; }

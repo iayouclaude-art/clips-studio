@@ -84,6 +84,12 @@ Cada día se hace la primera historia **pendiente**.
    selva de noche con el árbol gigante, selva desde el aire, sala del coronel con la maqueta, agencia rosa del publicista, helicópteros
    con la luna, río con bolas de luz, calle del pueblo, casa de la mamá y selva de día llena de fotos. Personajes nuevos: el rebelde del
    tupé, su cuadrilla, los comandos, el coronel, el publicista y la mamá. Sin banderas ni insignias de la guerrilla y sin armas a la vista.
+16. Never Sit in This King's Chair (Dinamarca, silla trampa de Rosenborg). Carpeta `src/videos/silla/`. Hecho el 24-12-2026
+   (`entregas/silla/`), para subir el sábado 26-12 a las 18:00. Voz hecha con vidIQ (14 créditos). 23 planos en 47,7 s con las tomas escritas a
+   mano. Lugares nuevos esculpidos (`src/motor/mundos/silla.ts`, `herramientas/figuras_silla.py`): salón del trono barroco con la silla que
+   atrapa, moja y suena, castillo con el puente y las banderas, la silla por dentro en rayos X, gruta de Austria con la copa gigante y sala del
+   museo con los retratos. Personajes nuevos: el rey, el invitado, la corte con pelucas y vestidos, el archiduque y la turista
+   (`src/motor/skill/corte.ts`). Primera banda sonora con un minueto propio de cabo a rabo.
 
 Rechazadas por el usuario (no se hacen): The Great Emu War (Australia, 1932); Why Casino Dice Are See-Through (19-12-2026,
 pidió otro tema «más interesante»).
@@ -113,8 +119,8 @@ Reglas que salen de ahí (sus temas no se copian; ver la lista de abajo):
 
 | # | Historia | Gancho (idea) | Lugares |
 |---|---|---|---|
-| 33 | **The King's Chair Nobody Could Escape** (Dinamarca, hacia 1700) — **la primera de la cola** (buscada el 22-12-2026) | Sit in this chair, and it won't let you go! It soaks your pants… and then it farts. (Datos y fuentes en «Nº 33», más abajo) | salón del trono barroco (Rosenborg), la silla esculpida |
-| 34 | **The Rock Nobody Could Knock Over** (Cornualles, 1824) — segunda | Push this eighty-ton rock with one hand, and it rocks! But nobody can ever knock it over… (Datos en «Nº 34», más abajo) | acantilado de granito con el mar, pueblo y pub |
+| 33 | ~~The King's Chair Nobody Could Escape~~ (hecha, nº 16) | — | — |
+| 34 | **The Rock Nobody Could Knock Over** (Cornualles, 1824) — **la primera de la cola** (datos, guion y plan de escenas listos) | Push this eighty-ton rock with one hand, and it rocks! But nobody can ever knock it over… (Datos en «Nº 34», más abajo) | acantilado de granito con el mar, pueblo y pub |
 | 35 | **The Swing That Never Moves** (Atlantic City y San Francisco, 1894) — tercera | This swing flips you upside down… and it never moves! (Datos en «Nº 35», más abajo) | sala de casa que da la vuelta entera, feria |
 | 32 | **Why This McDonald's Sprays Robbers** (Sídney, 2012) — cuarta (buscada el 22-12-2026) | Rob this McDonald's and you walk out clean… until the police turn off the lights. (Datos y fuentes en «Nº 32», más abajo) | hamburguesería, calle, comisaría a oscuras |
 | 21 | ~~Why Coins Have Ridges~~ (hecho, nº 6) | — | — |
@@ -182,6 +188,14 @@ back, or you fire him! [excited] So how do you lift eighty tons up a cliff? With
 of people came to watch… hoping he'd fail! But it went back up! [curious] Does it still rock? A little. Not like before. [excited] And guess
 what they did next? They locked it with a chain and a padlock! His bill still hangs in the village pub. So next time a sign says «you can't»…
 don't check!
+**Nº 34, plan de escenas (24-12-2026).** Lugares por esculpir: acantilado de granito con la roca y el mar turquesa abajo (de día, y otra vez con
+grúas de madera, cabrestantes, cadenas y miles de personas), calle del pueblo con casas de piedra y puestos de recuerdos, despacho del almirante y
+pub por dentro con la factura enmarcada. Personajes: el teniente (bicornio y casaca azul), marineros a rayas, la tabernera, un viejo pescador,
+turistas con chistera y capota, el almirante y una gaviota que lo mira todo. Planos: una señora mueve la roca con un dedo → un toro la embiste y
+rebota → el libro gigante → cola de turistas pagando → al teniente le tiembla el ojo leyendo → marineros con barras, «one, two… heave!» → la roca
+resbala y se queda encajada (polvo, silencio, «Oops») → el pueblo con rodillos y escobas → el almirante le grita con la carta → vista gigante de
+las grúas y los sesenta hombres tirando → la roca vuelve y la gaviota se posa → chirría un poquito → cadena y candado → la factura en el pub →
+remate: el cartel «DO NOT PUSH» y un dedo que se acerca.
 
 **Nº 35, datos buscados el 22-12-2026 (volver a comprobar antes del guion).** El «columpio embrujado»: te sientas en un columpio dentro
 de una sala, parece que da la vuelta entera y te agarras para no caerte… pero el columpio casi no se mueve: gira la habitación, con los
@@ -310,7 +324,7 @@ cada una). Ninguna de estas cinco está en su canal.
 | Nº | Historia | Qué hay en YouTube (Shorts) | Datos |
 |---|---|---|---|
 | 36 (hecha: vídeo 14) | **Sumo: las matemáticas los pillaron revisando 32.000 combates** | Nadie en dibujos. 4 Shorts con gráficos o fotos, el mayor con 2.600 visitas | Confirmado |
-| 33 | **La silla trampa del rey** | Nadie. Las bromas con sillas llegan a 187 y 76 millones | Confirmado (ver «Nº 33») |
+| 33 (hecha: vídeo 16) | **La silla trampa del rey** | Nadie. Las bromas con sillas llegan a 187 y 76 millones | Confirmado (ver «Nº 33») |
 | 37 | **Palomas que ganaron una carrera en tren bala** | 5 pequeños de las dos últimas semanas (máximo 1.300), uno en este estilo (del 21-12) | Confirmado |
 | 38 (hecha: vídeo 15) | **El árbol de Navidad de la selva (Colombia, 2010)** | 4 o 5 pequeños (máximo 1.900) | Confirmado; pega con Navidad |
 | 39 | **Pájaros en rulos dentro del pantalón (JFK)** | Ningún Short en dibujos; solo noticias | Confirmado, falta la regla del concurso |
