@@ -166,6 +166,22 @@ fuentes no dicen que el Almirantazgo se lo ordenara (le prestó el material); la
 a una grieta, no al mar; que ahora se mueva peor es opinión general, no una medida. Fuentes: en.wikipedia.org/wiki/Logan_Rock,
 countrylife.co.uk (Curious Questions), atlasobscura.com/places/logan-rock-of-treen, amusingplanet.com/2023/12/the-logan-rock-of-treen.html,
 penwithlocalhistorygroup.co.uk. En YouTube solo hay clips de turistas (el mayor, 5,7 mil visitas); nadie cuenta la historia.
+**Nº 34, repaso del 24-12-2026 (buscador).** Confirmado: abril de 1824, el teniente Goldsmith y su tripulación del HMS Nimble con barras; la roca
+se deslizó y quedó encajada en una grieta (no cayó al mar); perjudicó a las familias que vivían de enseñarla; pidieron al Almirantazgo que lo
+echara si no la volvía a poner a su costa; Davies Gilbert consiguió que le prestaran el material y puso 25 libras; más de 60 hombres y mucho
+público a primeros de noviembre; cadena y candado después; el recibo de 130 £ 8 s 6 d sigue en el pub «The Logan Rock» de Treen; las marcas de
+las anclas aún se ven. **Ojo:** los marineros van de 9 a 14 según la fuente (decir «his crew»); lo que costó a Goldsmith baila entre 105 y
+130 libras (decir «the bill still hangs in the pub»); el diccionario biográfico inglés avisa de que se cuentan cosas falsas del asunto: solo lo
+que está aquí. Más fuentes: en.wikipedia.org/wiki/Hugh_Colvill_Goldsmith, cornishbirdblog.com/the-raising-of-logan-rock,
+futilitycloset.com/2006/11/05/a-showoffs-comeuppance.
+**Nº 34, borrador de guion (24-12-2026; medir que quepa en 1.000 caracteres con etiquetas):** [excited] Push this eighty-ton rock with one hand…
+and it rocks! But nothing on Earth can knock it over! [curious] Or so said a famous old book. And a tiny English village lived off it: tourists
+came from everywhere to push the rock! Then a navy officer read that book… and took it personally. [excited] He grabbed his crew and some iron
+bars. One, two… heave! … Oops. [curious] The rock was down. No rock, no tourists, no money! The furious village wrote to the navy: he puts it
+back, or you fire him! [excited] So how do you lift eighty tons up a cliff? With giant cranes, chains, and more than sixty men! And thousands
+of people came to watch… hoping he'd fail! But it went back up! [curious] Does it still rock? A little. Not like before. [excited] And guess
+what they did next? They locked it with a chain and a padlock! His bill still hangs in the village pub. So next time a sign says «you can't»…
+don't check!
 
 **Nº 35, datos buscados el 22-12-2026 (volver a comprobar antes del guion).** El «columpio embrujado»: te sientas en un columpio dentro
 de una sala, parece que da la vuelta entera y te agarras para no caerte… pero el columpio casi no se mueve: gira la habitación, con los

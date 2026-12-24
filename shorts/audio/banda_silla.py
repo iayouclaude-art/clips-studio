@@ -558,7 +558,7 @@ R_ = R.normal
 def clac(f, n_='hierro_1', nivel=-5.0, pan=0.0):
     """los hierros: portazo de hierro, trinquete y candado"""
     efecto(n_, F(f) - .012, nivel, pan, 1.5, dura=.62, sale=.3)
-    efecto('candado', F(f) + .1, nivel - 5, pan, -3)
+    efecto('candado', F(f) + (.08 if f == CIERRA[0] else .18), nivel - 5, pan, -3)  # cuando el candado sale en la imagen
     efecto('cadena_cae', F(f) + .03, nivel - 7, pan, -5)
 
 

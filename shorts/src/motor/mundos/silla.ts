@@ -307,7 +307,9 @@ export const estadoHierros = (f: number): [number, number] => {
   const u = ev.filter((e) => e[0] <= f).pop()!;
   const d = f - u[0];
   if (u[1] === 0) return [0, 0];
-  if (u[1] === 1) return [rebote(d / 6), d < 5 ? 0 : rebote((d - 5) / 5)];
+  // el candado sale detrás del cierre; en el gancho, casi a la vez, porque el plano se corta a los siete cuadros
+  const r = u[0] === GOLPE.cierra[0] ? 2 : 5;
+  if (u[1] === 1) return [rebote(d / 6), d < r ? 0 : rebote((d - r) / (r === 2 ? 3 : 5))];
   return [1 - suave(d / 7), d < 2 ? 1 : 0];
 };
 /** cuánto se ha llenado (a) y vaciado (b) el recorrido del agua */
