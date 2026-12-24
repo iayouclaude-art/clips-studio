@@ -573,6 +573,15 @@ Desde el 13-12-2026 el usuario sube los vídeos a @clumsycenturies. No se public
 4. Mover la historia a «Hechas» en `HISTORIAS.md`, hacer commit y push.
 
 ## Errores ya vistos (no repetir)
+- **Silla trampa (24-12-2026), vistos en las fotos a tamaño real:**
+  - Las esculturas están abiertas por el suelo. Si un objeto se inclina o se levanta (la copa gigante al beber), por debajo se ve hueco:
+    ponerle una tapa (`LatheGeometry`, ver `pie` en `mundos/silla.ts`) y girarlo de modo que se lea qué es, no un círculo liso de frente.
+  - Una tarjeta de personaje a menos de 8 cm de una escultura deja pasar las rayas de tinta de lo que tiene detrás (arrugas del asiento
+    encima de la barriga). Separarlas.
+  - Agua que se acaba: el último trozo del chorro se afina y va sin tinta (`chorro()`, `resto`); si no, parecen llamitas o rayas negras.
+    De lejos, los chorros también van sin tinta (`lejos`). Y todos tienen que llegar al suelo aunque salgan con retraso.
+  - Un brazo que ofrece algo delante de una silla atraviesa el reposabrazos: palma más alta (`palma` en `poses.ts`) y el personaje más lejos.
+  - `plan_manual` se lanza siempre desde `shorts/`; desde la raíz deja una carpeta `out/` suelta.
 - **«Está bugeado» (Mozart v1, 22-12-2026).** Se dio por bueno mirando hojas pequeñas. Tenía puntos negros que parpadeaban, tres
   grafiteros iguales, el cristal del autobús pixelado, letras y manos encima de caras, y una música de sintetizador con 4 silencios,
   3 cortes a tijera y notas que resbalaban. Por eso existen el punto 18 de «Plan y escenas» y las tres revisiones del sonido.

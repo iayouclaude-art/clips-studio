@@ -478,10 +478,11 @@ trino(c, z - .02, F(PEDO[2]) - .1, 73, f0=.5, f1=.95)
 c.redoble(z - .4, F(PEDO[2]) - .1, 45, .1, .8)
 c.lista(0.5)
 
-# ---- S · «Yep. It farts twice!»: dos notas de tuba y fagot, y un botón seco
+# ---- S · «Yep. It farts twice!»: tres notas de tuba y fagot, y un botón seco
 t = F(E['S15'])
 c = Pieza('S dos veces', t, F(E['S16']), cola=.6, antes=.05)
-for f, m in ((di('farts', 1), 45), (di('twice'), 45)):
+largo(c, 'chelos', F(di('yep')), 38, F(di('farts', 1)) - F(di('yep')) + .05, .42)  # sin este hilo de chelo, «Yep.» se queda en un hueco sin música
+for f, m in ((di('yep'), 38), (di('farts', 1), 45), (di('twice'), 45)):
     bajo(c, F(f), m, .13, .8)
     c.pon('fagot_stac', F(f), m, .12, .7, capa='fagot')
     pizz(c, F(f), m + 12, .6)
@@ -602,7 +603,7 @@ efecto('cojin_2', F(E['S06'] + 31), -20, .1, 3)
 for k, w in enumerate((('try', 0), ('get', 0), ('up', 0))):
     efecto('esfuerzo_hombre', F(di(*w)), -13 + k, 0, (-1, 0, 2)[k], dura=.4, sale=.12)
     efecto(f'cojin_{1 + k % 2}', F(di(*w)) + .05, -18, 0, k)
-clac(CIERRA[2], 'hierro_1', -4)
+clac(CIERRA[2], 'hierro_1', -6)
 efecto('sorpresa_hombre2', F(CIERRA[2]) + .16, -12, 0, dura=.4, sale=.12)
 # el agua
 for k, x in enumerate((.1, .42, .68)):
