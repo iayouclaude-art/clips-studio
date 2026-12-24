@@ -22,6 +22,7 @@ import { torneo } from './japon';
 import { jungla } from './jungla';
 import { agencia, guerra, hogar, rio, salida, selvaire } from './jungla2';
 import { castillorey, gruta, museosilla, rayosx, salonrey } from './silla';
+import { treen } from './roca';
 import { aula, comisaria, mates, movil, prensa, sento, vestuario } from './japon_dentro';
 import { cobbleHD, grassHD, rep, stoneHD } from '../skill/paint';
 import {
@@ -725,6 +726,9 @@ export function crearMundo(lugar: Lugar, variante: number, noche: boolean): Mund
     case 'museosilla':
       museosilla(M);
       break;
+    case 'treen':
+      treen(M, variante);
+      break;
     case 'estacion':
       estacion(M, variante, noche);
       break;
@@ -803,6 +807,7 @@ export const LUGARES: { id: Lugar; nombre: string }[] = [
   { id: 'castillorey', nombre: 'Castillo del rey al anochecer, con foso y puente' },
   { id: 'gruta', nombre: 'Gruta del vino con la silla de cadenas' },
   { id: 'museosilla', nombre: 'Museo con los retratos y la silla trampa' },
+  { id: 'treen', nombre: 'Acantilado de Cornualles con la roca que se mueve (0 de turistas, 1 grúas y gentío, 2 hoy)' },
   { id: 'torneo', nombre: 'Calle del torneo de sumo con el tablero de victorias (0 fiesta y desfile, 1 tormenta)' },
   { id: 'sento', nombre: 'Baño japonés con la tina y el monte Fuji' },
   { id: 'mates', nombre: 'Despacho de los economistas de noche (0 cuentas, 1 moneda, 2 pizarra)' },

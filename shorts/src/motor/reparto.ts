@@ -5,7 +5,7 @@ import type { Selva } from './skill/selva';
 import type { Corte } from './skill/corte';
 import type { Personaje } from './tipos';
 
-export type Especie = 'humano' | 'gato' | 'perro' | 'conejo' | 'oso' | 'raton' | 'zorro' | 'leon' | 'cerdo' | 'mono' | 'dinosaurio' | 'pajaro' | 'cochino';
+export type Especie = 'humano' | 'gato' | 'perro' | 'conejo' | 'oso' | 'raton' | 'zorro' | 'leon' | 'cerdo' | 'mono' | 'dinosaurio' | 'pajaro' | 'cochino' | 'toro';
 export type Edad = 'nino' | 'adulto' | 'mayor';
 export type Pelo = 'ninguno' | 'corto' | 'largo' | 'coleta' | 'rizado' | 'pincho' | 'mohicano' | 'mono' | 'cresta';
 export type Sombrero =
@@ -167,6 +167,7 @@ const ANIMAL: Record<Exclude<Especie, 'humano'>, AnimalKind> = {
   dinosaurio: 'dino',
   pajaro: 'bird',
   cochino: 'pig',
+  toro: 'pig',
 };
 
 const mix = (a: string, b: string, t: number) => {
@@ -250,7 +251,7 @@ export function vestuario(r: Rasgos): { outfit: Outfit; build: Build } {
     const fur = r.piel;
     const inner = kind === 'lion' ? mix(fur, '#6a2a10', 0.45) : kind === 'dino' ? mix(fur, '#1a3a1a', 0.35) : kind === 'bird' ? '#e2453c' : mix(fur, '#ffffff', 0.55);
     o.animal = { kind, fur, inner };
-    if (r.especie === 'cochino') o.hair = r.colorPelo;
+    if (r.especie === 'cochino' || r.especie === 'toro') o.hair = r.colorPelo;
     if (o.hat === 'hair') o.hat = null;
   }
   return { outfit: o, build };
@@ -319,6 +320,7 @@ export const PAPELES: Record<string, Partial<Rasgos>> = {
   dinosaurio: { especie: 'dinosaurio', piel: '#6ab04a', chaqueta: '#6ab04a', pantalon: '#5a9a3a', pelo: 'ninguno' },
   // cerdo de verdad, a cuatro patas (animales.ts): piel = pelo, colorPelo = calcetines y hocico claros
   cochino: { especie: 'cochino', piel: '#f2a8b4', pelo: 'ninguno', colorPelo: '#f6d4da', robusto: true },
+  toro: { especie: 'toro', piel: '#8a3f26', pelo: 'ninguno', colorPelo: '#ffe2b8', robusto: true },
   pajaro: { especie: 'pajaro', piel: '#4a9ad2', chaqueta: '#4a9ad2', pelo: 'ninguno', edad: 'nino' },
 };
 

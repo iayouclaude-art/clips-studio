@@ -8,7 +8,7 @@ import type { SumoToma } from './sumo';
 
 export type V3 = [number, number, number];
 
-export type Lugar = 'pueblo' | 'campo' | 'bosque' | 'playa' | 'casa' | 'ciudad' | 'desierto' | 'montana' | 'espacio' | 'castillo' | 'paris' | 'salon' | 'estacion' | 'carcel' | 'medieval' | 'sala' | 'ermita' | 'isla' | 'bahia' | 'sanfran' | 'muellesf' | 'turco' | 'ceca' | 'pizza' | 'hoy' | 'mapas' | 'agloe' | 'museo' | 'buhardilla' | 'anden' | 'metro' | 'cabina' | 'portal' | 'frente' | 'rin' | 'selva' | 'libreria' | 'patio' | 'corte' | 'taller' | 'tubo' | 'vestibulo' | 'calleelm' | 'despacho' | 'escalera' | 'viena' | 'fiesta' | 'estadio' | 'torneo' | 'sento' | 'mates' | 'vestuario' | 'aula' | 'prensa' | 'comisaria' | 'movil' | 'jungla' | 'selvaire' | 'guerra' | 'agencia' | 'rio' | 'hogar' | 'salida' | 'salonrey' | 'rayosx' | 'castillorey' | 'gruta' | 'museosilla';
+export type Lugar = 'pueblo' | 'campo' | 'bosque' | 'playa' | 'casa' | 'ciudad' | 'desierto' | 'montana' | 'espacio' | 'castillo' | 'paris' | 'salon' | 'estacion' | 'carcel' | 'medieval' | 'sala' | 'ermita' | 'isla' | 'bahia' | 'sanfran' | 'muellesf' | 'turco' | 'ceca' | 'pizza' | 'hoy' | 'mapas' | 'agloe' | 'museo' | 'buhardilla' | 'anden' | 'metro' | 'cabina' | 'portal' | 'frente' | 'rin' | 'selva' | 'libreria' | 'patio' | 'corte' | 'taller' | 'tubo' | 'vestibulo' | 'calleelm' | 'despacho' | 'escalera' | 'viena' | 'fiesta' | 'estadio' | 'torneo' | 'sento' | 'mates' | 'vestuario' | 'aula' | 'prensa' | 'comisaria' | 'movil' | 'jungla' | 'selvaire' | 'guerra' | 'agencia' | 'rio' | 'hogar' | 'salida' | 'salonrey' | 'rayosx' | 'castillorey' | 'gruta' | 'museosilla' | 'treen' | 'barco' | 'callepueblo' | 'almirantazgo' | 'pubtreen';
 export type Hora = 'dia' | 'atardecer' | 'noche';
 export type Clima = 'despejado' | 'lluvia' | 'nieve' | 'niebla';
 
@@ -56,6 +56,9 @@ export type Accion =
   | 'abanicar'
   /** algo pesadísimo sujeto en alto con los dos brazos (la copa); con `paso` > 0, da pasitos y le tiembla todo */
   | 'alzar'
+  /** vídeo de la roca: empujar algo con la mano (o las dos) puesta en los puntos de `manos`; la que no se da va a la cadera.
+   *  Con `paso` > 0, empuja con todo el cuerpo: pasitos y temblor */
+  | 'empujar'
   /** un puño en alto a un lado, quieto: lleva un palo (parasol, bandera) */
   | 'sostener'
   /** vídeo de la selva: colgado de una cuerda, de puntillas, cortar un cable con pulso, alcanzar algo con mucho cuidado, mirar
@@ -158,7 +161,7 @@ export interface ActorToma {
   lleva?: Lleva;
   /** acción 'alzar': puntos del mundo (m) donde van las manos, por llaves (cuadros absolutos, recto entre dos): `l` es la que
    *  queda a la izquierda de la pantalla. Se llevan al dibujo por el rayo de la cámara: coinciden siempre con lo que sujetan */
-  manos?: { f: number; l: V3; r: V3 }[];
+  manos?: { f: number; l?: V3; r?: V3 }[];
   /** 'abrazar' y 'tirar_oreja': el otro de la pareja (queda a la derecha de la pantalla), su cara, su boca y su tamaño */
   con?: string;
   conExpr?: Expr;

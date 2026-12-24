@@ -498,3 +498,215 @@ export function perroLado(pen: Pen, c: ColoresPerro, s: PosePerro, light: number
   g.restore();
   g.restore();
 }
+
+// ───────────────────────────── toro ──────────────────────────
+// El toro que embiste la roca (24-12-2026). Mira hacia +x, con el mismo trazo que el cerdo. Acciones:
+//   quieto / hablar  → bufa, escarba con la pezuña y echa humo por la nariz
+//   caminar / correr → embiste: cabeza baja, cuernos por delante
+//   asustarse        → ojos como platos (justo antes del golpe)
+//   caer             → se aplasta contra la roca, da la vuelta y queda patas arriba con los ojos en X
+//   tumbado          → ya patas arriba
+
+export interface ColoresToro {
+  fur: string;
+  /** morro, vientre y mechón claro */
+  claro: string;
+}
+export interface PoseToro {
+  cab: number;
+  fase: number;
+  amp: number;
+  vuelta: number;
+  lift: number;
+  /** aplastado contra la roca 0..1 */
+  aplasta: number;
+  ojos: 'furia' | 'susto' | 'x' | 'cerrado';
+  humo: number;
+  escarba: number;
+  rabo: number;
+  tiembla: number;
+}
+export function poseToro(accion: Accion, _expr: string, fl: number, fps: number, semilla: number, blink: number): PoseToro {
+  const t = fl / fps + semilla * 0.31;
+  const p: PoseToro = { cab: 0, fase: -1, amp: 0, vuelta: 0, lift: 0, aplasta: 0, ojos: 'furia', humo: 0, escarba: 0, rabo: q(16 * Math.sin(t * 5), 1), tiembla: 0 };
+  switch (accion) {
+    case 'caminar':
+    case 'correr': {
+      const c = t * (accion === 'correr' ? 3.1 : 1.6);
+      p.fase = q(((c % 1) + 1) % 1, 1 / 48);
+      p.amp = accion === 'correr' ? 1 : 0.55;
+      p.cab = accion === 'correr' ? q(24 + 3 * Math.sin(t * 19), 0.5) : 4;
+      p.lift = accion === 'correr' ? q(0.05 * Math.abs(Math.sin(Math.PI * c * 2)), 0.005) : 0;
+      p.rabo = q(-38 + 10 * Math.sin(t * 19), 1);
+      p.humo = accion === 'correr' ? q((t * 2.4) % 1, 1 / 12) : 0;
+      break;
+    }
+    case 'asustarse': {
+      const k = smooth(fl / 5);
+      p.cab = q(-10 * k, 0.5);
+      p.ojos = 'susto';
+      p.rabo = q(-60 * k, 1);
+      break;
+    }
+    case 'caer':
+    case 'tumbado': {
+      const k = accion === 'tumbado' ? 1 : smooth((fl - 5) / 11);
+      p.aplasta = accion === 'caer' ? q(Math.max(0, fl < 3 ? fl / 3 : 1 - (fl - 3) / 6), 1 / 20) : 0;
+      p.vuelta = q(k, 1 / 60);
+      p.lift = accion === 'caer' && fl > 4 ? q(0.42 * Math.sin(Math.min(1, (fl - 4) / 14) * Math.PI), 0.005) : 0;
+      p.ojos = accion === 'caer' && fl < 5 ? 'susto' : 'x';
+      p.rabo = k >= 1 ? q(10 * Math.sin(t * 4), 1) : 0;
+      p.tiembla = k >= 1 ? q(6 * Math.sin(t * 30) * Math.max(0, 1 - (fl - 16) / 22), 0.5) : 0;
+      break;
+    }
+    default: {
+      const c = (t * 1.5) % 1;
+      p.escarba = q(c < 0.6 ? Math.sin((Math.PI * c) / 0.6) : 0, 1 / 24);
+      p.cab = q(10 + 3 * Math.sin(t * 3.1), 0.5);
+      p.humo = q((t * 1.5) % 1, 1 / 12);
+    }
+  }
+  if (blink > 0.5 && p.ojos === 'furia') p.ojos = 'cerrado';
+  return p;
+}
+/** curva cerrada suave por unos puntos (Catmull-Rom) */
+const blando = (L: P2[], n = 10): P2[] => {
+  const out: P2[] = [];
+  const N = L.length;
+  for (let i = 0; i < N; i++) {
+    const [a, b, c, d] = [L[(i + N - 1) % N], L[i], L[(i + 1) % N], L[(i + 2) % N]];
+    for (let j = 0; j < n; j++) {
+      const u = j / n, u2 = u * u, u3 = u2 * u;
+      out.push([0, 1].map((k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u2 + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * u3)) as P2);
+    }
+  }
+  out.push(out[0]);
+  return out;
+};
+export function toroLado(pen: Pen, c: ColoresToro, s: PoseToro, light: number) {
+  const g = pen.g;
+  const fur = c.fur;
+  const lit = mix(fur, '#ffffff', 0.18);
+  const dark = mix(fur, INK, 0.48);
+  const far = mix(fur, INK, 0.36);
+  const cuerno = '#fff1d2';
+  const ol = 9;
+  g.save();
+  g.translate(300, 975);
+  const B: P2 = [-34, -232];
+  if (s.vuelta > 0) {
+    g.translate(B[0], B[1] + 96 * s.vuelta);
+    g.rotate(-Math.PI * s.vuelta);
+    g.translate(-B[0], -B[1]);
+  }
+  if (s.aplasta > 0) {
+    // contra la roca: se encoge de largo (el morro se queda donde ha pegado) y se infla de alto
+    g.translate(262, 0);
+    g.scale(1 - 0.34 * s.aplasta, 1 + 0.13 * s.aplasta);
+    g.translate(-262, 0);
+  }
+  const pata = (x: number, cerca: boolean, ph: number, del: boolean) => {
+    const col = cerca ? fur : far;
+    const a = 2 * Math.PI * (s.fase + ph);
+    const sw = s.fase < 0 ? 0 : Math.sin(a) * 62 * s.amp;
+    const up = s.fase < 0 ? 0 : Math.max(0, Math.cos(a)) * 46 * s.amp;
+    const e = del && cerca ? s.escarba : 0;
+    const tie = s.tiembla * (cerca ? 1 : -1);
+    const cad: P2 = [x, -168];
+    const pie: P2 = [x + sw + 26 * e + tie, -14 - up - 40 * e];
+    const rod: P2 = [(cad[0] + pie[0]) / 2 + (del ? 10 : -12) + 0.12 * sw + 16 * e, (cad[1] + pie[1]) / 2 - 6 * e];
+    pen.line([cad, rod, pie], col, cerca ? 46 : 40);
+    pen.poly([[pie[0] - 23, pie[1] - 12], [pie[0] + 23, pie[1] - 12], [pie[0] + 27, pie[1] + 13], [pie[0] - 25, pie[1] + 13]], '#3a2a34', 7);
+    pen.stroke([[pie[0] + 2, pie[1] - 10], [pie[0] + 3, pie[1] + 10]], 4, INK);
+  };
+  pata(-150, false, 0.55, false);
+  pata(108, false, 0.12, true);
+  // rabo con su borla
+  {
+    const a0: P2 = [-232, -300];
+    const r = rad(100 + s.rabo);
+    const m: P2 = [a0[0] - 40, a0[1] + 10], f: P2 = [m[0] + Math.cos(r) * 120, m[1] + Math.sin(r) * 120];
+    pen.line([a0, m, [(m[0] + f[0]) / 2 - 12, (m[1] + f[1]) / 2], f], fur, 13);
+    pen.poly(blando([[f[0] - 14, f[1] - 12], [f[0] + 14, f[1] - 10], [f[0] + 20, f[1] + 26], [f[0] + 2, f[1] + 52], [f[0] - 20, f[1] + 24]], 6), dark, 7);
+  }
+  // cuerpo: grupa estrecha, cruz enorme
+  const L: P2[] = [[-236, -262], [-196, -332], [-96, -338], [-6, -346], [72, -392], [150, -360], [182, -270], [150, -176], [60, -140], [-60, -134], [-170, -140], [-232, -190]];
+  const cuerpo = blando(L);
+  pen.shadedFill(cuerpo, lit, dark, light, 220, 0.45, 0.95, 1.3);
+  pen.clip(cuerpo, () => pen.poly(ell(-30, -118, 190, 40, 30), mix(c.claro, fur, 0.35), 0));
+  pen.poly(cuerpo, null, ol);
+  // pliegues del músculo
+  pen.stroke([[96, -318], [124, -262], [104, -204]], 7, mix(fur, INK, 0.55));
+  pen.stroke([[-150, -292], [-168, -240], [-150, -196]], 7, mix(fur, INK, 0.55));
+  pata(-178, true, 0, false);
+  pata(70, true, 0.62, true);
+  // cabeza
+  g.save();
+  const N: P2 = [140, -300];
+  g.translate(N[0], N[1]);
+  g.rotate(rad(s.cab));
+  g.translate(-N[0], -N[1]);
+  const cuernoDe = (dx: number, dy: number, col: string) =>
+    pen.poly(blando([[176 + dx, -352 + dy], [214 + dx, -404 + dy], [268 + dx, -424 + dy], [304 + dx, -404 + dy], [262 + dx, -398 + dy], [226 + dx, -368 + dy], [208 + dx, -334 + dy]], 8), col, 8);
+  cuernoDe(-34, 8, mix(cuerno, INK, 0.22));
+  // oreja lejana y cabeza
+  const cab = blando([[132, -350], [186, -366], [232, -330], [262, -272], [276, -226], [250, -190], [204, -190], [160, -222], [128, -280]]);
+  pen.shadedFill(cab, lit, dark, light, 96, 0.45, 0.95, 1.3);
+  pen.poly(cab, null, ol);
+  // mechón de la frente
+  pen.poly(blando([[150, -356], [176, -386], [204, -366], [226, -350], [206, -330], [186, -318], [176, -336], [160, -330]], 6), dark, 7);
+  // morro
+  const mo = blando([[226, -258], [262, -268], [288, -238], [286, -200], [256, -178], [218, -190], [210, -226]]);
+  pen.poly(mo, c.claro, ol);
+  pen.poly(ell(270, -236, 7, 10, 18), INK, 0);
+  pen.stroke([[232, -202], [252, -194], [276, -202]], 7, INK);
+  // argolla de oro
+  pen.stroke(ell(284, -214, 15, 19, 26, -70, 200), 13, INK);
+  pen.stroke(ell(284, -214, 15, 19, 26, -70, 200), 7, '#ffc83c');
+  // ojo
+  const E: P2 = [214, -296];
+  const blanco = (rx: number, ry: number) => pen.poly(ell(E[0], E[1], rx, ry, 26), '#ffffff', 7);
+  switch (s.ojos) {
+    case 'cerrado':
+      blanco(21, 15);
+      pen.stroke([[E[0] - 15, E[1]], [E[0] + 15, E[1]]], 7, INK);
+      break;
+    case 'x':
+      blanco(23, 23);
+      pen.stroke([[E[0] - 12, E[1] - 12], [E[0] + 12, E[1] + 12]], 8, INK);
+      pen.stroke([[E[0] - 12, E[1] + 12], [E[0] + 12, E[1] - 12]], 8, INK);
+      break;
+    case 'susto':
+      blanco(27, 31);
+      pen.dot(E[0] + 6, E[1], 6);
+      break;
+    default:
+      blanco(23, 21);
+      pen.dot(E[0] + 9, E[1] + 3, 9);
+      pen.dot(E[0] + 12, E[1] - 1, 2.6, '#ffffff');
+      // párpado de furia
+      pen.poly([[E[0] - 28, E[1] - 30], [E[0] + 30, E[1] - 26], [E[0] + 27, E[1] - 3], [E[0] - 24, E[1] - 20]], fur, 0);
+      pen.stroke([[E[0] - 27, E[1] - 23], [E[0] + 28, E[1] - 3]], 10, INK);
+  }
+  // oreja y cuerno de este lado
+  pen.poly(blando([[150, -330], [112, -356], [78, -346], [84, -318], [120, -306]], 7), fur, 8);
+  pen.poly(blando([[142, -328], [112, -344], [92, -338], [98, -324], [120, -316]], 6), mix('#f2a0a8', fur, 0.35), 0);
+  cuernoDe(0, 0, cuerno);
+  pen.poly(blando([[268, -424], [304, -404], [272, -404], [256, -412]], 6), '#5a4a50', 0);
+  // humo de la nariz
+  if (s.humo > 0 && s.vuelta === 0) {
+    const h = s.humo;
+    for (const [k, d] of [[1, 0], [0.7, 0.35]] as const) {
+      const u = h - d;
+      if (u <= 0) continue;
+      const x = 296 + 44 * u, y = -226 + 26 * u * k;
+      if (x < 560) {
+        g.globalAlpha = Math.min(1, 1.6 * (1 - u));
+        pen.poly(blando([[x - 14, y], [x, y - 15 * k - 5], [x + 20 * k, y - 8], [x + 24 * k, y + 8], [x + 4, y + 16 * k]], 6), '#ffffff', 6);
+        g.globalAlpha = 1;
+      }
+    }
+  }
+  g.restore();
+  g.restore();
+}

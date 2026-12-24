@@ -11,7 +11,7 @@ from figuras_tubo import (AMAR, AZUL, BLANCO, CREMA, CREMA2, CREMA3, HOJA, JUNTA
                           VERDECL, VIDRIO, YESO, azar, losetas, rect, repetible, talla, texto)
 from figuras_wei import Relieve
 
-(GRAN, GRAN2, GRAN3, MICA, FELD, LIQN, LIQV, HIERBA, HIERBA2, ARMER, SOGA, SOGA2, MADM, MADM2, CAL, CAL2, GRIETA, TURQ, ESPU) = range(60, 79)
+(GRAN, GRAN2, GRAN3, MICA, FELD, LIQN, LIQV, HIERBA, HIERBA2, ARMER, SOGA, SOGA2, MADM, MADM2, CAL, CAL2, GRIETA, TURQ, ESPU, TIERRA, TIERRA2, ARENA) = range(60, 82)
 COLOR = {
     **_CS,
     GRAN: ('#3e3a48', '#86808c', '#c4bcbc', '#f6ecdc'), GRAN2: ('#383444', '#767080', '#aea6aa', '#e6dccf'), GRAN3: ('#4a3c44', '#987f80', '#d6bcae', '#fce8d2'),
@@ -21,6 +21,7 @@ COLOR = {
     MADM: ('#24140e', '#5c3a22', '#986840', '#dcaa74'), MADM2: ('#20120c', '#4e301c', '#805432', '#c4905c'), CAL: ('#7c7884', '#c4bebe', '#f6f0e2', '#ffffff'),
     CAL2: ('#747080', '#b4aeb2', '#e6dfd4', '#fdf8ee'), GRIETA: ('#16121c', '#2c2634', '#484050', '#7a7080'), TURQ: ('#084c5c', '#128ca0', '#34ccd0', '#c0fcf0'),
     ESPU: ('#7cb8c4', '#b4e4e4', '#ecfcf8', '#ffffff'),
+    TIERRA: ('#5c3a28', '#a87850', '#d8a874', '#f8d8a4'), TIERRA2: ('#4c2e22', '#8c603e', '#bc8a5c', '#e4bc8c'), ARENA: ('#7c5a3c', '#c89c68', '#f0cc94', '#fff0c8'),
 }
 ARRIBA = {'roque': 0.16, 'plataforma': 0.20, 'farallon': 0.16}
 VETEADO = {'roque': 0.07, 'plataforma': 0.07, 'farallon': 0.06}
@@ -50,7 +51,7 @@ def _bloque(p, c, b, r, s=0.0, panza=0.10):
     x, y, z = p[0] - c[0], p[1] - c[1], p[2] - c[2]
     x = x + 0.05 * np.sin(y * 2.3 + s) + 0.04 * np.sin(z * 1.9 + s * 2)
     z = z + 0.05 * np.sin(x * 1.7 + s * 3)
-    f = 1 + panza * (1 - (y / b[1]) ** 2)
+    f = 1 + panza * (1 - np.minimum((y / b[1]) ** 2, 1.6))  # con tope: lejos del bloque se hacía cero y salían números infinitos
     return cajar((x / f, y, z / f), (0, 0, 0), b, r) * 0.92
 
 
@@ -162,16 +163,74 @@ _TORRES = _torres()
 def farallon(p):
     x, y, z = p
     P = Pieza(x.shape)
+    rep = np.zeros(x.shape, bool)  # las repisas: solo ahí agarra la hierba
     for i, (cx, cy, cz, bx, by, bz, s) in enumerate(_TORRES):
-        P.mas(_bloque(p, (cx, cy, cz), (bx, by, bz), 0.16, s, 0.06), GRAN if i % 3 else GRAN2, 0.05)
+        d = _bloque(p, (cx, cy, cz), (bx, by, bz), 0.16, s, 0.06)
+        P.mas(d, GRAN if i % 3 else GRAN2, 0.05)
+        rep |= (y > cy + by - 0.09 - 0.05 * np.sin(x * 9 + s) * np.sin(z * 8)) & (np.abs(d) < 0.16)
     P.d = (P.d + 0.06 * ruido3(p, 1.7) + 0.02 * ruido3(p, 5.0, 1.0)).astype(F)
     _granito(P, p, 17.0, 1.0, 0.60, 0.0)
     n = ruido3(p, 0.9, 3.0)
-    g = np.gradient(P.d, axis=1) if P.d.ndim == 3 and P.d.shape[1] > 2 else None
-    del g
     P.m = np.where((y < 0.55 + 0.12 * np.sin(x * 2.3) * np.sin(z * 2.9)), MICA, P.m).astype(np.int8)  # la marca de la marea
-    P.m = np.where((n > 0.45) & (y > 1.6) & ((P.m == GRAN) | (P.m == GRAN2) | (P.m == GRAN3)), HIERBA, P.m).astype(np.int8)
+    P.m = np.where(rep & (n > -0.25) & (y > 1.0) & ((P.m == GRAN) | (P.m == GRAN2) | (P.m == GRAN3)), np.where(n > 0.25, HIERBA2, HIERBA), P.m).astype(np.int8)
     return P
+
+
+# ---------------------------------------------------------------- lo verde del acantilado
+_rt = np.random.default_rng(31)
+_u = _rt.normal(size=(150, 3))
+_u /= np.linalg.norm(_u, axis=1)[:, None]
+_u[:, 1] = np.abs(_u[:, 1])
+_TOJO = np.concatenate([_u * np.array([0.62, 0.46, 0.54]) * _rt.uniform(0.86, 1.04, (150, 1)) + np.array([0, 0.10, 0]), _rt.uniform(0.032, 0.056, (150, 1))], axis=1).astype(F)
+
+
+def tojo(p):
+    """mata de tojo: bola de pinchos verdes cuajada de flores amarillas; mide 1.3 x 0.65 m"""
+    x, y, z = p
+    P = Pieza(x.shape)
+    d = smin(elip(p, (0, 0.10, 0), (0.60, 0.46, 0.52)), smin(elip(p, (-0.34, 0.04, 0.12), (0.34, 0.30, 0.32)), elip(p, (0.36, 0.05, -0.05), (0.36, 0.34, 0.36)), 0.08), 0.10)
+    pin = np.sin(x * 47 + 2 * np.sin(z * 21)) * np.sin(y * 43 + 2 * np.sin(x * 19)) * np.sin(z * 45 + 2 * np.sin(y * 23))
+    P.mas(d + 0.030 * pin + 0.030 * ruido3(p, 7.0), HIERBA)
+    P.m = np.where(pin < -0.12, HIERBA2, P.m).astype(np.int8)
+    P.mas(motas(p, _TOJO[:, :3], _TOJO[:, 3], 0.012, 3, 1.0), AMAR, 0.004)
+    P.d = np.maximum(P.d, -y).astype(F)
+    return P
+
+
+@repetible(3.0)
+def cespedr(p):
+    """hierba corta del acantilado, con mechones, armerias rosas, margaritas y piedrecitas: 3 x 3 m, se repite por los dos lados"""
+    x, y, z = p
+    q = 2 * np.pi / 3
+    R = Relieve(x.shape, HIERBA2)
+    on = np.sin(x * q * 3 + 1.3 * np.sin(y * q * 2)) * np.sin(y * q * 3 + 1.1 * np.sin(x * q * 2 + 1))
+    R.h = (0.030 + 0.020 * on).astype(F)
+    R.m = np.where(on < -0.28, HIERBA, R.m).astype(np.int8)
+    r = np.random.default_rng(8)
+
+    def cerca(cx, cy):  # distancia con el dibujo cerrado sobre sí mismo
+        dx, dy = np.abs(x - cx), np.abs(y - cy)
+        return np.minimum(dx, 3 - dx), np.minimum(dy, 3 - dy)
+
+    for k in range(120):  # mechones de tres briznas
+        cx, cy, a, t = r.uniform(0, 3), r.uniform(0, 3), r.uniform(-0.5, 0.5), r.uniform(0.07, 0.12)
+        for g in (-0.55, 0.0, 0.55):
+            px, py = (x - cx + 1.5) % 3 - 1.5, (y - cy + 1.5) % 3 - 1.5
+            u, w = px * np.cos(a + g) + py * np.sin(a + g), -px * np.sin(a + g) + py * np.cos(a + g)
+            R.capa(np.maximum(np.abs(u) - 0.013 * (1 - w / t), np.maximum(-w, w - t)), 0.080, HIERBA if k % 3 else HIERBA2, 0.02)
+    for k in range(26):  # armerias y margaritas
+        cx, cy = r.uniform(0, 3), r.uniform(0, 3)
+        dx, dy = cerca(cx, cy)
+        rr = np.hypot(dx, dy)
+        if k % 3:
+            R.capa(rr - 0.036 - 0.006 * np.cos(7 * np.arctan2(y - cy, x - cx)), 0.105, ARMER, 0.03)
+        else:
+            R.capa(rr - 0.034 - 0.010 * np.cos(8 * np.arctan2(y - cy, x - cx)), 0.095, BLANCO, 0.02)
+            R.capa(rr - 0.013, 0.110, AMAR, 0.014)
+    for k in range(12):  # piedrecitas
+        dx, dy = cerca(r.uniform(0, 3), r.uniform(0, 3))
+        R.capa(np.hypot(dx, dy * 1.3) - r.uniform(0.028, 0.055), 0.090, GRAN if k % 2 else GRAN3, 0.05)
+    return talla(R, z, 0.0 * x - 1)
 
 
 # ---------------------------------------------------------------- la grúa de troncos y el cabrestante
@@ -410,28 +469,172 @@ def puestor(p):
     return P
 
 
-def cartelr(p):
-    """cartel de madera clavado en la peña: DO NOT PUSH"""
+_MECH = [(np.random.default_rng(17).uniform(-0.10, 0.10, 2), a, h, r) for a, h, r in zip(np.random.default_rng(18).uniform(0, 6.28, 15), np.random.default_rng(19).uniform(0.17, 0.36, 15), np.random.default_rng(20).uniform(0.05, 0.17, 15))]
+
+
+def mechonr(p):
+    """mechón de hierba del acantilado: quince briznas que se abren; 0.35 m de alto"""
+    P = Pieza(p[0].shape)
+    for k, (c, a, h, r) in enumerate(_MECH):
+        u = np.array([np.cos(a), 0, np.sin(a)])
+        q = [(c[0], -0.02, c[1]), tuple(np.array([c[0], h * 0.62, c[1]]) + u * r * 0.35), tuple(np.array([c[0], h, c[1]]) + u * r)]
+        P.mas(tira(p, q, [0.017, 0.013, 0.003], 0.01), HIERBA if k % 3 == 0 else HIERBA2, 0.004)
+    return P
+
+
+def _tallo_flor(P, p, x0, z0, h, a, m, tipo, s):
+    """una armeria (bola rosa) o una margarita, en su tallo"""
+    c = (x0 + 0.05 * np.cos(a), h, z0 + 0.05 * np.sin(a))
+    P.mas(tira(p, [(x0, -0.02, z0), (x0 + 0.01, h * 0.55, z0), c], [0.008, 0.007, 0.007], 0.01), HIERBA2)
+    if tipo:
+        P.mas(elip(p, c, (0.046, 0.036, 0.046)) + 0.008 * np.sin(np.arctan2(p[2] - c[2], p[0] - c[0]) * 7 + s) * np.sin(p[1] * 150), m, 0.004)
+    else:
+        q = np.hypot(p[0] - c[0], p[2] - c[2])
+        an = np.arctan2(p[2] - c[2], p[0] - c[0])
+        P.mas(np.maximum(q - 0.050 + 0.014 * np.abs(np.sin(an * 4 + s)), np.abs(p[1] - c[1]) - 0.008), BLANCO, 0.003)
+        P.mas(elip(p, (c[0], c[1] + 0.006, c[2]), (0.018, 0.014, 0.018)), AMAR, 0.002)
+
+
+def florecr(p):
+    """mata de armerias rosas y margaritas entre la hierba; 0.45 m de ancho"""
+    P = Pieza(p[0].shape)
+    r = np.random.default_rng(23)
+    P.mas(elip(p, (0, -0.01, 0), (0.15, 0.075, 0.14)) + 0.016 * np.sin(p[0] * 60) * np.sin(p[2] * 60 + 1), HIERBA2)
+    for k in range(9):
+        a = k * 2.399
+        q = 0.05 + 0.15 * np.sqrt((k + 0.4) / 9)
+        _tallo_flor(P, p, q * 0.6 * np.cos(a), q * 0.6 * np.sin(a), r.uniform(0.12, 0.26), a, ARMER, k % 3 != 0, k)
+    for k in range(8):
+        a = k * 0.785 + 0.3
+        u = (np.cos(a), np.sin(a))
+        P.mas(tira(p, [(0.05 * u[0], 0, 0.05 * u[1]), (0.13 * u[0], 0.12, 0.13 * u[1]), (0.22 * u[0], 0.10, 0.22 * u[1])], [0.014, 0.012, 0.003], 0.01), HIERBA)
+    return P
+
+
+def penar(p):
+    """peñasco suelto de granito, medio hundido en la hierba, con líquenes y musgo; 1.5 m de ancho"""
+    x, y, z = p
+    P = Pieza(x.shape)
+    P.mas(_bloque(p, (0, 0.18, 0), (0.62, 0.40, 0.48), 0.16, 3.0), GRAN)
+    P.mas(_bloque(p, (0.42, 0.06, 0.18), (0.34, 0.24, 0.30), 0.12, 4.0), GRAN2, 0.03)
+    P.mas(_bloque(p, (-0.50, 0.02, 0.14), (0.26, 0.20, 0.26), 0.10, 5.0), GRAN, 0.03)
+    _granito(P, p, 40.0, 1.0, 0.6)
+    return P
+
+
+@repetible(3.0)
+def sendero(p):
+    """camino de tierra pisada con piedrecitas y huellas, y la hierba comiéndose los bordes: 3 m de largo (se repite) x 2.4 de ancho"""
+    x, y, z = p
+    q = 2 * np.pi / 3
+    R = Relieve(x.shape, TIERRA)
+    on = np.sin(x * q * 2 + 0.9 * np.sin(y * 3.1)) * np.sin(y * 4.4 + 0.8 * np.sin(x * q + 1))
+    R.h = (0.020 + 0.008 * on + 0.0025 * np.sin(x * q * 7 + 1.5 * np.sin(y * 9)) * np.sin(y * 17)).astype(F)
+    R.m = np.where(on > 0.62, ARENA, np.where(on < -0.66, TIERRA2, TIERRA)).astype(np.int8)
+    r = np.random.default_rng(31)
+
+    def lejos(cx, cy):
+        dx = (x - cx + 1.5) % 3 - 1.5
+        return dx, y - cy
+
+    for k in range(16):  # huellas de zapato: suela y tacón, de dos en dos
+        cx, cy, a = (k * 0.375 + r.uniform(-0.05, 0.05)) % 3, 0.86 + 0.62 * (k % 2) + r.uniform(-0.12, 0.12), r.uniform(-0.25, 0.25) + (3.14 if k % 5 == 0 else 0)
+        dx, dy = lejos(cx, cy)
+        u, w = dx * np.cos(a) + dy * np.sin(a), -dx * np.sin(a) + dy * np.cos(a)
+        su = np.minimum(np.hypot(u / 1.7, w) - 0.052, np.hypot(u + 0.135, w) - 0.036)
+        R.h = (R.h - 0.012 * ss(0, 0.014, -su)).astype(F)
+        R.m = np.where(su < 0, TIERRA2, R.m).astype(np.int8)
+    for k in range(64):  # piedrecitas
+        cx, cy, t = r.uniform(0, 3), r.uniform(0.40, 2.0), r.uniform(0.014, 0.048)
+        dx, dy = lejos(cx, cy)
+        R.capa(np.hypot(dx, dy * 1.3) - t, 0.026 + 0.5 * t, (GRAN, GRAN3, GRAN2)[k % 3], 0.02)
+    for k in range(18):  # matitas de hierba en medio
+        cx, cy = r.uniform(0, 3), r.uniform(0.5, 1.9)
+        dx, dy = lejos(cx, cy)
+        an = np.arctan2(dy, dx)
+        R.capa(np.hypot(dx, dy) - 0.045 - 0.022 * np.sin(an * 5 + k), 0.044, HIERBA2 if k % 2 else HIERBA, 0.03)
+    # la hierba de los dos bordes, con su dibujo de siempre
+    b = 0.36 + 0.10 * np.sin(x * q * 2 + 0.6) + 0.05 * np.sin(x * q * 5 + 2) + 0.022 * np.sin(x * q * 23) * np.sin(x * q * 9 + 1)
+    b2 = 0.36 + 0.10 * np.sin(x * q * 2 + 2.9) + 0.05 * np.sin(x * q * 4 + 1) + 0.022 * np.sin(x * q * 21 + 1) * np.sin(x * q * 10)
+    d = np.minimum(y - b, 2.4 - b2 - y)
+    on2 = np.sin(x * q * 3 + 1.3 * np.sin(y * q * 2)) * np.sin(y * q * 3 + 1.1 * np.sin(x * q * 2 + 1))
+    R.h = np.where(d < 0, 0.036 + 0.020 * on2 + 0.028 * ss(0, 0.05, -d), R.h).astype(F)
+    R.m = np.where(d < 0, np.where(on2 < -0.28, HIERBA, HIERBA2), R.m).astype(np.int8)
+    return talla(R, z, 0.0 * x - 1)
+
+
+def _cartel(p, letras, s=0.0):
+    """cartel de tablas gastadas en su poste, sujeto con piedras; mide 1.24 x 1.76 m. `letras` = (texto, altura, tamaño)"""
     x, y, z = p
     P = Pieza(x.shape)
     P.mas(tira(p, [(0.02, 0.0, -0.05), (0, 1.75, -0.05)], [0.062, 0.050]) + 0.006 * np.sin(9 * np.arctan2(z + 0.05, x) + 3 * np.sin(y * 4)), MADM)
     r = 0.05 * (x / 0.62)
     X, Y = x + r * (y - 1.30), y - 0.03 * x
-    borde = 0.010 * np.sin(Y * 31) + 0.006 * np.sin(Y * 67 + 1)
+    borde = 0.010 * np.sin(Y * 31 + s) + 0.006 * np.sin(Y * 67 + 1 + s)
     for j, yy in enumerate((1.60, 1.32, 1.04)):
         P.mas(cajar((X + borde * (1 if j % 2 else -1), Y, z), (0, yy, 0.02), (0.60 - 0.02 * j, 0.132, 0.026), 0.012), CREMA2 if j != 1 else CREMA, 0.003)
     P.d = (P.d + 0.004 * np.sin(Y * 46 + 3 * np.sin(X * 5)) * (z > 0.03)).astype(F)
     for xx in (-0.50, 0.50):
         for yy in (1.60, 1.32, 1.04):
             P.mas(esf((X, Y, z), (xx, yy, 0.044), 0.022), HIERRO, 0.004)
-    for t, yy, h in (('DO NOT', 1.555, 0.185), ('PUSH', 1.165, 0.300)):
+    for t, yy, h in letras:
         P.mas(np.maximum(texto(X, Y, t, 0, yy, h), np.abs(z - 0.050) - 0.010), ROJO)
     P.mas(motas(p, np.array([(-0.16, 0.03, 0.02), (0.10, 0.02, 0.08), (0.18, 0.04, -0.10), (-0.05, 0.02, -0.16)], F), np.array([0.12, 0.14, 0.11, 0.12], F), 0.05, 4, 1.0) + 0.010 * ruido3(p, 24), GRAN2, 0.02)
     return P
 
 
+def cartelr(p):
+    """cartel de madera clavado en la peña: DO NOT PUSH"""
+    return _cartel(p, (('DO NOT', 1.555, 0.185), ('PUSH', 1.165, 0.300)))
+
+
+def cartelt(p):
+    """el cartel del gancho: 80 TONS"""
+    return _cartel(p, (('80', 1.500, 0.330), ('TONS', 1.120, 0.245)), 2.0)
+
+
+def tapal(p):
+    """la tapa del libro viejo gigante: cuero rojo con cantoneras, nervios en el lomo, la roca grabada en oro y título; 1.6 x 2.2 m"""
+    x, y, z = p
+    R = Relieve(x.shape, ROJO)
+    R.h = (0.030 + 0.0030 * np.sin(x * 46 + 3 * np.sin(y * 13)) * np.sin(y * 52 + 2.4 * np.sin(x * 17))).astype(F)
+    # el lomo y su bisagra
+    R.capa(x - 0.17, 0.052, CUERO, 0.05)
+    R.h = np.where(np.abs(x - 0.215) < 0.030, 0.012 + 0.6 * np.abs(x - 0.215), R.h).astype(F)
+    for yy in (0.30, 0.78, 1.42, 1.90):
+        R.capa(np.maximum(x - 0.175, np.abs(y - yy) - 0.030), 0.078, CUERO, 0.022)
+        R.capa(np.maximum(x - 0.170, np.abs(np.abs(y - yy) - 0.052) - 0.007), 0.060, ORO, 0.006)
+    # doble marco de oro
+    for m, a in ((0.10, 0.013), (0.145, 0.006)):
+        R.linea(rect(x, y, 0.92, 1.10, 1.30 - 2 * (m - 0.05), 2.10 - 2 * (m - 0.05), 0.04), a, 0.046, ORO)
+    # cantoneras de latón con su clavo
+    for cx, cy, sx, sy in ((1.60, 0.0, -1, 1), (1.60, 2.20, -1, -1)):
+        u, v = (x - cx) * sx, (y - cy) * sy
+        q = np.maximum(np.maximum(-u, -v), u + v - 0.34 + 0.03 * np.cos((u - v) * 26))
+        R.capa(q, 0.062, LATON, 0.02)
+        R.capa(np.hypot(u - 0.10, v - 0.10) - 0.030, 0.082, ORO, 0.028)
+    # el grabado: la roca en equilibrio sobre su peña, con rayos
+    cx, cy = 0.92, 0.86
+    r, an = np.hypot(x - cx, y - cy), np.arctan2(y - cy, x - cx)
+    R.linea(np.hypot((x - cx) / 0.44, (y - cy) / 0.50) * 0.47 - 0.47, 0.012, 0.050, ORO)
+    R.capa(np.maximum(np.maximum(np.abs(np.sin(an * 11)) * r * 0.10 - 0.010, 0.27 - r), np.maximum(r - 0.40, cy + 0.02 - y)), 0.046, ORO, 0.008)
+    roca = np.hypot((x - cx - 0.01) / 0.255, (y - cy - 0.055 - 0.05 * (x - cx)) / 0.125)
+    roca = (roca - 1 - 0.07 * np.sin(5 * np.arctan2((y - cy - 0.055) * 2, x - cx) + 1.1)) * 0.125
+    R.capa(roca, 0.066, ORO, 0.05)
+    pena = np.maximum(np.abs(x - cx - 0.02 * np.sin(y * 30)) - 0.085 - 0.62 * np.maximum(cy - 0.075 - y, 0), np.maximum(y - cy + 0.078, cy - 0.30 - y))
+    R.capa(pena, 0.056, ORO, 0.03)
+    for k in range(3):
+        R.capa(np.maximum(np.abs(x - cx - 0.03 + 0.10 * (k - 1) - 0.12 * (y - cy + 0.2)) - 0.006, pena + 0.012), 0.030, CUERO, 0.006)
+    # el título
+    for t, yy, h in (('CORNISH', 1.79, 0.150), ('WONDERS', 1.585, 0.150)):
+        R.capa(texto(x, y, t, 0.92, yy, h), 0.056, ORO, 0.008)
+    borde = rect(x, y, 0.80, 1.10, 1.60, 2.20, 0.03)
+    return talla(R, z, borde, 0.02)
+
+
 FIG = {'roque': roque, 'plataforma': plataforma, 'farallon': farallon, 'gruam': gruam, 'cabrestante': cabrestante, 'bancada': bancada, 'casasg': casasg, 'empedrado': empedrado,
-       'puestor': puestor, 'cartelr': cartelr}
+       'puestor': puestor, 'cartelr': cartelr, 'cartelt': cartelt, 'tapal': tapal, 'tojo': tojo, 'cespedr': cespedr,
+       'mechonr': mechonr, 'florecr': florecr, 'penar': penar, 'sendero': sendero}
 PARTES = {
     'roque': {'esc': 3.0, 'cajas': [((-2.45, -0.03, -1.95), (2.45, 3.30, 1.95), 3.0, 60000)]},
     'plataforma': {'esc': 4.0, 'cajas': [((-6.2, -5.3, -3.4), (6.1, 0.34, 4.2), 4.8, 90000)]},
@@ -443,9 +646,19 @@ PARTES = {
     'empedrado': {'esc': 1.6, 'cajas': [((0, 0, -0.03), (3.0, 3.0, 0.08), 4.0, 2000)]},
     'puestor': {'esc': 1.4, 'cajas': [((-1.46, -0.01, -0.62), (1.46, 2.72, 0.92), 1.3, 60000)]},
     'cartelr': {'esc': 1.1, 'cajas': [((-0.72, -0.03, -0.32), (0.72, 1.86, 0.26), 0.9, 34000)]},
+    'cartelt': {'esc': 1.1, 'cajas': [((-0.72, -0.03, -0.32), (0.72, 1.86, 0.26), 0.9, 34000)]},
+    'tapal': {'esc': 1.4, 'cajas': [((-0.02, -0.02, -0.03), (1.62, 2.22, 0.11), 0.9, 26000)]},
+    'tojo': {'esc': 1.0, 'cajas': [((-0.80, -0.01, -0.68), (0.82, 0.68, 0.66), 1.6, 9000)]},
+    'mechonr': {'esc': 0.6, 'cajas': [((-0.32, -0.03, -0.32), (0.32, 0.40, 0.32), 0.6, 1500)]},
+    'florecr': {'esc': 0.6, 'cajas': [((-0.30, -0.03, -0.30), (0.30, 0.34, 0.30), 0.6, 5000)]},
+    'penar': {'esc': 1.0, 'cajas': [((-0.95, -0.25, -0.75), (0.95, 0.75, 0.75), 1.2, 16000)]},
+    'sendero': {'esc': 1.6, 'cajas': [((0, 0, -0.03), (3.0, 2.4, 0.16), 4.0, 2000)]},
+    'cespedr': {'esc': 1.6, 'cajas': [((0, 0, -0.03), (3.0, 3.0, 0.14), 4.0, 2000)]},
 }
-TEXTURA = {'roque': 210, 'plataforma': 150, 'farallon': 60, 'gruam': 220, 'cabrestante': 320, 'bancada': 260, 'puestor': 420, 'cartelr': 560}
+TEXTURA = {'roque': 210, 'plataforma': 150, 'farallon': 60, 'gruam': 220, 'cabrestante': 320, 'bancada': 260, 'puestor': 420, 'cartelr': 560, 'cartelt': 560, 'tapal': 620, 'penar': 300}
 PLANAS = {
     'casasg': (((0, 0, -0.03), (8.0, 5.6, 0.30)), 0.0042),
     'empedrado': (((0, 0, -0.03), (3.0, 3.0, 0.08)), 0.0030),
+    'cespedr': (((0, 0, -0.03), (3.0, 3.0, 0.14)), 0.0030),
+    'sendero': (((0, 0, -0.03), (3.0, 2.4, 0.16)), 0.0030),
 }

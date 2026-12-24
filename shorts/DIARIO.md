@@ -542,6 +542,7 @@ parado, lanzar otra vez lo que falte: los trozos terminados se conservan en el d
 - Mirar una hoja con 1 de cada 10 cuadros de todo el vídeo y escuchar el principio y el final.
 - **Lo que parpadea** (desde el 22-12-2026): `$V herramientas/parpadeo.py <mudo> src/videos/<id> out/<id>/p1.json 0 330` y otras
   tres partes a la vez (menos de un minuto). Dice el peor cuadro de cada toma y dónde: mirar esos a tamaño real con sus vecinos.
+  Para verlos ya ampliados y con sus vecinos: `$V herramientas/revision/sospechosos.py <vídeo> <registro de parpadeo> <salida.jpg>`.
 - **Brazos que saltan** (luchadores de sumo, desde el 23-12-2026): `node herramientas/codos.mjs src/videos/<id>` ANTES del render (3 s).
   Lista los cuadros donde el codo se mueve mucho más que la mano. Solo valen los gestos rápidos (tirar, caer, levantar los brazos):
   con la mano quieta o escribiendo tiene que salir 0. (Copiando los deberes, el codo saltaba 87 con la mano a 12: parecía un parpadeo.)
@@ -586,8 +587,9 @@ Desde el 13-12-2026 el usuario sube los vídeos a @clumsycenturies. No se public
     ponerle una tapa (`LatheGeometry`, ver `pie` en `mundos/silla.ts`) y girarlo de modo que se lea qué es, no un círculo liso de frente.
   - Una tarjeta de personaje a menos de 8 cm de una escultura deja pasar las rayas de tinta de lo que tiene detrás (arrugas del asiento
     encima de la barriga). Separarlas.
-  - Agua que se acaba: el último trozo del chorro se afina y va sin tinta (`chorro()`, `resto`); si no, parecen llamitas o rayas negras.
-    De lejos, los chorros también van sin tinta (`lejos`). Y todos tienen que llegar al suelo aunque salgan con retraso.
+  - **El agua va siempre sin tinta** (`chorro()` entero en la capa `NOINK`, igual que el charco). Se probó con contorno y quitándoselo solo de
+    lejos o al acabarse: unos trozos quedaban como llamitas o rayas negras y, al quitarlo, el chorro cambiaba de aspecto de un cuadro al
+    siguiente (24-12-2026). Todos los hilos tienen que llegar al suelo aunque salgan con retraso.
   - Un brazo que ofrece algo delante de una silla atraviesa el reposabrazos: palma más alta (`palma` en `poses.ts`) y el personaje más lejos.
   - `plan_manual` se lanza siempre desde `shorts/`; desde la raíz deja una carpeta `out/` suelta.
   - **Cosas que aparecen de golpe uno o dos cuadros:** las colas de la casaca salían enteras al pasar un umbral (de sentado a de pie) y el
@@ -607,6 +609,13 @@ Desde el 13-12-2026 el usuario sube los vídeos a @clumsycenturies. No se public
   - **Rayita del mueble encima de la pierna de quien se sienta:** la tinta no se dibujaba solo si el personaje estaba 8 cm por delante; pegado a
     la silla, la línea del faldón le cruzaba la media blanca. Desde el 24-12-2026 basta 1 cm (`ink.ts`). Se busca ampliando las piernas
     en todos los planos sentados (`revision/recorte.py`), porque en la hoja normal es un guion de 4 píxeles.
+  - **Un cuadro con la cara a puntitos** (la peluca que sale volando): en su primer cuadro la tarjeta de la peluca estaba justo en el mismo
+    plano que la cara y las dos se mezclaban. Todo lo que se suelta de un personaje nace unos 4 cm por delante o por detrás (`motor.ts`, 'peluca').
+  - **Algo que lleva contorno en un cuadro y en el siguiente no** se nota como un parpadeo aunque los dos cuadros estén bien por separado:
+    mirar siempre la pareja de cuadros en que un objeto cambia de material, de capa o de dibujo.
+  - **Ese tipo de fallo dura uno o dos cuadros y no sale en ninguna hoja:** al final, sobre el vídeo entero, `parpadeo.py` y luego
+    `revision/sospechosos.py`, que amplía cada sitio dudoso con los cuadros de antes y después. Mirar TODOS los picos (60 en este vídeo),
+    no solo el peor de cada toma: los dos fallos de arriba no eran el peor de la suya.
 - **«Está bugeado» (Mozart v1, 22-12-2026).** Se dio por bueno mirando hojas pequeñas. Tenía puntos negros que parpadeaban, tres
   grafiteros iguales, el cristal del autobús pixelado, letras y manos encima de caras, y una música de sintetizador con 4 silencios,
   3 cortes a tijera y notas que resbalaban. Por eso existen el punto 18 de «Plan y escenas» y las tres revisiones del sonido.

@@ -43,7 +43,7 @@ export const XFADE = 6;
 import { Choques } from './choques';
 export { ESTATURA } from './reparto';
 import { ESTATURA } from './reparto';
-import { cerdoLado, perroLado, poseCerdo, posePerro } from './animales';
+import { cerdoLado, perroLado, poseCerdo, posePerro, poseToro, toroLado } from './animales';
 import { caraEn, dibujarSumo } from './sumo';
 import { OBJETOS_SELVA, SEPARA, dibujaPareja } from './skill/selva';
 import { OBJETOS_CORTE, pelucaVolando } from './skill/corte';
@@ -163,20 +163,21 @@ function manosEnCorro(L: EnCorro[], puestos: { x: number; y: number; z: number; 
 
 /** las manos de quien sujeta algo en alto (acción 'alzar' con `manos`): el punto del mundo se lleva al plano de su tarjeta por el
  *  rayo de la cámara → sitio exacto en su dibujo */
-function manosArriba(M: NonNullable<ActorToma['manos']>, f: number, p: { x: number; y: number; z: number; escala: number }, cam: THREE.PerspectiveCamera): { l: ArmAngles; r: ArmAngles } {
+function manosArriba(M: NonNullable<ActorToma['manos']>, f: number, p: { x: number; y: number; z: number; escala: number }, cam: THREE.PerspectiveCamera, si: { l: ArmAngles; r: ArmAngles }): { l: ArmAngles; r: ArmAngles } {
   let i = 0;
   while (i + 1 < M.length && M[i + 1].f <= f) i++;
   const [A, B] = [M[i], M[Math.min(i + 1, M.length - 1)]];
   const k = B.f > A.f ? Math.max(0, Math.min(1, (f - A.f) / (B.f - A.f))) : 0;
   const a = Math.atan2(cam.position.x - p.x, cam.position.z - p.z);
   const [ux, uz, nx, nz] = [Math.cos(a), -Math.sin(a), Math.sin(a), Math.cos(a)];
-  const uno = (m: V3, n: V3): ArmAngles => {
+  const uno = (m: V3 | undefined, n: V3 | undefined, pose: ArmAngles): ArmAngles => {
+    if (!m || !n) return pose; // esa mano no sujeta nada: se queda como en su postura
     const q = new THREE.Vector3(...m).lerp(new THREE.Vector3(...n), k).sub(cam.position);
     q.multiplyScalar(((p.x - cam.position.x) * nx + (p.z - cam.position.z) * nz) / (q.x * nx + q.z * nz)).add(cam.position);
     const esc = SU * p.escala;
     return [Math.round((300 + ((q.x - p.x) * ux + (q.z - p.z) * uz) / esc) * 10) / 10, Math.round((975 - (q.y - p.y) / esc) * 10) / 10, 'punto'];
   };
-  return { l: uno(A.l, B.l), r: uno(A.r, B.r) };
+  return { l: uno(A.l, B.l, si.l), r: uno(A.r, B.r, si.r) };
 }
 
 /** objetos que se dibujan en una mano o delante de la cara (skill/toon.ts), no como cuadro a dos manos */
@@ -615,6 +616,21 @@ export class Motor {
         if (pc.alas === 0 && dc < 60) blob(st, sun, x, 0, z, 0.8, 1);
         continue;
       }
+      // toro (animales.ts): embiste, se aplasta contra la roca y queda patas arriba
+      if (ficha.p.rasgos?.especie === 'toro') {
+        const dc = cam.position.distanceTo(new THREE.Vector3(x, 1, z));
+        const k = 2.1 * (a.escala ?? 1);
+        let acT = a.accion, desdeT = t.a;
+        for (const c of a.cambios ?? []) if (c.accion && c.f <= f) { acT = c.accion; desdeT = c.f; }
+        const pt = poseToro(acT, a.expr, f - desdeT, fps, semilla, dc < 25 ? parpadeo(f, semilla * 13 + ficha.n * 7) : 0);
+        const colores = { fur: o.animal?.fur ?? '#8a3f26', claro: o.hair ?? '#ffe2b8' };
+        const dirT = mueve ? (lat >= 0 ? 1 : -1) : a.mira || 1;
+        const yt = pt.lift + suelo;
+        puestos.push({ key: `T|${sig}|${JSON.stringify(pt)}|${light}`, draw: (pen) => toroLado(pen, colores, pt, light), x, y: yt, z, mirror: dirT < 0, roll: 0, size: tier(dc / k), escala: k });
+        donde.set(a.personaje, { x, z, y: yt, alto: 1.05 * k });
+        if (dc < 60) blob(st, sun, x, suelo, z, 1.15, 1);
+        continue;
+      }
       // perro a cuatro patas (animales.ts): los animales se dibujan como animales, no con cuerpo de persona
       if (ficha.p.rasgos?.especie === 'perro' || ficha.p.papel === 'perro') {
         const dc = cam.position.distanceTo(new THREE.Vector3(x, 0.5, z));
@@ -768,7 +784,7 @@ export class Motor {
         puestos.push({ key: `S|${sig}|${JSON.stringify(opts)}`, draw: (pen) => bodySide(pen, o, opts), x: px, y, z: pz, mirror: dir < 0, roll: pose.roll, size, escala: ks });
       } else {
         const opts: FrontOpts = { ...pose.front, light, seed: semilla, blink, ...conSudor, ...conObjeto, ...(lleva !== 'nada' ? { prop: lleva === 'cuadro' ? ('painting' as const) : lleva === 'carta' ? ('letter' as const) : lleva === 'fusil_mano' ? ('rifle_offer' as const) : ('painting_hidden' as const) } : {}) };
-        if ((accion === 'alzar' || accion === 'atrapado') && a.manos) opts.arms = manosArriba(a.manos, f, { x: px, y, z: pz, escala: ks }, cam);
+        if ((accion === 'alzar' || accion === 'atrapado' || accion === 'empujar') && a.manos) opts.arms = manosArriba(a.manos, f, { x: px, y, z: pz, escala: ks }, cam, opts.arms as { l: ArmAngles; r: ArmAngles });
         puestos.push({ key: `F|${sig}|${JSON.stringify(opts)}`, draw: (pen) => bodyFront(pen, o, opts), x: px, y, z: pz, mirror: false, roll: pose.roll, size, escala: ks, deLaMano: accion === 'corro' });
         if (accion === 'corro') corro.push({ i: puestos.length - 1, r: orb ? orb.r : 0, opts, rehacer: () => ({ key: `F|${sig}|${JSON.stringify(opts)}`, draw: (pen: Pen) => bodyFront(pen, o, opts) }) });
       }

@@ -173,14 +173,14 @@ export function chorro(R: THREE.Object3D, pts: P3[], r0: number, r1: number) {
     fragmentShader: 'uniform vec3 uA, uB;\n' + AGUA_FS.replace('uL_', (curva.getLength() * 6).toFixed(2)),
   }));
   m.frustumCulled = false;
+  m.layers.set(NOINK); // el agua nunca lleva contorno (el charco tampoco): en los hilos finos solo se veía negro, y al cortarse cambiaba de golpe
   R.add(m);
   const base = (p.array as Float32Array).slice();
-  const llena = (a: number, b: number, lejos = false) => {
+  const llena = (a: number, b: number) => {
     const x0 = uno(a) * N, x1 = uno(b) * N, i0 = Math.floor(x0), i1 = Math.ceil(x1);
-    // cuando se acaba, el último trozo se afina y se queda sin tinta: si no, parecía una llamita de pie en el suelo
+    // cuando se acaba, el último trozo se afina
     const resto = x0 > 0 && x1 >= N ? uno((x1 - x0 - 20) / 16) : 1;
     m.visible = x1 - x0 > 0.4 && resto > 0;
-    m.layers.set(lejos || resto < 0.75 || (x0 > 0 && r0 < 0.02) ? NOINK : 0); // de lejos, o al cortarse un hilo fino, el contorno se comía el agua
     g.setDrawRange(i0 * S * 6, (i1 - i0) * S * 6);
     // la punta que avanza y la cola que se acaba van en gota, no cortadas a tijera
     for (let i = i0; i <= i1; i++) {
@@ -315,8 +315,7 @@ export interface Trampa {
   G: THREE.Group;
   /** 0 = hierros escondidos, 1 = cerrados (se pasa un poco y vuelve) */
   hierros: (k: number, candado: number) => void;
-  /** `lejos`: sin tinta; `finos`: solo los dos hilitos van sin tinta */
-  agua: (t: number, a: number, b: number, lejos?: boolean, finos?: boolean) => void;
+  agua: (t: number, a: number, b: number) => void;
   cuerpo: THREE.Group;
 }
 export function sillaTrampa(R: THREE.Object3D, y: number, o: { cuerpo?: boolean } = {}): Trampa {
@@ -350,9 +349,9 @@ export function sillaTrampa(R: THREE.Object3D, y: number, o: { cuerpo?: boolean 
       C.scale.setScalar(Math.max(0.01, 0.8 * c));
       C.rotation.z = 0.35 * (1 - c);
     },
-    agua: (t, a, b, lejos = false, finos = false) => {
-      for (const j of J) { j.llena(b * 3, a * 3, lejos); j.U.uT.value = t; }
-      B.forEach((j, i) => { j.llena((b - 0.33) * 1.5, (a * (1 + 0.08 * i) - 0.33 - 0.05 * i) * 1.5, lejos || (finos && i % 2 === 1)); j.U.uT.value = t; }); // cada uno sale un poco después, pero todos llegan al suelo
+    agua: (t, a, b) => {
+      for (const j of J) { j.llena(b * 3, a * 3); j.U.uT.value = t; }
+      B.forEach((j, i) => { j.llena((b - 0.33) * 1.5, (a * (1 + 0.08 * i) - 0.33 - 0.05 * i) * 1.5); j.U.uT.value = t; }); // cada uno sale un poco después, pero todos llegan al suelo
       S1(t, a > 0.33 && b < 0.33 ? 1 : 0);
       S2(t, a > 0.95 && b < 0.95 ? 1 : 0);
     },
@@ -423,7 +422,7 @@ export function salonrey(M: Mundo, v: number) {
     const g = GOLPE.cierra.reduce((s, q) => Math.max(s, f >= q + 2 && f < q + 9 ? 1 - (f - q - 2) / 7 : 0), 0);
     chispa.material.opacity = 0.7 * g * g;
     chispa.scale.setScalar(0.7 + 1.0 * (1 - g));
-    T.agua(t, ...estadoAgua(f), cam.position.length() > 6, f >= E.s09);
+    T.agua(t, ...estadoAgua(f));
     const tb = temblor(f);
     T.G.position.x = 0.02 * tb;
     T.G.rotation.z = 0.012 * tb;
@@ -1056,7 +1055,7 @@ export function museosilla(M: Mundo) {
     const f = t * 30;
     for (const d of D) {
       const a = uno((f - d.f0) / 14);
-      d.j.forEach((j, i) => { j.llena(0, a * (1.2 - 0.2 * i), true); j.U.uT.value = t; });
+      d.j.forEach((j, i) => { j.llena(0, a * (1.2 - 0.2 * i)); j.U.uT.value = t; });
       d.ch(0.62 * suave((f - d.f0 - 10) / 46));
       d.s(t, a >= 1 ? 1 : 0);
     }

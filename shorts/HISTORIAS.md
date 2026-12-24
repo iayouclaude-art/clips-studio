@@ -180,22 +180,23 @@ las anclas aún se ven. **Ojo:** los marineros van de 9 a 14 según la fuente (d
 130 libras (decir «the bill still hangs in the pub»); el diccionario biográfico inglés avisa de que se cuentan cosas falsas del asunto: solo lo
 que está aquí. Más fuentes: en.wikipedia.org/wiki/Hugh_Colvill_Goldsmith, cornishbirdblog.com/the-raising-of-logan-rock,
 futilitycloset.com/2006/11/05/a-showoffs-comeuppance.
-**Nº 34, borrador de guion (24-12-2026; medir que quepa en 1.000 caracteres con etiquetas):** [excited] Push this eighty-ton rock with one hand…
-and it rocks! But nothing on Earth can knock it over! [curious] Or so said a famous old book. And a tiny English village lived off it: tourists
-came from everywhere to push the rock! Then a navy officer read that book… and took it personally. [excited] He grabbed his crew and some iron
-bars. One, two… heave! … Oops. [curious] The rock was down. No rock, no tourists, no money! The furious village wrote to the navy: he puts it
-back, or you fire him! [excited] So how do you lift eighty tons up a cliff? With giant cranes, chains, and more than sixty men! And thousands
-of people came to watch… hoping he'd fail! But it went back up! [curious] Does it still rock? A little. Not like before. [excited] And guess
-what they did next? They locked it with a chain and a padlock! His bill still hangs in the village pub. So next time a sign says «you can't»…
-don't check!
-**Nº 34, plan de escenas (24-12-2026).** Lugares por esculpir: acantilado de granito con la roca y el mar turquesa abajo (de día, y otra vez con
-grúas de madera, cabrestantes, cadenas y miles de personas), calle del pueblo con casas de piedra y puestos de recuerdos, despacho del almirante y
-pub por dentro con la factura enmarcada. Personajes: el teniente (bicornio y casaca azul), marineros a rayas, la tabernera, un viejo pescador,
-turistas con chistera y capota, el almirante y una gaviota que lo mira todo. Planos: una señora mueve la roca con un dedo → un toro la embiste y
-rebota → el libro gigante → cola de turistas pagando → al teniente le tiembla el ojo leyendo → marineros con barras, «one, two… heave!» → la roca
-resbala y se queda encajada (polvo, silencio, «Oops») → el pueblo con rodillos y escobas → el almirante le grita con la carta → vista gigante de
-las grúas y los sesenta hombres tirando → la roca vuelve y la gaviota se posa → chirría un poquito → cadena y candado → la factura en el pub →
-remate: el cartel «DO NOT PUSH» y un dedo que se acerca.
+**Nº 34, guion 2 (24-12-2026; 947 caracteres con etiquetas, 162 palabras):** [excited] This rock weighs eighty tons… and your grandma can move it
+with one hand! But nothing on Earth can knock it over! [curious] At least, that's what a famous old book said. Tourists came from everywhere to push
+it, and the villagers lived off them! [excited] Then a navy officer read that book… and took it personally. He grabbed his crew, some iron bars,
+and… one, two, heave! … [whispers] Oops. [excited] The rock was down! No rock, no tourists, no money! The furious village wrote to the navy: he
+puts it back… or you fire him! [curious] So how do you lift eighty tons up a cliff? [excited] With giant cranes, chains, and sixty men! Thousands of
+people came to watch him sweat! And… up it goes! [curious] Does it still rock? A little. [excited] And just in case, they locked it up with a chain
+and a padlock! His bill still hangs in the village pub! [curious] And you can still visit the rock today. [whispers] Just… don't bring grandma!
+**Nº 34, plan de escenas 2 (24-12-2026).** La abuela abre y cierra (con pañoleta y bastón; hoy, con mochila y gafas de sol). Lugares por esculpir:
+acantilado de granito con el mar turquesa (de día; con grúas, cabrestantes y miles de personas a la luz de la tarde; y hoy, con cartel), calle del
+pueblo con casas de piedra y puesto «MOVE THE ROCK!», cubierta del barco, despacho del almirante y pub con la factura. Planos: 1 la roca enorme con
+su cartel «80 TONS» y la abuela, diminuta, la mueve con una mano → 2 un toro la embiste y rebota → 3 cae del cielo un libro gigante y se abre → 4 cola
+de turistas y tenderos contando monedas → 5 el oficial lee en su barco y le tiembla el ojo → 6 marineros con barras, «one, two, heave!» → 7 la roca
+resbala y se queda encajada; polvo, silencio, «Oops», la gaviota lo mira → 8 la cola de turistas se va y la bolsa queda vacía → 9 el pueblo, con
+rodillos y escobas, escribe la carta → 10 el almirante la lee y le grita → 11 el oficial mira la roca hundida y la empuja con una mano: nada → 12 caen
+tres grúas, se enroscan las cadenas y sesenta hombres giran los cabrestantes → 13 vista gigante del público → 14 la roca sube y encaja en su sitio;
+sombreros al aire → 15 todos escuchan: chirría un poquito → 16 cadena y candado → 17 la factura en el pub → 18 hoy: cartel «DO NOT PUSH»… y la abuela
+asoma por detrás con una mano levantada.
 
 **Nº 35, datos buscados el 22-12-2026 (volver a comprobar antes del guion).** El «columpio embrujado»: te sientas en un columpio dentro
 de una sala, parece que da la vuelta entera y te agarras para no caerte… pero el columpio casi no se mueve: gira la habitación, con los

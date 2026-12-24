@@ -377,6 +377,23 @@ export function poseDe(e: EntradaPose): PoseCuadro {
       front.headTilt = q(3 * Math.sin(t * 5.1 + 1), 0.05);
       break;
     }
+    case 'empujar': {
+      // las manos las pone el motor en los puntos de `manos`; la libre, en la cadera. Con `paso`, empuja con el cuerpo entero
+      const p = e.paso ?? 0;
+      const ot = facing < 0 ? 'r' : 'l';
+      arms({ [ot]: [52, -58, true], [facing < 0 ? 'l' : 'r']: [84, 90] });
+      if (p > 0) {
+        front.mode = 'march';
+        front.phase = q(fr(t * 1.7 * p), 1 / 240);
+        front.lift = 40;
+        front.tilt = q(facing * (5 + 1.6 * Math.sin(t * 9)), 0.05);
+        front.headTilt = q(3 * Math.sin(t * 11), 0.05);
+      } else {
+        front.tilt = q(facing * (2.4 + 1.6 * Math.sin(t * 4.1)), 0.05);
+        front.headTilt = q(-2 * facing + 2.5 * Math.sin(t * 2.2), 0.05);
+      }
+      break;
+    }
     case 'sostener': {
       const lado = facing < 0 ? 'l' : 'r';
       arms({ [lado]: [46, 118 + q(1.5 * Math.sin(t * 2.3), 0.1)] });
