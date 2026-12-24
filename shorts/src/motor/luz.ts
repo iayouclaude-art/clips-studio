@@ -5,7 +5,7 @@ import { LIGHTS, LOOK, type LightPreset, type WorldLook } from './skill/lights';
 import type { Clima, Hora, Lugar, Toma } from './tipos';
 import { camAt } from './camara';
 
-export type Luz = 'day' | 'jungle' | 'golden' | 'night' | 'interior' | 'interior_golden' | 'interior_night' | 'workshop' | 'museum_night' | 'storm' | 'space' | 'arena' | 'selvanoche' | 'ocaso' | 'alba';
+export type Luz = 'day' | 'jungle' | 'golden' | 'night' | 'interior' | 'interior_golden' | 'interior_night' | 'workshop' | 'museum_night' | 'storm' | 'space' | 'arena' | 'selvanoche' | 'ocaso' | 'alba' | 'palacio' | 'gruta' | 'galeria';
 
 const NIGHT: LightPreset = {
   ...LIGHTS.day,
@@ -110,6 +110,28 @@ const ALBA: LightPreset = {
   charTint: [1.0, 0.95, 0.88], charShade: 0.88, actorShadow: true,
   fog: '#ffd2a4', fogNear: 16, fogFar: 150,
 };
+// --- vídeo de la silla trampa (24-12-2026): el salón a la luz de las velas (oro en lo claro, violeta en la sombra), la gruta del
+// vino (naranja de fuego y sombras ciruela) y el museo de hoy (focos blancos sobre muro verde)
+const PALACIO: LightPreset = {
+  ...INTERIOR,
+  az: 130, el: 46,
+  lit: [1.42, 1.2, 0.92], shade: [0.4, 0.3, 0.46], lift: [0.05, 0.035, 0.07], term: 0.24,
+  charTint: [1.0, 0.965, 0.92], charShade: 0.88,
+  fog: '#5a3a5c', fogNear: 14, fogFar: 60,
+};
+const GRUTA: LightPreset = {
+  ...INTERIOR_NIGHT,
+  lit: [1.3, 0.94, 0.58], shade: [0.26, 0.15, 0.2], lift: [0.04, 0.02, 0.03], term: 0.22,
+  charTint: [1.0, 0.92, 0.82], charShade: 0.84,
+  fog: '#2a1420', fogNear: 8, fogFar: 40,
+};
+const GALERIA: LightPreset = {
+  ...INTERIOR,
+  az: 110, el: 56,
+  lit: [1.3, 1.24, 1.14], shade: [0.34, 0.33, 0.42], lift: [0.045, 0.045, 0.06], term: 0.24,
+  charTint: [1.0, 0.985, 0.965], charShade: 0.88,
+  fog: '#20302c', fogNear: 20, fogFar: 80,
+};
 export const PRESETS: Record<Luz, LightPreset> = {
   day: LIGHTS.day,
   jungle: JUNGLE,
@@ -126,6 +148,9 @@ export const PRESETS: Record<Luz, LightPreset> = {
   selvanoche: SELVANOCHE,
   ocaso: OCASO,
   alba: ALBA,
+  palacio: PALACIO,
+  gruta: GRUTA,
+  galeria: GALERIA,
 };
 
 /** cielo pintado por elevación (5 paradas) para cada luz; las de noche y tormenta no están en la skill */
@@ -145,6 +170,9 @@ export const SKIES: Record<Luz, WorldLook['sky']> = {
   selvanoche: { c: ['#3a8f80', '#24706e', '#17525a', '#0f3846', '#0a2233'], e: [0, 6, 16, 30, 55] },
   ocaso: { c: ['#ffb68c', '#f57f9a', '#b05fbe', '#5f41a4', '#2b2368'], e: [0, 5, 13, 27, 52] },
   alba: { c: ['#fff2cc', '#ffdca4', '#ffb99a', '#cda6cc', '#8fb0e4'], e: [0, 5, 13, 26, 50] },
+  palacio: LOOK.golden.sky,
+  gruta: LOOK.golden.sky,
+  galeria: LOOK.day.sky,
 };
 export const CLOUDS: Record<Luz, { lit: string; mid: string; shade: string } | null> = {
   day: LOOK.day.cloud,
@@ -162,6 +190,9 @@ export const CLOUDS: Record<Luz, { lit: string; mid: string; shade: string } | n
   selvanoche: null,
   ocaso: { lit: '#ffb09a', mid: '#d0709e', shade: '#7a4a9c' },
   alba: { lit: '#fff1d6', mid: '#ffd0a8', shade: '#d9a0b0' },
+  palacio: null,
+  gruta: null,
+  galeria: null,
 };
 
 /** Etalonaje de la skill (grade.ts solo trae día y atardecer) y cuánto se aplica */
@@ -181,9 +212,12 @@ export const GRADE_OF: Record<Luz, { light: 'day' | 'golden'; amount: number }> 
   selvanoche: { light: 'day', amount: 0.6 },
   ocaso: { light: 'golden', amount: 0.45 },
   alba: { light: 'golden', amount: 0.6 },
+  palacio: { light: 'day', amount: 0.7 },
+  gruta: { light: 'golden', amount: 0.55 },
+  galeria: { light: 'day', amount: 0.7 },
 };
 
-export const INTERIORES: Lugar[] = ['casa', 'salon', 'carcel', 'sala', 'turco', 'ceca', 'pizza', 'hoy', 'mapas', 'museo', 'buhardilla', 'metro', 'portal', 'libreria', 'corte', 'taller', 'tubo', 'vestibulo', 'despacho', 'escalera', 'viena', 'fiesta', 'estadio', 'sento', 'mates', 'vestuario', 'aula', 'prensa', 'comisaria', 'movil', 'guerra', 'agencia'];
+export const INTERIORES: Lugar[] = ['casa', 'salon', 'carcel', 'sala', 'turco', 'ceca', 'pizza', 'hoy', 'mapas', 'museo', 'buhardilla', 'metro', 'portal', 'libreria', 'corte', 'taller', 'tubo', 'vestibulo', 'despacho', 'escalera', 'viena', 'fiesta', 'estadio', 'sento', 'mates', 'vestuario', 'aula', 'prensa', 'comisaria', 'movil', 'guerra', 'agencia', 'salonrey', 'rayosx', 'gruta', 'museosilla'];
 
 export function luzDe(lugar: Lugar, hora: Hora, clima: Clima): Luz {
   if (lugar === 'espacio') return 'space';
@@ -193,6 +227,10 @@ export function luzDe(lugar: Lugar, hora: Hora, clima: Clima): Luz {
   if (lugar === 'rio') return 'ocaso';
   if (lugar === 'salida') return 'alba';
   if (lugar === 'estadio') return 'arena';
+  if (lugar === 'salonrey' || lugar === 'rayosx') return 'palacio';
+  if (lugar === 'castillorey') return 'ocaso';
+  if (lugar === 'gruta') return 'gruta';
+  if (lugar === 'museosilla') return 'galeria';
   // el museo de noche, cerrado y en penumbra (antes luz de luna azul: todo salía azul)
   if (lugar === 'museo' && hora === 'noche') return 'museum_night';
   if (lugar === 'taller' && hora === 'noche') return 'workshop';

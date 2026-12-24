@@ -5,11 +5,11 @@ import type { Personaje } from '../../motor/tipos';
 
 const PIEL = '#f8f3ee';
 /** caballero de la corte: casaca con galón, chaleco, corbata de encaje con lazo, calzones, medias y tacones rojos */
-const cab = (casaca: string, galon: string, chaleco: string, calzon: string, lazo: string, r: Partial<Rasgos>): Partial<Rasgos> => ({
+export const cab = (casaca: string, galon: string, chaleco: string, calzon: string, lazo: string, r: Partial<Rasgos>): Partial<Rasgos> => ({
   piel: PIEL, pelo: 'ninguno', chaqueta: casaca, casaca: galon, chaleco, pantalon: calzon, zapatos: '#2a1d2c', ...r, corte: { corbata: lazo, calzon, lazos: lazo, ...r.corte },
 });
 /** dama de la corte: vestido de gala con peto bordado, escote de encaje y perlas */
-const dama = (color: string, peto: string, adorno: string, r: Partial<Rasgos>): Partial<Rasgos> => ({
+export const dama = (color: string, peto: string, adorno: string, r: Partial<Rasgos>): Partial<Rasgos> => ({
   piel: PIEL, pelo: 'ninguno', vestido: true, chaqueta: color, pantalon: '#f8f3ee', zapatos: adorno, ...r, corte: { gala: [peto, adorno], ...r.corte },
 });
 

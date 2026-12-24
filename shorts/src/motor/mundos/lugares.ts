@@ -21,6 +21,7 @@ import { estadio } from './sumo';
 import { torneo } from './japon';
 import { jungla } from './jungla';
 import { agencia, guerra, hogar, rio, salida, selvaire } from './jungla2';
+import { castillorey, gruta, museosilla, rayosx, salonrey } from './silla';
 import { aula, comisaria, mates, movil, prensa, sento, vestuario } from './japon_dentro';
 import { cobbleHD, grassHD, rep, stoneHD } from '../skill/paint';
 import {
@@ -534,11 +535,11 @@ function castillo(M: Mundo, v: number, noche: boolean) {
 }
 
 /** interiores del vídeo de Mozart (londres.ts) */
-const INGLES: Lugar[] = ['tubo', 'vestibulo', 'despacho', 'escalera', 'viena', 'fiesta', 'estadio', 'sento', 'mates', 'vestuario', 'aula', 'prensa', 'comisaria', 'movil', 'guerra', 'agencia']; // y los del sumo y del árbol de la selva
+const INGLES: Lugar[] = ['tubo', 'vestibulo', 'despacho', 'escalera', 'viena', 'fiesta', 'estadio', 'sento', 'mates', 'vestuario', 'aula', 'prensa', 'comisaria', 'movil', 'guerra', 'agencia', 'salonrey', 'rayosx', 'gruta', 'museosilla']; // y los del sumo y del árbol de la selva
 /** Construye un lugar (una vez por lugar, variante y si es de noche: las ventanas encendidas cambian) */
 export function crearMundo(lugar: Lugar, variante: number, noche: boolean): Mundo {
   const interior = lugar === 'casa' || lugar === 'salon' || lugar === 'carcel' || lugar === 'sala' || lugar === 'turco' || lugar === 'ceca' || lugar === 'pizza' || lugar === 'hoy' || lugar === 'mapas' || lugar === 'museo' || lugar === 'buhardilla' || lugar === 'metro' || lugar === 'portal' || lugar === 'libreria' || lugar === 'corte' || lugar === 'taller' || INGLES.includes(lugar);
-  const niebla: Record<string, [number, number]> = { estadio: [16, 78], torneo: [42, 190], jungla: noche ? [16, 95] : [16, 88], selvaire: [90, 1150], rio: [34, 300], hogar: [40, 260], salida: [16, 150], bosque: [18, 160], ciudad: [40, 320], paris: [70, 900], estacion: [30, 260], medieval: [60, 700], ermita: [90, 700], isla: [90, 1200], bahia: [90, 1200], sanfran: [80, 1500], muellesf: [140, 2400], anden: [60, 520], cabina: [120, 1400], frente: [70, 700], rin: [70, 600], selva: [35, 420], patio: [45, 420] };
+  const niebla: Record<string, [number, number]> = { estadio: [16, 78], torneo: [42, 190], jungla: noche ? [16, 95] : [16, 88], selvaire: [90, 1150], rio: [34, 300], hogar: [40, 260], salida: [16, 150], castillorey: [90, 700], bosque: [18, 160], ciudad: [40, 320], paris: [70, 900], estacion: [30, 260], medieval: [60, 700], ermita: [90, 700], isla: [90, 1200], bahia: [90, 1200], sanfran: [80, 1500], muellesf: [140, 2400], anden: [60, 520], cabina: [120, 1400], frente: [70, 700], rin: [70, 600], selva: [35, 420], patio: [45, 420] };
   const M = new Mundo({ interior, niebla: niebla[lugar] });
   switch (lugar) {
     case 'pueblo':
@@ -709,6 +710,21 @@ export function crearMundo(lugar: Lugar, variante: number, noche: boolean): Mund
     case 'salida':
       salida(M, variante);
       break;
+    case 'salonrey':
+      salonrey(M, variante);
+      break;
+    case 'rayosx':
+      rayosx(M);
+      break;
+    case 'castillorey':
+      castillorey(M);
+      break;
+    case 'gruta':
+      gruta(M);
+      break;
+    case 'museosilla':
+      museosilla(M);
+      break;
     case 'estacion':
       estacion(M, variante, noche);
       break;
@@ -782,6 +798,11 @@ export const LUGARES: { id: Lugar; nombre: string }[] = [
   { id: 'rio', nombre: 'Río de noche' },
   { id: 'hogar', nombre: 'Casa del pueblo' },
   { id: 'salida', nombre: 'Salida de la selva' },
+  { id: 'salonrey', nombre: 'Salón del rey con la silla trampa (0 la corte alrededor, 1 lleno desde arriba)' },
+  { id: 'rayosx', nombre: 'La silla trampa por dentro, en cristal' },
+  { id: 'castillorey', nombre: 'Castillo del rey al anochecer, con foso y puente' },
+  { id: 'gruta', nombre: 'Gruta del vino con la silla de cadenas' },
+  { id: 'museosilla', nombre: 'Museo con los retratos y la silla trampa' },
   { id: 'torneo', nombre: 'Calle del torneo de sumo con el tablero de victorias (0 fiesta y desfile, 1 tormenta)' },
   { id: 'sento', nombre: 'Baño japonés con la tina y el monte Fuji' },
   { id: 'mates', nombre: 'Despacho de los economistas de noche (0 cuentas, 1 moneda, 2 pizarra)' },

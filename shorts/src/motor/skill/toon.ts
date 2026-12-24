@@ -367,7 +367,7 @@ const DEF_LIGHT = rad(-120);
 export type Expr = "neutral" | "stern" | "grin" | "laugh" | "whistle" | "nervous" | "shock" | "relief" | "relief_open" | "dazed"
   | "pained" | "smile" | "smile_closed" | "lick" | "shout"
   // [generador] expresiones añadidas para las emociones de las historias
-  | "sad" | "cry" | "angry" | "furious" | "scared" | "think" | "confused" | "evil" | "love" | "tired" | "bored" | "shy" | "proud" | "determined" | "sing" | "agony" | "wow";
+  | "sad" | "cry" | "angry" | "furious" | "scared" | "think" | "confused" | "evil" | "love" | "tired" | "bored" | "shy" | "proud" | "determined" | "sing" | "agony" | "wow" | "laughcry";
 type EyeK = "dot" | "small" | "lid" | "slit" | "happy" | "dash" | "squeeze" | "shock" | "shockHalf" | "wow" | "spiral";
 type MouthK = "dash" | "frown" | "smirk" | "smile" | "smileWide" | "grin" | "laugh" | "o" | "O" | "wave" | "teeth" | "lick" | "opera";
 /** eyes [back, front], brows [inner, outer] offsets in u (+ = down), mouth kind */
@@ -407,6 +407,8 @@ const FACE: Record<Expr, { eye: [EyeK, EyeK]; brow: [number, number]; mouth: Mou
   agony: { eye: ["squeeze", "squeeze"], brow: [4, -3], mouth: "teeth" },
   // maravillado: ojos grandes con brillo y la boca abierta en sonrisa
   wow: { eye: ["wow", "wow"], brow: [-9, -7], mouth: "grin" },
+  // llorar de risa: ojos apretados, boca de carcajada y lagrimones que saltan hacia fuera
+  laughcry: { eye: ["squeeze", "squeeze"], brow: [-6, 2], mouth: "laugh" },
 };
 const halfLid = (k: EyeK): EyeK => (k === "dot" || k === "small" ? "lid" : k === "lid" ? "slit" : k === "shock" || k === "wow" ? "shockHalf" : k);
 const eyeKind = (k: EyeK, lid: number): EyeK =>
@@ -524,6 +526,14 @@ export const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr,
   if (expr === "cry") for (const side of [-1, 1]) { // [generador] lágrimas
     const x = fx + side * 13 * u;
     p.poly([[x - 3 * u, cy + 6 * u], [x + 3 * u, cy + 6 * u], [x + 4 * u, cy + 22 * u], [x, cy + 27 * u], [x - 4 * u, cy + 22 * u]], "#9fd4ff", 2 * u);
+  }
+  if (expr === "laughcry") for (const side of [-1, 1]) { // [generador] lagrimones de la risa
+    const x = fx + side * 21 * u, y = cy - 1 * u;
+    for (const [dx, dy, k, a] of [[4, 5, 1, 38], [13, 1, 0.72, 62]] as const) {
+      const X = x + side * dx * u, Y = y + dy * u, r = 5.4 * k * u, t = rad(side * -a), P = (px: number, py: number): P2 => [X + (px * Math.cos(t) - py * Math.sin(t)) * r, Y + (px * Math.sin(t) + py * Math.cos(t)) * r];
+      p.poly(suave([P(0, -1.9), P(0.62, -0.6), P(0.95, 0.35), P(0.55, 1.0), P(0, 1.15), P(-0.55, 1.0), P(-0.95, 0.35), P(-0.62, -0.6)], true, 5), "#8fd0ff", 2.2 * u);
+      p.stroke([P(-0.42, 0.35), P(-0.3, -0.25)], 1.6 * k * u, "#ffffff");
+    }
   }
   if (moustache) for (const s of [-1, 1])
     taper(p, [mx + s * 1.5 * u, cy + 12.5 * u], [mx + s * (stout ? 19 : 15) * u, cy + (stout ? 10.5 : 15) * u], stout ? 5.5 * u : 4.5 * u, 1.6 * u, moustache);
@@ -2052,7 +2062,31 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     p.band([R0, R1], "#7a4b2a", 5 * u, 1.5 * u, "round");
     p.band([lerp2(R0, R1, 0.6), R1], "#8d949c", 2.4 * u, 1.2 * u, "round");
   }
-  if (o.cape && mode !== "sit" && mode !== "fall") {
+  if (o.cape && o.corte && mode !== "sit" && mode !== "fall") { // [generador] manto de rey: abre en campana hasta el suelo, con el canto de armiño
+    const S0 = sh(-1), S1 = sh(1), a = T.a, yb = sole - 0.13 * HH, g = 3 * u * Math.sin(2 * Math.PI * phase);
+    const cp = suave([[S0[0] - 6 * u, S0[1] - 4 * u], [tcx, S0[1] - 10 * u], [S1[0] + 6 * u, S1[1] - 4 * u], [tcx + 1.32 * a, S1[1] + 0.34 * (yb - S1[1])], [tcx + 1.62 * a + g, S1[1] + 0.72 * (yb - S1[1])], [tcx + 1.86 * a + g, yb - 8 * u],
+      [tcx + 1.2 * a, yb + 7 * u], [tcx + 0.5 * a, yb - 2 * u], [tcx - 0.2 * a, yb + 8 * u], [tcx - 1.0 * a, yb + 1 * u], [tcx - 1.86 * a - g, yb - 5 * u], [tcx - 1.62 * a - g, S0[1] + 0.72 * (yb - S0[1])], [tcx - 1.32 * a, S0[1] + 0.34 * (yb - S0[1])]], true, 7);
+    p.gradFill(cp, o.cape, mul(o.cape, SH_CLOTH), light);
+    p.clip(cp, () => {
+      tela(p, o.cape!, u, tcx, 1.8 * a, S0[1], yb, [[-0.9, 0.7], [-0.62, 0.5], [-0.24, 0.16], [0.18, 0.2], [0.58, 0.56], [0.88, 0.8]]);
+      const borde = [...cp, cp[0]];
+      p.stroke(borde, 40 * u);
+      p.stroke(borde, 33 * u, "#fbf6ee");
+      // colitas negras del armiño, a pasos iguales por el canto
+      let d = 0;
+      for (let i = 1; i < borde.length; i++) {
+        d += Math.hypot(borde[i][0] - borde[i - 1][0], borde[i][1] - borde[i - 1][1]);
+        if (d < 34 * u) continue;
+        d = 0;
+        const [x, y] = borde[i], kx = (tcx - x) * 0.0 + Math.sign(tcx - x) * 8 * u;
+        if (Math.abs(x - tcx) < 0.9 * a && y < S0[1] + 30 * u) continue;
+        const bajo = y > yb - 14 * u;
+        p.stroke([[x + (bajo ? 0 : kx), y - (bajo ? 13 * u : 0)], [x + (bajo ? 1.5 * u : kx * 1.1), y - (bajo ? 4 * u : -8 * u)]], 4.4 * u);
+      }
+    });
+    canto(p, cp, o.cape, light, u);
+    p.inkRing(cp, ow, thick);
+  } else if (o.cape && mode !== "sit" && mode !== "fall") {
     const S0 = sh(-1), S1 = sh(1), cp: P2[] = [[S0[0] - 8 * u, S0[1] - 4 * u], [S1[0] + 8 * u, S1[1] - 4 * u],
       ...([[1.55, 0.32], [0.4, 0.22], [-0.5, 0.26], [-1.6, 0.34]] as P2[]).map(([kx, ky]): P2 => [tcx + kx * T.a, sole - (ky + (o.lamellar ? 0.5 : 0)) * HH])];
     p.gradFill(cp, o.cape, mul(o.cape, SH_CLOTH), light);

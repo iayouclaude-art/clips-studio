@@ -53,7 +53,8 @@
   },
   {
    "texto": "Austria had one too! It wouldn't let you go until you drank a giant glass of wine!",
-   "beat": "escalada"
+   "beat": "escalada",
+   "pausa": 0.6
   },
   {
    "texto": "Finally, the king sets you free. You stand up, with the last of your dignity, and…",

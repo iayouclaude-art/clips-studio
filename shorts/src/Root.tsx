@@ -18,6 +18,7 @@ import carro from './videos/carro/proyecto.json';
 import mozart from './videos/mozart/proyecto.json';
 import sumo from './videos/sumo/proyecto.json';
 import arbol from './videos/arbol/proyecto.json';
+import silla from './videos/silla/proyecto.json';
 
 const P = lustig as unknown as Proyecto;
 const PES = lustigES as unknown as Proyecto;
@@ -35,6 +36,7 @@ const PCA = carro as unknown as Proyecto;
 const PMZ = mozart as unknown as Proyecto;
 const PSU = sumo as unknown as Proyecto;
 const PAR = arbol as unknown as Proyecto;
+const PSI = silla as unknown as Proyecto;
 
 export const Root = () => (
   <>
@@ -54,6 +56,7 @@ export const Root = () => (
     <Composition id="Mozart" component={Short} durationInFrames={PMZ.total} fps={PMZ.fps} width={1080} height={1920} defaultProps={{ proyecto: PMZ, escala: 1 }} />
     <Composition id="Sumo" component={Short} durationInFrames={PSU.total} fps={PSU.fps} width={1080} height={1920} defaultProps={{ proyecto: PSU, escala: 1 }} />
     <Composition id="Arbol" component={Short} durationInFrames={PAR.total} fps={PAR.fps} width={1080} height={1920} defaultProps={{ proyecto: PAR, escala: 1 }} />
+    <Composition id="Silla" component={Short} durationInFrames={PSI.total} fps={PSI.fps} width={1080} height={1920} defaultProps={{ proyecto: PSI, escala: 1 }} />
     <Composition id="LustigES" component={Short} durationInFrames={PES.total} fps={PES.fps} width={1080} height={1920} defaultProps={{ proyecto: PES, escala: 1 }} />
   </>
 );
