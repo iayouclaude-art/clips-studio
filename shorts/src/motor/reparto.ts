@@ -2,6 +2,7 @@
 // de toon.ts). Cada personaje se guarda una vez en el proyecto y sale igual en todas las tomas.
 import type { AnimalKind, Build, HairStyle, Outfit } from './skill/toon';
 import type { Selva } from './skill/selva';
+import type { Corte } from './skill/corte';
 import type { Personaje } from './tipos';
 
 export type Especie = 'humano' | 'gato' | 'perro' | 'conejo' | 'oso' | 'raton' | 'zorro' | 'leon' | 'cerdo' | 'mono' | 'dinosaurio' | 'pajaro' | 'cochino';
@@ -106,6 +107,8 @@ export interface Rasgos {
   /** bufanda o pañuelo al cuello (color) y vestuario de la selva (skill/selva.ts) */
   bufanda?: string;
   selva?: Selva;
+  /** corte de 1670 (skill/corte.ts): pelucas de rizos, corona, armiño, plumas, calzones… */
+  corte?: Corte;
 }
 
 /** estatura dibujada por la skill (m) a escala 1, por complexión */
@@ -218,6 +221,7 @@ export function vestuario(r: Rasgos): { outfit: Outfit; build: Build } {
   if (r.cinta) o.headband = r.cinta;
   if (r.bufanda) o.scarf = r.bufanda;
   if (r.selva) o.selva = r.selva;
+  if (r.corte) o.corte = r.corte;
   const pelo = r.edad === 'mayor' && r.colorPelo === '#4a3426' ? '#d9d6d2' : r.colorPelo;
   const hs = HAIR[r.pelo];
   const hat = HAT[r.sombrero];

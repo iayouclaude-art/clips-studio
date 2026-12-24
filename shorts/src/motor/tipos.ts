@@ -69,7 +69,14 @@ export type Accion =
   | 'jarras'
   | 'firmes'
   | 'abrazar'
-  | 'tirar_oreja';
+  | 'tirar_oreja'
+  /** vídeo de la silla trampa: sentado y atrapado (las manos, en los puntos de `manos`, empujan los hierros mientras patalea),
+   *  taparse la nariz dándose aire, palmada en la rodilla de la risa, reverencia y ofrecer asiento con el brazo */
+  | 'atrapado'
+  | 'nariz'
+  | 'palmada'
+  | 'reverencia'
+  | 'ofrecer';
 
 export type Globo = 'ninguno' | 'exclamacion' | 'interrogacion' | 'corazon' | 'enfado' | 'idea' | 'sudor' | 'zzz' | 'musica' | 'puntos';
 
@@ -118,7 +125,11 @@ export interface ActorToma {
   hasta?: number;
   /** cambios de cara y gesto dentro de la toma, en su palabra (como la referencia: la cara cambia de golpe 2–4 veces
    *  por frase, ojos que se abren, cejas, boca). Cuadros absolutos; la posición no cambia. */
-  cambios?: { f: number; expr?: Expr; accion?: Accion; mira?: -1 | 0 | 1; lleva?: Lleva }[];
+  cambios?: { f: number; expr?: Expr; accion?: Accion; mira?: -1 | 0 | 1; lleva?: Lleva; ropa?: Partial<Outfit> }[];
+  /** corte de 1670: ráfaga en el pelo y las plumas (-1..1) y calzones mojados (0..1), por llaves (cuadros absolutos, recto entre dos) */
+  corte?: { f: number; viento?: number; mojado?: number }[];
+  /** sentado en alto (`asiento`): cuánto se ha levantado ya (0 sentado … 1 de pie), por llaves */
+  levanta?: { f: number; k: number }[];
   /** gira alrededor de un punto (montado en un carro que da vueltas, empujándolo, o de la mano en corro): centro y
    *  radio (m) y ángulo en rad (x = cx + r·cos, z = cz + r·sen). Con `a1`, de a0 a a1 durante la toma; con `w`,
    *  a0 + w·segundos del vídeo (para ir a la par de un objeto del mundo que gira con el tiempo) */
@@ -155,6 +166,7 @@ export interface ActorToma {
 }
 
 export type Lleva = 'nada' | 'cuadro' | 'cuadro_oculto' | 'carta' | 'fusil_mano' | 'bolso' | 'panuelo' | 'spray' | 'impertinentes' | 'batuta' | 'gunbai' | 'palomitas' | 'abanico' | 'movil' | 'lupa' | 'camara'
+  | 'abanicoc' | 'cetro' | 'llavin' | 'copa'
   | 'alicates' | 'prismaticos' | 'telefono' | 'cafe' | 'album' | 'chancla' | 'bola' | 'estrellita' | 'linterna' | 'sombrero' | 'foto' | 'globito';
 
 /** Llave de cámara, igual que en story.ts de la skill: glide = deslizamiento suave (smootherstep) */
@@ -203,12 +215,14 @@ export interface Inserto {
 /** efecto 2D plano dentro de la escena (dibujos fx* de toon.ts) */
 export interface Efecto {
   /** golpe = estrella de cómic opaca, centrada en `pos` (ponerla detrás de las caras: z algo menor) */
-  tipo: 'impacto' | 'polvo' | 'nube' | 'cascote' | 'golpe' | 'estrellas' | 'chapuzon';
+  tipo: 'impacto' | 'polvo' | 'nube' | 'cascote' | 'golpe' | 'estrellas' | 'chapuzon' | 'pedo' | 'pluma' | 'gota' | 'peluca';
   /** cuadro absoluto en que empieza */
   f: number;
   /** personaje sobre el que sale (cabeza para impacto/estrellas, pies para polvo) o punto fijo */
   personaje?: string;
   pos?: V3;
+  /** 'peluca': la de quién sale volando (id del personaje; se dibuja con su pelo) */
+  de?: string;
   /** nube y cascote: con qué velocidad sale (m/s; la nube se frena, el cascote cae), tamaño (m) y semilla del dibujo */
   vel?: V3;
   tam?: number;

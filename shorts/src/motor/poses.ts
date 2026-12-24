@@ -448,6 +448,56 @@ export function poseDe(e: EntradaPose): PoseCuadro {
       front.tilt = q(0.4 * Math.sin(t * 1.7), 0.05);
       front.headTilt = 0;
       break;
+    case 'atrapado': {
+      // sentado con los hierros cerrados delante: se retuerce, tira y patalea (`paso`: con cuánta fuerza; 0 = se rinde)
+      const p = e.paso ?? 1, g = Math.sin(t * 8.6), h = Math.sin(t * 5.3 + 0.8);
+      front.mode = 'sit';
+      front.patalea = q(Math.min(1, p), 0.05);
+      arms({ l: [30 + 5 * p * g, -46 + 9 * p * g, true], r: [30 - 5 * p * g, -46 - 9 * p * g, true] });
+      front.tilt = q(7 * p * g, 0.05);
+      front.headTilt = q(-8 * p * Math.sin(t * 8.6 + 0.5) + 2 * h, 0.05);
+      out.lift = 0.012 * p * Math.abs(g);
+      break;
+    }
+    case 'nariz': {
+      // una mano pellizca la nariz y la otra da aire
+      const m = facing < 0, k = Math.sin(t * 10);
+      const aire: ArmAngles = [56 + 5 * k, 96 + 20 * k], pinza: ArmAngles = [0, 0, 'nariz'];
+      arms(m ? { l: aire, r: pinza } : { r: aire, l: pinza });
+      front.headTilt = q((m ? 1 : -1) * 6 + 1.5 * k, 0.05);
+      front.tilt = q((m ? 1 : -1) * 4, 0.05);
+      break;
+    }
+    case 'palmada': {
+      // se dobla de risa y se da palmadas en el muslo; la otra mano, en la barriga
+      const c = fr(t * 2.1), k = c < 0.35 ? smooth(c / 0.35) : 1 - smooth((c - 0.35) / 0.22), g = Math.sin(t * 15);
+      const sube: ArmAngles = [22 + 62 * k, 6 + 96 * k], tripa: ArmAngles = [34, -72 + 4 * g, true];
+      arms(facing < 0 ? { l: sube, r: tripa } : { r: sube, l: tripa });
+      front.tilt = q((facing < 0 ? -1 : 1) * (5 - 5 * k) + 1.4 * g, 0.05);
+      front.headTilt = q(-7 * Math.sin(t * 2.7) + 1.5 * g, 0.05);
+      out.lift = 0.018 * Math.abs(g);
+      if (e.expr === 'neutral' || e.expr === 'smile') front.expr = 'laugh';
+      break;
+    }
+    case 'reverencia': {
+      // inclinación de corte: un brazo cruzado al pecho y el otro barre hacia fuera; baja, se queda y vuelve
+      const k = smooth(tl / 0.35) * (1 - smooth((tl - 0.95) / 0.35)), s = facing < 0 ? -1 : 1;
+      const barre: ArmAngles = [38 + 44 * k, 44 + 58 * k], pecho: ArmAngles = [28 + 4 * k, -112 * k + 8, true];
+      arms(s < 0 ? { l: barre, r: pecho } : { r: barre, l: pecho });
+      front.tilt = q(-s * 15 * k, 0.05);
+      front.headTilt = q(-s * 9 * k, 0.05);
+      out.lift = -0.05 * k;
+      break;
+    }
+    case 'ofrecer': {
+      // «siéntese, por favor»: el brazo del lado al que mira señala con la palma abierta; el otro, a la espalda
+      const k = smooth(tl / 0.24), v = 3 * Math.sin(t * 2.7), m = facing < 0;
+      const palma: ArmAngles = [28 + 50 * k + v, 30 + 72 * k + 1.5 * v, 'palma'], quieta: ArmAngles = [40, -44, true];
+      arms(m ? { l: palma, r: quieta } : { r: palma, l: quieta });
+      front.tilt = q((m ? -1 : 1) * 6 * k, 0.05);
+      front.headTilt = q((m ? -1 : 1) * 5 * k + 1.6 * Math.sin(t * 2.2), 0.05);
+      break;
+    }
     case 'abrazar': // el dibujo de los dos lo pone el motor (skill/selva.ts, dibujaPareja)
     case 'tirar_oreja':
       break;

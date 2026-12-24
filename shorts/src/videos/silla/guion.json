@@ -11,15 +11,11 @@
    "beat": "gancho"
   },
   {
-   "texto": "Denmark.",
+   "texto": "Picture this: the King of Denmark invites you to his castle.",
    "beat": "lugar"
   },
   {
-   "texto": "It's the sixteen seventies, and you're a guest at the royal castle.",
-   "beat": "lugar"
-  },
-  {
-   "texto": "The king smiles. Please, have a seat!",
+   "texto": "He smiles. Please, have a seat!",
    "beat": "escalada"
   },
   {
@@ -56,7 +52,7 @@
    "beat": "giro"
   },
   {
-   "texto": "In Austria, the chair won't let go until you finish a giant glass of wine!",
+   "texto": "Austria had one too! It wouldn't let you go until you drank a giant glass of wine!",
    "beat": "escalada"
   },
   {
@@ -73,7 +69,7 @@
    "beat": "remate"
   },
   {
-   "texto": "The chair's still in a castle today. Go ahead… have a seat!",
+   "texto": "The real chair is still in a Danish castle. Go ahead… have a seat!",
    "beat": "remate"
   }
  ],
@@ -130,5 +126,9 @@
     "https://uniavisen.dk/en/soaked-and-humiliated-the-danish-courts-cruelest-joke-revealed/"
    ]
   }
- ]
+ ],
+ "voz": {
+  "proveedor": "vidIQ (voz Liam)",
+  "texto": "[excited] If a king ever offers you this chair… run! It grabs you, it soaks your pants, and then… it farts! [curious] Picture this: the King of Denmark invites you to his castle. He smiles. Please, have a seat! You sit down, and… [excited] Everybody heard that! You try to get up, but two metal arms snap shut! Then you hear running water… and it's running down your legs! [excited] The whole court cries laughing, and you laugh too. He's the king! [curious] So how does it work? There's a water tank in the back, pipes in the arms, and a bellows under the seat! [excited] Basically, a whoopee cushion with handcuffs and a water gun! Austria had one too! It wouldn't let you go until you drank a giant glass of wine! Finally, the king sets you free. You stand up, with the last of your dignity, and… [excited] Yep. It farts twice! [curious] So who fell for it? Historians still haven't found one victim who admits it! [excited] The real chair is still in a Danish castle. Go ahead… have a seat!"
+ }
 }

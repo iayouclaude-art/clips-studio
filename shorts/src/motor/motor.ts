@@ -9,7 +9,7 @@
 //  - la cifra importante va discreta arriba del cuadro (como Marks en Alex.tsx).
 // El mismo código sirve para la vista previa del navegador, la exportación a MP4 y el render de PC con Remotion.
 import * as THREE from 'three';
-import { BUILD, bodyFront, bodySide, fxBurst, fxPuff, fxNube, fxCascote, fxGolpe, fxResplandor, RESPLANDOR, fxSplash, fxStars, type ArmAngles, type FrontOpts, type Objeto, type Pen } from './skill/toon';
+import { BUILD, bodyFront, bodySide, fxBurst, fxPuff, fxNube, fxCascote, fxGolpe, fxResplandor, RESPLANDOR, fxSplash, fxStars, fxPedo, fxPluma, fxGota, type ArmAngles, type FrontOpts, type Objeto, type Pen } from './skill/toon';
 import { Actor, Fx, Pool, SU, blob, light2D, pideTarjeta, tier, type Stage } from './skill/troop';
 import { NOINK } from './skill/ink';
 import { CadenaSkill } from './post';
@@ -31,6 +31,10 @@ const EFECTOS: Record<Efecto['tipo'], { cw: number; ch: number; dur: number; w: 
   golpe: { cw: 500, ch: 500, dur: 10, w: 1.4, yk: 0, tapa: true, draw: (p, t, s) => fxGolpe(p, t, s) },
   estrellas: { cw: 420, ch: 210, dur: 60, w: 0.75, yk: 1.02, loop: true, draw: (p, t) => fxStars(p, t) },
   chapuzon: { cw: 800, ch: 800, dur: 18, w: 1.8, yk: 0, y0: 0.8, draw: (p, t) => fxSplash(p, t) },
+  pedo: { cw: 640, ch: 640, dur: 34, w: 1.5, yk: 0, tapa: true, draw: (p, t, s) => fxPedo(p, t, s) },
+  pluma: { cw: 160, ch: 160, dur: 46, w: 0.2, yk: 0, tapa: true, draw: (p, t, s) => fxPluma(p, t, s) },
+  gota: { cw: 300, ch: 300, dur: 13, w: 0.6, yk: 0, y0: 0.12, tapa: true, draw: (p, t, s) => fxGota(p, t, s) },
+  peluca: { cw: 8, ch: 8, dur: 60, w: 1, yk: 0, draw: () => undefined }, // es una tarjeta que da vueltas (más abajo)
 };
 
 /** fundido entre tomas (cuadros), como XFADE de story.ts */
@@ -41,6 +45,7 @@ import { ESTATURA } from './reparto';
 import { cerdoLado, perroLado, poseCerdo, posePerro } from './animales';
 import { caraEn, dibujarSumo } from './sumo';
 import { OBJETOS_SELVA, SEPARA, dibujaPareja } from './skill/selva';
+import { OBJETOS_CORTE, pelucaVolando } from './skill/corte';
 
 const hash = (s: string) => {
   let h = 2166136261;
@@ -187,7 +192,16 @@ function manosArriba(M: NonNullable<ActorToma['manos']>, f: number, p: { x: numb
 }
 
 /** objetos que se dibujan en una mano o delante de la cara (skill/toon.ts), no como cuadro a dos manos */
-const EN_MANO = new Set<string>(['bolso', 'panuelo', 'spray', 'impertinentes', 'batuta', 'gunbai', 'palomitas', 'abanico', 'movil', 'lupa', 'camara', ...OBJETOS_SELVA]);
+/** valor de una magnitud entre las dos llaves más cercanas (recto; antes de la primera y tras la última, se queda) */
+function entreLlaves<K extends string>(L: ({ f: number } & { [k in K]?: number })[], f: number, cual: K): number {
+  const M = L.filter((q) => q[cual] !== undefined);
+  if (!M.length) return 0;
+  let i = 0;
+  while (i + 1 < M.length && M[i + 1].f <= f) i++;
+  const A = M[i], B = M[Math.min(i + 1, M.length - 1)], va = A[cual] as number, vb = B[cual] as number;
+  return B.f > A.f ? va + (vb - va) * Math.max(0, Math.min(1, (f - A.f) / (B.f - A.f))) : va;
+}
+const EN_MANO = new Set<string>(['bolso', 'panuelo', 'spray', 'impertinentes', 'batuta', 'gunbai', 'palomitas', 'abanico', 'movil', 'lupa', 'camara', ...OBJETOS_SELVA, ...OBJETOS_CORTE]);
 
 export class Motor {
   /** lienzo final (2D): imagen 3D + fundidos + cifra */
@@ -571,8 +585,19 @@ export class Motor {
     for (const a of t.actores) {
       const ficha = this.fichas.get(a.personaje);
       if (!ficha || (a.desde !== undefined && f < a.desde) || (a.hasta !== undefined && f >= a.hasta)) continue;
-      const o = a.ropa ? { ...ficha.p.outfit, ...a.ropa } : ficha.p.outfit;
-      const sig = a.ropa ? `${ficha.sig}+${JSON.stringify(a.ropa)}` : ficha.sig;
+      let o = a.ropa ? { ...ficha.p.outfit, ...a.ropa } : ficha.p.outfit;
+      let sig = a.ropa ? `${ficha.sig}+${JSON.stringify(a.ropa)}` : ficha.sig;
+      for (const c of a.cambios ?? []) if (c.ropa && c.f <= f) { // se le cae la peluca, se le ensucia la ropa…
+        o = { ...o, ...c.ropa };
+        sig += `+${JSON.stringify(c.ropa)}`;
+      }
+      if (a.corte && o.corte) { // ráfaga en el pelo y calzones que se mojan
+        const v = Math.round(entreLlaves(a.corte, f, 'viento') * 16) / 16, m = Math.round(entreLlaves(a.corte, f, 'mojado') * 24) / 24;
+        if (v || m) {
+          o = { ...o, corte: { ...o.corte, viento: v, mojado: m } };
+          sig += `+c${v},${m}`;
+        }
+      }
       const semilla = a.semilla ?? ficha.semilla;
       const build = ficha.p.build ?? 'adult';
       const alto = ESTATURA[build];
@@ -720,7 +745,15 @@ export class Motor {
         paso: a.paso,
         fantasma: !!o.ghost,
       });
-      if ((accion === 'sentado' || accion === 'sentado_cruzar' || accion === 'sentado_viva') && a.asiento) {
+      const enAlto = accion === 'sentado' || accion === 'sentado_cruzar' || accion === 'sentado_viva' || accion === 'atrapado';
+      if (a.asiento && a.levanta && pose.front.mode !== 'fall') { // se levanta (o se sienta) sin saltos: las piernas pasan de una postura a otra
+        const k = Math.round(entreLlaves(a.levanta, f, 'k') * 40) / 40;
+        if (enAlto || k < 1) {
+          pose.front.mode = 'sit';
+          pose.front.levanta = k;
+        }
+      }
+      if ((enAlto || pose.front.levanta !== undefined) && a.asiento) {
         pose.front.asiento = (a.asiento * (1 + BUILD[build].torso + BUILD[build].legs)) / alto;
         pose.front.reloj = Math.round((f / fps) * 100) / 100;
       }
@@ -758,7 +791,7 @@ export class Motor {
         puestos.push({ key: `S|${sig}|${JSON.stringify(opts)}`, draw: (pen) => bodySide(pen, o, opts), x: px, y, z: pz, mirror: dir < 0, roll: pose.roll, size, escala: ks });
       } else {
         const opts: FrontOpts = { ...pose.front, light, seed: semilla, blink, ...conSudor, ...conObjeto, ...(lleva !== 'nada' ? { prop: lleva === 'cuadro' ? ('painting' as const) : lleva === 'carta' ? ('letter' as const) : lleva === 'fusil_mano' ? ('rifle_offer' as const) : ('painting_hidden' as const) } : {}) };
-        if (accion === 'alzar' && a.manos) opts.arms = manosArriba(a.manos, f, { x: px, y, z: pz, escala: ks }, cam);
+        if ((accion === 'alzar' || accion === 'atrapado') && a.manos) opts.arms = manosArriba(a.manos, f, { x: px, y, z: pz, escala: ks }, cam);
         puestos.push({ key: `F|${sig}|${JSON.stringify(opts)}`, draw: (pen) => bodyFront(pen, o, opts), x: px, y, z: pz, mirror: false, roll: pose.roll, size, escala: ks, deLaMano: accion === 'corro' });
         if (accion === 'corro') corro.push({ i: puestos.length - 1, r: orb ? orb.r : 0, opts, rehacer: () => ({ key: `F|${sig}|${JSON.stringify(opts)}`, draw: (pen: Pen) => bodyFront(pen, o, opts) }) });
       }
@@ -800,6 +833,16 @@ export class Motor {
     // ---- efectos 2D de la skill (impacto, polvo, estrellas, chapuzón) ----
     for (const ef of t.efectos ?? []) {
       const k = f - ef.f;
+      if (ef.tipo === 'peluca') { // la peluca de alguien vuela en parábola dando vueltas sobre su centro
+        const de = this.fichas.get(ef.de ?? ''), w0 = ef.pos ?? (ef.de && donde.get(ef.de) ? [donde.get(ef.de)!.x, donde.get(ef.de)!.y + 1.32, donde.get(ef.de)!.z] : undefined);
+        if (!de || !w0 || k < 0) continue;
+        const v = ef.vel ?? [0.6, 3.2, 0.3], s0 = k / fps, ks = ef.tam ?? 1, suelo = 0.2 * ks;
+        const s = Math.min(s0, (v[1] + Math.sqrt(v[1] * v[1] + 13 * Math.max(0, w0[1] - suelo))) / 6.5), q = w0[1] + v[1] * s - 3.25 * s * s;
+        const giro = (v[0] >= 0 ? 1 : -1) * s * (4.4 + 1.3 * ((ef.sem ?? 0) % 3)), x = w0[0] + v[0] * s, z = w0[2] + v[2] * s;
+        const pv = (975 - 420) * SU * ks, encara = Math.atan2(cam.position.x - x, cam.position.z - z), [sg, cg] = [Math.sin(giro), Math.cos(giro)];
+        puestos.push({ key: `W|${de.sig}|${light}`, draw: (pen) => pelucaVolando(pen, de.p.outfit, light), x: x - Math.cos(encara) * sg * pv, y: q - cg * pv, z: z + Math.sin(encara) * sg * pv, mirror: false, roll: giro, size: tier(cam.position.distanceTo(new THREE.Vector3(x, q, z))), escala: ks, encara });
+        continue;
+      }
       const D = EFECTOS[ef.tipo];
       if (k < 0 || k >= D.dur) continue;
       const w0 = ef.personaje ? donde.get(ef.personaje) : undefined;
