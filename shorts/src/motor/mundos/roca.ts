@@ -62,10 +62,13 @@ export function poseRoca(f: number): [number, number, number, number] {
   }
   let r = 0;
   if (f < E.s03) {
-    const g = GOLPE.abuelaEmpuja;
-    r += f < g ? 0 : 0.085 * Math.sin((2 * PI * (f - g)) / 46) * Math.min(1, (f - g) / 12) * (f < E.s02 ? 1 : Math.exp(-(f - E.s02) / 26));
-    r += vaiven(f, GOLPE.toro, 0.125, 34, 34);
-  } else if (f >= E.s04 && f < E.s06) r = 0.075 * Math.sin((2 * PI * (f - E.s04)) / 52);
+    // la abuela empuja hacia la izquierda: baja ese lado, y de vuelta levanta al forzudo del suelo
+    const g = GOLPE.abuelaEmpuja, c = E.s01c, m = E.s02;
+    if (f < c) r += f < g ? 0 : 0.105 * Math.sin((PI * (f - g)) / (c - g));
+    else if (f < m) r -= 0.17 * Math.sin((PI * (f - c + 3)) / (m - c + 5));
+    r += vaiven(f, GOLPE.toro, -0.13, 36, 40);
+  } else if (f >= E.s03 && f < E.s04) r = 0.06 * Math.sin((2 * PI * (f - E.s03)) / 56);
+  else if (f >= E.s04 && f < E.s06) r = 0.075 * Math.sin((2 * PI * (f - E.s04)) / 52);
   else if (f >= E.s07 && f < GOLPE.heave) {
     // a la una, a las dos…: la levantan un poco por la izquierda y vuelve
     const p = (f0: number, A: number) => (f < f0 ? 0 : -A * Math.sin(PI * uno((f - f0) / 15)));

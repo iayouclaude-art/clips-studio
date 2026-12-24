@@ -17,6 +17,8 @@ export const fin = (w: string, n = 0) => la(w, n).b;
 /** principio de cada escena (dos cuadros antes de su palabra) */
 export const E = {
   s01: 0,
+  /** el forzudo, colgado de la roca, sube con ella */
+  s01c: di('with') - 2,
   s02: di('but') - 2,
   s03: di('at') - 2,
   s04: di('tourists') - 2,
@@ -45,7 +47,7 @@ export const E = {
 export const G = {
   /** la abuela apoya la mano y la roca empieza a moverse */
   abuelaEmpuja: di('your') + 6,
-  toro: di('knock') + 2,
+  toro: di('can', 1) + 2,
   libro: di('least') + 4,
   abre: di('famous') - 2,
   heave: di('heave') + 1,
