@@ -815,7 +815,7 @@ export class Motor {
         if (!de || !w0 || k < 0) continue;
         const v = ef.vel ?? [0.6, 3.2, 0.3], s0 = k / fps, ks = ef.tam ?? 1, suelo = 0.2 * ks;
         const s = Math.min(s0, (v[1] + Math.sqrt(v[1] * v[1] + 13 * Math.max(0, w0[1] - suelo))) / 6.5), q = w0[1] + v[1] * s - 3.25 * s * s;
-        const giro = (v[0] >= 0 ? 1 : -1) * s * (4.4 + 1.3 * ((ef.sem ?? 0) % 3)), x = w0[0] + v[0] * s, z = w0[2] + v[2] * s;
+        const giro = (v[0] >= 0 ? 1 : -1) * s * (4.4 + 1.3 * ((ef.sem ?? 0) % 3)), x = w0[0] + v[0] * s, z = w0[2] + v[2] * s + (k < 1 ? (v[2] < 0 ? -0.04 : 0.04) : 0); // el primer cuadro, separada de la cabeza: en el mismo plano, la cara salía a puntitos
         const pv = (975 - 420) * SU * ks, encara = Math.atan2(cam.position.x - x, cam.position.z - z), [sg, cg] = [Math.sin(giro), Math.cos(giro)];
         puestos.push({ key: `W|${de.sig}|${light}`, draw: (pen) => pelucaVolando(pen, de.p.outfit, light), x: x - Math.cos(encara) * sg * pv, y: q - cg * pv, z: z + Math.sin(encara) * sg * pv, mirror: false, roll: giro, size: tier(cam.position.distanceTo(new THREE.Vector3(x, q, z))), escala: ks, encara });
         continue;

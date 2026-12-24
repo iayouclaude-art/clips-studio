@@ -180,7 +180,7 @@ export function chorro(R: THREE.Object3D, pts: P3[], r0: number, r1: number) {
     // cuando se acaba, el último trozo se afina y se queda sin tinta: si no, parecía una llamita de pie en el suelo
     const resto = x0 > 0 && x1 >= N ? uno((x1 - x0 - 20) / 16) : 1;
     m.visible = x1 - x0 > 0.4 && resto > 0;
-    m.layers.set(lejos || resto < 0.75 ? NOINK : 0); // de lejos, el contorno se comía el agua
+    m.layers.set(lejos || resto < 0.75 || (x0 > 0 && r0 < 0.02) ? NOINK : 0); // de lejos, o al cortarse un hilo fino, el contorno se comía el agua
     g.setDrawRange(i0 * S * 6, (i1 - i0) * S * 6);
     // la punta que avanza y la cola que se acaba van en gota, no cortadas a tijera
     for (let i = i0; i <= i1; i++) {
