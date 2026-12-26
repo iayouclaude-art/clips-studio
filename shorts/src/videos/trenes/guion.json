@@ -1,0 +1,707 @@
+{
+ "titulo": "Why Japanese Train Drivers Point at Nothing",
+ "fuentes": [
+  "Pointing and calling (shisa kanko): el personal ferroviario japonés señala y dice en voz alta señales, velocidad, hora y el andén — https://en.wikipedia.org/wiki/Pointing_and_calling , https://www.nippon.com/en/japan-topics/g02575/",
+  "Según el relato tradicional, empezó con un maquinista de vapor (Hori) que perdía vista y cantaba cada señal a su fogonero — https://www.japantimes.co.jp/news/2008/10/21/reference/jr-gestures/ , https://en.wikipedia.org/wiki/Pointing_and_calling (también https://gigazine.net/gsc_news/en/20190122-pointing-and-calling/)",
+  "En los años 1910 ya estaba en los manuales de los trenes; señalar con el dedo se añadió a finales de los años 20 — https://en.wikipedia.org/wiki/Pointing_and_calling , https://gigazine.net/gsc_news/en/20190122-pointing-and-calling/",
+  "Estudio de 1994 del Railway Technical Research Institute: 2,38 errores por 100 acciones sin nada, 0,38 señalando y diciendo en voz alta (casi un 85 % menos) — https://www.japantimes.co.jp/news/2008/10/21/reference/jr-gestures/ , https://www.flightsafetyaustralia.com/2018/01/point-it-call-it-get-it-right/",
+  "El metro de Nueva York: los revisores señalan el panel de rayas (zebra board) en cada parada antes de abrir puertas — https://www.mentalfloss.com/article/79767/what-are-subway-conductors-always-pointing , https://www.6sqft.com/why-do-subway-conductors-always-point-after-pulling-into-a-station/",
+  "A los visitantes les parece ridículo o gracioso (dato de percepción) — https://www.atlasobscura.com/articles/pointing-and-calling-japan-trains , https://www.jrpass.com/blog/why-japanese-train-conductors-point-and-call-shisa-kanko",
+  "Funciona porque junta vista, mano, boca y oído en la comprobación (evita el piloto automático) — https://www.nippon.com/en/japan-topics/g02575/ , https://www.flightsafetyaustralia.com/2018/01/point-it-call-it-get-it-right/"
+ ],
+ "personajes": [
+  {
+   "id": "maquinista",
+   "nombre": "Driver",
+   "papel": "hombre",
+   "rasgos": {
+    "chaqueta": "#1f2b4a",
+    "pantalon": "#1c2540",
+    "zapatos": "#161616",
+    "sombrero": "policia",
+    "colorSombrero": "#1c2540",
+    "botones": "#d9c27a",
+    "cuello": "#f4f4f0",
+    "corbata": "#1c2540",
+    "piel": "#f8f3ee",
+    "pelo": "corto",
+    "colorPelo": "#1f1a17",
+    "guantes": "#ffffff"
+   }
+  },
+  {
+   "id": "empleado",
+   "nombre": "Station staff",
+   "papel": "hombre",
+   "rasgos": {
+    "chaqueta": "#24305a",
+    "pantalon": "#1c2540",
+    "zapatos": "#161616",
+    "sombrero": "policia",
+    "colorSombrero": "#1c2540",
+    "botones": "#d9c27a",
+    "cuello": "#f4f4f0",
+    "corbata": "#1c2540",
+    "piel": "#f8f3ee",
+    "pelo": "corto",
+    "colorPelo": "#2a1e16",
+    "cara": "gafas",
+    "guantes": "#ffffff"
+   }
+  },
+  {
+   "id": "hori",
+   "nombre": "Old driver",
+   "papel": "hombre",
+   "rasgos": {
+    "edad": "mayor",
+    "pelo": "corto",
+    "colorPelo": "#d9d6d2",
+    "cara": "gafas",
+    "chaqueta": "#2e3440",
+    "pantalon": "#2a2a30",
+    "zapatos": "#1a1a1a",
+    "sombrero": "gorra",
+    "colorSombrero": "#2a2a30",
+    "panuelo": "#c03a2a",
+    "cuello": "#e8e2d4",
+    "piel": "#f8f3ee"
+   }
+  },
+  {
+   "id": "fogonero",
+   "nombre": "Fireman",
+   "papel": "hombre",
+   "rasgos": {
+    "pelo": "pincho",
+    "colorPelo": "#1f1a17",
+    "chaqueta": "#5a4a3a",
+    "pantalon": "#3a2e24",
+    "zapatos": "#1a1a1a",
+    "sombrero": "gorra",
+    "colorSombrero": "#4a3a2a",
+    "delantal": "#3a2e24",
+    "piel": "#f8f3ee"
+   }
+  },
+  {
+   "id": "investigador",
+   "nombre": "Researcher",
+   "papel": "hombre",
+   "rasgos": {
+    "pelo": "corto",
+    "colorPelo": "#1f1a17",
+    "cara": "gafas",
+    "chaqueta": "#f4f1ea",
+    "pantalon": "#3a3d47",
+    "zapatos": "#2a201a",
+    "cuello": "#ffffff",
+    "corbata": "#2a4a8a",
+    "solapas": true,
+    "piel": "#f8f3ee"
+   }
+  },
+  {
+   "id": "revisor",
+   "nombre": "Conductor",
+   "papel": "hombre",
+   "rasgos": {
+    "pelo": "corto",
+    "colorPelo": "#5a3a22",
+    "cara": "bigote",
+    "chaqueta": "#2b3550",
+    "pantalon": "#232b40",
+    "zapatos": "#161616",
+    "sombrero": "gorra",
+    "colorSombrero": "#2b3550",
+    "botones": "#c9ccd2",
+    "cuello": "#e6eef8",
+    "corbata": "#232b40",
+    "piel": "#f8f3ee"
+   }
+  },
+  {
+   "id": "turista1",
+   "nombre": "Tourist",
+   "papel": "hombre",
+   "rasgos": {
+    "pelo": "corto",
+    "colorPelo": "#b5442a",
+    "cara": "gafas_sol",
+    "chaqueta": "#f2b233",
+    "pantalon": "#3b5a8a",
+    "zapatos": "#f4f1ea",
+    "sombrero": "gorra",
+    "colorSombrero": "#e2453c",
+    "cuello": "#f2b233",
+    "piel": "#f8f3ee"
+   }
+  },
+  {
+   "id": "turista2",
+   "nombre": "Tourist 2",
+   "papel": "mujer",
+   "rasgos": {
+    "pelo": "coleta",
+    "colorPelo": "#d9a441",
+    "chaqueta": "#3ab0a0",
+    "vestido": false,
+    "pantalon": "#f4f1ea",
+    "zapatos": "#e84a8a",
+    "piel": "#f8f3ee"
+   }
+  },
+  {
+   "id": "vecino",
+   "nombre": "You",
+   "papel": "hombre",
+   "rasgos": {
+    "pelo": "rizado",
+    "colorPelo": "#8a5a2b",
+    "chaqueta": "#3f6fb5",
+    "pantalon": "#2a2a30",
+    "zapatos": "#f4f1ea",
+    "piel": "#f8f3ee"
+   }
+  },
+  {
+   "id": "gente1",
+   "nombre": "Commuter",
+   "papel": "hombre",
+   "rasgos": {
+    "pelo": "corto",
+    "colorPelo": "#1f1a17",
+    "chaqueta": "#4a4e58",
+    "pantalon": "#2a2a30",
+    "solapas": true,
+    "corbata": "#8a2433",
+    "cuello": "#ffffff",
+    "piel": "#f8f3ee"
+   }
+  },
+  {
+   "id": "gente2",
+   "nombre": "Commuter 2",
+   "papel": "mujer",
+   "rasgos": {
+    "pelo": "largo",
+    "colorPelo": "#1f1a17",
+    "chaqueta": "#8a5a9a",
+    "piel": "#f8f3ee"
+   }
+  },
+  {
+   "id": "gente3",
+   "nombre": "Commuter 3",
+   "papel": "hombre",
+   "rasgos": {
+    "pelo": "pincho",
+    "colorPelo": "#2a1e16",
+    "chaqueta": "#2a2a30",
+    "pantalon": "#3a3d47",
+    "cara": "gafas",
+    "piel": "#f8f3ee"
+   }
+  }
+ ],
+ "frases": [
+  {
+   "texto": "Japanese train drivers point at nothing… and shout at it.",
+   "beat": "gancho",
+   "lugar": "cabina",
+   "hora": "dia",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "maquinista",
+     "accion": "senalar",
+     "expr": "determined",
+     "globo": "exclamacion",
+     "cambios": [
+      {
+       "palabra": "shout",
+       "expr": "shout"
+      }
+     ]
+    }
+   ],
+   "plano": "primer_plano",
+   "golpe": "shout",
+   "voz": "[excited] Japanese train drivers POINT at nothing… and SHOUT at it!"
+  },
+  {
+   "texto": "It looks crazy… but it's a safety trick.",
+   "beat": "gancho",
+   "lugar": "anden",
+   "hora": "dia",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "empleado",
+     "accion": "senalar",
+     "expr": "determined"
+    },
+    {
+     "id": "gente1",
+     "accion": "quieto",
+     "expr": "confused",
+     "globo": "interrogacion",
+     "cambios": [
+      {
+       "palabra": "trick",
+       "expr": "shock"
+      }
+     ]
+    }
+   ],
+   "plano": "medio",
+   "corte": true,
+   "voz": "[excited] It looks CRAZY… but it's a safety TRICK!"
+  },
+  {
+   "texto": "It reportedly started with a driver who was going blind.",
+   "beat": "lugar",
+   "lugar": "cabina",
+   "hora": "noche",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "hori",
+     "accion": "quieto",
+     "expr": "confused",
+     "globo": "sudor",
+     "cambios": [
+      {
+       "palabra": "blind",
+       "expr": "scared"
+      }
+     ]
+    }
+   ],
+   "plano": "medio",
+   "cifra": {
+    "texto": "JAPAN, 1900s",
+    "palabra": "started"
+   },
+   "grafico": {
+    "tipo": "papel",
+    "titulo": "Eye exam",
+    "desde": "driver",
+    "pasos": [
+     {
+      "palabra": "driver",
+      "texto": "Train driver",
+      "sub": "Eyesight check"
+     },
+     {
+      "palabra": "blind",
+      "sello": "FAILING",
+      "color": "#c8202a"
+     }
+    ],
+    "giro": 6
+   },
+   "voz": "[dramatic] It reportedly started with a driver who was going BLIND."
+  },
+  {
+   "texto": "Scared of missing a signal, he yelled every one out.",
+   "beat": "escalada",
+   "lugar": "cabina",
+   "hora": "noche",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "hori",
+     "accion": "quieto",
+     "expr": "nervous",
+     "cambios": [
+      {
+       "palabra": "yelled",
+       "expr": "shout",
+       "accion": "senalar"
+      }
+     ]
+    },
+    {
+     "id": "fogonero",
+     "accion": "quieto",
+     "expr": "neutral",
+     "cambios": [
+      {
+       "palabra": "yelled",
+       "expr": "shock",
+       "accion": "asustarse"
+      }
+     ]
+    }
+   ],
+   "plano": "medio",
+   "golpe": "yelled",
+   "voz": "[excited] Scared of missing a signal, he YELLED every one out!"
+  },
+  {
+   "texto": "Soon it was in the rule book… then came the pointing.",
+   "beat": "escalada",
+   "lugar": "cabina",
+   "hora": "dia",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "hori",
+     "accion": "quieto",
+     "expr": "proud",
+     "cambios": [
+      {
+       "palabra": "pointing",
+       "expr": "grin",
+       "accion": "senalar"
+      }
+     ]
+    }
+   ],
+   "plano": "medio",
+   "corte": true,
+   "grafico": {
+    "tipo": "papel",
+    "titulo": "Train crew rules",
+    "desde": "rule",
+    "pasos": [
+     {
+      "palabra": "rule",
+      "texto": "Call out every signal"
+     },
+     {
+      "palabra": "pointing",
+      "sello": "+ POINT!",
+      "color": "#2a5aa8"
+     }
+    ],
+    "giro": -6
+   },
+   "voz": "[excited] Soon it was in the RULE book… then came the POINTING!"
+  },
+  {
+   "texto": "Signals, speed, clocks…",
+   "beat": "escalada",
+   "lugar": "cabina",
+   "hora": "dia",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "maquinista",
+     "accion": "senalar",
+     "expr": "determined",
+     "cambios": [
+      {
+       "palabra": "speed",
+       "expr": "shout"
+      },
+      {
+       "palabra": "clocks",
+       "expr": "determined"
+      }
+     ]
+    }
+   ],
+   "plano": "medio",
+   "corte": true,
+   "voz": "[excited] Signals! Speed! Clocks!"
+  },
+  {
+   "texto": "even empty platforms get a point.",
+   "beat": "escalada",
+   "lugar": "anden",
+   "hora": "noche",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "empleado",
+     "accion": "senalar",
+     "expr": "determined",
+     "cambios": [
+      {
+       "palabra": "point",
+       "expr": "shout"
+      }
+     ]
+    }
+   ],
+   "plano": "medio",
+   "voz": "[excited] even EMPTY platforms get a point!"
+  },
+  {
+   "texto": "In 1994, researchers tested it: mistakes dropped almost 85 percent.",
+   "beat": "escalada",
+   "lugar": "anden",
+   "hora": "dia",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "investigador",
+     "accion": "pensar",
+     "expr": "think",
+     "cambios": [
+      {
+       "palabra": "dropped",
+       "expr": "shock",
+       "accion": "asustarse"
+      },
+      {
+       "palabra": "percent",
+       "expr": "laugh",
+       "accion": "celebrar"
+      }
+     ]
+    },
+    {
+     "id": "empleado",
+     "accion": "senalar",
+     "expr": "determined"
+    }
+   ],
+   "plano": "medio",
+   "corte": true,
+   "golpe": "85",
+   "grafico": {
+    "tipo": "pantalla",
+    "titulo": "Error test",
+    "desde": "tested",
+    "pasos": [
+     {
+      "palabra": "tested",
+      "texto": "2.38",
+      "sub": "errors per 100 tasks"
+     },
+     {
+      "palabra": "dropped",
+      "texto": "0.38",
+      "sub": "point + call out"
+     },
+     {
+      "palabra": "85",
+      "sello": "-85%",
+      "color": "#2fbf5a"
+     }
+    ],
+    "giro": 6
+   },
+   "voz": "[dramatic] In 1994, researchers tested it… [shocked] mistakes dropped almost 85 PERCENT!"
+  },
+  {
+   "texto": "Luckily, New York copied it: subway conductors point at a striped board.",
+   "beat": "suerte",
+   "lugar": "metro",
+   "hora": "dia",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "revisor",
+     "accion": "quieto",
+     "expr": "smile",
+     "globo": "idea",
+     "cambios": [
+      {
+       "palabra": "point",
+       "expr": "determined",
+       "accion": "senalar"
+      }
+     ]
+    },
+    {
+     "id": "gente2",
+     "accion": "quieto",
+     "expr": "bored"
+    }
+   ],
+   "plano": "medio",
+   "grafico": {
+    "tipo": "mapa",
+    "titulo": "New York City",
+    "desde": "York",
+    "hasta": "copied",
+    "pasos": [
+     {
+      "palabra": "York",
+      "texto": "New York",
+      "sub": "subway"
+     },
+     {
+      "palabra": "copied",
+      "sello": "COPIED!",
+      "color": "#c8202a"
+     }
+    ],
+    "giro": -6
+   },
+   "voz": "[laughs] Luckily, New York COPIED it: subway conductors point at a striped board!"
+  },
+  {
+   "texto": "Unluckily, to most tourists, it just looks ridiculous.",
+   "beat": "desgracia",
+   "lugar": "anden",
+   "hora": "dia",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "empleado",
+     "accion": "senalar",
+     "expr": "stern"
+    },
+    {
+     "id": "turista1",
+     "accion": "quieto",
+     "expr": "smile",
+     "cambios": [
+      {
+       "palabra": "ridiculous",
+       "expr": "laugh",
+       "accion": "celebrar"
+      }
+     ]
+    },
+    {
+     "id": "turista2",
+     "accion": "quieto",
+     "expr": "confused",
+     "cambios": [
+      {
+       "palabra": "ridiculous",
+       "expr": "laugh",
+       "accion": "senalar"
+      }
+     ]
+    }
+   ],
+   "plano": "medio",
+   "corte": true,
+   "voz": "[whispers] Unluckily, to most tourists… [sarcastic] it just looks RIDICULOUS."
+  },
+  {
+   "texto": "Here's the thing: it's like locking your door, then forgetting if you did.",
+   "beat": "giro",
+   "lugar": "portal",
+   "hora": "dia",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "vecino",
+     "accion": "quieto",
+     "expr": "smile",
+     "cambios": [
+      {
+       "palabra": "forgetting",
+       "expr": "confused",
+       "accion": "pensar"
+      }
+     ],
+     "globo": "interrogacion"
+    }
+   ],
+   "plano": "medio",
+   "grafico": {
+    "tipo": "papel",
+    "titulo": "Before leaving",
+    "desde": "locking",
+    "pasos": [
+     {
+      "palabra": "locking",
+      "texto": "Door locked?"
+     },
+     {
+      "palabra": "forgetting",
+      "sello": "NO IDEA",
+      "color": "#c8202a"
+     }
+    ],
+    "giro": 6
+   },
+   "voz": "[excited] Here's the thing: it's like locking your door… then forgetting if you DID."
+  },
+  {
+   "texto": "Pointing makes your eyes, hand and mouth all agree.",
+   "beat": "giro",
+   "lugar": "cabina",
+   "hora": "dia",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "maquinista",
+     "accion": "senalar",
+     "expr": "determined",
+     "globo": "idea",
+     "cambios": [
+      {
+       "palabra": "agree",
+       "expr": "proud"
+      }
+     ]
+    }
+   ],
+   "plano": "medio",
+   "grafico": {
+    "tipo": "pantalla",
+    "titulo": "Brain check",
+    "desde": "eyes",
+    "pasos": [
+     {
+      "palabra": "eyes",
+      "texto": "EYES: OK"
+     },
+     {
+      "palabra": "hand",
+      "texto": "HAND: OK"
+     },
+     {
+      "palabra": "mouth",
+      "texto": "MOUTH: OK"
+     },
+     {
+      "palabra": "agree",
+      "sello": "FOCUSED",
+      "color": "#2fbf5a"
+     }
+    ],
+    "giro": -6
+   },
+   "voz": "[excited] Pointing makes your EYES, HAND and MOUTH all agree."
+  },
+  {
+   "texto": "So when someone points at nothing… they might be the only one paying attention.",
+   "beat": "remate",
+   "lugar": "anden",
+   "hora": "atardecer",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "empleado",
+     "accion": "senalar",
+     "expr": "determined",
+     "cambios": [
+      {
+       "palabra": "attention",
+       "expr": "proud"
+      }
+     ]
+    },
+    {
+     "id": "gente1",
+     "accion": "quieto",
+     "expr": "tired"
+    },
+    {
+     "id": "gente2",
+     "accion": "quieto",
+     "expr": "bored",
+     "globo": "zzz"
+    },
+    {
+     "id": "gente3",
+     "accion": "quieto",
+     "expr": "tired"
+    }
+   ],
+   "plano": "medio",
+   "voz": "[sighs] So when someone points at nothing… [excited] they might be the only one paying ATTENTION."
+  }
+ ]
+}

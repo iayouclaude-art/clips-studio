@@ -1,0 +1,649 @@
+{
+ "titulo": "How Fake Tanks Fooled an Army",
+ "fuentes": [
+  "Ghost Army (23rd Headquarters Special Troops): unidad de engaño de EE. UU. con unos 1.100 hombres, artistas, diseñadores, técnicos de sonido y de radio; más de 20 operaciones en Francia, Bélgica, Luxemburgo y Alemania (1944-1945) — https://www.history.com/articles/ghost-army-world-war-ii , https://ghostarmy.org/about/23rd-headquarters-special-troops , https://www.nationalww2museum.org/war/articles/wwii-museum-exhibit-ghost-army",
+  "Tanques, cañones, camiones y aviones de goma hinchable (un Sherman de goma pesaba unas 93 libras y lo levantaban cuatro hombres) — https://99percentinvisible.org/episode/show-of-force/ , https://www.smithsonianmag.com/history/when-an-army-of-artists-fooled-hitler-71563360/",
+  "Engaño sonoro: grabaciones de tanques, camiones y obras de puentes por altavoces en semiorugas; en algunos casos se oían a 15 millas — https://www.history.com/articles/ghost-army-world-war-ii , https://hackaday.com/2015/12/16/rubber-tanks-and-sonic-trucks-the-ghost-army-of-world-war-ii , https://99percentinvisible.org/episode/show-of-force/",
+  "Radio falsa (spoof radio): operadores que imitaban el tráfico de radio de otras unidades — https://en.wikipedia.org/wiki/Ghost_Army , https://www.history.com/articles/ghost-army-world-war-ii",
+  "Dos ciclistas franceses vieron a cuatro soldados levantar un tanque «de 40 toneladas»; Arthur Shilstone les dijo «The Americans are very strong» (Normandía, 1944) — https://www.smithsonianmag.com/history/when-an-army-of-artists-fooled-hitler-71563360/ , https://www.wwiimemorialfriends.org/blog/the-ghost-army-of-world-war-ii",
+  "Operación Viersen (18-24 de marzo de 1945): simularon las divisiones 30.ª y 79.ª de infantería junto al Rin; los alemanes concentraron defensas en el lugar equivocado y el 9.º Ejército cruzó con poca resistencia — https://ghostarmy.org/thearchive/official-history-of-the-23rd-operation-viersen , https://www.history.com/articles/ghost-army-world-war-ii",
+  "Comparación del truco de magia (desviar la atención con una mano): explicación propia, no un dato",
+  "El Ejército estima que salvaron entre 15.000 y 30.000 vidas; la unidad fue secreta hasta 1996 y recibió la Medalla de Oro del Congreso en 2024 — https://www.nbcnews.com/news/us-news/ghost-army-members-deceived-nazis-battlefield-ruses-wwii-congressional-rcna144595 , https://news.va.gov/132942/ghost-soldier-awarded-congressional-gold-medal/ , https://www.history.com/articles/ghost-army-world-war-ii"
+ ],
+ "personajes": [
+  {
+   "id": "artista",
+   "nombre": "Artist soldier",
+   "papel": "hombre",
+   "rasgos": {
+    "sombrero": "casco",
+    "colorSombrero": "#5d6740",
+    "chaqueta": "#6b6a48",
+    "pantalon": "#585a3c",
+    "zapatos": "#3a2a1e",
+    "cinturon": "#8a7a50",
+    "cuello": "#7a7856",
+    "piel": "#f8f3ee",
+    "pelo": "corto",
+    "colorPelo": "#3a2a1e"
+   }
+  },
+  {
+   "id": "pintor",
+   "nombre": "Painter",
+   "papel": "hombre",
+   "rasgos": {
+    "sombrero": "casco",
+    "colorSombrero": "#5d6740",
+    "chaqueta": "#6b6a48",
+    "pantalon": "#585a3c",
+    "zapatos": "#3a2a1e",
+    "cinturon": "#8a7a50",
+    "cuello": "#7a7856",
+    "piel": "#f8f3ee",
+    "pelo": "corto",
+    "colorPelo": "#6a4a2a",
+    "cara": "gafas"
+   }
+  },
+  {
+   "id": "sonido",
+   "nombre": "Sound man",
+   "papel": "hombre",
+   "rasgos": {
+    "sombrero": "gorra",
+    "colorSombrero": "#5d6740",
+    "chaqueta": "#6b6a48",
+    "pantalon": "#585a3c",
+    "zapatos": "#3a2a1e",
+    "cinturon": "#8a7a50",
+    "cuello": "#7a7856",
+    "piel": "#f8f3ee",
+    "pelo": "corto",
+    "colorPelo": "#1f1a17",
+    "cara": "bigote"
+   }
+  },
+  {
+   "id": "soldado1",
+   "nombre": "Soldier",
+   "papel": "hombre",
+   "rasgos": {
+    "sombrero": "casco",
+    "colorSombrero": "#5d6740",
+    "chaqueta": "#66654a",
+    "pantalon": "#585a3c",
+    "zapatos": "#3a2a1e",
+    "cinturon": "#8a7a50",
+    "piel": "#f8f3ee",
+    "pelo": "corto",
+    "colorPelo": "#b0703a"
+   }
+  },
+  {
+   "id": "soldado2",
+   "nombre": "Soldier",
+   "papel": "hombre",
+   "rasgos": {
+    "sombrero": "casco",
+    "colorSombrero": "#5d6740",
+    "chaqueta": "#6b6a48",
+    "pantalon": "#5a5a3c",
+    "zapatos": "#3a2a1e",
+    "cinturon": "#8a7a50",
+    "piel": "#f8f3ee",
+    "pelo": "corto",
+    "colorPelo": "#2a1e16",
+    "robusto": true
+   }
+  },
+  {
+   "id": "ciclista1",
+   "nombre": "French cyclist",
+   "papel": "hombre",
+   "rasgos": {
+    "sombrero": "boina",
+    "colorSombrero": "#2a2530",
+    "chaqueta": "#3a5a8a",
+    "pantalon": "#4a4038",
+    "zapatos": "#2a1e16",
+    "panuelo": "#d23a2a",
+    "piel": "#f8f3ee",
+    "pelo": "corto",
+    "colorPelo": "#1f1a17",
+    "cara": "bigote"
+   }
+  },
+  {
+   "id": "ciclista2",
+   "nombre": "French cyclist",
+   "papel": "hombre",
+   "rasgos": {
+    "sombrero": "gorra",
+    "colorSombrero": "#6a5a48",
+    "chaqueta": "#9a6a3a",
+    "pantalon": "#3a3d47",
+    "zapatos": "#2a1e16",
+    "cuello": "#f2ead8",
+    "piel": "#f8f3ee",
+    "pelo": "rizado",
+    "colorPelo": "#6a4a2a"
+   }
+  },
+  {
+   "id": "aleman",
+   "nombre": "German officer",
+   "papel": "hombre",
+   "rasgos": {
+    "sombrero": "policia",
+    "colorSombrero": "#5d6458",
+    "chaqueta": "#6a7062",
+    "pantalon": "#4e5448",
+    "zapatos": "#161616",
+    "botones": "#c9ccd2",
+    "cuello": "#4e5448",
+    "cinturon": "#2a2420",
+    "piel": "#f8f3ee",
+    "pelo": "corto",
+    "colorPelo": "#c9a86a",
+    "cara": "bigote"
+   }
+  },
+  {
+   "id": "mago",
+   "nombre": "Magician",
+   "papel": "hombre",
+   "rasgos": {
+    "sombrero": "chistera",
+    "colorSombrero": "#1a1a1e",
+    "chaqueta": "#1f1f26",
+    "pantalon": "#1f1f26",
+    "zapatos": "#111111",
+    "extra": "capa",
+    "colorExtra": "#b0262c",
+    "pajarita": "#d23a2a",
+    "cuello": "#ffffff",
+    "solapas": true,
+    "guantes": "#ffffff",
+    "piel": "#f8f3ee",
+    "pelo": "corto",
+    "colorPelo": "#1f1a17",
+    "cara": "bigote"
+   }
+  },
+  {
+   "id": "nino",
+   "nombre": "Kid",
+   "papel": "hombre",
+   "rasgos": {
+    "edad": "nino",
+    "chaqueta": "#f2b233",
+    "pantalon": "#3b5a8a",
+    "zapatos": "#c94a3a",
+    "piel": "#f8f3ee",
+    "pelo": "rizado",
+    "colorPelo": "#b0703a"
+   }
+  }
+ ],
+ "frases": [
+  {
+   "texto": "America once sent artists to war… armed with balloons.",
+   "beat": "gancho",
+   "lugar": "frente",
+   "hora": "dia",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "artista",
+     "accion": "saludar",
+     "expr": "grin",
+     "globo": "exclamacion",
+     "cambios": [
+      {
+       "palabra": "balloons",
+       "expr": "laugh",
+       "accion": "celebrar"
+      }
+     ]
+    }
+   ],
+   "plano": "primer_plano",
+   "golpe": "balloons",
+   "voz": "[excited] America once sent ARTISTS to war… armed with BALLOONS!"
+  },
+  {
+   "texto": "Inflatable tanks, to be exact.",
+   "beat": "gancho",
+   "lugar": "frente",
+   "hora": "dia",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "pintor",
+     "accion": "senalar",
+     "expr": "proud",
+     "cambios": [
+      {
+       "palabra": "exact",
+       "expr": "grin"
+      }
+     ]
+    }
+   ],
+   "plano": "medio",
+   "corte": true,
+   "voz": "[mischievously] INFLATABLE tanks, to be exact."
+  },
+  {
+   "texto": "France, 1944. The Ghost Army: 1,100 artists and sound experts.",
+   "beat": "lugar",
+   "lugar": "frente",
+   "hora": "dia",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "artista",
+     "accion": "saludar",
+     "expr": "proud",
+     "cambios": [
+      {
+       "palabra": "artists",
+       "expr": "grin"
+      }
+     ]
+    },
+    {
+     "id": "pintor",
+     "accion": "quieto",
+     "expr": "smile"
+    },
+    {
+     "id": "sonido",
+     "accion": "quieto",
+     "expr": "determined",
+     "cambios": [
+      {
+       "palabra": "sound",
+       "expr": "proud",
+       "accion": "senalar"
+      }
+     ]
+    }
+   ],
+   "plano": "medio",
+   "cifra": {
+    "texto": "FRANCE, 1944",
+    "palabra": "France"
+   },
+   "grafico": {
+    "tipo": "papel",
+    "titulo": "Special Order",
+    "desde": "ghost",
+    "pasos": [
+     {
+      "palabra": "ghost",
+      "texto": "Ghost Army",
+      "sub": "23rd HQ Special Troops"
+     },
+     {
+      "palabra": "artists",
+      "texto": "1,100 men",
+      "sub": "artists, designers, sound"
+     },
+     {
+      "palabra": "experts",
+      "sello": "TOP SECRET"
+     }
+    ]
+   },
+   "voz": "[excited] France, 1944. The GHOST Army: 1,100 artists and sound experts."
+  },
+  {
+   "texto": "Their job? Fake an army that wasn't there.",
+   "beat": "escalada",
+   "lugar": "frente",
+   "hora": "noche",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "artista",
+     "accion": "pensar",
+     "expr": "think",
+     "cambios": [
+      {
+       "palabra": "fake",
+       "expr": "evil",
+       "accion": "senalar"
+      }
+     ]
+    },
+    {
+     "id": "sonido",
+     "accion": "sentado",
+     "expr": "grin"
+    }
+   ],
+   "plano": "medio",
+   "voz": "[whispers] Their job? [mischievously] Fake an ARMY that wasn't there."
+  },
+  {
+   "texto": "Rubber tanks popped up overnight.",
+   "beat": "escalada",
+   "lugar": "frente",
+   "hora": "dia",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "pintor",
+     "accion": "celebrar",
+     "expr": "laugh"
+    },
+    {
+     "id": "soldado1",
+     "accion": "senalar",
+     "expr": "grin"
+    }
+   ],
+   "plano": "general",
+   "corte": true,
+   "voz": "[excited] Rubber tanks POPPED up overnight!"
+  },
+  {
+   "texto": "Speakers blasted tank sounds heard up to 15 miles away.",
+   "beat": "escalada",
+   "lugar": "frente",
+   "hora": "dia",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "sonido",
+     "accion": "encogerse",
+     "expr": "shock",
+     "cambios": [
+      {
+       "palabra": "miles",
+       "expr": "laugh",
+       "accion": "celebrar"
+      }
+     ]
+    }
+   ],
+   "plano": "medio",
+   "golpe": "blasted",
+   "grafico": {
+    "tipo": "papel",
+    "titulo": "Sound effects",
+    "desde": "sounds",
+    "pasos": [
+     {
+      "palabra": "sounds",
+      "texto": "Tank engines",
+      "sub": "recorded, played loud"
+     },
+     {
+      "palabra": "miles",
+      "sello": "15 MILES"
+     }
+    ]
+   },
+   "voz": "[excited] Speakers BLASTED tank sounds heard up to 15 MILES away!"
+  },
+  {
+   "texto": "Even the radio chatter was fake.",
+   "beat": "escalada",
+   "lugar": "frente",
+   "hora": "noche",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "sonido",
+     "accion": "hablar",
+     "expr": "grin",
+     "cambios": [
+      {
+       "palabra": "fake",
+       "expr": "evil"
+      }
+     ]
+    }
+   ],
+   "plano": "medio",
+   "corte": true,
+   "grafico": {
+    "tipo": "telegrama",
+    "titulo": "Radio log",
+    "desde": "radio",
+    "pasos": [
+     {
+      "palabra": "radio",
+      "texto": "TANKS MOVING NORTH"
+     },
+     {
+      "palabra": "fake",
+      "sello": "FAKE"
+     }
+    ]
+   },
+   "voz": "[sarcastic] Even the radio chatter was FAKE."
+  },
+  {
+   "texto": "Then two French cyclists saw four soldiers lift a tank… with their bare hands.",
+   "beat": "rompe",
+   "lugar": "frente",
+   "hora": "dia",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "ciclista1",
+     "accion": "quieto",
+     "expr": "neutral",
+     "cambios": [
+      {
+       "palabra": "lift",
+       "expr": "shock",
+       "accion": "asustarse"
+      }
+     ]
+    },
+    {
+     "id": "ciclista2",
+     "accion": "quieto",
+     "expr": "smile",
+     "globo": "exclamacion",
+     "cambios": [
+      {
+       "palabra": "hands",
+       "expr": "shock"
+      }
+     ]
+    },
+    {
+     "id": "pintor",
+     "accion": "celebrar",
+     "expr": "grin"
+    },
+    {
+     "id": "soldado1",
+     "accion": "celebrar",
+     "expr": "grin"
+    },
+    {
+     "id": "soldado2",
+     "accion": "celebrar",
+     "expr": "smile"
+    },
+    {
+     "id": "sonido",
+     "accion": "celebrar",
+     "expr": "grin"
+    }
+   ],
+   "plano": "general",
+   "golpe": "hands",
+   "voz": "[excited] Then two French cyclists saw four soldiers LIFT a tank… with their BARE hands!"
+  },
+  {
+   "texto": "Luckily, one soldier just shrugged: Americans are very strong.",
+   "beat": "suerte",
+   "lugar": "frente",
+   "hora": "dia",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "artista",
+     "accion": "encogerse",
+     "expr": "grin",
+     "cambios": [
+      {
+       "palabra": "strong",
+       "expr": "proud",
+       "accion": "celebrar"
+      }
+     ]
+    },
+    {
+     "id": "ciclista1",
+     "accion": "quieto",
+     "expr": "confused",
+     "globo": "interrogacion"
+    }
+   ],
+   "plano": "medio",
+   "voz": "[laughs] Luckily, one soldier just shrugged: [proudly] Americans are VERY strong."
+  },
+  {
+   "texto": "Unluckily for the Germans, in 1945 they fell for two fake divisions on the Rhine.",
+   "beat": "desgracia",
+   "lugar": "rin",
+   "hora": "noche",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "aleman",
+     "accion": "senalar",
+     "expr": "stern",
+     "cambios": [
+      {
+       "palabra": "fell",
+       "expr": "shock",
+       "accion": "asustarse"
+      }
+     ]
+    }
+   ],
+   "plano": "medio",
+   "golpe": "fake",
+   "grafico": {
+    "tipo": "mapa",
+    "titulo": "Rhine, March 1945",
+    "desde": "fell",
+    "pasos": [
+     {
+      "palabra": "fell",
+      "texto": "30th + 79th Div.",
+      "sub": "(fake)"
+     },
+     {
+      "palabra": "fake",
+      "sello": "FAKE!"
+     }
+    ]
+   },
+   "voz": "[whispers] Unluckily for the Germans… [excited] in 1945 they fell for two FAKE divisions on the Rhine!"
+  },
+  {
+   "texto": "Here's the thing: it's a magic trick. Wave one hand… and nobody watches the other.",
+   "beat": "giro",
+   "lugar": "salon",
+   "hora": "dia",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "mago",
+     "accion": "saludar",
+     "expr": "grin",
+     "cambios": [
+      {
+       "palabra": "other",
+       "expr": "evil",
+       "accion": "senalar"
+      }
+     ]
+    },
+    {
+     "id": "nino",
+     "accion": "quieto",
+     "expr": "smile",
+     "cambios": [
+      {
+       "palabra": "wave",
+       "expr": "shock"
+      },
+      {
+       "palabra": "other",
+       "expr": "laugh",
+       "accion": "celebrar"
+      }
+     ]
+    }
+   ],
+   "plano": "medio",
+   "voz": "[excited] Here's the thing: it's a MAGIC trick. Wave one hand… and nobody watches the other."
+  },
+  {
+   "texto": "Those balloons saved up to 30,000 lives… and stayed secret for over 50 years.",
+   "beat": "remate",
+   "lugar": "frente",
+   "hora": "dia",
+   "clima": "despejado",
+   "actuan": [
+    {
+     "id": "artista",
+     "accion": "celebrar",
+     "expr": "proud",
+     "cambios": [
+      {
+       "palabra": "secret",
+       "expr": "smile_closed",
+       "accion": "quieto"
+      }
+     ]
+    },
+    {
+     "id": "pintor",
+     "accion": "celebrar",
+     "expr": "laugh"
+    },
+    {
+     "id": "sonido",
+     "accion": "saludar",
+     "expr": "smile"
+    }
+   ],
+   "plano": "general",
+   "grafico": {
+    "tipo": "papel",
+    "titulo": "Ghost Army file",
+    "desde": "saved",
+    "hasta": "and",
+    "pasos": [
+     {
+      "palabra": "saved",
+      "texto": "Up to 30,000",
+      "sub": "lives saved"
+     },
+     {
+      "palabra": "lives",
+      "sello": "SAVED"
+     }
+    ]
+   },
+   "voz": "[warmly] Those balloons saved up to 30,000 LIVES… [whispers] and stayed SECRET for over 50 years.",
+   "cifra": {
+    "texto": "TOP SECRET UNTIL 1996",
+    "palabra": "secret"
+   }
+  }
+ ]
+}

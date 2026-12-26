@@ -1,0 +1,21 @@
+{
+ "texto": "it farts?!",
+ "y": 1490,
+ "tam": 176,
+ "f": 138,
+ "toma": {
+  "a": 100,
+  "b": 190,
+  "lugar": "salonrey",
+  "variante": 0,
+  "hora": "dia",
+  "camara": { "pos": [0.34, 1.22, 2.95], "look": [0.32, 1.24, 0.4], "fov": 55, "giro": -2.5 },
+  "dof": { "cInf": 9 },
+  "efectos": [ { "tipo": "pedo", "f": 121, "pos": [0, 1.36, 0.24], "tam": 1.75, "sem": 1 } ],
+  "actores": [
+   { "personaje": "tu", "x": 0, "z": 0.5, "accion": "atrapado", "expr": "shock", "mira": 0, "alzado": 0.25, "asiento": 0.68, "paso": 0.6,
+     "manos": [ { "f": 100, "l": [-0.3, 1.25, 0.69], "r": [0.3, 1.25, 0.69] } ], "corte": [ { "f": 100, "mojado": 1 } ] },
+   { "personaje": "rey", "x": 0.98, "z": -0.05, "accion": "carcajada", "expr": "laughcry", "mira": -1, "alzado": 0.25 }
+  ]
+ }
+}
