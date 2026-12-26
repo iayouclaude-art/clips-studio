@@ -2767,7 +2767,8 @@ export const fxCascote = (p: Pen, t: number, s = 0) => {
   const h = (k: number) => { const v = Math.sin(s * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
   const k = 1 - Math.max(0, (t - 0.72) / 0.28), a0 = h(1) * 6.28 + (h(2) - 0.5) * 22 * Math.min(t, 0.6), n = 5;
   const P2s: P2[] = Array.from({ length: n }, (_, i) => { const a = a0 + (i / n) * Math.PI * 2, r = (20 + 32 * h(i + 3)) * k; return [64 + r * Math.cos(a), 64 + r * Math.sin(a)]; });
-  if (k > 0.1) p.poly(P2s, ["#f0e4c4", "#2f8f5e", "#e8d3a4"][Math.floor(h(9) * 3)], 11);
+  // semillas de 100 en adelante: trocitos de granito (la roca de Treen); por debajo, de azulejo
+  if (k > 0.1) p.poly(P2s, (s >= 100 ? ["#cfc5bb", "#a39ba2", "#e2d8c8"] : ["#f0e4c4", "#2f8f5e", "#e8d3a4"])[Math.floor(h(9) * 3)], 11);
 };
 
 /** circling stars on a 420 x 210 canvas */

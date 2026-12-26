@@ -7,8 +7,8 @@ const PIEL = '#f8f3ee';
 const p = (id: string, nombre: string, r: Partial<Rasgos>): Personaje => crearPersonaje(id, nombre, 'persona', { piel: PIEL, ...r });
 
 export const PERSONAJES: Personaje[] = [
-  // la abuela: moño blanco, gafas redondas, toquilla morada y delantal
-  p('abuela', 'Grandma', { edad: 'mayor', pelo: 'mono', colorPelo: '#ece6f2', gafas: '#d2342c', chaqueta: '#8a3fc0', vestido: true, delantal: '#fff3dc', panuelo: '#ff7ab0', zapatos: '#4a2f24' }),
+  // la abuela: moño blanco, gafas redondas y vestido morado
+  p('abuela', 'Grandma', { edad: 'mayor', pelo: 'mono', colorPelo: '#ece6f2', gafas: '#d2342c', chaqueta: '#8a3fc0', vestido: true, zapatos: '#4a2f24' }),
   // la misma, hoy: chándal rosa y gafas de sol
   p('abuelahoy', 'Grandma today', { edad: 'mayor', pelo: 'mono', colorPelo: '#ece6f2', cara: 'gafas_sol', chaqueta: '#ff4f8b', pantalon: '#ff4f8b', cuello: '#ffffff', zapatos: '#ffffff' }),
   p('forzudo', 'Strongman', { robusto: true, pelo: 'corto', colorPelo: '#2a1d2c', cara: 'bigote', chaqueta: '#d2342c', pantalon: '#3a4aa0', cinturon: '#f2c14a', zapatos: '#2a1d2c' }),

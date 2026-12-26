@@ -82,7 +82,7 @@ export const TOMAS: Toma[] = [
       ruta: [{ f: E.s02, x: -13.6, z: 1.5, alzado: suelo(-13.6, 1.5) }, ...saltoToro(), { f: G.toro, x: -3.75, z: 1.35, alzado: Y, recto: true }, { f: G.toro + 10, x: -4.62, z: 1.7, alzado: Y }],
       cambios: [{ f: G.toro, accion: 'caer', expr: 'dazed' }],
     }),
-    act('abuela', -0.5, 1.62, 'sentado', 'smile', 0, { asiento: 0.42, ruta: llaves(E.s02, E.s03, (f) => { const p = enRoca(f, [-0.45, 3.12, 1.0]); return { f, x: p[0], z: 1.62, alzado: p[1] - 0.42, recto: true }; }), cambios: [{ f: G.toro + 1, expr: 'wow' }, { f: G.toro + 13, expr: 'grin' }] }),
+    act('abuela', -0.5, 1.62, 'sentado', 'smile', 0, { asiento: 0.42, ruta: llaves(E.s02, E.s03, (f) => { const p = enRoca(f, [-0.45, 3.0, 1.0]); return { f, x: p[0], z: 1.62, alzado: p[1] - 0.42, recto: true }; }), cambios: [{ f: G.toro + 1, expr: 'wow' }, { f: G.toro + 13, expr: 'grin' }] }),
   ], [
     c(E.s02, [-11.6, 1.7, 9.4], [-12.7, 1.6, 1.5], 50),
     c(E.s02 + (G.toro - E.s02) * 0.36, [-8.3, 2.0, 10.2], [-9.1, 2.1, 1.5], 50),
@@ -163,7 +163,7 @@ export const TOMAS: Toma[] = [
     c(E.s09 - 1, [3.7, 4.5, 16.6], [4.3, 3.2, 0], 52),
   ], { golpes: [G.heave + 1, G.heave + 19, G.heave + 23], efectos: [
     nube(G.heave + 19, [6.6, 0.6, 2.6], [-1.6, 2.2, 1.6], 1.5, 3), nube(G.heave + 20, [8.4, 1.2, 2.6], [0.4, 3.0, 1.6], 1.9, 4), nube(G.heave + 22, [10.4, 0.8, 2.4], [2.2, 2.4, 1.4], 1.7, 5),
-    casco(G.heave + 19, [7.0, 0.8, 2.6], [-3.0, 5.4, 1.4], 0.34, 1), casco(G.heave + 20, [8.8, 1.4, 2.6], [0.8, 6.4, 1.6], 0.3, 2), casco(G.heave + 23, [10.2, 1.2, 2.6], [3.0, 5.2, 1.4], 0.38, 3),
+    casco(G.heave + 19, [7.0, 0.8, 2.6], [-3.0, 5.4, 1.4], 0.34, 101), casco(G.heave + 20, [8.8, 1.4, 2.6], [0.8, 6.4, 1.6], 0.3, 102), casco(G.heave + 23, [10.2, 1.2, 2.6], [3.0, 5.2, 1.4], 0.38, 103),
   ], beat: 'rompe' }),
   toma('S09', E.s09, E.s10, 'treen', 0, 'Oops.', [
     act('oficial', 4.35, 2.9, 'quieto', 'shock', 0, { ...EN, globo: 'sudor', globoF: di('oops') + 2, cambios: [{ f: di('oops'), expr: 'nervous' }] }),
@@ -172,10 +172,11 @@ export const TOMAS: Toma[] = [
     c(E.s10 - 1, [4.4, 3.95, 6.5], [4.35, 3.94, 2.9], 40),
   ], { beat: 'rompe' }),
   toma('S10', E.s10, E.s11, 'treen', 0, 'The rock was down!', [
-    act('oficial', 5.3, 2.5, 'asustarse', 'shock', 1, EN),
-    act('m1', 4.6, 1.5, 'asustarse', 'scared', 1, EN),
-    act('m2', 4.2, 2.9, 'asustarse', 'shock', 1, EN),
-    act('m3', 3.6, 1.9, 'asustarse', 'scared', 1, EN),
+    // en fila vistos desde la cámara: nadie tapa la cara de nadie
+    act('oficial', 5.55, 1.9, 'asustarse', 'shock', 1, EN),
+    act('m1', 4.55, 1.6, 'asustarse', 'scared', 1, EN),
+    act('m2', 4.15, 2.35, 'asustarse', 'shock', 1, EN),
+    act('m3', 3.1, 1.85, 'asustarse', 'scared', 1, EN),
   ], [
     c(E.s10, [12.4, 7.0, 13.4], [5.9, 2.5, 0.9], 50),
     c(E.s11 - 1, [11.7, 6.6, 12.5], [6.0, 2.5, 0.9], 50),

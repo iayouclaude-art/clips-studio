@@ -209,7 +209,7 @@ function praderio(R: THREE.Object3D, libre: (x: number, z: number) => boolean, t
   };
   siembra(R, 'mechonr', reparte(420, 71, [-24, 30, -6, 27], 0.42, [0.8, 1.6]), o);
   siembra(R, 'florecr', reparte(150, 81, [-20, 26, -4, 24], 0.7, [0.8, 1.35]), o);
-  siembra(R, 'penar', reparte(20, 95, [-30, 38, -4, 34], 2.4, [0.5, 1.5], 0.12).filter((q) => Math.abs(q.x - 1) > 7.5 || q.z > 24), { ...GRANITO, ...(tinte ? { tinte } : {}) });
+  siembra(R, 'penar', reparte(20, 95, [-30, 38, -4, 34], 2.4, [0.5, 1.5], 0.12).filter((q) => (Math.abs(q.x - 1) > 7.5 || q.z > 24) && !(q.x > 7 && q.x < 11 && q.z > 0 && q.z < 8)), { ...GRANITO, ...(tinte ? { tinte } : {}) });
 }
 /** setos de piedra y zarza entre los bancales, y el pueblo con la torre de su iglesia en lo alto */
 function tierraAdentro(R: THREE.Object3D, tinte = '#ffffff') {
@@ -746,6 +746,11 @@ export function treen(M: Mundo, v: number) {
     roca.position.set(x, y, z);
     roca.rotation.z = v === 8 ? 0.25 : r; // (8 = la foto de la portada: la roca, bien ladeada)
   });
+  if (v === 0) {
+    // la mata que tapa el pie de la peña: solo se ve desde lo alto, cuando miran la roca caída
+    const mata = ponerEscultura(R, 'tojo', 7.8, suelo(7.8, 3.0) - 0.08, 3.0, 1.3, 0.6, { luz: 0.5 });
+    M.anim.push((t) => { mata.visible = t * 30 > E.s10 - 0.5 && t * 30 < E.s11 - 0.5; });
+  }
   if (v === 0 || v === 8) turistas(M, R);
   else if (v === 1) maniobra(M, R, roca);
   else hoy(R);
