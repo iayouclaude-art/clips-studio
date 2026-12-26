@@ -107,7 +107,8 @@ export function mar(M: Mundo, R: THREE.Object3D, c: { cerca: string; medio: stri
   const u = (h: string) => ({ value: untone(h) });
   const U = { uT: { value: 0 }, uCerca: u(c.cerca), uMedio: u(c.medio), uLejos: u(c.lejos), uEspuma: u(c.espuma), uSol: u(c.sol), uDir: { value: new THREE.Vector2(...c.dir).normalize() } };
   const m = new THREE.Mesh(
-    new THREE.PlaneGeometry(2600, 1600).rotateX(-PI / 2),
+    // en trozos: con solo dos triángulos gigantes, desde algún punto uno se pierde al recortarlo y el mar sale blanco un cuadro
+    new THREE.PlaneGeometry(2600, 1600, 20, 24).rotateX(-PI / 2),
     new THREE.ShaderMaterial({ uniforms: U, vertexShader: 'varying vec3 vP; void main(){ vP = ( modelMatrix * vec4( position, 1.0 ) ).xyz; gl_Position = projectionMatrix * viewMatrix * vec4( vP, 1.0 ); }', fragmentShader: MAR_FS }),
   );
   m.position.set(0, MAR, -780);
