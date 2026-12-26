@@ -577,8 +577,10 @@ def _cartel(p, letras, s=0.0):
     for xx in (-0.50, 0.50):
         for yy in (1.60, 1.32, 1.04):
             P.mas(esf((X, Y, z), (xx, yy, 0.044), 0.022), HIERRO, 0.004)
-    for t, yy, h in letras:
-        P.mas(np.maximum(texto(X, Y, t, 0, yy, h), np.abs(z - 0.050) - 0.010), ROJO)
+    for t, yy, h in letras:  # rojas y con su sombra pintada en oscuro, para que se lean de lejos
+        T = texto(X, Y, t, 0, yy, h)
+        P.mas(np.maximum(T - 0.016, np.abs(z - 0.046) - 0.008), NEGRO)
+        P.mas(np.maximum(T, np.abs(z - 0.054) - 0.010), ROJO)
     P.mas(motas(p, np.array([(-0.16, 0.03, 0.02), (0.10, 0.02, 0.08), (0.18, 0.04, -0.10), (-0.05, 0.02, -0.16)], F), np.array([0.12, 0.14, 0.11, 0.12], F), 0.05, 4, 1.0) + 0.010 * ruido3(p, 24), GRAN2, 0.02)
     return P
 

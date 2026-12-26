@@ -104,7 +104,7 @@ const estadoLibro = (f: number) => {
 /** dónde coge el libro cada mano (l = izquierda de la pantalla) */
 export const enLibro = (f: number, s: -1 | 1): P3 => {
   const e = estadoLibro(f), w = 1.6 * LIBRO.k * (0.16 + 0.80 * e.abre);
-  return [LIBRO.x + s * w, LIBRO.y + 0.30 * LIBRO.k + 0.04 * e.golpe, LIBRO.z];
+  return [LIBRO.x + s * w, LIBRO.y + 0.30 * LIBRO.k + 0.04 * e.golpe, LIBRO.z + 0.36 * (1 - e.abre)];
 };
 function libroEnMano(M: Mundo, R: THREE.Object3D) {
   const G = new THREE.Group(), k = LIBRO.k;
@@ -131,7 +131,7 @@ function libroEnMano(M: Mundo, R: THREE.Object3D) {
     G.scale.setScalar(k * (1 + 0.10 * e.golpe));
     const y0 = LIBRO.y - 1.1 * k + 0.03 * Math.sin(t * 2.1);
     // lo lanza por encima de la borda, dando vueltas
-    G.position.set(LIBRO.x - 0.16 * v, y0 + 0.20 * v - 0.0092 * v * v, LIBRO.z - 0.30 * v);
+    G.position.set(LIBRO.x - 0.125 * v, y0 + 0.29 * v - 0.0098 * v * v, LIBRO.z + 0.36 * (1 - e.abre) - 0.30 * v);
     G.rotation.set(-0.10 - 0.5 * v, 0, 0.42 * v);
     der.rotation.y = a;
     izq.rotation.y = -a;
@@ -162,7 +162,7 @@ export function barco(M: Mundo, v: number) {
   const mad: OpcEscultura = { luz: 0.5, brillo: '#c08a4a', pulido: 26 };
   piso(R, 'cubiertar', -7.5, 7.5, -3.3, 12, mad);
   for (let i = -2; i < 2; i++) ponerEscultura(R, 'bordar', i * 3.2, 0, -3.25, 1, 0, { luz: 0.55 });
-  const palo = lam('paloB', () => ({ color: '#8f5a2c' }));
+  const palo = lam('paloB', () => ({ color: '#a8662e', emissive: '#5a3010', emissiveIntensity: 0.55 }));
   if (v === 0) {
     ponerEscultura(R, 'mastilr', 2.05, 0, -1.9, 1, 0, MADERA);
     barra(R, [2.05, 5.1, -1.9], [2.05, 16, -1.9], 0.19, palo);
@@ -311,6 +311,7 @@ export function callepueblo(M: Mundo) {
     }
   }
   cartaGigante(M, R, CARTA.y, CARTA.w, CARTA.h);
+  gaviotas(M, R, 6, [0, 8.6, -16], 77);
   // el pueblo entero, enfadado, detrás
   const L: Sitio[] = [];
   for (let j = 0; j < 9; j++) for (let i = 0; i < 7; i++) { const z = -1.5 - 1.15 * j, x = (i - 3 + (j % 2 ? 0.5 : 0)) * 1.02 + 0.3 * (hh(i, j) - 0.5); if (Math.abs(x) < 3.5) L.push({ x, z, y: 0, quien: (i * 5 + j * 7 + 3) % 24, k: 0.94 + 0.12 * hh(j, i), lejos: j / 12 }); }
@@ -380,7 +381,7 @@ export function pubtreen(M: Mundo) {
   pared(R, 'muropub', [x1, z0], [x1, 9], H, mu);
   // techo de tablas entre vigas de barco, con jarras colgadas
   lamina(R, 'cubiertar', [x0, x1], [z0, 9], 1, 1, (u, w) => [u, H + 0.02, w], { luz: 0.6, tinte: '#ffe6c0', brillo: '#a07040', pulido: 30 });
-  const vi = lam('vigaP', () => ({ color: '#7a4624' }));
+  const vi = lam('vigaP', () => ({ color: '#84502a', emissive: '#4a2810', emissiveIntensity: 0.6 }));
   for (let i = 0; i < 9; i++) caja(R, 0.24, 0.22, 9 - z0, vi, x0 + 0.72 + i * 1.32, H - 0.2, (9 + z0) / 2);
   // la chimenea encendida, la barra y dos banquetas
   ponerEscultura(R, 'chimeneap', -1.85, 0, z0 + 0.42, 0.92, 0, { luz: 0.55 });

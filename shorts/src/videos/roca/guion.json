@@ -2,33 +2,139 @@
  "titulo": "The Rock Nobody Could Knock Over",
  "personajes": [],
  "frases": [
-  {"texto": "This rock weighs eighty tons… and your grandma can move it with one hand!", "beat": "gancho"},
-  {"texto": "But nothing on Earth can knock it over!", "beat": "gancho"},
-  {"texto": "At least, that's what a famous old book said.", "beat": "gancho"},
-  {"texto": "Tourists came from everywhere to push it, and the villagers lived off them!", "beat": "lugar"},
-  {"texto": "Then a navy officer read that book… and took it personally.", "beat": "escalada"},
-  {"texto": "He grabbed his crew, some iron bars, and… one, two, heave!", "beat": "escalada", "pausa": 0.7},
-  {"texto": "Oops.", "beat": "momento", "pausa": 0.45},
-  {"texto": "The rock was down!", "beat": "momento"},
-  {"texto": "No rock, no tourists, no money!", "beat": "momento"},
-  {"texto": "The furious village wrote to the navy: he puts it back… or you fire him!", "beat": "giro"},
-  {"texto": "So how do you lift an eighty-ton rock?", "beat": "giro"},
-  {"texto": "With giant cranes, chains, and sixty men!", "beat": "escalada"},
-  {"texto": "Thousands of people came to watch him sweat!", "beat": "escalada"},
-  {"texto": "And… up it goes!", "beat": "desenlace", "pausa": 0.5},
-  {"texto": "Does it still rock? A little.", "beat": "desenlace"},
-  {"texto": "And just in case, they locked it up with a chain and a padlock!", "beat": "desenlace"},
-  {"texto": "His bill still hangs in the village pub!", "beat": "remate"},
-  {"texto": "And you can still visit the rock today.", "beat": "remate"},
-  {"texto": "Just… don't bring grandma!", "beat": "remate"}
+  {
+   "texto": "This rock weighs eighty tons… and your grandma can move it with one hand!",
+   "beat": "gancho"
+  },
+  {
+   "texto": "But nothing on Earth can knock it over!",
+   "beat": "gancho"
+  },
+  {
+   "texto": "At least, that's what a famous old book said.",
+   "beat": "gancho"
+  },
+  {
+   "texto": "Tourists came from everywhere to push it, and the villagers lived off them!",
+   "beat": "lugar"
+  },
+  {
+   "texto": "Then a navy officer read that book… and took it personally.",
+   "beat": "escalada"
+  },
+  {
+   "texto": "He grabbed his crew, some iron bars, and… one, two, heave!",
+   "beat": "escalada",
+   "pausa": 0.7
+  },
+  {
+   "texto": "Oops.",
+   "beat": "momento",
+   "pausa": 0.45
+  },
+  {
+   "texto": "The rock was down!",
+   "beat": "momento"
+  },
+  {
+   "texto": "No rock, no tourists, no money!",
+   "beat": "momento"
+  },
+  {
+   "texto": "The furious village wrote to the navy: he puts it back… or you fire him!",
+   "beat": "giro"
+  },
+  {
+   "texto": "So how do you lift an eighty-ton rock?",
+   "beat": "giro"
+  },
+  {
+   "texto": "With giant cranes, chains, and sixty men!",
+   "beat": "escalada"
+  },
+  {
+   "texto": "Thousands of people came to watch him sweat!",
+   "beat": "escalada"
+  },
+  {
+   "texto": "And… up it goes!",
+   "beat": "desenlace",
+   "pausa": 0.5
+  },
+  {
+   "texto": "Does it still rock? A little.",
+   "beat": "desenlace"
+  },
+  {
+   "texto": "And just in case, they locked it up with a chain and a padlock!",
+   "beat": "desenlace"
+  },
+  {
+   "texto": "His bill still hangs in the village pub!",
+   "beat": "remate"
+  },
+  {
+   "texto": "And you can still visit the rock today.",
+   "beat": "remate"
+  },
+  {
+   "texto": "Just… don't bring grandma!",
+   "beat": "remate"
+  }
  ],
  "fuentes": [
-  {"dato": "La Logan Rock de Treen (Cornualles): unas 80 toneladas de granito que se balancean con un empujón", "url": ["https://en.wikipedia.org/wiki/Logan_Rock", "https://www.atlasobscura.com/places/logan-rock-of-treen"]},
-  {"dato": "El libro de William Borlase (1754) decía que ninguna fuerza mecánica podía sacarla de su sitio", "url": ["https://en.wikipedia.org/wiki/Logan_Rock", "https://penwithlocalhistorygroup.co.uk/on-this-day/?id=116"]},
-  {"dato": "Abril de 1824: el teniente Hugh Goldsmith y marineros del HMS Nimble la sacaron de su sitio con barras; resbaló y quedó encajada", "url": ["https://penwithlocalhistorygroup.co.uk/on-this-day/?id=116", "https://sacred-texts.com/neu/eng/prwe/prwe066.htm"]},
-  {"dato": "El pueblo vivía de enseñarla y pidió al Almirantazgo que lo echara si no la reponía", "url": ["https://www.amusingplanet.com/2023/12/the-logan-rock-of-treen.html", "https://www.countrylife.co.uk"]},
-  {"dato": "Noviembre de 1824: repuesta con grúas, cabrestantes y más de sesenta hombres ante miles de personas", "url": ["https://en.wikipedia.org/wiki/Hugh_Colvill_Goldsmith", "https://cornishbirdblog.com/the-raising-of-logan-rock"]},
-  {"dato": "Después, cadena y candado; la cuenta de 130 £ 8 s 6 d está en el pub The Logan Rock de Treen", "url": ["https://www.atlasobscura.com/places/logan-rock-of-treen", "https://en.wikipedia.org/wiki/Logan_Rock"]},
-  {"dato": "Hoy se puede visitar y apenas se mueve", "url": ["https://www.atlasobscura.com/places/logan-rock-of-treen", "https://en.wikipedia.org/wiki/Logan_Rock"]}
- ]
+  {
+   "dato": "La Logan Rock de Treen (Cornualles): unas 80 toneladas de granito que se balancean con un empujón",
+   "url": [
+    "https://en.wikipedia.org/wiki/Logan_Rock",
+    "https://www.atlasobscura.com/places/logan-rock-of-treen"
+   ]
+  },
+  {
+   "dato": "El libro de William Borlase (1754) decía que ninguna fuerza mecánica podía sacarla de su sitio",
+   "url": [
+    "https://en.wikipedia.org/wiki/Logan_Rock",
+    "https://penwithlocalhistorygroup.co.uk/on-this-day/?id=116"
+   ]
+  },
+  {
+   "dato": "Abril de 1824: el teniente Hugh Goldsmith y marineros del HMS Nimble la sacaron de su sitio con barras; resbaló y quedó encajada",
+   "url": [
+    "https://penwithlocalhistorygroup.co.uk/on-this-day/?id=116",
+    "https://sacred-texts.com/neu/eng/prwe/prwe066.htm"
+   ]
+  },
+  {
+   "dato": "El pueblo vivía de enseñarla y pidió al Almirantazgo que lo echara si no la reponía",
+   "url": [
+    "https://www.amusingplanet.com/2023/12/the-logan-rock-of-treen.html",
+    "https://www.countrylife.co.uk"
+   ]
+  },
+  {
+   "dato": "Noviembre de 1824: repuesta con grúas, cabrestantes y más de sesenta hombres ante miles de personas",
+   "url": [
+    "https://en.wikipedia.org/wiki/Hugh_Colvill_Goldsmith",
+    "https://cornishbirdblog.com/the-raising-of-logan-rock"
+   ]
+  },
+  {
+   "dato": "Después, cadena y candado; la cuenta de 130 £ 8 s 6 d está en el pub The Logan Rock de Treen",
+   "url": [
+    "https://www.atlasobscura.com/places/logan-rock-of-treen",
+    "https://en.wikipedia.org/wiki/Logan_Rock"
+   ]
+  },
+  {
+   "dato": "Hoy se puede visitar y apenas se mueve",
+   "url": [
+    "https://www.atlasobscura.com/places/logan-rock-of-treen",
+    "https://en.wikipedia.org/wiki/Logan_Rock"
+   ]
+  }
+ ],
+ "voz": {
+  "proveedor": "vidIQ (voz Liam), una sola toma",
+  "texto": "[excited] This rock weighs EIGHTY tons… and your GRANDMA can move it with one hand! But NOTHING on Earth can knock it over! At least, that's what a famous old book said. Tourists came from everywhere to push it, and the villagers lived off them! [curious] Then a navy officer read that book… and took it personally. [excited] He grabbed his crew, some iron bars, and… one, two, HEAVE! [sighs] Oops. The rock was down! No rock, no tourists, no money! [excited] The FURIOUS village wrote to the navy: he puts it back… or you FIRE him! [curious] So how do you lift an eighty-ton rock? [excited] With GIANT cranes, chains, and sixty men! Thousands of people came to watch him sweat! And… up it goes! [curious] Does it still rock? A little. [excited] And just in case, they locked it up with a chain AND a padlock! His bill still hangs in the village pub! And you can still visit the rock today. [mischievously] Just… don't bring grandma!"
+ }
 }

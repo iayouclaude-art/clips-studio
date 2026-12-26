@@ -767,6 +767,7 @@ function turistas(M: Mundo, R: THREE.Object3D) {
   const P = new THREE.Group();
   P.position.set(PUESTO.x, suelo(PUESTO.x, PUESTO.z) - 0.02, PUESTO.z);
   P.rotation.y = PUESTO.yaw;
+  M.anim.push((t) => (P.visible = !(t * 30 >= E.s02 && t * 30 < E.s03)));  // la cámara del toro pasa justo por ahí
   R.add(P);
   ponerEscultura(P, 'puestor', 0, 0, 0, 1, 0, { luz: 0.5 });
   ponerEscultura(P, 'cofrer', CAJA[0], CAJA[1], CAJA[2], 0.92, 0.12, MADERA);

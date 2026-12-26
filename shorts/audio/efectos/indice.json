@@ -1055,5 +1055,113 @@
   "titulo": "Thud_metallic_1.wav",
   "segundos": 0.46,
   "web": "https://freesound.org/s/164220/"
+ },
+ "mar": {
+  "id": 77467,
+  "titulo": "Sea-waves medium 01-090714.wav",
+  "segundos": 25.1,
+  "web": "https://freesound.org/s/77467/"
+ },
+ "gaviotas": {
+  "id": 174886,
+  "titulo": "110713_01 seagulls (2).wav",
+  "segundos": 6.5,
+  "web": "https://freesound.org/s/174886/"
+ },
+ "gaviota_1": {
+  "id": 73497,
+  "titulo": "Gull.wav",
+  "segundos": 1.2,
+  "web": "https://freesound.org/s/73497/"
+ },
+ "gaviota_2": {
+  "id": 174905,
+  "titulo": "110728_01 (6) seagull.wav",
+  "segundos": 2.0,
+  "web": "https://freesound.org/s/174905/"
+ },
+ "gaviota_rie": {
+  "id": 166710,
+  "titulo": "seagull 2 fx.wav",
+  "segundos": 3.5,
+  "web": "https://freesound.org/s/166710/"
+ },
+ "roca_rueda": {
+  "id": 132929,
+  "titulo": "Explosion and Rubble/Debris",
+  "segundos": 3.5,
+  "web": "https://freesound.org/s/132929/"
+ },
+ "roca_choque": {
+  "id": 420356,
+  "titulo": "Crash.wav",
+  "segundos": 1.6,
+  "web": "https://freesound.org/s/420356/"
+ },
+ "canonazo": {
+  "id": 186930,
+  "titulo": "cannon_boom10.wav",
+  "segundos": 1.9,
+  "web": "https://freesound.org/s/186930/"
+ },
+ "mecha": {
+  "id": 237406,
+  "titulo": "Match Sizzle 03",
+  "segundos": 1.4,
+  "web": "https://freesound.org/s/237406/"
+ },
+ "madera_cruje": {
+  "id": 104095,
+  "titulo": "Wooden Door Squeaking Short 3.aif",
+  "segundos": 1.3,
+  "web": "https://freesound.org/s/104095/"
+ },
+ "cuerda_cruje": {
+  "id": 402464,
+  "titulo": "Door Open Close Heavy Wooden Medium Creak Seal Theatre",
+  "segundos": 1.8,
+  "web": "https://freesound.org/s/402464/"
+ },
+ "galope": {
+  "id": 350423,
+  "titulo": "Large Animal Running",
+  "segundos": 3.2,
+  "web": "https://freesound.org/s/350423/"
+ },
+ "bufido_1": {
+  "id": 233184,
+  "titulo": "Pig - Multiple Snorts 1 - 96kHz.wav",
+  "segundos": 0.36,
+  "web": "https://freesound.org/s/233184/"
+ },
+ "trinquete": {
+  "id": 319996,
+  "titulo": "Ratchet.wav",
+  "segundos": 1.42,
+  "web": "https://freesound.org/s/319996/"
+ },
+ "vapor": {
+  "id": 379368,
+  "titulo": "bus_air bleed.wav",
+  "segundos": 0.35,
+  "web": "https://freesound.org/s/379368/"
+ },
+ "barra_1": {
+  "id": 319529,
+  "titulo": "metal-hammer-hit-01.wav",
+  "segundos": 0.9,
+  "web": "https://freesound.org/s/319529/"
+ },
+ "barra_2": {
+  "id": 386129,
+  "titulo": "Anvil - Lokomo 125 kg - Hammer on 6mm steel 1 time",
+  "segundos": 0.8,
+  "web": "https://freesound.org/s/386129/"
+ },
+ "taberna": {
+  "id": 347537,
+  "titulo": "people talking at bar",
+  "segundos": 14.2,
+  "web": "https://freesound.org/s/347537/"
  }
 }

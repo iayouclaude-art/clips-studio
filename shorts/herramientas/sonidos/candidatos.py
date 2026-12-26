@@ -63,6 +63,20 @@ N={ # necesidad: (título/etiquetas, descripción, mín s, máx s)
  'mosca':(r'fly|mosquito|bee|buzz|insect',r'buzz|fly|mosquito|insect',.4,10),
  'risa_hombre':(r'laugh|chuckle|haha',r'\bman\b|\bmale\b|\bmen\b|\bguy\b',.5,9),
  'tela':(r'cloth|fabric|sheet|flag|tarp|cape|blanket|towel',r'cloth|fabric|flap|flutter|sheet|whoosh',.2,5),
+ # la roca (26-12-2026)
+ 'gaviotas':(r'gull|seagull',r'gull|call|cry|squawk|sea',2,26),
+ 'gaviota_rie':(r'gull|seagull',r'laugh|call|cry|squawk|single|sharp',.3,26),
+ 'mar_rocas':(r'wave|ocean|\bsea\b|surf|shore|coast|beach|swell',r'wave|surf|break|crash',5,30),
+ 'roca_rueda':(r'rubble|debris|rock|stone|brick|demoli|collapse|crash|landslide|explosion',r'rubble|debris|crash|collaps|rumbl|stone',.8,14),
+ 'canonazo':(r'cannon|explosion|explod|boom|blast|artillery|mortar',r'explos|boom|cannon|blast|deep',.6,10),
+ 'mecha':(r'fuse|sparkler|fizz|sizzl|firecracker|sparks|match|burn',r'hiss|sizzl|fuse|spark|crackl|fizz',.8,15),
+ 'cuerda_cruje':(r'rope|creak|wood|ship|boat|mast|rigging|strain|squeak',r'creak|groan|strain|stretch|rope',.3,12),
+ 'galope':(r'horse|gallop|hoof|hooves|cow|bull|stampede|running',r'gallop|hoof|hooves',1,15),
+ 'bufido':(r'snort|horse|bull|cow|pig|growl|grunt|breath',r'snort|exhal|grunt|huff|nostril',.15,4),
+ 'trinquete':(r'ratchet|winch|crank|gear|capstan|chain|lift',r'ratchet|click|clank|mechanic|chain',.5,25),
+ 'vapor':(r'steam|hiss|air|pressure|kettle|whistle',r'hiss|steam|air|pressur',.3,6),
+ 'barra_piedra':(r'crowbar|shovel|pick|chisel|metal|iron|hammer|clang|anvil',r'stone|rock|clang|concrete|metal',.12,4),
+ 'taberna':(r'\bpub\b|\bbar\b|tavern|crowd|party|restaurant|people|chatter',r'laugh|chatter|glass|pub|bar|convers',5,30),
 }
 L=[(l.rstrip('\n').split('\t')+['']*6)[:6] for l in open(D+'indice.tsv')]
 sel={}

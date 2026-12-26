@@ -20,10 +20,14 @@ T={'piedra_desliza':('a heavy stone slab sliding down, stone grinding on stone',
  'hojas':('someone moving through a leafy bush, leaves rustling',1.0),'sonarse':('a man blowing his nose loudly',.8),'llanto_hombre':('a man sobbing and crying',1.2),
  'pestillo':('opening the metal latches of a suitcase, click',.4),'bebe':('a baby giggling happily',1.2),'silla':('an office chair spinning and squeaking',.7),
  'campanilla':('magic sparkling chimes, a wind chime glissando',1.5),'buho':('an owl hooting at night',1.2),'ay':('a man yelling ouch in pain',.5),'mosca':('a mosquito buzzing close to the ear',.9),
- 'risa_hombre':('a man laughing out loud, ha ha ha',1.2),'tela':('a big sheet pulled off quickly, fabric flapping',.5)}
+ 'risa_hombre':('a man laughing out loud, ha ha ha',1.2),'tela':('a big sheet pulled off quickly, fabric flapping',.5),
+ 'gaviotas':('several seagulls calling at the seaside',3),'gaviota_rie':('one single seagull laughing loudly, ha ha ha',.9),'mar_rocas':('sea waves breaking on the rocks of a cliff',5),
+ 'roca_rueda':('a huge boulder crashing down a cliff, rocks and rubble falling',1.6),'canonazo':('a cannon firing, one deep loud boom',.9),'mecha':('a burning fuse hissing and sparkling',1.0),
+ 'cuerda_cruje':('thick ropes and wood creaking under a heavy load',1.0),'galope':('a bull running at a gallop, hooves on the ground',1.2),'bufido':('an angry bull snorting',.4),
+ 'trinquete':('an old winch turning, chain and ratchet clicking',1.2),'vapor':('a short puff of steam',.5),'barra_piedra':('an iron bar hitting a stone, metallic clang',.35),'taberna':('people talking and laughing in a pub',4)}
 MAL=['static noise','a digital glitch','a distorted recording','silence','electronic synthesizer sound','a person talking']
 tit={l.split('\t')[0]:l.split('\t')[3] for l in open('/home/user/sonidos_cc0/indice.tsv')}
-S=json.load(open(C+'lista_todo.json')); mal=E.texto(MAL)
+S=json.load(open(C+os.environ.get('LISTA','lista_todo.json'))); mal=E.texto(MAL)
 for k in sys.argv[1].split(','):
     d,w=T[k]; et=E.texto([d])[0]; Q=[]
     for i in S[k]:

@@ -44,6 +44,12 @@ const s13b = di('or') - 3;
 /** las barras entran en su palabra */
 const s07b = di('some') - 3;
 const pu = (p: V3): V3 => enPuesto(p);
+/** el toro salta la escalera: del cuadro BRINCO[0] (en la hierba) al BRINCO[1] (en la peña) */
+const BRINCO = [E.s02 + (G.toro - E.s02) * 0.3, E.s02 + (G.toro - E.s02) * 0.76] as const;
+const saltoToro = () => Array.from({ length: 9 }, (_, i) => {
+  const u = i / 8;
+  return { f: BRINCO[0] + (BRINCO[1] - BRINCO[0]) * u, x: -11.3 + 5.75 * u, z: 1.5 - 0.05 * u, alzado: suelo(-11.3, 1.5) * (1 - u) + Y * u + 1.25 * 4 * u * (1 - u), recto: true };
+});
 const nube = (f: number, pos: V3, vel: V3, tam: number, sem: number): Efecto => ({ tipo: 'nube', f, pos, vel, tam, sem });
 const casco = (f: number, pos: V3, vel: V3, tam: number, sem: number): Efecto => ({ tipo: 'cascote', f, pos, vel, tam, sem });
 
@@ -72,16 +78,17 @@ export const TOMAS: Toma[] = [
   // ------------------------------------------------------------------ S2 · nada la tira: el toro sube la escalera y se estampa
   toma('S02', E.s02, E.s03, 'treen', 0, 'But nothing on Earth can knock it over!', [
     act('toro', -13, 1.5, 'correr', 'angry', 1, {
-      ruta: [{ f: E.s02, x: -13.4, z: 1.5, alzado: suelo(-13.4, 1.5) }, { f: E.s02 + (G.toro - E.s02) * 0.36, x: ESCALERA.x, z: 1.5, alzado: 0.05, recto: true }, { f: E.s02 + (G.toro - E.s02) * 0.74, x: ESCALERA.x + 4, z: 1.45, alzado: Y, recto: true }, { f: G.toro, x: -3.75, z: 1.35, alzado: Y, recto: true }, { f: G.toro + 10, x: -5.0, z: 1.7, alzado: Y }],
+      // corre por la hierba y salta la escalera entera de un brinco (los pies siempre por encima de los peldaños)
+      ruta: [{ f: E.s02, x: -13.6, z: 1.5, alzado: suelo(-13.6, 1.5) }, ...saltoToro(), { f: G.toro, x: -3.75, z: 1.35, alzado: Y, recto: true }, { f: G.toro + 10, x: -4.62, z: 1.7, alzado: Y }],
       cambios: [{ f: G.toro, accion: 'caer', expr: 'dazed' }],
     }),
     act('abuela', -0.5, 1.62, 'sentado', 'smile', 0, { asiento: 0.42, ruta: llaves(E.s02, E.s03, (f) => { const p = enRoca(f, [-0.45, 3.12, 1.0]); return { f, x: p[0], z: 1.62, alzado: p[1] - 0.42, recto: true }; }), cambios: [{ f: G.toro + 1, expr: 'wow' }, { f: G.toro + 13, expr: 'grin' }] }),
   ], [
     c(E.s02, [-11.6, 1.7, 9.4], [-12.7, 1.6, 1.5], 50),
     c(E.s02 + (G.toro - E.s02) * 0.36, [-8.3, 2.0, 10.2], [-9.1, 2.1, 1.5], 50),
-    c(G.toro - 2, [-3.7, 3.8, 12.2], [-3.05, 4.7, 0.8], 52, S),
-    c(E.s03 - 1, [-3.6, 3.9, 13.0], [-2.95, 4.9, 0.8], 52),
-  ], { golpes: [G.toro], efectos: [{ tipo: 'golpe', f: G.toro, pos: [-2.75, Y + 1.15, 1.2] }, { tipo: 'estrellas', f: G.toro + 3, personaje: 'toro' }], beat: 'gancho' }),
+    c(G.toro - 2, [-3.5, 3.8, 12.2], [-3.05, 4.7, 0.8], 55, S),
+    c(E.s03 - 1, [-3.4, 3.9, 12.9], [-2.95, 4.85, 0.8], 56),
+  ], { golpes: [Math.round(BRINCO[1]) + 1, G.toro], efectos: [nube(Math.round(BRINCO[0]), [-11.4, 0.25, 1.9], [-2.4, 0.8, 0.5], 0.8, 21), nube(Math.round(BRINCO[1]), [-5.7, Y + 0.15, 2.1], [-1.8, 0.7, 0.8], 0.7, 22), { tipo: 'golpe', f: G.toro, pos: [-2.75, Y + 1.15, 1.2] }, { tipo: 'estrellas', f: G.toro + 3, personaje: 'toro' }], beat: 'gancho' }),
   // ------------------------------------------------------------------ S3 · lo dijo un libro viejo
   toma('S03', E.s03, E.s04, 'treen', 0, "At least, that's what a famous old book said.", [
     act('erudito', 0.15, 6.35, 'dedo', 'proud', 0, { desde: G.abre + 10, ruta: [{ f: G.abre + 10, x: 0.15, z: 6.35, alzado: -0.1 }, { f: G.abre + 18, x: 0.15, z: 6.35, alzado: 1.42 }, { f: E.s04, x: 0.15, z: 6.35, alzado: 1.4 }], cambios: [{ f: di('book'), expr: 'grin' }] }),
@@ -93,14 +100,14 @@ export const TOMAS: Toma[] = [
   ], { golpes: [G.libro], efectos: [nube(G.libro, [-1.4, 0.3, 7.4], [-2.6, 0.9, 0.6], 0.9, 1), nube(G.libro, [0.9, 0.3, 7.4], [2.6, 0.9, 0.6], 0.9, 2)], beat: 'gancho' }),
   // ------------------------------------------------------------------ S4 · la cola de turistas
   toma('S04', E.s04, E.s05, 'treen', 0, 'Tourists came from everywhere to push it,', [
-    act('t1', -3.25, -0.95, 'empujar', 'laugh', -1, { ...EN, manos: llaves(E.s04, E.s05, (f) => ({ f, l: enRoca(f, MAR_IZQ) })) }),
-    act('t2', -4.2, -0.4, 'celebrar', 'wow', -1, { ...EN }),
-    act('t3', -5.0, -0.9, 'saltar', 'laugh', -1, { ...EN }),
+    act('t1', -3.62, -0.95, 'empujar', 'laugh', -1, { ...EN, manos: llaves(E.s04, E.s05, (f) => ({ f, l: enRoca(f, MAR_IZQ) })) }),
+    act('t2', -4.55, -0.4, 'celebrar', 'wow', -1, { ...EN }),
+    act('t3', -4.45, 1.9, 'saltar', 'laugh', -1, { ...EN }),
   ], [
-    c(E.s04, [-2.2, 4.4, -6.4], [-3.3, 3.75, 1.5], 50),
-    c(E.s04 + 15, [-2.1, 4.6, -6.7], [-3.4, 3.7, 1.8], 50),
-    c(di('everywhere') + 6, [0.6, 8.8, -8.6], [-4.2, 2.6, 8], 54, L),
-    c(E.s05 - 1, [1.0, 9.6, -9.0], [-4.4, 2.6, 9], 54),
+    c(E.s04, [-2.35, 4.4, -6.4], [-3.62, 3.75, 1.5], 51),
+    c(E.s04 + 15, [-2.25, 4.6, -6.7], [-3.75, 3.7, 1.8], 51),
+    c(di('everywhere') + 6, [0.6, 8.8, -8.6], [-4.8, 2.6, 8], 55, L),
+    c(E.s05 - 1, [0.9, 9.6, -9.0], [-5.15, 2.6, 9], 55),
   ], { beat: 'escalada' }),
   // ------------------------------------------------------------------ S5 · el pueblo vive de ellos
   toma('S05', E.s05, E.s06, 'treen', 0, 'and the villagers lived off them!', [
@@ -132,12 +139,12 @@ export const TOMAS: Toma[] = [
   ], beat: 'giro' }),
   // ------------------------------------------------------------------ S7 · la tripulación y las barras
   toma('S07', E.s07, s07b, 'treen', 0, 'He grabbed his crew,', [
-    act('oficial', -4.3, 2.9, 'tirar_oreja', 'angry', 0, { ...EN, con: 'm1', conExpr: 'pained', ruta: [{ f: E.s07, x: -4.85, z: 3.05, alzado: Y }, { f: s07b, x: -4.05, z: 3.05, alzado: Y, recto: true }], conCambios: [{ f: di('crew') + 1, expr: 'agony' }], cambios: [{ f: di('crew') + 2, expr: 'evil' }] }),
-    act('m2', -5.72, 2.3, 'firmes', 'scared', 1, { ...EN }),
-    act('m3', -2.22, 2.6, 'firmes', 'nervous', -1, { ...EN }),
+    act('oficial', -4.3, 2.9, 'tirar_oreja', 'angry', 0, { ...EN, con: 'm1', conExpr: 'pained', ruta: [{ f: E.s07, x: -4.5, z: 3.05, alzado: Y }, { f: s07b, x: -4.12, z: 3.05, alzado: Y, recto: true }], conCambios: [{ f: di('crew') + 1, expr: 'agony' }], cambios: [{ f: di('crew') + 2, expr: 'evil' }] }),
+    act('m2', -5.46, 1.9, 'firmes', 'scared', 1, { ...EN }),
+    act('m3', -2.42, 2.0, 'firmes', 'nervous', -1, { ...EN }),
   ], [
-    c(E.s07, [-4.0, 3.85, 11.6], [-3.96, 3.8, 2.4], 51),
-    c(s07b - 1, [-3.95, 3.8, 11.0], [-3.94, 3.8, 2.4], 51),
+    c(E.s07, [-3.9, 3.8, 10.4], [-3.86, 3.85, 2.4], 51),
+    c(s07b - 1, [-3.86, 3.75, 9.5], [-3.84, 3.82, 2.4], 51),
   ], { beat: 'giro' }),
   toma('S07b', s07b, E.s08, 'treen', 0, 'some iron bars, and…', marineros(s07b, E.s08, 0), [
     c(s07b, [-9.9, 3.9, 5.6], [-3.5, 3.8, 0.2], 54),
@@ -194,10 +201,10 @@ export const TOMAS: Toma[] = [
   ], { beat: 'consecuencia' }),
   toma('S13', E.s13, s13b, 'almirantazgo', 0, 'he puts it back…', [
     act('almirante', MESA.x + 0.05, MESA.z - 0.72, 'dedo', 'furious', -1, { escala: 1.18, lleva: 'carta', cambios: [{ f: di('back') - 4, expr: 'shout' }] }),
-    act('oficial', -0.95, 0.75, 'encogerse', 'nervous', 0, { escala: 0.86, globo: 'sudor', globoF: E.s13 - 14, cambios: [{ f: di('back'), expr: 'scared' }] }),
+    act('oficial', -0.78, 0.75, 'encogerse', 'nervous', 0, { escala: 0.86, globo: 'sudor', globoF: E.s13 - 14, cambios: [{ f: di('back'), expr: 'scared' }] }),
   ], [
-    c(E.s13, [-0.75, 1.3, 5.6], [0.0, 1.85, -1.0], 50),
-    c(s13b - 1, [-0.6, 1.35, 4.8], [0.02, 1.8, -1.0], 50),
+    c(E.s13, [-0.75, 1.3, 5.8], [-0.12, 1.85, -1.0], 50),
+    c(s13b - 1, [-0.68, 1.35, 5.2], [-0.14, 1.8, -1.0], 50),
   ], { beat: 'consecuencia' }),
   toma('S13b', s13b, E.s14, 'barco', 1, 'or you fire him!', [
     act('oficial', CANON[0], CANON[1], 'quieto', 'scared', 0, { alzado: 0.92, globo: 'sudor', globoF: s13b - 12, ruta: [{ f: s13b, x: CANON[0], z: CANON[1], alzado: 0.92 }, { f: G.fuego, x: CANON[0], z: CANON[1], alzado: 0.92, recto: true }, { f: G.fuego + 12, x: CANON[0] - 0.9, z: -2.5, alzado: 17, recto: true }], hasta: G.fuego + 13, cambios: [{ f: di('or') + 5, expr: 'cry' }, { f: G.fuego, expr: 'shout', accion: 'celebrar' }] }),
