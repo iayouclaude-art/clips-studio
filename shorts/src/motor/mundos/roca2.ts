@@ -266,8 +266,16 @@ function cartaGigante(M: Mundo, R: THREE.Object3D, y: number, w: number, h: numb
       q -= txt.length;
     }
     if (n >= LETRAS) { g.strokeStyle = '#c81e1e'; g.lineCap = 'round'; g.lineWidth = 16; for (const k of [0, 1]) { g.beginPath(); g.moveTo(130, 772 + k * 34); g.quadraticCurveTo(W / 2, 752 + k * 34, W - 130, 776 + k * 34); g.stroke(); } }
-    // manchurrones de tinta
-    for (let i = 0; i < 9; i++) { g.fillStyle = 'rgba(34,48,110,0.85)'; g.beginPath(); g.arc(60 + hh(i, 11) * (W - 120), 60 + hh(i, 12) * (H - 120), 3 + 9 * hh(i, 13), 0, 7); g.fill(); }
+    // de la rabia, la pluma escupe dos borrones (con sus gotas; en los huecos, sin tocar las letras)
+    for (const [desde, bx, by, r, s] of [[9, 0.115, 0.15, 30, 5], [27, 0.885, 0.52, 36, 9]] as const) {
+      if (n < desde) continue;
+      g.fillStyle = '#24327a';
+      const P: P2[] = Array.from({ length: 14 }, (_, i) => { const w = (2 * PI * i) / 14, k = r * (i % 2 ? 0.72 : 1.05 + 0.75 * hh(i, s)); return [bx * W + Math.cos(w) * k, by * H + Math.sin(w) * k]; });
+      g.beginPath(); g.moveTo((P[13][0] + P[0][0]) / 2, (P[13][1] + P[0][1]) / 2);
+      P.forEach((p, i) => { const q = P[(i + 1) % 14]; g.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); });
+      g.fill();
+      for (let i = 0; i < 5; i++) { const w = 2 * PI * hh(i, s + 1), k = r * (1.7 + 0.8 * hh(i, s + 2)); g.beginPath(); g.ellipse(bx * W + Math.cos(w) * k, by * H + Math.sin(w) * k, r * (0.16 + 0.14 * hh(i, s + 3)), r * 0.11, w, 0, 7); g.fill(); }
+    }
     tx.needsUpdate = true;
     return [x, yy];
   };

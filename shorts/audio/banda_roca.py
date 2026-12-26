@@ -845,7 +845,7 @@ t = F(E['S20'])
 efecto('copas', t + .1, -13, .4)
 efecto('papel_abre', F(CUENTA) - .02, -7, 0, 0)
 for k in range(5):
-    efecto('papel_pasa', F(CUENTA) + .22 + .2 * k, -11 - k, (-.1, .1)[k % 2], -k)
+    efecto('papel_pasa', F(CUENTA) + .22 + .2 * k, -15 - k, (-.1, .1)[k % 2], -k)
 efecto('sorpresa_grupo', F(CUENTA) + .85, -15, 0, dura=.6, sale=.25)
 efecto('risa_hombre', F(di('pub')), -15, -.4, -2, dura=1.0, sale=.35)
 efecto('copas2' if 'copas2' in IFX else 'copas', F(di('pub')) + .2, -14, -.3, 1)
