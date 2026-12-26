@@ -671,3 +671,7 @@ Desde el 13-12-2026 el usuario sube los vídeos a @clumsycenturies. No se public
 - ElevenLabs hace pausas largas: `voz_elevenlabs.py` las comprime.
 - Vídeo 1 se veía «a tirones»: la cámara llegaba a 95–115 px/cuadro (barridos con teleobjetivo) y las sacudidas
   movían la imagen ~30 px. Arreglado en `camara.ts` (límite de 24 px/cuadro, sacudidas de ~4,5 px).
+- **El mar en blanco durante un cuadro** (la roca, 26-12-2026): un plano enorme hecho con solo dos triángulos (2600x1600 m) puede perder uno al
+  recortarlo desde un punto justo de la cámara, y el agua sale blanca un cuadro. Se repite igual cada vez que se dibuja ese cuadro. Los planos
+  gigantes van en trozos: `PlaneGeometry(2600, 1600, 20, 24)`. Lo encontró `parpadeo.py`; para buscarlo en todo el vídeo:
+  `herramientas/revision/mar_blanco.py`.
