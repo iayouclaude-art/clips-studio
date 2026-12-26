@@ -372,15 +372,16 @@ for f, ms, w in ((di('one', 1), (45, 57, 61), .6), (di('two'), (46, 58, 63), .75
     c.golpe('bombo', u, w * .7)
     c.pon('fagot_stac', u, ms[0], .16, w, capa='fagot')
 u0, u1 = F(di('two')) + .2, F(HEAVE)
-c.tremolo(F(di('one', 1)) + .18, u1 - .02, (45, 57, 60, 66), .15, 1.0)
-c.redoble(u0 - .1, u1 - .02, 45, .2, .95)
-c.acorde(u1, (33, 45, 52, 57, 61, 64, 69, 73, 76, 81), .34, .95, timbal=45, plato=.6)
-bajo(c, u1, 33, .34, .95)
+c.tremolo(F(di('one', 1)) + .18, u1 - .06, (45, 57, 60, 66), .15, 1.0)
+c.redoble(u0 - .1, u1 - .06, 45, .2, .95)
+c.acorde(u1 + .1, (33, 45, 52, 57, 61, 64, 69, 73, 76, 81), .26, .95, timbal=45, plato=.35)
+bajo(c, u1 + .1, 33, .26, .95)  # (con la vocal, para que la «h» se oiga)
 # …se va, se va, se va: todo el mundo resbala hacia abajo
 u2 = F(CAIDA[1])
-baja = list(range(81, 81 - 26, -1))
+baja = list(range(81, 81 - 26, -2))
+u3 = F(fin('heave')) + .01  # (cuando acaba la palabra)
 for k, m in enumerate(baja):
-    u = u1 + .3 + (u2 - u1 - .32) * (k / len(baja)) ** .8
+    u = u3 + (u2 - u3 - .02) * (k / len(baja)) ** .8
     c.pon('violines_spic' if m >= 56 else 'violas_spic', u, m, .05, .5 + .4 * k / len(baja), .9, 'violines' if m >= 56 else 'violas', suelta=.04)
     if m - 12 >= 48:
         c.pon('violas_spic', u, m - 12, .05, .5 + .4 * k / len(baja), .8, 'violas', suelta=.04)
@@ -533,7 +534,7 @@ c.lista(1.5)
 
 # ---- S · «And… up it goes!»: sube, sube, sube… y encaja
 t, u1, z = F(E['S17']), F(SUBE[1]), F(E['S18a'])
-c = Pieza('S arriba', t, z, cola=1.1, antes=.05)
+c = Pieza('S arriba', t, z, cola=.7, antes=.05)
 c.tremolo(t, u1 - .02, (45, 57, 61, 64, 69, 73), .2, 1.0)
 c.redoble(t, u1 - .02, 45, .06, .95)
 esc = (57, 59, 61, 62, 64, 66, 67, 69, 71, 73, 74, 76, 78, 79, 81, 83, 85)
@@ -546,10 +547,10 @@ for k, m in enumerate(esc):
     if k % 4 == 0:
         c.golpe('bombo', u, w * .7)
         bajo(c, u, 33 + k // 4, .12, w * .8)
-c.acorde(u1, (38, 50, 57, 62, 66, 69, 74, 78, 81, 86), .55, .97, timbal=38, plato=.7)
+c.acorde(u1, (38, 50, 57, 62, 66, 69, 74, 78, 81, 86), .36, .97, timbal=38, plato=.45)
 bajo(c, u1, 38, .5, .95)
 chispas(c, u1 + .1, (86, 90, 93, 98), .06, .55)
-c.aj.update(platos=-3)
+c.aj.update(platos=-6)
 c.lista(2.0)
 
 # ---- T · «Does it still rock? A little.»: nadie respira. Tic, tac… y sí: un poquito
@@ -684,7 +685,7 @@ efecto('galope', ini + .03, -7, -.15, -1, desde=1.2, dura=max(.2, salta - ini), 
 efecto('silbido_aire', salta - .02, -12, 0, -6, graves=110)
 efecto('cuerpo_cae', cae, -8, .1, -6)
 efecto('galope', cae + .02, -7, .1, 0, desde=1.9, dura=max(.15, toro - cae - .02), sale=.05)
-efecto('choque_cuerpos', toro - .01, -3, .1, -4)
+efecto('choque_cuerpos', toro - .01, -5.5, .1, -4)
 efecto('piedra_1', toro, -4, .1, -7)
 efecto('golpe_metal', toro + .01, -12, .1, 3, dura=.5, sale=.3)
 cruje(TORO + 5, -11, .2)
@@ -740,18 +741,18 @@ for k, f in enumerate((di('one', 1), di('two'))):
     cruje(f, -10 + k, 0, -8 + k, .5)
     efecto('esfuerzo_hombre', F(f) + .02, -12, (-.3, .3)[k], (-3, 2)[k])
     efecto('piedra_2', F(f) + .3, -11, 0, -6, dura=.5, sale=.25)
-efecto('esfuerzo_hombre', F(HEAVE) - .03, -7, -.2, -2)
-efecto('esfuerzo_hombre', F(HEAVE), -9, .3, 3)
-efecto('piedra_3', F(HEAVE) + .03, -5, 0, -8, sale=.4)
-efecto('roca_rueda', F(HEAVE) + .1, -9, .1, -3, desde=.1, dura=max(.4, F(CAIDA[1] - HEAVE)), sale=.2)
-efecto('gritos_grupo', F(HEAVE) + .25, -14, -.2, dura=.6, sale=.2)
+# (el grito es de la voz: los demás empujan por debajo y la roca echa a rodar cuando acaba la palabra)
+efecto('esfuerzo_hombre', F(fin('heave')) - .02, -8, .3, 1)
+efecto('piedra_3', F(HEAVE) + .13, -9, 0, -8, dura=.35, sale=.2)
+efecto('roca_rueda', F(fin('heave')) - .02, -8, .1, -3, desde=.1, dura=max(.35, F(CAIDA[1] - fin('heave')) + .1), sale=.15)
+efecto('gritos_grupo', F(fin('heave')) + .02, -13, -.2, dura=.6, sale=.2)
 efecto('piedra_1', F(CAIDA[0]), -5, .2, -7)
 efecto('roca_choque', F(CAIDA[1]) - .01, -1, .2, -4)
 efecto('canonazo', F(CAIDA[1]), -4, .2, -7, dura=1.4, sale=.8, agudos=1500)
 efecto('roca_rueda', F(CAIDA[1]) + .12, -8, .25, 0, desde=.7, dura=1.7, sale=1.0)
 efecto('piedra_2', F(CAIDA[2]), -7, .25, -4)
 efecto('piedra_3', F(CAIDA[2]) + .35, -14, .4, 3)
-gaviota(F(fin('oops')) + .16, 'rie', -11, -.3, 0, 1.3)
+gaviota(F(fin('oops')) + .16, 'rie', -14, -.3, 0, .9)
 # en el suelo: el polvo se posa; sin roca, sin turistas, sin dinero
 efecto('oh_hombre', F(di('down')), -14, .2, -2)
 efecto('viento_ausente', F(E['S11a']), -18, 0) if 'viento_ausente' in IFX else None
@@ -823,7 +824,7 @@ efecto('oooh_publico', F(SUBE[0]), -17, 0, dura=max(.5, b - F(SUBE[0]) - .05), s
 efecto('piedra_1', b - .005, -1, 0, -8)
 efecto('canonazo', b, -6, 0, -8, dura=1.0, sale=.6, agudos=1100)
 efecto('cuerpo_cae', b + .01, -5, 0, -8)
-efecto('estadio_viva', b + .12, -12, 0, desde=.3, dura=1.0, sale=.6)
+efecto('estadio_viva', b + .02, -11, 0, desde=.3, dura=.5, sale=.36)  # un «¡bieeen!» corto: la pregunta lo corta
 # ¿se mueve?: silencio, un crujido chiquitín
 gaviota(F(di('still')) + .1, 1, -20, .4, 2)
 cruje(di('a', 2), -8, 0, -2, .5)
@@ -843,9 +844,9 @@ efecto('mazo_1', F(CANDADO) - .09, -13, 0, -2, dura=.4, sale=.25, agudos=1500)
 # el pub: la cuenta cae rodando hasta el suelo
 t = F(E['S20'])
 efecto('copas', t + .1, -13, .4)
-efecto('papel_abre', F(CUENTA) - .02, -7, 0, 0)
-for k in range(5):
-    efecto('papel_pasa', F(CUENTA) + .22 + .2 * k, -15 - k, (-.1, .1)[k % 2], -k)
+efecto('papel_abre', F(CUENTA) - .02, -7, 0, 0, dura=.6, sale=.3)
+for k, u in enumerate((.22, .40, .86, 1.04, 1.22)):  # con un hueco para «in the»
+    efecto('papel_pasa', F(CUENTA) + u, -14 - k, (-.1, .1)[k % 2], -k, dura=.2, sale=.1)
 efecto('sorpresa_grupo', F(CUENTA) + .85, -15, 0, dura=.6, sale=.25)
 efecto('risa_hombre', F(di('pub')), -15, -.4, -2, dura=1.0, sale=.35)
 efecto('copas2' if 'copas2' in IFX else 'copas', F(di('pub')) + .2, -14, -.3, 1)
