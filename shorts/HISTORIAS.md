@@ -213,6 +213,9 @@ comparación de casa: cuando arranca el tren de al lado y crees que se mueve el 
 «se desmayaban» no está confirmado. Fuentes: en.wikipedia.org/wiki/Haunted_swing, zenodo.org/records/1894881 (el artículo de Wood),
 patents.google.com/patent/US508227, Hopkins, «Magic: Stage Illusions and Scientific Diversions» (1897). En YouTube no hay ningún Short
 de la ilusión (65 mirados: fantasmas y columpios de 360°).
+Comprobado otra vez el 26-12-2026: la patente US508227 es del 7-11-1893, de Amariah Lake, vecino de Pleasantville (Nueva Jersey); hay otra
+de 1894 (US523357). En el artículo de Wood el columpio está casi quieto, es la sala la que gira, los muebles van sujetos al suelo y la gente
+notaba mareo y náuseas aunque supiera el truco. Estuvo en el paseo de Atlantic City y en la feria de invierno de San Francisco (1894).
 
 **Nº 32, datos buscados el 22-12-2026 (volver a comprobar antes del guion).** Tras asaltar tres restaurantes de Sídney en
 las fiestas, McDonald's Australia compró un sistema de la empresa británica SelectaDNA para poner encima de la puerta: con
