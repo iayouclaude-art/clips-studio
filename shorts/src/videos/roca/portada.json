@@ -1,76 +1,83 @@
 {
- "texto": "80 tons?!",
- "y": 1500,
- "tam": 182,
- "f": 94,
+ "texto": "one hand?!",
+ "y": 1560,
+ "tam": 160,
+ "f": 69,
  "toma": {
-  "a": 80,
-  "b": 109,
+  "a": 51,
+  "b": 81,
   "lugar": "treen",
-  "variante": 0,
+  "variante": 8,
   "hora": "dia",
   "camara": {
    "pos": [
-    5.0,
-    3.1,
-    5.2
+    0.4,
+    1.7,
+    10.7
    ],
    "look": [
-    1.3,
-    3.55,
-    0.2
+    -0.05,
+    2.8,
+    0
    ],
    "fov": 62,
    "giro": -3
   },
   "dof": {
-   "cInf": 8
+   "cInf": 2.2
   },
-  "efectos": [],
+  "efectos": [
+   {
+    "tipo": "polvo",
+    "f": 62,
+    "pos": [
+     1.9,
+     2.75,
+     2.3
+    ],
+    "tam": 1.5,
+    "sem": 3
+   },
+   {
+    "tipo": "polvo",
+    "f": 64,
+    "pos": [
+     -2.9,
+     2.7,
+     2.4
+    ],
+    "tam": 1.6,
+    "sem": 6
+   }
+  ],
   "actores": [
    {
     "personaje": "abuela",
-    "x": 3.06,
-    "z": 1.18,
+    "x": 0.8,
+    "z": 8.6,
     "accion": "empujar",
     "expr": "grin",
     "mira": -1,
-    "alzado": 2.58,
+    "alzado": 0.02,
     "manos": [
      {
-      "f": 92,
+      "f": 51,
       "l": [
-       2.47,
-       3.443,
-       1.147
-      ]
-     },
-     {
-      "f": 94,
-      "l": [
-       2.472,
-       3.436,
-       1.147
-      ]
-     },
-     {
-      "f": 96,
-      "l": [
-       2.47,
-       3.443,
-       1.147
+       0.53,
+       1.985,
+       8.6
       ]
      }
     ]
    },
    {
     "personaje": "forzudo",
-    "x": 2.05,
-    "z": 2.35,
+    "x": -0.07,
+    "z": 8.62,
     "accion": "asustarse",
     "expr": "shock",
     "mira": 1,
-    "alzado": 2.58
+    "alzado": 0.09
    }
   ]
  }

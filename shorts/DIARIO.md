@@ -149,8 +149,24 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
      (atempo a 1.2 es otra cosa que rubberband a 1.3, que fue lo que sonó robótico; si el usuario dice que suena
      acelerada, volver a 1.15.)
   4. Si el vídeo ya estaba planificado con otra voz: plan, `$V herramientas/remap_zooms.py <palabras viejas> <retoques viejos> src/videos/<id>` (con los retoques viejos puestos), y plan otra vez.
-- Si no hay créditos de nada: `KOKORO_DIR=/opt/voz $V herramientas/voz.py src/videos/<id> am_eric 1.2` (gratis,
-  pero sin emoción).
+- **Sin créditos: voz gratis con emoción (26-12-2026, vídeo de la roca).** `herramientas/voz_libre/` narra en este ordenador con
+  Chatterbox Turbo (Resemble AI, licencia MIT: no hay que poner créditos en la descripción y se puede monetizar). Medida con las mismas
+  herramientas que Liam: igual de aguda (≈170 Hz) y con las mismas subidas y bajadas, y más natural (4,3 sobre 5); un pelín menos enérgica.
+  Pasos (`$L=/home/user/voz_libre/venv/bin/python`, `$O=/home/user/oidos/venv/bin/python`):
+  0. Si no está instalada: `bash herramientas/voz_libre/instala.sh` (baja el modelo, 3,3 GB).
+  1. En `guion.json`, `voz.bloques`: de 3 a 5 párrafos de 10–15 s con etiquetas (`[surprised]`, `[happy]`, `[angry]`, `[gasp]`, `[sigh]`,
+     `[chuckle]`…). Sin las etiquetas, el texto tiene que ser el de `frases`, en orden. Párrafos largos: suena mucho más viva que frase a frase.
+  2. `$L herramientas/voz_libre/narra.py src/videos/<id> out/<id>/libre 6 0.9` (6 tomas de cada párrafo; se puede parar y seguir).
+  3. `$O herramientas/voz_libre/elige.py out/<id>/libre` (las dicta y las ordena: palabras bien dichas, naturalidad y energía).
+  4. `$L herramientas/voz_libre/monta.py out/<id>/libre src/videos/<id>/voz_libre.flac [párrafo=toma …]`.
+  5. `$V herramientas/partir_voz.py src/videos/<id>/voz_libre.flac src/videos/<id> out/<id>/vlibre`, luego
+     `$V herramientas/voz_libre/limpia.py src/videos/<id>/voz_libre.flac out/<id>/vlibre/tiempos.json out/<id>/libre/quitado` (quita risas y toses
+     sueltas entre palabras, que el dictado no ve) y otra vez `partir_voz.py`.
+  6. `LINEAS=out/<id>/vlibre ESTIRADOR=atempo FUNDIDO=25 PAUSAS=0.5 TEMPO=1.08 $V herramientas/voz_elevenlabs.py src/videos/<id> libre 1.0`,
+     `$V herramientas/pausas.py src/videos/<id>` y, si el final pide una carcajada, `$V herramientas/voz_libre/risa.py src/videos/<id> <risa.wav> .28 -2 1.08`.
+  Ojo: una sola prueba de voz a la vez (dos a la vez van a la mitad); `[happy]` a mitad de párrafo suele soltar un «hahaha»; con «And…» delante a
+  veces repite la frase anterior (lo caza el dictado). El usuario decide si prefiere Liam: 14 créditos de vidIQ con su sí.
+- Último recurso (sin emoción): `KOKORO_DIR=/opt/voz $V herramientas/voz.py src/videos/<id> am_eric 1.2`.
 - Meta: 3.2–3.8 palabras/s y que ningún silencio pase de 0.35 s.
 - **Voz de una sola toma (21-12-2026, la que más se parece a la referencia: 3.7 palabras/s y sin pausas).** En vez de
   `scriptLines`, todo el guion seguido en `script` (la entonación pasa de una frase a otra), con etiquetas moderadas.

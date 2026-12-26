@@ -744,9 +744,9 @@ export function treen(M: Mundo, v: number) {
   M.anim.push((t) => {
     const [x, y, z, r] = poseRoca(t * 30);
     roca.position.set(x, y, z);
-    roca.rotation.z = r;
+    roca.rotation.z = v === 8 ? 0.25 : r; // (8 = la foto de la portada: la roca, bien ladeada)
   });
-  if (v === 0) turistas(M, R);
+  if (v === 0 || v === 8) turistas(M, R);
   else if (v === 1) maniobra(M, R, roca);
   else hoy(R);
 }

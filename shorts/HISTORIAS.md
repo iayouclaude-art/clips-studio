@@ -90,6 +90,13 @@ Cada día se hace la primera historia **pendiente**.
    atrapa, moja y suena, castillo con el puente y las banderas, la silla por dentro en rayos X, gruta de Austria con la copa gigante y sala del
    museo con los retratos. Personajes nuevos: el rey, el invitado, la corte con pelucas y vestidos, el archiduque y la turista
    (`src/motor/skill/corte.ts`). Primera banda sonora con un minueto propio de cabo a rabo.
+17. The Rock Nobody Could Knock Over (Cornualles, la Logan Rock de Treen, 1824). Carpeta `src/videos/roca/`. Hecho el 26-12-2026
+   (`entregas/roca/`), para subir el domingo 27-12 a las 18:00. **Primer vídeo con la voz gratis** (Chatterbox Turbo en este ordenador, 0 créditos:
+   los de vidIQ se renuevan el 7 de enero y su conexión fallaba). 34 planos en 46 s con las tomas escritas a mano. Lugares nuevos esculpidos
+   (`src/motor/mundos/roca.ts`, `roca2.ts`, `herramientas/figuras_roca.py`): el acantilado con la roca que se balancea, se cae y vuelve a subir, el
+   puesto «MOVE THE ROCK!», el barco con su cañón, la calle del pueblo con la carta gigante, el despacho del almirante, las grúas al atardecer
+   con miles de mirones y el pub con la cuenta que no se acaba. Personajes nuevos: la abuela, el forzudo, el oficial, la vendedora y el guarda de
+   hoy. Animal nuevo: el toro que da la voltereta.
 
 Rechazadas por el usuario (no se hacen): The Great Emu War (Australia, 1932); Why Casino Dice Are See-Through (19-12-2026,
 pidió otro tema «más interesante»).
@@ -120,9 +127,9 @@ Reglas que salen de ahí (sus temas no se copian; ver la lista de abajo):
 | # | Historia | Gancho (idea) | Lugares |
 |---|---|---|---|
 | 33 | ~~The King's Chair Nobody Could Escape~~ (hecha, nº 16) | — | — |
-| 34 | **The Rock Nobody Could Knock Over** (Cornualles, 1824) — **la primera de la cola** (datos, guion y plan de escenas listos) | Push this eighty-ton rock with one hand, and it rocks! But nobody can ever knock it over… (Datos en «Nº 34», más abajo) | acantilado de granito con el mar, pueblo y pub |
-| 35 | **The Swing That Never Moves** (Atlantic City y San Francisco, 1894) — tercera | This swing flips you upside down… and it never moves! (Datos en «Nº 35», más abajo) | sala de casa que da la vuelta entera, feria |
-| 32 | **Why This McDonald's Sprays Robbers** (Sídney, 2012) — cuarta (buscada el 22-12-2026) | Rob this McDonald's and you walk out clean… until the police turn off the lights. (Datos y fuentes en «Nº 32», más abajo) | hamburguesería, calle, comisaría a oscuras |
+| 34 | ~~The Rock Nobody Could Knock Over~~ (hecha, nº 17) | — | — |
+| 35 | **The Swing That Never Moves** (Atlantic City y San Francisco, 1894) — **la primera de la cola** | This swing flips you upside down… and it never moves! (Datos en «Nº 35», más abajo) | sala de casa que da la vuelta entera, feria |
+| 32 | **Why This McDonald's Sprays Robbers** (Sídney, 2012) — segunda (buscada el 22-12-2026) | Rob this McDonald's and you walk out clean… until the police turn off the lights. (Datos y fuentes en «Nº 32», más abajo) | hamburguesería, calle, comisaría a oscuras |
 | 21 | ~~Why Coins Have Ridges~~ (hecho, nº 6) | — | — |
 | 22 | ~~The Fake Town That Became Real~~ (hecho, nº 7) | — | — |
 | 31 | ~~The Theft That Made the Mona Lisa Famous~~ (hecho, nº 8) | — | — |
