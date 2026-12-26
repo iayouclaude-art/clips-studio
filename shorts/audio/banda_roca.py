@@ -812,13 +812,13 @@ efecto('suspiro_hombre', F(fin('sweat')) - .08, -13, 0, 1, dura=.35, sale=.12)
 a, b = F(E['S17']), F(SUBE[1])
 u, k = a + .05, 0
 while u < b - .5:
-    efecto('trinquete', u, -9 - R_(0, .8), (-.4, .4)[k % 2], -5 + 1.1 * k, dura=.36, sale=.06)
+    efecto('trinquete', u, -12 - R_(0, .8), (-.4, .4)[k % 2], -5 + 1.1 * k, dura=.36, sale=.06)
     efecto('cadena_golpe', u + .12, -14, (.3, -.3)[k % 2], -6 + k)
     u += .33
     k += 1
 efecto('cuerda_cruje', a + .1, -9, 0, -5, dura=max(.6, b - a - .3), sale=.3)
 efecto('madera_cruje', F(SUBE[0]), -10, -.3, -8, sale=.3)
-efecto('oooh_publico', F(SUBE[0]), -13, 0, dura=max(.5, b - F(SUBE[0]) - .05), sale=.2)
+efecto('oooh_publico', F(SUBE[0]), -17, 0, dura=max(.5, b - F(SUBE[0]) - .05), sale=.2)
 efecto('piedra_1', b - .005, -1, 0, -8)
 efecto('canonazo', b, -6, 0, -8, dura=1.0, sale=.6, agudos=1100)
 efecto('cuerpo_cae', b + .01, -5, 0, -8)
@@ -835,9 +835,10 @@ efecto('silbido_suave', t + .02, -17, -.2)
 efecto('cadenas', F(di('locked')) - .05, -9, .1, -3, dura=1.4, sale=.5)
 efecto('cadena_cae', F(di('chain')) - .02, -5, 0, -1)
 efecto('cadena_golpe', F(di('chain')) + .28, -8, -.2, 0)
-efecto('candado', F(CANDADO) - .02, -1, 0, -4)
-efecto('hierro_1', F(CANDADO), -6, 0, 0, dura=.5, sale=.25)
-efecto('mazo_1', F(CANDADO), -9, 0, -2, dura=.5, sale=.25)
+# el candado se cierra justo antes de su palabra: así se oyen los dos
+efecto('candado', F(CANDADO) - .11, -4, 0, -4)
+efecto('hierro_1', F(CANDADO) - .09, -10, 0, 0, dura=.4, sale=.25)
+efecto('mazo_1', F(CANDADO) - .09, -13, 0, -2, dura=.4, sale=.25, agudos=1500)
 # el pub: la cuenta cae rodando hasta el suelo
 t = F(E['S20'])
 efecto('copas', t + .1, -13, .4)

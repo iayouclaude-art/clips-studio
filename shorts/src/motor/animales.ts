@@ -553,7 +553,8 @@ export function poseToro(accion: Accion, _expr: string, fl: number, fps: number,
       const k = accion === 'tumbado' ? 1 : smooth((fl - 5) / 11);
       p.aplasta = accion === 'caer' ? q(Math.max(0, fl < 3 ? fl / 3 : 1 - (fl - 3) / 6), 1 / 20) : 0;
       p.vuelta = q(k, 1 / 60);
-      p.lift = accion === 'caer' && fl > 4 ? q(0.42 * Math.sin(Math.min(1, (fl - 4) / 14) * Math.PI), 0.005) : 0;
+      p.cab = q(48 * k, 0.5); // boca arriba, la cabeza se dobla hacia el pecho: los cuernos quedan tumbados y no se clavan en el suelo
+      p.lift = accion === 'caer' && fl > 4 ? q(0.1 * Math.sin(Math.min(1, (fl - 4) / 14) * Math.PI), 0.005) : 0;
       p.ojos = accion === 'caer' && fl < 5 ? 'susto' : 'x';
       p.rabo = k >= 1 ? q(10 * Math.sin(t * 4), 1) : 0;
       p.tiembla = k >= 1 ? q(6 * Math.sin(t * 30) * Math.max(0, 1 - (fl - 16) / 22), 0.5) : 0;
@@ -595,7 +596,8 @@ export function toroLado(pen: Pen, c: ColoresToro, s: PoseToro, light: number) {
   g.translate(300, 975);
   const B: P2 = [-34, -232];
   if (s.vuelta > 0) {
-    g.translate(B[0], B[1] + 96 * s.vuelta);
+    // en mitad de la vuelta el cuarto trasero baja más que las pezuñas: el dibujo se levanta para que quepa entero en su lienzo
+    g.translate(B[0], B[1] + 78 * s.vuelta - 262 * Math.sin(Math.PI * s.vuelta));
     g.rotate(-Math.PI * s.vuelta);
     g.translate(-B[0], -B[1]);
   }
