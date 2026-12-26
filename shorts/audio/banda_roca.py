@@ -476,9 +476,10 @@ c.acorde(u1, (26 + 12, 38, 45, 50, 57, 62, 66, 69, 74, 81), .4, .98, timbal=38, 
 bajo(c, u1, 38, .5, .98)
 c.golpe('bombo', u1 + .01, .95)
 subs = (74, 78, 81, 86, 90, 93, 98)  # el oficial, volando, se hace pequeño en el cielo
-for k, m in enumerate(subs):
-    madera(c, 'flautin', u1 + .1 + k * .05, m, .05, .6 - .05 * k)
-c.pon('glock', u1 + .1 + len(subs) * .05 + .03, 98, .8, .4)
+for k, m in enumerate(subs):  # flauta ligada (en picado corto sonaba a videojuego)
+    c.toca('flauta', 73, u1 + .1 + k * .06, m, .13, .5 - .045 * k)
+    c.toca('violines', 48, u1 + .1 + k * .06, m - 12, .12, .3 - .03 * k)
+c.pon('glock', u1 + .1 + len(subs) * .06 + .03, 98, .8, .34)
 c.aj.update(platos=-2)
 c.lista(1.5)
 

@@ -16,7 +16,7 @@ NUM = {'thirtytwo': 'thirty two', 'thirtyone': 'thirty one', 'seventyfive': 'sev
 EXTRA = {'mapmakers': 'M AE P M EY K ER Z', 'agloe': 'AE G L OW', 'unluckily': 'AH N L AH K AH L IY',
          'kempelen': 'K EH M P AH L AH N', "magician's": 'M AH JH IH SH AH N Z',
          'hiroo': 'HH IH R OW', 'onoda': 'OW N OW D AH', 'jun': 'JH UH N',
-         "wrestler's": 'R EH S L ER Z', 'farts': 'F AA R T S'}
+         "wrestler's": 'R EH S L ER Z', 'farts': 'F AA R T S', 'eightyton': 'EY T IY T AH N'}
 _m = get_model_path('en-us')
 _dic = set(l.split()[0] for l in open(os.path.join(_m, 'cmudict-en-us.dict')))
 
