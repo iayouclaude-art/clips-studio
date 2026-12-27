@@ -8,8 +8,8 @@ import { ctex } from '../skill/paint';
 import { INK } from '../skill/toon';
 import { NEON, pintaBillete, type CaraBillete } from '../skill/atraco';
 import { crearPersonaje, type Rasgos } from '../reparto';
-import { E, G as GOLPE, di, fin } from '../../videos/billete/tiempos';
-import { imagenDe, lamina, ponerEscultura, recorte, type OpcEscultura } from '../esculturas';
+import { ALTO_B, ANCHO_B as ANCHO, CLIP, E, G as GOLPE, billeteEn, di, enBajo, entre, type Bill } from '../../videos/billete/tiempos';
+import { lamina, ponerEscultura, recorte, type OpcEscultura } from '../esculturas';
 import type { Mundo } from './base';
 import { caja, col, glow, halo, hh, lam, mesh } from './kit';
 import { barra, cil, letrero, plano, rebote, suave, uno } from './londres';
@@ -25,32 +25,10 @@ const ACE: OpcEscultura = { luz: 0.55, brillo: '#c8d0e0', pulido: 46 };
 const LACA: OpcEscultura = { luz: 0.58, brillo: '#ffd8c0', pulido: 34 };
 const RICO: OpcEscultura = { luz: 0.62, propia: 0.06, brillo: '#ffe8c0', pulido: 26 };
 
-/** valores entre llaves: suave (o recto con `recto`), y quieto fuera de ellas */
-export const entre = (K: number[][], f: number, recto = false): number[] => {
-  if (f <= K[0][0]) return K[0].slice(1);
-  for (let i = 1; i < K.length; i++) if (f <= K[i][0]) { const u = (f - K[i - 1][0]) / Math.max(1e-6, K[i][0] - K[i - 1][0]), q = recto ? u : suave(u); return K[i].slice(1).map((v, j) => K[i - 1][j + 1] + (v - K[i - 1][j + 1]) * q); }
-  return K[K.length - 1].slice(1);
-};
-
 // ================================================================================================ el billete con cara y brazos
-const BW = 640, BH = 340, MX = 250, MY = 200, ANCHO = 0.44;
-/** alto del billete (m), a tamaño 1 */
-export const ALTO_B = (ANCHO * BH) / BW;
-export interface Bill {
-  p: P3;
-  /** giro en el plano (z), y de lado y hacia arriba (rad) */
-  giro?: number; yaw?: number; pitch?: number;
-  k?: number; sx?: number; sy?: number;
-  cara: CaraBillete;
-  mira?: [number, number];
-  boca?: number;
-  /** brazo que señala: −1 hacia la izquierda de la tarjeta, 1 hacia la derecha; 0, los dos en jarras; null, sin brazos */
-  brazo?: number | null;
-  /** se ve la luz a través (al trasluz de la lámpara) */
-  luz?: number;
-}
-const LIENZO = (cara: CaraBillete, mx: number, my: number, boca: number, brazo: number | null, luz: number) =>
-  ctex(`billete19|${cara}|${mx}|${my}|${boca}|${brazo}|${luz}`, BW + 2 * MX, BH + 2 * MY, (g) => {
+const BW = 640, BH = 340, MX = 250, MY = 200;
+const LIENZO = (cara: CaraBillete, mx: number, my: number, boca: number, brazo: number | null, luz: number, pulgar: number | null) =>
+  ctex(`billete19|${cara}|${mx}|${my}|${boca}|${brazo}|${luz}|${pulgar}`, BW + 2 * MX, BH + 2 * MY, (g) => {
     g.lineCap = g.lineJoin = 'round';
     const tubo = (P: [number, number][], w: number, c: string) => { g.beginPath(); g.moveTo(...P[0]); g.quadraticCurveTo(...P[1], ...P[2]); g.lineWidth = w; g.strokeStyle = c; g.stroke(); };
     const mano = (x: number, y: number, a: number, dedo: boolean) => {
@@ -77,13 +55,21 @@ const LIENZO = (cara: CaraBillete, mx: number, my: number, boca: number, brazo: 
       g.globalAlpha = 1;
     }
     g.restore();
+    // el pulgar de quien lo sujeta, por delante del papel (la mano la dibuja su personaje, detrás)
+    if (pulgar !== null) for (const s of pulgar === 2 ? [-1, 1] : [pulgar]) {
+      g.save();
+      if (s) { g.translate(MX + (s < 0 ? 6 : BW - 6), MY + BH * 0.5 + 58); g.rotate(s < 0 ? 0.16 : PI - 0.16); } else { g.translate(MX + BW * 0.5, MY + BH - 2); g.rotate(-PI / 2 + 0.1); }
+      g.fillStyle = '#f8f3ee'; g.strokeStyle = INK; g.lineWidth = 9; g.beginPath(); g.roundRect(-26, -24, 104, 48, 24); g.fill(); g.stroke();
+      g.lineWidth = 5; g.beginPath(); g.arc(56, 0, 13, -1.1, 1.1); g.stroke();
+      g.restore();
+    }
   });
 /** el billete vivo: `estado(f)` dice dónde está y qué cara pone (null = no se ve) */
 export function billeteVivo(M: Mundo, R: THREE.Object3D, estado: (f: number) => Bill | null) {
   const w = (ANCHO * (BW + 2 * MX)) / BW, h = (ANCHO * (BH + 2 * MY)) / BW;
   const geo = new THREE.PlaneGeometry(w, h, 24, 1), pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) pos.setZ(i, -0.16 * Math.min(ANCHO * 0.5, Math.abs(pos.getX(i))) ** 2 * 4 + 0.012 * Math.sin(pos.getX(i) * 14));
-  const mat = new THREE.MeshBasicMaterial({ map: LIENZO('serio', 0, 0, 0, null, 0), alphaTest: 0.4, alphaToCoverage: true, side: THREE.DoubleSide });
+  const mat = new THREE.MeshBasicMaterial({ map: LIENZO('serio', 0, 0, 0, null, 0, null), alphaTest: 0.4, alphaToCoverage: true, side: THREE.DoubleSide });
   const m = new THREE.Mesh(geo, mat);
   m.layers.set(NOINK);
   m.castShadow = true;
@@ -95,7 +81,7 @@ export function billeteVivo(M: Mundo, R: THREE.Object3D, estado: (f: number) => 
     m.visible = !!e;
     if (!e) return;
     const [mx, my] = e.mira ?? [0, 0], k = e.k ?? 1, b = 0.9 + 0.1 * M.base.figuras;
-    mat.map = LIENZO(e.cara, red(mx, 4), red(my, 4), red(e.boca ?? 0, 5), e.brazo === undefined ? null : e.brazo, red(e.luz ?? 0, 5));
+    mat.map = LIENZO(e.cara, red(mx, 4), red(my, 4), red(e.boca ?? 0, 5), e.brazo === undefined ? null : e.brazo, red(e.luz ?? 0, 5), e.pulgar === undefined ? null : e.pulgar);
     mat.color.setRGB(b, b * 0.985, b * 0.97);
     m.position.set(...e.p);
     m.rotation.set(e.pitch ?? 0, e.yaw ?? 0, e.giro ?? 0);
@@ -226,12 +212,9 @@ const nota = (R: THREE.Object3D, txt: string[], c: string, x: number, y: number,
 
 // ================================================================================================ la hamburguesería por dentro
 const H = 3.6, X = 4.2, ZF = -3.3;
-/** la pared de la puerta (mira hacia −z), la pinza del billete en el mostrador y la caja naranja encima de la puerta */
+/** la pared de la puerta (mira hacia −z) y la caja naranja encima de la puerta; la pinza del billete, CLIP, está en tiempos.ts */
 export const ZP = 6.2;
-export const CLIP: P3 = [0.55, 1.05, 0.04];
 export const CAJA19: P3 = [0, 2.95, ZP - 0.17];
-/** centro del billete puesto en la pinza */
-export const EN_PINZA: P3 = [CLIP[0], CLIP[1] + 0.185 + ALTO_B / 2, CLIP[2]];
 /** el cable de la pinza a la caja: por la encimera, la columna y el techo */
 const RUTA: P3[] = [[0.58, 1.065, 0.24], [0.85, 1.062, 0.27], [1.30, 1.062, 0.25], [1.50, 1.08, 0.20], [1.50, 1.5, 0.12], [1.50, 3.2, 0.12], [1.48, 3.48, 0.24], [1.30, 3.52, 1.0], [0.42, 3.52, 5.2], [0.22, 3.48, 5.95], [0.16, 3.2, 6.02]];
 export const CABLE = new THREE.CatmullRomCurve3(RUTA.map((p) => new THREE.Vector3(...p)), false, 'centripetal');
@@ -332,7 +315,7 @@ export function burgerh(M: Mundo, v: number) {
     campana(R, x, 2.35, z, H, 1, x > 0 ? '#e8b02a' : '#2f9a9a', dia ? 0.22 : 0.5);
   }
   campana(R, -0.72, 2.62, 0.2, H, 1.1, '#e8b02a', dia ? 0.22 : 0.5);
-  campana(R, 0.62, 2.62, 0.2, H, 1.1, '#2f9a9a', dia ? 0.22 : 0.5);
+  if (dia) campana(R, 0.62, 2.62, 0.2, H, 1.1, '#2f9a9a', 0.22); else campana(R, 0.50, 2.41, 1.45, H, 1.15, '#2f9a9a', 0.62); // detrás del billete cuando lo mira al trasluz
   // la hamburguesa gigante de la entrada, en su peana, y el cartel
   cil(R, 0.62, 0.70, 0.42, lam('peana19', () => ({ color: '#ffd23c' })), -2.45, 0.21, 5.35, 40);
   ponerEscultura(R, 'hamburg', -2.45, 0.42, 5.35, 1.12, 0.4, RICO);
@@ -361,7 +344,10 @@ export function burgerh(M: Mundo, v: number) {
     nuc.visible = on;
     chi.forEach((q, i) => { q.visible = on; CABLE.getPointAt(uno(u - i * 0.022), PT); q.position.copy(PT); if (!i) nuc.position.copy(PT); });
   });
-  if (v === 0) lluvia19(M, R);
+  billeteVivo(M, R, (f) => billeteEn(f, v));
+  if (v === 0) { lluvia19(M, R); patata19(M, R); saco19(M, R); }
+  manoCajera(M, R, v);
+  if (v === 1) bandeja(-0.02, 0.10, 1.045, PI + 0.2);
   if (v === 1) {
     // clientes sentados a las mesas y de pie al fondo; miran la película: saltan cuando entra la policía
     const g = gestosDe(clientes(), [['quieto', ['smile', 'grin', 'neutral', 'smile_closed'], 0.5], ['celebrar', ['shock', 'scared', 'wow'], 0], ['asustarse', ['shock', 'scared'], 0]]);
@@ -391,6 +377,81 @@ export function burgerh(M: Mundo, v: number) {
     const f = t * 30, q = f >= GOLPE.despierta && f < E.s08 ? 0.35 + 0.35 * Math.exp(-(f - GOLPE.despierta) / 9) : 0;
     M.focos[4].k = 0.55 + q; M.focos[4].color = q ? '#ff8a30' : '#ffb060';
   });
+}
+/** una mano que entra desde fuera del cuadro (la de la cajera, con la cámara en su sitio; las del ladrón, con el saco abierto) */
+function manoSuelta(M: Mundo, R: THREE.Object3D, manga: [string, string?], estado: (f: number) => { p: P3; de: P3; pulgar?: number } | null) {
+  const G = new THREE.Group(), n = 9, tubos = Array.from({ length: n }, (_, i) => mesh(new THREE.CylinderGeometry(0.031, 0.031, 1, 20), lam('manga19' + (manga[1] && i % 2 ? manga[1] : manga[0]), () => ({ color: manga[1] && i % 2 ? manga[1] : manga[0] })), false));
+  const ma = lam('mano19', () => ({ color: '#fbf6f0', emissive: '#fff0e4', emissiveIntensity: 0.18 })), pu = mesh(new THREE.TorusGeometry(0.036, 0.015, 12, 28), lam('puno19' + manga[0], () => ({ color: manga[1] ?? '#ffffff' })), false);
+  const palma = new THREE.Group();
+  palma.add(mesh(new THREE.SphereGeometry(0.054, 26, 18).scale(1, 1.08, 0.72), ma, false));
+  for (let i = 0; i < 3; i++) { const d = mesh(new THREE.CapsuleGeometry(0.0165, 0.045, 6, 14), ma, false); d.position.set(-0.030 + i * 0.030, 0.060, 0.012); d.rotation.z = (1 - i) * 0.16; palma.add(d); }
+  G.add(palma, pu, ...tubos); R.add(G);
+  const A = new THREE.Vector3(), B = new THREE.Vector3(), D = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
+  M.anim.push((t) => {
+    const e = estado(t * 30);
+    G.visible = !!e;
+    if (!e) return;
+    A.set(...e.p); B.set(...e.de); D.subVectors(A, B); const l = D.length(); D.normalize();
+    palma.position.copy(A).addScaledVector(D, -0.03); palma.quaternion.setFromUnitVectors(Y, D);
+    pu.position.copy(A).addScaledVector(D, -0.085); pu.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), D);
+    tubos.forEach((m, i) => { const L1 = (l - 0.08) / n; m.scale.y = L1 * 1.002; m.position.copy(B).addScaledVector(D, L1 * (i + 0.5)); m.quaternion.setFromUnitVectors(Y, D); });
+  });
+}
+/** la mano de la cajera cuando la cámara está en su sitio: saca el billete de la pinza (S04b, S07a) y da el cambio (S16b) */
+function manoCajera(M: Mundo, R: THREE.Object3D, v: number) {
+  if (v > 1) return;
+  manoSuelta(M, R, ['#ffd23c', '#d8283a'], (f) => {
+    const b = billeteEn(f, v), de: P3 = [0.98, 0.62, -0.62];
+    if (!b) return null;
+    if (v === 0) {
+      const [a, z, llega] = f >= E.s04b && f < E.s05 ? [E.s04b, E.s05, di('very')] : f >= E.s07 && f < E.s07b ? [E.s07, E.s07b, di('when') + 4] : [0, 0, 0];
+      if (f < a || f >= z) return null;
+      const q = entre([[llega - 9, 0], [llega, 1]], f)[0], p = enBajo(b, 0.02);
+      return { p: [0.86 + (p[0] - 0.86) * q, 0.80 + (p[1] - 0.80) * q, -0.42 + (p[2] - 0.01 + 0.42) * q], de };
+    }
+    if (f < E.s16b || f < GOLPE.cambio - 8) return null;
+    const q = entre([[GOLPE.cambio + 2, 1], [GOLPE.cambio + 12, 0]], f)[0], p = enBajo(b, 0.04);
+    return q < 0.02 ? null : { p: [0.92 + (p[0] - 0.92) * q, 0.72 + (p[1] - 0.72) * q, -0.5 + (p[2] + 0.5) * q], de };
+  });
+}
+/** «there's no chip inside»: pero cae una patata frita, rebota en la nariz y se la come (la cara la pone tomas.ts) */
+export const NARIZ: P3 = [0.50, 1.42, 0.80];
+function patata19(M: Mundo, R: THREE.Object3D) {
+  const G = new THREE.Group(), m = mesh(new THREE.BoxGeometry(0.030, 0.150, 0.030, 2, 6, 2), lam('patata19', () => ({ color: '#ffd04a', emissive: '#e88a00', emissiveIntensity: 0.25 })), false), p = m.geometry.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) + 0.10 * (p.getY(i) ** 2) / 0.15);
+  G.add(m); R.add(G);
+  M.anim.push((t) => {
+    const f = t * 30, d = f - GOLPE.papa;
+    G.visible = d >= 0 && f < di('inside') + 7;
+    if (!G.visible) return;
+    const y0 = 1.86, cae = Math.min(1, d / 7), b = d - 7;
+    const y = b < 0 ? y0 + (NARIZ[1] + 0.03 - y0) * cae * cae : NARIZ[1] + 0.03 + (b < 8 ? 0.10 * 4 * (b / 8) * (1 - b / 8) : 0);
+    G.position.set(NARIZ[0] + 0.02 * (1 - cae), y, NARIZ[2] - 0.12 + 0.05 * cae);
+    G.rotation.z = b < 0 ? 0.5 + d * 0.35 : PI / 2 + (b < 8 ? 0.5 * Math.sin(b * 0.8) : 0.10 * Math.sin(b * 0.7));
+  });
+}
+/** S04a: el saco abierto en primer plano, visto con los ojos del ladrón, y los billetes que le van cayendo */
+const NOTAB = (c: string) => ctex('notab19' + c, 256, 136, (g) => { g.fillStyle = c; g.beginPath(); g.roundRect(3, 3, 250, 130, 12); g.fill(); g.lineWidth = 7; g.strokeStyle = INK; g.stroke(); g.globalAlpha = 0.6; g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(128, 68, 40, 44, 0, 0, 7); g.fill(); g.globalAlpha = 1; g.lineWidth = 4; g.stroke(); g.strokeStyle = 'rgba(255,255,255,0.7)'; for (const x of [28, 46, 210, 228]) { g.beginPath(); g.moveTo(x, 18); g.lineTo(x, 118); g.stroke(); } });
+export const BOCA: P3 = [0.05, 1.06, 0.72];
+function saco19(M: Mundo, R: THREE.Object3D) {
+  const G = new THREE.Group(), [bx, by, bz] = BOCA, tela = lam('saco19', () => ({ color: '#dba968', side: THREE.DoubleSide }));
+  const P = [[0.02, -0.66], [0.24, -0.62], [0.33, -0.42], [0.30, -0.22], [0.19, -0.10], [0.175, -0.06], [0.205, 0.0], [0.222, 0.035], [0.205, 0.040], [0.180, 0.0], [0.155, -0.06], [0.165, -0.10], [0.24, -0.22]].map(([a, b]) => new THREE.Vector2(a, b));
+  const s = mesh(new THREE.LatheGeometry(P, 56), tela, false), p = s.geometry.attributes.position;
+  for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), k = 1 + 0.045 * Math.sin(a * 9 + p.getY(i) * 6) + 0.02 * Math.sin(a * 17); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); }
+  s.geometry.computeVertexNormals();
+  G.add(s, mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.02, 40).translate(0, -0.08, 0), lam('hondo19', () => ({ color: '#4a2c30' })), false));
+  const lazo = mesh(new THREE.TorusGeometry(0.182, 0.017, 12, 60).rotateX(PI / 2), lam('lazo19', () => ({ color: '#d8283a' })), false); lazo.position.y = -0.085; G.add(lazo);
+  // billetes que ya asoman
+  [['#7ac88a', -0.07, 0.5], ['#7ab8f0', 0.06, -0.35], ['#ffb45a', 0.0, 0.1]].forEach(([c, x, r], i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.19, 0.10), new THREE.MeshBasicMaterial({ map: NOTAB(c as string), side: THREE.DoubleSide, alphaTest: 0.4 })); m.position.set(x as number, 0.0, 0.02 * (i - 1)); m.rotation.set(-0.5, 0, PI / 2 + (r as number)); G.add(m); });
+  R.add(G);
+  const son = (f: number) => f >= E.s04 && f < E.s04b;
+  const N = Array.from({ length: 11 }, (_, i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.21, 0.111, 6, 1), new THREE.MeshBasicMaterial({ map: NOTAB(['#7ac88a', '#7ab8f0', '#ffb45a', '#ff9a86'][i % 4]), side: THREE.DoubleSide, alphaTest: 0.4 })); R.add(m); return m; });
+  M.anim.push((t) => {
+    const f = t * 30, on = son(f), rec = N.reduce((q, _, i) => q + Math.exp(-Math.max(0, f - (GOLPE.pasa[0] + 13 + i * 2.6)) / 2.5) * (f >= GOLPE.pasa[0] + 13 + i * 2.6 ? 1 : 0), 0);
+    G.visible = on; G.position.set(bx, by - 0.012 * Math.min(2, rec) + 0.006 * Math.sin(f * 0.25), bz);
+    N.forEach((m, i) => { const u = (f - GOLPE.pasa[0] - i * 2.6) / 13; m.visible = on && u > 0 && u < 1; if (!m.visible) return; m.position.set(0.10 + (bx - 0.10 + 0.14 * (hh(i, 5) - 0.5)) * u, 1.40 + (by - 0.04 - 1.40) * u + (0.30 + 0.16 * hh(i, 6)) * 4 * u * (1 - u), 0.02 + (bz - 0.02) * u); m.rotation.set(u * 5 + i, i * 0.7, u * (hh(i, 7) - 0.5) * 9); });
+  });
+  for (const l of [-1, 1]) manoSuelta(M, R, ['#fff4ea', '#4a2c8c'], (f) => (son(f) ? { p: [bx + l * 0.215, by - 0.03 + 0.006 * Math.sin(f * 0.25), bz + 0.02], de: [bx + l * 0.50, 0.42, bz + 0.42] } : null));
 }
 /** la pintura que cae de las dos boquillas, a cámara lenta: gotas que brillan y neblina */
 function lluvia19(M: Mundo, R: THREE.Object3D) {
@@ -538,7 +599,7 @@ const CIFRA = (n: string) => ctex('cifra19' + n, 256, 300, (g) => {
 });
 /** 0 rueda de reconocimiento y luz morada · 1 la fiesta con el marcador */
 export function poli19(M: Mundo, v: number) {
-  const R = M.root, Z = -2.6, XX = 3.4, HH = 3.2, op: OpcEscultura = { luz: 0.55, propia: 0.02, tinte: v ? '#9ab4e8' : '#8a9ad0' };
+  const R = M.root, Z = -2.6, XX = 3.4, HH = v ? 4.3 : 3.2, YM = 1.98, op: OpcEscultura = { luz: 0.55, propia: 0.02, tinte: v ? '#9ab4e8' : '#8a9ad0' };
   piso(R, 'tarima', -XX, XX, Z, 5.2, { luz: 0.42, tinte: v ? '#b8a8c8' : '#9a94b8' });
   pared(R, 'muroliso', [-XX, Z], [XX, Z], HH, op); pared(R, 'muroliso', [-XX, 5.2], [-XX, Z], HH, op); pared(R, 'muroliso', [XX, Z], [XX, 5.2], HH, op);
   plano(R, 2 * XX, 7.8, col('#2a3258'), 0, HH, 1.3, 0, PI / 2).receiveShadow = false;
@@ -565,16 +626,16 @@ export function poli19(M: Mundo, v: number) {
     return;
   }
   // la fiesta: marcador, banderines, globos, tarta en forma de hamburguesa y confeti
-  ponerEscultura(R, 'marcadorp', 0, 1.18, Z + 0.22, 1.12, 0, { luz: 0.66, propia: 0.14, brillo: '#ffe8a0', pulido: 40 });
-  const num = [-1, 1].map((s) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.66), new THREE.MeshBasicMaterial({ map: CIFRA('0'), fog: false })); m.position.set(s * 0.335 * 1.12, 1.18 + 0.555 * 1.12, Z + 0.22 + 0.075 * 1.12); R.add(m); return m; });
+  ponerEscultura(R, 'marcadorp', 0, YM, Z + 0.22, 1.12, 0, { luz: 0.66, propia: 0.14, brillo: '#ffe8a0', pulido: 40 });
+  const num = [-1, 1].map((s) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.66), new THREE.MeshBasicMaterial({ map: CIFRA('0'), fog: false })); m.position.set(s * 0.335 * 1.12, YM + 0.555 * 1.12, Z + 0.22 + 0.075 * 1.12); R.add(m); return m; });
   M.anim.push((t) => {
     const f = t * 30, d = f - GOLPE.cero, r = Math.floor(Math.max(0, f - E.s14) / 2);
     const n = d >= 0 ? ['', '0'] : [String(1 + Math.floor(hh(r, 81) * 9)), String(Math.floor(hh(r, 82) * 10))];
     num.forEach((m, i) => { const mt = m.material as THREE.MeshBasicMaterial; mt.map = CIFRA(n[i]); m.scale.y = d >= 0 && d < 6 ? 0.6 + 0.4 * rebote(d / 6) : 1; });
   });
-  for (let i = 0; i < 15; i++) halo(R, (-1.165 + i * 0.1664) * 1.12, 1.18 + 1.565 * 1.12, Z + 0.42, i % 2 ? '#ffd23c' : '#fff0c0', 0.42, 0.55);
-  ponerEscultura(R, 'banderines', 0, 2.98, Z + 0.7, 1.0, 0, { luz: 0.7 });
-  for (const s of [-1, 1]) ponerEscultura(R, 'globos', s * 2.35, 1.5, Z + 0.9, 0.95, s * 0.4, { luz: 0.66 });
+  for (let i = 0; i < 15; i++) halo(R, (-1.165 + i * 0.1664) * 1.12, YM + 1.565 * 1.12, Z + 0.42, i % 2 ? '#ffd23c' : '#fff0c0', 0.42, 0.55);
+  ponerEscultura(R, 'banderines', 0, 4.02, Z + 0.7, 1.0, 0, { luz: 0.7 });
+  for (const s of [-1, 1]) ponerEscultura(R, 'globos', s * 2.35, 1.9, Z + 0.9, 0.95, s * 0.4, { luz: 0.66 });
   ponerEscultura(R, 'archivador', -2.85, 0, -1.9, 1, 0, ACE);
   caja(R, 1.9, 0.76, 0.8, lam('mantel19', () => ({ color: '#f2efe6' })), 0, 0, -0.95); caja(R, 1.98, 0.05, 0.88, lam('mantel19b', () => ({ color: '#c8283a' })), 0, 0.76, -0.95);
   ponerEscultura(R, 'hamburg', 0, 0.81, -0.95, 0.62, 0.2, RICO); for (const s of [-1, 1]) { ponerEscultura(R, 'patatas', s * 0.58, 0.81, -0.9, 0.42, 0.2 * s, RICO); ponerEscultura(R, 'refresco', s * 0.82, 0.81, -1.02, 0.36, 0.4, LACA); }
@@ -584,14 +645,14 @@ export function poli19(M: Mundo, v: number) {
   M.anim.push((t) => {
     const s = (t * 30 - E.s14) / 30;
     for (let i = 0; i < n; i++) {
-      const v0 = 2.6 + 2.2 * hh(i, 91), a = (hh(i, 92) - 0.5) * 1.5, la = i % 2 ? 1 : -1, y = 1.2 + v0 * Math.min(s, 0.55) * 1.1 - 0.62 * Math.max(0, s - 0.35 - 0.3 * hh(i, 93));
+      const v0 = 2.6 + 2.2 * hh(i, 91), a = (hh(i, 92) - 0.5) * 1.5, la = i % 2 ? 1 : -1, y = 1.7 + v0 * Math.min(s, 0.55) * 1.1 - 0.62 * Math.max(0, s - 0.35 - 0.3 * hh(i, 93));
       q.position.set(la * 1.7 - la * Math.min(1, s * 2.2) * (0.3 + 1.6 * hh(i, 94)) + 0.14 * Math.sin(s * 3 + i), Math.max(0.02 + 0.002 * (i % 9), y), -0.9 + 1.9 * hh(i, 95) + a * 0.2);
       q.rotation.set(s * (4 + 5 * hh(i, 96)) * (y > 0.02 ? 1 : 0) + (y > 0.02 ? 0 : PI / 2), i, s * 3); q.updateMatrix(); cf.setMatrixAt(i, q.matrix);
     }
     cf.instanceMatrix.needsUpdate = true;
   });
   M.base = { mundo: 0.72, figuras: 0.96 };
-  M.focos = [{ p: [0, 2.6, 0.6], r: 6.5, color: '#ffe0a0', k: 0.55 }, { p: [0, 2.0, Z + 1.1], r: 3.4, color: '#ffc860', k: 0.5 }];
+  M.focos = [{ p: [0, 3.0, 0.6], r: 7, color: '#ffe0a0', k: 0.55 }, { p: [0, 2.7, Z + 1.1], r: 3.6, color: '#ffc860', k: 0.5 }];
   M.anim.push((t) => { const d = t * 30 - GOLPE.cero; M.focos[0].k = d < 0 ? 0.55 : 0.55 - 0.25 * suave(d / 8); });
 }
 
@@ -695,4 +756,3 @@ const GOTA19 = () => ctex('gota19', 900, 900, (g) => {
   g.font = '900 76px Cabina'; g.textAlign = 'center'; g.fillStyle = '#c8ff4a'; g.fillText('SHOP No. 7', 450, 752);
   for (let i = 0, x = 250; x < 650; i++) { const w = 6 + 12 * hh(i, 5); g.fillRect(x, 778, w, 44); x += w + 6 + 8 * hh(i, 6); }
 });
-void fin; void imagenDe;

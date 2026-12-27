@@ -122,7 +122,7 @@ export function poseDe(e: EntradaPose): PoseCuadro {
     case 'caminar':
     case 'correr': {
       const run = e.accion === 'correr';
-      const hz = run ? 1.55 : 0.95; // ciclos de paso por segundo (2 pasos/ciclo)
+      const hz = (run ? 1.55 : 0.95) * (e.paso ?? 1); // ciclos de paso por segundo (2 pasos/ciclo); con `paso`, a cámara lenta
       const phase = q(fr(t * hz), 1 / 240);
       if (e.deLado) {
         out.perfil = true;
@@ -515,6 +515,24 @@ export function poseDe(e: EntradaPose): PoseCuadro {
       front.headTilt = q(-7 * Math.sin(t * 2.7) + 1.5 * g, 0.05);
       out.lift = 0.018 * Math.abs(g);
       if (e.expr === 'neutral' || e.expr === 'smile') front.expr = 'laugh';
+      break;
+    }
+    case 'oler': {
+      // se huele el sobaco: un brazo arriba, la cabeza hundida hacia él y tres olfateos cortos
+      const m = facing < 0, k = smooth(tl / 0.16), o = Math.abs(Math.sin(tl * 13)) * (tl < 0.75 ? 1 : 0.2);
+      const alto: ArmAngles = [30 + 118 * k, 40 + 128 * k], otro: ArmAngles = [52, -58, true];
+      arms(m ? { l: alto, r: otro } : { r: alto, l: otro });
+      front.headTilt = q((m ? -1 : 1) * (17 * k + 5 * o), 0.05);
+      front.tilt = q((m ? -1 : 1) * 4 * k, 0.05);
+      break;
+    }
+    case 'frotar': {
+      // se frota el pecho con el cepillo, arriba y abajo, con todas sus fuerzas
+      const m = facing < 0, k = Math.sin(t * 15.5);
+      const cep: ArmAngles = [34 + 7 * k, -122 - 13 * k, true], otro: ArmAngles = [64 + 4 * k, 128 - 6 * k];
+      arms(m ? { l: cep, r: otro } : { r: cep, l: otro });
+      front.tilt = q(2.6 * k, 0.05);
+      front.headTilt = q(-4.5 * k, 0.05);
       break;
     }
     case 'reverencia': {

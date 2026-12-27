@@ -22,6 +22,9 @@ export type Accion =
   | 'sentado_cruzar'
   /** sentado (en el suelo o en un asiento) con los dos brazos en alto: «¡ganamos!» desde el suelo */
   | 'sentado_viva'
+  /** se huele el sobaco; se frota con el cepillo */
+  | 'oler'
+  | 'frotar'
   | 'celebrar'
   | 'saludar'
   | 'senalar'
