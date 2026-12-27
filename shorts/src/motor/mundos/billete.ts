@@ -21,6 +21,21 @@ import NAV from './arbolnav.json';
 
 const PI = Math.PI;
 type P3 = [number, number, number];
+/** estrella de fuego pintada (naranja por fuera, casi blanca por dentro) */
+const CHISPITA = (R: THREE.Object3D, orden: number) => {
+  const map = ctex('chispa19', 128, 128, (x) => {
+    x.clearRect(0, 0, 128, 128); x.save(); x.translate(64, 64);
+    ([[63, '#b8260a'], [56, '#ff6a10'], [45, '#ffcc2c'], [32, '#fffbe2']] as const).forEach(([r, c]) => {
+      x.beginPath();
+      for (let i = 0; i < 18; i++) { const a = (i * PI) / 9, q = i % 2 ? r * 0.46 : r * (0.72 + 0.28 * hh(i, 7)); x.lineTo(Math.cos(a) * q, Math.sin(a) * q); }
+      x.closePath(); x.fillStyle = c; x.fill();
+    });
+    x.restore();
+  });
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, toneMapped: false, fog: false }));
+  s.layers.set(NOINK); s.renderOrder = orden; R.add(s);
+  return s;
+};
 const ACE: OpcEscultura = { luz: 0.55, brillo: '#c8d0e0', pulido: 46 };
 const LACA: OpcEscultura = { luz: 0.58, brillo: '#ffd8c0', pulido: 34 };
 const RICO: OpcEscultura = { luz: 0.62, propia: 0.06, brillo: '#ffe8c0', pulido: 26 };
@@ -219,7 +234,7 @@ export const CAJA19: P3 = [0, 2.95, ZP - 0.17];
 const RUTA: P3[] = [[0.58, 1.065, 0.24], [0.85, 1.062, 0.27], [1.30, 1.062, 0.25], [1.50, 1.08, 0.20], [1.50, 1.5, 0.12], [1.50, 3.2, 0.12], [1.48, 3.48, 0.24], [1.30, 3.52, 1.0], [0.42, 3.52, 5.2], [0.22, 3.48, 5.95], [0.16, 3.2, 6.02]];
 export const CABLE = new THREE.CatmullRomCurve3(RUTA.map((p) => new THREE.Vector3(...p)), false, 'centripetal');
 /** por dónde va el chispazo (0..1) */
-export const chispazo = (f: number) => entre([[GOLPE.clac, 0], [E.s07b, 0.36], [GOLPE.despierta + 1, 1]], f, true)[0];
+export const chispazo = (f: number) => entre([[GOLPE.clac, 0], [GOLPE.clac + 3, 0.015], [GOLPE.clac + 5, 0.03], [GOLPE.clac + 7, 0.05], [GOLPE.clac + 9, 0.07], [GOLPE.clac + 11, 0.10], [GOLPE.clac + 12, 0.115], [E.s07b, 0.245], [GOLPE.despierta + 1, 1]], f, true)[0]; // al paso de la cámara: no se sale del cuadro
 
 const GENTE = ['#e2457a', '#2fa8d8', '#f28a1e', '#3f9a4a', '#8a4ac2', '#d2342c', '#e8b03a', '#2f7ad8', '#2fa87a', '#c9502a', '#5a62c8', '#b84a8a'];
 /** clientes de hoy, abrigados: es invierno en Róterdam */
@@ -338,14 +353,24 @@ export function burgerh(M: Mundo, v: number) {
     return { abre: 0.02 + son };
   });
   void CV;
-  // el chispazo que corre por el cable
-  const chi = [0, 1, 2, 3, 4, 5].map((i) => halo(R, 0, 0, 0, i ? '#ff9a2a' : '#fff2b0', i ? 0.34 - 0.03 * i : 0.62, i ? 0.8 - 0.12 * i : 1));
-  const nuc = mesh(new THREE.SphereGeometry(0.045, 18, 12), glow('#fff6c8'), false); R.add(nuc);
+  // el chispazo que corre por el cable: una estrella de fuego que gira, con su resplandor y chispitas que saltan hacia atrás
+  const chi = [0, 1, 2, 3, 4, 5].map((i) => halo(R, 0, 0, 0, i ? '#ff9a2a' : '#fff2b0', i ? 0.40 - 0.04 * i : 0.80, i ? 0.8 - 0.12 * i : 1));
+  const nuc = CHISPITA(R, 6), saltan = Array.from({ length: 9 }, () => CHISPITA(R, 6));
   const PT = new THREE.Vector3();
+  const por = (u: number) => { CABLE.getPointAt(u, PT); const m = 1 - suave((u - 0.09) / 0.04); PT.y += 0.085 * m; PT.z -= 0.05 * m; }; // por encima del mostrador, que si no el borde la tapa
   M.anim.push((t) => {
     const f = t * 30, u = chispazo(f), on = v === 0 && f >= GOLPE.clac && f <= GOLPE.despierta + 2;
     nuc.visible = on;
-    chi.forEach((q, i) => { q.visible = on; CABLE.getPointAt(uno(u - i * 0.022), PT); q.position.copy(PT); if (!i) nuc.position.copy(PT); });
+    chi.forEach((q, i) => { q.visible = on; por(uno(u - i * 0.016)); q.position.copy(PT); if (!i) nuc.position.copy(PT); });
+    nuc.scale.setScalar(0.20 + 0.04 * Math.sin(f * 2.9)); nuc.material.rotation = f * 0.9;
+    saltan.forEach((q, i) => {
+      const n = Math.floor((f - GOLPE.clac + i * 1.0) / 9), d = f - GOLPE.clac + i * 1.0 - n * 9, f0 = f - d; // cada una vive 9 cuadros
+      q.visible = on && f0 >= GOLPE.clac;
+      if (!q.visible) return;
+      por(uno(chispazo(f0)));
+      q.position.set(PT.x + (hh(i, n) - 0.5) * 0.045 * d, PT.y + 0.05 * d * (0.4 + hh(i, n + 7) * 0.5) - 0.0042 * d * d, PT.z - 0.012 * d * hh(i, n + 3));
+      q.scale.setScalar(0.075 * (1 - d / 9.5)); q.material.rotation = i + f * 0.7;
+    });
   });
   billeteVivo(M, R, (f) => billeteEn(f, v));
   if (v === 0) { lluvia19(M, R); patata19(M, R); saco19(M, R); }
@@ -409,13 +434,13 @@ function manoSuelta(M: Mundo, R: THREE.Object3D, manga: [string, string?], estad
 function manoCajera(M: Mundo, R: THREE.Object3D, v: number) {
   if (v > 1) return;
   manoSuelta(M, R, ['#ffd23c', '#d8283a'], (f) => {
-    const b = billeteEn(f, v), de: P3 = [0.98, 0.62, -0.62];
+    const b = billeteEn(f, v), rep = v === 0 && f >= E.s07 && f < E.s07b, de: P3 = rep ? [-0.35, 0.72, -0.28] : [0.98, 0.62, -0.62], D: P3 = rep ? [0.22, 0.86, -0.36] : [0.86, 0.80, -0.42]; // en S07a entra y se va por la derecha
     if (!b) return null;
     if (v === 0) {
       const [a, z, llega] = f >= E.s04b && f < E.s05 ? [E.s04b, E.s05, di('very')] : f >= E.s07 && f < E.s07b ? [E.s07, E.s07b, di('when') + 4] : [0, 0, 0];
       if (f < a || f >= z) return null;
       const q = entre([[llega - 9, 0], [llega, 1]], f)[0], p = enBajo(b, 0.02);
-      return { p: [0.86 + (p[0] - 0.86) * q, 0.80 + (p[1] - 0.80) * q, -0.42 + (p[2] - 0.01 + 0.42) * q], de };
+      return { p: [D[0] + (p[0] - D[0]) * q, D[1] + (p[1] - D[1]) * q, D[2] + (p[2] - 0.01 - D[2]) * q], de };
     }
     if (f < E.s16b || f < GOLPE.cambio - 8) return null;
     const q = entre([[GOLPE.cambio + 2, 1], [GOLPE.cambio + 12, 0]], f)[0], p = enBajo(b, -0.05);

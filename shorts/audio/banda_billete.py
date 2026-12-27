@@ -165,7 +165,7 @@ t, u1, z = 0.0, F(GRITA), F(E['S02'])
 c = Pieza('A el gancho', t, z, cola=.5, antes=0)
 c.acorde(t, (38, 50, 57, 62, 65, 69, 74), .16, .8, timbal=38, plato=.5)
 n, q = cuantos(t, u1, .37, 4)
-caco(c, t, q, n, 0, mel=('pizz', 'clarinete', 'fagot', 'xilo'), f=.78, acomp=('bajo', 'chasquido', 'plato', 'caja', 'acordes'), hasta=u1 - .05)
+caco(c, t, q, n, 0, mel=('pizz', 'xilo'), f=.70, acomp=('bajo', 'chasquido', 'plato', 'caja'), hasta=u1 - .05)  # sin maderas ni acordes: tapaban «ten-euro»
 for k, m in enumerate((62, 64, 65, 67, 68, 69, 71, 73)):  # la mano tira… ¡y sale!
     c.pon('violines_spic', F(TIRA) + k * .028, m + 12, .05, .5 + .05 * k, .9, 'violines', suelta=.05)
 malo(c, u1, .9, .2, .6)
@@ -177,7 +177,7 @@ while u < z - .06:
     c.pon('xilo', u, m - 12, .06, .45)
     u += .075
     k += 1
-c.lista(1.5)
+c.lista(-1.2)  # el gancho se tiene que entender entero: «ten-euro bill» se confundía con «year-old bill»
 
 # ---- B · «And no, there's no chip inside.»: al trasluz. Arpa, celesta y un temblor; y la patata cae con su «plin, plon»
 t, u1, z = F(E['S02']), F(PAPA), F(E['S03'])
@@ -320,7 +320,7 @@ for k in range(n):  # frota que te frota
         c.pon('bajos_pizz', u, 38 + k // 4, .2, w, capa='pizzbajo')
 c.acorde(u1, (43, 55, 61, 64, 70), .16, .75, timbal=None, plato=.25)
 lamento(c, u1 + .22, max(.3, z - u1 - .30), .8, 57, 53)
-c.lista(-.5)
+c.lista(-3.0)
 
 # ---- J · «Then the police turn on a purple light…»: comisaría: caja y chelos; clic, y todo se queda flotando
 t, u1, z = F(E['S09a']), F(MORADA), F(E['S09b'])
@@ -438,8 +438,8 @@ t, u1, u2, z = F(E['S15a']), F(di('you', 9)), F(di('youre')), F(E['S16a'])
 c = Pieza('Q el cartel', t, z, cola=.4, antes=.05)
 n, q = cuantos(t, u1 - .12, .42, 4)
 caco(c, t, q, n, 0, mel=('pizz', 'fagot'), f=.62, acomp=('bajo', 'chasquido'))
-c.tremolo(u1 - .12, F(fin('marked')), (62, 68), .2, .5)
-for f, ac, w in ((di('you', 9), (38, 50, 57, 62, 65), .6), (di('steal', 1), (38, 50, 58, 62, 67), .7), (di('youre'), (37, 49, 56, 61, 64, 67), .75), (di('marked'), (38, 50, 57, 62, 65, 69, 74), .92)):
+c.tremolo(u1 - .12, F(fin('marked')), (86, 92), .15, .4)  # arriba, para no tapar «you're marked»
+for f, ac, w in ((di('you', 9), (38, 50, 57), .42), (di('steal', 1), (38, 50, 58), .5), (di('youre'), (37, 49, 56), .55), (di('marked') + 3, (38, 50, 57, 62, 65, 69, 74), .92)):
     c.acorde(F(f), ac, .16, w, timbal=38 if w > .7 else None, plato=.35 if w > .9 else 0)
     bajo(c, F(f), ac[0], .16, w)
 c.lista(-.5)
@@ -472,15 +472,15 @@ toca()
 
 # ================================================================================================ efectos (grabaciones reales, CC0)
 # el gancho: la mano, el papel que se estira, ¡plop!, y la alarma
-efecto('papel_abre', F(TOCA), -10, -.3, 2, dura=.35, sale=.12)
-efecto('cuerda_1', F(TOCA + 5), -12, -.3, 3, dura=.7, sale=.2)
+efecto('papel_abre', F(TOCA), -18, -.3, 2, dura=.3, sale=.12)
+efecto('cuerda_1', F(TOCA + 5), -20, -.3, 3, dura=.5, sale=.2)
 efecto('plop_2', F(TIRA) - .01, -4, -.2, 2)
 efecto('clic_2', F(TIRA), -8, -.3)
-efecto('silbido_suave', F(TIRA) + .02, -10, -.1, 4)
+efecto('silbido_suave', F(TIRA) + .02, -13, -.1, 4)
 efecto('risa_hombre', F(TIRA) + .12, -14, .3, 1, dura=.6, sale=.25)
 for k in range(5):
-    efecto('bip', F(GRITA) + .03 + k * .16, -10, -.2, 3 if k % 2 else 0, dura=.11, sale=.03)
-efecto('sorpresa_hombre', F(GRITA) + .10, -9, .3, 0)
+    efecto('bip', F(GRITA) + .03 + k * .16, -13, -.2, 3 if k % 2 else 0, dura=.11, sale=.03)
+efecto('sorpresa_hombre', F(GRITA) + .10, -12, .3, 0)
 efecto('sorbe_mocos', F(E['S02']) - .2, -17, .3, 0, dura=.2, sale=.08)
 # al trasluz: lo sacude y cae la patata
 for k in range(6):
@@ -522,8 +522,8 @@ efecto('bip', F(DESPIERTA) - .01, -7, 0, -7, dura=.2, sale=.06)
 efecto('plop_4', F(DESPIERTA) + .02, -6, 0, -2)
 efecto('risa_malvada', F(di('door', 1)) - .02, -11, 0, 7, dura=.75, sale=.3)
 # a cámara lenta: todo más grave
-efecto('bote_spray', F(ESCUPE) - .02, -5, .1, -5, dura=1.0, sale=.4)
-efecto('spray', F(ESCUPE) + .25, -9, -.1, -7, dura=1.1, sale=.5)
+efecto('bote_spray', F(ESCUPE) - .02, -11, .1, -5, dura=1.0, sale=.4)
+efecto('spray', F(ESCUPE) + .55, -11, -.1, -7, dura=.9, sale=.4)
 efecto('risa_hombre', F(E['S07c']) + .1, -10, -.2, -7, dura=1.3, sale=.4)
 efecto('gota_2', F(di('way')), -11, .1, -3)
 efecto('gota_1', F(di('out', 1)), -11, -.2, -1)
@@ -535,10 +535,10 @@ for k in range(3):
 efecto('oh_hombre', F(fin('it', 5)) - .1, -13, 0, 5, dura=.3, sale=.12)
 u, k = F(E['S08c']) + .04, 0
 while u < F(di('off')):
-    efecto(f'cepillo_{1 + k % 3}', u, -8 + R.normal(0, .8), (-.2, .2)[k % 2], 1, dura=.17, sale=.05)
+    efecto(f'cepillo_{1 + k % 3}', u, (-22 if u < F(di('wash')) else -11) + R.normal(0, .8), (-.2, .2)[k % 2], 1, dura=.17, sale=.05)
     u += .2
     k += 1
-efecto('burbujas', F(E['S08c']) + .1, -13, .3, 3, dura=1.0, sale=.3)
+efecto('burbujas', F(di('off')) + .1, -13, .3, 3, dura=.8, sale=.3)
 efecto('agua_1', F(di('wash')) + .05, -13, -.3, 0, dura=.7, sale=.3)
 efecto('llora_hombre', F(di('off')) + .05, -10, 0, 1, dura=.7, sale=.25)
 # la luz morada y el árbol
@@ -566,7 +566,7 @@ efecto('monedas_pocas', F(di('change')) - .02, -11, -.1, 0, dura=.7, sale=.3)
 efecto('portazo_grave', F(BUM) - .02, -4, 0, 0)
 efecto('cristal', F(BUM) + .03, -12, .2, 0, dura=.8, sale=.4)
 efecto('sirena', F(BUM) + .05, -13, .4, 0, dura=1.6, sale=.3)
-efecto('sorpresa_mujer', F(E['S12c']) + .02, -8, .2, 0)
+efecto('sorpresa_mujer', F(E['S12c']) + .02, -14, .2, 0)
 efecto('grito_sorpresa_publico2', F(BUM) + .22, -14, -.3, 0, dura=1.0, sale=.4)
 pasos(F(BUM) + .15, F(E['S13a']) - .05, 6.5, -11, -.5, -.2, 'bota', 0)
 efecto('portazo', F(BUM2) - .02, -3, 0, -1)
@@ -585,8 +585,8 @@ efecto('golpe_metal', F(CERO) - .01, -4, 0, -3, dura=.5, sale=.3)
 efecto('tos', F(CERO) + .28, -14, .5, 0, dura=.4, sale=.15)
 # el cartel
 pasos(F(E['S15a']) + .05, F(di('door', 3)), 3.4, -13, -.5, .1, 'zapatilla', 2)
-efecto('mazo_1', F(di('steal', 1)) - .06, -7, .1, -3, dura=.3, sale=.15, agudos=1500)
-efecto('mazo_1', F(di('marked')) - .06, -4, .1, -5, dura=.4, sale=.2, agudos=1500)
+efecto('mazo_1', F(di('steal', 1)) - .06, -13, .1, -3, dura=.3, sale=.15, agudos=1500)
+efecto('mazo_1', F(di('marked')) - .06, -8, .1, -5, dura=.4, sale=.2, agudos=1500)
 efecto('trago_3', F(E['S16a']) + .04, -7, 0, -1, dura=.4, sale=.15)
 pasos(F(E['S16a']) + .35, F(E['S16b']), 2.6, -13, 0, -.4, 'zapatilla', 1)
 # el cambio

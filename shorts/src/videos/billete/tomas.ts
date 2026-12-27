@@ -96,9 +96,9 @@ export const TOMAS: Toma[] = [
   ], { beat: 'quiebre' }),
   // ------------------------------------------------------------------ S07 · lo que pasó de verdad
   toma('S07a', E.s07, E.s07b, 'burgerh', 0, 'But when that bill left its clip,', [], [
-    c(E.s07, [0.52, 1.60, -0.98], [0.53, 1.29, 0.04], 47),
-    c(G.clac - 1, [0.52, 1.58, -0.86], [0.53, 1.27, 0.04], 46),
-    c(E.s07b - 1, [0.76, 1.74, -1.28], [0.94, 1.60, 0.14], 62, L),
+    c(E.s07, [0.59, 1.43, -1.10], [0.60, 1.35, 0.06], 55),
+    c(G.clac - 1, [0.59, 1.42, -1.02], [0.60, 1.34, 0.06], 54),
+    c(E.s07b - 1, [1.02, 1.60, -1.36], [1.20, 1.62, 0.12], 60, L),
   ], { golpes: [G.clac + 1], dof: { cInf: 6, foco: [0.55, 1.2, 0.04] }, beat: 'explicacion' }),
   toma('S07b', E.s07b, E.s07c, 'burgerh', 0, 'it woke up an orange box over the door…', [], [
     c(E.s07b, [0.80, 2.15, 1.7], [0.25, 3.0, 6.0], 50),
@@ -106,7 +106,7 @@ export const TOMAS: Toma[] = [
     c(E.s07c - 1, [0.10, 2.55, 3.85], [0, 2.97, 6.0], 43),
   ], { golpes: [G.despierta], dof: { cInf: 5, foco: [0, 2.95, 6.0] }, beat: 'explicacion' }),
   toma('S07c', E.s07c, E.s08, 'burgerh', 0, 'and it sprayed you on your way out!', [
-    act('ladron', 0, 5.0, 'correr', 'laugh', 1, { lleva: 'sacob', paso: 0.42, ruta: camino([E.s07c, 0, 4.95], [G.escupe + 12, 0, 5.72], [E.s08, 0, 6.05]) }),
+    act('ladron', 0, 5.0, 'correr', 'laugh', 1, { lleva: 'sacob', paso: 0.42, ruta: camino([E.s07c, 0, 5.10], [G.escupe + 12, 0, 5.72], [E.s08, 0, 6.05]) }),
   ], [
     c(E.s07c, [-2.05, 1.32, 3.75], [0.1, 1.86, 5.9], 58),
     c(E.s08 - 1, [-1.88, 1.38, 3.9], [0.1, 1.86, 5.9], 57),

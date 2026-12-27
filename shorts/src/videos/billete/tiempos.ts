@@ -150,10 +150,10 @@ const regalo = (f: number): Bill => {
   const e = EN_PINZA, u = salta((f - G.saca) / 9), v = entre([[fin('special'), 0], [E.s05 - 2, 1]], f)[0];
   return { p: [e[0] - 0.03 * u - 0.10 * v, e[1] + 0.10 * u + 0.03 * v, e[2] + 0.02 * u + 0.16 * v], yaw: PI, pitch: 0.30, giro: 0.05 * Math.sin(f * 0.3) - 0.10 * v, cara: f < di('one') ? 'dormido' : f < di('bill', 1) - 1 ? 'pillo' : 'guino', mira: [0.1, 0.2], sy: 1 + 0.16 * Math.exp(-Math.abs(f - G.saca) / 3), pulgar: f >= di('very') ? 0 : undefined };
 };
-/** S07a: otra vez, de cerca: sale de la pinza y la despierta */
+/** S07a: otra vez, de cerca: sale de la pinza, se va por la derecha y deja la chispa corriendo por el cable */
 const repite = (f: number): Bill => {
-  const e = EN_PINZA, d = f - G.clac, q = d < 0 ? Math.max(0, Math.min(1, (f - di('bill', 2)) / 10)) : 0, u = Math.max(0, d) / 9;
-  return { p: [e[0] - 0.05 * u, e[1] + (0.10 * q * ALTO_B) / 2 + 0.75 * u * u + 0.08 * Math.min(1, u * 3), e[2]], yaw: PI, sy: 1 + 0.10 * q, giro: -0.12 * u, cara: d < 0 ? 'pillo' : 'grita', mira: [0, d < 0 ? 0 : 1], boca: d < 0 ? 0 : 0.9, pulgar: f >= di('when') + 4 ? 0 : undefined };
+  const e = EN_PINZA, d = f - G.clac, q = d < 0 ? Math.max(0, Math.min(1, (f - di('bill', 2)) / 10)) : 0, u = Math.max(0, d) / 7;
+  return { p: [e[0] - 0.95 * u * u, e[1] + (0.10 * q * ALTO_B) / 2 + 0.10 * Math.min(1, u * 3), e[2] + 0.10 * u], yaw: PI, sy: 1 + 0.10 * q, giro: -0.22 * Math.min(1, u), cara: d < 0 ? 'pillo' : 'grita', mira: [d < 0 ? 0 : 0.8, 0], boca: d < 0 ? 0 : 0.9, pulgar: f >= di('when') + 4 ? 0 : undefined };
 };
 /** S11 y S12a: en su pinza mira a la despistada; ella lo coge y lo da de cambio */
 const despiste = (f: number): Bill => {
