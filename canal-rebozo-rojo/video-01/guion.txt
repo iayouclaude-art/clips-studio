@@ -1,0 +1,226 @@
+# Formato: "@img nombre" cambia la imagen. "## Título" abre capítulo. Voces: N narradora, J Jacinta, A Aurelio, F Fermín, E Eusebio, L Luz, C Chole, S Severiano.
+@img porton
+N: Su padre la entregó por una deuda de trescientos pesos. Firmó el papel sin mirarla a los ojos.
+N: A la mañana siguiente, Jacinta Robles caminó sola hasta la hacienda más grande del valle, se plantó frente al portón y le dijo al patrón delante de todos sus peones:
+J: Vengo a pagar, no a que me cobren. Si usted quiere una mujer, búsquela en otra parte. Si quiere que le devuelvan su dinero, deme trabajo.
+N: Aurelio Montaño bajó del caballo muy despacio. Y contestó algo que nadie esperaba.
+A: Señorita, ¿de qué deuda me está hablando?
+N: Esta es la historia de un papel falso, de una niña que dejó de hablar y de un hombre que no sabía lo que se hacía en su nombre. Quédese hasta el final, porque lo que estaba escondido dentro de una muñeca de trapo cambió la vida de cuarenta familias.
+N: Esto es Rebozo Rojo. Y esta novela se llama: La deuda de Jacinta.
+
+## Trescientos pesos
+@img campo
+N: Valle de Santa Lumbre, Jalisco. Año de mil ochocientos noventa y ocho.
+N: Allá la tierra es roja y el agave es azul, y la gente aprende a caminar entre espinas antes que a leer.
+N: Jacinta aprendió las dos cosas. Su madre, que había sido sirvienta en la casa de un maestro, le enseñó las letras con un carbón sobre la pared de la cocina. Y los números, con frijoles.
+N: Le decía siempre lo mismo: el que no sabe contar, mija, trabaja para el que sí sabe.
+N: Cuando la madre murió, le dejó dos cosas: un rebozo rojo tejido por ella y la costumbre de contarlo todo. Jacinta contaba las pencas, los surcos, los días. A los veintiséis años cortaba agave como cualquier hombre de la cuadrilla, y cobraba la mitad.
+@img padre
+N: Aquella noche encontró a su padre sentado en lo oscuro, sin prender la vela.
+J: ¿Papá? ¿Qué tiene?
+E: Siéntate, hija.
+J: Así, parada, oigo bien.
+N: Eusebio Robles tenía las manos sobre la mesa, abiertas, como si se le hubiera caído algo.
+E: Vino don Fermín, el administrador de La Escondida. Trajo el libro. Dice que ya son trescientos pesos.
+J: ¿Trescientos? Si el año pasado eran ochenta. Y le llevamos la cosecha entera.
+E: Los réditos, hija. Dice que son los réditos.
+J: ¿Y qué firmó?
+N: El viejo no contestó. En los pueblos chicos, los silencios se entienden mejor que las palabras.
+J: Papá. ¿Qué firmó?
+E: Que te vas a la hacienda. Mañana. Que el patrón es viudo, que tiene una niña, que necesita mujer en la casa. Y que con eso quedamos a mano.
+N: Jacinta no gritó. Eso fue lo que a él más le dolió. Solo miró la pared de la cocina, donde todavía se notaban, debajo de la cal, las letras de su madre.
+J: ¿Me vendió por trescientos pesos y ni siquiera leyó el papel?
+E: No sé leer, Jacinta. Tú sabes que no sé leer.
+J: Sí. Pero yo sí sé. Y usted no me despertó.
+
+## El portón
+@img porton
+N: No durmió. Antes de que cantara el primer gallo se lavó la cara, se trenzó el pelo y se echó encima el rebozo rojo.
+N: Eran dos leguas a pie. Mientras caminaba, iba contando. Trescientos pesos, a medio peso el jornal: seiscientos días. Casi dos años de su vida.
+J: Dos años, sí. Pero míos.
+N: Y así llegó al portón de La Escondida, y así dijo lo que dijo, con la voz firme y las rodillas temblando debajo de la falda.
+A: Señorita, ¿de qué deuda me está hablando?
+J: De la que cobra su administrador con su nombre. Aquí está el papel. Léalo. O qué, ¿usted tampoco sabe leer?
+N: Un peón se santiguó. Nadie le hablaba así a Aurelio Montaño.
+N: Era un hombre de treinta y seis años, alto, de barba corta, con un luto en la mirada que ya no se le quitaba ni con sol. Tomó el papel. Lo leyó una vez. Lo volvió a leer. Y se le fue endureciendo la quijada.
+@img patron
+A: Aquí dice que usted viene a mi casa como prenda.
+J: Eso dice.
+A: Yo no pedí esto.
+J: Pues lleva su sello.
+N: Entonces se oyó una voz suave a sus espaldas, una voz de esas que siempre piden permiso y nunca lo esperan.
+F: Don Aurelio, no se moleste usted con estas menudencias. Es un arreglo de los de siempre. La muchacha ayuda en la casa y la familia descansa de la deuda. Una obra de caridad, si bien se mira.
+N: Fermín Ulloa había llegado de España hacía quince años con una maleta de cartón. Ahora llevaba reloj de oro. Jacinta se fijó en el reloj. Y lo contó, como contaba todo.
+J: Con permiso de la caridad: yo vengo a trabajar. Medio peso diario, como cualquiera, y que cada sábado me firmen lo que voy abonando. En un papel que yo pueda leer.
+F: Qué ocurrencia. A las mujeres se les paga la mitad.
+J: Entonces tardaré el doble, y el doble de tiempo me va a tener usted preguntando.
+N: Aurelio la miró. Hacía tres años que nada lo sorprendía.
+A: Medio peso. Completo. Y la firma la pongo yo.
+N: Dobló el papel, pero no se lo devolvió a Fermín. Se lo guardó en el saco. Y Jacinta vio que al administrador, por un instante, se le olvidó sonreír.
+
+## La niña que no hablaba
+@img cocina
+N: La pusieron en la cocina, con doña Chole, que llevaba cuarenta años ahí y mandaba más que el patrón.
+C: Tú pica cebolla, que así nadie pregunta por qué lloras.
+J: Yo no lloro, doña Chole.
+C: Todas dicen eso el primer día.
+N: Fue ahí donde la vio. Debajo de la mesa grande, abrazada a una muñeca de trapo, había una niña de siete años con los ojos enormes.
+C: Es Luz, la hija del patrón. No te va a contestar. No habla desde que se murió su mamá. Tres años ya. Han venido doctores hasta de Guadalajara.
+N: Jacinta no le dijo pobrecita. No le agarró la cara, no le habló a gritos, como si fuera sorda. Se sentó en el piso, a una distancia respetuosa, y siguió limpiando frijoles.
+J: Uno, dos, tres, cuatro… Ay, este está feo. Este no cuenta.
+N: Al otro día hizo lo mismo. Y al otro.
+@img luz
+N: Al quinto día, una mano chiquita salió de debajo de la mesa y puso un frijol en el montón.
+J: Cinco. Gracias. Ya me estaba yo perdiendo.
+N: Desde la puerta, sin que ellas lo supieran, Aurelio las estaba mirando. Se fue sin hacer ruido. Pero esa noche doña Chole lo encontró en el corredor, parado frente al retrato de su esposa.
+A: Le hizo compañía, Chole. No quiso curarla. Nomás le hizo compañía.
+C: Ya era hora de que alguien se diera cuenta de la diferencia, patrón.
+
+## Sábado
+@img despacho
+N: Cada sábado, Jacinta entraba al despacho con el rebozo bien puesto y su papel en la mano. Aurelio firmaba: tres pesos abonados.
+N: Al principio no hablaban. Al tercer sábado, él le ofreció una silla. Al cuarto, ella la aceptó.
+A: ¿Quién la enseñó a leer?
+J: Mi mamá. Con un carbón, en la pared. ¿Y a usted quién lo enseñó a mandar?
+A: Mi padre. Con un cinturón.
+N: Ella no se rio. Él tampoco. Pero algo se aflojó en el cuarto, como cuando se abre una ventana que llevaba años atorada.
+A: Mi esposa llevaba las cuentas de esta casa. Elena. Era buenísima para los números. Cuando ella murió… yo ya no quise ver un libro. Le dejé todo a Fermín.
+J: ¿Todo?
+A: Todo.
+J: ¿Y nunca ha preguntado?
+N: Aurelio miró por la ventana. Allá afuera, los peones regresaban en fila, con las coas al hombro, y ninguno volteaba hacia la casa.
+A: Es más fácil no preguntar, Jacinta. Uno se convence de que está de luto. Y a lo mejor nomás está siendo cobarde.
+N: Era la primera vez que la llamaba por su nombre.
+
+## Lo que contaban los demás
+@img peones
+N: Jacinta empezó a preguntar. En el lavadero. En el pozo. A la hora del taco.
+N: A Severiano, el más viejo de los jimadores, le tocó primero.
+J: Don Severiano, ¿usted cuánto debe?
+S: Doscientos cuarenta. Los debía mi hermano, que en paz descanse.
+J: ¿Y cuánto ha pagado?
+S: Uy, muchacha. Todo. Desde hace once años.
+N: La viuda Tomasa debía ciento noventa, por una mula que se murió antes de que se la entregaran. Los hermanos Ríos debían cuatrocientos, y no sabían de qué. En cada casa la misma historia: el mismo libro, la misma voz suave, los mismos réditos.
+N: Jacinta no tenía cuaderno. Así que hizo lo que sabía hacer. Por cada familia, un nudo en el fleco del rebozo. Por cada cien pesos, dos.
+N: Para octubre, el rebozo rojo de su madre tenía cuarenta nudos.
+@img fermin
+N: Fermín la esperó una tarde junto a las caballerizas.
+F: Me cuentan que andas muy preguntona.
+J: Me gusta platicar.
+F: Tu padre está viejo, Jacinta. Sería una lástima que también perdiera el techo. Los números son cosa delicada. Uno mueve un cero, y se cae una casa.
+J: Qué curioso. Yo pensé que los números no se movían solos.
+N: Él se acercó un paso. Olía a agua de colonia.
+F: Hubo otra mujer en esta hacienda que se creía muy lista con las cuentas. Y ya ves. La fiebre no respeta a nadie.
+N: Jacinta sintió frío en la nuca. Y entonces oyó un ruidito detrás de la paja. Era Luz, con la muñeca apretada contra el pecho, y una cara de terror que ninguna niña debería conocer.
+N: No le tenía miedo a la oscuridad. Le tenía miedo a él.
+
+## La tormenta
+@img tormenta
+N: Esa noche cayó la última tormenta del año. Un rayo partió el mezquite del patio y Luz desapareció de su cama.
+N: Aurelio salió sin sombrero, gritando su nombre bajo el agua. Los hombres corrieron al río con antorchas. Pero Jacinta no corrió. Se quedó quieta un segundo, y pensó: ¿dónde se escondería alguien que tiene miedo de que lo oigan?
+N: La encontró en la capilla, detrás del altar, empapada, temblando. Jacinta no le preguntó nada. Se quitó el rebozo, la envolvió y empezó a contar bajito.
+J: Un trueno. Dos truenos. Ese estuvo feo, ese no cuenta. Tres truenos…
+@img capilla
+N: Y entonces, en medio del aguacero, oyó una voz ronquita, oxidada, como una puerta que no se abre en años.
+L: Cuatro.
+N: Jacinta no se movió. No quiso ni respirar.
+L: Si hablo, se muere mi papá.
+J: ¿Quién te dijo eso, mi vida?
+L: Don Fermín. Mi mamá le gritó. Le dijo ladrón. Yo estaba debajo de la mesa. Luego mi mamá se enfermó y se murió. Y él me dijo: ¿ves lo que pasa cuando la gente habla?
+N: Tres años. Tres años llevaba una niña cuidando con su silencio la vida de su padre.
+J: Óyeme bien, Luz. Tu mamá se murió de fiebre. En ese año hubo fiebre en todo el valle, yo también perdí a la mía. No fue por hablar. Nadie se muere porque tú hables. Ese señor te mintió. Y las mentiras se acaban cuando alguien las cuenta en voz alta.
+N: La niña la miró un rato largo. Luego levantó su muñeca de trapo, le volteó el vestido y le enseñó una costura hecha con hilo negro.
+L: Mi mamá me dijo que la cuidara mucho. Que aquí estaba la verdad.
+N: En ese momento se abrió la puerta de la capilla. Era Aurelio, chorreando agua, con la antorcha apagada en la mano.
+L: Papá.
+N: El hombre más duro del valle de Santa Lumbre cayó de rodillas.
+
+## El cuaderno de Elena
+@img cuaderno
+N: Dentro de la muñeca había un cuadernito, no más grande que una mano. La letra era chiquita, apretada, perfecta.
+N: Jacinta lo leyó en voz alta esa misma madrugada, en la cocina, mientras Luz dormía por fin en los brazos de su padre.
+J: Severiano Cruz, pagado. Tomasa Vélez, pagado. Hermanos Ríos, pagado dos veces. Eusebio Robles…
+N: Se le quebró la voz.
+J: Eusebio Robles, pagado. Mil ochocientos noventa y cuatro.
+N: Su padre no debía nada. Llevaba cuatro años sin deber nada.
+N: Elena lo había descubierto todo. Fermín llevaba dos libros: uno para el patrón, donde las familias pagaban poco y mal, y otro para él. La diferencia se había convertido en un reloj de oro y en unas tierras del otro lado de la sierra. Iba a contárselo a su marido, pero la fiebre llegó primero. Cuando supo que no se levantaría, cosió el cuaderno en el único lugar que nadie iba a registrar.
+N: Jacinta esperaba que Aurelio gritara. Que agarrara la pistola. Pero él se quedó mirando la mesa.
+A: Le voy a decir la verdad, porque usted se la merece. La semana que nos conocimos, revisé los papeles. Encontré el suyo. Y el de su padre. La firma del sello es mía. Yo le firmaba a Fermín los pliegos en blanco, por no leer.
+J: ¿Desde cuándo lo sabe?
+A: Desde hace dos meses.
+N: El silencio que siguió fue peor que la tormenta.
+J: Dos meses. Dos meses me estuvo firmando los sábados una deuda que usted sabía que era chueca.
+A: Quería tener pruebas. Quería estar seguro.
+J: No, don Aurelio. Quería que me quedara. Y en vez de pedírmelo, me dejó creer que debía.
+N: Él abrió la boca. Y no encontró nada que decir, porque era cierto.
+@img partida
+N: Jacinta puso el cuaderno sobre la mesa. Besó a Luz en la frente. Y salió de La Escondida caminando, igual que había llegado.
+
+## El orgullo y el pan
+@img padre
+N: Su padre estaba en la puerta de la casa, como si no se hubiera movido en dos meses.
+J: No debíamos nada, papá. Nunca me tuvo que firmar.
+N: Eusebio se tapó la cara con las manos. Lloró como lloran los viejos, sin ruido.
+E: Perdóname. Me dio vergüenza decir que no sabía leer. Me dio más vergüenza eso que perderte a ti. Qué hombre tan tonto, hija. Qué hombre tan tonto.
+N: Jacinta tardó en contestar. Hay perdones que no salen de un jalón, que se van pagando en abonos.
+N: Agarró un carbón del fogón. Se acercó a la pared.
+J: Esta es la A, papá. Venga. Todavía hay luz.
+@img despacho
+N: Mientras tanto, en la hacienda, Aurelio Montaño hacía algo que no había hecho en tres años. Leía. Leyó los libros, los recibos, los pliegos. Leyó cinco noches seguidas, con Luz sentada a un lado, contándole los nudos al rebozo que Jacinta había dejado olvidado.
+L: Papá, aquí hay cuarenta. ¿Son cuarenta qué?
+N: Aurelio pasó los dedos por el fleco. Y entendió.
+A: Son cuarenta familias, hija. Son cuarenta veces que yo no pregunté.
+
+## La fiesta de San Martín
+@img fiesta
+N: El once de noviembre, el valle entero subió a La Escondida para la fiesta. Había música, faroles de papel, olor a birria y a leña. Era el día en que Fermín Ulloa leía las deudas del año, una por una, delante de todos.
+F: Severiano Cruz, doscientos sesenta pesos. Tomasa Vélez, doscientos diez…
+N: Las cabezas se iban agachando conforme oían su nombre, como milpa bajo el granizo.
+F: Eusebio Robles. Trescientos pesos, más el incumplimiento de la prenda.
+J: Léalo bien, don Fermín.
+@img lectura
+N: La gente se abrió. Jacinta venía caminando por en medio del patio, con su padre del brazo.
+F: Aquí no tienes voz, muchacha.
+A: Sí la tiene. Es la única que ha tenido, en todo este valle.
+N: Aurelio bajó los escalones. Traía en una mano el libro de Fermín, y en la otra el cuadernito. Delante de todos, se los ofreció a Jacinta.
+A: Yo firmé esto sin leerlo. Me da vergüenza decirlo, pero más vergüenza me daría callármelo. Léalo usted, Jacinta. Usted sí sabe contar.
+N: Y Jacinta leyó.
+J: Severiano Cruz. Pagado en el ochenta y nueve. Le deben a él ciento doce pesos.
+N: El viejo se quitó el sombrero, muy despacio.
+J: Tomasa Vélez. Pagado. Nunca hubo mula. Hermanos Ríos, pagado dos veces…
+N: Con cada nombre, una cabeza se levantaba. Una, y otra, y otra. Cuarenta nombres. Nadie tocaba la música. Nadie respiraba.
+F: ¡Son mentiras! ¡El cuaderno de una muerta y la palabra de una peona! ¿Quién va a creer eso?
+N: Y entonces, desde los escalones, se oyó una vocecita clara, que el pueblo no oía desde hacía tres años.
+L: Yo lo oí. Yo estaba debajo de la mesa.
+N: A doña Chole se le cayó la charola. Fermín Ulloa se puso blanco. Buscó una salida, pero en cada puerta había una familia. Nadie lo tocó. No hizo falta. Lo entregaron esa misma noche a los rurales, con su reloj, sus dos libros y su maleta de cartón.
+@img fuego
+N: Aurelio juntó los papeles de las deudas. Todos. Los cuarenta. Caminó hasta la fogata de la fiesta, y miró a la gente a los ojos, uno por uno, por primera vez.
+A: No les voy a pedir perdón con palabras. Lo que se les debe, se les va a pagar. Y las parcelas del río van a llevar el nombre de quien las trabaja.
+N: Y echó los papeles al fuego.
+
+## La única condición
+@img amanecer
+N: Al amanecer, cuando ya solo quedaban brasas, Aurelio encontró a Jacinta recargada en el portón. El mismo portón.
+N: Traía el rebozo rojo doblado en las manos. Le habían desatado todos los nudos.
+A: Luz los deshizo. Dice que ya no cuentan.
+N: Jacinta sonrió. Se lo echó sobre los hombros.
+A: Usted ya no me debe nada. Nunca me debió. Así que no tengo con qué detenerla.
+J: No. No tiene.
+A: Entonces se lo voy a preguntar, que es lo que debí hacer desde el principio. ¿Se quiere quedar, Jacinta?
+N: Ella lo miró un rato largo. Miró el valle, el agave azul, el humo saliendo de cuarenta cocinas.
+J: Con condiciones.
+A: Las que quiera.
+J: Las cuentas las llevo yo. Va a haber una escuela, y mi papá va a ser el primero de la fila. Y usted no vuelve a firmar nada sin leerlo.
+A: ¿Y para mí? ¿Hay alguna condición para mí?
+N: Jacinta le acomodó el cuello de la camisa. Despacito. Como quien revisa una cuenta para estar segura de que esta vez sí salió bien.
+J: Usted me va a visitar los domingos. En casa de mi padre. Con sombrero en la mano, como cualquiera. Y ya veremos.
+N: Fueron treinta y un domingos. Ella los contó.
+@img boda
+N: Se casaron en junio, con las primeras lluvias. Eusebio Robles firmó como testigo. Le tomó casi un minuto escribir su nombre, con la lengua apretada entre los dientes, y nadie en la iglesia lo apuró.
+N: Dicen que en la escuela de Santa Lumbre todavía hay una pared que nunca se ha pintado. Tiene unas letras hechas con carbón. Y abajo, con letra de niña, una frase:
+L: El que sabe contar, que cuente lo que vio.
+
+## Despedida
+@img porton
+N: Si esta novela le llegó al corazón, cuénteme en los comentarios: ¿usted habría perdonado al padre de Jacinta? Los leo todos.
+N: Suscríbase a Rebozo Rojo, y nos vemos en la próxima novela. Que descanse.

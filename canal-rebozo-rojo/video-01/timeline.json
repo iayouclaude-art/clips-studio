@@ -1,0 +1,1349 @@
+{
+"total": 1131.8537188208588,
+"items": [
+{
+"k": "N",
+"t": 0.6,
+"d": 5.589342403628118,
+"txt": "Su padre la entregó por una deuda de trescientos pesos. Firmó el papel sin mirarla a los ojos.",
+"img": "porton"
+},
+{
+"k": "N",
+"t": 6.739342403628117,
+"d": 9.87734693877551,
+"txt": "A la mañana siguiente, Jacinta Robles caminó sola hasta la hacienda más grande del valle, se plantó frente al portón y le dijo al patrón delante de todos sus peones:",
+"img": "porton"
+},
+{
+"k": "J",
+"t": 17.16668934240363,
+"d": 7.9786621315192745,
+"txt": "Vengo a pagar, no a que me cobren. Si usted quiere una mujer, búsquela en otra parte. Si quiere que le devuelvan su dinero, deme trabajo.",
+"img": "porton"
+},
+{
+"k": "N",
+"t": 25.565351473922906,
+"d": 5.44,
+"txt": "Aurelio Montaño bajó del caballo muy despacio. Y contestó algo que nadie esperaba.",
+"img": "porton"
+},
+{
+"k": "A",
+"t": 31.555351473922908,
+"d": 2.5813378684807256,
+"txt": "Señorita, ¿de qué deuda me está hablando?",
+"img": "porton"
+},
+{
+"k": "N",
+"t": 34.55668934240364,
+"d": 13.71734693877551,
+"txt": "Esta es la historia de un papel falso, de una niña que dejó de hablar y de un hombre que no sabía lo que se hacía en su nombre. Quédese hasta el final, porque lo que estaba escondido dentro de una muñeca de trapo cambió la vida de cuarenta familias.",
+"img": "porton"
+},
+{
+"k": "N",
+"t": 48.82403628117915,
+"d": 3.9893424036281178,
+"txt": "Esto es Rebozo Rojo. Y esta novela se llama: La deuda de Jacinta.",
+"img": "porton"
+},
+{
+"k": "chap",
+"t": 54.163378684807256,
+"d": 3.2,
+"txt": "Trescientos pesos",
+"img": "campo"
+},
+{
+"k": "N",
+"t": 57.563378684807255,
+"d": 4.671995464852608,
+"txt": "Valle de Santa Lumbre, Jalisco. Año de mil ochocientos noventa y ocho.",
+"img": "campo"
+},
+{
+"k": "N",
+"t": 62.78537414965986,
+"d": 6.122675736961451,
+"txt": "Allá la tierra es roja y el agave es azul, y la gente aprende a caminar entre espinas antes que a leer.",
+"img": "campo"
+},
+{
+"k": "N",
+"t": 69.45804988662131,
+"d": 11.114671201814058,
+"txt": "Jacinta aprendió las dos cosas. Su madre, que había sido sirvienta en la casa de un maestro, le enseñó las letras con un carbón sobre la pared de la cocina. Y los números, con frijoles.",
+"img": "campo"
+},
+{
+"k": "N",
+"t": 81.12272108843537,
+"d": 5.141337868480726,
+"txt": "Le decía siempre lo mismo: el que no sabe contar, mija, trabaja para el que sí sabe.",
+"img": "campo"
+},
+{
+"k": "N",
+"t": 86.8140589569161,
+"d": 15.551995464852608,
+"txt": "Cuando la madre murió, le dejó dos cosas: un rebozo rojo tejido por ella y la costumbre de contarlo todo. Jacinta contaba las pencas, los surcos, los días. A los veintiséis años cortaba agave como cualquier hombre de la cuadrilla, y cobraba la mitad.",
+"img": "campo"
+},
+{
+"k": "N",
+"t": 102.9160544217687,
+"d": 4.16,
+"txt": "Aquella noche encontró a su padre sentado en lo oscuro, sin prender la vela.",
+"img": "padre"
+},
+{
+"k": "J",
+"t": 107.6260544217687,
+"d": 1.194671201814059,
+"txt": "¿Papá? ¿Qué tiene?",
+"img": "padre"
+},
+{
+"k": "E",
+"t": 109.24072562358276,
+"d": 1.4164625850340136,
+"txt": "Siéntate, hija.",
+"img": "padre"
+},
+{
+"k": "J",
+"t": 111.07718820861678,
+"d": 1.7706802721088435,
+"txt": "Así, parada, oigo bien.",
+"img": "padre"
+},
+{
+"k": "N",
+"t": 113.26786848072562,
+"d": 5.376009070294785,
+"txt": "Eusebio Robles tenía las manos sobre la mesa, abiertas, como si se le hubiera caído algo.",
+"img": "padre"
+},
+{
+"k": "E",
+"t": 119.1938775510204,
+"d": 7.488004535147392,
+"txt": "Vino don Fermín, el administrador de La Escondida. Trajo el libro. Dice que ya son trescientos pesos.",
+"img": "padre"
+},
+{
+"k": "J",
+"t": 127.1018820861678,
+"d": 4.864013605442177,
+"txt": "¿Trescientos? Si el año pasado eran ochenta. Y le llevamos la cosecha entera.",
+"img": "padre"
+},
+{
+"k": "E",
+"t": 132.38589569160996,
+"d": 3.349342403628118,
+"txt": "Los réditos, hija. Dice que son los réditos.",
+"img": "padre"
+},
+{
+"k": "J",
+"t": 136.15523809523808,
+"d": 1.0880045351473924,
+"txt": "¿Y qué firmó?",
+"img": "padre"
+},
+{
+"k": "N",
+"t": 137.66324263038547,
+"d": 5.631995464852608,
+"txt": "El viejo no contestó. En los pueblos chicos, los silencios se entienden mejor que las palabras.",
+"img": "padre"
+},
+{
+"k": "J",
+"t": 143.84523809523807,
+"d": 1.2373469387755103,
+"txt": "Papá. ¿Qué firmó?",
+"img": "padre"
+},
+{
+"k": "E",
+"t": 145.50258503401358,
+"d": 9.398049886621315,
+"txt": "Que te vas a la hacienda. Mañana. Que el patrón es viudo, que tiene una niña, que necesita mujer en la casa. Y que con eso quedamos a mano.",
+"img": "padre"
+},
+{
+"k": "N",
+"t": 155.3206349206349,
+"d": 9.066666666666666,
+"txt": "Jacinta no gritó. Eso fue lo que a él más le dolió. Solo miró la pared de la cocina, donde todavía se notaban, debajo de la cal, las letras de su madre.",
+"img": "padre"
+},
+{
+"k": "J",
+"t": 164.93730158730156,
+"d": 3.455419501133787,
+"txt": "¿Me vendió por trescientos pesos y ni siquiera leyó el papel?",
+"img": "padre"
+},
+{
+"k": "E",
+"t": 168.81272108843532,
+"d": 3.552766439909297,
+"txt": "No sé leer, Jacinta. Tú sabes que no sé leer.",
+"img": "padre"
+},
+{
+"k": "J",
+"t": 172.78548752834462,
+"d": 2.8160090702947844,
+"txt": "Sí. Pero yo sí sé. Y usted no me despertó.",
+"img": "padre"
+},
+{
+"k": "chap",
+"t": 176.8214965986394,
+"d": 3.2,
+"txt": "El portón",
+"img": "porton"
+},
+{
+"k": "N",
+"t": 180.22149659863942,
+"d": 6.933333333333334,
+"txt": "No durmió. Antes de que cantara el primer gallo se lavó la cara, se trenzó el pelo y se echó encima el rebozo rojo.",
+"img": "porton"
+},
+{
+"k": "N",
+"t": 187.70482993197277,
+"d": 8.874671201814058,
+"txt": "Eran dos leguas a pie. Mientras caminaba, iba contando. Trescientos pesos, a medio peso el jornal: seiscientos días. Casi dos años de su vida.",
+"img": "porton"
+},
+{
+"k": "J",
+"t": 197.12950113378685,
+"d": 1.7280045351473923,
+"txt": "Dos años, sí. Pero míos.",
+"img": "porton"
+},
+{
+"k": "N",
+"t": 199.27750566893423,
+"d": 7.488004535147392,
+"txt": "Y así llegó al portón de La Escondida, y así dijo lo que dijo, con la voz firme y las rodillas temblando debajo de la falda.",
+"img": "porton"
+},
+{
+"k": "A",
+"t": 207.31551020408162,
+"d": 2.5813378684807256,
+"txt": "Señorita, ¿de qué deuda me está hablando?",
+"img": "porton"
+},
+{
+"k": "J",
+"t": 210.31684807256232,
+"d": 6.314671201814059,
+"txt": "De la que cobra su administrador con su nombre. Aquí está el papel. Léalo. O qué, ¿usted tampoco sabe leer?",
+"img": "porton"
+},
+{
+"k": "N",
+"t": 217.05151927437637,
+"d": 3.7973469387755103,
+"txt": "Un peón se santiguó. Nadie le hablaba así a Aurelio Montaño.",
+"img": "porton"
+},
+{
+"k": "N",
+"t": 221.3988662131519,
+"d": 11.690680272108844,
+"txt": "Era un hombre de treinta y seis años, alto, de barba corta, con un luto en la mirada que ya no se le quitaba ni con sol. Tomó el papel. Lo leyó una vez. Lo volvió a leer. Y se le fue endureciendo la quijada.",
+"img": "porton"
+},
+{
+"k": "A",
+"t": 233.63954648526075,
+"d": 3.0933333333333333,
+"txt": "Aquí dice que usted viene a mi casa como prenda.",
+"img": "patron"
+},
+{
+"k": "J",
+"t": 237.15287981859407,
+"d": 1.0880045351473924,
+"txt": "Eso dice.",
+"img": "patron"
+},
+{
+"k": "A",
+"t": 238.66088435374147,
+"d": 1.4167573696145124,
+"txt": "Yo no pedí esto.",
+"img": "patron"
+},
+{
+"k": "J",
+"t": 240.49764172335597,
+"d": 1.429342403628118,
+"txt": "Pues lleva su sello.",
+"img": "patron"
+},
+{
+"k": "N",
+"t": 242.34698412698407,
+"d": 6.570680272108843,
+"txt": "Entonces se oyó una voz suave a sus espaldas, una voz de esas que siempre piden permiso y nunca lo esperan.",
+"img": "patron"
+},
+{
+"k": "F",
+"t": 249.4676643990929,
+"d": 11.584013605442177,
+"txt": "Don Aurelio, no se moleste usted con estas menudencias. Es un arreglo de los de siempre. La muchacha ayuda en la casa y la familia descansa de la deuda. Una obra de caridad, si bien se mira.",
+"img": "patron"
+},
+{
+"k": "N",
+"t": 261.4716780045351,
+"d": 10.410680272108843,
+"txt": "Fermín Ulloa había llegado de España hacía quince años con una maleta de cartón. Ahora llevaba reloj de oro. Jacinta se fijó en el reloj. Y lo contó, como contaba todo.",
+"img": "patron"
+},
+{
+"k": "J",
+"t": 272.4323582766439,
+"d": 9.984013605442177,
+"txt": "Con permiso de la caridad: yo vengo a trabajar. Medio peso diario, como cualquiera, y que cada sábado me firmen lo que voy abonando. En un papel que yo pueda leer.",
+"img": "patron"
+},
+{
+"k": "F",
+"t": 282.8363718820861,
+"d": 2.9226757369614513,
+"txt": "Qué ocurrencia. A las mujeres se les paga la mitad.",
+"img": "patron"
+},
+{
+"k": "J",
+"t": 286.17904761904754,
+"d": 4.8,
+"txt": "Entonces tardaré el doble, y el doble de tiempo me va a tener usted preguntando.",
+"img": "patron"
+},
+{
+"k": "N",
+"t": 291.39904761904756,
+"d": 3.584013605442177,
+"txt": "Aurelio la miró. Hacía tres años que nada lo sorprendía.",
+"img": "patron"
+},
+{
+"k": "A",
+"t": 295.53306122448976,
+"d": 2.965328798185941,
+"txt": "Medio peso. Completo. Y la firma la pongo yo.",
+"img": "patron"
+},
+{
+"k": "N",
+"t": 298.91839002267574,
+"d": 8.874671201814058,
+"txt": "Dobló el papel, pero no se lo devolvió a Fermín. Se lo guardó en el saco. Y Jacinta vio que al administrador, por un instante, se le olvidó sonreír.",
+"img": "patron"
+},
+{
+"k": "chap",
+"t": 309.1430612244898,
+"d": 3.2,
+"txt": "La niña que no hablaba",
+"img": "cocina"
+},
+{
+"k": "N",
+"t": 312.5430612244898,
+"d": 5.845328798185941,
+"txt": "La pusieron en la cocina, con doña Chole, que llevaba cuarenta años ahí y mandaba más que el patrón.",
+"img": "cocina"
+},
+{
+"k": "C",
+"t": 318.9383900226758,
+"d": 3.382222222222222,
+"txt": "Tú pica cebolla, que así nadie pregunta por qué lloras.",
+"img": "cocina"
+},
+{
+"k": "J",
+"t": 322.740612244898,
+"d": 1.7706802721088435,
+"txt": "Yo no lloro, doña Chole.",
+"img": "cocina"
+},
+{
+"k": "C",
+"t": 324.93129251700685,
+"d": 2.1904535147392292,
+"txt": "Todas dicen eso el primer día.",
+"img": "cocina"
+},
+{
+"k": "N",
+"t": 327.5417460317461,
+"d": 7.9360090702947845,
+"txt": "Fue ahí donde la vio. Debajo de la mesa grande, abrazada a una muñeca de trapo, había una niña de siete años con los ojos enormes.",
+"img": "cocina"
+},
+{
+"k": "C",
+"t": 336.0277551020409,
+"d": 8.83968253968254,
+"txt": "Es Luz, la hija del patrón. No te va a contestar. No habla desde que se murió su mamá. Tres años ya. Han venido doctores hasta de Guadalajara.",
+"img": "cocina"
+},
+{
+"k": "N",
+"t": 345.28743764172344,
+"d": 10.538662131519274,
+"txt": "Jacinta no le dijo pobrecita. No le agarró la cara, no le habló a gritos, como si fuera sorda. Se sentó en el piso, a una distancia respetuosa, y siguió limpiando frijoles.",
+"img": "cocina"
+},
+{
+"k": "J",
+"t": 356.37609977324274,
+"d": 3.52,
+"txt": "Uno, dos, tres, cuatro… Ay, este está feo. Este no cuenta.",
+"img": "cocina"
+},
+{
+"k": "N",
+"t": 360.31609977324274,
+"d": 2.3466666666666667,
+"txt": "Al otro día hizo lo mismo. Y al otro.",
+"img": "cocina"
+},
+{
+"k": "N",
+"t": 363.21276643990944,
+"d": 5.461337868480726,
+"txt": "Al quinto día, una mano chiquita salió de debajo de la mesa y puso un frijol en el montón.",
+"img": "luz"
+},
+{
+"k": "J",
+"t": 369.22410430839017,
+"d": 2.751995464852608,
+"txt": "Cinco. Gracias. Ya me estaba yo perdiendo.",
+"img": "luz"
+},
+{
+"k": "N",
+"t": 372.3960997732428,
+"d": 11.306666666666667,
+"txt": "Desde la puerta, sin que ellas lo supieran, Aurelio las estaba mirando. Se fue sin hacer ruido. Pero esa noche doña Chole lo encontró en el corredor, parado frente al retrato de su esposa.",
+"img": "luz"
+},
+{
+"k": "A",
+"t": 384.25276643990946,
+"d": 4.1118820861678005,
+"txt": "Le hizo compañía, Chole. No quiso curarla. Nomás le hizo compañía.",
+"img": "luz"
+},
+{
+"k": "C",
+"t": 388.78464852607726,
+"d": 3.940249433106576,
+"txt": "Ya era hora de que alguien se diera cuenta de la diferencia, patrón.",
+"img": "luz"
+},
+{
+"k": "chap",
+"t": 393.9448979591839,
+"d": 3.2,
+"txt": "Sábado",
+"img": "despacho"
+},
+{
+"k": "N",
+"t": 397.34489795918387,
+"d": 8.021337868480726,
+"txt": "Cada sábado, Jacinta entraba al despacho con el rebozo bien puesto y su papel en la mano. Aurelio firmaba: tres pesos abonados.",
+"img": "despacho"
+},
+{
+"k": "N",
+"t": 405.9162358276646,
+"d": 5.909342403628118,
+"txt": "Al principio no hablaban. Al tercer sábado, él le ofreció una silla. Al cuarto, ella la aceptó.",
+"img": "despacho"
+},
+{
+"k": "A",
+"t": 412.3755782312927,
+"d": 1.634126984126984,
+"txt": "¿Quién la enseñó a leer?",
+"img": "despacho"
+},
+{
+"k": "J",
+"t": 414.4297052154197,
+"d": 4.202675736961451,
+"txt": "Mi mamá. Con un carbón, en la pared. ¿Y a usted quién lo enseñó a mandar?",
+"img": "despacho"
+},
+{
+"k": "A",
+"t": 419.05238095238116,
+"d": 1.7706802721088435,
+"txt": "Mi padre. Con un cinturón.",
+"img": "despacho"
+},
+{
+"k": "N",
+"t": 421.24306122449,
+"d": 7.1040136054421765,
+"txt": "Ella no se rio. Él tampoco. Pero algo se aflojó en el cuarto, como cuando se abre una ventana que llevaba años atorada.",
+"img": "despacho"
+},
+{
+"k": "A",
+"t": 428.8970748299322,
+"d": 9.28,
+"txt": "Mi esposa llevaba las cuentas de esta casa. Elena. Era buenísima para los números. Cuando ella murió… yo ya no quise ver un libro. Le dejé todo a Fermín.",
+"img": "despacho"
+},
+{
+"k": "J",
+"t": 438.5970748299322,
+"d": 0.7253287981859411,
+"txt": "¿Todo?",
+"img": "despacho"
+},
+{
+"k": "A",
+"t": 439.74240362811815,
+"d": 0.6613378684807256,
+"txt": "Todo.",
+"img": "despacho"
+},
+{
+"k": "J",
+"t": 440.82374149659887,
+"d": 1.6213378684807256,
+"txt": "¿Y nunca ha preguntado?",
+"img": "despacho"
+},
+{
+"k": "N",
+"t": 442.8650793650796,
+"d": 8.23467120181406,
+"txt": "Aurelio miró por la ventana. Allá afuera, los peones regresaban en fila, con las coas al hombro, y ninguno volteaba hacia la casa.",
+"img": "despacho"
+},
+{
+"k": "A",
+"t": 451.6497505668937,
+"d": 7.09124716553288,
+"txt": "Es más fácil no preguntar, Jacinta. Uno se convence de que está de luto. Y a lo mejor nomás está siendo cobarde.",
+"img": "despacho"
+},
+{
+"k": "N",
+"t": 459.1609977324266,
+"d": 2.8160090702947844,
+"txt": "Era la primera vez que la llamaba por su nombre.",
+"img": "despacho"
+},
+{
+"k": "chap",
+"t": 463.3270068027214,
+"d": 3.2,
+"txt": "Lo que contaban los demás",
+"img": "peones"
+},
+{
+"k": "N",
+"t": 466.7270068027214,
+"d": 4.394671201814059,
+"txt": "Jacinta empezó a preguntar. En el lavadero. En el pozo. A la hora del taco.",
+"img": "peones"
+},
+{
+"k": "N",
+"t": 471.67167800453547,
+"d": 3.6480045351473924,
+"txt": "A Severiano, el más viejo de los jimadores, le tocó primero.",
+"img": "peones"
+},
+{
+"k": "J",
+"t": 475.86968253968286,
+"d": 2.24,
+"txt": "Don Severiano, ¿usted cuánto debe?",
+"img": "peones"
+},
+{
+"k": "S",
+"t": 478.5296825396829,
+"d": 4.245328798185941,
+"txt": "Doscientos cuarenta. Los debía mi hermano, que en paz descanse.",
+"img": "peones"
+},
+{
+"k": "J",
+"t": 483.19501133786883,
+"d": 1.344013605442177,
+"txt": "¿Y cuánto ha pagado?",
+"img": "peones"
+},
+{
+"k": "S",
+"t": 484.959024943311,
+"d": 3.1360090702947847,
+"txt": "Uy, muchacha. Todo. Desde hace once años.",
+"img": "peones"
+},
+{
+"k": "N",
+"t": 488.5150340136058,
+"d": 14.378662131519274,
+"txt": "La viuda Tomasa debía ciento noventa, por una mula que se murió antes de que se la entregaran. Los hermanos Ríos debían cuatrocientos, y no sabían de qué. En cada casa la misma historia: el mismo libro, la misma voz suave, los mismos réditos.",
+"img": "peones"
+},
+{
+"k": "N",
+"t": 503.4436961451251,
+"d": 8.384013605442178,
+"txt": "Jacinta no tenía cuaderno. Así que hizo lo que sabía hacer. Por cada familia, un nudo en el fleco del rebozo. Por cada cien pesos, dos.",
+"img": "peones"
+},
+{
+"k": "N",
+"t": 512.3777097505673,
+"d": 3.7760090702947844,
+"txt": "Para octubre, el rebozo rojo de su madre tenía cuarenta nudos.",
+"img": "peones"
+},
+{
+"k": "N",
+"t": 516.703718820862,
+"d": 3.15734693877551,
+"txt": "Fermín la esperó una tarde junto a las caballerizas.",
+"img": "fermin"
+},
+{
+"k": "F",
+"t": 520.4110657596375,
+"d": 2.389342403628118,
+"txt": "Me cuentan que andas muy preguntona.",
+"img": "fermin"
+},
+{
+"k": "J",
+"t": 523.2204081632656,
+"d": 1.4080045351473922,
+"txt": "Me gusta platicar.",
+"img": "fermin"
+},
+{
+"k": "F",
+"t": 525.0484126984129,
+"d": 9.23734693877551,
+"txt": "Tu padre está viejo, Jacinta. Sería una lástima que también perdiera el techo. Los números son cosa delicada. Uno mueve un cero, y se cae una casa.",
+"img": "fermin"
+},
+{
+"k": "J",
+"t": 534.7057596371884,
+"d": 3.4986621315192745,
+"txt": "Qué curioso. Yo pensé que los números no se movían solos.",
+"img": "fermin"
+},
+{
+"k": "N",
+"t": 538.6244217687076,
+"d": 2.7733333333333334,
+"txt": "Él se acercó un paso. Olía a agua de colonia.",
+"img": "fermin"
+},
+{
+"k": "F",
+"t": 541.9477551020409,
+"d": 6.826666666666667,
+"txt": "Hubo otra mujer en esta hacienda que se creía muy lista con las cuentas. Y ya ves. La fiebre no respeta a nadie.",
+"img": "fermin"
+},
+{
+"k": "N",
+"t": 549.1944217687076,
+"d": 11.498662131519275,
+"txt": "Jacinta sintió frío en la nuca. Y entonces oyó un ruidito detrás de la paja. Era Luz, con la muñeca apretada contra el pecho, y una cara de terror que ninguna niña debería conocer.",
+"img": "fermin"
+},
+{
+"k": "N",
+"t": 561.2430839002268,
+"d": 3.328004535147392,
+"txt": "No le tenía miedo a la oscuridad. Le tenía miedo a él.",
+"img": "fermin"
+},
+{
+"k": "chap",
+"t": 565.9210884353741,
+"d": 3.2,
+"txt": "La tormenta",
+"img": "tormenta"
+},
+{
+"k": "N",
+"t": 569.3210884353741,
+"d": 6.826666666666667,
+"txt": "Esa noche cayó la última tormenta del año. Un rayo partió el mezquite del patio y Luz desapareció de su cama.",
+"img": "tormenta"
+},
+{
+"k": "N",
+"t": 576.6977551020408,
+"d": 13.653333333333334,
+"txt": "Aurelio salió sin sombrero, gritando su nombre bajo el agua. Los hombres corrieron al río con antorchas. Pero Jacinta no corrió. Se quedó quieta un segundo, y pensó: ¿dónde se escondería alguien que tiene miedo de que lo oigan?",
+"img": "tormenta"
+},
+{
+"k": "N",
+"t": 590.901088435374,
+"d": 9.36532879818594,
+"txt": "La encontró en la capilla, detrás del altar, empapada, temblando. Jacinta no le preguntó nada. Se quitó el rebozo, la envolvió y empezó a contar bajito.",
+"img": "tormenta"
+},
+{
+"k": "J",
+"t": 600.81641723356,
+"d": 4.4373469387755105,
+"txt": "Un trueno. Dos truenos. Ese estuvo feo, ese no cuenta. Tres truenos…",
+"img": "tormenta"
+},
+{
+"k": "N",
+"t": 605.6737641723354,
+"d": 6.442675736961451,
+"txt": "Y entonces, en medio del aguacero, oyó una voz ronquita, oxidada, como una puerta que no se abre en años.",
+"img": "capilla"
+},
+{
+"k": "L",
+"t": 612.6664399092967,
+"d": 0.7680045351473923,
+"txt": "Cuatro.",
+"img": "capilla"
+},
+{
+"k": "N",
+"t": 613.8544444444441,
+"d": 2.7306802721088435,
+"txt": "Jacinta no se movió. No quiso ni respirar.",
+"img": "capilla"
+},
+{
+"k": "L",
+"t": 617.1351247165529,
+"d": 1.92,
+"txt": "Si hablo, se muere mi papá.",
+"img": "capilla"
+},
+{
+"k": "J",
+"t": 619.4751247165528,
+"d": 1.8560090702947847,
+"txt": "¿Quién te dijo eso, mi vida?",
+"img": "capilla"
+},
+{
+"k": "L",
+"t": 621.7511337868476,
+"d": 11.28532879818594,
+"txt": "Don Fermín. Mi mamá le gritó. Le dijo ladrón. Yo estaba debajo de la mesa. Luego mi mamá se enfermó y se murió. Y él me dijo: ¿ves lo que pasa cuando la gente habla?",
+"img": "capilla"
+},
+{
+"k": "N",
+"t": 633.4564625850335,
+"d": 5.184013605442177,
+"txt": "Tres años. Tres años llevaba una niña cuidando con su silencio la vida de su padre.",
+"img": "capilla"
+},
+{
+"k": "J",
+"t": 639.1904761904756,
+"d": 14.890680272108844,
+"txt": "Óyeme bien, Luz. Tu mamá se murió de fiebre. En ese año hubo fiebre en todo el valle, yo también perdí a la mía. No fue por hablar. Nadie se muere porque tú hables. Ese señor te mintió. Y las mentiras se acaban cuando alguien las cuenta en voz alta.",
+"img": "capilla"
+},
+{
+"k": "N",
+"t": 654.5011564625844,
+"d": 8.085328798185941,
+"txt": "La niña la miró un rato largo. Luego levantó su muñeca de trapo, le volteó el vestido y le enseñó una costura hecha con hilo negro.",
+"img": "capilla"
+},
+{
+"k": "L",
+"t": 663.1364852607703,
+"d": 4.416009070294785,
+"txt": "Mi mamá me dijo que la cuidara mucho. Que aquí estaba la verdad.",
+"img": "capilla"
+},
+{
+"k": "N",
+"t": 667.972494331065,
+"d": 6.826666666666667,
+"txt": "En ese momento se abrió la puerta de la capilla. Era Aurelio, chorreando agua, con la antorcha apagada en la mano.",
+"img": "capilla"
+},
+{
+"k": "L",
+"t": 675.3491609977317,
+"d": 0.7466666666666667,
+"txt": "Papá.",
+"img": "capilla"
+},
+{
+"k": "N",
+"t": 676.5158276643983,
+"d": 3.6266666666666665,
+"txt": "El hombre más duro del valle de Santa Lumbre cayó de rodillas.",
+"img": "capilla"
+},
+{
+"k": "chap",
+"t": 681.4924943310649,
+"d": 3.2,
+"txt": "El cuaderno de Elena",
+"img": "cuaderno"
+},
+{
+"k": "N",
+"t": 684.8924943310649,
+"d": 6.570680272108843,
+"txt": "Dentro de la muñeca había un cuadernito, no más grande que una mano. La letra era chiquita, apretada, perfecta.",
+"img": "cuaderno"
+},
+{
+"k": "N",
+"t": 692.0131746031736,
+"d": 7.274671201814059,
+"txt": "Jacinta lo leyó en voz alta esa misma madrugada, en la cocina, mientras Luz dormía por fin en los brazos de su padre.",
+"img": "cuaderno"
+},
+{
+"k": "J",
+"t": 699.8378458049876,
+"d": 6.250680272108844,
+"txt": "Severiano Cruz, pagado. Tomasa Vélez, pagado. Hermanos Ríos, pagado dos veces. Eusebio Robles…",
+"img": "cuaderno"
+},
+{
+"k": "N",
+"t": 706.5085260770965,
+"d": 1.365328798185941,
+"txt": "Se le quebró la voz.",
+"img": "cuaderno"
+},
+{
+"k": "J",
+"t": 708.4238548752824,
+"d": 3.904013605442177,
+"txt": "Eusebio Robles, pagado. Mil ochocientos noventa y cuatro.",
+"img": "cuaderno"
+},
+{
+"k": "N",
+"t": 712.7478684807245,
+"d": 3.754671201814059,
+"txt": "Su padre no debía nada. Llevaba cuatro años sin deber nada.",
+"img": "cuaderno"
+},
+{
+"k": "N",
+"t": 717.0525396825385,
+"d": 21.930680272108845,
+"txt": "Elena lo había descubierto todo. Fermín llevaba dos libros: uno para el patrón, donde las familias pagaban poco y mal, y otro para él. La diferencia se había convertido en un reloj de oro y en unas tierras del otro lado de la sierra. Iba a contárselo a su marido, pero la fiebre llegó primero. Cuando supo que no se levantaría, cosió el cuaderno en el único lugar que nadie iba a registrar.",
+"img": "cuaderno"
+},
+{
+"k": "N",
+"t": 739.5332199546473,
+"d": 5.781337868480725,
+"txt": "Jacinta esperaba que Aurelio gritara. Que agarrara la pistola. Pero él se quedó mirando la mesa.",
+"img": "cuaderno"
+},
+{
+"k": "A",
+"t": 745.8645578231279,
+"d": 13.409501133786849,
+"txt": "Le voy a decir la verdad, porque usted se la merece. La semana que nos conocimos, revisé los papeles. Encontré el suyo. Y el de su padre. La firma del sello es mía. Yo le firmaba a Fermín los pliegos en blanco, por no leer.",
+"img": "cuaderno"
+},
+{
+"k": "J",
+"t": 759.6940589569148,
+"d": 1.4933333333333334,
+"txt": "¿Desde cuándo lo sabe?",
+"img": "cuaderno"
+},
+{
+"k": "A",
+"t": 761.6073922902481,
+"d": 1.7280045351473923,
+"txt": "Desde hace dos meses.",
+"img": "cuaderno"
+},
+{
+"k": "N",
+"t": 763.7553968253955,
+"d": 2.9226757369614513,
+"txt": "El silencio que siguió fue peor que la tormenta.",
+"img": "cuaderno"
+},
+{
+"k": "J",
+"t": 767.2280725623568,
+"d": 5.845328798185941,
+"txt": "Dos meses. Dos meses me estuvo firmando los sábados una deuda que usted sabía que era chueca.",
+"img": "cuaderno"
+},
+{
+"k": "A",
+"t": 773.4934013605427,
+"d": 2.751995464852608,
+"txt": "Quería tener pruebas. Quería estar seguro.",
+"img": "cuaderno"
+},
+{
+"k": "J",
+"t": 776.6653968253953,
+"d": 5.056009070294785,
+"txt": "No, don Aurelio. Quería que me quedara. Y en vez de pedírmelo, me dejó creer que debía.",
+"img": "cuaderno"
+},
+{
+"k": "N",
+"t": 782.14140589569,
+"d": 3.904013605442177,
+"txt": "Él abrió la boca. Y no encontró nada que decir, porque era cierto.",
+"img": "cuaderno"
+},
+{
+"k": "N",
+"t": 786.5954195011321,
+"d": 7.488004535147392,
+"txt": "Jacinta puso el cuaderno sobre la mesa. Besó a Luz en la frente. Y salió de La Escondida caminando, igual que había llegado.",
+"img": "partida"
+},
+{
+"k": "chap",
+"t": 795.4334240362795,
+"d": 3.2,
+"txt": "El orgullo y el pan",
+"img": "padre"
+},
+{
+"k": "N",
+"t": 798.8334240362794,
+"d": 4.714671201814059,
+"txt": "Su padre estaba en la puerta de la casa, como si no se hubiera movido en dos meses.",
+"img": "padre"
+},
+{
+"k": "J",
+"t": 804.0980952380935,
+"d": 3.242675736961451,
+"txt": "No debíamos nada, papá. Nunca me tuvo que firmar.",
+"img": "padre"
+},
+{
+"k": "N",
+"t": 807.7607709750549,
+"d": 4.714671201814059,
+"txt": "Eusebio se tapó la cara con las manos. Lloró como lloran los viejos, sin ruido.",
+"img": "padre"
+},
+{
+"k": "E",
+"t": 813.025442176869,
+"d": 10.304013605442178,
+"txt": "Perdóname. Me dio vergüenza decir que no sabía leer. Me dio más vergüenza eso que perderte a ti. Qué hombre tan tonto, hija. Qué hombre tan tonto.",
+"img": "padre"
+},
+{
+"k": "N",
+"t": 823.7494557823111,
+"d": 5.674671201814059,
+"txt": "Jacinta tardó en contestar. Hay perdones que no salen de un jalón, que se van pagando en abonos.",
+"img": "padre"
+},
+{
+"k": "N",
+"t": 829.9741269841251,
+"d": 3.029342403628118,
+"txt": "Agarró un carbón del fogón. Se acercó a la pared.",
+"img": "padre"
+},
+{
+"k": "J",
+"t": 833.5534693877531,
+"d": 2.474671201814059,
+"txt": "Esta es la A, papá. Venga. Todavía hay luz.",
+"img": "padre"
+},
+{
+"k": "N",
+"t": 836.4481405895672,
+"d": 16.08532879818594,
+"txt": "Mientras tanto, en la hacienda, Aurelio Montaño hacía algo que no había hecho en tres años. Leía. Leyó los libros, los recibos, los pliegos. Leyó cinco noches seguidas, con Luz sentada a un lado, contándole los nudos al rebozo que Jacinta había dejado olvidado.",
+"img": "despacho"
+},
+{
+"k": "L",
+"t": 853.0834693877531,
+"d": 2.965328798185941,
+"txt": "Papá, aquí hay cuarenta. ¿Son cuarenta qué?",
+"img": "despacho"
+},
+{
+"k": "N",
+"t": 856.468798185939,
+"d": 2.901337868480726,
+"txt": "Aurelio pasó los dedos por el fleco. Y entendió.",
+"img": "despacho"
+},
+{
+"k": "A",
+"t": 859.9201360544197,
+"d": 4.501337868480726,
+"txt": "Son cuarenta familias, hija. Son cuarenta veces que yo no pregunté.",
+"img": "despacho"
+},
+{
+"k": "chap",
+"t": 865.6414739229003,
+"d": 3.2,
+"txt": "La fiesta de San Martín",
+"img": "fiesta"
+},
+{
+"k": "N",
+"t": 869.0414739229003,
+"d": 13.162675736961452,
+"txt": "El once de noviembre, el valle entero subió a La Escondida para la fiesta. Había música, faroles de papel, olor a birria y a leña. Era el día en que Fermín Ulloa leía las deudas del año, una por una, delante de todos.",
+"img": "fiesta"
+},
+{
+"k": "F",
+"t": 882.7541496598617,
+"d": 4.8,
+"txt": "Severiano Cruz, doscientos sesenta pesos. Tomasa Vélez, doscientos diez…",
+"img": "fiesta"
+},
+{
+"k": "N",
+"t": 887.9741496598616,
+"d": 5.141337868480726,
+"txt": "Las cabezas se iban agachando conforme oían su nombre, como milpa bajo el granizo.",
+"img": "fiesta"
+},
+{
+"k": "F",
+"t": 893.6654875283423,
+"d": 4.351995464852608,
+"txt": "Eusebio Robles. Trescientos pesos, más el incumplimiento de la prenda.",
+"img": "fiesta"
+},
+{
+"k": "J",
+"t": 898.4374829931949,
+"d": 1.7066666666666668,
+"txt": "Léalo bien, don Fermín.",
+"img": "fiesta"
+},
+{
+"k": "N",
+"t": 900.5641496598615,
+"d": 5.44,
+"txt": "La gente se abrió. Jacinta venía caminando por en medio del patio, con su padre del brazo.",
+"img": "lectura"
+},
+{
+"k": "F",
+"t": 906.5541496598615,
+"d": 2.026666666666667,
+"txt": "Aquí no tienes voz, muchacha.",
+"img": "lectura"
+},
+{
+"k": "A",
+"t": 909.0008163265281,
+"d": 3.469183673469388,
+"txt": "Sí la tiene. Es la única que ha tenido, en todo este valle.",
+"img": "lectura"
+},
+{
+"k": "N",
+"t": 912.8899999999975,
+"d": 8.064013605442177,
+"txt": "Aurelio bajó los escalones. Traía en una mano el libro de Fermín, y en la otra el cuadernito. Delante de todos, se los ofreció a Jacinta.",
+"img": "lectura"
+},
+{
+"k": "A",
+"t": 921.5040136054396,
+"d": 9.011473922902494,
+"txt": "Yo firmé esto sin leerlo. Me da vergüenza decirlo, pero más vergüenza me daría callármelo. Léalo usted, Jacinta. Usted sí sabe contar.",
+"img": "lectura"
+},
+{
+"k": "N",
+"t": 930.935487528342,
+"d": 1.365328798185941,
+"txt": "Y Jacinta leyó.",
+"img": "lectura"
+},
+{
+"k": "J",
+"t": 932.8508163265279,
+"d": 4.8,
+"txt": "Severiano Cruz. Pagado en el ochenta y nueve. Le deben a él ciento doce pesos.",
+"img": "lectura"
+},
+{
+"k": "N",
+"t": 938.0708163265278,
+"d": 2.709342403628118,
+"txt": "El viejo se quitó el sombrero, muy despacio.",
+"img": "lectura"
+},
+{
+"k": "J",
+"t": 941.330158730156,
+"d": 4.373333333333333,
+"txt": "Tomasa Vélez. Pagado. Nunca hubo mula. Hermanos Ríos, pagado dos veces…",
+"img": "lectura"
+},
+{
+"k": "N",
+"t": 946.1234920634893,
+"d": 8.106666666666667,
+"txt": "Con cada nombre, una cabeza se levantaba. Una, y otra, y otra. Cuarenta nombres. Nadie tocaba la música. Nadie respiraba.",
+"img": "lectura"
+},
+{
+"k": "F",
+"t": 954.7801587301559,
+"d": 5.269342403628118,
+"txt": "¡Son mentiras! ¡El cuaderno de una muerta y la palabra de una peona! ¿Quién va a creer eso?",
+"img": "lectura"
+},
+{
+"k": "N",
+"t": 960.469501133784,
+"d": 6.336009070294785,
+"txt": "Y entonces, desde los escalones, se oyó una vocecita clara, que el pueblo no oía desde hacía tres años.",
+"img": "lectura"
+},
+{
+"k": "L",
+"t": 967.3555102040788,
+"d": 2.56,
+"txt": "Yo lo oí. Yo estaba debajo de la mesa.",
+"img": "lectura"
+},
+{
+"k": "N",
+"t": 970.3355102040787,
+"d": 15.338662131519275,
+"txt": "A doña Chole se le cayó la charola. Fermín Ulloa se puso blanco. Buscó una salida, pero en cada puerta había una familia. Nadie lo tocó. No hizo falta. Lo entregaron esa misma noche a los rurales, con su reloj, sus dos libros y su maleta de cartón.",
+"img": "lectura"
+},
+{
+"k": "N",
+"t": 986.2241723355979,
+"d": 9.493333333333334,
+"txt": "Aurelio juntó los papeles de las deudas. Todos. Los cuarenta. Caminó hasta la fogata de la fiesta, y miró a la gente a los ojos, uno por uno, por primera vez.",
+"img": "fuego"
+},
+{
+"k": "A",
+"t": 996.2675056689312,
+"d": 8.682675736961452,
+"txt": "No les voy a pedir perdón con palabras. Lo que se les debe, se les va a pagar. Y las parcelas del río van a llevar el nombre de quien las trabaja.",
+"img": "fuego"
+},
+{
+"k": "N",
+"t": 1005.3701814058926,
+"d": 1.7919954648526077,
+"txt": "Y echó los papeles al fuego.",
+"img": "fuego"
+},
+{
+"k": "chap",
+"t": 1008.5121768707451,
+"d": 3.2,
+"txt": "La única condición",
+"img": "amanecer"
+},
+{
+"k": "N",
+"t": 1011.912176870745,
+"d": 6.911995464852608,
+"txt": "Al amanecer, cuando ya solo quedaban brasas, Aurelio encontró a Jacinta recargada en el portón. El mismo portón.",
+"img": "amanecer"
+},
+{
+"k": "N",
+"t": 1019.3741723355976,
+"d": 4.928004535147393,
+"txt": "Traía el rebozo rojo doblado en las manos. Le habían desatado todos los nudos.",
+"img": "amanecer"
+},
+{
+"k": "A",
+"t": 1024.8521768707449,
+"d": 2.88,
+"txt": "Luz los deshizo. Dice que ya no cuentan.",
+"img": "amanecer"
+},
+{
+"k": "N",
+"t": 1028.152176870745,
+"d": 2.8160090702947844,
+"txt": "Jacinta sonrió. Se lo echó sobre los hombros.",
+"img": "amanecer"
+},
+{
+"k": "A",
+"t": 1031.5181859410397,
+"d": 4.885328798185941,
+"txt": "Usted ya no me debe nada. Nunca me debió. Así que no tengo con qué detenerla.",
+"img": "amanecer"
+},
+{
+"k": "J",
+"t": 1036.8235147392259,
+"d": 1.024013605442177,
+"txt": "No. No tiene.",
+"img": "amanecer"
+},
+{
+"k": "A",
+"t": 1038.267528344668,
+"d": 6.11750566893424,
+"txt": "Entonces se lo voy a preguntar, que es lo que debí hacer desde el principio. ¿Se quiere quedar, Jacinta?",
+"img": "amanecer"
+},
+{
+"k": "N",
+"t": 1044.8050340136024,
+"d": 5.845328798185941,
+"txt": "Ella lo miró un rato largo. Miró el valle, el agave azul, el humo saliendo de cuarenta cocinas.",
+"img": "amanecer"
+},
+{
+"k": "J",
+"t": 1051.2003628117882,
+"d": 1.2373469387755103,
+"txt": "Con condiciones.",
+"img": "amanecer"
+},
+{
+"k": "A",
+"t": 1052.8577097505638,
+"d": 0.9906349206349206,
+"txt": "Las que quiera.",
+"img": "amanecer"
+},
+{
+"k": "J",
+"t": 1054.2683446711987,
+"d": 8.064013605442177,
+"txt": "Las cuentas las llevo yo. Va a haber una escuela, y mi papá va a ser el primero de la fila. Y usted no vuelve a firmar nada sin leerlo.",
+"img": "amanecer"
+},
+{
+"k": "A",
+"t": 1062.752358276641,
+"d": 2.4960090702947846,
+"txt": "¿Y para mí? ¿Hay alguna condición para mí?",
+"img": "amanecer"
+},
+{
+"k": "N",
+"t": 1065.6683673469358,
+"d": 7.871995464852608,
+"txt": "Jacinta le acomodó el cuello de la camisa. Despacito. Como quien revisa una cuenta para estar segura de que esta vez sí salió bien.",
+"img": "amanecer"
+},
+{
+"k": "J",
+"t": 1074.0903628117885,
+"d": 6.741337868480725,
+"txt": "Usted me va a visitar los domingos. En casa de mi padre. Con sombrero en la mano, como cualquiera. Y ya veremos.",
+"img": "amanecer"
+},
+{
+"k": "N",
+"t": 1081.2517006802693,
+"d": 2.751995464852608,
+"txt": "Fueron treinta y un domingos. Ella los contó.",
+"img": "amanecer"
+},
+{
+"k": "N",
+"t": 1084.5536961451219,
+"d": 12.010680272108843,
+"txt": "Se casaron en junio, con las primeras lluvias. Eusebio Robles firmó como testigo. Le tomó casi un minuto escribir su nombre, con la lengua apretada entre los dientes, y nadie en la iglesia lo apuró.",
+"img": "boda"
+},
+{
+"k": "N",
+"t": 1097.1143764172307,
+"d": 9.834671201814059,
+"txt": "Dicen que en la escuela de Santa Lumbre todavía hay una pared que nunca se ha pintado. Tiene unas letras hechas con carbón. Y abajo, con letra de niña, una frase:",
+"img": "boda"
+},
+{
+"k": "L",
+"t": 1107.4990476190446,
+"d": 2.5386621315192746,
+"txt": "El que sabe contar, que cuente lo que vio.",
+"img": "boda"
+},
+{
+"k": "chap",
+"t": 1111.257709750564,
+"d": 3.2,
+"txt": "Despedida",
+"img": "porton"
+},
+{
+"k": "N",
+"t": 1114.657709750564,
+"d": 7.402675736961451,
+"txt": "Si esta novela le llegó al corazón, cuénteme en los comentarios: ¿usted habría perdonado al padre de Jacinta? Los leo todos.",
+"img": "porton"
+},
+{
+"k": "N",
+"t": 1122.6103854875255,
+"d": 4.693333333333333,
+"txt": "Suscríbase a Rebozo Rojo, y nos vemos en la próxima novela. Que descanse.",
+"img": "porton"
+}
+]
+}
