@@ -49,9 +49,9 @@ export const TOMAS: Toma[] = [
     monta('hero', -1, 'sentado', 'wow', { cambios: [{ f: di('completely'), expr: 'shock' }, { f: di('down') - 2, expr: 'laugh' }] }),
     monta('dama', 1, 'sentado', 'scared', { cambios: [{ f: di('completely') + 6, expr: 'shout' }, { f: di('down'), expr: 'shock' }] }),
   ], [
-    c(E.s01, [0, 2.5, 3.6], [0, 2.46, 0], 76),
-    c(E.s02 - 1, [0, 2.5, 3.35], [0, 2.44, 0], 74),
-  ], { gira: conSala(SALA.s01), beat: 'gancho' }),
+    c(E.s01, [0, 2.5, 3.9], [0, 2.46, 0], 78),
+    c(E.s02 - 1, [0, 2.5, 3.62], [0, 2.44, 0], 77),
+  ], { gira: conSala(SALA.s01), obturador: 0.26, beat: 'gancho' }),
   toma('S02', E.s02, E.s03, 'columpio', 0, 'but your hat never falls off!', [
     monta('hero', -1, 'sentado', 'laugh', { mira: 0, cambios: [{ f: di('hat') - 2, expr: 'wow', accion: 'sentado_viva' }, { f: di('falls'), expr: 'grin' }] }),
   ], [
@@ -119,9 +119,9 @@ export const TOMAS: Toma[] = [
     monta('hero', -1, 'sentado_viva', 'scared', { cambios: [{ f: di('over'), expr: 'shout' }, { f: di('top') + 3, expr: 'laugh' }] }),
     monta('oso', 1, 'sentado', 'scared', { cambios: [{ f: di('over') + 2, expr: 'agony' }] }),
   ], [
-    c(E.s10, [0, 2.5, 3.75], [0, 2.48, 0], 78),
-    c(E.s11 - 1, [0, 2.5, 3.55], [0, 2.48, 0], 78),
-  ], { gira: conSala(SALA.s10), lineas: [{ f: E.s10 + 5, d: 18 }], beat: 'escalada' }),
+    c(E.s10, [0, 2.5, 3.9], [0, 2.48, 0], 80),
+    c(E.s11 - 1, [0, 2.5, 3.78], [0, 2.48, 0], 80),
+  ], { gira: conSala(SALA.s10), obturador: 0.24, lineas: [{ f: E.s10 + 5, d: 18 }], beat: 'escalada' }),
   // ------------------------------------------------------------------ S11, S12 · salen a rastras; a la niña no le ha pasado nada
   toma('S11a', E.s11, s11b, 'paseomar', 1, 'Grown men staggered out,', [
     act('oso', 0, -5, 'mareado', 'dazed', 0, { ropa: { skin: VERDE }, ruta: llaves(E.s11, s11b, (f) => { const u = (f - E.s11) / (s11b - E.s11); return { f, x: -0.32 + 0.15 * Math.sin(u * 7.0 + 0.4) - 0.10 * u, z: -5.0 + 2.2 * u, alzado: 0, recto: true }; }, 2) }),
@@ -154,8 +154,8 @@ export const TOMAS: Toma[] = [
     sube1(E.s13, E.s14, SALA.s13, { desde: di('room', 1) - 6 }),
     baja2(E.s13, E.s14, SALA.s13, { desde: di('room', 1) - 6 }),
   ], [
-    c(E.s13, [0, 2.4, 3.6], [0, 2.3, 0], 76),
-    c(di('the', 3) - 1, [0, 2.3, 3.3], [0, 2.2, 0], 74),
+    c(E.s13, [0, 2.45, 3.9], [0, 2.35, 0], 78),
+    c(di('the', 3) - 1, [0, 2.35, 3.5], [0, 2.25, 0], 76),
     c(fin('did') + 6, [0.5, 1.2, 14.2], [0, 1.55, 0], 60, L),
     c(E.s14 - 1, [0.55, 1.15, 14.5], [0, 1.55, 0], 60),
   ], { gira: { eje: EJE, sala: [...SALA.s13], cam: [{ f: E.s13, a: -62, v: 3.0 }, { f: E.s13 + 33, a: 0, v: 0 }] }, beat: 'giro' }),
@@ -216,8 +216,8 @@ export const TOMAS: Toma[] = [
   toma('S18', E.s18, E.s19, 'trenesc', 0, "and your stomach swears you're moving.", [
     act('viajero', -0.42, 0.98, 'atrapado', 'scared', 1, { asiento: 0.54, paso: 0.7, manos: [{ f: E.s18, l: [-0.86, 0.86, 1.1], r: [0.02, 0.86, 1.1] }], cambios: [{ f: di('swears'), expr: 'shout' }, { f: G.tren[1] + 3, expr: 'shock', accion: 'sentado' }, { f: di('moving') + 5, expr: 'nervous', mira: 0 }] }),
   ], [
-    c(E.s18, [-0.03, 1.45, 2.95], [-0.22, 1.28, 0], 50),
-    c(E.s19 - 1, [-0.08, 1.43, 2.6], [-0.24, 1.29, 0], 50),
+    c(E.s18, [-0.06, 1.45, 3.0], [-0.28, 1.28, 0], 50),
+    c(E.s19 - 1, [-0.13, 1.43, 2.75], [-0.35, 1.29, 0], 50),
   ], { golpes: [], beat: 'explicacion' }),
   // ------------------------------------------------------------------ S19, S20 · el físico que se sabía el truco
   toma('S19', E.s19, E.s20, 'columpio', 0, 'One physicist took the ride knowing the trick…', [
@@ -229,9 +229,9 @@ export const TOMAS: Toma[] = [
   toma('S20', E.s20, E.s21, 'columpio', 0, 'and his stomach still dropped!', [
     monta('sabio', -1, 'sentado', 'nervous', { mira: 0, cambios: [{ f: di('stomach', 1) - 2, expr: 'shock' }, { f: di('still') + 2, expr: 'agony', accion: 'sentado_viva', ropa: { skin: VERDE } }] }),
   ], [
-    c(E.s20, [-0.5, 1.98, 2.7], [-0.86, 1.80, 0], 52),
-    c(E.s21 - 1, [-0.6, 1.95, 2.35], [-0.87, 1.80, 0], 52),
-  ], { gira: conSala(SALA.s20, { tumba: true }), lineas: [{ f: di('still'), d: 16 }], beat: 'consecuencia' }),
+    c(E.s20, [-0.5, 1.98, 2.8], [-0.84, 1.80, 0], 52),
+    c(E.s21 - 1, [-0.58, 1.95, 2.55], [-0.85, 1.80, 0], 52),
+  ], { gira: conSala(SALA.s20, { tumba: true }), obturador: 0.34, lineas: [{ f: di('still'), d: 16 }], beat: 'consecuencia' }),
   // ------------------------------------------------------------------ S21–S23 · cerrar los ojos… y abrirlos hoy
   toma('S21', E.s21, E.s22, 'columpio', 0, 'The only escape?', [
     monta('hero', -1, 'sentado', 'shout', { cambios: [{ f: di('escape') + 2, expr: 'scared' }] }),

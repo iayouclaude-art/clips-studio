@@ -5,6 +5,8 @@ import type { ActorToma, Toma, V3 } from './tipos';
 
 /** tiempo de obturación del desenfoque de movimiento, en cuadros (0.5 = media vuelta, como el cine) */
 export const OBTURADOR = 0.5;
+/** el de cada toma: si pide menos, las caras se leen aunque todo dé vueltas (27-12-2026) */
+export const obturador = (t: Toma) => t.obturador ?? OBTURADOR;
 const FPS = 30;
 const smooth = (x: number) => {
   const t = Math.max(0, Math.min(1, x));
@@ -43,7 +45,7 @@ export const sitioDe = (t: Toma, a: ActorToma, f: number): V3 => {
  *  contornos aún salían repetidos en escalones (22-12-2026). Si la cámara mira lejos, quien está cerca del lente corre
  *  mucho más: se mira también a cada personaje, donde esté en ese cuadro (24-12-2026). */
 export function muestras(t: Toma, f: number): number {
-  const a = camAt(t, f - OBTURADOR / 2), b = camAt(t, f + OBTURADOR / 2);
+  const O = obturador(t), a = camAt(t, f - O / 2), b = camAt(t, f + O / 2);
   let px = velPantalla(a, b); // px a 1080x1920 mientras el obturador está abierto
   for (const ac of t.actores) {
     if ((ac.desde !== undefined && f < ac.desde) || (ac.hasta !== undefined && f >= ac.hasta)) continue;
@@ -51,12 +53,12 @@ export function muestras(t: Toma, f: number): number {
     for (const h of [0.2, 1.5]) px = Math.max(px, velPunto(a, b, [x, y + h * e, z]));
   }
   if (t.gira) { // la sala da vueltas: puntos de sus paredes (y del aro de fuera, si se ve desde lejos) antes y después
-    const G = t.gira, [g0, g1] = [-1, 1].map((s) => (giroEn(G.sala, f + (s * OBTURADOR) / 2) * Math.PI) / 180);
+    const G = t.gira, [g0, g1] = [-1, 1].map((s) => (giroEn(G.sala, f + (s * O) / 2) * Math.PI) / 180);
     if (g0 !== g1) for (const [r, z] of [[2.5, -2.9], [2.5, -0.2], ...(a.pos[2] > 5 ? [[4.3, 1.5]] : [])]) for (let k = 0; k < 8; k++) {
       const w: V3 = [G.eje[0] + r * Math.cos((k * Math.PI) / 4), G.eje[1] + r * Math.sin((k * Math.PI) / 4), z];
       px = Math.max(px, velPunto(a, b, enTorno(w, G.eje, g0), enTorno(w, G.eje, g1)));
     }
   }
-  if (!(px > 7 * OBTURADOR)) return 1;
+  if (!(px > 7 * O)) return 1;
   return Math.min(44, Math.max(3, Math.ceil(px / 2.4) + 1));
 }

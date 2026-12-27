@@ -14,7 +14,7 @@ import { Actor, Fx, Pool, SU, blob, light2D, pideTarjeta, tier, type Stage } fro
 import { NOINK } from './skill/ink';
 import { CadenaSkill } from './post';
 import { camAt, enTorno, giroEn, insertoEn } from './camara';
-import { enRuta, muestras, OBTURADOR } from './estela';
+import { enRuta, muestras, obturador } from './estela';
 import { EscenaInserto } from './insertos';
 import { GRADE_OF, INTERIORES, PRESETS, luzDe, solDeToma, type Luz } from './luz';
 import { crearMundo } from './mundos/lugares';
@@ -334,7 +334,7 @@ export class Motor {
     // desenfoque de movimiento: si la cámara corre, el cuadro es la media de varias tomas dentro del tiempo de
     // obturación (media vuelta: de f-0.25 a f+0.25), como una cámara de verdad. Así los movimientos rápidos de la
     // referencia (100–230 px/cuadro) se ven suaves y no a tirones.
-    const n = muestras(p.tomas[capas[capas.length - 1].i], f);
+    const manda = p.tomas[capas[capas.length - 1].i], n = muestras(manda, f), ob = obturador(manda);
     if (n <= 1) this.dibujarCapas(p, capas, f, g);
     else {
       if (!this.acum) {
@@ -344,7 +344,7 @@ export class Motor {
       }
       const a = this.acum.getContext('2d')!;
       for (let i = 0; i < n; i++) {
-        const fi = f + (i / (n - 1) - 0.5) * OBTURADOR;
+        const fi = f + (i / (n - 1) - 0.5) * ob;
         a.clearRect(0, 0, this.W, this.H);
         this.dibujarCapas(p, capas, f, a, fi, { k: i, n });
         g.save();

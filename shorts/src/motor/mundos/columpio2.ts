@@ -51,6 +51,15 @@ export const genteHoy = () =>
     ] as Partial<Rasgos>[])[i % 6];
   }));
 
+/** 24 viajeros del tren de al lado: nadie va de amarillo, que es el color del nuestro */
+const genteTren = () => {
+  const C = ['#2fa8d8', '#e2457a', '#3f9a4a', '#8a4ac2', '#d2342c', '#2f7ad8', '#2fa87a', '#5a62c8'];
+  return vestir(Array.from({ length: 24 }, (_, i) => ({
+    pelo: (['largo', 'corto', 'rizado', 'corto', 'largo', 'corto'] as const)[i % 6], colorPelo: ['#c8542c', '#2a2030', '#5a3420', '#d8d2c8', '#2a2030', '#e0a83c', '#7a3a2a'][i % 7],
+    chaqueta: C[(i * 3 + 1) % 8], cara: (['nada', 'gafas', 'nada', 'bigote', 'gafas', 'barba'] as const)[i % 6], robusto: i % 6 === 3,
+  } as Partial<Rasgos>)));
+};
+
 /** noria: el aro, y las cestas que cuelgan siempre derechas */
 function noria(M: Mundo, R: THREE.Object3D, x: number, y: number, z: number, k: number, yaw: number, w: number, o: OpcEscultura) {
   const G = new THREE.Group(), A = new THREE.Group(), cestas: THREE.Object3D[] = [];
@@ -239,7 +248,7 @@ export function trenesc(M: Mundo) {
   for (const y of [0.1, 2.55]) caja(N, n * 6, 0.08, 1.2, lam('pisoT', () => ({ color: '#4a5080' })), X0 + n * 3, y, -0.64);
   const L: Sitio[] = [];
   for (let i = 0; i < n * 2; i++) for (const d of [-0.48, 0.5]) L.push({ x: X0 + 1.5 + i * 3 + d, y: 0.02, z: -2.3 - 0.62, quien: (i * 7 + (d > 0 ? 3 : 0)) % 24, k: 0.98 });
-  const g = gentio(R, L, gestosDe(genteHoy().map((o, i) => (o.feria ? vestir([{ pelo: i % 2 ? 'largo' : 'corto', chaqueta: COL[(i * 7) % 12], cara: i % 4 === 1 ? 'gafas' : 'nada' }])[0] : o.hood ? vestir([{ pelo: i < 12 ? 'largo' : 'corto', colorPelo: i < 12 ? '#c8542c' : '#2a2030', chaqueta: i < 12 ? '#2f9a8a' : '#d8486a' }])[0] : o)), [['quieto', ['smile', 'bored', 'neutral', 'smile_closed'], 0.5], ['saludar', ['grin', 'smile'], 0.4], ['quieto', ['grin', 'laugh'], 0.4]]), M.anim, 3);
+  const g = gentio(R, L, gestosDe(genteTren(), [['quieto', ['smile', 'bored', 'neutral', 'smile_closed'], 0.5], ['saludar', ['grin', 'smile'], 0.4], ['quieto', ['grin', 'laugh'], 0.4]]), M.anim, 3);
   g.sombra.visible = false;
   M.anim.push((t) => {
     const f = t * 30, s = iTren(f);
@@ -290,7 +299,7 @@ export function oktober(M: Mundo, v: number) {
   if (v === 1) { // la jarra de la broma final, encima de un barril de pie
     const b = ponerEscultura(R, 'barrilv', CERVEZA.x, 0.49, CERVEZA.z, 0.6, 0, MAD);
     b.rotation.x = PI / 2;
-    ponerEscultura(R, 'jarrag', CERVEZA.x, 0.955, CERVEZA.z, 0.62, 0.35, { luz: 0.62, propia: 0.10, brillo: '#fff4d0', pulido: 60 });
+    ponerEscultura(R, 'jarrag', CERVEZA.x, 0.955, CERVEZA.z, 0.62, 0.35, { luz: 0.74, propia: 0.24, brillo: '#fff4d0', pulido: 60 });
   }
   const g = gestosDe(genteHoy(), [['quieto', ['smile', 'grin', 'laugh', 'smile_closed'], 0.5], ['celebrar', ['laugh', 'wow'], 0], ['carcajada', ['laughcry', 'laugh'], 0], ['saludar', ['grin', 'laugh'], 0.5]]);
   const L: Sitio[] = [];

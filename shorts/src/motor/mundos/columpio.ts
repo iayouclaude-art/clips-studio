@@ -206,7 +206,7 @@ export function columpio(M: Mundo, v: number) {
 export function manoObrero(a: number, lado: 1 | -1, dz = 0.34): P3 {
   const r = 4.34, md45 = (x: number) => ((x % 45) + 45) % 45;
   // empuñaduras a 90+22.5+45i grados de la sala; el tramo que acompaña la mano, en grados desde la horizontal
-  const [i0, tramo] = lado > 0 ? [-63, 27] : [180 + 33, 27]; // derecha: de −63° a −36°; izquierda: de 213° a 240°
+  const [i0, tramo] = lado > 0 ? [-63, 22] : [180 + 44, 22]; // derecha: de −63° a −41°; izquierda: de 224° a 246° (más arriba, el brazo asoma tras la gorra como una antena)
   const p = md45(a + 90 + 22.5 - i0);
   const u = p <= tramo ? p : tramo * (1 - suave((p - tramo) / (45 - tramo)));
   const g = ((i0 + u) * PI) / 180, fuera = p <= tramo ? 0 : 0.28 * Math.sin((PI * (p - tramo)) / (45 - tramo));

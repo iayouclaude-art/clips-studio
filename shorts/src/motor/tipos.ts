@@ -304,6 +304,8 @@ export interface Toma {
   entrada?: 'fundido' | 'continua' | 'destello' | 'corte';
   efectos?: Efecto[];
   /** la sala da vueltas alrededor del columpio (vídeo 18) */
+  /** tiempo de obturación del desenfoque de movimiento, en cuadros (0,5 si no se dice) */
+  obturador?: number;
   gira?: Gira;
   /** planos detalle de objetos con texto animado (papel, mapa, periódico, telegrama, pantalla, cartel) */
   insertos?: Inserto[];
