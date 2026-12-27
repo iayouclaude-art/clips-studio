@@ -132,12 +132,14 @@ export const TOMAS: Toma[] = [
   ], { efectos: [{ tipo: 'estrellas', f: E.s11 - 6, personaje: 'oso' }, { tipo: 'estrellas', f: E.s11 - 16, personaje: 'hero' }], beat: 'consecuencia' }),
   toma('S11b', s11b, E.s12, 'paseomar', 1, 'barely able to walk.', [
     // se desploma hacia el centro, delante de la niña, que no se inmuta
-    act('oso', -0.8, -2.2, 'mareado', 'dazed', 0, { caeA: 1, ropa: { skin: VERDE }, ruta: llaves(s11b, di('walk'), (f) => { const u = (f - s11b) / (di('walk') - s11b); return { f, x: -0.52 + 0.14 * Math.sin(u * 7 + 1) - 0.18 * u, z: -2.7 + 0.5 * u, alzado: 0, recto: true }; }, 2), cambios: [{ f: di('walk'), accion: 'caer', expr: 'dazed' }] }),
+    act('oso', -0.8, -2.2, 'mareado', 'dazed', 0, { caeA: 1, ropa: { skin: VERDE }, ruta: llaves(s11b, di('walk'), (f) => { const u = (f - s11b) / (di('walk') - s11b); return { f, x: -0.34 + 0.14 * Math.sin(u * 7 + 1) - 0.26 * u, z: -2.7 + 0.5 * u, alzado: 0, recto: true }; }, 2), cambios: [{ f: di('walk'), accion: 'caer', expr: 'dazed' }] }),
     act('nina', 1.7, -3.2, 'caminar', 'lick', -1, { lleva: 'helado', hastaX: 0.46, hastaZ: -3.2, llega: 0.62, cambios: [{ f: di('walk') + 7, expr: 'confused' }] }),
   ], [
-    c(s11b, [0.14, 1.2, 2.3], [0.08, 1.0, -2.5], 50),
-    c(E.s12 - 1, [0.12, 1.12, 1.95], [0.08, 0.88, -2.5], 50),
-  ], { golpes: [di('walk') + 11], efectos: [{ tipo: 'estrellas', f: di('walk') + 9, pos: [0.76, -1.10, -2.0] }, nube(di('walk') + 10, [-0.3, 0.12, -1.8], [-1.6, 0.6, 0.4], 0.5, 31), nube(di('walk') + 10, [0.7, 0.12, -1.8], [1.6, 0.6, 0.4], 0.5, 32)], beat: 'consecuencia' }),
+    // a ras de suelo: él se tambalea como un gigante y se desploma delante de la cámara (de frente era el mismo plano que S11a y se notaba el salto)
+    c(s11b, [-0.18, 0.44, 0.45], [-0.28, 1.32, -2.6], 55),
+    c(di('walk') - 2, [-0.04, 0.38, 0.95], [-0.08, 1.16, -2.6], 55),
+    c(E.s12 - 1, [0.32, 0.32, 1.45], [0.41, 0.72, -2.6], 55),
+  ], { golpes: [di('walk') + 11], efectos: [{ tipo: 'estrellas', f: di('walk') + 11, pos: [0.84, -1.10, -2.0] }, nube(di('walk') + 10, [-0.45, 0.12, -2.95], [-1.6, 0.6, 0], 0.5, 31), nube(di('walk') + 10, [1.30, 0.12, -2.95], [1.4, 0.6, 0], 0.5, 32)], beat: 'consecuencia' }),
   toma('S12', E.s12, E.s13, 'paseomar', 1, 'Wait, how?', [
     act('nina', 0.06, -1.7, 'quieto', 'lick', -1, { lleva: 'helado', cambios: [{ f: di('wait'), expr: 'confused', mira: 0 }, { f: di('how') + 1, expr: 'think', mira: 1 }] }),
     act('oso', 0.74, -3.4, 'tumbado', 'dazed', 0, { caeA: -1, ropa: { skin: VERDE } }),
