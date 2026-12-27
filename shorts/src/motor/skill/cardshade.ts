@@ -45,6 +45,11 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
   outgoingLight *= mix( uCharShade, 1.0, sunVis ) * ( 1.0 - g * dark ) * sideK * top * lift * uGain;
   // charcos de luz: fuera de ellos la figura baja a uCharBase y dentro sube hasta su color, teñida por el foco
   outgoingLight *= min( vec3( uCharBase ) + focosEn( cameraPosition - aMundo( vViewPosition ), vec3( 0.0, 1.0, 0.0 ), 1.0 ), vec3( 1.12 ) );
+  if ( uNeon > 0.0 ) { // luz morada (vídeo 19): los colores muy vivos entre el amarillo y el verde agua brillan solos
+    vec3 cn = sqrt( max( diffuseColor.rgb, vec3( 0.0 ) ) );
+    float mx = max( cn.r, max( cn.g, cn.b ) ), mn = min( cn.r, min( cn.g, cn.b ) );
+    outgoingLight = mix( outgoingLight, diffuseColor.rgb * 1.5, uNeon * smoothstep( 0.55, 0.74, mx - mn ) * smoothstep( 0.78, 0.93, mx ) * step( 0.82 * cn.r, cn.g ) * step( cn.b, cn.g ) );
+  }
   #ifdef USE_MAP
   {
     // INNER warm rim, golden only: the outermost ~2 px (at 1080 wide) of the HEAD skin / TORSO silhouette on the

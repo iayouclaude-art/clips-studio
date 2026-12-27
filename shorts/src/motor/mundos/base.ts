@@ -60,7 +60,8 @@ export interface Foco {
 }
 const auxC = new THREE.Color();
 /** escribe los focos de un lugar en los uniformes de los materiales; `mundo` y `figuras`: cuánta luz queda fuera de ellos */
-export function ponerFocos(L: Foco[], mundo = 1, figuras = 1) {
+export function ponerFocos(L: Foco[], mundo = 1, figuras = 1, neon = 0) {
+  FOCOS.uNeon.value = neon;
   FOCOS.uBase.value = mundo;
   FOCOS.uCharBase.value = figuras;
   for (let i = 0; i < N_FOCOS; i++) {
@@ -112,6 +113,8 @@ export class Mundo {
   /** charcos de luz del lugar (hasta 6) y cuánta luz queda fuera de ellos: 1 = la de siempre */
   focos: Foco[] = [];
   base = { mundo: 1, figuras: 1 };
+  /** luz morada: cuánto brillan solos los colores fluorescentes de los personajes (0..1) */
+  neon = 0;
   /** la sala que da vueltas alrededor del columpio (vídeo 18): ángulo de la sala y vaivén del columpio, en rad, antes de `aplicar` */
   girar?: (sala: number, vaiven: number, t: number) => void;
 
@@ -282,7 +285,7 @@ export class Mundo {
     }
     ponerAgua(luz, t);
     for (const a of this.anim) a(t, cam);
-    ponerFocos(this.focos, this.base.mundo, this.base.figuras);
+    ponerFocos(this.focos, this.base.mundo, this.base.figuras, this.neon);
   }
 
   dispose() {

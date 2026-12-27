@@ -183,6 +183,7 @@ export interface ActorToma {
 export type Lleva = 'nada' | 'cuadro' | 'cuadro_oculto' | 'carta' | 'fusil_mano' | 'bolso' | 'panuelo' | 'spray' | 'impertinentes' | 'batuta' | 'gunbai' | 'palomitas' | 'abanico' | 'movil' | 'lupa' | 'camara'
   | 'abanicoc' | 'cetro' | 'llavin' | 'copa'
   | 'helado' | 'jarra' | 'bocadillo' | 'libreta' | 'baston' | 'entrada' | 'jengibre' | 'pretzel' | 'canotierm'
+  | 'billete10' | 'fajo' | 'sacob' | 'burger' | 'bandejab' | 'cepillob' | 'lamparauv' | 'mandob'
   | 'alicates' | 'prismaticos' | 'telefono' | 'cafe' | 'album' | 'chancla' | 'bola' | 'estrellita' | 'linterna' | 'sombrero' | 'foto' | 'globito';
 
 /** Giro alrededor de un eje, por llaves (cuadros absolutos): `a` en grados y `v` en grados por cuadro al pasar por la llave (si no

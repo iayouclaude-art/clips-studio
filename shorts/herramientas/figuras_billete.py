@@ -460,21 +460,31 @@ def cocinah(p):
 
 
 def puertah(p):
-    """la puerta del local por dentro: marco rojo, dos hojas de cristal (huecos) con barra y cartel de abierto; 1.90 x 2.62 m"""
+    """marco de la puerta del local, rojo con filo de acero; hueco de 1.60 x 2.42 m, 1.90 x 2.62 por fuera (las hojas van aparte: hojah)"""
     x, y, z = p
     P = Pieza(x.shape)
     ax = np.abs(x)
     P.mas(np.maximum(cajar(p, (0, 1.31, 0), (0.95, 1.31, 0.085), 0.03), -np.maximum(ax - 0.80, y - 2.42)), CARTR, 0.004)
-    P.mas(np.maximum(np.abs(np.maximum(ax - 0.80, y - 2.42)) - 0.022, np.abs(z) - 0.105) * 0.9, ACERO, 0.004)
-    for s in (-1, 1):
-        u = x - s * 0.40
-        hoja = np.maximum(np.abs(u) - 0.385, np.abs(y - 1.21) - 1.19)
-        hue = np.hypot(np.maximum(np.abs(u) - 0.24, 0), np.maximum(np.abs(y - 1.32) - 0.84, 0)) - 0.05
-        P.mas(np.maximum(np.maximum(hoja, -hue), np.abs(z) - 0.032) * 0.9, ACERO2, 0.004)
-        P.mas(np.maximum(np.abs(hue) - 0.014, np.abs(z) - 0.042) * 0.9, NEGRO, 0.002)
-        P.mas(cap(p, (s * 0.40 - 0.28, 1.05, 0.085), (s * 0.40 + 0.28, 1.05, 0.085), 0.024), ORO, 0.006)
-        for q in (-1, 1):
-            P.mas(cap(p, (s * 0.40 + q * 0.25, 1.05, 0.03), (s * 0.40 + q * 0.25, 1.05, 0.085), 0.016), ORO, 0.006)
+    P.mas(np.maximum(np.abs(np.maximum(ax - 0.82, y - 2.44)) - 0.022, np.abs(z) - 0.105) * 0.9, ACERO, 0.004)
+    return P
+
+
+def hojah(p):
+    """una hoja de la puerta, con la bisagra en x = 0: bastidor de acero, hueco del cristal, barra de latón y chapa de abajo; 0.79 x 2.40 m"""
+    x, y, z = p
+    P = Pieza(x.shape)
+    u = x - 0.395
+    hoja = np.maximum(np.abs(u) - 0.385, np.abs(y - 1.21) - 1.19)
+    hue = np.hypot(np.maximum(np.abs(u) - 0.24, 0), np.maximum(np.abs(y - 1.36) - 0.80, 0)) - 0.05
+    P.mas(np.maximum(np.maximum(hoja, -hue), np.abs(z) - 0.032) * 0.9, ACERO2, 0.004)
+    P.mas(np.maximum(np.abs(hue) - 0.014, np.abs(z) - 0.042) * 0.9, NEGRO, 0.002)
+    P.mas(cajar(p, (0.395, 0.24, 0), (0.33, 0.17, 0.040), 0.012), ACERO, 0.004)
+    for q in (-1, 1):
+        P.mas(cap(p, (0.12, 1.05, q * 0.085), (0.67, 1.05, q * 0.085), 0.024), ORO, 0.006)
+        for r in (0.15, 0.64):
+            P.mas(cap(p, (r, 1.05, q * 0.03), (r, 1.05, q * 0.085), 0.016), ORO, 0.006)
+    for h in (0.36, 1.21, 2.06):
+        P.mas(cap(p, (0.0, h - 0.06, 0), (0.0, h + 0.06, 0), 0.026), ORO, 0.004)
     return P
 
 
@@ -675,8 +685,174 @@ def fachadah(p):
     return P
 
 
+@repetible(1.2)
+def sueloh(p):
+    """suelo de la hamburguesería: ajedrez de baldosas crema y rojas con su junta y algún desgaste; 1.2 x 1.2 m (se repite)"""
+    x, y, z = p
+    R = Relieve(x.shape, CARTB)
+    w = 0.30
+    a, b = np.floor(x / w) % 4, np.floor(y / w) % 4
+    u, v = ((x / w) % 1 - 0.5) * w, ((y / w) % 1 - 0.5) * w
+    q = np.hypot(np.maximum(np.abs(u) - 0.128, 0), np.maximum(np.abs(v) - 0.128, 0)) - 0.014
+    R.h = np.where(q < 0, 0.018 + 0.014 * np.sqrt(np.clip(-q / 0.016, 0, 1)), 0.006).astype(F)
+    R.m = np.where(q < 0, np.where((a + b) % 2 == 0, CARTR, CREMAT), HORMI).astype(np.int8)
+    return talla(R, z, np.full(x.shape, -1.0, F))
+
+
+def mesah(p):
+    """mesa del local con dos bancos rojos acolchados; 1.9 x 1.15 m de alto, los bancos a los lados (x)"""
+    x, y, z = p
+    P = Pieza(x.shape)
+    ax = np.abs(x)
+    P.mas(cajar(p, (0, 0.755, 0), (0.42, 0.026, 0.52), 0.018), CARTB, 0.004)
+    P.mas(np.maximum(np.maximum(ax - 0.43, np.abs(z) - 0.53), np.abs(y - 0.755) - 0.012), ACERO, 0.006)
+    P.mas(cap(p, (0, 0.74, 0), (0, 0.05, 0), 0.040), ACERO, 0.02)
+    P.mas(_disco(p, 0.022, 0.022, 0.24, 0.015), ACERO2, 0.02)
+    # bancos: asiento y respaldo con canalones cosidos
+    q = np.abs(np.mod(z, 0.17) - 0.085) / 0.085
+    can = 0.014 * np.sqrt(np.clip(1 - q * q, 0, 1))
+    P.mas(cajar(p, (np.where(x > 0, 0.80, -0.80), 0.44, 0), (0.22, 0.070, 0.54), 0.05) - np.where(y > 0.44, can, 0), CARTR, 0.008)
+    rx = ax - 0.955 - 0.10 * np.clip(y - 0.5, 0, 1)
+    d = np.sqrt(np.maximum(np.abs(rx) - 0.030, 0) ** 2 + np.maximum(np.abs(y - 0.80) - 0.30, 0) ** 2 + np.maximum(np.abs(z) - 0.50, 0) ** 2) - 0.045
+    P.mas((d - np.where(rx < 0, can, 0)) * 0.9, CARTR, 0.008)
+    P.mas((np.hypot(np.hypot(np.maximum(np.abs(z) - 0.50, 0), rx), y - 1.125) - 0.036) * 0.9, ACERO, 0.006)
+    P.mas(cajar(p, (np.where(x > 0, 0.82, -0.82), 0.19, 0), (0.17, 0.19, 0.50), 0.02), ACERO2, 0.006)
+    # servilletero y dos botes de salsa
+    P.mas(cajar(p, (0.0, 0.845, -0.36), (0.075, 0.068, 0.050), 0.014), ACERO, 0.004)
+    P.mas(cajar(p, (0.0, 0.860, -0.36), (0.050, 0.075, 0.030), 0.008), CARTB, 0.002)
+    for s, m in ((-0.15, SALSAB), (0.15, AMAR)):
+        P.mas(smin(cap(p, (s, 0.81, -0.36), (s, 0.90, -0.36), 0.036), cap(p, (s, 0.92, -0.36), (s, 0.985, -0.36), 0.017, 0.006), 0.03), m, 0.003)
+    return P
+
+
+def banerab(p):
+    """bañera antigua con patas de león, grifo de latón y montaña de espuma con dos patitos; 1.8 x 1.2 m, larga en x"""
+    x, y, z = p
+    P = Pieza(x.shape)
+    t = np.clip((y - 0.16) / 0.50, 0, 1)
+    a, b = 0.62 + 0.20 * t ** 0.6, 0.27 + 0.13 * t ** 0.6
+    q = (np.sqrt((x / a) ** 2 + (z / b) ** 2 + 1e-9) - 1) * np.minimum(a, b)
+    q = np.maximum(q, 0.16 + 0.07 * (np.clip(np.abs(x) / 0.5, 0, 1) ** 2) - y)
+    P.mas(np.maximum(np.maximum(q, y - 0.68), -np.maximum(q + 0.045, 0.24 - y)) * 0.8, CARTB, 0.01)
+    r = (np.sqrt((x / 0.84) ** 2 + (z / 0.42) ** 2 + 1e-9) - 1) * 0.55
+    P.mas((np.hypot(r, y - 0.685) - 0.034) * 0.8, CARTB, 0.02)
+    P.m = np.where((P.m == CARTB) & (y < 0.52) & (y > 0.14) & (np.abs(y - 0.45) < 0.022), CARTR, P.m).astype(np.int8)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            P.mas(tira(p, [(sx * 0.48, 0.24, sz * 0.20), (sx * 0.56, 0.13, sz * 0.27), (sx * 0.55, 0.05, sz * 0.27)], [0.055, 0.040, 0.030], 0.03), LATON, 0.012)
+            P.mas(elip(p, (sx * 0.57, 0.030, sz * 0.29), (0.062, 0.032, 0.052)), LATON, 0.02)
+    # grifo
+    P.mas(tira(p, [(0.90, 0.62, 0), (0.93, 0.98, 0), (0.86, 1.08, 0), (0.74, 1.06, 0), (0.71, 0.97, 0)], [0.026, 0.026, 0.026, 0.026, 0.030], 0.02), LATON, 0.01)
+    for s in (-1, 1):
+        P.mas(cap(p, (0.93, 0.90, 0), (0.93, 0.90, s * 0.13), 0.018), LATON, 0.01)
+        P.mas(esf(p, (0.93, 0.90, s * 0.15), 0.040), CARTB, 0.006)
+    # espuma: montaña más alta en los extremos, hueco en medio para el que se baña
+    cs, rs = [], []
+    for j in range(64):
+        u, w = (azar(j, 1.0) - 0.5) * 1.42, (azar(j, 2.0) - 0.5) * 0.60
+        if (u / 0.76) ** 2 + (w / 0.36) ** 2 > 1:
+            continue
+        cs.append((u, 0.70 + 0.16 * min(1.0, abs(u) / 0.5) * azar(j, 3.0) + 0.05 * azar(j, 4.0), w))
+        rs.append(0.060 + 0.055 * azar(j, 5.0))
+    for j in range(16):
+        an = j / 16 * 2 * np.pi
+        cs.append((0.70 * np.cos(an), 0.72, 0.32 * np.sin(an)))
+        rs.append(0.070 + 0.03 * azar(j, 7.0))
+    for u, w, l in ((-0.42, 0.42, 0.22), (0.10, 0.44, 0.14), (0.52, 0.38, 0.30)):
+        for k in np.linspace(0, 1, 4):
+            cs.append((u, 0.68 - l * k, w + 0.01))
+            rs.append(0.055 - 0.015 * k)
+    P.mas(motas(p, np.array(cs, F), np.array(rs, F), 0.030), BLANCO, 0.006)
+    # patitos de goma
+    for u, w, g in ((-0.46, 0.20, 1), (0.42, 0.24, -1)):
+        P.mas(elip(p, (u, 0.90, w), (0.085, 0.056, 0.060)), AMAR, 0.004)
+        P.mas(esf(p, (u + g * 0.05, 0.985, w), 0.048), AMAR, 0.02)
+        P.mas(elip(p, (u + g * 0.108, 0.978, w), (0.030, 0.011, 0.024)), NARANJA, 0.003)
+        P.mas(cap(p, (u - g * 0.07, 0.915, w), (u - g * 0.11, 0.95, w), 0.024, 0.008), AMAR, 0.012)
+        for s in (-1, 1):
+            P.mas(esf(p, (u + g * 0.078, 1.002, w + s * 0.030), 0.010), NEGRO, 0.001)
+    return P
+
+
+def regalob(p):
+    """regalo de Navidad: caja con cintas en cruz y un lazo grande; 0.5 x 0.58 m"""
+    x, y, z = p
+    P = Pieza(x.shape)
+    P.mas(cajar(p, (0, 0.17, 0), (0.23, 0.17, 0.23), 0.015), TEAL, 0.004)
+    P.mas(cajar(p, (0, 0.345, 0), (0.25, 0.040, 0.25), 0.014), TEAL, 0.006)
+    c = np.minimum(np.abs(x), np.abs(z)) - 0.036
+    P.mas(np.maximum(cajar(p, (0, 0.17, 0), (0.238, 0.172, 0.238), 0.015), c), AMAR, 0.003)
+    P.mas(np.maximum(cajar(p, (0, 0.345, 0), (0.258, 0.048, 0.258), 0.014), c), AMAR, 0.003)
+    for s in (-1, 1):
+        for q in (0, 1):
+            X, Z = (x, z) if q else (z, x)
+            u, v = s * X, y - 0.40
+            l = np.abs(np.hypot((u - 0.105) / 1.25, (v - 0.055 - 0.35 * u) / 0.75) - 0.066) * 0.75 - 0.010
+            P.mas(np.maximum(l, np.abs(Z) - 0.040 - 0.02 * np.clip(u / 0.2, 0, 1)) * 0.9, AMAR, 0.006)
+    P.mas(esf(p, (0, 0.415, 0), 0.044), AMAR, 0.012)
+    for j in range(26):
+        s, u, v = (j % 4), (azar(j, 1.0) - 0.5) * 0.40, 0.05 + 0.24 * azar(j, 2.0)
+        if abs(u) < 0.06:
+            continue
+        c = [(u, v, 0.23), (0.23, v, u), (u, v, -0.23), (-0.23, v, u)][s]
+        P.mas(esf(p, c, 0.017), BLANCO, 0.001)
+    return P
+
+
+def marcadorp(p):
+    """marcador de la comisaría: «ROBBERS CAUGHT», dos ventanas para las cifras y una orla de bombillas; 2.6 x 1.7 m, de cara a +z"""
+    x, y, z = p
+    P = Pieza(x.shape)
+    ax = np.abs(x)
+    P.mas(cajar(p, (0, 0.85, 0), (1.30, 0.85, 0.10), 0.05), POLIA, 0.004)
+    m = np.maximum(ax - 1.22, np.abs(y - 0.85) - 0.77)
+    P.mas(np.maximum(np.abs(m + 0.055) - 0.050, np.abs(z - 0.10) - 0.032) * 0.9, ORO, 0.01)
+    for j in range(15):
+        for yy in (0.135, 1.565):
+            P.mas(esf(p, (-1.165 + j * 0.1664, yy, 0.145), 0.034), AMAR if j % 2 else BLANCO, 0.002)
+    for j in range(1, 9):
+        for s in (-1, 1):
+            P.mas(esf(p, (s * 1.165, 0.135 + j * 0.1589, 0.145), 0.034), AMAR if j % 2 else BLANCO, 0.002)
+    _letras(P, x, y, z, 'ROBBERS', 0.0, 1.335, 0.235, 0.10, 0.05, BLANCO, 0.022, ROJO, BOLD)
+    _letras(P, x, y, z, 'CAUGHT', 0.0, 1.050, 0.205, 0.10, 0.05, AMAR, 0.020, ROJO, BOLD)
+    for s in (-1, 1):
+        q = np.maximum(np.abs(x - s * 0.335) - 0.285, np.abs(y - 0.555) - 0.325)
+        P.mas(np.maximum(np.abs(q) - 0.030, np.abs(z - 0.115) - 0.040) * 0.9, ACERO, 0.008)
+        P.menos(np.maximum(q + 0.026, 0.055 - z), 0.006, PANTC)
+    for s in (-1, 1):
+        P.mas(np.maximum(np.abs(np.hypot(x - s * 0.80, (y - 0.555)) - 0.115) - 0.026, np.abs(z - 0.115) - 0.026), LATON, 0.01)
+        P.mas(cap(p, (s * 0.80, 0.62, 0.13), (s * 0.80, 0.49, 0.13), 0.020), LATON, 0.01)
+    return P
+
+
+def focouv(p):
+    """lámpara de luz morada en su trípode, inclinada hacia abajo; 0.9 x 2.0 m, alumbra hacia +z"""
+    x, y, z = p
+    P = Pieza(x.shape)
+    for an in (0.5, 2.6, 4.71):
+        P.mas(cap(p, (0, 0.62, 0), (0.40 * np.cos(an), 0.02, 0.40 * np.sin(an)), 0.020), ACERO2, 0.01)
+        P.mas(esf(p, (0.40 * np.cos(an), 0.025, 0.40 * np.sin(an)), 0.034), GOMA, 0.004)
+    P.mas(cap(p, (0, 0.55, 0), (0, 1.62, 0), 0.026), ACERO, 0.01)
+    P.mas(cap(p, (0, 0.62, 0), (0, 0.70, 0), 0.046), NEGRO, 0.006)
+    P.mas(cap(p, (0, 1.10, 0), (0, 1.17, 0), 0.040), NEGRO, 0.006)
+    c, s = np.cos(0.32), np.sin(0.32)
+    v, w = (y - 1.74) * c + z * s, z * c - (y - 1.74) * s
+    q = (x, v, w)
+    P.mas(np.maximum(np.maximum(np.abs(np.abs(x) - 0.265) - 0.016, np.abs(z) - 0.030), np.abs(y - 1.68) - 0.10), ACERO2, 0.01)
+    P.mas(cap(p, (-0.26, 1.60, 0), (0.26, 1.60, 0), 0.022), ACERO2, 0.01)
+    P.mas(cajar(q, (0, 0, -0.02), (0.235, 0.165, 0.105), 0.035), NEGRO, 0.004)
+    P.mas(np.maximum(cajar(q, (0, 0, 0.10), (0.275, 0.205, 0.055), 0.02), -cajar(q, (0, 0, 0.15), (0.225, 0.155, 0.075), 0.02)), NOCHE, 0.006)
+    P.mas(cajar(q, (0, 0, 0.085), (0.222, 0.152, 0.014), 0.008), VENTL, 0.002)
+    for j in range(4):
+        P.mas(cap(q, (-0.16 + 0.107 * j, -0.12, 0.10), (-0.16 + 0.107 * j, 0.12, 0.10), 0.017), ROSA, 0.002)
+    for j in range(6):
+        P.mas(cajar(q, (-0.17 + 0.068 * j, 0, -0.13), (0.012, 0.13, 0.024), 0.008), GRISM, 0.003)
+    return P
+
+
 FIG = {'hamburg': hamburg, 'patatas': patatas, 'refresco': refresco, 'cajareg': cajareg, 'cajonreg': cajonreg, 'pinzab': pinzab, 'rociador': rociador, 'cartelmarca': cartelmarca, 'mostradorh': mostradorh,
-       'menuh': menuh, 'azulejoh': azulejoh, 'cocinah': cocinah, 'puertah': puertah, 'casacubo': casacubo, 'bicih': bicih, 'policianl': policianl, 'fachadah': fachadah}
+       'menuh': menuh, 'azulejoh': azulejoh, 'cocinah': cocinah, 'puertah': puertah, 'hojah': hojah, 'casacubo': casacubo, 'bicih': bicih, 'policianl': policianl, 'fachadah': fachadah,
+       'sueloh': sueloh, 'mesah': mesah, 'banerab': banerab, 'regalob': regalob, 'marcadorp': marcadorp, 'focouv': focouv}
 # (malla) esc = paso de la rejilla al esculpir; cajas = trozos con su paso de textura y sus triángulos
 PARTES = {
     'hamburg': {'esc': 0.85, 'cajas': [((-0.60, -0.03, -0.60), (0.60, 0.88, 0.60), 0.80, 60000)]},
@@ -692,12 +868,19 @@ PARTES = {
     'azulejoh': {'esc': 1.6, 'cajas': [((0, 0, -0.03), (1.2, 3.6, 0.10), 2.0, 6000)]},
     'cocinah': {'esc': 1.8, 'cajas': [((-1.53, -0.01, -0.42), (1.53, 2.54, 0.56), 1.7, 60000)]},
     'puertah': {'esc': 1.5, 'cajas': [((-1.0, 0.0, -0.16), (1.0, 2.66, 0.16), 1.6, 20000)]},
+    'hojah': {'esc': 1.1, 'cajas': [((-0.05, 0.0, -0.13), (0.80, 2.42, 0.13), 1.2, 14000)]},
     'casacubo': {'esc': 3.6, 'cajas': [((-2.75, -0.02, -2.85), (2.75, 7.25, 2.85), 4.0, 26000)]},
     'bicih': {'esc': 1.0, 'cajas': [((-1.0, -0.01, -0.33), (1.0, 1.50, 0.33), 1.1, 60000)]},
     'policianl': {'esc': 1.9, 'cajas': [((-2.10, -0.01, -0.92), (2.10, 1.72, 0.92), 1.9, 80000)]},
+    'sueloh': {'esc': 1.6, 'cajas': [((0, 0, -0.03), (1.2, 1.2, 0.06), 2.0, 3000)]},
+    'mesah': {'esc': 1.2, 'cajas': [((-1.10, -0.01, -0.60), (1.10, 1.20, 0.60), 1.2, 50000)]},
+    'banerab': {'esc': 1.0, 'cajas': [((-0.94, -0.01, -0.52), (1.00, 1.14, 0.56), 1.0, 70000)]},
+    'regalob': {'esc': 0.6, 'cajas': [((-0.29, -0.01, -0.29), (0.29, 0.58, 0.29), 0.6, 20000)]},
+    'marcadorp': {'esc': 1.4, 'cajas': [((-1.34, -0.03, -0.14), (1.34, 1.73, 0.20), 1.2, 50000)]},
+    'focouv': {'esc': 1.0, 'cajas': [((-0.48, -0.02, -0.48), (0.48, 2.02, 0.48), 1.0, 30000)]},
     'fachadah': {'esc': 3.0, 'cajas': [((-3.35, 0.0, -0.82), (3.35, 5.85, 1.05), 3.4, 110000)]},
 }
 TEXTURA = {'hamburg': 1000, 'patatas': 1100, 'refresco': 1000, 'cajareg': 1300, 'cajonreg': 1300, 'pinzab': 2200, 'rociador': 1400, 'cartelmarca': 1100, 'mostradorh': 480, 'menuh': 520, 'cocinah': 480,
-           'puertah': 480, 'casacubo': 200, 'bicih': 620, 'policianl': 420, 'fachadah': 260}
+           'puertah': 480, 'hojah': 560, 'casacubo': 200, 'bicih': 620, 'policianl': 420, 'fachadah': 260, 'mesah': 520, 'banerab': 620, 'regalob': 900, 'marcadorp': 620, 'focouv': 640}
 # tallas que se hornean en una imagen (esculpir.py <figura> --hornear): caja y paso
-PLANAS = {'azulejoh': (((0, 0, -0.03), (1.2, 3.6, 0.10)), 0.0036)}
+PLANAS = {'azulejoh': (((0, 0, -0.03), (1.2, 3.6, 0.10)), 0.0036), 'sueloh': (((0, 0, -0.03), (1.2, 1.2, 0.06)), 0.0030)}

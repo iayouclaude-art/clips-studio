@@ -49,6 +49,7 @@ import { caraEn, dibujarSumo } from './sumo';
 import { OBJETOS_SELVA, SEPARA, dibujaPareja } from './skill/selva';
 import { OBJETOS_CORTE, pelucaVolando } from './skill/corte';
 import { OBJETOS_FERIA, sombreroVolando } from './skill/feria';
+import { OBJETOS_ATRACO } from './skill/atraco';
 
 const hash = (s: string) => {
   let h = 2166136261;
@@ -198,7 +199,7 @@ const durSombrero = (e: { vel?: V3 }, fps: number, baja = 0) => {
   const v = e.vel?.[1] ?? 2.6;
   return ((v + Math.sqrt(Math.max(0, v * v + 2 * G_SOMBRERO * baja))) / G_SOMBRERO) * fps;
 };
-const EN_MANO = new Set<string>(['bolso', 'panuelo', 'spray', 'impertinentes', 'batuta', 'gunbai', 'palomitas', 'abanico', 'movil', 'lupa', 'camara', ...OBJETOS_SELVA, ...OBJETOS_CORTE, ...OBJETOS_FERIA]);
+const EN_MANO = new Set<string>(['bolso', 'panuelo', 'spray', 'impertinentes', 'batuta', 'gunbai', 'palomitas', 'abanico', 'movil', 'lupa', 'camara', ...OBJETOS_SELVA, ...OBJETOS_CORTE, ...OBJETOS_FERIA, ...OBJETOS_ATRACO]);
 
 export class Motor {
   /** lienzo final (2D): imagen 3D + fundidos + cifra */

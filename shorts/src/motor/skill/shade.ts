@@ -21,8 +21,8 @@ export const CHAR = {
  *  -1.5 = bombilla, alumbra en redondo); C = color por fuerza y coseno del borde de dentro. */
 export const N_FOCOS = 6;
 const v4 = () => Array.from({ length: N_FOCOS }, () => new THREE.Vector4());
-export const FOCOS = { uFocoP: { value: v4() }, uFocoD: { value: v4() }, uFocoC: { value: v4() }, uBase: { value: 1 }, uCharBase: { value: 1 } };
-export const FOCOS_DECL = `uniform vec4 uFocoP[${N_FOCOS}]; uniform vec4 uFocoD[${N_FOCOS}]; uniform vec4 uFocoC[${N_FOCOS}]; uniform float uBase; uniform float uCharBase;
+export const FOCOS = { uFocoP: { value: v4() }, uFocoD: { value: v4() }, uFocoC: { value: v4() }, uBase: { value: 1 }, uCharBase: { value: 1 }, uNeon: { value: 0 } };
+export const FOCOS_DECL = `uniform vec4 uFocoP[${N_FOCOS}]; uniform vec4 uFocoD[${N_FOCOS}]; uniform vec4 uFocoC[${N_FOCOS}]; uniform float uBase; uniform float uCharBase; uniform float uNeon;
 vec3 focosEn( vec3 wp, vec3 wn, float plano ) {
   vec3 s = vec3( 0.0 );
   for ( int i = 0; i < ${N_FOCOS}; i ++ ) {
