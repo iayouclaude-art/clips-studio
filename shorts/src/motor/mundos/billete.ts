@@ -219,7 +219,7 @@ export const CAJA19: P3 = [0, 2.95, ZP - 0.17];
 const RUTA: P3[] = [[0.58, 1.065, 0.24], [0.85, 1.062, 0.27], [1.30, 1.062, 0.25], [1.50, 1.08, 0.20], [1.50, 1.5, 0.12], [1.50, 3.2, 0.12], [1.48, 3.48, 0.24], [1.30, 3.52, 1.0], [0.42, 3.52, 5.2], [0.22, 3.48, 5.95], [0.16, 3.2, 6.02]];
 export const CABLE = new THREE.CatmullRomCurve3(RUTA.map((p) => new THREE.Vector3(...p)), false, 'centripetal');
 /** por dónde va el chispazo (0..1) */
-export const chispazo = (f: number) => entre([[GOLPE.clac, 0], [GOLPE.despierta + 1, 1]], f, true)[0];
+export const chispazo = (f: number) => entre([[GOLPE.clac, 0], [E.s07b, 0.36], [GOLPE.despierta + 1, 1]], f, true)[0];
 
 const GENTE = ['#e2457a', '#2fa8d8', '#f28a1e', '#3f9a4a', '#8a4ac2', '#d2342c', '#e8b03a', '#2f7ad8', '#2fa87a', '#c9502a', '#5a62c8', '#b84a8a'];
 /** clientes de hoy, abrigados: es invierno en Róterdam */

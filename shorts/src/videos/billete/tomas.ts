@@ -97,8 +97,8 @@ export const TOMAS: Toma[] = [
   // ------------------------------------------------------------------ S07 · lo que pasó de verdad
   toma('S07a', E.s07, E.s07b, 'burgerh', 0, 'But when that bill left its clip,', [], [
     c(E.s07, [0.52, 1.60, -0.98], [0.53, 1.29, 0.04], 47),
-    c(G.clac, [0.52, 1.58, -0.86], [0.53, 1.27, 0.04], 46),
-    c(E.s07b - 1, [0.80, 1.72, -1.10], [1.10, 1.66, 0.15], 54, S),
+    c(G.clac - 1, [0.52, 1.58, -0.86], [0.53, 1.27, 0.04], 46),
+    c(E.s07b - 1, [0.76, 1.74, -1.28], [0.94, 1.60, 0.14], 62, L),
   ], { golpes: [G.clac + 1], dof: { cInf: 6, foco: [0.55, 1.2, 0.04] }, beat: 'explicacion' }),
   toma('S07b', E.s07b, E.s07c, 'burgerh', 0, 'it woke up an orange box over the door…', [], [
     c(E.s07b, [0.80, 2.15, 1.7], [0.25, 3.0, 6.0], 50),
