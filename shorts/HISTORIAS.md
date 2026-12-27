@@ -392,6 +392,18 @@ palomas con dos casas, una en cada ciudad: al soltarlas volaban a la de al lado 
 leche y las llevaban en tren bala. Ganaron los cuatro primeros puestos; las pillaron por ir demasiado rápido. Condena
 de tres años en suspenso y multas de 30.000 y 20.000 yuanes. (Mataron a las palomas: no contarlo ni decir lo contrario.)
 Fuentes: South China Morning Post, CGTN, Inquirer/AFP, Shanghai Daily (Shine).
+Repasado el 27-12-2026: los dos palomares, los cartones de leche, los cuatro primeros puestos, más de un millón de yuanes (unos 150.000 $) que no
+se atrevieron a recoger, la queja de los rivales por ir demasiado rápido y la condena por fraude (tres años en suspenso) salen en SCMP, Inquirer/AFP,
+Shine y CGTN. La distancia varía (405 millas en WORLD, 750 km en otras): decir «over four hundred miles». El tren iba a 300 km/h (186 mph).
+**Borrador del guion** (~165 palabras, ~50 s; en segunda persona, como la del billete):
+«This pigeon is doing a hundred and eighty miles an hour! / And no, it isn't even flapping! / Say you want to win a pigeon race in Shanghai. Prize
+money: about a hundred fifty thousand dollars! / The rules are easy: they let the birds go over four hundred miles away… and the first ones home
+win. / But what if your pigeons… had two homes? / One in Shanghai… and a secret one, right next to the starting line! / Race day. The cages open!
+Every pigeon heads for Shanghai… except yours. They pop next door for a snack! / You stuff them into milk cartons… and jump on the bullet train! /
+While the others fight the wind… yours get a window seat. / In Shanghai, you open the cartons. First! Second! Third! And fourth! / There was just
+one problem: no pigeon flies that fast. / The other owners did the math… and you never dared to pick up the money. / The judge called it fraud! /
+So remember: if you're going to cheat with a train… at least pick one that's late!»
+Lugares: palomar de la azotea de Shanghái, salida en el campo con jaulas, palomar secreto, vagón del tren bala, línea de meta, juzgado.
 
 **Nº 38, árbol de la selva.** Diciembre de 2010: el ejército y un publicista pusieron 2.000 luces LED con sensores de
 movimiento en árboles de unos 25 m (la CBS habla de nueve) junto a los caminos de la guerrilla. El cartel: «If Christmas
