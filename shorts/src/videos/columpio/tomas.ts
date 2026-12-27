@@ -62,8 +62,8 @@ export const TOMAS: Toma[] = [
     monta('hero', -1, 'sentado', 'grin', { cambios: [{ f: G.sombrero, expr: 'wow' }, { f: G.sombrero + 22, expr: 'proud' }] }),
     monta('dama', 1, 'sentado', 'scared', { cambios: [{ f: G.sombrero + 2, expr: 'shock' }, { f: G.sombrero + 24, expr: 'wow' }] }),
   ], [
-    c(E.s03, [-0.10, 2.2, 3.7], [-0.10, 2.14, 0], 72),
-    c(E.s04 - 1, [-0.12, 2.2, 3.5], [-0.12, 2.16, 0], 72),
+    c(E.s03, [-0.10, 2.2, 4.0], [-0.10, 2.10, 0], 72),
+    c(E.s04 - 1, [-0.12, 2.2, 3.4], [-0.10, 2.18, 0], 72),
   ], { gira: conSala(SALA.s03, { tumba: true }), efectos: [{ tipo: 'sombrero', f: G.sombrero, de: 'hero', vel: [0, 2.6, 0], vueltas: 1 }], beat: 'gancho' }),
   // ------------------------------------------------------------------ S4–S6 · Atlantic City: pagar por sentarse en un salón
   toma('S04', E.s04, E.s05, 'paseomar', 0, "On Atlantic City's boardwalk,", [
@@ -267,9 +267,10 @@ export const TOMAS: Toma[] = [
     act('bavaro', -1.7, -3.0, 'mareado', 'dazed', 0, { ropa: { skin: VERDE }, ruta: llaves(E.s25, HAT, (f) => { const u = (f - E.s25) / (HAT - E.s25), q = 1 - (1 - u) ** 2; return { f, x: -2.2 + 0.50 * q + 0.10 * Math.sin(u * 8) * (1 - u), z: -4.4 + 2.05 * q, alzado: 0, recto: true }; }, 2), cambios: [{ f: di('beer') - 3, expr: 'love', mira: 1 }, { f: HAT, accion: 'asustarse', expr: 'shock' }, { f: G.chof + 4, accion: 'quieto', expr: 'confused' }, { f: G.chof + 20, accion: 'encogerse', expr: 'smile' }] }),
     act('camarera', -0.12, -2.6, 'jarras', 'grin', -1, { cambios: [{ f: HAT + 6, expr: 'wow' }, { f: G.chof + 6, expr: 'laughcry', accion: 'carcajada' }] }),
   ], [
-    c(E.s25, [-0.02, 1.4, 2.25], [-2.12, 1.95, -8.2], 54),
-    c(G.chof - 6, [-0.10, 1.38, 1.9], [-2.12, 1.85, -8.2], 54),
-    c(T - 1, [-0.18, 1.36, 1.55], [-2.12, 1.78, -8.2], 54),
+    // más abierta y más cerca: los dos grandes y el letrero entero hasta el último cuadro (con fov 54 se cortaba la W)
+    c(E.s25, [0.02, 1.42, 2.05], [-2.18, 2.05, -8.5], 61),
+    c(G.chof - 6, [-0.04, 1.40, 1.80], [-2.18, 1.97, -8.5], 61),
+    c(T - 1, [-0.10, 1.38, 1.55], [-2.18, 1.90, -8.5], 61),
   ], { golpes: [G.chof], efectos: [
     { tipo: 'estrellas', f: E.s25 - 14, personaje: 'bavaro' },
     { tipo: 'sombrero', f: HAT, de: 'bavaro', vel: [0, 2.6, 0], vueltas: 1, fin: [CERVEZA.x, 1.66, CERVEZA.z + 0.05] },

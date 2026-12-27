@@ -248,6 +248,17 @@ cadena en pantalla: «a burger place in Rotterdam».
 Fuentes: deccanherald.com/opinion/a-spray-dna-keeps-robbers-2530461 (el reportaje del New York Times, octubre de 2010: pinza, caja naranja, falsas alarmas,
 sin detenciones), dutchnews.nl/2010/09/shops_say_dna_spray_has_deterr (ninguna atracada en dos años), dutchnews.nl/2009/10/dutch_mcdonalds_installs_anti,
 gizmodo.com 5668475 (el billete y el cartel), scientias.nl/synthetisch-dna-beschermt-hamburgers-in-rotterdam; *bill trap*: dmp.com 1139 y Bosch RADION.
+**Borrador del guion** (170 palabras, 910 caracteres; repasar antes de la voz: que cada frase se vea en una imagen distinta):
+«Steal this ten-euro bill, and it will tell on you! / And no, there's no chip inside. / In Rotterdam, a robber storms into a burger place: Give
+me everything! / So the cashier hands him the cash… and one very special bill. / He runs out the door, laughing… and nothing happens. Nothing he can
+see! / Because the second that bill left its clip, an orange box over the door sprayed him with invisible mist. / He can't see it. He can't smell it. And
+he can't wash it off! / Then the police turn on a purple light… and he glows like a Christmas tree! / Even better: every shop has its own secret code, so
+the glow says exactly which place he robbed. / There was just one problem: the workers kept forgetting. / They grabbed the bill to make change… and boom!
+Police at the door. Again. And again! / So, how many robbers did it catch? Zero. / Because the sign on the door says: You steal, you're marked. / And in
+two years, nobody even tried!»
+Lugares: hamburguesería (mostrador con caja, pinza con el billete, cartel del menú sin marcas), puerta con la caja naranja y el cartel, calle de Róterdam de
+noche (canal, casas, bicis), coche de policía / comisaría a oscuras con luz ultravioleta. Reparto: ladrón (antifaz, gorro, saco), cajera, encargado, dos
+policías, clientes. Gag del final: el ladrón lee el cartel, da media vuelta silbando… y pide una hamburguesa pagando con un billete.
 
 **Borrador del siguiente vídeo (nº 23, pedido del usuario el 19-12-2026: «de why, un dato interesante como Ricks
 Clips, con ganchos»).** ~122 palabras; ganchos en la 1.ª frase (la paradoja), la 3.ª (los romanos), la 8.ª (giro a

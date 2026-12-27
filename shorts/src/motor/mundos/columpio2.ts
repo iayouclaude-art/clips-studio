@@ -299,7 +299,7 @@ export function oktober(M: Mundo, v: number) {
   if (v === 1) { // la jarra de la broma final, encima de un barril de pie
     const b = ponerEscultura(R, 'barrilv', CERVEZA.x, 0.49, CERVEZA.z, 0.6, 0, MAD);
     b.rotation.x = PI / 2;
-    ponerEscultura(R, 'jarrag', CERVEZA.x, 0.955, CERVEZA.z, 0.62, 0.35, { luz: 0.74, propia: 0.24, brillo: '#fff4d0', pulido: 60 });
+    ponerEscultura(R, 'jarrag', CERVEZA.x, 0.955, CERVEZA.z, 0.62, 0.35, { luz: 0.66, propia: 0.50, tinte: '#ecfff6', brillo: '#fff4d0', pulido: 60 }); // con luz propia y tinte: el cielo morado dejaba la espuma rosa
   }
   const g = gestosDe(genteHoy(), [['quieto', ['smile', 'grin', 'laugh', 'smile_closed'], 0.5], ['celebrar', ['laugh', 'wow'], 0], ['carcajada', ['laughcry', 'laugh'], 0], ['saludar', ['grin', 'laugh'], 0.5]]);
   const L: Sitio[] = [];
