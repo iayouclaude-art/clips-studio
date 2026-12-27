@@ -53,25 +53,27 @@
   "actores": [
    {
     "personaje": "hero",
-    "x": -0.9,
+    "x": -0.82,
     "z": 0,
     "accion": "sentado_viva",
     "expr": "laugh",
     "mira": 1,
-    "alzado": 0.55,
-    "asiento": 0.515,
-    "subido": true
+    "alzado": 0.61,
+    "asiento": 0.455,
+    "subido": true,
+    "delante": 0.585
    },
    {
     "personaje": "dama",
-    "x": 0.9,
+    "x": 0.82,
     "z": 0,
     "accion": "sentado_viva",
     "expr": "shock",
     "mira": -1,
-    "alzado": 0.55,
-    "asiento": 0.515,
-    "subido": true
+    "alzado": 0.61,
+    "asiento": 0.455,
+    "subido": true,
+    "delante": 0.585
    }
   ]
  }

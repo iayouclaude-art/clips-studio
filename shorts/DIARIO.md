@@ -452,6 +452,12 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
     - **Paredes que se ven solo por dentro:** la cara buena de `lamina(R, nombre, [u], [v], nu, nv, f, o)` mira hacia du × dv; si sale invisible,
       cambiar el orden de un eje. Y la tinta dibuja también lo que hay detrás de un cristal: lo que no se tiene que ver, se esconde.
     - **El pasajero de al lado no puede ir vestido como el nuestro:** se elige a mano la ropa de los que salen cerca (`genteTren()`).
+    - **Sentado en un sillón hondo:** el dibujo es plano y va en el centro del asiento, así que el respaldo se le come medio brazo y el cojín le tapa
+      las piernas. `delante: <z>` en el actor lo acerca a la cámara hasta ese plano y lo encoge lo justo: ocupa el mismo sitio en la imagen, pero se dibuja
+      por delante del mueble (en el columpio, 0.585 = la orilla del cojín). Solo sirve con la cámara mirando de frente; en los planos de lado, quitarlo
+      (`delante: undefined`), que si no el respaldo le corta la cara. Los pantalones, oscuros: claros sobre un asiento de color parecen piernas transparentes.
+    - **Manos que empujan una rueda:** acompañan a la empuñadura unos grados, la sueltan y vuelven a por la siguiente (`manoObrero`), y el tramo acaba
+      ANTES de la cabeza: si la pasa, los brazos desaparecen detrás de la cara y asoman por la gorra como una antena. Mirarlo en cuadros seguidos.
 
 ## 5. Render (unas 2–3 h con desenfoque de movimiento)
 Renderizar desde una copia congelada para poder seguir editando `src/` mientras tanto:
@@ -460,6 +466,8 @@ Renderizar desde una copia congelada para poder seguir editando `src/` mientras 
 `cd /home/user/render_<id> && TEMP=/home/user/tmp TMP=/home/user/tmp nohup bash herramientas/render_paralelo.sh <Comp> <total> 80 4 > out_render.log 2>&1 &`
 (desde el 21-12-2026: cuatro Chrome a la vez, uno por núcleo. `render_trozos.sh` abre uno solo y su proceso gráfico
 únicamente llena un núcleo de los cuatro).
+Para **pararlo** (si se ve un fallo a medias): matar los `bash -c uno …` padres y todo lo que cuelga de ellos, mirando antes en `/proc/<pid>/cwd` que son de
+esta copia; si solo se mata `remotion`, el bucle de reintentos lo vuelve a arrancar. Y no reutilizar los trozos hechos con las tomas viejas.
 **Si solo cambian unas tomas**, no repetir todo: en la copia, actualizar `src/`, apartar el paquete viejo
 (`mv out/paquete out/paquete_antes`) y los trozos afectados (`mv out/trozos/<Comp>_00560.mp4 out/trozos_antes/`; ojo con
 los 6 cuadros de fundido de la toma siguiente) y lanzar otra vez `render_paralelo.sh`: dibuja solo lo que falta y junta.

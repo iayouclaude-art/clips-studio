@@ -135,7 +135,7 @@ Reglas que salen de ahí (sus temas no se copian; ver la lista de abajo):
 | 33 | ~~The King's Chair Nobody Could Escape~~ (hecha, nº 16) | — | — |
 | 34 | ~~The Rock Nobody Could Knock Over~~ (hecha, nº 17) | — | — |
 | 35 | ~~The Swing That Never Moves~~ (hecha, nº 18) | — | — |
-| 32 | **Why This McDonald's Sprays Robbers** (Sídney, 2012) — **la primera de la cola** (buscada el 22-12-2026) | Rob this McDonald's and you walk out clean… until the police turn off the lights. (Datos y fuentes en «Nº 32», más abajo) | hamburguesería, calle, comisaría a oscuras |
+| 32 | **The Ten-Euro Bill That Catches Robbers** (Róterdam, 2008–2010) — **la primera de la cola** (enfoque nuevo del 27-12-2026) | Rob this register, and this ten-euro bill will tell on you! And no, there's no chip inside. (Datos y fuentes en «Nº 32», más abajo) | hamburguesería, calle, comisaría a oscuras |
 | 21 | ~~Why Coins Have Ridges~~ (hecho, nº 6) | — | — |
 | 22 | ~~The Fake Town That Became Real~~ (hecho, nº 7) | — | — |
 | 31 | ~~The Theft That Made the Mona Lisa Famous~~ (hecho, nº 8) | — | — |
@@ -233,6 +233,21 @@ mcdonalds-installing-dna-spray-dousing-security-systems-194909214--abc-news-tops
 (securitymagazine.com/articles/83927), police1.com, gizmodo.com (5878783), deccanherald.com (2530461). No dar el número de
 locales (780 o «más de 750», según quién) ni el «85 % menos» de la marca. Dibujar una hamburguesería inventada, sin copiar el
 logotipo. En YouTube solo hay noticias (la mayor, 80 mil) y Shorts sueltos de menos de 40 mil sobre el espray en general.
+**Nº 32, enfoque nuevo (27-12-2026), más del molde: el objeto es EL BILLETE.** *The Ten-Euro Bill That Catches Robbers* (Róterdam, 2008–2010).
+Hamburguesería de la Coolsingel: detrás del mostrador hay un billete de 10 € sujeto en una pinza. Si el empleado lo saca (se lo «da» al atracador),
+la caja naranja de encima de la puerta lo rocía al salir y a la vez avisa a la policía. No se ve, no huele, no se quita lavando; con luz ultravioleta
+brilla azul y lleva el código de ESA tienda. **Lo gracioso:** los empleados despistados cogían el billete para dar el cambio y saltaba todo una y otra vez,
+con la policía en la puerta («In the beginning, it went off many times, even when there was no robbery», el encargado; «You don't smell it; you don't see
+it; nobody knows it's there»). El cartel de la puerta: «You Steal, You're Marked». **La última vuelta:** ¿a cuántos ladrones había cazado? A NINGUNO:
+en dos años no habían atracado ni una de las tiendas que lo tenían; el cartel los espantaba. Y un caso que sí acabó en condena, para rematar si hace falta:
+un atracador de un supermercado danés confesó cuando le enseñaron su propia ropa brillando (lo cuenta la marca: decir «reportedly» o no usarlo).
+Gancho (idea): «Rob this register, and this ten-euro bill will tell on you! And no, there's no chip inside.» La tecnología de la pinza es la de siempre en
+los bancos (*bill trap*: al sacar el último billete se cierra el contacto y salta una alarma muda). Ojo: la cifra «ninguna atracada en dos años» es del
+diario AD vía DutchNews y sin decir cuántos atracos había antes: contarlo como «nobody robbed them», sin porcentajes. Nada de logotipos ni nombre de la
+cadena en pantalla: «a burger place in Rotterdam».
+Fuentes: deccanherald.com/opinion/a-spray-dna-keeps-robbers-2530461 (el reportaje del New York Times, octubre de 2010: pinza, caja naranja, falsas alarmas,
+sin detenciones), dutchnews.nl/2010/09/shops_say_dna_spray_has_deterr (ninguna atracada en dos años), dutchnews.nl/2009/10/dutch_mcdonalds_installs_anti,
+gizmodo.com 5668475 (el billete y el cartel), scientias.nl/synthetisch-dna-beschermt-hamburgers-in-rotterdam; *bill trap*: dmp.com 1139 y Bosch RADION.
 
 **Borrador del siguiente vídeo (nº 23, pedido del usuario el 19-12-2026: «de why, un dato interesante como Ricks
 Clips, con ganchos»).** ~122 palabras; ganchos en la 1.ª frase (la paradoja), la 3.ª (los romanos), la 8.ª (giro a
