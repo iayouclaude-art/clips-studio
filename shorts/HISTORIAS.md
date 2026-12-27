@@ -256,6 +256,13 @@ he can't wash it off! / Then the police turn on a purple light… and he glows l
 the glow says exactly which place he robbed. / There was just one problem: the workers kept forgetting. / They grabbed the bill to make change… and boom!
 Police at the door. Again. And again! / So, how many robbers did it catch? Zero. / Because the sign on the door says: You steal, you're marked. / And in
 two years, nobody even tried!»
+**Segunda versión, mejor (usar esta):** en segunda persona, porque nadie llegó a atracar esos locales: contarlo como «imagínate que lo haces tú» es verdad
+y engancha más. «Steal this ten-euro bill, and it will tell on you! / And no, there's no chip inside. / Say you rob this burger place in Rotterdam. / The
+cashier hands you the cash… plus one very special bill. / You run out the door, laughing… and nothing happens. Nothing you can see! / But when that bill
+left its clip, it woke up an orange box over the door… and it sprayed you on your way out! / You can't see it. You can't smell it. And it won't wash off! /
+Then the police turn on a purple light… and you glow like a Christmas tree! / Every shop even gets its own secret code, so the glow says exactly where
+you've been. / There was just one problem: the workers kept forgetting. / They'd grab that bill to make change… and boom! Police at the door. Again. And
+again! / So how many robbers did it catch? Zero! / Because the sign on the door says: You steal, you're marked. / And in two years… nobody even tried.»
 Lugares: hamburguesería (mostrador con caja, pinza con el billete, cartel del menú sin marcas), puerta con la caja naranja y el cartel, calle de Róterdam de
 noche (canal, casas, bicis), coche de policía / comisaría a oscuras con luz ultravioleta. Reparto: ladrón (antifaz, gorro, saco), cajera, encargado, dos
 policías, clientes. Gag del final: el ladrón lee el cartel, da media vuelta silbando… y pide una hamburguesa pagando con un billete.
