@@ -113,10 +113,9 @@ def patatas(p):
     x, y, z = p
     P = Pieza(x.shape)
     k = 0.60 + 0.40 * np.clip(y / 0.44, 0, 1)
-    borde = 0.36 + 0.42 * x * x / 0.05 * 0.2
     borde = np.where(z > 0, 0.345 + 1.6 * x * x, 0.47 - 0.4 * x * x)
     q = np.hypot(np.maximum(np.abs(x) - 0.200 * k + 0.05, 0), np.maximum(np.abs(z) - 0.095 * k + 0.05, 0)) - 0.05
-    caja = np.maximum(np.maximum(q, -(q + 0.018)) if False else np.maximum(q, -np.minimum(q + 0.020, 9)) if False else np.maximum(np.abs(q + 0.010) - 0.010, y - borde), -y)
+    caja = np.maximum(np.maximum(np.abs(q + 0.010) - 0.010, y - borde), -y)
     P.mas(np.minimum(caja, np.maximum(q, np.abs(y - 0.012) - 0.012)) * 0.85, CARTR, 0.004)
     P.m = np.where((P.m == CARTR) & (np.floor(x / k / 0.062 + 0.5) % 2 == 0) & (q > -0.011), CARTB, P.m).astype(np.int8)
     # redondel blanco delante con una hamburguesita en relieve
@@ -170,8 +169,7 @@ def cajareg(p):
     d = np.array([-0.255, 0.140])
     d /= np.hypot(*d)
     v = (z - 0.235) * d[0] + (y - 0.205) * d[1]
-    n = -(z - 0.235) * d[1] + (y - 0.205) * d[0]
-    n = (z - 0.235) * (-d[1]) * -1 + (y - 0.205) * (-d[0])
+    n = (z - 0.235) * d[1] - (y - 0.205) * d[0]
     for i in range(6):
         for j in range(4):
             cx, cv = -0.215 + 0.086 * i, 0.050 + 0.062 * j
@@ -679,3 +677,27 @@ def fachadah(p):
 
 FIG = {'hamburg': hamburg, 'patatas': patatas, 'refresco': refresco, 'cajareg': cajareg, 'cajonreg': cajonreg, 'pinzab': pinzab, 'rociador': rociador, 'cartelmarca': cartelmarca, 'mostradorh': mostradorh,
        'menuh': menuh, 'azulejoh': azulejoh, 'cocinah': cocinah, 'puertah': puertah, 'casacubo': casacubo, 'bicih': bicih, 'policianl': policianl, 'fachadah': fachadah}
+# (malla) esc = paso de la rejilla al esculpir; cajas = trozos con su paso de textura y sus triángulos
+PARTES = {
+    'hamburg': {'esc': 0.85, 'cajas': [((-0.60, -0.03, -0.60), (0.60, 0.88, 0.60), 0.80, 60000)]},
+    'patatas': {'esc': 0.45, 'cajas': [((-0.30, -0.01, -0.17), (0.32, 0.82, 0.20), 0.45, 26000)]},
+    'refresco': {'esc': 0.50, 'cajas': [((-0.26, -0.01, -0.26), (0.26, 0.90, 0.26), 0.50, 18000)]},
+    'cajareg': {'esc': 0.50, 'cajas': [((-0.36, -0.01, -0.29), (0.36, 0.68, 0.27), 0.48, 34000)]},
+    'cajonreg': {'esc': 0.42, 'cajas': [((-0.31, -0.02, -0.24), (0.31, 0.13, 0.27), 0.42, 26000)]},
+    'pinzab': {'esc': 0.32, 'cajas': [((-0.26, -0.02, -0.24), (0.22, 0.27, 0.14), 0.30, 40000)]},
+    'rociador': {'esc': 0.50, 'cajas': [((-0.38, -0.31, -0.18), (0.38, 0.27, 0.22), 0.42, 36000)]},
+    'cartelmarca': {'esc': 0.75, 'cajas': [((-0.54, -0.02, -0.06), (0.54, 1.39, 0.14), 0.60, 40000)]},
+    'mostradorh': {'esc': 1.7, 'cajas': [((-1.55, -0.01, -0.42), (1.55, 1.08, 0.42), 1.5, 30000)]},
+    'menuh': {'esc': 1.6, 'cajas': [((-1.72, -0.03, -0.05), (1.72, 1.09, 0.24), 1.3, 30000)]},
+    'azulejoh': {'esc': 1.6, 'cajas': [((0, 0, -0.03), (1.2, 3.6, 0.10), 2.0, 6000)]},
+    'cocinah': {'esc': 1.8, 'cajas': [((-1.53, -0.01, -0.42), (1.53, 2.54, 0.56), 1.7, 60000)]},
+    'puertah': {'esc': 1.5, 'cajas': [((-1.0, 0.0, -0.16), (1.0, 2.66, 0.16), 1.6, 20000)]},
+    'casacubo': {'esc': 3.6, 'cajas': [((-2.75, -0.02, -2.85), (2.75, 7.25, 2.85), 4.0, 26000)]},
+    'bicih': {'esc': 1.0, 'cajas': [((-1.0, -0.01, -0.33), (1.0, 1.50, 0.33), 1.1, 60000)]},
+    'policianl': {'esc': 1.9, 'cajas': [((-2.10, -0.01, -0.92), (2.10, 1.72, 0.92), 1.9, 80000)]},
+    'fachadah': {'esc': 3.0, 'cajas': [((-3.35, 0.0, -0.82), (3.35, 5.85, 1.05), 3.4, 110000)]},
+}
+TEXTURA = {'hamburg': 1000, 'patatas': 1100, 'refresco': 1000, 'cajareg': 1300, 'cajonreg': 1300, 'pinzab': 2200, 'rociador': 1400, 'cartelmarca': 1100, 'mostradorh': 480, 'menuh': 520, 'cocinah': 480,
+           'puertah': 480, 'casacubo': 200, 'bicih': 620, 'policianl': 420, 'fachadah': 260}
+# tallas que se hornean en una imagen (esculpir.py <figura> --hornear): caja y paso
+PLANAS = {'azulejoh': (((0, 0, -0.03), (1.2, 3.6, 0.10)), 0.0036)}
