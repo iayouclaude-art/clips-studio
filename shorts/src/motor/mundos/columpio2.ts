@@ -218,15 +218,30 @@ export function paseomar(M: Mundo, v: number) {
 // ================================================================================================ los dos trenes
 /** cuánto se ha ido el tren de al lado (m) */
 export const iTren = (f: number) => { const d = Math.max(0, f - GOLPE.tren[0]); return -0.0037 * d * d; };
+/** el brillo del cristal de nuestra ventana: dos franjas inclinadas, recortadas al hueco de esquinas redondas */
+const CRISTAL = () =>
+  ctex('cristalT', 920, 440, (g) => {
+    g.beginPath(); g.roundRect(4, 4, 912, 432, 78); g.clip();
+    for (const [x, w, a] of [[600, 92, 0.30], [716, 30, 0.24], [250, 60, 0.22]]) {
+      g.fillStyle = `rgba(255,255,255,${a})`;
+      g.beginPath(); g.moveTo(x + 150, 0); g.lineTo(x + 150 + w, 0); g.lineTo(x - 150 + w, 440); g.lineTo(x - 150, 440); g.fill();
+    }
+  });
+/** centro de nuestra ventana: corrida a la izquierda para que se vea su borde derecho y se entienda que lo de fuera es otro tren */
+const VX = -0.74;
 export function trenesc(M: Mundo) {
   const R = M.root;
-  ponerEscultura(R, 'trenac', 0, 0, 0, 1, 0, { luz: 0.58, brillo: '#e0e4ea', pulido: 30 });
-  for (const s of [-1, 1]) caja(R, 2, 2.62, 0.2, lam('paredT', () => ({ color: '#e4dccc' })), s * 3.1, 0, -0.1);
+  ponerEscultura(R, 'trenac', VX, 0, 0, 1, 0, { luz: 0.52, tinte: '#e8b888', brillo: '#ffe8c8', pulido: 30 });
+  for (const s of [-1, 1]) caja(R, 2, 2.62, 0.2, lam('paredT', () => ({ color: '#cfa074' })), VX + s * 3.1, 0, -0.1);
+  const vid = new THREE.Mesh(new THREE.PlaneGeometry(2.30, 1.10), new THREE.MeshBasicMaterial({ map: CRISTAL(), transparent: true, depthWrite: false, fog: false }));
+  vid.position.set(VX, 1.46, 0.0);
+  vid.layers.set(NOINK);
+  R.add(vid);
   const moq = mesh(new THREE.PlaneGeometry(6, 6).rotateX(-PI / 2), lam('moquetaT', () => ({ color: '#3a4a7c' }))); moq.position.set(0, 0, 3); R.add(moq);
-  const te = mesh(new THREE.PlaneGeometry(6, 6).rotateX(PI / 2), lam('techoT', () => ({ color: '#f0eadc' }))); te.position.set(0, 2.6, 3); R.add(te);
+  const te = mesh(new THREE.PlaneGeometry(6, 6).rotateX(PI / 2), lam('techoT', () => ({ color: '#e8c8a0' }))); te.position.set(0, 2.6, 3); R.add(te);
   for (const x of [-1.2, 0.2, 1.6]) caja(R, 0.9, 0.05, 0.26, glow('#fff6e0'), x, 2.55, 0.9);
   ponerEscultura(R, 'asientoc', -0.92, 0, 0.78, 1, -1.02, { luz: 0.56 });
-  ponerEscultura(R, 'asientoc', 1.12, 0, 0.62, 1, -2.12, { luz: 0.56 });
+  ponerEscultura(R, 'asientoc', 1.72, 0, 0.62, 1, -2.12, { luz: 0.56 });
   // el andén y la estación, que no se mueven
   const Z = -6.6;
   lamina(R, 'andenc', [-14.4, 14.4], [0, 4.4], 1, 1, (u, w) => [u, 0.35 + w, Z - 4.2], { luz: 0.6 });
@@ -243,7 +258,7 @@ export function trenesc(M: Mundo) {
   R.add(N);
   const X0 = -18, n = 4;
   for (let i = 0; i < n; i++) {
-    ponerEscultura(N, 'trenbc', X0 + i * 6, -0.55, 0, 1, 0, { luz: 0.6, brillo: '#e8f0f8', pulido: 34 });
+    ponerEscultura(N, 'trenbc', X0 + i * 6, -0.55, 0, 1, 0, { luz: 0.66, brillo: '#e8f0f8', pulido: 34 });
     lamina(N, 'trenic', [0, 6], [0, 2.4], 1, 1, (u, w) => [X0 + i * 6 + u, 0.1 + w, -1.25], { luz: 0.62, propia: 0.05 });
   }
   caja(N, 0.12, 3.1, 1.3, lam('colaT', () => ({ color: '#2a3a7a' })), X0 + n * 6 + 0.02, -0.45, -0.62);

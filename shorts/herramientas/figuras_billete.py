@@ -1,0 +1,304 @@
+# Esculturas del vídeo 19 (el billete chivato de Róterdam): la hamburguesería (hamburguesa, patatas, refresco, caja registradora, pinza del
+# billete, caja naranja que rocía, cartel, mostrador, menú, plancha, freidora, puerta) y la calle (fachada, casas cubo, bici y coche de policía).
+# Las usa esculpir.py.
+import numpy as np
+
+from barro import F, Pieza, cajar, cap, elip, esf, motas, perfil, poli2, segm2, smax, smin, ss, tira  # noqa: F401
+from figuras_columpio2 import (AMAR, AZUL, BLANCO, CELESTE, CREMA, CREMAT, CUERO, GOMA, HIERRO, LATON, METAL, NARANJA, NEGRO, NOCHE, NOGAL, ORO, PETROL, ROJO, ROSA, TEAL, VENTL,  # noqa: F401
+                               VERDE, VERDECL, _bombillas, _bolos, _letras, _perno, azar, rect, repetible, talla, texto)
+from figuras_columpio2 import COLOR as _COLOR
+from figuras_wei import Relieve
+
+(PANB, PANB2, SESAM, LECHU, QUESOB, CARNEB, TOMATB, SALSAB, FRITA, FRITA2, CARTR, CARTB, NARJ, NARJ2, ACERO, ACERO2, NEONA, LEDR, LEDV, PANTC, POLIB, POLIA, POLIN, CUBOY, CUBOG, HORMI, LADRI, LADRI2) = range(72, 100)
+COLOR = {
+    **_COLOR,
+    PANB: ('#6c2c08', '#c8701c', '#f4a840', '#ffe0a0'), PANB2: ('#a87038', '#e8bc78', '#ffe8b8', '#fffbe8'), SESAM: ('#a88450', '#f0d8a0', '#fff6d8', '#ffffff'),
+    LECHU: ('#1c5c10', '#48a420', '#88dc3c', '#dcff9c'), QUESOB: ('#b06004', '#f09c0c', '#ffc82c', '#fff0a0'), CARNEB: ('#28100a', '#5c2814', '#8c4424', '#c88458'),
+    TOMATB: ('#781008', '#d02c18', '#ff5c3c', '#ffb8a0'), SALSAB: ('#6c0408', '#c41018', '#f43430', '#ffa89c'), FRITA: ('#b06808', '#f0a820', '#ffd850', '#fff6b4'), FRITA2: ('#9c5804', '#d89018', '#f8c03c', '#ffe898'),
+    CARTR: ('#700814', '#c81428', '#f0343c', '#ff9c94'), CARTB: ('#a8a094', '#e8e0d0', '#fffaf0', '#ffffff'), NARJ: ('#8c2c00', '#e85c04', '#ff8c1c', '#ffd49c'), NARJ2: ('#742000', '#c04400', '#e87010', '#ffb870'),
+    ACERO: ('#4c5464', '#98a4b4', '#dce4ec', '#ffffff'), ACERO2: ('#343a48', '#6c7688', '#a8b4c4', '#e4ecf4'), NEONA: ('#0c50b8', '#1c90ff', '#6cd0ff', '#ecffff'), LEDR: ('#8c0404', '#ff2018', '#ff7060', '#fff0e8'),
+    LEDV: ('#048428', '#18e850', '#80ff9c', '#f0fff0'), PANTC: ('#04100c', '#082820', '#104838', '#60e0a8'), POLIB: ('#8890a0', '#d4dce8', '#f8fcff', '#ffffff'), POLIA: ('#041c6c', '#0c3cc4', '#2c6cff', '#b0d0ff'),
+    POLIN: ('#a83000', '#ff5c08', '#ff9038', '#ffe0b8'), CUBOY: ('#a86404', '#f0ac14', '#ffd848', '#fff8c0'), CUBOG: ('#2c3040', '#545c74', '#8890ac', '#d0d8ec'), HORMI: ('#585450', '#989088', '#ccc4b8', '#f8f4ec'),
+    LADRI: ('#481810', '#8c3c24', '#c06040', '#f0a888'), LADRI2: ('#3c140c', '#78301c', '#a85034', '#dc9070'),
+}
+ARRIBA = {}
+VETEADO = {}
+BARNIZ = {}
+BOLD = 'Cabin-Bold'
+
+
+# ---------------------------------------------------------------- ayudas
+def _disco(p, y0, medio, radio, borde, dx=0.0, dz=0.0):
+    """torta redonda de canto suave: centro a y0, medio alto, radio y redondeo"""
+    r = np.hypot(p[0] - dx, p[2] - dz)
+    return np.hypot(np.maximum(r - (radio - borde), 0), np.maximum(np.abs(p[1] - y0) - (medio - borde), 0)) - borde
+
+
+def _palo(p, a, b, h, giro=0.0):
+    """listón cuadrado de a a b, de medio grueso h"""
+    a, b = np.array(a, float), np.array(b, float)
+    w = b - a
+    l = np.linalg.norm(w)
+    w /= l
+    u = np.cross(w, (0.0, 0.0, 1.0) if abs(w[2]) < 0.9 else (1.0, 0.0, 0.0))
+    u /= np.linalg.norm(u)
+    v = np.cross(w, u)
+    u, v = u * np.cos(giro) + v * np.sin(giro), v * np.cos(giro) - u * np.sin(giro)
+    q = [p[i] - (a[i] + b[i]) / 2 for i in range(3)]
+    e = [sum(q[i] * float(k[i]) for i in range(3)) for k in (w, u, v)]
+    d = [np.abs(e[0]) - l / 2 + 0.004, np.abs(e[1]) - h + 0.004, np.abs(e[2]) - h + 0.004]
+    return (np.sqrt(sum(np.maximum(k, 0) ** 2 for k in d)) + np.minimum(np.maximum(np.maximum(d[0], d[1]), d[2]), 0) - 0.004).astype(F)
+
+
+def _losa(u, v, w, pts, medio, r=0.02):
+    """polígono (u, v) con grueso ±medio en w y cantos redondeados"""
+    d, t = poli2(u, v, pts) + r, np.abs(w) - medio + r
+    return np.hypot(np.maximum(d, 0), np.maximum(t, 0)) + np.minimum(np.maximum(d, t), 0) - r
+
+
+# ---------------------------------------------------------------- la comida
+def hamburg(p):
+    """hamburguesa gigante con sésamo, lechuga rizada, queso que se derrite, tomate y salsa; 1.0 m de ancho x 0.84 de alto"""
+    x, y, z = p
+    P = Pieza(x.shape)
+    r, a = np.hypot(x, z), np.arctan2(z, x)
+    P.mas(_disco(p, 0.105, 0.105, 0.475, 0.075), PANB)
+    P.m = np.where((P.m == PANB) & (y > 0.178), PANB2, P.m).astype(np.int8)
+    # lechuga rizada
+    on = (0.034 * np.sin(a * 9 + 0.4) + 0.016 * np.sin(a * 21 + 1.3)) * ss(0.30, 0.50, r)
+    rl = 0.485 + 0.030 * np.sin(a * 7 + 0.6) + 0.018 * np.sin(a * 16)
+    P.mas((np.hypot(np.maximum(r - rl, 0), np.maximum(np.abs(y - 0.228 - on) - 0.010, 0)) - 0.014) * 0.62, LECHU, 0.004)
+    # carne, con su costra
+    P.mas((_disco(p, 0.318, 0.066, 0.468, 0.045) + 0.0045 * np.sin(a * 37 + 5 * np.sin(y * 40)) * np.sin(y * 70 + a * 5)) * 0.85, CARNEB, 0.004)
+    # queso: una loncha cuadrada, girada, con las cuatro puntas colgando
+    g = 0.42
+    u, v = x * np.cos(g) + z * np.sin(g), z * np.cos(g) - x * np.sin(g)
+    m = np.maximum(np.abs(u), np.abs(v))
+    cae = 0.17 * ss(0.44, 0.58, r) * ss(0.44, 0.60, r)
+    P.mas(np.maximum(m - 0.408, np.abs(y - 0.398 + cae) - 0.016 - 0.03 * ss(0.45, 0.5, r)) * 0.55, QUESOB, 0.010)
+    # tomate y salsa
+    for j in range(5):
+        an = j / 5 * 2 * np.pi + 0.5
+        P.mas(_disco(p, 0.432 + 0.004 * (j % 2), 0.022, 0.185, 0.018, 0.285 * np.cos(an), 0.285 * np.sin(an)), TOMATB, 0.003)
+    cs, rs = [], []
+    for j in range(9):
+        an, l = j / 9 * 2 * np.pi + 0.35 * azar(j, 2.0), 0.05 + 0.10 * azar(j, 4.0)
+        for q in np.linspace(0, 1, 5):
+            cs.append(((0.455 + 0.012 * q) * np.cos(an), 0.462 - l * q, (0.455 + 0.012 * q) * np.sin(an)))
+            rs.append(0.030 - 0.006 * q + 0.010 * (q == 1))
+    P.mas(motas(p, np.array(cs, F), np.array(rs, F), 0.020), SALSAB, 0.006)
+    # pan de arriba
+    P.mas(smax(elip(p, (0, 0.455, 0), (0.505, 0.375, 0.505)), 0.462 - y, 0.045), PANB, 0.004)
+    # sésamo en espiral
+    cs, rs = [], []
+    n = 58
+    for j in range(n):
+        t = np.arccos(1 - 0.80 * (j + 0.6) / n)
+        an = j * 2.39996 + 0.25 * azar(j, 1.0)
+        c = np.array([0.505 * np.sin(t) * np.cos(an), 0.455 + 0.375 * np.cos(t), 0.505 * np.sin(t) * np.sin(an)])
+        k = 2 * np.pi * azar(j, 7.0)
+        d = np.array([np.cos(k), -0.35 * np.sin(t), np.sin(k)])
+        for q in (-1, 0, 1):
+            cs.append(c + d * 0.011 * q)
+            rs.append(0.0135 if q == 0 else 0.0095)
+    P.mas(motas(p, np.array(cs, F), np.array(rs, F), 0.004, 3), SESAM, 0.002)
+    return P
+
+
+def patatas(p):
+    """cucurucho de cartón a rayas con patatas fritas; 0.50 x 0.80 m"""
+    x, y, z = p
+    P = Pieza(x.shape)
+    k = 0.60 + 0.40 * np.clip(y / 0.44, 0, 1)
+    borde = 0.36 + 0.42 * x * x / 0.05 * 0.2
+    borde = np.where(z > 0, 0.345 + 1.6 * x * x, 0.47 - 0.4 * x * x)
+    q = np.hypot(np.maximum(np.abs(x) - 0.200 * k + 0.05, 0), np.maximum(np.abs(z) - 0.095 * k + 0.05, 0)) - 0.05
+    caja = np.maximum(np.maximum(q, -(q + 0.018)) if False else np.maximum(q, -np.minimum(q + 0.020, 9)) if False else np.maximum(np.abs(q + 0.010) - 0.010, y - borde), -y)
+    P.mas(np.minimum(caja, np.maximum(q, np.abs(y - 0.012) - 0.012)) * 0.85, CARTR, 0.004)
+    P.m = np.where((P.m == CARTR) & (np.floor(x / k / 0.062 + 0.5) % 2 == 0) & (q > -0.011), CARTB, P.m).astype(np.int8)
+    # redondel blanco delante con una hamburguesita en relieve
+    c = np.hypot(x, y - 0.185) - 0.095
+    P.mas(np.maximum(c, np.abs(z - 0.082) - 0.012) * 0.8, CARTB, 0.004)
+    h = np.minimum(np.maximum(np.hypot(x, (y - 0.192) * 1.1) - 0.062, 0.196 - y), np.maximum(np.abs(x) - 0.060, np.abs(y - 0.146) - 0.016))
+    P.mas(np.maximum(h, np.abs(z - 0.094) - 0.012) * 0.8, PANB, 0.003)
+    P.mas(np.maximum(np.maximum(np.abs(x) - 0.070, np.abs(y - 0.180 - 0.004 * np.sin(x * 160)) - 0.009), np.abs(z - 0.096) - 0.013) * 0.7, LECHU, 0.002)
+    for j in range(30):
+        x0, z0 = (azar(j, 1.0) - 0.5) * 0.26, (azar(j, 2.0) - 0.5) * 0.10
+        l = 0.54 + 0.24 * azar(j, 3.0) - 0.9 * abs(x0) * 0.5
+        in_ = x0 * 0.55 + (azar(j, 4.0) - 0.5) * 0.08
+        P.mas(_palo(p, (x0 * 0.8, 0.10, z0), (x0 + in_, l, z0 + (azar(j, 5.0) - 0.5) * 0.10), 0.021, azar(j, 6.0)), FRITA if j % 3 else FRITA2, 0.002)
+    return P
+
+
+def refresco(p):
+    """vaso de refresco a rayas con tapa y pajita doblada; 0.42 x 0.86 m"""
+    x, y, z = p
+    P = Pieza(x.shape)
+    r, a = np.hypot(x, z), np.arctan2(z, x)
+    rad = perfil(y, [0, 0.03, 0.30, 0.52], [0.138, 0.142, 0.170, 0.196])
+    P.mas(np.maximum(r - rad, np.maximum(-y, y - 0.52)) * 0.9, CARTB)
+    P.m = np.where((P.m == CARTB) & (np.floor(a / (2 * np.pi) * 14) % 2 == 0) & (y > 0.06) & (y < 0.47), CARTR, P.m).astype(np.int8)
+    P.mas(_disco(p, 0.530, 0.020, 0.212, 0.012), ACERO, 0.004)
+    P.mas(smax(elip(p, (0, 0.545, 0), (0.176, 0.055, 0.176)), 0.540 - y, 0.012), CARTB, 0.006)
+    P.mas(np.maximum(np.abs(np.hypot(r - 0.15, y - 0.566)) - 0.010, -9), CARTB, 0.004)
+    pj = tira(p, [(0.03, 0.40, 0.0), (0.05, 0.70, 0.0), (0.062, 0.745, 0.0), (0.15, 0.835, 0.0)], [0.021, 0.021, 0.021, 0.021], 0.006)
+    P.mas(pj, CARTR, 0.004)
+    P.m = np.where((P.m == CARTR) & (pj < 0.004) & (np.floor((y + x * 0.5) / 0.035) % 2 == 0), CARTB, P.m).astype(np.int8)
+    # gotas de frío
+    for j in range(16):
+        an, h = azar(j, 2.0) * 2 * np.pi, 0.10 + 0.34 * azar(j, 5.0)
+        q = 0.142 + 0.105 * h
+        P.mas(elip(p, (q * np.cos(an), h, q * np.sin(an)), (0.012, 0.018, 0.012)), CELESTE, 0.002)
+    return P
+
+
+# ---------------------------------------------------------------- la caja, la pinza y la caja naranja
+def cajareg(p):
+    """caja registradora: cuerpo con teclado inclinado, pantalla verde en un poste y hueco del cajón; 0.64 x 0.66 x 0.50 m (el cajón va aparte)"""
+    x, y, z = p
+    P = Pieza(x.shape)
+    ax = np.abs(x)
+    P.mas(np.maximum(cajar(p, (0, 0.075, -0.01), (0.32, 0.075, 0.25), 0.02), -np.maximum(np.maximum(ax - 0.285, np.abs(y - 0.075) - 0.052), 0.10 - z)), ACERO2, 0.004)
+    # cuerpo de perfil inclinado
+    perf = [(-0.25, 0.15), (0.23, 0.15), (0.235, 0.205), (-0.02, 0.345), (-0.06, 0.405), (-0.25, 0.405)]
+    P.mas(_losa(z, y, x, perf, 0.315, 0.022), CARTR, 0.004)
+    P.mas(np.maximum(_losa(z, y, x, perf, 0.330, 0.02), 0.292 - ax), CARTB, 0.004)
+    # teclas en la rampa: u a lo ancho, v rampa arriba
+    d = np.array([-0.255, 0.140])
+    d /= np.hypot(*d)
+    v = (z - 0.235) * d[0] + (y - 0.205) * d[1]
+    n = -(z - 0.235) * d[1] + (y - 0.205) * d[0]
+    n = (z - 0.235) * (-d[1]) * -1 + (y - 0.205) * (-d[0])
+    for i in range(6):
+        for j in range(4):
+            cx, cv = -0.215 + 0.086 * i, 0.050 + 0.062 * j
+            m = CARTB if i < 3 else [AMAR, VERDECL, NARJ][i - 3] if j < 3 else LEDR
+            q = [np.abs(x - cx) - 0.033, np.abs(v - cv) - 0.023, np.abs(n - 0.012) - 0.018]
+            P.mas(np.sqrt(sum(np.maximum(w + 0.008, 0) ** 2 for w in q)) + np.minimum(np.maximum(np.maximum(q[0], q[1]), q[2]) + 0.008, 0) - 0.008, m, 0.003)
+    # pantalla
+    P.mas(cap(p, (0, 0.40, -0.16), (0, 0.50, -0.16), 0.030), ACERO2, 0.006)
+    P.mas(cajar(p, (0, 0.565, -0.15), (0.205, 0.088, 0.040), 0.022), ACERO2, 0.008)
+    P.mas(cajar(p, (0, 0.565, -0.112), (0.178, 0.062, 0.010), 0.008), PANTC, 0.003)
+    t = texto(x, y, '10.00', 0.0, 0.565, 0.076, BOLD)
+    P.mas(np.maximum(t, np.abs(z + 0.101) - 0.006) * 0.9, LEDV, 0.001)
+    # tique que sale por arriba y pilotos
+    P.mas(np.maximum(np.maximum(np.abs(x - 0.20) - 0.045, np.abs(z + 0.20 + 0.30 * (y - 0.42) ** 2 * 4) - 0.005), np.abs(y - 0.45) - 0.060) * 0.8, CARTB, 0.002)
+    P.mas(cajar(p, (0.20, 0.408, -0.20), (0.062, 0.012, 0.022), 0.006), ACERO2, 0.004)
+    for j in range(3):
+        P.mas(esf(p, (-0.20 + 0.05 * j, 0.408, -0.14), 0.013), [LEDR, AMAR, LEDV][j], 0.003)
+    return P
+
+
+def cajonreg(p):
+    """el cajón de la caja: frontal con cerradura, compartimentos con billetes de colores y monedas; 0.56 x 0.10 x 0.42 m"""
+    x, y, z = p
+    P = Pieza(x.shape)
+    ax = np.abs(x)
+    P.mas(cajar(p, (0, 0.052, 0.205), (0.285, 0.052, 0.012), 0.008), CARTR, 0.003)
+    P.mas(cap(p, (-0.06, 0.055, 0.232), (0.06, 0.055, 0.232), 0.011), ACERO, 0.004)
+    cuenco = np.maximum(cajar(p, (0, 0.045, 0), (0.275, 0.045, 0.205), 0.008), -cajar(p, (0, 0.075, 0), (0.262, 0.066, 0.192), 0.006))
+    P.mas(cuenco, ACERO2, 0.003)
+    for k in (-0.132, 0.0, 0.132):
+        P.mas(cajar(p, (k, 0.045, 0.02), (0.005, 0.040, 0.17), 0.003), ACERO2, 0.002)
+    P.mas(cajar(p, (0, 0.045, 0.075), (0.262, 0.036, 0.005), 0.003), ACERO2, 0.002)
+    for j, m in enumerate((VERDECL, ROSA, CELESTE, NARANJA)):
+        cx = -0.198 + 0.132 * j
+        for q in range(4):
+            P.mas(cajar(p, (cx + 0.004 * (azar(j, q) - 0.5), 0.030 + 0.012 * q, -0.055 + 0.006 * azar(q, j)), (0.052, 0.0048, 0.105), 0.003), m, 0.001)
+        P.mas(cap(p, (cx - 0.045, 0.082, -0.04), (cx + 0.045, 0.082, -0.04), 0.008), ACERO, 0.003)
+        for q in range(9):
+            P.mas(_disco(p, 0.030 + 0.008 * (q % 4), 0.004, 0.022, 0.002, cx + 0.075 * (azar(j, q + 20.0) - 0.5), 0.135 + 0.06 * (azar(q, j + 9.0) - 0.5)), ORO if q % 3 else ACERO, 0.001)
+    return P
+
+
+def pinzab(p):
+    """la pinza del billete: peana negra con piloto, dos mordazas de acero con su muelle y el cable que va a la alarma; 0.34 x 0.30 m (el billete, aparte)"""
+    x, y, z = p
+    P = Pieza(x.shape)
+    ax = np.abs(x)
+    P.mas(cajar(p, (0, 0.024, 0), (0.170, 0.024, 0.085), 0.018), NEGRO, 0.004)
+    P.mas(cajar(p, (0, 0.052, 0), (0.150, 0.008, 0.066), 0.006), ACERO2, 0.003)
+    for s in (-1, 1):
+        # mordazas: chapa curva que se abre por abajo
+        zc = s * (0.012 + 0.030 * ss(0.20, 0.06, y))
+        P.mas(np.maximum(np.maximum(np.abs(z - zc) - 0.007, ax - 0.120 + 0.02 * ss(0.16, 0.22, y)), np.maximum(0.05 - y, y - 0.215)) * 0.8, ACERO, 0.004)
+        P.mas(cap(p, (-0.112, 0.205, s * 0.013), (0.112, 0.205, s * 0.013), 0.012), ACERO, 0.004)
+        for q in (-1, 1):
+            P.mas(cap(p, (q * 0.075, 0.12, s * 0.030), (q * 0.075, 0.12, s * 0.052), 0.016), LATON, 0.004)
+    # muelle
+    t = np.clip((x + 0.075) / 0.15, 0, 1)
+    P.mas(np.hypot(np.hypot(y - 0.12 - 0.022 * np.cos(t * 2 * np.pi * 7), z - 0.022 * np.sin(t * 2 * np.pi * 7)), np.maximum(ax - 0.075, 0)) * 0.45 - 0.0032, LATON, 0.001)
+    # piloto rojo gordo y cable
+    P.mas(_disco(p, 0.066, 0.010, 0.022, 0.004, 0.125, 0.045), ACERO, 0.003)
+    P.mas(elip(p, (0.125, 0.074, 0.045), (0.017, 0.022, 0.017)), LEDR, 0.002)
+    P.mas(tira(p, [(-0.15, 0.03, -0.05), (-0.20, 0.018, -0.10), (-0.17, 0.015, -0.17), (-0.05, 0.014, -0.20)], [0.012, 0.011, 0.011, 0.011], 0.01), NARJ, 0.004)
+    return P
+
+
+def rociador(p):
+    """la caja naranja de encima de la puerta: dos boquillas abajo, rejilla, piloto y gota en relieve; 0.70 x 0.46 x 0.30 m, de cara a +z"""
+    x, y, z = p
+    P = Pieza(x.shape)
+    ax = np.abs(x)
+    P.mas(smax(cajar(p, (0, 0, 0), (0.33, 0.185, 0.135), 0.035), (ax + np.abs(y) * 0.9) - 0.455, 0.02), NARJ, 0.004)
+    P.mas(np.abs(cajar(p, (0, 0, 0), (0.338, 0.193, 0.030), 0.035)) - 0.010, NARJ2, 0.006)
+    P.mas(cajar(p, (-0.085, 0.012, 0.135), (0.170, 0.120, 0.012), 0.014), NARJ2, 0.004)
+    # gota grande en relieve
+    g = np.where(y < 0.012, np.hypot(x + 0.085, y + 0.012) - 0.066, np.maximum(np.abs(x + 0.085) / 0.066 + (y + 0.012) / 0.118 - 1, -1) * 0.055)
+    g = smin(np.hypot(x + 0.085, y + 0.020) - 0.062, poli2(x, y, [(-0.139, 0.012), (-0.031, 0.012), (-0.085, 0.112)]), 0.012)
+    P.mas(np.maximum(g, np.abs(z - 0.150) - 0.012) * 0.85, NEONA, 0.004)
+    P.mas(elip(p, (-0.108, -0.026, 0.163), (0.013, 0.024, 0.006)), CARTB, 0.002)
+    # rejilla
+    for j in range(5):
+        P.menos(cajar(p, (0.205, 0.075 - 0.034 * j, 0.140), (0.080, 0.008, 0.020), 0.006), 0.004, NEGRO)
+    # piloto
+    P.mas(np.hypot(np.hypot(x - 0.205, y + 0.125) - 0.024, z - 0.135) - 0.007, ACERO, 0.003)
+    P.mas(esf(p, (0.205, -0.125, 0.135), 0.021), LEDR, 0.002)
+    # boquillas
+    for s in (-1, 1):
+        cx = s * 0.17
+        r = np.hypot(x - cx, z - 0.045)
+        P.mas(np.maximum(r - perfil(y, [-0.275, -0.235, -0.225, -0.17], [0.050, 0.030, 0.042, 0.046]), np.maximum(-0.272 - y, y + 0.16)) * 0.8, ACERO, 0.006)
+        P.menos(np.maximum(r - 0.034 - 0.4 * (-0.245 - y), y + 0.245), 0.003, NEGRO)
+        P.mas(np.hypot(r - 0.050, y + 0.190) - 0.009, NEGRO, 0.003)
+    for s in (-1, 1):
+        for q in (-1, 1):
+            _perno(P, p, (s * 0.292, q * 0.140, 0.130), 0.018, 2, ACERO)
+    # escuadra que la sujeta a la pared
+    P.mas(cajar(p, (0, 0.215, -0.09), (0.22, 0.030, 0.045), 0.010), ACERO2, 0.006)
+    return P
+
+
+def cartelmarca(p):
+    """el cartel de la puerta: «YOU STEAL, YOU'RE MARKED!» con un ladrón que brilla; 1.0 x 1.36 m"""
+    x, y, z = p
+    P = Pieza(x.shape)
+    P.mas(cajar(p, (0, 0.68, 0), (0.50, 0.68, 0.030), 0.024), NARJ, 0.003)
+    P.mas(cajar(p, (0, 0.68, 0.020), (0.455, 0.635, 0.022), 0.020), CARTB, 0.003)
+    _letras(P, x, y, z, 'YOU STEAL,', 0, 1.205, 0.112, 0.040, 0.020, NOCHE, None, NOCHE, BOLD)
+    # la cabeza del ladrón: gorro, antifaz y cara azul que brilla
+    cy = 0.755
+    P.mas(np.maximum(np.hypot(x, (y - cy) * 1.04) - 0.205, np.abs(z - 0.052) - 0.018) * 0.9, NOCHE, 0.003)
+    P.mas(np.maximum(np.hypot(x, (y - cy) * 1.04) - 0.180, np.abs(z - 0.060) - 0.020) * 0.9, NEONA, 0.003)
+    go = np.maximum(np.hypot(x, (y - cy) * 1.0) - 0.215, cy + 0.075 - y)
+    P.mas(np.maximum(go, np.abs(z - 0.068) - 0.024) * 0.9, NOCHE, 0.004)
+    P.mas(np.maximum(np.maximum(np.abs(x) - 0.215, np.abs(y - cy - 0.080) - 0.026), np.abs(z - 0.074) - 0.026) * 0.9, CARTR, 0.004)
+    P.mas(np.maximum(np.maximum(np.hypot(x, (y - cy) * 1.04) - 0.190, np.abs(y - cy - 0.010) - 0.044), np.abs(z - 0.070) - 0.022) * 0.9, NOCHE, 0.003)
+    for s in (-1, 1):
+        P.mas(np.maximum(np.hypot((x - s * 0.072) * 0.8, y - cy - 0.010) - 0.028, np.abs(z - 0.080) - 0.020) * 0.9, CARTB, 0.002)
+        P.mas(np.maximum(np.hypot(x - s * 0.072 - 0.010, y - cy - 0.006) - 0.012, np.abs(z - 0.086) - 0.020) * 0.9, NOCHE, 0.001)
+    bo = np.maximum(np.abs(np.hypot(x, y - cy + 0.165) - 0.055) - 0.010, cy - 0.150 - y)
+    P.mas(np.maximum(bo, np.abs(z - 0.074) - 0.014) * 0.9, NOCHE, 0.002)
+    # rayos alrededor
+    for j in range(12):
+        an = j / 12 * 2 * np.pi + 0.13
+        if np.sin(an) > 0.80:
+            continue
+        a, b = 0.262, 0.322 if j % 2 else 0.302
+        P.mas(np.maximum(segm2(x, y - cy, (a * np.cos(an), a * np.sin(an)), (b * np.cos(an), b * np.sin(an))) - 0.014, np.abs(z - 0.046) - 0.014) * 0.9, NEONA, 0.003)
+    _letras(P, x, y, z, "YOU'RE", 0, 0.345, 0.095, 0.040, 0.020, NOCHE, None, NOCHE, BOLD)
+    _letras(P, x, y, z, 'MARKED!', 0, 0.175, 0.145, 0.040, 0.026, CARTR, 0.012, NOCHE, BOLD)
+    for s in (-1, 1):
+        for q in (0.055, 1.305):
+            _perno(P, p, (s * 0.440, q, 0.042), 0.018, 2, ACERO)
+    return P
