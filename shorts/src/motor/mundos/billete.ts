@@ -358,9 +358,14 @@ export function burgerh(M: Mundo, v: number) {
     M.anim.push((t) => { const f = t * 30, s = f >= GOLPE.bum && f < E.s14; gen.animo = s ? 1 : 0.0; gen.gestos = [1, 2]; });
   }
   if (v === 2) { // «¡este no!»: notas por todas partes que ella no mira
-    nota(R, ['NOT', 'THIS', 'ONE!'], '#ffe84a', 0.30, 1.22, 0.37, 0.24, 0, 0.10);
-    nota(R, ['NO!!'], '#ff8ab8', 0.80, 1.15, 0.38, 0.20, 0, -0.14);
-    nota(R, ['DO NOT', 'TOUCH'], '#8ae8ff', 0.56, 0.90, 0.40, 0.25, 0, 0.05);
+    const palito = (txt: string[], c: string, x: number, y: number, z: number, t: number, giro: number) => {
+      barra(R, [x, 1.05, z], [x - Math.sin(giro) * (y - 1.05), y, z], 0.0075, lam('palito19', () => ({ color: '#e8c088' })), false, 10);
+      cil(R, 0.045, 0.055, 0.022, lam('piepalito19', () => ({ color: '#c8283a' })), x, 1.061, z, 24);
+      nota(R, txt, c, x - Math.sin(giro) * (y - 1.05), y, z + 0.010, t, 0, giro);
+    };
+    palito(['NOT', 'THIS', 'ONE!'], '#ffe84a', 0.26, 1.27, 0.20, 0.24, 0.10);
+    palito(['NO!!'], '#ff8ab8', 0.84, 1.23, 0.22, 0.20, -0.14);
+    nota(R, ['DO NOT', 'TOUCH'], '#8ae8ff', 0.56, 0.88, 0.40, 0.25, 0, 0.05);
     nota(R, ['NO!'], '#a8ff7a', -0.56, 1.62, 0.21, 0.17, 0, 0.12);
     nota(R, ['STOP'], '#ffb04a', -0.90, 1.60, 0.21, 0.17, 0, -0.1);
   }
@@ -432,7 +437,7 @@ function patata19(M: Mundo, R: THREE.Object3D) {
 }
 /** S04a: el saco abierto en primer plano, visto con los ojos del ladrón, y los billetes que le van cayendo */
 const NOTAB = (c: string) => ctex('notab19' + c, 256, 136, (g) => { g.fillStyle = c; g.beginPath(); g.roundRect(3, 3, 250, 130, 12); g.fill(); g.lineWidth = 7; g.strokeStyle = INK; g.stroke(); g.globalAlpha = 0.6; g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(128, 68, 40, 44, 0, 0, 7); g.fill(); g.globalAlpha = 1; g.lineWidth = 4; g.stroke(); g.strokeStyle = 'rgba(255,255,255,0.7)'; for (const x of [28, 46, 210, 228]) { g.beginPath(); g.moveTo(x, 18); g.lineTo(x, 118); g.stroke(); } });
-export const BOCA: P3 = [0.05, 1.06, 0.72];
+export const BOCA: P3 = [0.05, 1.17, 0.70];
 function saco19(M: Mundo, R: THREE.Object3D) {
   const G = new THREE.Group(), [bx, by, bz] = BOCA, tela = lam('saco19', () => ({ color: '#dba968', side: THREE.DoubleSide }));
   const P = [[0.02, -0.66], [0.24, -0.62], [0.33, -0.42], [0.30, -0.22], [0.19, -0.10], [0.175, -0.06], [0.205, 0.0], [0.222, 0.035], [0.205, 0.040], [0.180, 0.0], [0.155, -0.06], [0.165, -0.10], [0.24, -0.22]].map(([a, b]) => new THREE.Vector2(a, b));
@@ -451,7 +456,7 @@ function saco19(M: Mundo, R: THREE.Object3D) {
     G.visible = on; G.position.set(bx, by - 0.012 * Math.min(2, rec) + 0.006 * Math.sin(f * 0.25), bz);
     N.forEach((m, i) => { const u = (f - GOLPE.pasa[0] - i * 2.6) / 13; m.visible = on && u > 0 && u < 1; if (!m.visible) return; m.position.set(0.10 + (bx - 0.10 + 0.14 * (hh(i, 5) - 0.5)) * u, 1.40 + (by - 0.04 - 1.40) * u + (0.30 + 0.16 * hh(i, 6)) * 4 * u * (1 - u), 0.02 + (bz - 0.02) * u); m.rotation.set(u * 5 + i, i * 0.7, u * (hh(i, 7) - 0.5) * 9); });
   });
-  for (const l of [-1, 1]) manoSuelta(M, R, ['#fff4ea', '#4a2c8c'], (f) => (son(f) ? { p: [bx + l * 0.215, by - 0.03 + 0.006 * Math.sin(f * 0.25), bz + 0.02], de: [bx + l * 0.50, 0.42, bz + 0.42] } : null));
+  for (const l of [-1, 1]) manoSuelta(M, R, ['#fff4ea', '#4a2c8c'], (f) => (son(f) ? { p: [bx + l * 0.215, by - 0.03 + 0.006 * Math.sin(f * 0.25), bz + 0.02], de: [bx + l * 0.50, 0.53, bz + 0.42] } : null));
 }
 /** la pintura que cae de las dos boquillas, a cámara lenta: gotas que brillan y neblina */
 function lluvia19(M: Mundo, R: THREE.Object3D) {
@@ -597,6 +602,8 @@ const CIFRA = (n: string) => ctex('cifra19' + n, 256, 300, (g) => {
   g.fillStyle = '#1c1430'; g.fillRect(0, 0, 256, 300); g.fillStyle = 'rgba(255,255,255,0.05)'; g.fillRect(0, 0, 256, 148); g.fillStyle = 'rgba(0,0,0,0.6)'; g.fillRect(0, 147, 256, 6);
   g.font = '900 270px Cabina'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = n === '0' ? '#ff5040' : '#ffe08a'; g.fillText(n, 128, 164);
 });
+/** la boca de la lámpara morada, en la mano del policía (tomas.ts, S09a) */
+export const LAMPARA: P3 = [0.22, 1.40, 0.28];
 /** 0 rueda de reconocimiento y luz morada · 1 la fiesta con el marcador */
 export function poli19(M: Mundo, v: number) {
   const R = M.root, Z = -2.6, XX = 3.4, HH = v ? 4.3 : 3.2, YM = 1.98, op: OpcEscultura = { luz: 0.55, propia: 0.02, tinte: v ? '#9ab4e8' : '#8a9ad0' };
@@ -606,14 +613,13 @@ export function poli19(M: Mundo, v: number) {
   if (v === 0) {
     const m = mesh(new THREE.PlaneGeometry(4.4, 2.816), lam('fichas19', () => ({ map: ALTURAS() })), false); m.position.set(-0.45, 1.408, Z + 0.05); R.add(m);
     for (const s of [-1, 1]) caja(R, 0.09, 2.86, 0.08, lam('marcof19', () => ({ color: '#4a3a78' })), -0.45 + s * 2.24, 0, Z + 0.05); caja(R, 4.57, 0.09, 0.08, lam('marcof19', () => ({ color: '#4a3a78' })), -0.45, 2.82, Z + 0.05);
-    arbolito(M, R, 1.42, -1.35, 0.142);
-    ponerEscultura(R, 'regalob', 0.82, 0, -0.62, 0.92, 0.4, LACA); ponerEscultura(R, 'regalob', 2.12, 0, -0.55, 0.78, -0.3, { ...LACA, tinte: '#ffb0c0' }); ponerEscultura(R, 'regalob', 1.36, 0, -0.38, 0.58, 0.9, { ...LACA, tinte: '#d0b0ff' });
-    ponerEscultura(R, 'focouv', -2.28, 0, 0.05, 0.98, 0.95, ACE);
-    const uv = [halo(R, -2.02, 1.66, 0.26, '#b44aff', 1.9, 0.9), halo(R, -2.02, 1.66, 0.26, '#e8c8ff', 0.7, 0.9)], cn = cono(R, [-2.02, 1.68, 0.22], [-0.2, 0.9, -0.62], 0.16, 0.95, '#a040ff', 0.5);
+    arbolito(M, R, 0.90, -1.50, 0.142);
+    ponerEscultura(R, 'regalob', 0.40, 0, -0.86, 0.92, 0.4, LACA); ponerEscultura(R, 'regalob', 1.52, 0, -0.76, 0.78, -0.3, { ...LACA, tinte: '#ffb0c0' }); ponerEscultura(R, 'regalob', 0.94, 0, -0.66, 0.58, 0.9, { ...LACA, tinte: '#d0b0ff' });
+    const uv = [halo(R, ...LAMPARA, '#b44aff', 1.0, 0.8), halo(R, ...LAMPARA, '#e8c8ff', 0.42, 0.9)], cn = cono(R, LAMPARA, [-0.34, 1.12, -0.95], 0.07, 0.62, '#a040ff', 0.5);
     M.neon = 0;
     M.focos = [
-      { p: [0.2, 2.9, 0.8], r: 7, color: '#ffd8a0', k: 0.55 }, { p: [1.42, 1.5, -0.4], r: 2.8, color: '#ffc070', k: 0.4 }, { p: [-2.6, 2.6, 2.6], r: 7, color: '#6a8cff', k: 0.4 },
-      { p: [-2.02, 1.7, 0.3], r: 6.5, color: '#9a30ff', k: 0 }, { p: [1.2, 2.6, 1.6], r: 5.5, color: '#5a30ff', k: 0 }, { p: [-0.2, 1.2, 0.5], r: 2.4, color: '#7aff5a', k: 0 },
+      { p: [0.2, 2.9, 0.8], r: 7, color: '#ffd8a0', k: 0.55 }, { p: [0.90, 1.5, -0.5], r: 2.6, color: '#ffc070', k: 0.4 }, { p: [-2.6, 2.6, 2.6], r: 7, color: '#6a8cff', k: 0.4 },
+      { p: [0.1, 1.5, 0.1], r: 6.5, color: '#9a30ff', k: 0 }, { p: [1.2, 2.6, 1.6], r: 5.5, color: '#5a30ff', k: 0 }, { p: [-0.2, 1.2, 0.5], r: 2.4, color: '#7aff5a', k: 0 },
     ];
     M.anim.push((t) => {
       const f = t * 30, d = f - GOLPE.morada, q = d < 0 ? 0 : d < 3 ? [0.8, 0.15, 0.9][Math.floor(d)] : 1; // parpadea como un tubo al encenderse
