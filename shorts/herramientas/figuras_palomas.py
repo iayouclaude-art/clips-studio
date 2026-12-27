@@ -414,12 +414,20 @@ def montonz(p):
     x, y, z = p
     P = Pieza(x.shape)
     r = np.hypot(x, z)
-    P.mas(np.maximum((y - 0.98 * (1 - ss(0.0, 0.92, r))) * 0.62, -y), ORO)
+    # la falda es de monedas: tejas redondas solapadas por filas, no un cono liso
+    alt = 0.98 * (1 - ss(0.0, 0.92, r))
+    fila = np.floor(r / 0.085)
+    paso = 0.115 / np.maximum(r, 0.05)
+    th = np.arctan2(z, x) + 0.5 * paso * (fila % 2)
+    u = (np.mod(th / paso + 0.5, 1.0) - 0.5) * 0.115
+    w = r - (fila + 0.5) * 0.085
+    disco = np.hypot(u, w)
+    P.mas(np.maximum((y - alt - 0.016 * (disco < 0.050) - 0.010 * ((disco > 0.038) & (disco < 0.050)) - 0.10 * w) * 0.55, np.maximum(-y, (r - 0.94 - 0.012 * np.sin(th * 38)) * 0.8)), ORO)
     n = 0
-    for h, m, rr in ((0.00, 13, 0.80), (0.16, 11, 0.66), (0.34, 9, 0.50), (0.52, 7, 0.35), (0.70, 5, 0.21), (0.90, 2, 0.07)):
+    for h, m, rr in ((0.00, 15, 0.80), (0.12, 13, 0.70), (0.25, 12, 0.60), (0.38, 10, 0.50), (0.51, 8, 0.40), (0.64, 7, 0.30), (0.77, 5, 0.20), (0.90, 2, 0.07)):
         for j in range(m):
             a = j / m * 2 * np.pi + h * 7
-            _fajo(P, p, (rr * np.cos(a), h + 0.03 * azar(n, 1.0), rr * np.sin(a)), a + 1.3 * azar(n, 2.0), 1.05)
+            _fajo(P, p, (rr * np.cos(a), h + 0.03 * azar(n, 1.0), rr * np.sin(a)), a + np.pi / 2 + 0.9 * (azar(n, 2.0) - 0.5), 1.08)
             n += 1
     for j in range(46):
         a, q = j * 2.39996, 0.90 * np.sqrt(azar(j, 3.0))

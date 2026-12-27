@@ -1,0 +1,65 @@
+{
+ "texto": "it told|on me!",
+ "y": 1500,
+ "tam": 170,
+ "f": 80,
+ "toma": {
+  "lugar": "burgerh",
+  "variante": 0,
+  "hora": "noche",
+  "camara": {
+   "pos": [
+    0.43,
+    1.42,
+    -0.92
+   ],
+   "look": [
+    0.365,
+    1.5,
+    0.75
+   ],
+   "fov": 56,
+   "giro": 0
+  },
+  "dof": {
+   "cInf": 5,
+   "nitido": [
+    [
+     0.47,
+     1.86,
+     0.26
+    ]
+   ]
+  },
+  "actores": [
+   {
+    "personaje": "ladron",
+    "x": 0.2,
+    "z": 0.82,
+    "accion": "empujar",
+    "expr": "shock",
+    "mira": -1,
+    "manos": [
+     {
+      "f": 0,
+      "l": [
+       0.582,
+       1.766,
+       0.27
+      ]
+     },
+     {
+      "f": 90,
+      "l": [
+       0.582,
+       1.766,
+       0.27
+      ]
+     }
+    ],
+    "globo": "sudor",
+    "globoF": 60
+   }
+  ]
+ }
+}

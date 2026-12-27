@@ -160,7 +160,7 @@ const despiste = (f: number): Bill => {
   if (f < G.despiste) { const n = f >= E.s12 ? 1 : 0; return { p: [e[0], e[1] + 0.004 * Math.sin(f * 0.3), e[2]], giro: 0.05 * n * Math.sin(f * 0.9), cara: f < di('problem') ? 'serio' : n ? 'susto' : f < di('kept') ? 'pillo' : 'serio', mira: [f < di('problem') ? 0 : -0.8, f < di('problem') ? 0 : -0.7], brazo: n ? 0 : undefined, pulgar: f >= G.despiste - 3 ? -1 : undefined }; }
   const u = salta((f - G.despiste) / 10), v = entre([[di('make'), 0], [fin('change'), 1]], f)[0];
   // por el lado de fuera y bajando: si pasa por el centro le tapa la cara a ella
-  return { p: [e[0] + 0.05 * u - 0.06 * v, e[1] + 0.10 * u - 0.285 * v, e[2] + 0.05 * u + 0.31 * v], k: 1 - 0.06 * v, giro: 0.07 * Math.sin(f * 1.3), cara: 'susto', mira: [Math.sin(f * 0.7), 0.1], brazo: 0, pulgar: -1 };
+  return { p: [e[0] + 0.12 * u - 0.13 * v, e[1] + 0.05 * u - 0.235 * v, e[2] + 0.05 * u + 0.31 * v], k: 1 - 0.06 * v, giro: 0.07 * Math.sin(f * 1.3), cara: 'susto', mira: [Math.sin(f * 0.7), 0.1], brazo: 0, pulgar: -1 };
 };
 /** S12b–S13b: en la mano de quien estaba comprando; al entrar la policía, arriba las manos */
 const manosArriba = (f: number, bum: number, bajo: number, alto: number): Bill => {

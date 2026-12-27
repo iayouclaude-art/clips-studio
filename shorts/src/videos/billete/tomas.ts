@@ -43,8 +43,8 @@ export const TOMAS: Toma[] = [
   ], [
     c(E.s01, [0.47, 1.62, -1.16], [0.42, 1.53, 0.75], 50),
     c(G.tira, [0.47, 1.62, -1.02], [0.42, 1.54, 0.75], 50),
-    c(G.tira + 13, [0.42, 1.60, -0.86], [0.36, 1.64, 0.75], 50, S),
-    c(E.s02 - 1, [0.40, 1.60, -0.72], [0.34, 1.65, 0.75], 49),
+    c(G.tira + 13, [0.44, 1.60, -0.92], [0.39, 1.64, 0.75], 51, S),
+    c(E.s02 - 1, [0.425, 1.60, -0.82], [0.37, 1.65, 0.75], 51),
   ], { golpes: [G.grita + 1], lineas: [{ f: G.grita, d: 12 }], beat: 'gancho' }),
   toma('S02', E.s02, E.s03, 'burgerh', 0, "And no, there's no chip inside.", [
     act('ladron', 0.50, 0.85, 'alzar', 'confused', 0, {
@@ -139,8 +139,8 @@ export const TOMAS: Toma[] = [
     act('ladron', -0.30, -0.95, 'quieto', 'whistle', 0, { cambios: [{ f: di('police'), expr: 'smile' }, { f: G.morada, ropa: BRILLA }, { f: G.morada + 4, expr: 'shock', accion: 'asustarse' }] }),
     act('poli1', 0.66, 0.15, 'empujar', 'stern', -1, { lleva: 'lamparauv', manos: [{ f: E.s09, l: [0.34, 1.02, 0.3] }, { f: di('turn'), l: [0.27, 1.27, 0.3] }, { f: E.s09b, l: [0.26, 1.28, 0.3] }], cambios: [{ f: G.morada + 5, expr: 'grin' }] }),
   ], [
-    c(E.s09, [0.12, 1.46, 3.6], [0.05, 1.30, -1.2], 50),
-    c(E.s09b - 1, [0.08, 1.44, 3.15], [0.0, 1.30, -1.2], 49),
+    c(E.s09, [0.17, 1.46, 3.78], [0.12, 1.30, -1.2], 50),
+    c(E.s09b - 1, [0.14, 1.44, 3.36], [0.09, 1.30, -1.2], 49),
   ], { beat: 'explicacion' }),
   toma('S09b', E.s09b, E.s10, 'poli19', 0, 'and you glow like a Christmas tree!', [
     act('ladron', -0.24, -0.72, 'quieto', 'scared', 1, { ropa: BRILLA, cambios: [{ f: di('christmas') - 2, expr: 'shock' }, { f: G.estrella, ropa: ESTRELLA, expr: 'dazed' }, { f: G.estrella + 6, expr: 'nervous', mira: 0 }] }),
@@ -171,8 +171,8 @@ export const TOMAS: Toma[] = [
   toma('S12a', E.s12, E.s12b, 'burgerh', 2, "They'd grab that bill to make change…", [
     act('cajera', 0.24, -0.72, 'empujar', 'tired', 1, { manos: llaves(E.s12, E.s12b, (f) => { const q = billeteEn(f, 2)!, b = enBorde(q, -1), u = entre([[E.s12 + 2, 0], [G.despiste - 3, 1]], f)[0]; return { f, r: [0.45 + (b[0] - 0.45) * u, 1.08 + (b[1] - 1.08) * u, -0.30 + (b[2] + 0.30) * u] as V3 }; }), cambios: [{ f: di('make'), expr: 'smile_closed', mira: 0 }] }),
   ], [
-    c(E.s12, [0.82, 1.30, 1.78], [0.42, 1.43, -0.7], 54),
-    c(E.s12b - 1, [0.72, 1.36, 1.54], [0.41, 1.42, -0.7], 53),
+    c(E.s12, [0.80, 1.72, 1.74], [0.44, 1.36, -0.7], 54),
+    c(E.s12b - 1, [0.74, 1.69, 1.56], [0.43, 1.36, -0.7], 54),
   ], { dof: { cInf: 6, nitido: [[0.45, 1.4, 0.3]] }, beat: 'quiebre' }),
   toma('S12b', E.s12b, E.s13, 'burgerh', 1, 'and boom! Police at the door.', [
     act('abuela', 0.18, 0.85, 'empujar', 'smile_closed', -1, { manos: agarra(E.s12b, E.s13, 1, 1, 'l', [-0.12, 0.95, 0.7]), cambios: [{ f: G.bum + 2, expr: 'shock' }, { f: G.bum + 3, accion: 'alzar' }, { f: G.bum + 14, expr: 'scared' }] }),
