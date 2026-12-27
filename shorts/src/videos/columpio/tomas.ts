@@ -195,8 +195,9 @@ export const TOMAS: Toma[] = [
     c(E.s16b - 1, [-0.8, 3.1, 1.0], [-1.36, 4.27, -1.62], 42),
   ], { gira: quieta(SALA.s16), golpes: [G.tornillo[0] + 2], beat: 'explicacion' }),
   toma('S16b', E.s16b, E.s16c, 'columpio', 0, 'the piano,', [], [
-    c(E.s16b, [0.98, 2.28, 0.75], [1.40, 4.1, -2.3], 50),
-    c(E.s16c - 1, [1.02, 2.32, 0.5], [1.41, 4.12, -2.3], 50),
+    // entre el cochecito y la butaca: el piano entero, sin nada delante
+    c(E.s16b, [0.86, 2.75, -0.10], [1.42, 4.10, -2.3], 60),
+    c(E.s16c - 1, [0.95, 2.95, -0.50], [1.42, 4.15, -2.3], 60),
   ], { gira: quieta(SALA.s16), golpes: [G.tornillo[1] + 2], beat: 'explicacion' }),
   toma('S16c', E.s16c, E.s16d, 'columpio', 0, 'even the baby carriage…', [], [
     c(E.s16c, [0.1, 3.3, 1.6], [0.38, 4.35, -1.6], 42),

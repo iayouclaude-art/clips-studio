@@ -197,6 +197,8 @@ export function columpio(M: Mundo, v: number) {
     M.focos = [
       { p: [lx, EJE + ly, -1.0], r: 3.6, color: bruja ? '#a8ff9a' : '#ffc070', k: 0.30 * (1 - calma) },
       { p: [0, EJE, 1.9], r: 4.6, color: bruja ? '#e0a8ff' : '#ffd8a0', k: 0.62 * fuera },
+      // los muebles atornillados: una luz junto a la cámara, que boca abajo se quedaban en penumbra
+      { p: [cam.position.x, cam.position.y, cam.position.z + 0.2], r: 4.4, color: '#ffe6c0', k: f > E.s16 - 0.5 && f < E.s16d - 0.5 ? 0.55 : 0 },
     ];
   });
 }
