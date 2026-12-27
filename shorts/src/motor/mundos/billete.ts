@@ -603,7 +603,7 @@ const CIFRA = (n: string) => ctex('cifra19' + n, 256, 300, (g) => {
   g.font = '900 270px Cabina'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = n === '0' ? '#ff5040' : '#ffe08a'; g.fillText(n, 128, 164);
 });
 /** la boca de la lámpara morada, en la mano del policía (tomas.ts, S09a) */
-export const LAMPARA: P3 = [0.22, 1.40, 0.28];
+export const LAMPARA: P3 = [0.25, 1.34, 0.28];
 /** 0 rueda de reconocimiento y luz morada · 1 la fiesta con el marcador */
 export function poli19(M: Mundo, v: number) {
   const R = M.root, Z = -2.6, XX = 3.4, HH = v ? 4.3 : 3.2, YM = 1.98, op: OpcEscultura = { luz: 0.55, propia: 0.02, tinte: v ? '#9ab4e8' : '#8a9ad0' };

@@ -287,9 +287,9 @@ for k in range(26):
     if u > z - .02:
         break
     m = 98 - (0, 3, 6, 9)[k % 4] - 12 * ((k // 4) % 3)
-    c.toca('celesta', 8, u, .7, m, .5)
-    if m >= 79:
-        c.pon('glock', u, m, .5, .3)
+    c.toca('arpa', 46, u, .9, m - 12, .55)  # (con celesta sola sonaba un poco a videojuego)
+    if k % 3 == 0:
+        c.toca('celesta', 8, u, .7, m, .4)
 c.lista(-.5)
 
 # ---- I · «You can't see it. You can't smell it. And it won't wash off!»: tres pruebas: pregunta el clarinete y contesta el fagot; la

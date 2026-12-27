@@ -460,12 +460,17 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
       ANTES de la cabeza: si la pasa, los brazos desaparecen detrás de la cara y asoman por la gorra como una antena. Mirarlo en cuadros seguidos.
 
 ## 5. Render (unas 2–3 h con desenfoque de movimiento)
-Renderizar desde una copia congelada para poder seguir editando `src/` mientras tanto:
-`mkdir -p /home/user/render_<id> && cp -r src herramientas package.json tsconfig.json /home/user/render_<id>/ && cp -rLl public /home/user/render_<id>/ && ln -s $PWD/node_modules /home/user/render_<id>/node_modules`
-(`cp -rLl` = enlaces en vez de copias de `public/`: 1 GB menos de disco; carpeta nueva en cada render, `render_<id>2`…)
+Renderizar desde una copia congelada para poder seguir editando `src/` mientras tanto (desde el 27-12-2026; cada copia ocupa unos 40 MB, no 760):
+`TEMP=/home/user/tmp TMP=/home/user/tmp bash herramientas/congelar.sh /home/user/render_<id>` (carpeta nueva en cada render, `render_<id>2`…)
 `cd /home/user/render_<id> && TEMP=/home/user/tmp TMP=/home/user/tmp nohup bash herramientas/render_paralelo.sh <Comp> <total> 80 4 > out_render.log 2>&1 &`
-(desde el 21-12-2026: cuatro Chrome a la vez, uno por núcleo. `render_trozos.sh` abre uno solo y su proceso gráfico
-únicamente llena un núcleo de los cuatro).
+(cuatro Chrome a la vez, uno por núcleo; `render_trozos.sh` abre uno solo y su proceso gráfico únicamente llena un núcleo de los cuatro).
+O por tramos sueltos, con los difíciles primero: `nohup bash herramientas/render_cola.sh <Comp> out/arreglos 4 a-b a-b … > out_cola.log 2>&1 &`.
+Nunca pasa de 4 a la vez en toda la máquina, se salta lo que ya está hecho (tras un apagón, borrar los `*.tmp.mp4` y repetir la misma orden) y sirve
+para ir metiendo arreglos de otra copia. Al final, `juntar.py` con las carpetas en orden (gana la última).
+**Cuánto cuesta un cuadro** = cuántas pasadas de desenfoque pide (`muestras()` en `src/motor/estela.ts`; `herramientas/pasadas.mts` las suma por tramos).
+Con 5 pasadas o más se quita el suavizado de bordes de la tarjeta (`SIN_MSAA`) y cada pasada se corre una fracción de píxel: misma imagen y mucha menos
+memoria (con cuatro Chrome suavizando a la vez se ahogaba y tardaba el doble). En las vueltas, bajar `obturador` y tapar la sala mientras no se ve
+(`gira.oculta: [f0, f1]`) ahorra más que cualquier otra cosa.
 Para **pararlo** (si se ve un fallo a medias): matar los `bash -c uno …` padres y todo lo que cuelga de ellos, mirando antes en `/proc/<pid>/cwd` que son de
 esta copia; si solo se mata `remotion`, el bucle de reintentos lo vuelve a arrancar. Y no reutilizar los trozos hechos con las tomas viejas.
 **Si solo cambian unas tomas**, no repetir todo: en la copia, actualizar `src/`, apartar el paquete viejo
