@@ -165,12 +165,12 @@ function manosEnCorro(L: EnCorro[], puestos: { x: number; y: number; z: number; 
 
 /** las manos de quien sujeta algo en alto (acción 'alzar' con `manos`): el punto del mundo se lleva al plano de su tarjeta por el
  *  rayo de la cámara → sitio exacto en su dibujo */
-function manosArriba(M: NonNullable<ActorToma['manos']>, f: number, p: { x: number; y: number; z: number; escala: number }, cam: THREE.PerspectiveCamera, si: { l: ArmAngles; r: ArmAngles }): { l: ArmAngles; r: ArmAngles } {
+function manosArriba(M: NonNullable<ActorToma['manos']>, f: number, p: { x: number; y: number; z: number; escala: number; encara?: number }, cam: THREE.PerspectiveCamera, si: { l: ArmAngles; r: ArmAngles }): { l: ArmAngles; r: ArmAngles } {
   let i = 0;
   while (i + 1 < M.length && M[i + 1].f <= f) i++;
   const [A, B] = [M[i], M[Math.min(i + 1, M.length - 1)]];
   const k = B.f > A.f ? Math.max(0, Math.min(1, (f - A.f) / (B.f - A.f))) : 0;
-  const a = Math.atan2(cam.position.x - p.x, cam.position.z - p.z);
+  const a = p.encara ?? Math.atan2(cam.position.x - p.x, cam.position.z - p.z);
   const [ux, uz, nx, nz] = [Math.cos(a), -Math.sin(a), Math.sin(a), Math.cos(a)];
   const uno = (m: V3 | undefined, n: V3 | undefined, pose: ArmAngles): ArmAngles => {
     if (!m || !n) return pose; // esa mano no sujeta nada: se queda como en su postura
@@ -572,7 +572,7 @@ export class Motor {
     const cm = camAt(t, Math.round((t.a + t.b) / 2));
     const derecha = new THREE.Vector3(cm.pos[2] - cm.look[2], 0, cm.look[0] - cm.pos[0]).normalize();
     const corro: EnCorro[] = [];
-    const donde = new Map<string, { x: number; z: number; y: number; alto: number; roll?: number; cresta?: number; escala?: number; cabeza?: [number, Build, number] }>();
+    const donde = new Map<string, { x: number; z: number; y: number; alto: number; roll?: number; cresta?: number; escala?: number; encara?: number; cabeza?: [number, Build, number] }>();
     for (const a of t.actores) {
       const ficha = this.fichas.get(a.personaje);
       if (!ficha || (a.desde !== undefined && f < a.desde) || (a.hasta !== undefined && f >= a.hasta)) continue;
@@ -794,6 +794,15 @@ export class Motor {
         [px, y] = enTorno([px, y, pz], G.eje, vaiven);
         vuelco -= vaiven;
       }
+      let encara: number | undefined;
+      if (a.delante !== undefined) { // acercado a la cámara y encogido en la misma proporción: se ve igual, pero por delante del banco
+        const C = cam.position, kd = (C.z - a.delante) / (C.z - pz);
+        px = C.x + (px - C.x) * kd;
+        y = C.y + (y - C.y) * kd;
+        pz = a.delante;
+        ks *= kd;
+        encara = 0;
+      }
       // objetos de una mano (van con el dibujo, no son un cuadro a dos manos)
       const objeto: Objeto | undefined = EN_MANO.has(lleva) ? (lleva as Objeto) : undefined;
       const conObjeto = objeto ? { objeto, reloj: Math.round((f / fps) * 1000) / 1000 } : {};
@@ -801,14 +810,14 @@ export class Motor {
       // sentado en el suelo la cabeza queda más baja: las estrellas del mareo le salían medio metro por encima
       const bajo = (accion === 'sentado' || accion === 'sentado_cruzar' || accion === 'sentado_viva') && !a.asiento ? (1.2 + BUILD[build].torso) / (1 + BUILD[build].torso + BUILD[build].legs) : 1;
       const enP = pose.front, colgado = enP.mode === 'sit' && enP.asiento ? enP.asiento : 0, B = BUILD[build];
-      donde.set(a.personaje, { x: px, z: pz, y, alto: alto * ks * bajo, roll: vuelco, escala: ks, cabeza: [semilla, build, enP.facing ?? 0], cresta: (colgado ? colgado - 0.05 : enP.mode === 'sit' ? 0.2 : B.legs) + B.torso + 0.5 });
+      donde.set(a.personaje, { x: px, z: pz, y, alto: alto * ks * bajo, roll: vuelco, escala: ks, encara, cabeza: [semilla, build, enP.facing ?? 0], cresta: (colgado ? colgado - 0.05 : enP.mode === 'sit' ? 0.2 : B.legs) + B.torso + 0.5 });
       if (pose.perfil) {
         const opts = { ...pose.side, light, seed: semilla, blink, ...conSudor, ...conObjeto };
-        puestos.push({ key: `S|${sig}|${JSON.stringify(opts)}`, draw: (pen) => bodySide(pen, o, opts), x: px, y, z: pz, mirror: dir < 0, roll: vuelco, size, escala: ks });
+        puestos.push({ key: `S|${sig}|${JSON.stringify(opts)}`, draw: (pen) => bodySide(pen, o, opts), x: px, y, z: pz, mirror: dir < 0, roll: vuelco, size, escala: ks, encara });
       } else {
         const opts: FrontOpts = { ...pose.front, light, seed: semilla, blink, ...conSudor, ...conObjeto, ...(lleva !== 'nada' ? { prop: lleva === 'cuadro' ? ('painting' as const) : lleva === 'carta' ? ('letter' as const) : lleva === 'fusil_mano' ? ('rifle_offer' as const) : ('painting_hidden' as const) } : {}) };
-        if ((accion === 'alzar' || accion === 'atrapado' || accion === 'empujar') && a.manos) opts.arms = manosArriba(a.manos, f, { x: px, y, z: pz, escala: ks }, cam, opts.arms as { l: ArmAngles; r: ArmAngles });
-        puestos.push({ key: `F|${sig}|${JSON.stringify(opts)}`, draw: (pen) => bodyFront(pen, o, opts), x: px, y, z: pz, mirror: false, roll: vuelco, size, escala: ks, deLaMano: accion === 'corro' });
+        if ((accion === 'alzar' || accion === 'atrapado' || accion === 'empujar') && a.manos) opts.arms = manosArriba(a.manos, f, { x: px, y, z: pz, escala: ks, encara }, cam, opts.arms as { l: ArmAngles; r: ArmAngles });
+        puestos.push({ key: `F|${sig}|${JSON.stringify(opts)}`, draw: (pen) => bodyFront(pen, o, opts), x: px, y, z: pz, mirror: false, roll: vuelco, size, escala: ks, encara, deLaMano: accion === 'corro' });
         if (accion === 'corro') corro.push({ i: puestos.length - 1, r: orb ? orb.r : 0, opts, rehacer: () => ({ key: `F|${sig}|${JSON.stringify(opts)}`, draw: (pen: Pen) => bodyFront(pen, o, opts) }) });
       }
       // sombra de contacto (blob de la skill) bajo los pies, salvo en el aire o tumbado
@@ -826,7 +835,7 @@ export class Motor {
             x: px + (hx / hl) * 0.06, y: y + RESPLANDOR.y * ks, z: pz + (hz / hl) * 0.06, w: RESPLANDOR.w * ks, h: RESPLANDOR.h * ks, soft: true,
           });
         if (d < 60) blob(st, sun, px, suelo, pz, (0.62 * alto * ks) / 1.68, 0.55, false);
-      } else if (!SIN_CONTACTO.includes(a.accion) && d < 60) blob(st, sun, px, suelo, pz, (alto * ks) / 1.68, 1, !suelo);
+      } else if (!SIN_CONTACTO.includes(a.accion) && a.delante === undefined && d < 60) blob(st, sun, px, suelo, pz, (alto * ks) / 1.68, 1, !suelo);
       // globo de emoción
       if (a.globo && a.globo !== 'ninguno' && a.globo !== 'sudor') {
         const gf = a.globoF ?? t.a + 4;
@@ -863,7 +872,7 @@ export class Motor {
         const de = this.fichas.get(ef.de ?? ''), w0 = donde.get(ef.de ?? '');
         if (!de || !w0?.cabeza || k < 0 || (!ef.fin && k >= durSombrero(ef, fps))) continue;
         const [sem, build, cara] = w0.cabeza, H = headBlob(sem, BUILD[build].a, cara), ks = w0.escala ?? 1, r0 = w0.roll ?? 0;
-        const encara = Math.atan2(cam.position.x - w0.x, cam.position.z - w0.z), d2: V3 = [Math.cos(encara), 0, -Math.sin(encara)];
+        const encara = w0.encara ?? Math.atan2(cam.position.x - w0.x, cam.position.z - w0.z), d2: V3 = [Math.cos(encara), 0, -Math.sin(encara)];
         const h = ((w0.cresta ?? 3) * 2 * H.b + 1.05 * H.b) * SU * ks, pv = (975 - 300) * SU * ks; // centro del sombrero sobre los pies, y dentro de su dibujo
         const c0: V3 = [w0.x + d2[0] * h * Math.sin(r0), w0.y + h * Math.cos(r0), w0.z + d2[2] * h * Math.sin(r0)], c1 = ef.fin ?? c0;
         const T = durSombrero(ef, fps, c0[1] - c1[1]) / fps, s = Math.min(k / fps, T), q = s / T, v = ef.vel?.[1] ?? 2.6;

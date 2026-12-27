@@ -29,7 +29,7 @@ const conSala = (k: K, o: Partial<Gira> = {}): Gira => ({ eje: EJE, sala: [...k]
 /** la cámara quieta: se ve girar la sala */
 const quieta = (k: K, o: Partial<Gira> = {}): Gira => ({ eje: EJE, sala: [...k], ...o });
 /** montado en el columpio: −1 = banco de la izquierda, 1 = el de la derecha */
-const monta = (personaje: string, lado: -1 | 1, accion: ActorToma['accion'], expr: ActorToma['expr'], o: Partial<ActorToma> = {}): ActorToma => ({ personaje, x: lado * 0.9, z: 0, accion, expr, mira: -lado as -1 | 1, alzado: 0.55, asiento: 0.515, subido: true, ...o });
+const monta = (personaje: string, lado: -1 | 1, accion: ActorToma['accion'], expr: ActorToma['expr'], o: Partial<ActorToma> = {}): ActorToma => ({ personaje, x: lado * 0.82, z: 0, accion, expr, mira: -lado as -1 | 1, alzado: 0.61, asiento: 0.455, subido: true, delante: 0.585, ...o });
 
 /** el obrero que sube las empuñaduras (derecha) y el que las baja (izquierda), con las manos pegadas a ellas */
 const SUELO = -2.3;
@@ -170,16 +170,17 @@ export const TOMAS: Toma[] = [
     c(E.s15 - 1, [-4.4, -1.2, 12.9], [-0.25, 1.75, 0], 62),
   ], { gira: quieta(SALA.s14), beat: 'explicacion' }),
   toma('S15a', E.s15, s15b, 'columpio', 0, 'and outside, workers', [
-    monta('hero', -1, 'sentado', 'laugh'),
-    monta('oso', 1, 'sentado', 'scared'),
+    // (sin `delante`: aquí la cámara mira desde un lado y el truco solo vale mirando de frente)
+    monta('hero', -1, 'sentado', 'laugh', { delante: undefined }),
+    monta('oso', 1, 'sentado', 'scared', { delante: undefined }),
     sube1(E.s15, s15b, SALA.s15, { cambios: [{ f: di('workers'), expr: 'agony' }] }),
   ], [
     c(E.s15, [4.15, -1.45, 5.7], [2.55, -0.30, 1.2], 56),
     c(s15b - 1, [3.85, -1.4, 5.2], [2.6, -0.36, 1.2], 56),
   ], { gira: quieta(SALA.s15), beat: 'explicacion' }),
   toma('S15b', s15b, E.s16, 'columpio', 0, 'spun it right around you!', [
-    monta('hero', -1, 'sentado', 'shout'),
-    monta('oso', 1, 'sentado', 'agony'),
+    monta('hero', -1, 'sentado', 'shout', { delante: undefined }),
+    monta('oso', 1, 'sentado', 'agony', { delante: undefined }),
     // el otro, tan tranquilo: una mano en la rueda y en la otra la merienda
     baja2(s15b, E.s16, SALA.s15, { lleva: 'bocadillo', mira: -1, x: -3.5, manos: llaves(s15b, E.s16, (f) => { const g = giroEn([...SALA.s15], f), sorbo = Math.sin((f - s15b) * 0.16) * 0.05; return { f, l: [-3.95, SUELO + 1.10 + sorbo, 2.1] as V3, r: manoObrero(g, -1) }; }) }),
   ], [
@@ -221,7 +222,8 @@ export const TOMAS: Toma[] = [
   ], { golpes: [], beat: 'explicacion' }),
   // ------------------------------------------------------------------ S19, S20 · el físico que se sabía el truco
   toma('S19', E.s19, E.s20, 'columpio', 0, 'One physicist took the ride knowing the trick…', [
-    monta('sabio', -1, 'atrapado', 'proud', { mira: 0, paso: 0, lleva: 'libreta', manos: [{ f: E.s19, l: [-1.18, 1.40, 0.2], r: [-0.44, 1.56, 0.3] }, { f: di('knowing') - 2, l: [-1.18, 1.40, 0.2], r: [-0.44, 1.56, 0.3] }, { f: di('knowing') + 6, l: [-1.18, 1.40, 0.2], r: [-0.40, 1.70, 0.3] }], cambios: [{ f: di('took'), expr: 'smile' }, { f: di('knowing'), expr: 'proud' }, { f: di('trick') + 4, expr: 'grin' }] }),
+    // la libreta, en la mano de fuera, delante del respaldo rojo (en la otra, la cuerda pasaba por encima del dibujo); con la otra se coge a la cuerda
+    monta('sabio', -1, 'atrapado', 'proud', { mira: -1, paso: 0, lleva: 'libreta', manos: [{ f: E.s19, l: [-1.06, 1.44, 0.3], r: [-0.50, 1.66, 0.655] }, { f: di('knowing') - 2, l: [-1.06, 1.44, 0.3], r: [-0.50, 1.66, 0.655] }, { f: di('knowing') + 6, l: [-1.10, 1.56, 0.3], r: [-0.50, 1.66, 0.655] }], cambios: [{ f: di('took'), expr: 'smile' }, { f: di('knowing'), expr: 'proud' }, { f: di('trick') + 4, expr: 'grin' }] }),
   ], [
     c(E.s19, [-0.3, 2.05, 3.1], [-0.8, 1.68, 0], 50),
     c(E.s20 - 1, [-0.45, 1.98, 2.5], [-0.84, 1.74, 0], 48),

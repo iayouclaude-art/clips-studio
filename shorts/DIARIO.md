@@ -439,9 +439,24 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
     - **Nunca dos `juntar.py` escribiendo el mismo fichero:** el vídeo sale roto («Invalid NAL unit size»). Unir en una carpeta nueva,
       contar los cuadros y solo entonces ponerlo en su sitio.
 
+- **Una sala que da la vuelta entera** (el columpio, 27-12-2026):
+    - `gira: {eje: [0, altura], sala: [{f, a, v?}], cam?: […], tumba?, vaiven?}` en la toma gira el decorado en grados alrededor del eje. Con
+      `cam` igual a `sala` la sala se ve quieta y los que dan la vuelta son ellos (lo que notaba la gente); sin `cam` se ve el truco. `tumba: true` =
+      la cámara solo se tumba sobre sí misma. Los que van en el columpio llevan `subido: true` y se balancean con él.
+    - **Caras que se lean mientras todo gira:** `obturador` en la toma (0.5 = normal; 0.24–0.34 en las vueltas). Con el de siempre, las caras eran
+      un borrón. Y sitio: en el primer cuadro los dos tienen que caber enteros (cámara a 3.9 m, fov 78).
+    - **Sombrero que se suelta y vuelve:** efecto `{tipo: 'sombrero', f, de: '<id>', vel, vueltas, fin}`. También vale para acabar donde uno
+      quiera (de tapadera en la jarra).
+    - **Mareados:** acción `mareado` con `ruta` (eses y pasos sin compás). Al caer, `caeA: -1 | 1` dice a qué lado queda la cabeza: sin él caía
+      hacia el centro del cuadro y se salía de la foto. Las estrellas del golpe van con `pos` junto a la cabeza, no con `personaje`.
+    - **Paredes que se ven solo por dentro:** la cara buena de `lamina(R, nombre, [u], [v], nu, nv, f, o)` mira hacia du × dv; si sale invisible,
+      cambiar el orden de un eje. Y la tinta dibuja también lo que hay detrás de un cristal: lo que no se tiene que ver, se esconde.
+    - **El pasajero de al lado no puede ir vestido como el nuestro:** se elige a mano la ropa de los que salen cerca (`genteTren()`).
+
 ## 5. Render (unas 2–3 h con desenfoque de movimiento)
 Renderizar desde una copia congelada para poder seguir editando `src/` mientras tanto:
-`rm -rf /home/user/render_<id> && mkdir -p /home/user/render_<id> && cp -r src herramientas package.json tsconfig.json /home/user/render_<id>/ && cp -rL public /home/user/render_<id>/ && ln -s $PWD/node_modules /home/user/render_<id>/node_modules`
+`mkdir -p /home/user/render_<id> && cp -r src herramientas package.json tsconfig.json /home/user/render_<id>/ && cp -rLl public /home/user/render_<id>/ && ln -s $PWD/node_modules /home/user/render_<id>/node_modules`
+(`cp -rLl` = enlaces en vez de copias de `public/`: 1 GB menos de disco; carpeta nueva en cada render, `render_<id>2`…)
 `cd /home/user/render_<id> && TEMP=/home/user/tmp TMP=/home/user/tmp nohup bash herramientas/render_paralelo.sh <Comp> <total> 80 4 > out_render.log 2>&1 &`
 (desde el 21-12-2026: cuatro Chrome a la vez, uno por núcleo. `render_trozos.sh` abre uno solo y su proceso gráfico
 únicamente llena un núcleo de los cuatro).
@@ -476,7 +491,10 @@ parado, lanzar otra vez lo que falte: los trozos terminados se conservan en el d
 1. **Banda sonora con instrumentos y efectos GRABADOS** (desde el 22-12-2026: al usuario la música sintetizada de Mozart le sonó
    «bug»; un modelo que escucha la clasificó como «música de videojuego antiguo» en todos los tramos). Se escribe
    `audio/banda_<id>.py` tomando **`audio/banda_sumo.py`** como modelo: empieza con `from banda_comun import *` (mesa de instrumentos, salas,
-   efectos, ambiente y mezcla, iguales para todos) y solo lleva sus piezas y su lista de efectos (los `banda_*.py` de antes de Mozart: no copiarlos):
+   efectos, ambiente y mezcla, iguales para todos) y solo lleva sus piezas y su lista de efectos (los `banda_*.py` de antes de Mozart: no copiarlos).
+   **Desde el 27-12-2026 el modelo es `audio/banda_columpio.py`** con `from banda_notas import *` (trae también `banda_comun` y los gestos que se
+   repiten: `di('palabra')`, `fin('palabra')`, `E['S05']`, `pizz`, `bajo`, `largo`, `madera`, `acordeon`, `escala`, `chispas`, `lamento`, `compases`).
+   Un solo tema escrito como lista de notas y una función que lo toca con otra orquesta en cada escena (`vals`), y así la música cuenta el chiste:
    - `audio/orquesta.py`: `pon` toca notas grabadas (violines, violas, chelos, contrabajos, trompas, trompetas, trombones, tuba,
      maderas, timbales, xilófono… en arco, salto, pizzicato o trémolo), `golpe` la percusión (bombo, caja, platos, yunque, freno,
      pandereta…) y `bancos` lo que falte (clavecín 6, acordeón 8:21, coro 52, campanas 14) con el banco libre

@@ -97,6 +97,12 @@ Cada día se hace la primera historia **pendiente**.
    puesto «MOVE THE ROCK!», el barco con su cañón, la calle del pueblo con la carta gigante, el despacho del almirante, las grúas al atardecer
    con miles de mirones y el pub con la cuenta que no se acaba. Personajes nuevos: la abuela, el forzudo, el oficial, la vendedora y el guarda de
    hoy. Animal nuevo: el toro que da la voltereta.
+18. The Swing That Never Moves (el columpio embrujado, Atlantic City, 1894). Carpeta `src/videos/columpio/`. Hecho el 27-12-2026
+   (`entregas/columpio/`), para subir el lunes 28-12 a las 21:00. Voz gratis (Chatterbox Turbo, 0 créditos). 31 planos en 42,8 s con las tomas
+   escritas a mano. Lugares nuevos esculpidos (`src/motor/mundos/columpio.ts`, `columpio2.ts`, `herramientas/figuras_columpio.py`): el salón de
+   casa que da la vuelta entera con su góndola, la caja gigante por fuera con los obreros, el paseo marítimo con la taquilla, los dos trenes de
+   la estación y la Oktoberfest con la bruja y la jarra gigante. Personajes nuevos: la pareja del columpio, el feriante, los obreros, el físico,
+   la niña del helado, el bávaro y la camarera. Música: un vals de carrusel propio que se toca boca abajo cuando la sala se da la vuelta.
 
 Rechazadas por el usuario (no se hacen): The Great Emu War (Australia, 1932); Why Casino Dice Are See-Through (19-12-2026,
 pidió otro tema «más interesante»).
@@ -128,8 +134,8 @@ Reglas que salen de ahí (sus temas no se copian; ver la lista de abajo):
 |---|---|---|---|
 | 33 | ~~The King's Chair Nobody Could Escape~~ (hecha, nº 16) | — | — |
 | 34 | ~~The Rock Nobody Could Knock Over~~ (hecha, nº 17) | — | — |
-| 35 | **The Swing That Never Moves** (Atlantic City y San Francisco, 1894) — **la primera de la cola** | This swing flips you upside down… and it never moves! (Datos en «Nº 35», más abajo) | sala de casa que da la vuelta entera, feria |
-| 32 | **Why This McDonald's Sprays Robbers** (Sídney, 2012) — segunda (buscada el 22-12-2026) | Rob this McDonald's and you walk out clean… until the police turn off the lights. (Datos y fuentes en «Nº 32», más abajo) | hamburguesería, calle, comisaría a oscuras |
+| 35 | ~~The Swing That Never Moves~~ (hecha, nº 18) | — | — |
+| 32 | **Why This McDonald's Sprays Robbers** (Sídney, 2012) — **la primera de la cola** (buscada el 22-12-2026) | Rob this McDonald's and you walk out clean… until the police turn off the lights. (Datos y fuentes en «Nº 32», más abajo) | hamburguesería, calle, comisaría a oscuras |
 | 21 | ~~Why Coins Have Ridges~~ (hecho, nº 6) | — | — |
 | 22 | ~~The Fake Town That Became Real~~ (hecho, nº 7) | — | — |
 | 31 | ~~The Theft That Made the Mona Lisa Famous~~ (hecho, nº 8) | — | — |

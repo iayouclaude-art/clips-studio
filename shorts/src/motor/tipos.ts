@@ -139,6 +139,10 @@ export interface ActorToma {
   corte?: { f: number; viento?: number; mojado?: number }[];
   /** va montado en el columpio de la toma (`gira.vaiven`): se balancea con él */
   subido?: boolean;
+  /** plano z (m) al que se trae su tarjeta SIN que cambie de sitio ni de tamaño en la imagen (se acerca y se encoge a la vez). Para quien va de
+   *  frente en un banco hondo, como el del columpio: en medio del banco, el asiento le tapaba las piernas y el respaldo le cortaba el brazo.
+   *  Solo con la cámara de frente (mirando hacia −z) */
+  delante?: number;
   /** sentado en alto (`asiento`): cuánto se ha levantado ya (0 sentado … 1 de pie), por llaves */
   levanta?: { f: number; k: number }[];
   /** gira alrededor de un punto (montado en un carro que da vueltas, empujándolo, o de la mano en corro): centro y
