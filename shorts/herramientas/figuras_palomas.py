@@ -359,7 +359,9 @@ def camionz(p):
     cab = np.maximum(np.maximum(np.abs(x - 2.78 + 0.05 * k) - 0.46 + 0.07 * k, az - 0.84 + 0.08 * k), np.abs(y - 1.62) - 0.96)
     P.mas(smax(cab, np.sqrt((np.maximum(y - 2.10, 0)) ** 2 + np.maximum(np.abs(x - 2.75) - 0.16, 0) ** 2) - 0.46, 0.08) * 0.85, CHAPV, 0.03)
     _tinta(P, (np.abs(y - 1.42) < 0.10) & (x > 2.28), CHAPV, CREMAT)
-    P.mas(np.maximum(rect(z, y, 0, 2.05, 1.26, 0.60, 0.12), np.abs(x - 3.19 + 0.10 * k) - 0.030) * 0.9, CRISTN, 0.01)
+    P.mas(np.maximum(rect(z, y, 0, 2.05, 1.26, 0.60, 0.12), np.abs(x - 3.225 + 0.12 * k) - 0.034) * 0.9, CRISTN, 0.01)
+    for s in (-1, 1):  # limpiaparabrisas
+        P.mas(cap(p, (3.272, 1.76, s * 0.42), (3.235, 2.16, s * 0.12), 0.014), NEGRO, 0.004)
     P.mas(np.maximum(rect(x, y, 2.80, 2.05, 0.50, 0.56, 0.10), np.abs(az - 0.84 + 0.08 * k) - 0.030) * 0.9, CRISTN, 0.01)
     P.mas(np.maximum(np.abs(rect(x, y, 2.78, 1.62, 0.72, 1.56, 0.08)) - 0.010, np.abs(az - 0.84 + 0.08 * k) - 0.012), CHAPV2, 0.002)
     for s in (-1, 1):

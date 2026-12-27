@@ -16,6 +16,6 @@ export const PERSONAJES: Personaje[] = [
   // el chaval de la sudadera
   p('chaval', 'Kid', { edad: 'nino', pelo: 'pincho', colorPelo: '#3a2618', chaqueta: '#1fa8a0', capucha: 'abajo', pantalon: '#4a3a8a', zapatos: '#ffffff' }),
   // los policías: la jefa y el grandullón del bigote
-  p('poli1', 'Police officer', { robusto: true, pelo: 'corto', colorPelo: '#8a3a1c', cara: 'bigote', chaqueta: '#2a4a9a', cuello: '#ffffff', corbata: '#1a2450', pantalon: '#1f2a54', zapatos: '#1a1424', atraco: { plato: ['#24408a', '#ffe03a'], chalecop: ['#e8ff3a', '#dfe8f4'] } }),
+  p('poli1', 'Police officer', { robusto: true, pelo: 'corto', colorPelo: '#8a3a1c', feria: { manillar: '#8a3a1c' }, chaqueta: '#2a4a9a', cuello: '#ffffff', corbata: '#1a2450', pantalon: '#1f2a54', zapatos: '#1a1424', atraco: { plato: ['#24408a', '#ffe03a'], chalecop: ['#e8ff3a', '#dfe8f4'] } }),
   p('poli2', 'Police officer', { pelo: 'largo', colorPelo: '#f2c23c', chaqueta: '#2a4a9a', cuello: '#ffffff', corbata: '#1a2450', pantalon: '#1f2a54', zapatos: '#1a1424', atraco: { plato: ['#24408a', '#ffe03a'], chalecop: ['#e8ff3a', '#dfe8f4'] } }),
 ];

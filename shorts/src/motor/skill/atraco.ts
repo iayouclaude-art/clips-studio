@@ -345,7 +345,7 @@ export const objetoAtraco = (p: Pen, tipo: ObjetoAtraco, x: number, y: number, u
     p.band(R([[x, y - (30 + k) * u], [x, y + 9 * u]]), '#4aa8e8', 7 * u, 1.8 * u, 'round');
     for (const [i, j, r] of [[-20, -56, 8], [-4, -60, 10], [13, -57, 8.6], [24, -49, 6], [-28, -46, 5]]) { const q = R([[x + i * u, y + (j - k) * u]])[0]; p.ell(q[0], q[1], r * u, r * u, '#ffffff', 1.4 * u); p.dot(q[0] - 0.3 * r * u, q[1] - 0.3 * r * u, 0.22 * r * u, '#bfe6ff'); }
   } else if (tipo === 'lamparauv') {
-    const R = (q: P2[]) => rotPts(q, rad(-s * 90 + s * 4), x, y);
+    const R = (q: P2[]) => rotPts(q, rad(s * 90 - s * 4), x, y);
     p.poly(R([[x - 7 * u, y + 15 * u], [x + 7 * u, y + 15 * u], [x + 7 * u, y - 15 * u], [x - 7 * u, y - 15 * u]]), '#3a3450', 2 * u);
     p.poly(R([[x - 7 * u, y - 15 * u], [x + 7 * u, y - 15 * u], [x + 13 * u, y - 29 * u], [x - 13 * u, y - 29 * u]]), '#4a4468', 2 * u);
     p.poly(R([[x - 13 * u, y - 29 * u], [x + 13 * u, y - 29 * u], [x + 13 * u, y - 34 * u], [x - 13 * u, y - 34 * u]]), '#b04aff', 1.7 * u);

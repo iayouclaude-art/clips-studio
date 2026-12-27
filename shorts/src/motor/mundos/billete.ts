@@ -58,7 +58,7 @@ const LIENZO = (cara: CaraBillete, mx: number, my: number, boca: number, brazo: 
     // el pulgar de quien lo sujeta, por delante del papel (la mano la dibuja su personaje, detrás)
     if (pulgar !== null) for (const s of pulgar === 2 ? [-1, 1] : [pulgar]) {
       g.save();
-      if (s) { g.translate(MX + (s < 0 ? 6 : BW - 6), MY + BH * 0.5 + 58); g.rotate(s < 0 ? 0.16 : PI - 0.16); } else { g.translate(MX + BW * 0.5, MY + BH - 2); g.rotate(-PI / 2 + 0.1); }
+      if (s && s < 3) { g.translate(MX + (s < 0 ? 6 : BW - 6), MY + BH * 0.5 + 58); g.rotate(s < 0 ? 0.16 : PI - 0.16); } else { g.translate(MX + BW * (s === 3 ? 0.74 : s === 4 ? 0.25 : 0.5), MY + BH - 2); g.rotate(-PI / 2 + 0.1); }
       g.fillStyle = '#f8f3ee'; g.strokeStyle = INK; g.lineWidth = 9; g.beginPath(); g.roundRect(-26, -24, 104, 48, 24); g.fill(); g.stroke();
       g.lineWidth = 5; g.beginPath(); g.arc(56, 0, 13, -1.1, 1.1); g.stroke();
       g.restore();
@@ -225,8 +225,8 @@ const GENTE = ['#e2457a', '#2fa8d8', '#f28a1e', '#3f9a4a', '#8a4ac2', '#d2342c',
 /** clientes de hoy, abrigados: es invierno en Róterdam */
 const clientes = () => Array.from({ length: 12 }, (_, i) => {
   const c = GENTE[(i * 5) % 12], c2 = GENTE[(i * 5 + 4) % 12];
-  return crearPersonaje('cl' + i, '', 'persona', { piel: '#f8f3ee', zapatos: '#2a1d2c', chaqueta: c, pantalon: '#3a3458', panuelo: i % 3 === 0 ? c2 : undefined, capucha: i % 3 === 1 ? 'abajo' : undefined, colorPelo: ['#6a4028', '#2a1d2c', '#d9a050', '#b5521f', '#e8e0ea', '#3a2a22'][i % 6],
-    pelo: (['corto', 'largo', 'rizado', 'pincho', 'mono', 'corto'] as const)[i % 6], cara: (['nada', 'gafas', 'barba', 'nada', 'nada', 'bigote'] as const)[i % 6], robusto: i % 5 === 2, sombrero: i % 4 === 3 ? 'gorro' : undefined, colorSombrero: c2 } as Partial<Rasgos>).outfit;
+  return crearPersonaje('cl' + i, '', 'persona', { piel: '#f8f3ee', zapatos: '#2a1d2c', chaqueta: c, pantalon: '#3a3458', panuelo: i % 3 === 0 ? c2 : undefined, capucha: i % 3 === 1 ? 'abajo' : undefined, colorPelo: ['#6a4028', '#2a1d2c', '#d9a050', '#b5521f', '#c23a2a', '#3a2a22'][i % 6],
+    pelo: (['corto', 'largo', 'rizado', 'pincho', 'rizado', 'corto'] as const)[i % 6], cara: (['nada', 'gafas', 'barba', 'nada', 'nada', 'bigote'] as const)[i % 6], robusto: i % 5 === 2, sombrero: i % 4 === 3 ? 'gorro' : undefined, colorSombrero: c2 } as Partial<Rasgos>).outfit;
 });
 
 /** 0 la noche del atraco · 1 de día, con los clientes · 2 de día, solo el mostrador con las notas (la cajera despistada) */
@@ -242,9 +242,8 @@ export function burgerh(M: Mundo, v: number) {
   techo.receiveShadow = false;
   for (let i = 0; i < 5; i++) caja(R, 2 * X, 0.10, 0.14, lam('viga19', () => ({ color: '#b8323a' })), 0, H - 0.1, -1.6 + i * 1.75);
   // la pared de la puerta, con sus huecos (se dibuja mirando a +z y se da la vuelta)
-  const S = new THREE.Shape([new THREE.Vector2(-X, 0), new THREE.Vector2(X, 0), new THREE.Vector2(X, H), new THREE.Vector2(-X, H)]);
+  const S = new THREE.Shape(([[-X, 0], [-0.86, 0], [-0.86, 2.5], [0.86, 2.5], [0.86, 0], [X, 0], [X, H], [-X, H]] as const).map(([x, y]) => new THREE.Vector2(x, y))); // el hueco de la puerta va en el contorno: como agujero pegado al borde no se recortaba
   const hueco = (x0: number, x1: number, y0: number, y1: number) => S.holes.push(new THREE.Path([new THREE.Vector2(x0, y0), new THREE.Vector2(x1, y0), new THREE.Vector2(x1, y1), new THREE.Vector2(x0, y1)]));
-  hueco(-0.86, 0.86, -0.001, 2.5);
   const VE: [number, number, number, number] = [-3.75, -1.35, 0.95, 2.55]; // en la pared dada la vuelta, x cambia de signo: en el mundo es +1.35..+3.75
   hueco(...VE);
   const w = recorte(R, 'azulejoh', S, mu);
@@ -277,7 +276,8 @@ export function burgerh(M: Mundo, v: number) {
   ponerEscultura(R, 'mostradorh', 0, 0, 0, 1, 0, o(LACA));
   ponerEscultura(R, 'cajareg', -0.72, 1.05, 0.02, 1, PI, o(LACA));
   ponerEscultura(R, 'cajonreg', -0.72, 1.075, -0.20, 1, PI, o(LACA));
-  ponerEscultura(R, 'pinzab', ...CLIP, 1, PI, o(ACE));
+  const PZ = new THREE.Group(); R.add(PZ);
+  ponerEscultura(PZ, 'pinzab', ...CLIP, 1, PI, o(ACE));
   const led = mesh(new THREE.SphereGeometry(0.021, 20, 14), glow('#4dff5a'), false);
   led.position.set(CLIP[0] - 0.125, CLIP[1] + 0.080, CLIP[2] - 0.045);
   R.add(led);
@@ -288,8 +288,10 @@ export function burgerh(M: Mundo, v: number) {
   M.anim.push((t) => {
     const f = t * 30, fuera1 = (f >= GOLPE.tira && f < E.s04) || (f >= GOLPE.saca && f < E.s08) || (f >= GOLPE.despiste && f < E.s14) || f >= E.s16b;
     const on = fuera1 && Math.sin(t * 22) > -0.35;
+    const ve = !(v === 0 && f >= E.s02 && f < E.s03); // al trasluz, la cámara la tendría pegada y taparía al ladrón
+    PZ.visible = led.visible = ve;
     led.material = fuera1 ? roja : verde;
-    lh[0].visible = !fuera1; lh[1].visible = on;
+    lh[0].visible = ve && !fuera1; lh[1].visible = ve && on;
   });
   // la bandeja de siempre: hamburguesa, patatas y refresco
   const bandeja = (x: number, z: number, y = 1.045, yaw = 0) => {
@@ -415,7 +417,7 @@ function manoCajera(M: Mundo, R: THREE.Object3D, v: number) {
       return { p: [0.86 + (p[0] - 0.86) * q, 0.80 + (p[1] - 0.80) * q, -0.42 + (p[2] - 0.01 + 0.42) * q], de };
     }
     if (f < E.s16b || f < GOLPE.cambio - 8) return null;
-    const q = entre([[GOLPE.cambio + 2, 1], [GOLPE.cambio + 12, 0]], f)[0], p = enBajo(b, 0.04);
+    const q = entre([[GOLPE.cambio + 2, 1], [GOLPE.cambio + 12, 0]], f)[0], p = enBajo(b, -0.05);
     return q < 0.02 ? null : { p: [0.92 + (p[0] - 0.92) * q, 0.72 + (p[1] - 0.72) * q, -0.5 + (p[2] + 0.5) * q], de };
   });
 }
@@ -454,7 +456,7 @@ function saco19(M: Mundo, R: THREE.Object3D) {
   M.anim.push((t) => {
     const f = t * 30, on = son(f), rec = N.reduce((q, _, i) => q + Math.exp(-Math.max(0, f - (GOLPE.pasa[0] + 13 + i * 2.6)) / 2.5) * (f >= GOLPE.pasa[0] + 13 + i * 2.6 ? 1 : 0), 0);
     G.visible = on; G.position.set(bx, by - 0.012 * Math.min(2, rec) + 0.006 * Math.sin(f * 0.25), bz);
-    N.forEach((m, i) => { const u = (f - GOLPE.pasa[0] - i * 2.6) / 13; m.visible = on && u > 0 && u < 1; if (!m.visible) return; m.position.set(0.10 + (bx - 0.10 + 0.14 * (hh(i, 5) - 0.5)) * u, 1.40 + (by - 0.04 - 1.40) * u + (0.30 + 0.16 * hh(i, 6)) * 4 * u * (1 - u), 0.02 + (bz - 0.02) * u); m.rotation.set(u * 5 + i, i * 0.7, u * (hh(i, 7) - 0.5) * 9); });
+    N.forEach((m, i) => { const u = (f - GOLPE.pasa[0] - i * 2.6) / 13; m.visible = on && u > 0 && u < 1; if (!m.visible) return; m.position.set(0.46 + (bx - 0.46 + 0.14 * (hh(i, 5) - 0.5)) * u, 1.26 + (by - 0.04 - 1.26) * u + (0.07 + 0.09 * hh(i, 6)) * 4 * u * (1 - u), 0.02 + (bz - 0.02) * u); m.rotation.set(u * 5 + i, i * 0.7, u * (hh(i, 7) - 0.5) * 9); });
   });
   for (const l of [-1, 1]) manoSuelta(M, R, ['#fff4ea', '#4a2c8c'], (f) => (son(f) ? { p: [bx + l * 0.215, by - 0.03 + 0.006 * Math.sin(f * 0.25), bz + 0.02], de: [bx + l * 0.50, 0.53, bz + 0.42] } : null));
 }
@@ -535,7 +537,7 @@ export function rotterdam(M: Mundo, v: number) {
     if (s > 0) { i.rotation.y = PI; g.add(i); } else g.add(i);
     ponerEscultura(i, 'hojah', 0, 0, 0, 1, 0, o(ACE));
     vidrio(i, 0.56, 1.66, 0.395, 1.36, 0, 0, true);
-    if (s > 0) ponerEscultura(g, 'cartelmarca', -0.395, 0.96, 0.055, 0.62, 0, { luz: 0.8, propia: 0.22 });
+    if (s > 0) ponerEscultura(g, 'cartelmarca', -0.395, 1.09, 0.055, 0.62, 0, { luz: 0.8, propia: 0.22 });
     R.add(g);
     return { s, g };
   });
@@ -603,7 +605,7 @@ const CIFRA = (n: string) => ctex('cifra19' + n, 256, 300, (g) => {
   g.font = '900 270px Cabina'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = n === '0' ? '#ff5040' : '#ffe08a'; g.fillText(n, 128, 164);
 });
 /** la boca de la lámpara morada, en la mano del policía (tomas.ts, S09a) */
-export const LAMPARA: P3 = [0.25, 1.34, 0.28];
+export const LAMPARA: P3 = [0.11, 1.285, 0.28];
 /** 0 rueda de reconocimiento y luz morada · 1 la fiesta con el marcador */
 export function poli19(M: Mundo, v: number) {
   const R = M.root, Z = -2.6, XX = 3.4, HH = v ? 4.3 : 3.2, YM = 1.98, op: OpcEscultura = { luz: 0.55, propia: 0.02, tinte: v ? '#9ab4e8' : '#8a9ad0' };
@@ -625,7 +627,7 @@ export function poli19(M: Mundo, v: number) {
       const f = t * 30, d = f - GOLPE.morada, q = d < 0 ? 0 : d < 3 ? [0.8, 0.15, 0.9][Math.floor(d)] : 1; // parpadea como un tubo al encenderse
       M.neon = q; M.base.mundo = 0.52 - 0.34 * q; M.base.figuras = 0.90 - 0.46 * q;
       [0.55, 0.4, 0.4].forEach((k, i) => (M.focos[i].k = k * (1 - q * (i === 1 ? 0.1 : 0.94)))); M.focos[3].k = 1.25 * q; M.focos[4].k = 0.75 * q; M.focos[5].k = 0.34 * q;
-      uv.forEach((h) => (h.visible = q > 0.3)); cn.uK.value = 0.5 * q;
+      uv.forEach((h) => (h.visible = q > 0.3 && f < E.s09b)); cn.uK.value = f < E.s09b ? 0.5 * q : 0; // al irse la jefa del cuadro no se queda su resplandor flotando
     });
     M.base = { mundo: 0.52, figuras: 0.9 };
     polvillo(M, 50, [-0.6, 1.5, 0], [4.4, 2.2, 2], '#d8b0ff', 0.4);
@@ -640,7 +642,7 @@ export function poli19(M: Mundo, v: number) {
     num.forEach((m, i) => { const mt = m.material as THREE.MeshBasicMaterial; mt.map = CIFRA(n[i]); m.scale.y = d >= 0 && d < 6 ? 0.6 + 0.4 * rebote(d / 6) : 1; });
   });
   for (let i = 0; i < 15; i++) halo(R, (-1.165 + i * 0.1664) * 1.12, YM + 1.565 * 1.12, Z + 0.42, i % 2 ? '#ffd23c' : '#fff0c0', 0.42, 0.55);
-  ponerEscultura(R, 'banderines', 0, 4.02, Z + 0.7, 1.0, 0, { luz: 0.7 });
+  for (const x0 of [-2.4, 0]) ponerEscultura(R, 'banderines', x0, 4.02, Z + 0.7, 1.0, 0, { luz: 0.7 }); // cada tira mide 2,4 y empieza en su x
   for (const s of [-1, 1]) ponerEscultura(R, 'globos', s * 2.35, 1.9, Z + 0.9, 0.95, s * 0.4, { luz: 0.66 });
   ponerEscultura(R, 'archivador', -2.85, 0, -1.9, 1, 0, ACE);
   caja(R, 1.9, 0.76, 0.8, lam('mantel19', () => ({ color: '#f2efe6' })), 0, 0, -0.95); caja(R, 1.98, 0.05, 0.88, lam('mantel19b', () => ({ color: '#c8283a' })), 0, 0.76, -0.95);
@@ -736,9 +738,9 @@ export function codigo19(M: Mundo, v: number) {
     const di0 = new THREE.Mesh(new THREE.CircleGeometry(0.80, 72), new THREE.MeshBasicMaterial({ map: GOTA19() })); L.add(di0);
     const ar = mesh(new THREE.TorusGeometry(0.84, 0.075, 20, 84), la, false); ar.position.z = 0.03; L.add(ar);
     barra(L, [0.60, -0.62, 0.03], [1.24, -1.30, 0.03], 0.085, lam('mango19', () => ({ color: '#8a3a1c' })), false, 24);
-    helice(M, L, -0.30, 0.02, 0.16, 0.86, 0.32);
-    const ham = ponerEscultura(L, 'hamburg', 0.32, -0.02, 0.14, 0.52, 0.3, { luz: 0.9, propia: 0.30, tinte: '#d8ffb0' });
-    M.anim.push((t) => { const f1 = t * 30, q = entre([[E.s10, 0.9, 0.75, 0.5], [di('own') - 1, 0.0, 1.42, 0], [E.s10b, -0.03, 1.45, 0]], f1); L.position.set(q[0], q[1], -0.62); L.rotation.z = q[2] * 0.5; ham.rotation.y = 0.3 + 0.5 * Math.sin(t * 1.4); });
+    helice(M, L, -0.20, 0.13, 0.16, 0.54, 0.16); // por encima del letrero de la tienda, sin taparlo
+    const ham = ponerEscultura(L, 'hamburg', 0.24, 0.02, 0.14, 0.44, 0.3, { luz: 0.9, propia: 0.30, tinte: '#d8ffb0' });
+    M.anim.push((t) => { const f1 = t * 30, q = entre([[E.s10, 0.9, 0.75, 0.5], [E.s10 + 18, 0.0, 1.43, 0], [E.s10b, -0.03, 1.45, 0]], f1); L.position.set(q[0], q[1], -0.62); L.rotation.z = q[2] * 0.5; ham.rotation.y = 0.3 + 0.5 * Math.sin(t * 1.4); });
     M.base = { mundo: 0.9, figuras: 0.95 };
     M.focos = [{ p: [0, 1.6, 1.4], r: 5, color: '#c08aff', k: 0.4 }];
     return;

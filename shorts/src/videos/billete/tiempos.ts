@@ -43,7 +43,7 @@ export const E = {
   s13b: di('and', 7) - 2,
   s14: di('so', 1) - 3,
   s14b: di('zero') - 2,
-  s15: di('because') - 3,
+  s15: Math.min(di('sign') - 2, Math.max(di('because') - 3, di('zero') + 28)), // «Zero!» necesita su segundo: se queda un poco dentro de «Because the…»
   s16: di('and', 8) - 3,
   s16b: di('nobody') - 2,
 } as const;
@@ -111,7 +111,7 @@ export interface Bill {
   brazo?: number;
   /** la luz de la lámpara se ve a través */
   luz?: number;
-  /** el pulgar de quien lo sujeta, por delante del papel: −1 borde izquierdo, 1 borde derecho, 2 los dos, 0 abajo */
+  /** el pulgar de quien lo sujeta, por delante del papel: −1 borde izquierdo, 1 borde derecho, 2 los dos, 0 abajo en el centro, 3 abajo a la derecha, 4 abajo a la izquierda */
   pulgar?: number;
 }
 /** ancho y alto del billete (m), a tamaño 1 */
@@ -136,7 +136,7 @@ const gancho = (f: number): Bill => {
   return {
     p: [e[0] - 0.02 + (0.47 - e[0] + 0.02) * u, e[1] + 0.035 + (y - e[1] - 0.035) * u, e[2] + 0.22 * u], yaw: PI, k: 1 - 0.13 * u + (g > 0 ? 0.07 * salta(g / 6) : 0), giro: 0.10 * (1 - Math.min(1, d / 14)) * Math.sin(d * 1.2) + (g > 0 ? 0.035 * Math.sin(f * 1.1) : 0) - (f >= G.senala ? 0.09 : 0),
     sy: 1 + 0.22 * Math.exp(-d / 3) * Math.cos(d * 1.1), sx: 1 - 0.14 * Math.exp(-d / 3) * Math.cos(d * 1.1),
-    cara: g >= 0 ? 'grita' : f >= di('it') ? 'serio' : 'susto', mira: [g >= 0 ? 0.8 : f >= di('it') ? 0.7 : 0, g >= 0 ? 0.8 : 0.5], boca: g >= 0 ? habla(f) : 0, brazo: f >= G.senala ? 1 : f >= di('will') ? 0 : undefined, pulgar: 1,
+    cara: g >= 0 ? 'grita' : f >= di('it') ? 'serio' : 'susto', mira: [g >= 0 ? 0.8 : f >= di('it') ? 0.7 : 0, g >= 0 ? 0.8 : 0.5], boca: g >= 0 ? habla(f) : 0, brazo: f >= G.senala ? 1 : f >= di('will') ? 0 : undefined, pulgar: d < 6 ? undefined : 4,
   };
 };
 /** S02: al trasluz de la lámpara, lo sacude para ver si lleva algo dentro */
@@ -159,24 +159,25 @@ const despiste = (f: number): Bill => {
   const e = EN_PINZA;
   if (f < G.despiste) { const n = f >= E.s12 ? 1 : 0; return { p: [e[0], e[1] + 0.004 * Math.sin(f * 0.3), e[2]], giro: 0.05 * n * Math.sin(f * 0.9), cara: f < di('problem') ? 'serio' : n ? 'susto' : f < di('kept') ? 'pillo' : 'serio', mira: [f < di('problem') ? 0 : -0.8, f < di('problem') ? 0 : -0.7], brazo: n ? 0 : undefined, pulgar: f >= G.despiste - 3 ? -1 : undefined }; }
   const u = salta((f - G.despiste) / 10), v = entre([[di('make'), 0], [fin('change'), 1]], f)[0];
-  return { p: [e[0] - 0.12 * u - 0.24 * v, e[1] + 0.13 * u + 0.02 * v, e[2] + 0.05 * u + 0.44 * v], k: 1 - 0.08 * v, giro: 0.07 * Math.sin(f * 1.3), cara: 'susto', mira: [Math.sin(f * 0.7), 0.1], brazo: 0, pulgar: -1 };
+  // por el lado de fuera y bajando: si pasa por el centro le tapa la cara a ella
+  return { p: [e[0] + 0.05 * u - 0.06 * v, e[1] + 0.10 * u - 0.285 * v, e[2] + 0.05 * u + 0.31 * v], k: 1 - 0.06 * v, giro: 0.07 * Math.sin(f * 1.3), cara: 'susto', mira: [Math.sin(f * 0.7), 0.1], brazo: 0, pulgar: -1 };
 };
 /** S12b–S13b: en la mano de quien estaba comprando; al entrar la policía, arriba las manos */
 const manosArriba = (f: number, bum: number, bajo: number, alto: number): Bill => {
   const d = f - bum, u = salta((d - 2) / 8);
-  return { p: [0.50 + 0.06 * u, bajo + (alto - bajo) * u + (d > 0 ? tiembla(f, 0.004) : 0), 0.50], yaw: PI, k: 0.92, giro: -0.10 + 0.05 * Math.sin(f * 0.4), cara: d < 0 ? 'pillo' : 'grita', mira: [d < 0 ? 0.6 : -0.3, d < 0 ? 0 : 0.5], boca: d < 0 ? 0 : habla(f), pulgar: 1 };
+  return { p: [0.47 + 0.02 * u, bajo + (alto - bajo) * u + (d > 0 ? tiembla(f, 0.004) : 0), 0.50], yaw: PI, k: 0.92, giro: -0.10 + 0.05 * Math.sin(f * 0.4), cara: d < 0 ? 'pillo' : 'grita', mira: [d < 0 ? 0.6 : -0.3, d < 0 ? 0 : 0.5], boca: d < 0 ? 0 : habla(f), pulgar: 1 };
 };
 /** S16b: el cambio es ese billete */
 const cambio = (f: number): Bill | null => {
   const d = f - G.cambio;
   if (d < -8) return null;
-  const q = entre([[G.cambio - 8, 0.70, 1.10, -0.50], [G.cambio, 0.56, 1.50, 0.12], [G.cambio + 6, 0.52, 1.54, 0.26]], f);
-  return { p: [q[0], q[1] + (d > 8 ? tiembla(f, 0.0025) : 0), q[2]], yaw: PI, k: 0.94, giro: -0.06 + 0.03 * Math.sin(f * 0.5), cara: d < 6 ? 'silba' : d < 15 ? 'pillo' : d < 26 ? 'guino' : 'pillo', mira: [d < 15 ? 0.9 : 0.2, 0.1], pulgar: d < 1 ? 0 : 1 };
+  const q = entre([[G.cambio - 8, 0.70, 1.10, -0.50], [G.cambio, 0.52, 1.27, 0.14], [G.cambio + 6, 0.46, 1.30, 0.26]], f);
+  return { p: [q[0], q[1] + (d > 8 ? tiembla(f, 0.0025) : 0), q[2]], yaw: PI, k: 0.94, giro: -0.06 + 0.03 * Math.sin(f * 0.5), cara: d < 6 ? 'silba' : d < 15 ? 'pillo' : d < 26 ? 'guino' : 'pillo', mira: [d < 15 ? 0.9 : 0.2, 0.1], pulgar: d < 1 ? 0 : 3 };
 };
 export const billeteEn = (f: number, variante: number): Bill | null => {
   if (variante === 0) return f < E.s02 ? gancho(f) : f < E.s03 ? trasluz(f) : f >= E.s04b && f < E.s05 ? regalo(f) : f >= E.s07 && f < E.s07b ? repite(f) : null;
   if (variante === 2) return despiste(f);
-  return f >= E.s16b ? cambio(f) : f >= E.s13b ? manosArriba(f, G.bum3, 1.66, 1.93) : f >= E.s13 ? manosArriba(f, G.bum2 - 3, 1.30, 1.62) : f >= E.s12b ? manosArriba(f, G.bum, 1.50, 1.93) : null;
+  return f >= E.s16b ? cambio(f) : f >= E.s13b ? manosArriba(f, G.bum3, 1.66, 1.93) : f >= E.s13 ? manosArriba(f, G.bum2 - 3, 1.30, 1.62) : f >= E.s12b ? manosArriba(f, G.bum, 1.21, 1.93) : null;
 };
 /** punto del borde del billete donde va una mano: lado −1 = el que se ve a la izquierda de la pantalla, 1 = a la derecha */
 export const enBorde = (b: Bill, lado: -1 | 1, dentro = 0.012, dy = -0.045): P3 => {
