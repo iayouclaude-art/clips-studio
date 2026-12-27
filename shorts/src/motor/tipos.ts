@@ -196,6 +196,8 @@ export interface ClaveGiro {
  *  `eje`. Si la cámara gira lo mismo que la sala, la sala parece quieta y son los del columpio los que se ponen boca abajo: es la
  *  ilusión de verdad de aquella atracción */
 export interface Gira {
+  /** de qué cuadro a cuál no se ve la sala (algo la tapa entera): ahí no hacen falta pasadas de desenfoque por su giro */
+  oculta?: [number, number];
   eje: [number, number];
   /** ángulo de la sala */
   sala: ClaveGiro[];

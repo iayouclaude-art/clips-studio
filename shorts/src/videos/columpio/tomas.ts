@@ -250,7 +250,7 @@ export const TOMAS: Toma[] = [
   ], [
     c(E.s22, [-0.72, 1.92, 2.5], [-0.88, 1.80, 0], 48),
     c(E.s23 - 1, [-0.8, 1.9, 2.15], [-0.89, 1.80, 0], 48),
-  ], { obturador: 0.34, gira: quieta(SALA.s22), beat: 'remate' }),
+  ], { obturador: 0.34, gira: quieta(SALA.s22, { oculta: [G.cierra + 5, E.s23] }), beat: 'remate' }),
   toma('S23', E.s23, E.s24, 'columpio', 1, 'And it still works.', [
     monta('bavaro', -1, 'sentado', 'smile_closed', { mira: 0, cambios: [{ f: di('it', 1), expr: 'shock' }, { f: di('works'), expr: 'agony', accion: 'sentado_viva' }] }),
   ], [

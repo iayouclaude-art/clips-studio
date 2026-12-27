@@ -21,6 +21,9 @@ COLOR = {
     POLIN: ('#a83000', '#ff5c08', '#ff9038', '#ffe0b8'), CUBOY: ('#a86404', '#f0ac14', '#ffd848', '#fff8c0'), CUBOG: ('#2c3040', '#545c74', '#8890ac', '#d0d8ec'), HORMI: ('#585450', '#989088', '#ccc4b8', '#f8f4ec'),
     LADRI: ('#481810', '#8c3c24', '#c06040', '#f0a888'), LADRI2: ('#3c140c', '#78301c', '#a85034', '#dc9070'),
 }
+# materiales que se llaman de otra manera según la pieza
+CUBOA, HORMI2, POLIR, SIRENA, CRISTAL, GRISM, PIEDRG = CUBOY, ACERO2, CARTR, NEONA, PETROL, ACERO2, ACERO2
+TULIP, HOJAT, SUELA, TOSTADOB, LADRH, LADRH2, NEONC = ROSA, VERDE, CUERO, PANB2, LADRI, LADRI2, CARTB
 ARRIBA = {}
 VETEADO = {}
 BARNIZ = {}
@@ -475,3 +478,204 @@ def puertah(p):
         for q in (-1, 1):
             P.mas(cap(p, (s * 0.40 + q * 0.25, 1.05, 0.03), (s * 0.40 + q * 0.25, 1.05, 0.085), 0.016), ORO, 0.006)
     return P
+
+
+# ---------------------------------------------------------------- la calle de Róterdam, de noche
+def casacubo(p):
+    """casa cubo de Róterdam: cubo amarillo de pie sobre una punta, con ventanas encendidas, encima de un pilar gris; 5.2 x 7.0 m (a escala 1:1 de decorado)"""
+    x, y, z = p
+    P = Pieza(x.shape)
+    # pilar hexagonal con puerta
+    r = np.hypot(x, z)
+    a = np.arctan2(z, x)
+    hx = r * np.cos(((a + np.pi / 6) % (np.pi / 3)) - np.pi / 6)
+    P.mas(np.maximum(hx - 0.95, np.maximum(-y, y - 2.55)) * 0.9, HORMI, 0.02)
+    P.mas(np.maximum(hx - 1.03, np.abs(y - 0.10) - 0.10) * 0.9, HORMI2, 0.02)
+    for yy in (0.85, 1.65):
+        P.mas(np.maximum(hx - 0.985, np.abs(y - yy) - 0.03) * 0.9, HORMI2, 0.01)
+    P.mas(cajar(p, (0, 0.92, 0.83), (0.36, 0.74, 0.05), 0.02), CUBOG, 0.006)
+    P.mas(cajar(p, (0, 0.92, 0.86), (0.29, 0.66, 0.05), 0.02), CARTR, 0.006)
+    P.mas(elip(p, (0.20, 0.90, 0.92), (0.035, 0.035, 0.03)), ORO, 0.004)
+    # el cubo: tres pares de caras a 54.7° de la vertical
+    c = np.array([0.0, 4.35, 0.0])
+    s3, s2, s6 = np.sqrt(3.0), np.sqrt(2.0), np.sqrt(6.0)
+    X, Y, Z = x - c[0], y - c[1], z - c[2]
+    ejes = [(-1 / s2, 1 / s3, 1 / s6), (1 / s2, 1 / s3, 1 / s6), (0.0, 1 / s3, -2 / s6)]
+    L = 1.50
+    q = [X * e[0] + Y * e[1] + Z * e[2] for e in ejes]
+    d = np.maximum(np.maximum(np.abs(q[0]), np.abs(q[1])), np.abs(q[2])) - L
+    P.mas(d * 0.95, CUBOA, 0.02)
+    # aristas grises y ventanas en cada cara
+    for i in range(3):
+        u, v, w = q[(i + 1) % 3], q[(i + 2) % 3], q[i]
+        for s in (-1, 1):
+            cara = np.abs(w - s * L) - 0.055
+            for (cu, cv, hu, hv) in ((0.62, 0.62, 0.42, 0.42), (-0.62, 0.55, 0.36, 0.50), (0.55, -0.66, 0.50, 0.34), (-0.66, -0.66, 0.34, 0.34)):
+                e = np.maximum(np.abs(u - cu * 1.05) - hu * 0.84, np.abs(v - cv * 1.05) - hv * 0.84)
+                P.mas(np.maximum(np.maximum(e - 0.075, -e), cara) * 0.9, CUBOG, 0.006)
+                P.mas(np.maximum(np.maximum(e, -np.minimum(np.abs(u - cu * 1.05), np.abs(v - cv * 1.05)) + 0.022), np.abs(w - s * L) - 0.022) * 0.9, VENTL, 0.004)
+            P.mas(np.maximum(np.abs(np.maximum(np.abs(u), np.abs(v)) - L + 0.03) - 0.045, cara) * 0.9, CUBOG, 0.01)
+    return P
+
+
+def bicih(p):
+    """bici holandesa negra con cesta de mimbre, guardabarros y sillín de cuero, de perfil; 1.85 x 1.15 m"""
+    x, y, z = p
+    P = Pieza(x.shape)
+    ay, bx = 0.345, 0.58
+    for cx in (-bx, bx):
+        q = np.hypot(x - cx, y - ay)
+        P.mas(np.hypot(q - 0.325, z) - 0.024, GOMA, 0.004)
+        P.mas(np.hypot(q - 0.298, z) - 0.012, ACERO, 0.004)
+        P.mas(np.maximum(q - 0.040, np.abs(z) - 0.05), ACERO2, 0.004)
+        an = np.arctan2(y - ay, x - cx)
+        rad = np.abs(((an / (np.pi / 7)) % 1) - 0.5) * (np.pi / 7) * np.maximum(q, 0.02)
+        P.mas(np.maximum(np.hypot(rad, z) - 0.0075, q - 0.30), ACERO, 0.002)
+        # guardabarros
+        P.mas(np.maximum(np.maximum(np.abs(q - 0.372) - 0.010, np.abs(z) - 0.030), ay - 0.02 - y), NEGRO, 0.004)
+    t = lambda a, b, r, m=NEGRO: P.mas(cap(p, a, b, r), m, 0.006)  # noqa: E731
+    eje, sill, dire = (-0.10, 0.30, 0), (-0.26, 0.88, 0), (0.40, 0.92, 0)
+    t(eje, sill, 0.022)
+    t(eje, dire, 0.024)
+    t((-0.17, 0.60, 0), (0.42, 0.80, 0), 0.020)
+    t(dire, (bx, ay, 0), 0.020)
+    for s in (-1, 1):
+        t((-0.12, 0.31, s * 0.03), (-bx, ay, s * 0.045), 0.014)
+        t((-0.24, 0.80, s * 0.03), (-bx, ay, s * 0.045), 0.013)
+    t(dire, (0.33, 1.08, 0), 0.018)
+    for s in (-1, 1):
+        t((0.33, 1.08, 0), (0.24, 1.12, s * 0.20), 0.016, ACERO)
+        t((0.24, 1.12, s * 0.20), (0.10, 1.10, s * 0.27), 0.022, SUELA)
+        t((-0.10, 0.30, s * 0.05), (-0.10 + 0.13 * s, 0.30 - 0.10 * s, s * 0.09), 0.013, ACERO)
+        P.mas(cajar(p, (-0.10 + 0.13 * s, 0.30 - 0.10 * s, s * 0.14), (0.055, 0.014, 0.040), 0.01), NEGRO, 0.003)
+    P.mas(np.maximum(np.abs(np.hypot(x + 0.10, y - 0.30) - 0.085) - 0.014, np.abs(z - 0.045) - 0.010), ACERO, 0.003)
+    # sillín, portabultos, faro
+    P.mas(elip(p, (-0.30, 0.935, 0), (0.15, 0.040, 0.085)), SUELA, 0.01)
+    P.mas(cajar(p, (-0.62, 0.755, 0), (0.22, 0.012, 0.075), 0.01), NEGRO, 0.004)
+    t((-0.80, 0.75, 0.05), (-bx, ay, 0.05), 0.009)
+    P.mas(cap(p, (0.47, 0.86, 0), (0.55, 0.86, 0), 0.048, 0.058), ACERO, 0.006)
+    P.mas(elip(p, (0.60, 0.86, 0), (0.020, 0.048, 0.048)), VENTL, 0.004)
+    # cesta de mimbre delante
+    c = (0.60, 1.05, 0)
+    e = cajar(p, c, (0.155, 0.115, 0.17), 0.03)
+    tr = 0.006 * np.sign(np.sin(y * 130)) * np.sign(np.sin((x + z) * 95))
+    P.mas(np.maximum(np.maximum(e + tr, -(e + 0.020)), y - 1.15), TOSTADOB, 0.004)
+    P.mas(np.maximum(np.abs(cajar(p, (0.60, 1.155, 0), (0.165, 0.004, 0.18), 0.03)) - 0.012, np.abs(y - 1.155) - 0.016), TOSTADOB, 0.004)
+    # tulipanes en la cesta
+    for j in range(7):
+        bx0, bz0 = 0.60 + (azar(j, 1.0) - 0.5) * 0.20, (azar(j, 2.0) - 0.5) * 0.24
+        tx, tz, ty = bx0 + (azar(j, 3.0) - 0.5) * 0.12, bz0 + (azar(j, 4.0) - 0.5) * 0.12, 1.33 + 0.07 * azar(j, 5.0)
+        P.mas(cap(p, (bx0, 1.08, bz0), (tx, ty, tz), 0.009), HOJAT, 0.003)
+        P.mas(elip(p, (tx, ty + 0.03, tz), (0.036, 0.050, 0.036)), TULIP if j % 3 else CUBOA, 0.004)
+    return P
+
+
+def policianl(p):
+    """coche patrulla holandés de dibujo: blanco con franjas en diagonal rojas y azules, puente de luces y POLITIE; 4.0 x 1.62 x 1.76 m, mira a +x"""
+    x, y, z = p
+    P = Pieza(x.shape)
+    az = np.abs(z)
+    # carrocería: bajo ancho y cabina con cristales
+    y0 = 0.62 + 0.05 * np.cos(x * 0.8)
+    bajo = np.maximum(np.maximum(np.abs(x) - 1.96, az - 0.84), np.abs(y - y0) - 0.32)
+    bajo = np.maximum(bajo, -(np.minimum(np.hypot(x + 1.22, y - 0.34), np.hypot(x - 1.20, y - 0.34)) - 0.40))
+    P.mas(bajo * 0.9, CARTB, 0.05)
+    k = np.clip((y - 0.92) / 0.56, 0, 1)
+    cab = np.maximum(np.maximum((x - 0.98 + 0.62 * k), -(x + 1.62 - 0.36 * k)), np.maximum(az - 0.80 + 0.14 * k, np.abs(y - 1.18) - 0.30))
+    P.mas(cab * 0.8, CARTB, 0.05)
+    # cristales
+    for cx, hw in ((0.18, 0.40), (-0.78, 0.44)):
+        e = np.maximum(np.abs(x - cx + 0.22 * (k - 0.5)) - hw * (1 - 0.18 * k), np.abs(y - 1.19) - 0.185)
+        P.mas(np.maximum(e, np.abs(az - 0.80 + 0.14 * k) - 0.022) * 0.8, CRISTAL, 0.006)
+    P.mas(np.maximum(np.maximum(np.abs(x - 0.98 + 0.62 * k) - 0.022, az - 0.62), np.abs(y - 1.19) - 0.19) * 0.7, CRISTAL, 0.006)
+    P.mas(np.maximum(np.maximum(np.abs(x + 1.62 - 0.36 * k) - 0.022, az - 0.60), np.abs(y - 1.19) - 0.17) * 0.7, CRISTAL, 0.006)
+    # franjas en diagonal en los costados
+    lado = np.maximum(np.abs(az - 0.846) - 0.012, np.abs(y - 0.70) - 0.15)
+    for j in range(9):
+        u = x - 0.62 * (y - 0.70) + 1.68 - 0.42 * j
+        P.mas(np.maximum(np.maximum(lado, np.abs(u) - 0.085), np.abs(x) - 1.86) * 0.8, CARTR if j % 2 else POLIA, 0.003)
+    # letras en la puerta y en el capó
+    let = texto(x, y, 'POLITIE', -0.10, 0.455, 0.17, BOLD)
+    P.mas(np.maximum(let, np.abs(z - 0.850) - 0.016) * 0.8, POLIA, 0.003)
+    P.mas(np.maximum(texto(-x, y, 'POLITIE', 0.10, 0.455, 0.17, BOLD), np.abs(z + 0.850) - 0.016) * 0.8, POLIA, 0.003)
+    # ruedas, parachoques, faros, puente de luces
+    for cx in (-1.22, 1.20):
+        for s in (-1, 1):
+            q = np.hypot(x - cx, y - 0.34)
+            P.mas(np.maximum(q - 0.335, np.abs(z - s * 0.74) - 0.11), GOMA, 0.03)
+            P.mas(np.maximum(q - 0.205, np.abs(z - s * 0.80) - 0.075), ACERO, 0.01)
+            P.mas(np.maximum(q - 0.070, np.abs(z - s * 0.80) - 0.095), ACERO2, 0.01)
+    for s in (-1, 1):
+        P.mas(cajar(p, (s * 1.96, 0.42, 0), (0.085, 0.105, 0.80), 0.05), PIEDRG, 0.01)
+        for t in (-1, 1):
+            P.mas(elip(p, (s * 1.94, 0.70, t * 0.62), (0.06, 0.085, 0.15)), VENTL if s > 0 else POLIR, 0.008)
+    P.mas(cajar(p, (1.98, 0.62, 0), (0.05, 0.06, 0.36), 0.02), GRISM, 0.006)
+    P.mas(cajar(p, (-0.32, 1.50, 0), (0.13, 0.03, 0.60), 0.02), NEGRO, 0.006)
+    for s in (-1, 1):
+        P.mas(cajar(p, (-0.32, 1.575, s * 0.36), (0.115, 0.062, 0.22), 0.045), SIRENA, 0.006)
+    P.mas(cajar(p, (-0.32, 1.565, 0), (0.10, 0.050, 0.12), 0.02), CARTB, 0.006)
+    return P
+
+
+def fachadah(p):
+    """fachada del local: pilares de ladrillo, escaparate con cristal emplomado, toldo a rayas, rótulo BURGERS y una hamburguesa gigante en el tejado; 6.4 x 5.0 m, hueco para la puerta a la derecha"""
+    x, y, z = p
+    R = Relieve(x.shape, LADRH)
+    fila = np.floor(y / 0.115)
+    u = ((x / 0.25 + 0.5 * (fila % 2)) % 1 - 0.5) * 0.25
+    v = (y / 0.115 - fila - 0.5) * 0.115
+    d = np.maximum(np.abs(u) - 0.114, np.abs(v) - 0.048)
+    R.h = np.where(d < 0, 0.11 + 0.010 * azar(np.floor(x / 0.25 + 0.5 * (fila % 2)), fila), 0.09).astype(F)
+    R.m = np.where(d < 0, np.where(azar(np.floor(x / 0.25 + 0.5 * (fila % 2)), fila + 9) > 0.7, LADRH2, LADRH), HORMI).astype(np.int8)
+    R.capa(np.abs(y - 0.16) - 0.16, 0.17, HORMI2, 0.03)
+    # escaparate a la izquierda
+    e = rect(x, y, -1.05, 1.66, 3.70, 2.10, 0.05)
+    R.capa(e - 0.13, 0.20, CARTR, 0.04)
+    R.capa(e - 0.02, 0.17, ACERO, 0.03)
+    R.h, R.m = np.where(e < 0, 0.05, R.h).astype(F), np.where(e < 0, VENTL, R.m).astype(np.int8)
+    for cx in (-2.28, -1.05, 0.18):
+        R.capa(np.maximum(np.abs(x - cx + (1.23 if cx < -2 else 0) * 0) - 0.030, e), 0.13, CARTR, 0.02)
+    R.capa(np.maximum(np.abs(y - 2.22) - 0.025, e), 0.13, CARTR, 0.02)
+    # siluetas de dentro: mesas y taburetes
+    for cx in (-2.35, -0.95):
+        R.capa(np.maximum(np.maximum(np.abs(x - cx) - 0.42, np.abs(y - 1.18) - 0.035), e), 0.075, NARJ, 0.02)
+        R.capa(np.maximum(np.maximum(np.abs(x - cx) - 0.035, np.abs(y - 0.92) - 0.26), e), 0.07, NARJ, 0.01)
+        _burguer2d(R, x, y, cx - 0.10, 1.31, 0.13, 0.085)
+    # rótulo
+    R.capa(rect(x, y, 0, 3.62, 5.9, 0.98, 0.10), 0.26, CARTR, 0.05)
+    R.capa(np.abs(rect(x, y, 0, 3.62, 5.62, 0.72, 0.08)) - 0.022, 0.31, ORO, 0.02)
+    R.capa(texto(x, y, 'BURGERS', 0.0, 3.62, 0.56, BOLD), 0.36, NEONC, 0.03)
+    for s in (-1, 1):
+        R.capa(poli2(x - s * 2.35, y - 3.62, [(0.16 * np.cos(a0), 0.16 * np.sin(a0)) for a0 in np.linspace(0, 2 * np.pi, 5, endpoint=False)]), 0.32, ORO, 0.02)
+    P = talla(R, z, np.maximum(np.abs(x) - 3.2, np.abs(y - 2.12) - 2.12))
+    # hueco de la puerta con su marco
+    P.menos(np.maximum(np.abs(x - 2.05) - 0.80, y - 2.42), 0.01)
+    P.mas(np.maximum(np.abs(np.maximum(np.abs(x - 2.05) - 0.86, y - 2.48)) - 0.055, np.abs(z - 0.10) - 0.10), CARTR, 0.01)
+    # toldo a rayas sobre el escaparate
+    yy = 2.98 - 0.62 * (z - 0.10)
+    t = np.maximum(np.maximum(np.abs(y - yy) - 0.026, np.abs(x + 1.05) - 2.02), np.abs(z - 0.52) - 0.42)
+    P.mas(t * 0.8, CARTR, 0.01)
+    fr = np.maximum(np.maximum(np.abs(z - 0.94) - 0.022, np.abs(x + 1.05) - 2.02), np.maximum(2.29 + 0.06 * np.abs(np.sin((x + 1.05) * np.pi / 0.404)) - y, y - 2.49))
+    P.mas(fr * 0.8, CARTR, 0.01)
+    raya = (np.floor((x + 1.05) / 0.404 + 0.5) % 2 == 0)
+    P.m = np.where((P.m == CARTR) & raya & (z > 0.13) & (y < 3.0) & (y > 2.2) & (np.abs(x + 1.05) < 2.05), CARTB, P.m).astype(np.int8)
+    # la hamburguesa gigante del tejado
+    c = (0.0, 4.95, 0.10)
+    X, Y, Z = x - c[0], y - c[1], z - c[2]
+    q = np.hypot(X, Z * 1.5)
+    P.mas(np.maximum(q - 0.98 + 0.4 * np.clip(-Y - 0.50, 0, 1) ** 2, np.abs(Y + 0.50) - 0.17) * 0.7, PANB, 0.06)
+    P.mas(np.maximum(q - 1.10 - 0.04 * np.sin(np.arctan2(Z, X) * 14), np.abs(Y + 0.27 + 0.05 * np.sin(np.arctan2(Z, X) * 11)) - 0.055) * 0.6, LECHU, 0.03)
+    P.mas(np.maximum(q - 1.02, np.abs(Y + 0.11) - 0.11) * 0.7, CARNEB, 0.05)
+    P.mas(np.maximum(q - 1.05 - 0.10 * np.cos(np.arctan2(Z, X) * 4), np.abs(Y - 0.03) - 0.035) * 0.6, QUESOB, 0.02)
+    P.mas(np.maximum(np.sqrt(X ** 2 + (Y - 0.05) ** 2 * 1.9 + (Z * 1.5) ** 2) - 1.02, 0.06 - Y) * 0.7, PANB, 0.05)
+    for j in range(26):
+        a, b = azar(j, 1.0) * 2 * np.pi, 0.25 + 0.75 * np.sqrt(azar(j, 2.0))
+        sx, sz = 0.86 * b * np.cos(a), 0.86 * b * np.sin(a) / 1.5
+        sy = 0.05 + np.sqrt(max(0.0, 1.0404 - sx ** 2 - (sz * 1.5) ** 2) / 1.9)
+        P.mas(elip(p, (c[0] + sx, c[1] + sy, c[2] + sz), (0.060, 0.030, 0.036)), SESAM, 0.006)
+    P.mas(np.maximum(np.maximum(np.abs(x) - 0.62, np.abs(z - 0.08) - 0.10), np.abs(y - 4.25) - 0.10), ACERO2, 0.01)
+    return P
+
+
+FIG = {'hamburg': hamburg, 'patatas': patatas, 'refresco': refresco, 'cajareg': cajareg, 'cajonreg': cajonreg, 'pinzab': pinzab, 'rociador': rociador, 'cartelmarca': cartelmarca, 'mostradorh': mostradorh,
+       'menuh': menuh, 'azulejoh': azulejoh, 'cocinah': cocinah, 'puertah': puertah, 'casacubo': casacubo, 'bicih': bicih, 'policianl': policianl, 'fachadah': fachadah}

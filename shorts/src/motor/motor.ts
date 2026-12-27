@@ -12,7 +12,7 @@ import * as THREE from 'three';
 import { BUILD, bodyFront, bodySide, fxBurst, fxPuff, fxNube, fxCascote, fxGolpe, fxResplandor, RESPLANDOR, fxSplash, fxStars, fxPedo, fxPluma, fxGota, headBlob, type ArmAngles, type Build, type FrontOpts, type Objeto, type Pen } from './skill/toon';
 import { Actor, Fx, Pool, SU, blob, light2D, pideTarjeta, tier, type Stage } from './skill/troop';
 import { NOINK } from './skill/ink';
-import { CadenaSkill } from './post';
+import { CadenaSkill, SIN_MSAA } from './post';
 import { camAt, enTorno, giroEn, insertoEn } from './camara';
 import { enRuta, muestras, obturador } from './estela';
 import { EscenaInserto } from './insertos';
@@ -370,6 +370,12 @@ export class Motor {
 
   private acum: HTMLCanvasElement | null = null;
   private sub = { k: 0, n: 1 };
+  /** corrimiento de la pasada: un punto distinto dentro del píxel en cada una (sucesión R2), para que la media suavice los bordes */
+  private correr() {
+    const { k, n } = this.sub;
+    if (n < SIN_MSAA) return this.cam.clearViewOffset();
+    this.cam.setViewOffset(this.W, this.H, ((0.5 + k * 0.7548776662) % 1) - 0.5, ((0.5 + k * 0.5698402910) % 1) - 0.5, this.W, this.H);
+  }
 
   /** fc: instante de la cámara (puede ser fraccionario para el desenfoque); el resto del cuadro va con f */
   private dibujarCapas(p: Proyecto, capas: ReturnType<typeof capasEn>, f: number, g: CanvasRenderingContext2D, fc = f, sub = { k: 0, n: 1 }) {
@@ -516,6 +522,7 @@ export class Motor {
     cam.up.set(0, 1, 0);
     cam.lookAt(...cf.look);
     if (cf.roll) cam.rotateZ(cf.roll);
+    this.correr();
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
     const fwd = new THREE.Vector3();
@@ -546,6 +553,7 @@ export class Motor {
     cam.up.set(...(cf.up ?? [0, 1, 0]));
     cam.lookAt(...cf.look);
     if (cf.roll) cam.rotateZ(cf.roll);
+    this.correr();
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
     // ---- luz y mundo ----

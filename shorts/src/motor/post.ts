@@ -29,6 +29,9 @@ export interface PostFrame {
   sub?: { k: number; n: number };
 }
 
+/** a partir de cuántas pasadas por cuadro se cambia el MSAA por el corrimiento de una fracción de píxel en cada pasada */
+export const SIN_MSAA = 5;
+
 export class CadenaSkill {
   private composer: EffectComposer;
   private renderPass: RenderPass;
@@ -41,11 +44,11 @@ export class CadenaSkill {
   private w = 0;
   private h = 0;
 
-  constructor(private gl: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera, multisampling: number) {
+  constructor(private gl: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera, private msaa: number) {
     const placeholder = new THREE.Scene();
     // EffectComposer apaga gl.autoClear para siempre: se deja como estaba (otros dibujos del renderer lo necesitan)
     const autoClear = gl.autoClear;
-    this.composer = new EffectComposer(gl, { multisampling, frameBufferType: THREE.HalfFloatType });
+    this.composer = new EffectComposer(gl, { multisampling: msaa, frameBufferType: THREE.HalfFloatType });
     gl.autoClear = autoClear;
     this.renderPass = new RenderPass(placeholder, camera);
     this.ink = new InkPass(placeholder, camera);
@@ -79,6 +82,9 @@ export class CadenaSkill {
     this.lens.cInf = f.cInf;
     const { k, n } = f.sub ?? { k: 0, n: 1 };
     this.lens.pasada(k, n);
+    // con cinco pasadas o más, cada una corrida una fracción de píxel (motor.ts), la media ya suaviza los bordes: sin MSAA cada pasada
+    // mueve cuatro veces menos memoria, que es lo que frenaba el render con cuatro procesos (27-12-2026)
+    this.composer.multisampling = n >= SIN_MSAA ? 0 : this.msaa;
     // la pasada previa rellena los huecos entre muestras: con cinco pasadas giradas o más ya no hay huecos
     this.pre.enabled = n < 5;
     gradeFor(this.grade, f.grade);
