@@ -61,6 +61,12 @@ const DE: Record<string, string[]> = {
   poli19: ['tarima', 'muroliso', 'arbolnav', 'regalob', 'focouv', 'marcadorp', 'banderines', 'globos', 'archivador', 'hamburg', 'patatas', 'refresco'],
   bano19: ['suelobano', 'azulejoh', 'banerab'],
   codigo19: ['muroliso', 'tarima', 'hamburg'],
+  tren20: ['paredz', 'asientoz', 'ventiz'],
+  azotea20: ['acera', 'palomarz', 'tanquez', 'farol', 'pancz', 'montonz', 'copaz', 'torresz', 'perlaz'],
+  campo20: ['cespedr', 'sendero', 'arbustoz', 'camionz', 'rejaz'],
+  cielo20: [],
+  anden20: ['marmolr', 'andenc', 'trenbala', 'vagonz', 'panelz', 'caracolz'],
+  juzgado20: ['tarima', 'librero', 'muroliso', 'estradoz', 'mazoz'],
   museosilla: ['muromus', 'tarimam', 'marcor', 'poste', 'noseas', 'peanam', 'sillat', 'cepo', 'candado', 'lupa', 'techor'],
 };
 /** Tallas planas: el color no va en los vértices sino en una imagen sacada de la propia escultura (esculpir.py <figura>
@@ -93,7 +99,7 @@ const PLANAS: Record<string, { img: string; x0: number; y0: number; w: number; h
     ).map(([n, x0, y0, w, h]) => [n, { img: n, x0, y0, w, h, lamina: true }]),
   ),
 };
-const LONDRES = ['tubo', 'vestibulo', 'calleelm', 'despacho', 'escalera', 'viena', 'fiesta', 'estadio', 'torneo', 'sento', 'mates', 'vestuario', 'aula', 'prensa', 'comisaria', 'movil', 'jungla', 'selvaire', 'guerra', 'agencia', 'rio', 'hogar', 'salida', 'salonrey', 'rayosx', 'castillorey', 'gruta', 'museosilla', 'treen', 'barco', 'callepueblo', 'almirantazgo', 'pubtreen', 'columpio', 'paseomar', 'trenesc', 'oktober', 'burgerh', 'rotterdam', 'poli19', 'bano19', 'codigo19'];
+const LONDRES = ['tubo', 'vestibulo', 'calleelm', 'despacho', 'escalera', 'viena', 'fiesta', 'estadio', 'torneo', 'sento', 'mates', 'vestuario', 'aula', 'prensa', 'comisaria', 'movil', 'jungla', 'selvaire', 'guerra', 'agencia', 'rio', 'hogar', 'salida', 'salonrey', 'rayosx', 'castillorey', 'gruta', 'museosilla', 'treen', 'barco', 'callepueblo', 'almirantazgo', 'pubtreen', 'columpio', 'paseomar', 'trenesc', 'oktober', 'burgerh', 'rotterdam', 'poli19', 'bano19', 'codigo19', 'tren20', 'azotea20', 'campo20', 'cielo20', 'anden20', 'juzgado20'];
 const CACHE = new Map<string, THREE.BufferGeometry[]>();
 const MATS = new Map<string, THREE.Material>();
 const IMAGENES = new Map<string, THREE.Texture>();

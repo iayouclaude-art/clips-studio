@@ -132,3 +132,270 @@ export function tren20(M: Mundo, v: number) {
   M.base = v ? { mundo: 0.84, figuras: 0.96 } : { mundo: 0.92, figuras: 1.0 };
   M.focos = [{ p: [0.9, 2.5, 0.1], r: 4.2, color: '#fff0d0', k: 0.42 }, { p: [0.8, 1.5, -1.0], r: 2.4, color: v ? '#a8b8e8' : '#bfe8ff', k: 0.45 }];
 }
+
+// ================================================================================================ la ciudad a lo lejos
+/** fachada con ventanas, unas encendidas y otras no (8 x 8 ventanas = 24 m) */
+const VENTANAS = (c: string, luz: string, k: number) => { const T = ctex(`ventanas20${c}${luz}`, 256, 256, (g) => {
+  g.fillStyle = c; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { g.fillStyle = hh(i * 8 + j, 9) < k ? luz : 'rgba(28,16,64,0.50)'; g.fillRect(i * 32 + 7, j * 32 + 8, 18, 17); }
+}); T.wrapS = T.wrapT = THREE.RepeatWrapping; T.anisotropy = 8; return T; };
+/** torres de pisos en una sola pieza: [x, z, ancho, fondo, alto] sobre y0 */
+function torres(R: THREE.Object3D, L: readonly (readonly number[])[], y0: number, c: string, luz: string, k: number) {
+  const P: number[] = [], U: number[] = [], N: number[] = [], I: number[] = [];
+  const cara = (a: P3, b: P3, c1: P3, d: P3, n: P3, u: number, v: number) => { const i = P.length / 3; P.push(...a, ...b, ...c1, ...d); U.push(0, 0, u, 0, u, v, 0, v); for (let q = 0; q < 4; q++) N.push(...n); I.push(i, i + 1, i + 2, i, i + 2, i + 3); };
+  for (const [x, z, w, d, h] of L) {
+    const a = x - w / 2, b = x + w / 2, n = z - d / 2, f = z + d / 2, y = y0 + h, v = Math.max(1, Math.round(h / 3)) / 8, u = Math.max(1, Math.round(w / 3)) / 8, u2 = Math.max(1, Math.round(d / 3)) / 8;
+    cara([a, y0, f], [b, y0, f], [b, y, f], [a, y, f], [0, 0, 1], u, v);
+    cara([b, y0, f], [b, y0, n], [b, y, n], [b, y, f], [1, 0, 0], u2, v);
+    cara([a, y0, n], [a, y0, f], [a, y, f], [a, y, n], [-1, 0, 0], u2, v);
+    cara([a, y, f], [b, y, f], [b, y, n], [a, y, n], [0, 1, 0], 0.01, 0.01);
+  }
+  const G = new THREE.BufferGeometry();
+  G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); G.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); G.setIndex(I);
+  const T = VENTANAS(c, luz, k);
+  R.add(mesh(G, lam(`torres20${c}`, () => ({ map: T, emissive: '#ffffff', emissiveMap: T, emissiveIntensity: 0.18 })), false));
+}
+/** Shanghái al fondo: las dos agujas talladas, muchas torres y el río */
+function shanghai(R: THREE.Object3D) {
+  const Y = -62;
+  for (const [x, z, k, y] of [[-78, -330, 34, 0.1], [96, -390, 40, -0.2], [-235, -430, 38, 0.3], [215, -350, 30, 0.4]] as const) ponerEscultura(R, 'torresz', x, Y, z, k, y, { luz: 0.55, propia: 0.16, brillo: '#ffd8c0', pulido: 20 });
+  ponerEscultura(R, 'perlaz', 34, Y, -300, 30, 0, { luz: 0.6, propia: 0.18, brillo: '#ffe0f0', pulido: 30 });
+  for (let s = 0; s < 3; s++) {
+    const L: number[][] = [];
+    for (let i = 0; i < 26; i++) { const x = -330 + 660 * ((i + 0.6 * hh(i, 30 + s)) / 26), z = -470 + s * 130 - 50 * hh(i, 33 + s); if (s === 2 && Math.abs(x) < 120 && hh(i, 40) < 0.7) continue; L.push([x, z, 14 + 16 * hh(i, 36 + s), 14 + 10 * hh(i, 39 + s), (s === 0 ? 70 : 36) + (s === 0 ? 90 : 46) * hh(i, 42 + s) ** 2]); }
+    torres(R, L, Y, ['#8a5a9c', '#a8607c', '#c8705c'][s], ['#ffd890', '#ffe0a0', '#ffe8b0'][s], [0.42, 0.5, 0.55][s]);
+  }
+  const rio = mesh(new THREE.PlaneGeometry(1400, 900).rotateX(-PI / 2), lam('rio20', () => ({ color: '#b0648c', emissive: '#ff9a70', emissiveIntensity: 0.16 })), false); rio.position.set(0, Y - 0.5, -420); R.add(rio);
+}
+
+// ================================================================================================ la azotea
+/** el palomar de la azotea, la mesa de los cartones y el montón del premio (tomas.ts) */
+export const PALOMAR20: P3 = [-1.75, 0, -1.6], MESITA20: P3 = [0.55, 0.78, 0.1], PREMIO20: P3 = [0, 0, -0.6];
+/** v = 0: día de la carrera, con la pancarta; 1: el premio; 2: la llegada, con la mesa de los cartones; 3: las cuentas, sin nada en medio */
+export function azotea20(M: Mundo, v: number) {
+  const R = M.root;
+  piso(R, 'acera', -7.5, 7.5, -4.4, 6.5, { luz: 0.5, tinte: '#ffcdb0' });
+  // murete con su remate, tuberías y la caja de la escalera
+  for (const [w, d, x, z] of [[15.2, 0.34, 0, -4.5], [0.34, 11.2, -7.5, 1.0], [0.34, 11.2, 7.5, 1.0]] as const) { caja(R, w, 0.86, d, lam('murete20', () => ({ color: '#e08a5c' })), x, 0, z); caja(R, w + 0.12, 0.10, d + 0.12, lam('remate20', () => ({ color: '#fff0dc' })), x, 0.86, z); }
+  caja(R, 2.8, 2.6, 2.4, lam('escalera20', () => ({ color: '#d8785a' })), 5.6, 0, -2.9); caja(R, 3.1, 0.14, 2.7, lam('remate20', () => ({ color: '#fff0dc' })), 5.6, 2.6, -2.9);
+  caja(R, 0.98, 2.02, 0.06, lam('puertaA20', () => ({ color: '#2a8a9c' })), 5.2, 0, -1.68); const po = mesh(new THREE.SphereGeometry(0.045, 16, 12), col('#ffd23c'), false); po.position.set(4.86, 1.02, -1.62); R.add(po);
+  shanghai(R);
+  ponerEscultura(R, 'palomarz', PALOMAR20[0], 0, PALOMAR20[2], 1, 0.10, RICO);
+  ponerEscultura(R, 'tanquez', 3.5, 0, -3.3, 0.9, 0.3, { luz: 0.55, brillo: '#ffd8b0', pulido: 14 });
+  // farolillos rojos y bombillas de lado a lado
+  const PZ = lam('poste20', () => ({ color: '#6a3a58' }));
+  for (const [x, z] of [[-6.6, -3.9], [6.6, -3.9], [-6.6, 3.6], [6.6, 3.6]] as const) cil(R, 0.05, 0.06, 3.9, PZ, x, 1.95, z, 14);
+  for (const [z, y, n] of [[-3.9, 3.72, 9], [3.6, 3.72, 7]] as const) {
+    const p = (u: number): P3 => [-6.6 + 13.2 * u, y - 0.72 * (1 - (2 * u - 1) ** 2), z];
+    for (let i = 0; i < 24; i++) barra(R, p(i / 24), p((i + 1) / 24), 0.012, PZ);
+    for (let i = 0; i < n; i++) { const q = p((i + 0.5) / n); ponerEscultura(R, 'farol', q[0], q[1] - 0.62, q[2], 0.42, 0.7 * i, { luz: 0.6, propia: 0.34, brillo: '#ffd0a0', pulido: 26 }); halo(R, q[0], q[1] - 0.36, q[2] + 0.1, '#ff7a50', 1.3, 0.42); }
+  }
+  // macetas a los pies del murete
+  for (const [x, z, k] of [[-5.6, -3.9, 1], [-4.7, -4.0, 0.8], [0.9, -4.0, 0.9], [1.8, -3.95, 1.1], [6.3, 0.6, 1.1], [6.4, 1.7, 0.9]] as const) {
+    cil(R, 0.22 * k, 0.15 * k, 0.32 * k, lam('maceta20', () => ({ color: '#c8502c' })), x, 0.16 * k, z, 20);
+    for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 0.10 + 0.10 * hh(i, 5), h = mesh(new THREE.SphereGeometry(0.13 * k, 12, 9), lam(`mata20${i % 3}`, () => ({ color: ['#2f9a48', '#48b83c', '#1f7a44'][i % 3] }))); h.position.set(x + r * k * Math.cos(a), (0.42 + 0.20 * hh(i, 6)) * k, z + r * k * Math.sin(a)); R.add(h); }
+  }
+  if (v === 0) {
+    ponerEscultura(R, 'pancz', 1.1, 0, -2.75, 1, -0.05, RICO);
+    for (const [x, z] of [[2.9, -1.0], [3.7, -0.6]] as const) cesta(R, x, z);
+  }
+  if (v === 1) {
+    // el premio: montaña de billetes con la copa encima, que cae de golpe con la palabra
+    const G = new THREE.Group(); G.position.set(...PREMIO20); R.add(G);
+    ponerEscultura(G, 'montonz', 0, 0, 0, 1.25, 0.3, { luz: 0.62, propia: 0.10, brillo: '#e8ffd0', pulido: 18 });
+    const C = ponerEscultura(G, 'copaz', 0, 1.36, 0, 1.0, 0, { luz: 0.7, propia: 0.16, brillo: '#fff4c0', pulido: 70 });
+    const h = halo(R, PREMIO20[0], 1.9, PREMIO20[2] - 0.3, '#ffe070', 5, 0);
+    M.anim.push((t) => { const f = t * 30 - GOLPE.premio, q = f < 0 ? 0 : 1 - Math.exp(-f * 0.42) * Math.cos(f * 0.62); G.visible = f >= -0.5; G.scale.setScalar(Math.max(0.001, q)); C.position.y = 1.36 + (f < 0 ? 0 : 0.5 * Math.exp(-f * 0.16) * Math.abs(Math.cos(f * 0.30))); C.rotation.y = 0.35 * Math.sin(t * 1.3); (h.material as THREE.SpriteMaterial).opacity = f < 0 ? 0 : 0.42 + 0.5 * Math.exp(-f * 0.2); });
+    M.focos.push({ p: [0, 2.2, 0.6], r: 4.2, color: '#ffe080', k: 0.5 });
+  }
+  if (v === 2) {
+    const [x, y, z] = MESITA20;
+    caja(R, 2.7, 0.07, 0.82, lam('tabla20', () => ({ color: '#c8864a' })), x, y - 0.07, z);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) caja(R, 0.08, y - 0.07, 0.08, lam('pata20', () => ({ color: '#8a4a2a' })), x + sx * 1.22, 0, z + sz * 0.30);
+    caja(R, 2.74, 0.24, 0.02, lam('faldon20', () => ({ color: '#e2342e' })), x, y - 0.27, z + 0.41);
+    ponerEscultura(R, 'pancz', 1.1, 0, -2.95, 1, -0.05, RICO);
+  }
+  if (v === 3) for (const [x, z] of [[-3.7, 0.4], [3.9, -0.3]] as const) cesta(R, x, z);
+  polvillo(M, 34, [0, 2, 0], [6, 2, 4], '#ffd8a0', 0.35);
+  M.base = { mundo: 0.92, figuras: 0.98 };
+  M.focos = [...M.focos, { p: [PALOMAR20[0], 2.2, PALOMAR20[2] + 1.9], r: 4.6, color: '#ffc080', k: 0.42 }, { p: [1.0, 3.0, -2.2], r: 5.2, color: '#ff9a70', k: 0.40 }, { p: [0.5, 1.8, 2.4], r: 5, color: '#ffc8b0', k: 0.30 }];
+}
+/** cesta de mimbre de llevar palomas, con dos asomadas */
+function cesta(R: THREE.Object3D, x: number, z: number) {
+  const T = ctex('mimbre20', 256, 128, (g) => { g.fillStyle = '#c88a3c'; g.fillRect(0, 0, 256, 128); for (let j = 0; j < 8; j++) for (let i = 0; i < 16; i++) { g.fillStyle = (i + j) % 2 ? '#e8b060' : '#a86a28'; g.beginPath(); g.ellipse(i * 16 + 8, j * 16 + 8, 8.6, 5.4, 0, 0, 7); g.fill(); } });
+  T.wrapS = T.wrapT = THREE.RepeatWrapping;
+  caja(R, 0.92, 0.42, 0.52, lam('cesta20', () => ({ map: T })), x, 0, z); caja(R, 0.98, 0.06, 0.58, lam('cestaB20', () => ({ color: '#8a5420' })), x, 0.42, z);
+  for (const s of [-1, 1]) barra(R, [x + s * 0.3, 0.46, z], [x + s * 0.16, 0.66, z], 0.022, lam('cestaB20', () => ({ color: '#8a5420' })));
+  barra(R, [x - 0.16, 0.66, z], [x + 0.16, 0.66, z], 0.022, lam('cestaB20', () => ({ color: '#8a5420' })));
+}
+
+// ================================================================================================ el campo de la suelta
+/** el camión, el arbusto y la mesa de la cena (tomas.ts) */
+export const CAMION20: P3 = [0, 0, -2.6], ARBUSTO20: P3 = [6.3, 0, -1.9], CENA20: P3 = [6.1, 0.46, 0.35];
+/** v = 0: el camión de las jaulas y el arbusto sospechoso; v = 1: la cena delante del arbusto */
+export function campo20(M: Mundo, v: number) {
+  const R = M.root;
+  piso(R, 'cespedr', -60, 60, -46, 24, { luz: 0.5 });
+  lamina(R, 'sendero', [-60, 60], [0, 2.4], 1, 1, (u, w) => [u, 0.012, 2.1 - w], { luz: 0.5 });
+  // colinas de bancales, árboles y postes
+  for (const [x, z, r, k, c] of [[-46, -72, 46, 0.30, '#7cc848'], [30, -82, 60, 0.26, '#68b83e'], [96, -70, 44, 0.34, '#86d050'], [-110, -80, 56, 0.32, '#5aa838']] as const) { const m = mesh(new THREE.SphereGeometry(r, 48, 20, 0, 2 * PI, 0, PI / 2), lam('colina20' + c, () => ({ color: c })), false); m.scale.y = k; m.position.set(x, -0.6, z); R.add(m); }
+  for (let i = 0; i < 26; i++) { const x = -48 + 96 * hh(i, 51), z = -20 - 20 * hh(i, 52), k = 2.2 + 1.6 * hh(i, 53); cil(R, 0.16 * k * 0.5, 0.22 * k * 0.5, k, lam('tronco20', () => ({ color: '#8a5228' })), x, k / 2, z, 10); for (const [a, b, c1, r] of [[0, 1.25, 0, 0.62], [-0.45, 0.98, 0.1, 0.46], [0.46, 1.02, 0.05, 0.48]]) { const h = mesh(new THREE.SphereGeometry(r * k, 18, 13), lam(`copa20${i % 3}`, () => ({ color: ['#3cae3c', '#2c9440', '#5cc83c'][i % 3] }))); h.position.set(x + a * k, b * k, z + c1 * k); R.add(h); } }
+  ponerEscultura(R, 'arbustoz', ARBUSTO20[0], 0, ARBUSTO20[2], 1, -0.06, { luz: 0.58, brillo: '#e8ffc0', pulido: 12 });
+  if (v === 0) {
+    const [x, , z] = CAMION20;
+    ponerEscultura(R, 'camionz', x, 0, z, 1, 0, LACA);
+    // la pared de rejas gira hacia arriba con «open!»
+    const G = new THREE.Group(); G.position.set(x - 0.86, 3.02, z + 1.14); R.add(G);
+    ponerEscultura(G, 'rejaz', 0, 0, 0, 1, 0, ACE);
+    M.anim.push((t) => { const f = t * 30 - GOLPE.abre, q = f < 0 ? 0 : Math.min(1, f / 5); G.rotation.x = -1.95 * suave(q) * (1 + (f > 5 ? 0.06 * Math.exp(-(f - 5) * 0.2) * Math.sin((f - 5) * 0.9) : 0)); });
+    // el cartel de la distancia
+    for (const s of [-1, 1]) cil(R, 0.05, 0.05, 2.3, lam('posteC20', () => ({ color: '#e8e0d0' })), -4.6 + s * 0.8, 1.15, -0.9, 14);
+    letrero(R, 'SHANGHAI', -4.6, 1.95, -0.84, 2.3, 0.50, { fondo: '#1a8a4a', tinta: '#ffffff', borde: '#ffffff' });
+    letrero(R, '400+ MILES', -4.6, 1.42, -0.84, 2.3, 0.50, { fondo: '#1a8a4a', tinta: '#ffe04a', borde: '#ffffff' });
+    // las de dentro de las jaulas y la estampida hacia la cámara
+    bandada(M, R, 58, (i, f): Ave | null => {
+      const c = i % 5, r = Math.floor(i / 5) % 3, x0 = x - 1.72 - 0.86 + 0.86 * c, y0 = 1.12 + 0.70 * r, z0 = z + 0.55;
+      const s = f - GOLPE.abre - 2 - 13 * hh(i, 61);
+      if (s < 0) return i < 15 ? { p: [x0, y0 + 0.02 * Math.sin(f * 0.4 + i * 2), z0], k: 0.92, dir: i % 2 ? 1 : -1, bate: 0.6 + hh(i, 60) } : null;
+      const u = s / 30, a = 5.4 + 3.6 * hh(i, 62);
+      return { p: [x0 + (hh(i, 63) - 0.42) * 5.2 * u * (1 + u), y0 + (0.5 + 3.4 * hh(i, 64)) * u * (0.7 + u), z0 + a * u * (1 + 1.1 * u)], k: 1, dir: hh(i, 63) > 0.42 ? 1 : -1, giro: (hh(i, 65) - 0.4) * 0.5, bate: 6 + 2 * hh(i, 66) };
+    });
+  } else {
+    // mesa bajita con mantel de cuadros, platos de maíz y una vela en un botijo
+    const [x, y, z] = CENA20;
+    const T = ctex('mantel20', 256, 256, (g) => { g.fillStyle = '#fff6ec'; g.fillRect(0, 0, 256, 256); g.fillStyle = 'rgba(226,52,60,0.62)'; for (let i = 0; i < 4; i++) { g.fillRect(i * 64, 0, 32, 256); g.fillRect(0, i * 64, 256, 32); } });
+    T.wrapS = T.wrapT = THREE.RepeatWrapping; const T2 = T.clone(); T2.needsUpdate = true; T2.repeat.set(5, 1.6);
+    caja(R, 2.9, 0.06, 0.95, lam('manteltop20', () => ({ map: T2 })), x, y - 0.06, z); caja(R, 2.94, 0.20, 0.99, lam('mantelf20', () => ({ map: T2 })), x, y - 0.25, z);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) caja(R, 0.08, y - 0.2, 0.08, lam('pata20', () => ({ color: '#8a4a2a' })), x + sx * 1.3, 0, z + sz * 0.36);
+    for (let i = 0; i < 4; i++) {
+      const px = x - 1.02 + 0.68 * i; cil(R, 0.19, 0.15, 0.03, lam('plato20', () => ({ color: '#eaf4ff' })), px + 0.10, y + 0.015, z + 0.22, 28);
+      for (let j = 0; j < 22; j++) { const a = j * 2.4, r = 0.022 * Math.sqrt(j), g = mesh(new THREE.SphereGeometry(0.021, 8, 6), col(j % 3 ? '#ffc21e' : '#ffdc50'), false); g.scale.set(1, 0.8, 1.25); g.position.set(px + 0.10 + r * Math.cos(a), y + 0.045 + 0.018 * Math.max(0, 3 - Math.sqrt(j)), z + 0.22 + r * Math.sin(a)); R.add(g); }
+    }
+    ponerEscultura(R, 'camionz', -7.2, 0, -7.5, 1, 0.5, LACA);
+  }
+  polvillo(M, 30, [v ? 6 : 0, 1.6, 0], [6, 1.6, 3], '#fff4c0', 0.3);
+  M.base = { mundo: 0.96, figuras: 1.0 };
+  M.focos = v ? [{ p: [CENA20[0], 1.4, 1.2], r: 3.6, color: '#fff0c0', k: 0.3 }] : [{ p: [ARBUSTO20[0], 1.6, 0.6], r: 3.4, color: '#fff0a0', k: 0.28 }];
+}
+
+// ================================================================================================ el cielo de la bandada
+/** nubes de bulto: racimos de bolas con la panza plana */
+function nube(R: THREE.Object3D, x: number, y: number, z: number, s: number, i: number, c: string, sombra: string) {
+  const G = new THREE.Group(); G.position.set(x, y, z);
+  for (let j = 0; j < 9; j++) {
+    const u = j / 8 - 0.5, r = s * (0.62 - 0.55 * Math.abs(u)) * (0.8 + 0.4 * hh(i, 70 + j)), m = mesh(new THREE.SphereGeometry(r, 26, 18), lam(`nube20${c}`, () => ({ color: c, emissive: sombra, emissiveIntensity: 0.55 })), false);
+    m.position.set(u * s * 3.0, r * 0.55 + s * 0.12 * hh(i, 80 + j), s * 0.5 * (hh(i, 90 + j) - 0.5)); m.scale.y = 0.82; m.layers.set(NOINK); G.add(m);
+  }
+  R.add(G);
+  return G;
+}
+/** las cuatro de la bandada que dan media vuelta: dónde están en el cuadro f (tomas.ts no las dibuja; van con la bandada) */
+export function cielo20(M: Mundo, v: number) {
+  const R = M.root, gris = v === 1;
+  // el campo, muy abajo
+  const sue = mesh(new THREE.PlaneGeometry(1600, 900).rotateX(-PI / 2), lam(`campoAlto20${gris}`, () => ({ map: (() => { const T = ctex(`parcelas20${gris}`, 1024, 1024, (g) => {
+    for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) { g.fillStyle = (gris ? ['#3c5c48', '#4c6a4c', '#5c7850', '#34523f'] : ['#5cb83c', '#8ed84c', '#e2cc4c', '#3f9c3a'])[Math.floor(4 * hh(i * 12 + j, 6))]; g.fillRect(i * 85.4, j * 85.4, 86, 86); g.fillStyle = 'rgba(0,0,0,0.10)'; for (let q = 0; q < 6; q++) if (hh(i * 12 + j, 7) < 0.6) g.fillRect(i * 85.4, j * 85.4 + q * 14, 86, 5); }
+    g.strokeStyle = gris ? '#2a4034' : '#2f7a34'; g.lineWidth = 5; for (let i = 0; i <= 12; i++) { g.beginPath(); g.moveTo(i * 85.4, 0); g.lineTo(i * 85.4, 1024); g.stroke(); g.beginPath(); g.moveTo(0, i * 85.4); g.lineTo(1024, i * 85.4); g.stroke(); }
+  }); T.wrapS = T.wrapT = THREE.RepeatWrapping; T.repeat.set(4, 2.2); T.anisotropy = 12; return T; })() })), false);
+  sue.position.set(0, -58, -260); R.add(sue);
+  const N = [[-9, -3.4, -16, 3.4], [8, 4.6, -22, 4.4], [15, -5.5, -26, 5.0], [-18, 6.2, -34, 6.0], [3, -9, -30, 5.6], [27, 9, -46, 8], [-32, -10, -48, 9], [-4, 13, -52, 8]] as const;
+  const nubes = N.map(([x, y, z, s], i) => ({ g: nube(R, x, y, z, s, i, gris ? '#8b93a8' : '#ffffff', gris ? '#3c4258' : '#a8d0f4'), x, z }));
+  M.anim.push((t) => nubes.forEach(({ g, x, z }) => (g.position.x = x - (gris ? 9 : 5) * (t - E.s09b / 30) * (16 / -z))));
+  if (!gris) {
+    // todas hacia la derecha; en «except» cuatro frenan, se miran y dan media vuelta hacia la cámara
+    const Q = GOLPE.vuelta;
+    bandada(M, R, 64, (i, f): Ave | null => {
+      const s = (f - E.s09b) / 30, fila = i % 8, col1 = Math.floor(i / 8);
+      if (i < 4) { // las tramposas
+        const x0 = 0.5 + 1.15 * (i - 1.5), y0 = 0.35 * Math.sin(i * 2.2) - 0.1, u = Math.max(0, (f - Q) / 30), w = suave(uno(u / 0.5));
+        const p: P3 = [x0 * (1 - 0.3 * w) - 7.5 * Math.max(0, u - 0.35) ** 1.4, y0 - 0.2 * w - 1.6 * Math.max(0, u - 0.35) ** 1.6, 0.25 * i + 1.4 * w];
+        return { p, k: 1.05 + 0.25 * w, dir: u > 0.12 + 0.05 * i ? -1 : 1, giro: 0.14 * Math.sin(f * 0.2 + i) - 0.16 * w, bate: 5.4 + 0.5 * hh(i, 1) };
+      }
+      const x = -5.6 + 1.62 * col1 + 0.8 * hh(i, 2) + 2.4 * s + 3.2 * Math.max(0, (f - Q) / 30) ** 1.6, y = -2.7 + 0.82 * fila + 0.5 * hh(i, 3), z = -3.4 - 6.5 * hh(i, 4);
+      return { p: [x, y + 0.10 * Math.sin(f * 0.16 + i), z], k: 1, dir: 1, giro: 0.10 * Math.sin(f * 0.13 + i * 1.7) + 0.06, bate: 5 + 1.6 * hh(i, 5) };
+    });
+  } else {
+    // contra el viento: suben y bajan sin avanzar, y alguna sale despedida hacia atrás
+    bandada(M, R, 34, (i, f): Ave | null => {
+      const s = (f - E.s11) / 30, x = -3.4 + 1.25 * (i % 6) + 0.8 * hh(i, 2) + 0.35 * Math.sin(f * 0.11 + i * 2), y = -2.5 + 0.92 * Math.floor(i / 6) + 0.5 * hh(i, 3) + 0.28 * Math.sin(f * 0.19 + i), z = -0.6 - 5 * hh(i, 4);
+      const fuera = i % 5 === 2 ? Math.max(0, s - 0.25 - 0.9 * hh(i, 8)) : 0;
+      return { p: [x - 11 * fuera ** 1.3, y + 2.2 * fuera, z], k: 1.12, dir: 1, giro: 0.32 + 0.22 * Math.sin(f * 0.23 + i * 1.3) + 5.5 * fuera, bate: 8.5 + 2 * hh(i, 5) };
+    }, { expr: 'scared', tinte: '#d4d8e8' });
+    // lluvia de lado: rayas que cruzan la pantalla
+    const n = 260, G = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.5, 0.018), new THREE.MeshBasicMaterial({ color: '#d8e6ff', transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }), n), q = new THREE.Matrix4(), e = new THREE.Euler();
+    G.frustumCulled = false; G.layers.set(NOINK); R.add(G);
+    M.anim.push((t) => { for (let i = 0; i < n; i++) { const z = 3.2 - 12 * hh(i, 13), an = 9 + (3.2 - z) * 1.2, u = (hh(i, 11) + t * (26 + 10 * hh(i, 12)) / an) % 1; G.setMatrixAt(i, q.makeRotationFromEuler(e.set(0, 0, 0.42)).setPosition(an * (0.5 - u), -5 + 10 * hh(i, 14) - 0.45 * an * (u - 0.5), z)); } G.instanceMatrix.needsUpdate = true; });
+    // el relámpago: el cielo entero se enciende dos cuadros
+    const h = halo(R, -4, 6, -24, '#e8f0ff', 60, 0);
+    M.anim.push((t) => { const f = t * 30 - GOLPE.rayo; const k = f < 0 || f > 9 ? 0 : f < 2 ? 0.95 : f < 3.5 ? 0.2 : f < 5 ? 0.7 : 0.7 * (1 - (f - 5) / 4); (h.material as THREE.SpriteMaterial).opacity = k; M.base.mundo = 0.72 + 0.55 * k; });
+  }
+  M.base = gris ? { mundo: 0.72, figuras: 0.92 } : { mundo: 1.0, figuras: 1.0 };
+}
+
+// ================================================================================================ el andén
+/** dónde está el morro del tren y la puerta (tomas.ts) */
+export const TREN20 = { x: -3.6, y: -0.62, z: -2.05 } as const;
+/** v = 0: el tren va a salir; v = 1: el que nunca llega, con telarañas y el caracol que lo adelanta */
+export function anden20(M: Mundo, v: number) {
+  const R = M.root, zB = 0.0;
+  // andén con su raya amarilla de botones, el foso de la vía y la pared del fondo
+  piso(R, 'marmolr', -26, 26, zB - 0.35, 9, { luz: 0.52, tinte: v ? '#d8c8f0' : '#fff4e8' });
+  caja(R, 52, 0.02, 0.34, lam('raya20', () => ({ color: '#ffd21e' })), 0, 0.0, zB + 0.16);
+  const bo = new THREE.InstancedMesh(new THREE.SphereGeometry(0.03, 8, 5), lam('raya20', () => ({ color: '#ffd21e' })), 520), q = new THREE.Matrix4(); for (let i = 0; i < 520; i++) bo.setMatrixAt(i, q.makeScale(1, 0.5, 1).setPosition(-26 + 0.2 * Math.floor(i / 2), 0.02, zB + (i % 2 ? 0.08 : 0.24))); R.add(bo);
+  caja(R, 52, 1.1, 0.3, lam('canto20', () => ({ color: '#8a90a8' })), 0, -1.1, zB - 0.5);
+  const vi = mesh(new THREE.PlaneGeometry(52, 4.6).rotateX(-PI / 2), lam('balasto20', () => ({ color: '#7c7488' })), false); vi.position.set(0, -1.08, zB - 2.8); R.add(vi);
+  for (const z of [-1.35, -2.75]) caja(R, 52, 0.14, 0.08, lam('carril20', () => ({ color: '#d8dce8' })), 0, -1.02, zB + z);
+  for (let i = 0; i < 70; i++) caja(R, 0.26, 0.06, 2.4, lam('traviesa20', () => ({ color: '#a8a2b0' })), -26 + 0.75 * i, -1.08, zB - 2.05);
+  pared(R, 'andenc', [-26, zB - 5.1], [26, zB - 5.1], 4.4, { luz: 0.55, tinte: v ? '#c0a8e8' : '#ffffff' }, 0, 0);
+  for (let i = -4; i <= 4; i++) { cil(R, 0.14, 0.16, 4.4, lam('columna20', () => ({ color: v ? '#8a7ac0' : '#f4f6fc' })), i * 5.2, 2.2, zB + 2.6, 24); for (const s of [-1, 1]) barra(R, [i * 5.2, 3.6, zB + 2.6], [i * 5.2 + s * 1.3, 4.36, zB + 2.6], 0.05, lam('columna20', () => ({ color: v ? '#8a7ac0' : '#f4f6fc' }))); }
+  caja(R, 52, 0.22, 6.4, lam('marquesina20', () => ({ color: v ? '#4a3a78' : '#dfe8f6' })), 0, 4.4, zB + 2.6);
+  for (let i = -5; i <= 5; i++) { const l = mesh(new THREE.BoxGeometry(2.6, 0.06, 0.2), glow(v ? '#ffd8a0' : '#ffffff'), false); l.position.set(i * 4.2, 4.36, zB + 1.5); R.add(l); if (!v || i % 3 === 0) halo(R, i * 4.2, 4.2, zB + 1.55, v ? '#ffb870' : '#ffffff', 3, 0.25); }
+  if (v === 0) {
+    // el tren, con el morro a la derecha: tiembla un poco y arranca cuando se cierran las puertas
+    const G = new THREE.Group(); G.position.set(TREN20.x, TREN20.y, zB + TREN20.z); R.add(G);
+    ponerEscultura(G, 'trenbala', 4.95, 0, 0, 1, 0, { luz: 0.6, brillo: '#ffffff', pulido: 60 });
+    for (let i = 1; i <= 4; i++) ponerEscultura(G, 'vagonz', -5.0 * i, 0, 0, 1, 0, { luz: 0.6, brillo: '#ffffff', pulido: 60 });
+    for (const [x, s] of [[9.72, 1], [9.72, -1]] as const) halo(G, x, 0.98, s * 0.8 + 0.1, '#fff4c8', 1.5, 0.8);
+    M.anim.push((t) => { const f = t * 30, u = Math.max(0, (f - GOLPE.cierra - 10) / 30); G.position.x = TREN20.x + 9 * u * u + 0.012 * Math.sin(f * 1.7); G.position.y = TREN20.y + 0.008 * Math.sin(f * 2.3); });
+    ponerEscultura(R, 'panelz', 5.4, 1.35, zB + 2.4, 0.7, -0.5, { luz: 0.6, propia: 0.2 });
+  } else {
+    ponerEscultura(R, 'panelz', 0.2, 1.30, zB - 0.12, 1.05, 0, { luz: 0.62, propia: 0.24, brillo: '#ffe0b0', pulido: 20 });
+    for (const x of [-1.35, 1.75]) cil(R, 0.05, 0.05, 1.5, lam('columna20', () => ({ color: '#8a7ac0' })), x, 0.65, zB - 0.12, 14);
+    halo(R, 0.2, 2.5, zB + 0.3, '#ffb060', 4.6, 0.34);
+    // el caracol con su dorsal cruza por delante, mucho más deprisa que el tren
+    const C = new THREE.Group(); R.add(C);
+    ponerEscultura(C, 'caracolz', 0, 0, 0, 0.72, 0, { luz: 0.62, brillo: '#ffffff', pulido: 40 });
+    M.anim.push((t) => { const u = (t * 30 - GOLPE.caracol) / 30; C.position.set(-2.0 + 1.05 * u, 0.01, zB + 2.35); C.scale.set(1 + 0.07 * Math.sin(u * 9), 1 - 0.05 * Math.sin(u * 9), 1); });
+  }
+  polvillo(M, 30, [0, 2, 1], [7, 1.8, 2.4], v ? '#ffd0a0' : '#ffffff', 0.25);
+  M.base = v ? { mundo: 0.74, figuras: 0.95 } : { mundo: 0.95, figuras: 1.0 };
+  M.focos = v ? [{ p: [0.2, 2.6, 1.0], r: 4.6, color: '#ffc080', k: 0.6 }, { p: [0, 1.0, 2.6], r: 3.6, color: '#ffd0a8', k: 0.45 }] : [{ p: [1, 2.6, 1.6], r: 6, color: '#fff4e0', k: 0.3 }];
+}
+
+// ================================================================================================ el juzgado
+/** el mazo del juez: gira desde el puño (tomas.ts pone la mano) */
+export const MAZO20: P3 = [0.92, 2.06, -1.35];
+export function juzgado20(M: Mundo) {
+  const R = M.root, X = 4.4, Z = -3.4, H = 4.62;
+  piso(R, 'tarima', -X, X, Z, 5.5, { luz: 0.55, tinte: '#ffc89a' });
+  pared(R, 'librero', [-X, Z], [X, Z], 3.0, { luz: 0.5, tinte: '#ffd8b8' });
+  const alta = (a: [number, number], b: [number, number]) => { const w = Math.hypot(b[0] - a[0], b[1] - a[1]), m = mesh(new THREE.PlaneGeometry(w, H - 3), lam('altaJ20', () => ({ color: '#7a2f46', side: THREE.DoubleSide })), false); m.position.set((a[0] + b[0]) / 2, 3 + (H - 3) / 2, (a[1] + b[1]) / 2); m.rotation.y = Math.atan2(-(b[1] - a[1]), b[0] - a[0]); R.add(m); };
+  alta([-X, Z], [X, Z]);
+  for (const s of [-1, 1]) { const a: [number, number] = s < 0 ? [-X, 5.5] : [X, Z], b: [number, number] = s < 0 ? [-X, Z] : [X, 5.5]; pared(R, 'muroliso', a, b, 3.0, { luz: 0.5, tinte: '#c86a78' }); alta(a, b); }
+  caja(R, 2 * X, 0.12, 8.9, lam('techoJ20', () => ({ color: '#4a2434' })), 0, H, 1.05);
+  for (const y of [3.0, H - 0.12]) caja(R, 2 * X, 0.16, 0.14, lam('molduraJ20', () => ({ color: '#ffc85a' })), 0, y - 0.04, Z + 0.06);
+  // cortinas granates con cordón a los lados del estrado
+  for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { const c = mesh(new THREE.CylinderGeometry(0.13, 0.17, 4.3, 16), lam('cortinaJ20', () => ({ color: '#c02440' }))); c.position.set(s * (2.55 + 0.24 * i), 2.15, Z + 0.24 + 0.05 * (i % 2)); R.add(c); }
+  ponerEscultura(R, 'estradoz', 0, 0, -1.55, 1, 0, { luz: 0.6, propia: 0.06, brillo: '#ffe0b0', pulido: 34 });
+  // el mazo, que golpea con «fraud!»
+  const G = new THREE.Group(); G.position.set(...MAZO20); R.add(G);
+  const I = new THREE.Group(); I.position.x = 0; G.add(I);
+  ponerEscultura(I, 'mazoz', 0, 0, 0, 1.0, 0, { luz: 0.62, brillo: '#ffe8c0', pulido: 50 });
+  M.anim.push((t) => { const f = t * 30 - GOLPE.mazo; const a = f < -14 ? 0 : f < -4 ? 0.95 * suave((f + 14) / 10) : f < 0 ? 0.95 * (1 - ((f + 4) / 4) ** 2) : 0.16 * Math.exp(-f * 0.2) * Math.abs(Math.sin(f * 0.55)); G.position.y = MAZO20[1] - 0.36 + 0.75 * a; I.rotation.z = 0.5 * a; });
+  // lámparas de bola y focos cálidos
+  for (const s of [-1, 1]) { cil(R, 0.02, 0.02, 1.0, lam('molduraJ20', () => ({ color: '#ffc85a' })), s * 2.3, H - 0.5, 0.4, 10); const b = mesh(new THREE.SphereGeometry(0.26, 28, 20), glow('#fff0c8'), false); b.position.set(s * 2.3, H - 1.2, 0.4); R.add(b); halo(R, s * 2.3, H - 1.2, 0.5, '#ffd890', 2.6, 0.5); }
+  cono(R, [0, H - 0.1, 1.4], [0, 1.6, -1.4], 0.25, 2.0, '#ffe0a0', 0.10);
+  polvillo(M, 26, [0, 2, 0], [3.4, 1.6, 2.4], '#ffe0b0', 0.3);
+  M.base = { mundo: 0.72, figuras: 0.96 };
+  M.focos = [{ p: [0, 2.4, 0.2], r: 4.4, color: '#ffd8a0', k: 0.62 }, { p: [0, 1.0, 2.6], r: 3.8, color: '#ffcaa0', k: 0.4 }];
+}
