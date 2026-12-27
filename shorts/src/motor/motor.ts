@@ -45,6 +45,7 @@ import { Choques } from './choques';
 export { ESTATURA } from './reparto';
 import { ESTATURA } from './reparto';
 import { cerdoLado, perroLado, poseCerdo, posePerro, poseToro, toroLado } from './animales';
+import { palomaLado, posePaloma } from './paloma';
 import { caraEn, dibujarSumo } from './sumo';
 import { OBJETOS_SELVA, SEPARA, dibujaPareja } from './skill/selva';
 import { OBJETOS_CORTE, pelucaVolando } from './skill/corte';
@@ -655,6 +656,22 @@ export class Motor {
         puestos.push({ key: `T|${sig}|${JSON.stringify(pt)}|${light}`, draw: (pen) => toroLado(pen, colores, pt, light), x, y: yt, z, mirror: dirT < 0, roll: 0, size: tier(dc / k), escala: k });
         donde.set(a.personaje, { x, z, y: yt, alto: 1.05 * k });
         if (dc < 60) blob(st, sun, x, suelo, z, 1.15, 1);
+        continue;
+      }
+      // paloma mensajera (paloma.ts): anda, vuela, picotea o viaja en un cartón de leche
+      if (ficha.p.rasgos?.especie === 'paloma') {
+        const kp = 0.42 * (a.escala ?? 1);
+        const dc = cam.position.distanceTo(new THREE.Vector3(x, suelo + 0.6 * kp, z));
+        let acP = a.accion, exP = a.expr, dirP: number = a.mira || 1, desdeP = t.a;
+        for (const c of a.cambios ?? []) if (c.f <= f) { if (c.accion) { acP = c.accion; desdeP = c.f; } if (c.expr) exP = c.expr; if (c.mira) dirP = c.mira; }
+        if (mueve) dirP = lat >= 0 ? 1 : -1;
+        const pp = posePaloma(acP, exP, f - desdeP, fps, semilla, dc < 25 ? parpadeo(f, semilla * 13 + ficha.n * 7) : 0);
+        const ad = o.paloma ?? {};
+        const colores = { pluma: o.animal?.fur ?? '#8fa2cc', cuello: ['#2fb59a', '#8a5ad0'] as [string, string], anilla: ficha.p.rasgos?.chaqueta ?? '#ff3d3d' };
+        const yp = pp.lift * kp + suelo;
+        puestos.push({ key: `PL|${sig}|${JSON.stringify(pp)}|${light}`, draw: (pen) => palomaLado(pen, colores, pp, ad, light), x, y: yp, z, mirror: dirP < 0, roll: 0, size: tier(dc / kp), escala: kp });
+        donde.set(a.personaje, { x, z, y: yp, alto: 1.45 * kp });
+        if (pp.modo !== 'vuela' && dc < 60) blob(st, sun, x, suelo, z, 0.55 * kp, 1);
         continue;
       }
       // perro a cuatro patas (animales.ts): los animales se dibujan como animales, no con cuerpo de persona

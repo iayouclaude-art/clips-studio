@@ -7,6 +7,7 @@ import { OBJETOS_SELVA, frenteSelva, objetoSelva, prismaticos, selvaCara, selvaC
 import { OBJETOS_CORTE, corteCara, corteCorbata, corteDetras, corteEncima, corteFalda, corteHombros, cortePiernas, corteTorso, frenteCorte, objetoCorte, type Corte, type ObjetoCorte } from "./corte";
 import { OBJETOS_FERIA, feriaBarbaLado, feriaCara, feriaDetras, feriaFalda, feriaHombros, feriaSombrero, feriaTorso, frenteFeria, objetoFeria, type Feria, type ObjetoFeria } from "./feria";
 import { OBJETOS_ATRACO, atracoAntifaz, atracoCara, atracoSombrero, atracoTorso, frenteAtraco, objetoAtraco, type Atraco, type ObjetoAtraco } from "./atraco";
+import type { AdornosPaloma } from '../paloma';
 export const INK = "#241726";
 export const SKIN = "#ffe2c2";
 const WHITE = "#ffffff";
@@ -54,6 +55,8 @@ export type Outfit = {
   feria?: Feria;
   /** vídeo del billete chivato (27-12-2026): antifaz, gorro de lana, rayas, uniforme de hamburguesería, policía, brillo con luz morada (atraco.ts) */
   atraco?: Atraco;
+  /** [generador] adornos de la paloma mensajera (paloma.ts): gafas, bufanda, medalla… */
+  paloma?: AdornosPaloma;
 };
 // [generador] tipos de las extensiones
 export type HairStyle = "short" | "long" | "ponytail" | "curly" | "spiky" | "mohawk" | "bun" | "cresta";

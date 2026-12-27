@@ -7,7 +7,7 @@ import type { Feria } from './skill/feria';
 import type { Atraco } from './skill/atraco';
 import type { Personaje } from './tipos';
 
-export type Especie = 'humano' | 'gato' | 'perro' | 'conejo' | 'oso' | 'raton' | 'zorro' | 'leon' | 'cerdo' | 'mono' | 'dinosaurio' | 'pajaro' | 'cochino' | 'toro';
+export type Especie = 'humano' | 'gato' | 'perro' | 'conejo' | 'oso' | 'raton' | 'zorro' | 'leon' | 'cerdo' | 'mono' | 'dinosaurio' | 'pajaro' | 'cochino' | 'toro' | 'paloma';
 export type Edad = 'nino' | 'adulto' | 'mayor';
 export type Pelo = 'ninguno' | 'corto' | 'largo' | 'coleta' | 'rizado' | 'pincho' | 'mohicano' | 'mono' | 'cresta';
 export type Sombrero =
@@ -174,6 +174,7 @@ const ANIMAL: Record<Exclude<Especie, 'humano'>, AnimalKind> = {
   pajaro: 'bird',
   cochino: 'pig',
   toro: 'pig',
+  paloma: 'bird',
 };
 
 const mix = (a: string, b: string, t: number) => {
