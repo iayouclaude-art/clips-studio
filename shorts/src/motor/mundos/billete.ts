@@ -264,7 +264,7 @@ export function burgerh(M: Mundo, v: number) {
     R.add(g);
     return { s, g };
   });
-  const golpea = (f: number, a: number) => { const q = (f - a) / 7; return q <= 0 ? 0 : 1.62 * (q < 1 ? q * q * (3 - 2 * q) : 1 + 0.10 * Math.exp(-(q - 1) * 0.9) * Math.sin((q - 1) * 5)); };
+  const golpea = (f: number, a: number) => { const q = (f - a) / 4.5; return q <= 0 ? 0 : 1.62 * (q < 1 ? q * q * (3 - 2 * q) : 1 + 0.10 * Math.exp(-(q - 1) * 0.9) * Math.sin((q - 1) * 5)); };
   M.anim.push((t) => {
     const f = t * 30;
     let a = 0;
@@ -333,6 +333,7 @@ export function burgerh(M: Mundo, v: number) {
       return { abre: 0.02 + son };
     }
     if (f >= E.s16b) return { abre: suave((f - GOLPE.cambio - 15) / 6), mira: [0, 0.55], mala: suave((f - GOLPE.cambio - 21) / 6) };
+    if (f >= E.s12b && f < E.s12c) return { abre: 0.8 + 0.2 * suave((f - GOLPE.bum) / 3), mira: [0, 0.4 - 1.3 * suave((f - E.s12b) / 4)], mala: 0.2 * (1 - suave((f - GOLPE.bum) / 3)) }; // mira a los policías que entran por debajo
     if (f >= GOLPE.despiste + 6 && f < E.s14) return { abre: 0.8, mira: [0, 0.4], mala: 0.2 };
     return { abre: 0.02 + son };
   });

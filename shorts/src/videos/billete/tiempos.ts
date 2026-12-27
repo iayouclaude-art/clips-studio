@@ -39,6 +39,7 @@ export const E = {
   s11: di('there') - 3,
   s12: di('theyd') - 3,
   s12b: di('and', 6) - 2,
+  s12c: Math.min(Math.max(di('boom') + 24, di('police') + 8), di('again') - 26),
   s13: di('again') - 2,
   s13b: di('and', 7) - 2,
   s14: di('so', 1) - 3,

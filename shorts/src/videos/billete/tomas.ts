@@ -57,7 +57,7 @@ export const TOMAS: Toma[] = [
   ], { dof: { cInf: 6, nitido: [[0.5, 1.95, 0.52]] }, beat: 'gancho' }),
   // ------------------------------------------------------------------ S03–S06 · el atraco perfecto
   toma('S03', E.s03, E.s04, 'rotterdam', 0, 'Say you rob this burger place in Rotterdam.', [
-    act('ladron', -0.75, -2.35, 'puntillas', 'evil', 1, { hastaX: 0.95, hastaZ: -2.25, cambios: [{ f: di('burger'), expr: 'grin' }] }),
+    act('ladron', -0.75, -2.35, 'puntillas', 'evil', 1, { hastaX: 0.80, hastaZ: -2.25, cambios: [{ f: di('burger'), expr: 'grin' }] }),
   ], [
     c(E.s03, [-0.35, 1.5, 1.9], [0.10, 4.75, -4], 54),
     c(di('burger') - 2, [0.15, 1.30, 0.9], [0.25, 2.45, -4], 56, L),
@@ -174,17 +174,27 @@ export const TOMAS: Toma[] = [
     c(E.s12, [0.80, 1.72, 1.74], [0.44, 1.36, -0.7], 54),
     c(E.s12b - 1, [0.74, 1.69, 1.56], [0.43, 1.36, -0.7], 54),
   ], { dof: { cInf: 6, nitido: [[0.45, 1.4, 0.3]] }, beat: 'quiebre' }),
-  toma('S12b', E.s12b, E.s13, 'burgerh', 1, 'and boom! Police at the door.', [
-    act('abuela', 0.18, 0.85, 'empujar', 'smile_closed', -1, { manos: agarra(E.s12b, E.s13, 1, 1, 'l', [-0.12, 0.95, 0.7]), cambios: [{ f: G.bum + 2, expr: 'shock' }, { f: G.bum + 3, accion: 'alzar' }, { f: G.bum + 14, expr: 'scared' }] }),
-    act('poli1', -0.72, 5.6, 'correr', 'furious', 0, { desde: G.bum - 1, ruta: camino([G.bum - 1, -0.40, 6.6], [G.bum + 8, -0.50, 4.9], [E.s13, -0.78, 2.7]) }),
-    act('poli2', 0.95, 5.9, 'correr', 'shout', 0, { desde: G.bum - 1, ruta: camino([G.bum - 1, 0.35, 7.0], [G.bum + 10, 0.52, 5.0], [E.s13, 0.98, 3.0]) }),
+  // la puerta revienta: los dos entran corriendo hacia la cámara
+  toma('S12b', E.s12b, E.s12c, 'burgerh', 1, 'and boom! Police…', [
+    act('poli1', -0.34, 8.7, 'correr', 'furious', 0, { ruta: camino([E.s12b, -0.32, 8.7], [G.bum - 1, -0.32, 7.45], [G.bum + 8, -0.33, 5.30], [G.bum + 14, -0.37, 4.72], [E.s12c, -0.38, 4.60]), cambios: [{ f: G.bum + 11, accion: 'dedo', expr: 'shout' }] }),
+    act('poli2', 0.36, 9.4, 'correr', 'shout', 0, { ruta: camino([E.s12b, 0.36, 9.4], [G.bum - 1, 0.36, 8.0], [G.bum + 10, 0.38, 5.50], [G.bum + 16, 0.42, 5.02], [E.s12c, 0.43, 4.90]), cambios: [{ f: G.bum + 14, accion: 'alto', expr: 'furious' }] }),
   ], [
-    c(E.s12b, [0.36, 1.62, -0.98], [0.28, 1.62, 0.85], 58),
-    c(E.s13 - 1, [0.36, 1.62, -0.78], [0.28, 1.62, 0.85], 58),
+    c(E.s12b, [0.06, 1.16, 2.62], [0.0, 1.72, 6.2], 53),
+    c(G.bum, [0.06, 1.15, 2.56], [0.0, 1.70, 6.2], 53),
+    c(G.bum + 9, [0.05, 1.10, 2.12], [0.0, 1.58, 6.2], 56, S),
+    c(E.s12c - 1, [0.04, 1.08, 1.98], [0.0, 1.54, 6.2], 56),
   ], { golpes: [G.bum + 1], lineas: [{ f: G.bum, d: 12 }], efectos: [nube(G.bum, [-0.9, 0.6, 5.9], [-1.5, 0.8, -0.8], 0.8, 21), nube(G.bum, [0.9, 0.6, 5.9], [1.5, 0.8, -0.8], 0.8, 22), nube(G.bum + 1, [0.0, 0.3, 5.8], [0.2, 1.0, -1.0], 0.7, 23)], beat: 'quiebre' }),
+  toma('S12c', E.s12c, E.s13, 'burgerh', 1, '…at the door.', [
+    act('abuela', 0.18, 0.85, 'alzar', 'shock', -1, { manos: agarra(E.s12c, E.s13, 1, 1, 'l', [-0.03, 1.95, 0.80]), cambios: [{ f: E.s12c + 9, expr: 'scared' }] }),
+    act('poli1', -0.40, 4.2, 'correr', 'furious', 0, { ruta: camino([E.s12c, -0.42, 4.3], [E.s12c + 14, -0.58, 2.95], [E.s13, -0.60, 2.75]), cambios: [{ f: E.s12c + 15, accion: 'jarras', expr: 'confused', mira: 1 }] }),
+    act('poli2', 0.60, 4.6, 'correr', 'shout', 0, { ruta: camino([E.s12c, 0.64, 4.7], [E.s12c + 16, 0.92, 3.2], [E.s13, 0.94, 3.05]), cambios: [{ f: E.s12c + 18, accion: 'jarras', expr: 'confused', mira: -1 }] }),
+  ], [
+    c(E.s12c, [0.36, 1.62, -0.98], [0.28, 1.62, 0.85], 58),
+    c(E.s13 - 1, [0.36, 1.62, -0.78], [0.28, 1.62, 0.85], 58),
+  ], { beat: 'quiebre' }),
   toma('S13a', E.s13, E.s13b, 'burgerh', 1, 'Again.', [
     act('chaval', 0.18, 0.80, 'empujar', 'shock', -1, { alzado: 0.36, manos: agarra(E.s13, E.s13b, 1, 1, 'l', [-0.10, 1.0, 0.7]) }),
-    act('poli1', -0.72, 3.2, 'correr', 'angry', 0, { ruta: camino([E.s13, -0.55, 4.3], [E.s13b, -0.78, 3.0]) }),
+    act('poli1', -0.72, 3.2, 'correr', 'angry', 0, { ruta: camino([E.s13, -0.50, 4.3], [E.s13b, -0.62, 3.0]) }),
     act('poli2', 0.95, 3.4, 'correr', 'angry', 0, { ruta: camino([E.s13, 0.60, 4.6], [E.s13b, 0.98, 3.2]) }),
   ], [
     c(E.s13, [0.36, 1.60, -0.95], [0.28, 1.50, 0.85], 58),
@@ -192,7 +202,7 @@ export const TOMAS: Toma[] = [
   ], { golpes: [G.bum2], beat: 'quiebre' }),
   toma('S13b', E.s13b, E.s14, 'burgerh', 1, 'And again!', [
     act('abuela', 0.18, 0.85, 'alzar', 'bored', 0, { manos: agarra(E.s13b, E.s14, 1, 1, 'l', [-0.03, 1.95, 0.80]) }),
-    act('poli1', -0.62, 2.7, 'caminar', 'tired', 0, { lleva: 'burger', ruta: camino([E.s13b, -0.52, 3.9], [E.s14, -0.66, 2.7]), cambios: [{ f: G.bum3 + 6, expr: 'bored' }] }),
+    act('poli1', -0.62, 2.7, 'caminar', 'tired', 0, { lleva: 'burger', ruta: camino([E.s13b, -0.48, 3.9], [E.s14, -0.57, 2.75]), cambios: [{ f: G.bum3 + 6, expr: 'bored' }] }),
     act('poli2', 0.90, 3.0, 'caminar', 'tired', 0, { lleva: 'burger', ruta: camino([E.s13b, 0.62, 4.2], [E.s14, 0.92, 3.0]) }),
   ], [
     c(E.s13b, [0.36, 1.62, -0.95], [0.28, 1.62, 0.85], 58),
@@ -200,20 +210,20 @@ export const TOMAS: Toma[] = [
   ], { beat: 'quiebre' }),
   // ------------------------------------------------------------------ S14 · cuántos ladrones: cero
   toma('S14a', E.s14, E.s14b, 'poli19', 1, 'So how many robbers did it catch?', [
-    act('poli1', -0.56, -0.08, 'celebrar', 'grin', 1, { cambios: [{ f: di('robbers'), accion: 'alzar', expr: 'wow' }] }),
-    act('poli2', 0.58, -0.12, 'celebrar', 'laugh', -1, { cambios: [{ f: di('robbers') + 3, accion: 'jarras', expr: 'wow' }] }),
+    act('poli1', -0.51, -0.08, 'celebrar', 'grin', 1, { cambios: [{ f: di('robbers'), accion: 'alzar', expr: 'wow' }] }),
+    act('poli2', 0.52, -0.12, 'celebrar', 'laugh', -1, { cambios: [{ f: di('robbers') + 3, accion: 'jarras', expr: 'wow' }] }),
     act('cajera', 0.02, -0.44, 'celebrar', 'grin', 0, { cambios: [{ f: di('did'), expr: 'wow' }] }),
   ], [
     c(E.s14, [0, 1.24, 3.45], [0, 2.02, -2.4], 56),
     c(E.s14b - 1, [0, 1.24, 3.12], [0, 2.08, -2.4], 55),
   ], { beat: 'consecuencia' }),
   toma('S14b', E.s14b, E.s15, 'poli19', 1, 'Zero!', [
-    act('poli1', -0.56, -0.08, 'jarras', 'shock', 0, { cambios: [{ f: G.cero + 5, expr: 'bored' }] }),
-    act('poli2', 0.58, -0.12, 'jarras', 'shock', 0, { cambios: [{ f: G.cero + 7, expr: 'sad' }] }),
+    act('poli1', -0.51, -0.08, 'jarras', 'shock', 0, { cambios: [{ f: G.cero + 5, expr: 'bored' }] }),
+    act('poli2', 0.52, -0.12, 'jarras', 'shock', 0, { cambios: [{ f: G.cero + 7, expr: 'sad' }] }),
     act('cajera', 0.02, -0.44, 'quieto', 'shock', 0, { cambios: [{ f: G.cero + 6, expr: 'nervous' }] }),
   ], [
-    c(E.s14b, [0, 1.30, 3.00], [0, 2.06, -2.4], 53),
-    c(E.s15 - 1, [0, 1.32, 2.72], [0, 2.08, -2.4], 52),
+    c(E.s14b, [0, 1.30, 3.10], [0, 2.06, -2.4], 53),
+    c(E.s15 - 1, [0, 1.32, 2.86], [0, 2.08, -2.4], 53),
   ], { golpes: [G.cero], entrada: 'corte', beat: 'consecuencia' }),
   // ------------------------------------------------------------------ S15, S16 · el cartel, y nadie más lo intentó
   toma('S15a', E.s15, di('you', 9) - 3, 'rotterdam', 1, 'Because the sign on the door says:', [
