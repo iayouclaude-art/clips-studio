@@ -237,24 +237,21 @@ def pinzab(p):
 
 
 def rociador(p):
-    """la caja naranja de encima de la puerta: dos boquillas abajo, rejilla, piloto y gota en relieve; 0.70 x 0.46 x 0.30 m, de cara a +z"""
+    """la caja naranja de encima de la puerta: cuencas para los ojos, rejilla que sonríe, piloto y dos boquillas abajo; 0.70 x 0.46 x 0.30 m, de cara a +z"""
     x, y, z = p
     P = Pieza(x.shape)
     ax = np.abs(x)
     P.mas(smax(cajar(p, (0, 0, 0), (0.33, 0.185, 0.135), 0.035), (ax + np.abs(y) * 0.9) - 0.455, 0.02), NARJ, 0.004)
     P.mas(np.abs(cajar(p, (0, 0, 0), (0.338, 0.193, 0.030), 0.035)) - 0.010, NARJ2, 0.006)
-    P.mas(cajar(p, (-0.085, 0.012, 0.135), (0.170, 0.120, 0.012), 0.014), NARJ2, 0.004)
-    # gota grande en relieve
-    g = np.where(y < 0.012, np.hypot(x + 0.085, y + 0.012) - 0.066, np.maximum(np.abs(x + 0.085) / 0.066 + (y + 0.012) / 0.118 - 1, -1) * 0.055)
-    g = smin(np.hypot(x + 0.085, y + 0.020) - 0.062, poli2(x, y, [(-0.139, 0.012), (-0.031, 0.012), (-0.085, 0.112)]), 0.012)
-    P.mas(np.maximum(g, np.abs(z - 0.150) - 0.012) * 0.85, NEONA, 0.004)
-    P.mas(elip(p, (-0.108, -0.026, 0.163), (0.013, 0.024, 0.006)), CARTB, 0.002)
-    # rejilla
-    for j in range(5):
-        P.menos(cajar(p, (0.205, 0.075 - 0.034 * j, 0.140), (0.080, 0.008, 0.020), 0.006), 0.004, NEGRO)
+    # la cara: cuencas de los ojos (los ojos y los párpados los pone la escena, que los abre y los cierra) y rejilla en forma de sonrisa
+    for s in (-1, 1):
+        P.mas(np.maximum(np.abs(np.hypot((x - s * 0.128) / 1.06, y - 0.062) - 0.096) - 0.013, np.abs(z - 0.132) - 0.018) * 0.85, NARJ2, 0.006)
+    P.mas(np.maximum(np.hypot(np.maximum(ax - 0.150, 0), np.maximum(np.abs(y + 0.098 - 1.1 * x ** 2) - 0.026, 0)) - 0.012, np.abs(z - 0.136) - 0.020) * 0.8, NARJ2, 0.004)
+    for j in range(3):
+        P.menos(np.maximum(np.maximum(np.abs(y + 0.078 + 0.020 * j - 1.1 * x ** 2) - 0.0062, ax - 0.150 + 0.012 * j), np.abs(z - 0.150) - 0.030), 0.003, NEGRO)
     # piloto
-    P.mas(np.hypot(np.hypot(x - 0.205, y + 0.125) - 0.024, z - 0.135) - 0.007, ACERO, 0.003)
-    P.mas(esf(p, (0.205, -0.125, 0.135), 0.021), LEDR, 0.002)
+    P.mas(np.hypot(np.hypot(x, y - 0.152) - 0.020, z - 0.135) - 0.006, ACERO, 0.003)
+    P.mas(esf(p, (0, 0.152, 0.135), 0.017), LEDR, 0.002)
     # boquillas
     for s in (-1, 1):
         cx = s * 0.17

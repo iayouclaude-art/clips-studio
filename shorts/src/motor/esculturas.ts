@@ -55,6 +55,12 @@ const DE: Record<string, string[]> = {
   paseomar: ['pabellonc', 'cuboc', 'cubiertar', 'costadoc', 'barandac', 'tiendasc', 'noriac', 'cestac', 'toldo', 'caseta', 'globos', 'banderines', 'sombrillaf', 'bancotubo', 'papelera', 'farolluz'],
   trenesc: ['trenbc', 'trenic', 'trenac', 'asientoc', 'andenc', 'relojest', 'bancotubo', 'papelera', 'andenlosa', 'lampara'],
   oktober: ['brujac', 'carpac', 'jarrag', 'mesac', 'noriac', 'cestac', 'empedrado', 'globos', 'banderines', 'barrilv', 'farolluz'],
+  // --- vídeo del billete chivato
+  burgerh: ['sueloh', 'azulejoh', 'puertah', 'hojah', 'mostradorh', 'cajareg', 'cajonreg', 'pinzab', 'rociador', 'cartelmarca', 'cocinah', 'menuh', 'mesah', 'hamburg', 'patatas', 'refresco'],
+  rotterdam: ['fachadah', 'hojah', 'cartelmarca', 'casacubo', 'bicih', 'policianl', 'tiendasc', 'empedrado', 'farolalon'],
+  poli19: ['tarima', 'muroliso', 'arbolnav', 'regalob', 'focouv', 'marcadorp', 'banderines', 'globos', 'archivador', 'hamburg', 'patatas', 'refresco'],
+  bano19: ['suelobano', 'azulejoh', 'banerab'],
+  codigo19: ['muroliso', 'tarima', 'hamburg'],
   museosilla: ['muromus', 'tarimam', 'marcor', 'poste', 'noseas', 'peanam', 'sillat', 'cepo', 'candado', 'lupa', 'techor'],
 };
 /** Tallas planas: el color no va en los vértices sino en una imagen sacada de la propia escultura (esculpir.py <figura>
@@ -81,12 +87,13 @@ const PLANAS: Record<string, { img: string; x0: number; y0: number; w: number; h
         ['murotapiz', 0, 0, 3.2, 6.2], ['ventanalr', 0, 0, 3.2, 6.2], ['marmolr', 0, 0, 2.4, 2.4], ['techor', 0, 0, 3.2, 3.2], ['murogruta', 0, 0, 4, 4], ['sueloc', 0, 0, 2.4, 2.4], ['muromus', 0, 0, 3.2, 5.0], ['tarimam', 0, 0, 2.4, 2.4],
         ['casasg', 0, 0, 8, 5.6], ['empedrado', 0, 0, 3, 3], ['cespedr', 0, 0, 3, 3],
         ['empapelado', 0, 0, 2.5, 5], ['techoc', -2.5, -2.5, 5, 5], ['alfombrac', -1.82, -1.52, 3.64, 3.04], ['costadoc', 0, 0, 2.5, 2.5], ['tiendasc', 0, 0, 7.2, 5.4], ['trenic', 0, 0, 3, 2.4], ['andenc', 0, 0, 7.2, 4.4],
+        ['azulejoh', 0, 0, 1.2, 3.6], ['sueloh', 0, 0, 1.2, 1.2],
         ['sendero', 0, 0, 3, 2.4], ['cubiertar', 0, 0, 3, 3], ['muroalm', 0, 0, 3.2, 4.62], ['muropub', 0, 0, 4, 3.04],
       ] as const
     ).map(([n, x0, y0, w, h]) => [n, { img: n, x0, y0, w, h, lamina: true }]),
   ),
 };
-const LONDRES = ['tubo', 'vestibulo', 'calleelm', 'despacho', 'escalera', 'viena', 'fiesta', 'estadio', 'torneo', 'sento', 'mates', 'vestuario', 'aula', 'prensa', 'comisaria', 'movil', 'jungla', 'selvaire', 'guerra', 'agencia', 'rio', 'hogar', 'salida', 'salonrey', 'rayosx', 'castillorey', 'gruta', 'museosilla', 'treen', 'barco', 'callepueblo', 'almirantazgo', 'pubtreen', 'columpio', 'paseomar', 'trenesc', 'oktober'];
+const LONDRES = ['tubo', 'vestibulo', 'calleelm', 'despacho', 'escalera', 'viena', 'fiesta', 'estadio', 'torneo', 'sento', 'mates', 'vestuario', 'aula', 'prensa', 'comisaria', 'movil', 'jungla', 'selvaire', 'guerra', 'agencia', 'rio', 'hogar', 'salida', 'salonrey', 'rayosx', 'castillorey', 'gruta', 'museosilla', 'treen', 'barco', 'callepueblo', 'almirantazgo', 'pubtreen', 'columpio', 'paseomar', 'trenesc', 'oktober', 'burgerh', 'rotterdam', 'poli19', 'bano19', 'codigo19'];
 const CACHE = new Map<string, THREE.BufferGeometry[]>();
 const MATS = new Map<string, THREE.Material>();
 const IMAGENES = new Map<string, THREE.Texture>();

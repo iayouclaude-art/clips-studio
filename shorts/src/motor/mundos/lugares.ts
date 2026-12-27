@@ -26,6 +26,7 @@ import { treen } from './roca';
 import { almirantazgo, barco, callepueblo, pubtreen } from './roca2';
 import { columpio } from './columpio';
 import { oktober, paseomar, trenesc } from './columpio2';
+import { bano19, burgerh, codigo19, poli19, rotterdam } from './billete';
 import { aula, comisaria, mates, movil, prensa, sento, vestuario } from './japon_dentro';
 import { cobbleHD, grassHD, rep, stoneHD } from '../skill/paint';
 import {
@@ -539,11 +540,11 @@ function castillo(M: Mundo, v: number, noche: boolean) {
 }
 
 /** interiores del vídeo de Mozart (londres.ts) */
-const INGLES: Lugar[] = ['tubo', 'vestibulo', 'despacho', 'escalera', 'viena', 'fiesta', 'estadio', 'sento', 'mates', 'vestuario', 'aula', 'prensa', 'comisaria', 'movil', 'guerra', 'agencia', 'salonrey', 'rayosx', 'gruta', 'museosilla', 'almirantazgo', 'pubtreen', 'columpio', 'trenesc']; // y los del sumo y del árbol de la selva
+const INGLES: Lugar[] = ['tubo', 'vestibulo', 'despacho', 'escalera', 'viena', 'fiesta', 'estadio', 'sento', 'mates', 'vestuario', 'aula', 'prensa', 'comisaria', 'movil', 'guerra', 'agencia', 'salonrey', 'rayosx', 'gruta', 'museosilla', 'almirantazgo', 'pubtreen', 'columpio', 'trenesc', 'burgerh', 'poli19', 'bano19', 'codigo19']; // y los del sumo y del árbol de la selva
 /** Construye un lugar (una vez por lugar, variante y si es de noche: las ventanas encendidas cambian) */
 export function crearMundo(lugar: Lugar, variante: number, noche: boolean): Mundo {
   const interior = lugar === 'casa' || lugar === 'salon' || lugar === 'carcel' || lugar === 'sala' || lugar === 'turco' || lugar === 'ceca' || lugar === 'pizza' || lugar === 'hoy' || lugar === 'mapas' || lugar === 'museo' || lugar === 'buhardilla' || lugar === 'metro' || lugar === 'portal' || lugar === 'libreria' || lugar === 'corte' || lugar === 'taller' || INGLES.includes(lugar);
-  const niebla: Record<string, [number, number]> = { estadio: [16, 78], torneo: [42, 190], jungla: noche ? [16, 95] : [16, 88], selvaire: [90, 1150], rio: [34, 300], hogar: [40, 260], salida: [16, 150], castillorey: [90, 700], treen: [130, 1500], barco: [130, 1500], callepueblo: [60, 520], paseomar: [90, 1300], oktober: [34, 330], bosque: [18, 160], ciudad: [40, 320], paris: [70, 900], estacion: [30, 260], medieval: [60, 700], ermita: [90, 700], isla: [90, 1200], bahia: [90, 1200], sanfran: [80, 1500], muellesf: [140, 2400], anden: [60, 520], cabina: [120, 1400], frente: [70, 700], rin: [70, 600], selva: [35, 420], patio: [45, 420] };
+  const niebla: Record<string, [number, number]> = { rotterdam: [24, 210], estadio: [16, 78], torneo: [42, 190], jungla: noche ? [16, 95] : [16, 88], selvaire: [90, 1150], rio: [34, 300], hogar: [40, 260], salida: [16, 150], castillorey: [90, 700], treen: [130, 1500], barco: [130, 1500], callepueblo: [60, 520], paseomar: [90, 1300], oktober: [34, 330], bosque: [18, 160], ciudad: [40, 320], paris: [70, 900], estacion: [30, 260], medieval: [60, 700], ermita: [90, 700], isla: [90, 1200], bahia: [90, 1200], sanfran: [80, 1500], muellesf: [140, 2400], anden: [60, 520], cabina: [120, 1400], frente: [70, 700], rin: [70, 600], selva: [35, 420], patio: [45, 420] };
   const M = new Mundo({ interior, niebla: niebla[lugar] });
   switch (lugar) {
     case 'pueblo':
@@ -735,6 +736,21 @@ export function crearMundo(lugar: Lugar, variante: number, noche: boolean): Mund
     case 'paseomar':
       paseomar(M, variante);
       break;
+    case 'burgerh':
+      burgerh(M, variante);
+      break;
+    case 'rotterdam':
+      rotterdam(M, variante);
+      break;
+    case 'poli19':
+      poli19(M, variante);
+      break;
+    case 'bano19':
+      bano19(M);
+      break;
+    case 'codigo19':
+      codigo19(M, variante);
+      break;
     case 'trenesc':
       trenesc(M);
       break;
@@ -843,6 +859,11 @@ export const LUGARES: { id: Lugar; nombre: string }[] = [
   { id: 'paseomar', nombre: 'Paseo marítimo de Atlantic City con el pabellón del columpio (0 de día, 1 al anochecer)' },
   { id: 'trenesc', nombre: 'Dentro del tren, con otro tren al lado y el andén detrás' },
   { id: 'oktober', nombre: 'La Oktoberfest de noche: la casa de la bruja, la carpa y la noria' },
+  { id: 'burgerh', nombre: 'Hamburguesería por dentro (0 de noche, 1 de día con clientes, 2 el mostrador lleno de notas)' },
+  { id: 'rotterdam', nombre: 'Calle de Róterdam al anochecer, con la hamburguesería y las casas cubo' },
+  { id: 'poli19', nombre: 'Comisaría: 0 rueda de reconocimiento con luz morada, 1 fiesta del marcador' },
+  { id: 'bano19', nombre: 'Baño con bañera de patas y espuma' },
+  { id: 'codigo19', nombre: 'La pintura con lupa (0) y el mapa de la ciudad (1), con luz morada' },
   { id: 'torneo', nombre: 'Calle del torneo de sumo con el tablero de victorias (0 fiesta y desfile, 1 tormenta)' },
   { id: 'sento', nombre: 'Baño japonés con la tina y el monte Fuji' },
   { id: 'mates', nombre: 'Despacho de los economistas de noche (0 cuentas, 1 moneda, 2 pizarra)' },
