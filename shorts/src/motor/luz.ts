@@ -5,7 +5,7 @@ import { LIGHTS, LOOK, type LightPreset, type WorldLook } from './skill/lights';
 import type { Clima, Hora, Lugar, Toma } from './tipos';
 import { camAt } from './camara';
 
-export type Luz = 'day' | 'jungle' | 'golden' | 'night' | 'interior' | 'interior_golden' | 'interior_night' | 'workshop' | 'museum_night' | 'storm' | 'space' | 'arena' | 'selvanoche' | 'ocaso' | 'alba' | 'palacio' | 'gruta' | 'galeria' | 'costa';
+export type Luz = 'day' | 'jungle' | 'golden' | 'night' | 'interior' | 'interior_golden' | 'interior_night' | 'workshop' | 'museum_night' | 'storm' | 'space' | 'arena' | 'selvanoche' | 'ocaso' | 'alba' | 'palacio' | 'gruta' | 'galeria' | 'costa' | 'salac' | 'feria';
 
 const NIGHT: LightPreset = {
   ...LIGHTS.day,
@@ -141,6 +141,23 @@ const COSTA: LightPreset = {
   charTint: [1.0, 0.955, 0.89], charShade: 0.88, actorShadow: true,
   fog: '#f6b78c', fogNear: 130, fogFar: 1500,
 };
+// --- vídeo del columpio (27-12-2026): la sala que da vueltas, a la luz de su lámpara. El sol viene casi de cara para que la góndola no
+// haga sombra en las caras cuando la cámara se pone boca abajo; la feria de noche es morada con luz de bombillas, no azul
+const SALAC: LightPreset = {
+  ...PALACIO,
+  az: 32, el: 34,
+  lit: [1.40, 1.19, 0.94], shade: [0.42, 0.31, 0.42], lift: [0.055, 0.035, 0.06], term: 0.24,
+  charTint: [1.0, 0.97, 0.93], charShade: 0.88, actorShadow: true,
+  fog: '#3a2434', fogNear: 20, fogFar: 74,
+};
+const FERIA: LightPreset = {
+  ...NIGHT,
+  az: 52, el: 44,
+  lit: [0.86, 0.64, 0.92], shade: [0.22, 0.14, 0.36], lift: [0.05, 0.03, 0.09], lambert: 0.35, term: 0.2,
+  charTint: [1.0, 0.955, 0.965], charShade: 0.85, sideTint: [0.95, 0.88, 0.98],
+  blob: [0.6, 0.5, 0.68], actorShadow: false,
+  fog: '#6a3488', fogNear: 34, fogFar: 330, sunCol: '#ffd8f0', sunI: 1.7,
+};
 export const PRESETS: Record<Luz, LightPreset> = {
   day: LIGHTS.day,
   jungle: JUNGLE,
@@ -161,6 +178,8 @@ export const PRESETS: Record<Luz, LightPreset> = {
   gruta: GRUTA,
   galeria: GALERIA,
   costa: COSTA,
+  salac: SALAC,
+  feria: FERIA,
 };
 
 /** cielo pintado por elevación (5 paradas) para cada luz; las de noche y tormenta no están en la skill */
@@ -183,6 +202,8 @@ export const SKIES: Record<Luz, WorldLook['sky']> = {
   palacio: LOOK.golden.sky,
   gruta: LOOK.golden.sky,
   galeria: LOOK.day.sky,
+  salac: LOOK.golden.sky,
+  feria: { c: ['#ff9a6a', '#e0588e', '#8c3aa8', '#43237f', '#1d1355'], e: [0, 5, 14, 30, 56] },
   costa: { c: ['#ffd48c', '#ffae7e', '#f08c98', '#a77cc4', '#5a5cb4'], e: [0, 5, 13, 28, 54] },
 };
 export const CLOUDS: Record<Luz, { lit: string; mid: string; shade: string } | null> = {
@@ -204,6 +225,8 @@ export const CLOUDS: Record<Luz, { lit: string; mid: string; shade: string } | n
   palacio: null,
   gruta: null,
   galeria: null,
+  salac: null,
+  feria: { lit: '#d070b0', mid: '#8a489c', shade: '#4a2a78' },
   costa: { lit: '#ffe0b0', mid: '#f8a48c', shade: '#b07ab8' },
 };
 
@@ -228,9 +251,11 @@ export const GRADE_OF: Record<Luz, { light: 'day' | 'golden'; amount: number }> 
   gruta: { light: 'golden', amount: 0.55 },
   galeria: { light: 'day', amount: 0.7 },
   costa: { light: 'golden', amount: 0.45 },
+  salac: { light: 'day', amount: 0.7 },
+  feria: { light: 'golden', amount: 0.4 },
 };
 
-export const INTERIORES: Lugar[] = ['casa', 'salon', 'carcel', 'sala', 'turco', 'ceca', 'pizza', 'hoy', 'mapas', 'museo', 'buhardilla', 'metro', 'portal', 'libreria', 'corte', 'taller', 'tubo', 'vestibulo', 'despacho', 'escalera', 'viena', 'fiesta', 'estadio', 'sento', 'mates', 'vestuario', 'aula', 'prensa', 'comisaria', 'movil', 'guerra', 'agencia', 'salonrey', 'rayosx', 'gruta', 'museosilla', 'almirantazgo', 'pubtreen'];
+export const INTERIORES: Lugar[] = ['casa', 'salon', 'carcel', 'sala', 'turco', 'ceca', 'pizza', 'hoy', 'mapas', 'museo', 'buhardilla', 'metro', 'portal', 'libreria', 'corte', 'taller', 'tubo', 'vestibulo', 'despacho', 'escalera', 'viena', 'fiesta', 'estadio', 'sento', 'mates', 'vestuario', 'aula', 'prensa', 'comisaria', 'movil', 'guerra', 'agencia', 'salonrey', 'rayosx', 'gruta', 'museosilla', 'almirantazgo', 'pubtreen', 'columpio', 'trenesc'];
 
 export function luzDe(lugar: Lugar, hora: Hora, clima: Clima): Luz {
   if (lugar === 'espacio') return 'space';
@@ -245,6 +270,9 @@ export function luzDe(lugar: Lugar, hora: Hora, clima: Clima): Luz {
   if (lugar === 'gruta') return 'gruta';
   if (lugar === 'museosilla') return 'galeria';
   if (lugar === 'treen' && hora === 'atardecer') return 'costa';
+  if (lugar === 'columpio') return 'salac';
+  if (lugar === 'paseomar') return hora === 'atardecer' ? 'ocaso' : 'day';
+  if (lugar === 'oktober') return 'feria';
   // el museo de noche, cerrado y en penumbra (antes luz de luna azul: todo salía azul)
   if (lugar === 'museo' && hora === 'noche') return 'museum_night';
   if (lugar === 'taller' && hora === 'noche') return 'workshop';

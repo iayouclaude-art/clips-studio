@@ -20,6 +20,7 @@ import sumo from './videos/sumo/proyecto.json';
 import arbol from './videos/arbol/proyecto.json';
 import silla from './videos/silla/proyecto.json';
 import roca from './videos/roca/proyecto.json';
+import columpio from './videos/columpio/proyecto.json';
 
 const P = lustig as unknown as Proyecto;
 const PES = lustigES as unknown as Proyecto;
@@ -39,6 +40,7 @@ const PSU = sumo as unknown as Proyecto;
 const PAR = arbol as unknown as Proyecto;
 const PSI = silla as unknown as Proyecto;
 const PRO = roca as unknown as Proyecto;
+const PCO = columpio as unknown as Proyecto;
 
 export const Root = () => (
   <>
@@ -60,6 +62,7 @@ export const Root = () => (
     <Composition id="Arbol" component={Short} durationInFrames={PAR.total} fps={PAR.fps} width={1080} height={1920} defaultProps={{ proyecto: PAR, escala: 1 }} />
     <Composition id="Silla" component={Short} durationInFrames={PSI.total} fps={PSI.fps} width={1080} height={1920} defaultProps={{ proyecto: PSI, escala: 1 }} />
     <Composition id="Roca" component={Short} durationInFrames={PRO.total} fps={PRO.fps} width={1080} height={1920} defaultProps={{ proyecto: PRO, escala: 1 }} />
+    <Composition id="Columpio" component={Short} durationInFrames={PCO.total} fps={PCO.fps} width={1080} height={1920} defaultProps={{ proyecto: PCO, escala: 1 }} />
     <Composition id="LustigES" component={Short} durationInFrames={PES.total} fps={PES.fps} width={1080} height={1920} defaultProps={{ proyecto: PES, escala: 1 }} />
   </>
 );

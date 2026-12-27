@@ -1,7 +1,7 @@
 // Gramática de cámara de la skill (story.ts + reglas del 30 fps): llaves {f, pos, look, fov, glide}, deslizamientos
 // simétricos smootherstep, la cámara nunca se queda quieta (acercamiento lento en las pausas) y sacudidas en los
 // impactos que cambian de signo cada cuadro y se apagan en 7.
-import type { ClaveCam, Inserto, Toma, V3 } from './tipos';
+import type { ClaveCam, ClaveGiro, Inserto, Toma, V3 } from './tipos';
 
 export const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 export const smooth = (x: number) => {
@@ -30,7 +30,28 @@ export interface CamFrame {
   fov: number;
   /** giro de la cámara sobre su eje (rad), para las sacudidas */
   roll: number;
+  /** cámara que da la vuelta con la sala (Toma.gira): hacia dónde queda arriba y cuánto lleva girado (rad) */
+  up?: V3;
+  phi?: number;
 }
+
+// ------------------------------------------------------------ la sala que gira (columpio que no se mueve, 27-12-2026)
+/** ángulo (grados) de un giro por llaves en el cuadro f: Hermite entre llaves, y fuera sigue con la velocidad de la punta */
+export function giroEn(k: ClaveGiro[] | undefined, f: number): number {
+  if (!k?.length) return 0;
+  const n = k.length, v = (i: number) => k[i].v ?? (i === 0 || i === n - 1 ? 0 : (k[i + 1].a - k[i - 1].a) / (k[i + 1].f - k[i - 1].f));
+  if (f <= k[0].f) return k[0].a + (k[0].v ?? 0) * (f - k[0].f);
+  if (f >= k[n - 1].f) return k[n - 1].a + (k[n - 1].v ?? 0) * (f - k[n - 1].f);
+  let i = 1;
+  while (f > k[i].f) i++;
+  const p = k[i - 1], q = k[i], d = q.f - p.f, u = (f - p.f) / d, u2 = u * u, u3 = u2 * u;
+  return (2 * u3 - 3 * u2 + 1) * p.a + (u3 - 2 * u2 + u) * d * v(i - 1) + (3 * u2 - 2 * u3) * q.a + (u3 - u2) * d * v(i);
+}
+/** un punto girado `a` rad alrededor del eje paralelo a z que pasa por (x, y) = eje */
+export const enTorno = (p: V3, eje: [number, number], a: number): V3 => {
+  const [s, c] = [Math.sin(a), Math.cos(a)], x = p[0] - eje[0], y = p[1] - eje[1];
+  return [eje[0] + c * x - s * y, eje[1] + s * x + c * y, p[2]];
+};
 
 // ------------------------------------------------------------ límite de velocidad (medido en la referencia)
 // La referencia mueve la imagen a ~14 px/cuadro en el pico de un movimiento (a 720p; ~21 a 1080p) y sus movimientos
@@ -45,7 +66,7 @@ const H2 = 960;
 const REJ: [number, number][] = [];
 for (const x of [-400, 0, 400]) for (const y of [-720, -240, 240, 720]) REJ.push([x, y]);
 
-type EstadoCam = { pos: V3; look: V3; fov: number };
+type EstadoCam = { pos: V3; look: V3; fov: number; up?: V3 };
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const norm = (a: V3): V3 => {
@@ -54,7 +75,8 @@ const norm = (a: V3): V3 => {
 };
 function base(c: EstadoCam) {
   const fw = norm(sub(c.look, c.pos));
-  const rt = norm([-fw[2], 0, fw[0]]);
+  const w = c.up ?? [0, 1, 0];
+  const rt = norm([fw[1] * w[2] - fw[2] * w[1], fw[2] * w[0] - fw[0] * w[2], fw[0] * w[1] - fw[1] * w[0]]);
   const up: V3 = [rt[1] * fw[2] - rt[2] * fw[1], rt[2] * fw[0] - rt[0] * fw[2], rt[0] * fw[1] - rt[1] * fw[0]];
   const fpx = H2 / Math.tan((c.fov * Math.PI) / 360);
   return { fw, rt, up, fpx, L: Math.max(0.5, Math.hypot(...sub(c.look, c.pos))) };
@@ -77,10 +99,11 @@ export function velPantalla(a: EstadoCam, b: EstadoCam): number {
   }
   return s / n;
 }
-/** lo que se mueve en pantalla un punto del mundo (px a 1080x1920) entre dos estados de cámara; 0 si no se ve en ninguno */
-export function velPunto(a: EstadoCam, b: EstadoCam, w: V3): number {
-  const P = [a, b].map((c) => {
-    const { fw, rt, up, fpx } = base(c), d = sub(w, c.pos), z = dot(d, fw);
+/** lo que se mueve en pantalla un punto del mundo (px a 1080x1920) entre dos estados de cámara; 0 si no se ve en ninguno. `w2`:
+ *  dónde está en el segundo, si se mueve él también (la sala que gira) */
+export function velPunto(a: EstadoCam, b: EstadoCam, w: V3, w2: V3 = w): number {
+  const P = [a, b].map((c, i) => {
+    const { fw, rt, up, fpx } = base(c), d = sub(i ? w2 : w, c.pos), z = dot(d, fw);
     return z < 0.6 ? null : [(dot(d, rt) / z) * fpx, (dot(d, up) / z) * fpx];
   });
   const [p, q] = P;
@@ -236,6 +259,9 @@ export function camAt(t: Toma, f: number): CamFrame {
       giro = lerp(k[i - 1].giro ?? 0, k[i].giro ?? 0, tt);
     }
   }
+  // cámara que da la vuelta con la sala: lo que se calcula aquí va en el mundo de antes de girar
+  const G = t.gira?.cam ? t.gira : null;
+  const phi = G ? (giroEn(G.cam, f) * Math.PI) / 180 : 0;
   // zooms de golpe sobre palabras clave
   let enfoque: V3 | undefined;
   if (t.zooms?.length) {
@@ -247,7 +273,7 @@ export function camAt(t: Toma, f: number): CamFrame {
       const sal = z.hasta != null ? smoother((f - z.hasta) / Math.max(12, d)) : 0;
       fov *= 1 - z.k * ent * (1 - sal);
       // la cámara gira hacia el foco a la vez que se cierra: entra a la cara o al objeto, no al centro del cuadro
-      const fp = focoZoom(t, z.foco, f);
+      const fp0 = focoZoom(t, z.foco, f), fp = fp0 && G && !G.tumba ? enTorno(fp0, G.eje, -phi) : fp0;
       if (fp) {
         const w = ent * (1 - sal);
         look = lerp3(look, fp, w * 0.92);
@@ -277,7 +303,9 @@ export function camAt(t: Toma, f: number): CamFrame {
     }
   }
   roll += (giro * Math.PI) / 180;
-  return { pos, look, fov, roll, enfoque };
+  if (!G) return { pos, look, fov, roll, enfoque };
+  const da = (p: V3): V3 => (G.tumba ? p : enTorno(p, G.eje, phi));
+  return { pos: da(pos), look: da(look), fov, roll, enfoque: enfoque && da(enfoque), up: [-Math.sin(phi), Math.cos(phi), 0], phi };
 }
 
 // ------------------------------------------------------------ planos detalle (insertos)

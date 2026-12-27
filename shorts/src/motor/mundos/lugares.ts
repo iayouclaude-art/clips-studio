@@ -24,6 +24,8 @@ import { agencia, guerra, hogar, rio, salida, selvaire } from './jungla2';
 import { castillorey, gruta, museosilla, rayosx, salonrey } from './silla';
 import { treen } from './roca';
 import { almirantazgo, barco, callepueblo, pubtreen } from './roca2';
+import { columpio } from './columpio';
+import { oktober, paseomar, trenesc } from './columpio2';
 import { aula, comisaria, mates, movil, prensa, sento, vestuario } from './japon_dentro';
 import { cobbleHD, grassHD, rep, stoneHD } from '../skill/paint';
 import {
@@ -537,11 +539,11 @@ function castillo(M: Mundo, v: number, noche: boolean) {
 }
 
 /** interiores del vídeo de Mozart (londres.ts) */
-const INGLES: Lugar[] = ['tubo', 'vestibulo', 'despacho', 'escalera', 'viena', 'fiesta', 'estadio', 'sento', 'mates', 'vestuario', 'aula', 'prensa', 'comisaria', 'movil', 'guerra', 'agencia', 'salonrey', 'rayosx', 'gruta', 'museosilla', 'almirantazgo', 'pubtreen']; // y los del sumo y del árbol de la selva
+const INGLES: Lugar[] = ['tubo', 'vestibulo', 'despacho', 'escalera', 'viena', 'fiesta', 'estadio', 'sento', 'mates', 'vestuario', 'aula', 'prensa', 'comisaria', 'movil', 'guerra', 'agencia', 'salonrey', 'rayosx', 'gruta', 'museosilla', 'almirantazgo', 'pubtreen', 'columpio', 'trenesc']; // y los del sumo y del árbol de la selva
 /** Construye un lugar (una vez por lugar, variante y si es de noche: las ventanas encendidas cambian) */
 export function crearMundo(lugar: Lugar, variante: number, noche: boolean): Mundo {
   const interior = lugar === 'casa' || lugar === 'salon' || lugar === 'carcel' || lugar === 'sala' || lugar === 'turco' || lugar === 'ceca' || lugar === 'pizza' || lugar === 'hoy' || lugar === 'mapas' || lugar === 'museo' || lugar === 'buhardilla' || lugar === 'metro' || lugar === 'portal' || lugar === 'libreria' || lugar === 'corte' || lugar === 'taller' || INGLES.includes(lugar);
-  const niebla: Record<string, [number, number]> = { estadio: [16, 78], torneo: [42, 190], jungla: noche ? [16, 95] : [16, 88], selvaire: [90, 1150], rio: [34, 300], hogar: [40, 260], salida: [16, 150], castillorey: [90, 700], treen: [130, 1500], barco: [130, 1500], callepueblo: [60, 520], bosque: [18, 160], ciudad: [40, 320], paris: [70, 900], estacion: [30, 260], medieval: [60, 700], ermita: [90, 700], isla: [90, 1200], bahia: [90, 1200], sanfran: [80, 1500], muellesf: [140, 2400], anden: [60, 520], cabina: [120, 1400], frente: [70, 700], rin: [70, 600], selva: [35, 420], patio: [45, 420] };
+  const niebla: Record<string, [number, number]> = { estadio: [16, 78], torneo: [42, 190], jungla: noche ? [16, 95] : [16, 88], selvaire: [90, 1150], rio: [34, 300], hogar: [40, 260], salida: [16, 150], castillorey: [90, 700], treen: [130, 1500], barco: [130, 1500], callepueblo: [60, 520], paseomar: [90, 1300], oktober: [34, 330], bosque: [18, 160], ciudad: [40, 320], paris: [70, 900], estacion: [30, 260], medieval: [60, 700], ermita: [90, 700], isla: [90, 1200], bahia: [90, 1200], sanfran: [80, 1500], muellesf: [140, 2400], anden: [60, 520], cabina: [120, 1400], frente: [70, 700], rin: [70, 600], selva: [35, 420], patio: [45, 420] };
   const M = new Mundo({ interior, niebla: niebla[lugar] });
   switch (lugar) {
     case 'pueblo':
@@ -727,6 +729,18 @@ export function crearMundo(lugar: Lugar, variante: number, noche: boolean): Mund
     case 'museosilla':
       museosilla(M);
       break;
+    case 'columpio':
+      columpio(M, variante);
+      break;
+    case 'paseomar':
+      paseomar(M, variante);
+      break;
+    case 'trenesc':
+      trenesc(M);
+      break;
+    case 'oktober':
+      oktober(M, variante);
+      break;
     case 'treen':
       treen(M, variante);
       break;
@@ -825,6 +839,10 @@ export const LUGARES: { id: Lugar; nombre: string }[] = [
   { id: 'callepueblo', nombre: 'Calle de un pueblo de granito con una carta gigante' },
   { id: 'almirantazgo', nombre: 'Despacho del almirante' },
   { id: 'pubtreen', nombre: 'Pub inglés con la cuenta enmarcada' },
+  { id: 'columpio', nombre: 'Sala victoriana que da vueltas alrededor del columpio, y el taller que la mueve (1 = la casa de la bruja)' },
+  { id: 'paseomar', nombre: 'Paseo marítimo de Atlantic City con el pabellón del columpio (0 de día, 1 al anochecer)' },
+  { id: 'trenesc', nombre: 'Dentro del tren, con otro tren al lado y el andén detrás' },
+  { id: 'oktober', nombre: 'La Oktoberfest de noche: la casa de la bruja, la carpa y la noria' },
   { id: 'torneo', nombre: 'Calle del torneo de sumo con el tablero de victorias (0 fiesta y desfile, 1 tormenta)' },
   { id: 'sento', nombre: 'Baño japonés con la tina y el monte Fuji' },
   { id: 'mates', nombre: 'Despacho de los economistas de noche (0 cuentas, 1 moneda, 2 pizarra)' },

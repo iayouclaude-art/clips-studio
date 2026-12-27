@@ -1,5 +1,5 @@
 // Cuántas muestras de desenfoque de movimiento necesita cada cuadro (motor.ts las dibuja y las promedia).
-import { camAt, velPantalla, velPunto } from './camara';
+import { camAt, enTorno, giroEn, velPantalla, velPunto } from './camara';
 import { SE_MUEVE } from './poses';
 import type { ActorToma, Toma, V3 } from './tipos';
 
@@ -49,6 +49,13 @@ export function muestras(t: Toma, f: number): number {
     if ((ac.desde !== undefined && f < ac.desde) || (ac.hasta !== undefined && f >= ac.hasta)) continue;
     const [x, y, z] = sitioDe(t, ac, f), e = ac.escala ?? 1; // en todas las muestras está en el mismo sitio: solo se mueve la cámara
     for (const h of [0.2, 1.5]) px = Math.max(px, velPunto(a, b, [x, y + h * e, z]));
+  }
+  if (t.gira) { // la sala da vueltas: puntos de sus paredes (y del aro de fuera, si se ve desde lejos) antes y después
+    const G = t.gira, [g0, g1] = [-1, 1].map((s) => (giroEn(G.sala, f + (s * OBTURADOR) / 2) * Math.PI) / 180);
+    if (g0 !== g1) for (const [r, z] of [[2.5, -2.9], [2.5, -0.2], ...(a.pos[2] > 5 ? [[4.3, 1.5]] : [])]) for (let k = 0; k < 8; k++) {
+      const w: V3 = [G.eje[0] + r * Math.cos((k * Math.PI) / 4), G.eje[1] + r * Math.sin((k * Math.PI) / 4), z];
+      px = Math.max(px, velPunto(a, b, enTorno(w, G.eje, g0), enTorno(w, G.eje, g1)));
+    }
   }
   if (!(px > 7 * OBTURADOR)) return 1;
   return Math.min(44, Math.max(3, Math.ceil(px / 2.4) + 1));

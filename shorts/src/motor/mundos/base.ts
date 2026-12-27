@@ -112,6 +112,8 @@ export class Mundo {
   /** charcos de luz del lugar (hasta 6) y cuánta luz queda fuera de ellos: 1 = la de siempre */
   focos: Foco[] = [];
   base = { mundo: 1, figuras: 1 };
+  /** la sala que da vueltas alrededor del columpio (vídeo 18): ángulo de la sala y vaivén del columpio, en rad, antes de `aplicar` */
+  girar?: (sala: number, vaiven: number, t: number) => void;
 
   constructor(readonly opc: OpcMundo = {}) {
     const S = this.scene;

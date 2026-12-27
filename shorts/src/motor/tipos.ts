@@ -8,7 +8,7 @@ import type { SumoToma } from './sumo';
 
 export type V3 = [number, number, number];
 
-export type Lugar = 'pueblo' | 'campo' | 'bosque' | 'playa' | 'casa' | 'ciudad' | 'desierto' | 'montana' | 'espacio' | 'castillo' | 'paris' | 'salon' | 'estacion' | 'carcel' | 'medieval' | 'sala' | 'ermita' | 'isla' | 'bahia' | 'sanfran' | 'muellesf' | 'turco' | 'ceca' | 'pizza' | 'hoy' | 'mapas' | 'agloe' | 'museo' | 'buhardilla' | 'anden' | 'metro' | 'cabina' | 'portal' | 'frente' | 'rin' | 'selva' | 'libreria' | 'patio' | 'corte' | 'taller' | 'tubo' | 'vestibulo' | 'calleelm' | 'despacho' | 'escalera' | 'viena' | 'fiesta' | 'estadio' | 'torneo' | 'sento' | 'mates' | 'vestuario' | 'aula' | 'prensa' | 'comisaria' | 'movil' | 'jungla' | 'selvaire' | 'guerra' | 'agencia' | 'rio' | 'hogar' | 'salida' | 'salonrey' | 'rayosx' | 'castillorey' | 'gruta' | 'museosilla' | 'treen' | 'barco' | 'callepueblo' | 'almirantazgo' | 'pubtreen';
+export type Lugar = 'pueblo' | 'campo' | 'bosque' | 'playa' | 'casa' | 'ciudad' | 'desierto' | 'montana' | 'espacio' | 'castillo' | 'paris' | 'salon' | 'estacion' | 'carcel' | 'medieval' | 'sala' | 'ermita' | 'isla' | 'bahia' | 'sanfran' | 'muellesf' | 'turco' | 'ceca' | 'pizza' | 'hoy' | 'mapas' | 'agloe' | 'museo' | 'buhardilla' | 'anden' | 'metro' | 'cabina' | 'portal' | 'frente' | 'rin' | 'selva' | 'libreria' | 'patio' | 'corte' | 'taller' | 'tubo' | 'vestibulo' | 'calleelm' | 'despacho' | 'escalera' | 'viena' | 'fiesta' | 'estadio' | 'torneo' | 'sento' | 'mates' | 'vestuario' | 'aula' | 'prensa' | 'comisaria' | 'movil' | 'jungla' | 'selvaire' | 'guerra' | 'agencia' | 'rio' | 'hogar' | 'salida' | 'salonrey' | 'rayosx' | 'castillorey' | 'gruta' | 'museosilla' | 'treen' | 'barco' | 'callepueblo' | 'almirantazgo' | 'pubtreen' | 'columpio' | 'paseomar' | 'trenesc' | 'oktober';
 export type Hora = 'dia' | 'atardecer' | 'noche';
 export type Clima = 'despejado' | 'lluvia' | 'nieve' | 'niebla';
 
@@ -133,6 +133,8 @@ export interface ActorToma {
   cambios?: { f: number; expr?: Expr; accion?: Accion; mira?: -1 | 0 | 1; lleva?: Lleva; ropa?: Partial<Outfit> }[];
   /** corte de 1670: ráfaga en el pelo y las plumas (-1..1) y calzones mojados (0..1), por llaves (cuadros absolutos, recto entre dos) */
   corte?: { f: number; viento?: number; mojado?: number }[];
+  /** va montado en el columpio de la toma (`gira.vaiven`): se balancea con él */
+  subido?: boolean;
   /** sentado en alto (`asiento`): cuánto se ha levantado ya (0 sentado … 1 de pie), por llaves */
   levanta?: { f: number; k: number }[];
   /** gira alrededor de un punto (montado en un carro que da vueltas, empujándolo, o de la mano en corro): centro y
@@ -172,7 +174,30 @@ export interface ActorToma {
 
 export type Lleva = 'nada' | 'cuadro' | 'cuadro_oculto' | 'carta' | 'fusil_mano' | 'bolso' | 'panuelo' | 'spray' | 'impertinentes' | 'batuta' | 'gunbai' | 'palomitas' | 'abanico' | 'movil' | 'lupa' | 'camara'
   | 'abanicoc' | 'cetro' | 'llavin' | 'copa'
+  | 'helado' | 'jarra' | 'bocadillo' | 'libreta' | 'baston' | 'entrada' | 'jengibre' | 'pretzel' | 'canotierm'
   | 'alicates' | 'prismaticos' | 'telefono' | 'cafe' | 'album' | 'chancla' | 'bola' | 'estrellita' | 'linterna' | 'sombrero' | 'foto' | 'globito';
+
+/** Giro alrededor de un eje, por llaves (cuadros absolutos): `a` en grados y `v` en grados por cuadro al pasar por la llave (si no
+ *  se da, la que piden las vecinas; 0 en las puntas). Entre dos llaves va suave (Hermite) y fuera sigue con su `v` */
+export interface ClaveGiro {
+  f: number;
+  a: number;
+  v?: number;
+}
+/** El columpio que no se mueve (27-12-2026): la sala del lugar (Mundo.girar) da vueltas alrededor de un eje paralelo a z que pasa por
+ *  `eje`. Si la cámara gira lo mismo que la sala, la sala parece quieta y son los del columpio los que se ponen boca abajo: es la
+ *  ilusión de verdad de aquella atracción */
+export interface Gira {
+  eje: [number, number];
+  /** ángulo de la sala */
+  sala: ClaveGiro[];
+  /** ángulo de la cámara: da la vuelta con el eje, sitio y mirada incluidos */
+  cam?: ClaveGiro[];
+  /** la cámara gira sobre sí misma, sin moverse del sitio: una cara sigue en el centro y se pone boca abajo */
+  tumba?: boolean;
+  /** vaivén de verdad del columpio y de los que van en él (`subido`) */
+  vaiven?: ClaveGiro[];
+}
 
 /** Llave de cámara, igual que en story.ts de la skill: glide = deslizamiento suave (smootherstep) */
 export interface ClaveCam {
@@ -220,7 +245,7 @@ export interface Inserto {
 /** efecto 2D plano dentro de la escena (dibujos fx* de toon.ts) */
 export interface Efecto {
   /** golpe = estrella de cómic opaca, centrada en `pos` (ponerla detrás de las caras: z algo menor) */
-  tipo: 'impacto' | 'polvo' | 'nube' | 'cascote' | 'golpe' | 'estrellas' | 'chapuzon' | 'pedo' | 'pluma' | 'gota' | 'peluca';
+  tipo: 'impacto' | 'polvo' | 'nube' | 'cascote' | 'golpe' | 'estrellas' | 'chapuzon' | 'pedo' | 'pluma' | 'gota' | 'peluca' | 'sombrero';
   /** cuadro absoluto en que empieza */
   f: number;
   /** personaje sobre el que sale (cabeza para impacto/estrellas, pies para polvo) o punto fijo */
@@ -228,6 +253,10 @@ export interface Efecto {
   pos?: V3;
   /** 'peluca': la de quién sale volando (id del personaje; se dibuja con su pelo) */
   de?: string;
+  /** 'sombrero': el de `de` salta de su cabeza y vuelve a caer en ella dando `vueltas` (1), o cae en el punto `fin` del mundo y allí se
+   *  queda; `vel[1]` = con qué fuerza sube (2,6 m/s). Mientras tanto la cabeza va sin él */
+  fin?: V3;
+  vueltas?: number;
   /** nube y cascote: con qué velocidad sale (m/s; la nube se frena, el cascote cae), tamaño (m) y semilla del dibujo */
   vel?: V3;
   tam?: number;
@@ -270,6 +299,8 @@ export interface Toma {
    *  destello de 4 cuadros */
   entrada?: 'fundido' | 'continua' | 'destello' | 'corte';
   efectos?: Efecto[];
+  /** la sala da vueltas alrededor del columpio (vídeo 18) */
+  gira?: Gira;
   /** planos detalle de objetos con texto animado (papel, mapa, periódico, telegrama, pantalla, cartel) */
   insertos?: Inserto[];
   /** texto de la narración que cubre la toma (para la ficha de la toma) */

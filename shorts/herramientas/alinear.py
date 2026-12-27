@@ -13,7 +13,7 @@ from pocketsphinx import Decoder, get_model_path
 
 NUM = {'thirtytwo': 'thirty two', 'thirtyone': 'thirty one', 'seventyfive': 'seventy five', 'fiftyfifty': 'fifty fifty', '1930s': 'nineteen thirties', '1769': 'seventeen sixty nine', '1690s': 'sixteen nineties', 'redhanded': 'red handed', '1974': 'nineteen seventy four', '1944': 'nineteen forty four',
        '1945': 'nineteen forty five', '29': 'twenty nine', '235': 'two thirty five'}
-EXTRA = {'mapmakers': 'M AE P M EY K ER Z', 'agloe': 'AE G L OW', 'unluckily': 'AH N L AH K AH L IY',
+EXTRA = {'oktoberfest': 'AA K T OW B ER F EH S T', 'mapmakers': 'M AE P M EY K ER Z', 'agloe': 'AE G L OW', 'unluckily': 'AH N L AH K AH L IY',
          'kempelen': 'K EH M P AH L AH N', "magician's": 'M AH JH IH SH AH N Z',
          'hiroo': 'HH IH R OW', 'onoda': 'OW N OW D AH', 'jun': 'JH UH N',
          "wrestler's": 'R EH S L ER Z', 'farts': 'F AA R T S', 'eightyton': 'EY T IY T AH N'}

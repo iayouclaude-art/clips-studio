@@ -9,11 +9,11 @@
 //  - la cifra importante va discreta arriba del cuadro (como Marks en Alex.tsx).
 // El mismo código sirve para la vista previa del navegador, la exportación a MP4 y el render de PC con Remotion.
 import * as THREE from 'three';
-import { BUILD, bodyFront, bodySide, fxBurst, fxPuff, fxNube, fxCascote, fxGolpe, fxResplandor, RESPLANDOR, fxSplash, fxStars, fxPedo, fxPluma, fxGota, type ArmAngles, type FrontOpts, type Objeto, type Pen } from './skill/toon';
+import { BUILD, bodyFront, bodySide, fxBurst, fxPuff, fxNube, fxCascote, fxGolpe, fxResplandor, RESPLANDOR, fxSplash, fxStars, fxPedo, fxPluma, fxGota, headBlob, type ArmAngles, type Build, type FrontOpts, type Objeto, type Pen } from './skill/toon';
 import { Actor, Fx, Pool, SU, blob, light2D, pideTarjeta, tier, type Stage } from './skill/troop';
 import { NOINK } from './skill/ink';
 import { CadenaSkill } from './post';
-import { camAt, insertoEn } from './camara';
+import { camAt, enTorno, giroEn, insertoEn } from './camara';
 import { enRuta, muestras, OBTURADOR } from './estela';
 import { EscenaInserto } from './insertos';
 import { GRADE_OF, INTERIORES, PRESETS, luzDe, solDeToma, type Luz } from './luz';
@@ -36,6 +36,7 @@ const EFECTOS: Record<Efecto['tipo'], { cw: number; ch: number; dur: number; w: 
   pluma: { cw: 160, ch: 160, dur: 46, w: 0.2, yk: 0, tapa: true, draw: (p, t, s) => fxPluma(p, t, s) },
   gota: { cw: 300, ch: 300, dur: 13, w: 0.6, yk: 0, y0: 0.12, tapa: true, draw: (p, t, s) => fxGota(p, t, s) },
   peluca: { cw: 8, ch: 8, dur: 60, w: 1, yk: 0, draw: () => undefined }, // es una tarjeta que da vueltas (más abajo)
+  sombrero: { cw: 8, ch: 8, dur: 60, w: 1, yk: 0, draw: () => undefined }, // también
 };
 
 /** fundido entre tomas (cuadros), como XFADE de story.ts */
@@ -47,6 +48,7 @@ import { cerdoLado, perroLado, poseCerdo, posePerro, poseToro, toroLado } from '
 import { caraEn, dibujarSumo } from './sumo';
 import { OBJETOS_SELVA, SEPARA, dibujaPareja } from './skill/selva';
 import { OBJETOS_CORTE, pelucaVolando } from './skill/corte';
+import { OBJETOS_FERIA, sombreroVolando } from './skill/feria';
 
 const hash = (s: string) => {
   let h = 2166136261;
@@ -190,7 +192,13 @@ function entreLlaves<K extends string>(L: ({ f: number } & { [k in K]?: number }
   const A = M[i], B = M[Math.min(i + 1, M.length - 1)], va = A[cual] as number, vb = B[cual] as number;
   return B.f > A.f ? va + (vb - va) * Math.max(0, Math.min(1, (f - A.f) / (B.f - A.f))) : va;
 }
-const EN_MANO = new Set<string>(['bolso', 'panuelo', 'spray', 'impertinentes', 'batuta', 'gunbai', 'palomitas', 'abanico', 'movil', 'lupa', 'camara', ...OBJETOS_SELVA, ...OBJETOS_CORTE]);
+/** el sombrero que salta y vuelve a la cabeza: cae despacio (6,5 m/s²), que dé tiempo a verlo; cuánto tarda (cuadros), `baja` m más abajo */
+const G_SOMBRERO = 6.5;
+const durSombrero = (e: { vel?: V3 }, fps: number, baja = 0) => {
+  const v = e.vel?.[1] ?? 2.6;
+  return ((v + Math.sqrt(Math.max(0, v * v + 2 * G_SOMBRERO * baja))) / G_SOMBRERO) * fps;
+};
+const EN_MANO = new Set<string>(['bolso', 'panuelo', 'spray', 'impertinentes', 'batuta', 'gunbai', 'palomitas', 'abanico', 'movil', 'lupa', 'camara', ...OBJETOS_SELVA, ...OBJETOS_CORTE, ...OBJETOS_FERIA]);
 
 export class Motor {
   /** lienzo final (2D): imagen 3D + fundidos + cifra */
@@ -366,7 +374,8 @@ export class Motor {
   /** fc: instante de la cámara (puede ser fraccionario para el desenfoque); el resto del cuadro va con f */
   private dibujarCapas(p: Proyecto, capas: ReturnType<typeof capasEn>, f: number, g: CanvasRenderingContext2D, fc = f, sub = { k: 0, n: 1 }) {
     // entre pasada y pasada solo se mueve la cámara: las sombras del cuadro se calculan una vez
-    this.gl.shadowMap.autoUpdate = sub.k === 0;
+    // (si la sala da vueltas, en todas: con las del primer instante las paredes salían a rayas)
+    this.gl.shadowMap.autoUpdate = sub.k === 0 || capas.some((c) => p.tomas[c.i].gira);
     this.sub = sub;
     // toma continua: mientras se funden, la que se va sigue la cámara de la que entra. Con la suya, que ya ha llegado al
     // final y está quieta, salía una imagen doble en cuanto la nueva echaba a correr
@@ -534,23 +543,27 @@ export class Motor {
     cam.aspect = this.W / this.H;
     cam.near = 0.2;
     cam.far = 3000;
-    cam.up.set(0, 1, 0);
+    cam.up.set(...(cf.up ?? [0, 1, 0]));
     cam.lookAt(...cf.look);
     if (cf.roll) cam.rotateZ(cf.roll);
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
     // ---- luz y mundo ----
+    const G = t.gira, vaiven = G ? THREE.MathUtils.degToRad(giroEn(G.vaiven, f)) : 0;
+    M.girar?.(G ? THREE.MathUtils.degToRad(giroEn(G.sala, fc)) : 0, vaiven, f / fps);
     const luz = luzDe(t.lugar, t.hora, t.clima);
     const L = PRESETS[luz];
     const sun = this.sol(t, luz);
     const foco = new THREE.Vector3(...(cf.enfoque ?? t.dof.foco ?? cf.look));
     const flash = luz === 'storm' || (t.clima === 'lluvia' && t.hora === 'noche') ? relampago(f, fps) : 0;
-    M.aplicar(cam, foco, sun, luz, t.clima, f / fps, flash);
+    // la luz da la vuelta con la cámara (las lámparas van en la sala); la de los dibujos no: cambiaría a saltos de 45°
+    M.aplicar(cam, foco, cf.phi ? sun.clone().applyAxisAngle(new THREE.Vector3(0, 0, 1), cf.phi) : sun, luz, t.clima, f / fps, flash);
 
     // ---- personajes: tarjetas iluminadas ----
     const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
     const fwd = new THREE.Vector3();
     cam.getWorldDirection(fwd);
+    if (cf.phi !== undefined) right.set(-fwd.z, 0, fwd.x).normalize();
     const light = light2D(sun, right);
     const st: Stage = { places: [], fx: [] };
     type Puesto = { key: string; draw: (pen: Pen) => void; x: number; y: number; z: number; mirror: boolean; roll: number; size: [number, number, number]; escala?: number; deLaMano?: boolean; ancha?: boolean; encara?: number };
@@ -559,7 +572,7 @@ export class Motor {
     const cm = camAt(t, Math.round((t.a + t.b) / 2));
     const derecha = new THREE.Vector3(cm.pos[2] - cm.look[2], 0, cm.look[0] - cm.pos[0]).normalize();
     const corro: EnCorro[] = [];
-    const donde = new Map<string, { x: number; z: number; y: number; alto: number }>();
+    const donde = new Map<string, { x: number; z: number; y: number; alto: number; roll?: number; cresta?: number; escala?: number; cabeza?: [number, Build, number] }>();
     for (const a of t.actores) {
       const ficha = this.fichas.get(a.personaje);
       if (!ficha || (a.desde !== undefined && f < a.desde) || (a.hasta !== undefined && f >= a.hasta)) continue;
@@ -575,6 +588,10 @@ export class Motor {
           o = { ...o, corte: { ...o.corte, viento: v, mojado: m } };
           sig += `+c${v},${m}`;
         }
+      }
+      if (o.feria && t.efectos?.some((e) => e.tipo === 'sombrero' && e.de === a.personaje && f >= e.f && (e.fin || f < e.f + durSombrero(e, fps)))) { // su sombrero va por el aire
+        o = { ...o, feria: { ...o.feria, canotier: undefined, bombin: undefined, frutas: undefined, gorra: undefined, tiroles: undefined } };
+        sig += '+sinsombrero';
       }
       const semilla = a.semilla ?? ficha.semilla;
       const build = ficha.p.build ?? 'adult';
@@ -772,20 +789,26 @@ export class Motor {
         y = b.y - 0.9 * ks + (y - (b.y - 0.9 * ks)) * pos;
         pz = b.z + (pz - b.z) * pos;
       }
+      let vuelco = pose.roll;
+      if (a.subido && G && vaiven) { // va en el columpio: se balancea con él alrededor del eje
+        [px, y] = enTorno([px, y, pz], G.eje, vaiven);
+        vuelco -= vaiven;
+      }
       // objetos de una mano (van con el dibujo, no son un cuadro a dos manos)
       const objeto: Objeto | undefined = EN_MANO.has(lleva) ? (lleva as Objeto) : undefined;
       const conObjeto = objeto ? { objeto, reloj: Math.round((f / fps) * 1000) / 1000 } : {};
       if (objeto) lleva = 'nada';
       // sentado en el suelo la cabeza queda más baja: las estrellas del mareo le salían medio metro por encima
       const bajo = (accion === 'sentado' || accion === 'sentado_cruzar' || accion === 'sentado_viva') && !a.asiento ? (1.2 + BUILD[build].torso) / (1 + BUILD[build].torso + BUILD[build].legs) : 1;
-      donde.set(a.personaje, { x: px, z: pz, y, alto: alto * ks * bajo });
+      const enP = pose.front, colgado = enP.mode === 'sit' && enP.asiento ? enP.asiento : 0, B = BUILD[build];
+      donde.set(a.personaje, { x: px, z: pz, y, alto: alto * ks * bajo, roll: vuelco, escala: ks, cabeza: [semilla, build, enP.facing ?? 0], cresta: (colgado ? colgado - 0.05 : enP.mode === 'sit' ? 0.2 : B.legs) + B.torso + 0.5 });
       if (pose.perfil) {
         const opts = { ...pose.side, light, seed: semilla, blink, ...conSudor, ...conObjeto };
-        puestos.push({ key: `S|${sig}|${JSON.stringify(opts)}`, draw: (pen) => bodySide(pen, o, opts), x: px, y, z: pz, mirror: dir < 0, roll: pose.roll, size, escala: ks });
+        puestos.push({ key: `S|${sig}|${JSON.stringify(opts)}`, draw: (pen) => bodySide(pen, o, opts), x: px, y, z: pz, mirror: dir < 0, roll: vuelco, size, escala: ks });
       } else {
         const opts: FrontOpts = { ...pose.front, light, seed: semilla, blink, ...conSudor, ...conObjeto, ...(lleva !== 'nada' ? { prop: lleva === 'cuadro' ? ('painting' as const) : lleva === 'carta' ? ('letter' as const) : lleva === 'fusil_mano' ? ('rifle_offer' as const) : ('painting_hidden' as const) } : {}) };
         if ((accion === 'alzar' || accion === 'atrapado' || accion === 'empujar') && a.manos) opts.arms = manosArriba(a.manos, f, { x: px, y, z: pz, escala: ks }, cam, opts.arms as { l: ArmAngles; r: ArmAngles });
-        puestos.push({ key: `F|${sig}|${JSON.stringify(opts)}`, draw: (pen) => bodyFront(pen, o, opts), x: px, y, z: pz, mirror: false, roll: pose.roll, size, escala: ks, deLaMano: accion === 'corro' });
+        puestos.push({ key: `F|${sig}|${JSON.stringify(opts)}`, draw: (pen) => bodyFront(pen, o, opts), x: px, y, z: pz, mirror: false, roll: vuelco, size, escala: ks, deLaMano: accion === 'corro' });
         if (accion === 'corro') corro.push({ i: puestos.length - 1, r: orb ? orb.r : 0, opts, rehacer: () => ({ key: `F|${sig}|${JSON.stringify(opts)}`, draw: (pen: Pen) => bodyFront(pen, o, opts) }) });
       }
       // sombra de contacto (blob de la skill) bajo los pies, salvo en el aire o tumbado
@@ -834,6 +857,20 @@ export class Motor {
         const giro = (v[0] >= 0 ? 1 : -1) * s * (4.4 + 1.3 * ((ef.sem ?? 0) % 3)), x = w0[0] + v[0] * s, z = w0[2] + v[2] * s + (k < 1 ? (v[2] < 0 ? -0.04 : 0.04) : 0); // el primer cuadro, separada de la cabeza: en el mismo plano, la cara salía a puntitos
         const pv = (975 - 420) * SU * ks, encara = Math.atan2(cam.position.x - x, cam.position.z - z), [sg, cg] = [Math.sin(giro), Math.cos(giro)];
         puestos.push({ key: `W|${de.sig}|${light}`, draw: (pen) => pelucaVolando(pen, de.p.outfit, light), x: x - Math.cos(encara) * sg * pv, y: q - cg * pv, z: z + Math.sin(encara) * sg * pv, mirror: false, roll: giro, size: tier(cam.position.distanceTo(new THREE.Vector3(x, q, z))), escala: ks, encara });
+        continue;
+      }
+      if (ef.tipo === 'sombrero') { // salta de la cabeza y vuelve a caer en ella (o en `fin`, y allí se queda)
+        const de = this.fichas.get(ef.de ?? ''), w0 = donde.get(ef.de ?? '');
+        if (!de || !w0?.cabeza || k < 0 || (!ef.fin && k >= durSombrero(ef, fps))) continue;
+        const [sem, build, cara] = w0.cabeza, H = headBlob(sem, BUILD[build].a, cara), ks = w0.escala ?? 1, r0 = w0.roll ?? 0;
+        const encara = Math.atan2(cam.position.x - w0.x, cam.position.z - w0.z), d2: V3 = [Math.cos(encara), 0, -Math.sin(encara)];
+        const h = ((w0.cresta ?? 3) * 2 * H.b + 1.05 * H.b) * SU * ks, pv = (975 - 300) * SU * ks; // centro del sombrero sobre los pies, y dentro de su dibujo
+        const c0: V3 = [w0.x + d2[0] * h * Math.sin(r0), w0.y + h * Math.cos(r0), w0.z + d2[2] * h * Math.sin(r0)], c1 = ef.fin ?? c0;
+        const T = durSombrero(ef, fps, c0[1] - c1[1]) / fps, s = Math.min(k / fps, T), q = s / T, v = ef.vel?.[1] ?? 2.6;
+        const giro = r0 + (ef.vueltas ?? 1) * 2 * Math.PI * q, [sg, cg] = [Math.sin(giro), Math.cos(giro)];
+        const c: V3 = [c0[0] + (c1[0] - c0[0]) * q, c0[1] + v * s - (G_SOMBRERO / 2) * s * s, c0[2] + (c1[2] - c0[2]) * q];
+        const ad = ef.fin ? 0 : 0.012; // un pelo por delante de la cabeza: en el mismo plano salía a puntitos
+        puestos.push({ key: `H|${de.sig}|${sem}|${build}|${cara}|${light}`, draw: (pen) => sombreroVolando(pen, de.p.outfit, light, H, cara), x: c[0] - d2[0] * sg * pv + Math.sin(encara) * ad, y: c[1] - cg * pv, z: c[2] - d2[2] * sg * pv + Math.cos(encara) * ad, mirror: false, roll: giro, size: tier(cam.position.distanceTo(new THREE.Vector3(...c)) / ks), escala: ks, encara });
         continue;
       }
       const D = EFECTOS[ef.tipo];
