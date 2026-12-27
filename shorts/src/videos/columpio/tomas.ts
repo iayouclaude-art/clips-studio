@@ -108,13 +108,13 @@ export const TOMAS: Toma[] = [
   ], [
     c(E.s09, [-0.5, 1.95, 2.5], [-0.86, 1.80, 0], 50),
     c(s09b - 1, [-0.6, 1.92, 2.2], [-0.87, 1.80, 0], 50),
-  ], { gira: quieta(SALA.s09), beat: 'escalada' }),
+  ], { obturador: 0.34, gira: quieta(SALA.s09), beat: 'escalada' }),
   toma('S09b', s09b, E.s10, 'columpio', 0, 'higher…', [
     monta('oso', 1, 'sentado', 'nervous', { mira: 0, cambios: [{ f: di('higher', 1) + 6, expr: 'scared' }] }),
   ], [
     c(s09b, [0.5, 1.98, 2.5], [0.86, 1.82, 0], 50),
     c(E.s10 - 1, [0.6, 1.95, 2.2], [0.87, 1.82, 0], 50),
-  ], { gira: quieta(SALA.s09), beat: 'escalada' }),
+  ], { obturador: 0.34, gira: quieta(SALA.s09), beat: 'escalada' }),
   toma('S10', E.s10, E.s11, 'columpio', 0, 'right over the top!', [
     monta('hero', -1, 'sentado_viva', 'scared', { cambios: [{ f: di('over'), expr: 'shout' }, { f: di('top') + 3, expr: 'laugh' }] }),
     monta('oso', 1, 'sentado', 'scared', { cambios: [{ f: di('over') + 2, expr: 'agony' }] }),
@@ -179,7 +179,7 @@ export const TOMAS: Toma[] = [
   ], [
     c(E.s15, [4.15, -1.45, 5.7], [2.55, -0.30, 1.2], 56),
     c(s15b - 1, [3.85, -1.4, 5.2], [2.6, -0.36, 1.2], 56),
-  ], { gira: quieta(SALA.s15), beat: 'explicacion' }),
+  ], { obturador: 0.34, gira: quieta(SALA.s15), beat: 'explicacion' }),
   toma('S15b', s15b, E.s16, 'columpio', 0, 'spun it right around you!', [
     monta('hero', -1, 'sentado', 'shout', { delante: undefined }),
     monta('oso', 1, 'sentado', 'agony', { delante: undefined }),
@@ -188,7 +188,7 @@ export const TOMAS: Toma[] = [
   ], [
     c(s15b, [-4.35, -1.45, 5.7], [-2.75, -0.30, 1.2], 56),
     c(E.s16 - 1, [-4.05, -1.4, 5.2], [-2.8, -0.36, 1.2], 56),
-  ], { gira: quieta(SALA.s15), beat: 'explicacion' }),
+  ], { obturador: 0.34, gira: quieta(SALA.s15), beat: 'explicacion' }),
   // ------------------------------------------------------------------ S16 · todo atornillado
   toma('S16a', E.s16, E.s16b, 'columpio', 0, 'The table,', [], [
     c(E.s16, [-0.75, 3.05, 1.3], [-1.36, 4.25, -1.62], 42),
@@ -244,19 +244,19 @@ export const TOMAS: Toma[] = [
   ], [
     c(E.s21, [0, 2.2, 3.6], [0, 2.1, 0], 72),
     c(E.s22 - 1, [0, 2.15, 3.3], [0, 2.05, 0], 72),
-  ], { gira: quieta(SALA.s21), beat: 'remate' }),
+  ], { obturador: 0.34, gira: quieta(SALA.s21), beat: 'remate' }),
   toma('S22', E.s22, E.s23, 'columpio', 0, 'Closing your eyes.', [
     monta('hero', -1, 'sentado', 'scared', { mira: 0, cambios: [{ f: G.cierra, expr: 'smile_closed' }] }),
   ], [
     c(E.s22, [-0.72, 1.92, 2.5], [-0.88, 1.80, 0], 48),
     c(E.s23 - 1, [-0.8, 1.9, 2.15], [-0.89, 1.80, 0], 48),
-  ], { gira: quieta(SALA.s22), beat: 'remate' }),
+  ], { obturador: 0.34, gira: quieta(SALA.s22), beat: 'remate' }),
   toma('S23', E.s23, E.s24, 'columpio', 1, 'And it still works.', [
     monta('bavaro', -1, 'sentado', 'smile_closed', { mira: 0, cambios: [{ f: di('it', 1), expr: 'shock' }, { f: di('works'), expr: 'agony', accion: 'sentado_viva' }] }),
   ], [
     c(E.s23, [-0.8, 1.9, 2.15], [-0.89, 1.80, 0], 48),
     c(E.s24 - 1, [-0.7, 1.95, 2.9], [-0.86, 1.80, 0], 52),
-  ], { gira: quieta(SALA.s23), lineas: [{ f: di('works'), d: 12 }], beat: 'remate' }),
+  ], { obturador: 0.34, gira: quieta(SALA.s23), lineas: [{ f: di('works'), d: 12 }], beat: 'remate' }),
   // ------------------------------------------------------------------ S24, S25 · la Oktoberfest, y la broma del sombrero
   toma('S24', E.s24, E.s25, 'oktober', 0, "It's the oldest ride at Oktoberfest…", [
     act('camarera', 1.15, 0.6, 'presentar', 'grin', -1, { lleva: 'jarra', cambios: [{ f: di('oktoberfest') + 8, expr: 'laugh' }] }),

@@ -60,5 +60,8 @@ export function muestras(t: Toma, f: number): number {
     }
   }
   if (!(px > 7 * O)) return 1;
-  return Math.min(44, Math.max(3, Math.ceil(px / 2.4) + 1));
+  // con 18 copias o más cada una pesa tan poco que basta con que los trazos (3-5 px) se sigan tocando: una cada 3,1 px. Con una cada
+  // 2,4, los giros de la sala del columpio pedían 38 dibujos por cuadro y una hora larga para 80 cuadros (27-12-2026)
+  const n = Math.ceil(px / 2.4) + 1;
+  return Math.min(44, n <= 18 ? Math.max(3, n) : Math.max(18, Math.ceil(px / 3.1) + 1));
 }
