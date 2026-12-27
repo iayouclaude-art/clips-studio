@@ -400,6 +400,15 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
     - **Barridos de cámara:** si dos llaves piden más velocidad que el límite (`VEL_MAX`), el motor mete un salto a mitad de la toma: el
       personaje desaparecía de un cuadro a otro, con un cuadro fantasma. Ahora `plan_manual` avisa («el barrido de cámara es demasiado
       rápido y salta»): alargar el barrido (con `glide`) o partir la toma en dos con un corte limpio.
+      Para verla cuadro a cuadro: `herramientas/revision/velocidad.ts` (cómo se usa, en su primera línea). **Con la voz de verdad los tiempos
+      cambian y hay que volver a mirar todos los barridos** (el del chispazo del billete, 27-12-2026, pasó de caber a saltar).
+    - **Probar un encuadre sin hacer fotos:** `python3 herramientas/revision/encuadre.py "px,py,pz>lx,ly,lz@fov" cosa=x,y,z …` dice dónde cae
+      cada cosa en el cuadro (entre −1 y 1 se ve). Una mano o un brazo que entra tiene que salir del cuadro a más de medio metro de la
+      cámara: más cerca se corta solo y se le ve la punta. Y que entre por el lado hacia el que se va: si cruza el centro, tapa lo que importa.
+    - **Lo que corre (una chispa, una pelota) va al paso de la cámara**, no al revés: poner su recorrido por cuadros para que esté siempre
+      entre −0,8 y 0,8. La chispa se salía por la izquierda en 5 de sus 18 cuadros y nadie la veía.
+    - **El golpe clave tiene su propio plano.** El «boom!» de la policía quedaba detrás de la cabeza de la abuela: ahora la cámara mira a la
+      puerta, revienta y entran. Si la palabra más fuerte de la frase no se ve en 0,3 s, falta un plano.
     - **Luces y objetos junto a un corte:** lo que se enciende o aparece a 1–4 cuadros de un corte se ve como un destello (el sensor salía
       dos cuadros a oscuras; la bola del primer plano asomaba tres cuadros antes). Pasar
       `python3 herramientas/bordes.py src/videos/<id> src/motor/mundos/<lugar>.ts` y ajustar al cuadro exacto del corte (±0.5).
@@ -531,6 +540,9 @@ parado, lanzar otra vez lo que falte: los trozos terminados se conservan en el d
    - **Cuando el dictado falla en una palabra** (sumo, 23-12-2026): dictar por separado voz+música y voz+efectos y se ve quién la tapa. «servants»
      salía «service» por la charanga (la música calla en esa palabra) y «washing» salía «watching» por el siseo del cepillo (casi nada
      hasta que acaba la palabra). Un trombón corto tocado a toda fuerza da latigazos que se oyen como chasquidos: a media (≤ 0.45).
+     Para saber en qué frecuencias tapa: `$V herramientas/tapa_bandas.py out/<id>/mezcla 0.55-0.80 …` (música y efectos frente a la voz, por
+     bandas). En el billete (27-12-2026) «ten-euro» se oía «year-old»: clarinete, fagot y acordes tocan justo donde está la vocal (400–900 Hz)
+     → debajo del gancho, solo pizzicato, xilófono y percusión. Y un acorde o un mazazo que cae a la vez que la palabra la tapa: 3 cuadros después.
    - ¿Falta un efecto? `herramientas/sonidos/LEEME.md` explica cómo buscarlo entre 19 873 grabaciones libres.
 2. Subtítulos:
    `$V herramientas/subtitulos.py src/videos/<id>/palabras.json out/<id>/subs.ass --caras out/caras_<Comp>.json`
@@ -596,6 +608,9 @@ parado, lanzar otra vez lo que falte: los trozos terminados se conservan en el d
   con la mano quieta o escribiendo tiene que salir 0. (Copiando los deberes, el codo saltaba 87 con la mano a 12: parecía un parpadeo.)
 - **Si se arregla un dibujo a mitad del render**, los trozos ya hechos se quedan con el dibujo viejo. Mirar en TODO el vídeo unido dónde
   salía ese fallo, no solo donde se vio (la rodilla abierta seguía en dos planos más), y repetir planos enteros, no cuadros sueltos.
+- **Todo lo que se mueve, de una vez** (desde el 27-12-2026): `bash herramientas/revision/comprueba.sh <id> <total de cuadros>` después de
+  `acabar.sh` (de fondo, 2–3 min): parpadeos, destellos, manchas blancas de un cuadro y que los tres archivos se abran sin errores. Los
+  sospechosos se miran con `$V herramientas/revision/recortes_parp.py entregas/<id>/<id>.mp4 <salida.jpg> out/<id>/mov/parp*.log`.
 - Hojas directamente de los trozos, sin esperar a juntar: `bash herramientas/hojat.sh <trozos> <desde> <hasta> <paso> <columnas>
   <ancho> <salida.jpg>`. Con 2 cuadros por toma a 480 px de ancho para el conjunto, y `mitades.sh` para el detalle.
 - 1080x1920, menos de 60 s, imagen y audio presentes.
@@ -707,3 +722,5 @@ Desde el 13-12-2026 el usuario sube los vídeos a @clumsycenturies. No se public
   recortarlo desde un punto justo de la cámara, y el agua sale blanca un cuadro. Se repite igual cada vez que se dibuja ese cuadro. Los planos
   gigantes van en trozos: `PlaneGeometry(2600, 1600, 20, 24)`. Lo encontró `parpadeo.py`; para buscarlo en todo el vídeo:
   `herramientas/revision/mar_blanco.py`.
+- **Una chispa no es una bola blanca** (billete, 27-12-2026): se dibuja como una estrella de fuego con borde oscuro que gira, con chispitas que
+  saltan hacia atrás (`CHISPITA` en `mundos/billete.ts`), y por delante del borde de la mesa, que si no la tapa.
