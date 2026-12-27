@@ -1,7 +1,9 @@
 # Tiempos provisionales de la voz, calculados del guion, para ir montando lugares, tomas y música antes de grabarla.
 #   python3 herramientas/voz_libre/provisional.py src/videos/<id> [palabras por segundo, 3.5]
-# Escribe palabras.json (solo si no existe la voz de verdad, voz_libre.flac o voz.wav). Con la voz grabada todo se recoloca solo.
+# Escribe palabras.json y envolvente.json (cuánto se abre la boca en cada cuadro), solo si no existe la voz de verdad (voz_libre.flac o voz.wav).
+# Con la voz grabada todo se recoloca solo.
 import json
+import math
 import os
 import re
 import sys
@@ -22,4 +24,9 @@ for fr in F:
 k = (len(W) / ritmo) / t
 out = [{'w': w, 'a': round(a * k * 30), 'b': max(round(a * k * 30) + 1, round(b * k * 30))} for w, a, b in W]
 json.dump(out, open(os.path.join(d, 'palabras.json'), 'w'), ensure_ascii=False, indent=0)
+E = [0.0] * (out[-1]['b'] + 90)
+for i, w in enumerate(out):
+    for f in range(w['a'], w['b']):
+        E[f] = round(0.6 + 0.24 * math.sin(f * 1.55 + i * 0.7), 3)
+json.dump(E, open(os.path.join(d, 'envolvente.json'), 'w'))
 print(f'{len(out)} palabras, acaba en el cuadro {out[-1]["b"]} ({out[-1]["b"] / 30:.1f} s): PROVISIONAL')

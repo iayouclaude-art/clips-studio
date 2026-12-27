@@ -157,6 +157,7 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
   1. En `guion.json`, `voz.bloques`: de 3 a 5 párrafos de 10–15 s con etiquetas (`[surprised]`, `[happy]`, `[angry]`, `[gasp]`, `[sigh]`,
      `[chuckle]`…). Sin las etiquetas, el texto tiene que ser el de `frases`, en orden. Párrafos largos: suena mucho más viva que frase a frase.
   2. `$L herramientas/voz_libre/narra.py src/videos/<id> out/<id>/libre 6 0.9` (6 tomas de cada párrafo; se puede parar y seguir).
+     (Mientras no esté la voz: `python3 herramientas/voz_libre/provisional.py src/videos/<id> 3.5` calcula del guion unos tiempos provisionales para ir montando lugares, tomas y música; con la voz de verdad todo se recoloca solo.)
   3. `$O herramientas/voz_libre/elige.py out/<id>/libre` (las dicta y las ordena: palabras bien dichas, naturalidad y energía).
   4. `$L herramientas/voz_libre/monta.py out/<id>/libre src/videos/<id>/voz_libre.flac [párrafo=toma …]`.
   5. `$V herramientas/partir_voz.py src/videos/<id>/voz_libre.flac src/videos/<id> out/<id>/vlibre`, luego

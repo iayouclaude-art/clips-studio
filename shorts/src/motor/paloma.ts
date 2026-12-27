@@ -12,7 +12,7 @@ const suave = (x: number) => { const t = Math.max(0, Math.min(1, x)); return t *
 
 export interface ColoresPaloma { pluma: string; cuello: [string, string]; anilla: string }
 /** adornos que cambian según la toma (ropa: { paloma: … }) */
-export interface AdornosPaloma { gafas?: boolean; bufanda?: string; medalla?: string; viento?: number; servilleta?: boolean }
+export interface AdornosPaloma { gafas?: 'vuelo' | 'sol'; bufanda?: string; medalla?: string; viento?: number; servilleta?: boolean }
 export interface PosePaloma {
   modo: 'pie' | 'vuela' | 'carton';
   /** ala: −1 abajo … 1 arriba (volando); 0 plegada … 1 en alto (de pie) */
@@ -165,12 +165,20 @@ function cabeza(pen: Pen, c: ColoresPaloma, s: PosePaloma, ad: AdornosPaloma, H:
   }
   pen.stroke([[ex - 34, ey - R - 20 - s.ceja * 0.9], [ex + 38, ey - R - 20 + s.ceja * 1.3]], 13, INK);
   // gafas de aviador
-  if (ad.gafas) {
+  if (ad.gafas === 'vuelo') {
     pen.stroke(curva([[-86, -22], [-40, -34], [ex - 44, -26]], 6, false), 22, INK); pen.stroke(curva([[-86, -22], [-40, -34], [ex - 44, -26]], 6, false), 11, '#8a4a2a');
     g.save(); g.globalAlpha = 0.34; pen.poly(elipse(ex, ey, R + 8, R + 8), '#8fe6ff', 0); g.restore();
     pen.poly(elipse(ex, ey, R + 13, R + 13), null, 24); pen.poly(elipse(ex, ey, R + 13, R + 13), null, 9);
     g.strokeStyle = '#e8b13c'; g.lineWidth = 12; pen.path(elipse(ex, ey, R + 13, R + 13), true); g.stroke();
     pen.stroke([[ex - 22, ey - 26], [ex - 4, ey - 34]], 8, '#ffffff');
+  }
+  // gafas de sol
+  if (ad.gafas === 'sol') {
+    pen.stroke([[-84, -34], [ex - 40, ey - 16]], 15, INK); pen.stroke([[ex + 40, ey - 18], [ex + 62, ey - 10]], 13, INK);
+    const F = curva([[ex - 50, ey - 28], [ex, ey - 38], [ex + 48, ey - 28], [ex + 46, ey + 18], [ex + 6, ey + 44], [ex - 38, ey + 26]], 8);
+    pen.poly(F, '#2a2038', ow * 0.9);
+    pen.clip(F, () => { pen.poly([[ex - 44, ey + 40], [ex - 8, ey - 44], [ex + 14, ey - 44], [ex - 22, ey + 48]], '#6a5a8c', 0); pen.poly([[ex + 2, ey + 48], [ex + 34, ey - 40], [ex + 42, ey - 40], [ex + 12, ey + 48]], '#4c3f6a', 0); });
+    pen.poly(F, null, ow * 0.9);
   }
   g.restore();
 }

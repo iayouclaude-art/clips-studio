@@ -22,6 +22,7 @@ import silla from './videos/silla/proyecto.json';
 import roca from './videos/roca/proyecto.json';
 import columpio from './videos/columpio/proyecto.json';
 import billete from './videos/billete/proyecto.json';
+import palomas from './videos/palomas/proyecto.json';
 
 const P = lustig as unknown as Proyecto;
 const PES = lustigES as unknown as Proyecto;
@@ -43,6 +44,7 @@ const PSI = silla as unknown as Proyecto;
 const PRO = roca as unknown as Proyecto;
 const PCO = columpio as unknown as Proyecto;
 const PBI = billete as unknown as Proyecto;
+const PPA = palomas as unknown as Proyecto;
 
 export const Root = () => (
   <>
@@ -66,6 +68,7 @@ export const Root = () => (
     <Composition id="Roca" component={Short} durationInFrames={PRO.total} fps={PRO.fps} width={1080} height={1920} defaultProps={{ proyecto: PRO, escala: 1 }} />
     <Composition id="Columpio" component={Short} durationInFrames={PCO.total} fps={PCO.fps} width={1080} height={1920} defaultProps={{ proyecto: PCO, escala: 1 }} />
     <Composition id="Billete" component={Short} durationInFrames={PBI.total} fps={PBI.fps} width={1080} height={1920} defaultProps={{ proyecto: PBI, escala: 1 }} />
+    <Composition id="Palomas" component={Short} durationInFrames={PPA.total} fps={PPA.fps} width={1080} height={1920} defaultProps={{ proyecto: PPA, escala: 1 }} />
     <Composition id="LustigES" component={Short} durationInFrames={PES.total} fps={PES.fps} width={1080} height={1920} defaultProps={{ proyecto: PES, escala: 1 }} />
   </>
 );
