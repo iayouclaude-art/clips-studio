@@ -1163,5 +1163,59 @@
   "titulo": "people talking at bar",
   "segundos": 14.2,
   "web": "https://freesound.org/s/347537/"
+ },
+ "arrullo_1": {
+  "id": 271038,
+  "titulo": "Cooing Doves",
+  "segundos": 0.9,
+  "web": "https://freesound.org/s/271038/"
+ },
+ "arrullo_2": {
+  "id": 271038,
+  "titulo": "Cooing Doves",
+  "segundos": 1.0,
+  "web": "https://freesound.org/s/271038/"
+ },
+ "arrullo_3": {
+  "id": 271038,
+  "titulo": "Cooing Doves",
+  "segundos": 1.15,
+  "web": "https://freesound.org/s/271038/"
+ },
+ "palomar": {
+  "id": 271038,
+  "titulo": "Cooing Doves",
+  "segundos": 16.7,
+  "web": "https://freesound.org/s/271038/"
+ },
+ "aleteo_1": {
+  "id": 129355,
+  "titulo": "paloma.wav",
+  "segundos": 1.62,
+  "web": "https://freesound.org/s/129355/"
+ },
+ "aleteo_2": {
+  "id": 164475,
+  "titulo": "Birds_flapping 3.wav",
+  "segundos": 1.36,
+  "web": "https://freesound.org/s/164475/"
+ },
+ "aleteo_3": {
+  "id": 164476,
+  "titulo": "Birds_flapping 2.wav",
+  "segundos": 1.23,
+  "web": "https://freesound.org/s/164476/"
+ },
+ "trueno_1": {
+  "id": 105296,
+  "titulo": "erdie.wav",
+  "segundos": 1.54,
+  "web": "https://freesound.org/s/105296/"
+ },
+ "trueno_2": {
+  "id": 105299,
+  "titulo": "freqroll2.wav",
+  "segundos": 1.5,
+  "web": "https://freesound.org/s/105299/"
  }
 }

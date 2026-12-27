@@ -58,7 +58,7 @@ const DE: Record<string, string[]> = {
   // --- vídeo del billete chivato
   burgerh: ['sueloh', 'azulejoh', 'puertah', 'hojah', 'mostradorh', 'cajareg', 'cajonreg', 'pinzab', 'rociador', 'cartelmarca', 'cocinah', 'menuh', 'mesah', 'hamburg', 'patatas', 'refresco'],
   rotterdam: ['fachadah', 'hojah', 'cartelmarca', 'casacubo', 'bicih', 'policianl', 'tiendasc', 'empedrado', 'farolalon'],
-  poli19: ['tarima', 'muroliso', 'arbolnav', 'regalob', 'focouv', 'marcadorp', 'banderines', 'globos', 'archivador', 'hamburg', 'patatas', 'refresco'],
+  poli19: ['tarima', 'muroliso', 'arbolnav', 'regalob', 'marcadorp', 'banderines', 'globos', 'archivador', 'hamburg', 'patatas', 'refresco'],
   bano19: ['suelobano', 'azulejoh', 'banerab'],
   codigo19: ['muroliso', 'tarima', 'hamburg'],
   tren20: ['paredz', 'asientoz', 'ventiz'],

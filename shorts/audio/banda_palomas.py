@@ -433,3 +433,120 @@ for k, m in enumerate((62, 66)):  # re, fa sostenido… y el sol es el primer go
 c.lista(-.5)
 
 toca()
+
+# ================================================================================================ efectos (grabaciones reales, CC0)
+# el gancho: el viento, las alas (que no mueve) y el arrullo de quien va muy a gusto
+efecto('trueno_2', 0.0, -13, 0, 3, dura=.8, sale=.4)
+efecto('silbido_aire', 0.0, -5, .2, -2, sale=.2)
+for k in range(3):
+    efecto('silbido_aire2', .55 + k * .62, -12 - k, (-.4, .4)[k % 2], -5 - k, sale=.2)
+efecto('arrullo_1', F(di('hour')) - .05, -9, 0, 2)
+efecto('aire_puertas', F(E['S02']) - .03, -17, 0, 2, dura=.6, sale=.3)
+efecto('plop_1', F(di('isnt')) - .02, -11, 0, 1)
+efecto('arrullo_3', F(di('flapping')) + .02, -9, .1, 3, dura=.8, sale=.25)
+# la azotea y el premio
+efecto('arrullo_2', F(E['S03']) + .1, -13, -.5, 0)
+efecto('aleteo_1', F(di('pigeon', 1)), -11, .4, 2, dura=.9, sale=.3)
+efecto('tela_tira', F(PREMIO) - .22, -9, 0, 2, dura=.3, sale=.1)
+efecto('monedas_muchas', F(PREMIO), -7, 0, 0, dura=1.5, sale=.6)
+efecto('viva_grupo', F(PREMIO) + .05, -17, 0, 0, dura=1.2, sale=.5)
+for k in range(6):
+    efecto('papel_pasa', F(PREMIO) + .3 + k * .13, -13 - k, (-.4, .4)[k % 2], k % 4, dura=.14, sale=.05)
+# las reglas: silbato, camión y bandada que se aleja
+efecto('silbido_largo', F(SILBA), -11, .3, 5, dura=.55, sale=.12)
+efecto('compuerta', F(di('let')) - .05, -9, -.2, 2, dura=.6, sale=.2)
+efecto('aleteo_2', F(di('birds')), -7, -.2, 0)
+efecto('aleteo_3', F(di('go')) - .04, -8, .2, 1)
+efecto('aleteo_2', F(di('go')) + .30, -13, .4, -2)
+efecto('arrullo_2', F(di('miles', 1)), -16, .6, 0)
+efecto('silbido_aire', F(E['S06']) + .02, -12, -.3, 2)
+efecto('aleteo_1', F(CAMPANA) - .55, -8, -.1, 3, dura=.55, sale=.12)
+efecto('barra_2', F(CAMPANA), -5, .1, 7, dura=.9, sale=.5)
+efecto('viva_grupo', F(CAMPANA) + .1, -19, 0, 2, dura=.9, sale=.4)
+# la idea
+efecto('arrullo_1', F(di('pigeons')) + .02, -13, -.4, 0)
+efecto('interruptor_gordo', F(IDEA) - .01, -9, .1, 5, dura=.4, sale=.15)
+efecto('campanillas', F(IDEA) + .02, -11, .1, 6, dura=.7, sale=.3)
+efecto('risa_malvada', F(fin('homes')) - .06, -14, 0, 4, dura=.55, sale=.2)
+efecto('arrullo_3', F(di('shanghai', 1)), -13, .3, 0, dura=.7, sale=.2)
+efecto('silbido_aire', F(BARRIDO) - .03, -8, 0, -3, sale=.2)
+efecto('hojas_1', F(BARRIDO) + .36, -9, .1, 0, dura=.8, sale=.3)
+efecto('grillos', F(di('starting')) - .1, -17, -.4, 0, dura=.9, sale=.3)
+# ¡las jaulas!
+efecto('trinquete', F(E['S09']), -10, -.2, 3, dura=F(ABRE) - F(E['S09']) - .02, sale=.04)
+efecto('compuerta', F(ABRE) - .02, -4, 0, 0, dura=.9, sale=.3)
+for k in range(5):
+    efecto(('aleteo_2', 'aleteo_3', 'aleteo_1')[k % 3], F(ABRE) + .06 + k * .21, -4 - 1.6 * k, (-.5, .4, -.1, .5, 0)[k], (0, 2, -2, 1, 3)[k])
+efecto('palmada_1', F(VUELTA) - .02, -12, 0, 4)
+for k in range(4):
+    efecto('silbido_suave', F(VUELTA) + .12 + k * .13, -11, (-.4, -.1, .2, .5)[k], 5 - 3 * k, dura=.3, sale=.1)
+efecto('aleteo_1', F(VUELTA) + .35, -11, .2, 1, dura=.7, sale=.3)
+efecto('plop_3', F(di('pop')), -9, -.2, 2)
+efecto('campanillas', F(CENA), -8, .3, 8, dura=.9, sale=.5)
+efecto('copas', F(CENA) + .15, -15, .4, 2, dura=.6, sale=.3)
+efecto('arrullo_1', F(fin('dinner')) - .02, -11, -.3, 3)
+# a los cartones
+for k, f in enumerate(EMBUTE):
+    efecto('tela_tira', F(f) - .12, -9, (-.3, .3, 0)[k], -2 + k, dura=.2, sale=.06)
+    efecto(('plop_1', 'plop_3', 'plop_4')[k], F(f), -6, (-.2, .2, 0)[k], k)
+    efecto('arrullo_1', F(f) + .05, -11, (-.3, .3, 0)[k], 4 + 2 * k, dura=.32, sale=.08)
+# el tren bala
+efecto('timbre_escuela', F(E['S10b']) + .02, -17, .4, 3, dura=.5, sale=.15)
+pasos(F(E['S10b']) + .05, F(SALTA) - .05, 6.5, -8, -.4, 0, 'zapato', 1)
+efecto('silbido_aire2', F(SALTA), -9, 0, 1)
+efecto('cuerpo_cae2', F(SALTA) + .34, -8, .1, 3)
+efecto('aire_puertas', F(CIERRA) - .02, -4, 0, 0, dura=.7, sale=.3)
+efecto('tren_llega', F(CIERRA) + .28, -10, .3, 2, dura=max(.4, F(E['S11']) - F(CIERRA) - .3), sale=.2)
+# la tormenta y la ventanilla
+efecto('silbido_aire', F(E['S11']) + .02, -6, -.4, -5, sale=.3)
+efecto('silbido_aire', F(E['S11']) + .55, -7, .4, -7, sale=.3)
+efecto('aleteo_3', F(di('birds', 1)) - .05, -9, .2, 0)
+efecto('trueno_1', F(RAYO) - .02, 0, 0, 0)
+efecto('trueno_2', F(RAYO) + .22, -5, .4, -3, dura=1.0, sale=.5)
+efecto('aire_puertas', F(E['S11b']) - .02, -14, 0, 3, dura=.5, sale=.3)
+efecto('plop_2', F(GAFAS), -8, 0, 3)
+efecto('arrullo_3', F(di('seat')), -8, 0, 4, dura=.8, sale=.25)
+# en Shanghái: cuatro tapones
+efecto('arrullo_1', F(E['S12']) + .3, -12, -.3, 1)
+efecto('esfuerzo_hombre', F(di('open', 1)) - .02, -10, .1, 3)
+efecto('tela_tira', F(di('cartons', 1)), -8, .1, -1, dura=.35, sale=.12)
+for k, f in enumerate(CORCHO):
+    efecto(('plop_4', 'plop_2', 'plop_1', 'plop_3')[k], F(f) - .01, -2, (-.35, -.12, .12, .35)[k], 1 + 2 * k)
+    efecto('aleteo_1', F(f) + .05, -8, (-.35, -.12, .12, .35)[k], 3 + k, dura=.45, sale=.15)
+    efecto('barra_2', F(f) + .02, -14, .2, 8 + k, dura=.4, sale=.2)
+efecto('viva_grupo', F(CORCHO[3]) + .1, -13, 0, 0, dura=1.1, sale=.4)
+# el cronómetro que echa humo
+efecto('oh_hombre', F(di('problem')) + .02, -10, .3, 0)
+efecto('reloj', F(E['S13b']) + .02, -5, 0, 2, dura=F(HUMO) - F(E['S13b']) - .03, sale=.03)
+efecto('plop_4', F(HUMO) - .01, -3, 0, -3)
+efecto('cuerda_1', F(HUMO) + .02, -7, 0, 6, dura=.5, sale=.2)
+efecto('vapor', F(HUMO) + .06, -7, .1, 0)
+# las cuentas y la mano
+for k, f in enumerate(CUENTAS):
+    for j in range(4):
+        efecto('palos', F(f) + j * .055, -9 + k, (-.2, 0, .2, .3)[j], 6 + j + k)
+efecto('sorpresa_grupo', F(CUENTAS[2]) + .33, -9, 0, 0, dura=.6, sale=.2)
+efecto('monedas_pocas', F(di('you', 3)) - .02, -13, .2, 0, dura=.8, sale=.4)
+efecto('trago_3', F(MANO), -8, 0, 0)
+efecto('silbido_aire2', F(RETIRA) - .02, -9, .2, 3)
+pasos(F(RETIRA) + .10, F(E['S15']) - .02, 7.5, -10, .1, .7, 'zapatilla', 2)
+# el juicio
+efecto('murmullo_salon', F(E['S15']), -13, 0, 0, dura=F(MAZO) - F(E['S15']), sale=.1)
+efecto('mazo_1', F(MAZO) - .01, 1, 0, 0)
+efecto('mazo_2', F(MAZO) + .30, -6, .1, 1, dura=.5, sale=.3)
+efecto('arrullo_1', F(MAZO) + .62, -11, -.3, 4, dura=.4, sale=.12)
+# el andén
+efecto('suspiro_hombre', F(E['S16']) + .15, -10, -.2, 0)
+efecto('arrullo_2', F(di('cheat')) + .1, -13, .3, 0, dura=.7, sale=.2)
+for k in range(9):
+    efecto('maquina_tecla', F(PANEL) + k * .045, -9 - .5 * k, .2, 2 + k % 3, dura=.05, sale=.02)
+efecto('campanillas', F(PANEL) + .02, -14, .2, 2, dura=.7, sale=.4)
+efecto('tos', F(PANEL) + .55, -15, .5, 0, dura=.45, sale=.15)
+for k in range(5):
+    efecto('gota_3', F(CARACOL) + .1 + k * .34, -14, -.4 + .16 * k, -5, dura=.18, sale=.08)
+efecto('arrullo_3', F(CARACOL) + .75, -10, .2, 2, dura=.8, sale=.2)
+
+# ---- el sonido de cada sitio, muy bajo
+CAMA = {'tren20': ('metro_ambiente', -3), 'azotea20': ('palomar', -6), 'campo20': ('palomar', -9), 'cielo200': ('noche_ciudad', -6), 'cielo201': ('mar', 1), 'anden20': ('metro_ambiente', 0), 'juzgado20': ('murmullo_salon', -4)}
+ambiente(CAMA, lambda t: f"{t['lugar']}{t['variante']}" if t['lugar'] == 'cielo20' else t['lugar'])
+mezclar(8.0)
