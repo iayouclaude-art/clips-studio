@@ -22,7 +22,7 @@ export const PERSONAJES: Personaje[] = [
   // la niña del lazo: a ella no le pasa nada
   p('nina', 'Little girl', { edad: 'nino', pelo: 'corto', colorPelo: '#f2b23c', chaqueta: '#ffffff', vestido: true, zapatos: '#d2342c', feria: { lazo: '#ff5a8c', trenzas: '#f2b23c', marinera: ['#2a62c8', '#e4324a'] } }),
   // el físico que se sabía el truco
-  p('sabio', 'Physicist', { edad: 'mayor', pelo: 'rizado', colorPelo: '#e4dff0', gafas: '#c9902c', cara: 'bigote', chaqueta: '#3f7a5a', cuello: '#ffffff', pajarita: '#d2342c', pantalon: '#4a4a3c', zapatos: '#3a2418', feria: { cuadros: ['#8ac49a', '#2a5a44'], lapiz: true } }),
+  p('sabio', 'Physicist', { pelo: 'rizado', colorPelo: '#9a4e22', gafas: '#c9902c', cara: 'bigote', chaqueta: '#3f7a5a', cuello: '#ffffff', pajarita: '#d2342c', pantalon: '#4a4a3c', zapatos: '#3a2418', feria: { cuadros: ['#8ac49a', '#2a5a44'], lapiz: true } }),
   // hoy
   p('viajero', 'Passenger', { pelo: 'pincho', colorPelo: '#3a2618', chaqueta: '#ffb21e', capucha: 'abajo', pantalon: '#3a5aa8', zapatos: '#f4f1ea', feria: { cascos: '#e4323c' } }),
   p('bavaro', 'Man today', { pelo: 'corto', colorPelo: '#6a2f16', chaqueta: '#ffffff', pantalon: '#8a5a2c', zapatos: '#4a2a1c', cuello: '#ffffff', feria: { tiroles: ['#2f7a4a', '#ffd23c'], cuero: '#8a5a2c', manillar: '#6a2f16' } }),

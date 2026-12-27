@@ -81,7 +81,9 @@ export type Accion =
   | 'nariz'
   | 'palmada'
   | 'reverencia'
-  | 'ofrecer';
+  | 'ofrecer'
+  /** vídeo del columpio: sale dando tumbos, con los brazos buscando dónde agarrarse (con `ruta`, anda) */
+  | 'mareado';
 
 export type Globo = 'ninguno' | 'exclamacion' | 'interrogacion' | 'corazon' | 'enfado' | 'idea' | 'sudor' | 'zzz' | 'musica' | 'puntos';
 
@@ -124,6 +126,8 @@ export interface ActorToma {
   alzado?: number;
   /** 'sentado' en un banco o encima de algo: altura (m) del asiento sobre las suelas; las piernas caen por delante */
   asiento?: number;
+  /** hacia qué lado de la pantalla queda la cabeza al caer (−1 izquierda, 1 derecha), si no es hacia el centro */
+  caeA?: -1 | 1;
   /** cuadro (absoluto) desde el que se le ve; antes no está en la escena (p. ej. alguien que asoma por detrás) */
   desde?: number;
   /** cuadro (absoluto) desde el que ya no se le ve (p. ej. el que estaba quieto y lo releva otro igual que se va andando) */

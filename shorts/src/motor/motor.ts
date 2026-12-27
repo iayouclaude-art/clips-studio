@@ -620,7 +620,7 @@ export class Motor {
       // al caer o tumbarse, la cabeza va hacia el centro del cuadro (si no, el cuerpo sale de la imagen)
       const cae = a.accion === 'caer' || a.accion === 'tumbado';
       const ladoPantalla = (x - cam.position.x) * right.x + (z - cam.position.z) * right.z >= 0 ? 1 : -1;
-      const dir = mueve ? (lat >= 0 ? 1 : -1) : cae ? ladoPantalla : a.mira || 1;
+      const dir = mueve ? (lat >= 0 ? 1 : -1) : a.caeA ? -a.caeA : cae ? ladoPantalla : a.mira || 1;
       const deLado = mueve && Math.abs(lat) > 0.55;
       // cerdo a cuatro patas (animales.ts): su propio dibujo de perfil, sin globos ni boca que habla
       if (ficha.p.rasgos?.especie === 'cochino' || ficha.p.papel === 'cochino' || ficha.p.rasgos?.especie === 'cerdo') {

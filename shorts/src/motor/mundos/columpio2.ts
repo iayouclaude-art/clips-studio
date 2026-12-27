@@ -156,8 +156,27 @@ export function paseomar(M: Mundo, v: number) {
   for (let i = 0; i < 16; i++) { const x = 9 + 10 * hh(i, 3), z = -30 + 46 * hh(i, 4); ponerEscultura(R, 'sombrillaf', x, -1.3, z, 1.15 + 0.3 * hh(i, 5), 6 * hh(i, 6), o({ luz: 0.55 })); }
   // banderines o bombillas de lado a lado del paseo
   const cs = tarde ? ['#ffe08a', '#ff9a7a', '#fff2c0'] : ['#ff5a5a', '#ffd23c', '#3aa8f0', '#5ac46a', '#ff8ac0'];
-  for (const z of [2.5, 8.5, 14.5, 20.5]) ristra(R, [-6.9, 9.0, z], [6.4, 9.0, z], 17, 1.0, cs, tarde ? 0.10 : 0.12, tarde ? 0.55 : 0);
-  for (const z of [2.5, 8.5, 14.5, 20.5]) { const p = mesh(new THREE.CylinderGeometry(0.08, 0.10, 9.1, 18), lam('posteC', () => ({ color: '#f4ead8' }))); p.position.set(6.4, 4.5, z); R.add(p); }
+  const PZ = [-4.6, 1.4, 7.4, 13.4, 19.4, 25.4], poste = lam('posteC', () => ({ color: tarde ? '#f0c8b8' : '#f4ead8' }));
+  for (let i = 0; i < PZ.length; i++) {
+    for (const s of [-1, 1]) {
+      const x = s < 0 ? -6.3 : 6.1;
+      if (i) ristra(R, [x, 5.0, PZ[i - 1]], [x, 5.0, PZ[i]], 9, 0.75, cs, tarde ? 0.10 : 0.12, tarde ? 0.55 : 0);
+      const p = mesh(new THREE.CylinderGeometry(0.07, 0.10, 5.1, 24), poste); p.position.set(x, 2.55, PZ[i]); R.add(p);
+      const b = mesh(new THREE.SphereGeometry(0.17, 28, 18), lam('bolaP', () => ({ color: '#ffd24a' }))); b.position.set(x, 5.2, PZ[i]); R.add(b);
+    }
+  }
+  // la moneda de la entrada: del cliente al pregonero, dando vueltas en el aire
+  const moneda = new THREE.Group();
+  const oroM = lam('oroM', () => ({ color: '#ffcb3a' }));
+  moneda.add(mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.02, 48).rotateX(PI / 2), oroM), mesh(new THREE.TorusGeometry(0.083, 0.012, 12, 48), lam('oroM2', () => ({ color: '#ffe48a' }))));
+  R.add(moneda);
+  M.anim.push((t) => {
+    const f = t * 30, u = (f - (GOLPE.moneda - 7)) / 9;
+    moneda.visible = !tarde && f >= E.s05 && f < E.s06;
+    const q = Math.max(0, Math.min(1, u));
+    moneda.position.set(0.10 - 0.24 * q, 1.10 + 0.42 * 4 * q * (1 - q), -2.02);
+    moneda.rotation.y = u > 0 && u < 1 ? u * 9.4 : 0.3;
+  });
   gaviotas(M, R, 8, [14, 11, -30], 57);
   M.base = tarde ? { mundo: 0.95, figuras: 0.98 } : { mundo: 0.9, figuras: 0.95 };
   if (tarde) {
@@ -219,8 +238,8 @@ export function trenesc(M: Mundo) {
   caja(N, 0.12, 3.1, 1.3, lam('colaT', () => ({ color: '#2a3a7a' })), X0 + n * 6 + 0.02, -0.45, -0.62);
   for (const y of [0.1, 2.55]) caja(N, n * 6, 0.08, 1.2, lam('pisoT', () => ({ color: '#4a5080' })), X0 + n * 3, y, -0.64);
   const L: Sitio[] = [];
-  for (let i = 0; i < n * 2; i++) for (const d of [-0.48, 0.5]) L.push({ x: X0 + 1.5 + i * 3 + d, y: 0.42, z: -2.3 - 0.62, quien: (i * 7 + (d > 0 ? 3 : 0)) % 24, k: 0.98 });
-  const g = gentio(R, L, gestosDe(genteHoy().map((o, i) => (o.feria ? vestir([{ pelo: i % 2 ? 'largo' : 'corto', chaqueta: COL[(i * 7) % 12], capucha: i % 3 ? undefined : 'abajo', cara: i % 4 === 1 ? 'gafas' : 'nada' }])[0] : o)), [['quieto', ['smile', 'bored', 'neutral', 'smile_closed'], 0.5], ['saludar', ['grin', 'smile'], 0.4], ['quieto', ['grin', 'laugh'], 0.4]]), M.anim, 3);
+  for (let i = 0; i < n * 2; i++) for (const d of [-0.48, 0.5]) L.push({ x: X0 + 1.5 + i * 3 + d, y: 0.02, z: -2.3 - 0.62, quien: (i * 7 + (d > 0 ? 3 : 0)) % 24, k: 0.98 });
+  const g = gentio(R, L, gestosDe(genteHoy().map((o, i) => (o.feria ? vestir([{ pelo: i % 2 ? 'largo' : 'corto', chaqueta: COL[(i * 7) % 12], cara: i % 4 === 1 ? 'gafas' : 'nada' }])[0] : o.hood ? vestir([{ pelo: i < 12 ? 'largo' : 'corto', colorPelo: i < 12 ? '#c8542c' : '#2a2030', chaqueta: i < 12 ? '#2f9a8a' : '#d8486a' }])[0] : o)), [['quieto', ['smile', 'bored', 'neutral', 'smile_closed'], 0.5], ['saludar', ['grin', 'smile'], 0.4], ['quieto', ['grin', 'laugh'], 0.4]]), M.anim, 3);
   g.sombra.visible = false;
   M.anim.push((t) => {
     const f = t * 30, s = iTren(f);
@@ -235,6 +254,8 @@ export function trenesc(M: Mundo) {
 
 // ================================================================================================ la Oktoberfest
 export const BRUJA = { x: -2.2, z: -9 } as const;
+/** la jarra en la que cae el sombrero */
+export const CERVEZA = { x: -0.88, z: -2.1 } as const;
 export function oktober(M: Mundo, v: number) {
   const R = M.root;
   lamina(R, 'empedrado', [-60, 60], [0, 90], 1, 1, (u, w) => [u, 0, 26 - w], { luz: 0.45, tinte: '#d8a8c0' });
@@ -257,7 +278,7 @@ export function oktober(M: Mundo, v: number) {
   // las bombillas, de lado a lado
   const bo = ['#ffe08a', '#ff8a8a', '#8ae0ff', '#ffe08a', '#a8ff9a', '#ffb0f0'];
   const P = lam('posteO', () => ({ color: '#4a2a5a' }));
-  for (const [z, y] of [[-6.4, 6.8], [-1.5, 6.2], [4, 6.2], [9.5, 6.2]] as const) {
+  for (const [z, y] of [[-6.4, 9.0], [-1.5, 7.6], [4, 7.2], [9.5, 7.2]] as const) {
     ristra(R, [-9.5, y, z], [1.2, y + 0.4, z - 0.6], 15, 1.0, bo, 0.115, 0.55);
     ristra(R, [1.2, y + 0.4, z - 0.6], [11.5, y, z], 15, 1.0, bo, 0.115, 0.55);
     for (const x of [-9.5, 11.5]) { const q = mesh(new THREE.CylinderGeometry(0.08, 0.1, y + 0.2, 16), P); q.position.set(x, y / 2, z); R.add(q); }
@@ -266,11 +287,16 @@ export function oktober(M: Mundo, v: number) {
     ponerEscultura(R, 'mesac', x, 0, z, 1, g, MAD);
     for (const k of [-0.7, 0.1, 0.8]) ponerEscultura(R, 'jarrag', x + k * Math.cos(g), 0.80, z - k * Math.sin(g) + 0.08, 0.30, 0.6 * k, { luz: 0.6, propia: 0.08, brillo: '#ffffff', pulido: 60 });
   }
+  if (v === 1) { // la jarra de la broma final, encima de un barril de pie
+    const b = ponerEscultura(R, 'barrilv', CERVEZA.x, 0.49, CERVEZA.z, 0.6, 0, MAD);
+    b.rotation.x = PI / 2;
+    ponerEscultura(R, 'jarrag', CERVEZA.x, 0.955, CERVEZA.z, 0.62, 0.35, { luz: 0.62, propia: 0.10, brillo: '#fff4d0', pulido: 60 });
+  }
   const g = gestosDe(genteHoy(), [['quieto', ['smile', 'grin', 'laugh', 'smile_closed'], 0.5], ['celebrar', ['laugh', 'wow'], 0], ['carcajada', ['laughcry', 'laugh'], 0], ['saludar', ['grin', 'laugh'], 0.5]]);
   const L: Sitio[] = [];
   for (let j = 0; j < 15; j++) for (let i = 0; i < 15; i++) {
     const q = i + j * 15, z = -7.4 + j * 1.3 + 0.5 * (hh(q, 1) - 0.5), x = -11 + i * 1.6 + (j % 2) * 0.7 + 0.5 * (hh(q, 2) - 0.5);
-    if (Math.abs(x - (v === 1 ? 0.2 : BRUJA.x * 0.6)) < 2.5 + 0.05 * j || hh(q, 5) < 0.12) continue;
+    if (Math.abs(x - (v === 1 ? -1.0 : BRUJA.x * 0.6)) < 2.5 + 0.05 * j || hh(q, 5) < 0.12) continue;
     if ([[-6.6, -3.4], [6.9, -4.6], [7.4, -1.2], [-7.2, 0.4]].some(([a, b]) => Math.abs(x - a) < 1.5 && z - b > -0.45 && z - b < 1.0) || Math.hypot(x - 3.2, z + 8.4) < 2) continue;
     L.push({ x, y: 0, z, quien: Math.floor(hh(q, 6) * 24), k: 0.94 + 0.12 * hh(q, 3), lejos: 0.25 * hh(q, 4) });
   }

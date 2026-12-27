@@ -838,8 +838,8 @@ def aroc(p):
                 e = np.sqrt(u * u + (v - q) ** 2 + (np.abs(z) - 0.160) ** 2) - 0.034
                 P.mas(np.maximum(e, dentro) + (s < 0) * 9.0, LATON, 0.004)
     # la empuñadura
-    P.mas(np.maximum((np.hypot(x, z) - perfil(y, [4.03, 4.08, 4.14, 4.24, 4.36, 4.46, 4.52], [0.062, 0.062, 0.036, 0.052, 0.062, 0.050, 0.020])) * 0.8, np.maximum(4.02 - y, y - 4.52)), ROBLE, 0.006)
-    P.mas(np.maximum(np.abs(np.hypot(x, z) - 0.058) - 0.012, np.abs(y - 4.10) - 0.016), LATON, 0.004)
+    P.mas(np.maximum((np.hypot(x, z) - perfil(y, [4.03, 4.08, 4.14, 4.24, 4.36, 4.46, 4.52], [0.078, 0.078, 0.050, 0.074, 0.088, 0.074, 0.030])) * 0.8, np.maximum(4.02 - y, y - 4.53)), MARFIL, 0.006)
+    P.mas(np.maximum(np.abs(np.hypot(x, z) - 0.072) - 0.016, np.abs(y - 4.10) - 0.020), LATON, 0.004)
     return P
 
 

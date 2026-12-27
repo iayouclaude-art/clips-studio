@@ -93,6 +93,13 @@ function taller(M: Mundo, R: THREE.Object3D) {
   lamina(R, 'cubiertar', [-X, X], [0, 14], 1, 1, (u, v) => [u, y + v, Z], osc);
   for (const s of [-1, 1]) lamina(R, 'cubiertar', [0, 34], [0, 14], 1, 1, (u, v) => [s * X, y + v, s < 0 ? 25.5 - u : Z + u], osc);
   const viga = lam('vigaC', () => ({ color: '#6a4434' })), viga2 = lam('viga2C', () => ({ color: '#4e3028' }));
+  lamina(R, 'cubiertar', [-X, X], [0, 34], 1, 1, (u, v) => [u, y + 11.7, Z + v], { luz: 0.5, tinte: '#a07888' });
+  for (const [x, z] of [[-5.0, -5.4], [5.0, -5.4], [-5.0, 0.2], [5.0, 0.2]] as const) { // claraboyas
+    caja(R, 3.5, 0.14, 2.6, viga2, x, y + 11.52, z);
+    caja(R, 3.1, 0.06, 2.2, glow('#ffe6b0'), x, y + 11.46, z);
+    caja(R, 0.12, 0.10, 2.2, viga2, x, y + 11.40, z); caja(R, 3.1, 0.10, 0.12, viga2, x, y + 11.40, z);
+    halo(R, x, y + 11.2, z + 0.4, '#ffdc98', 5.5, 0.4);
+  }
   for (let i = 0; i < 5; i++) {
     const z = -8 + i * 5.2;
     caja(R, 2 * X, 0.5, 0.42, viga, 0, y + 11.2, z);
@@ -104,9 +111,10 @@ function taller(M: Mundo, R: THREE.Object3D) {
   }
   // el caballete de atrás, que sujeta el eje
   ponerEscultura(R, 'caballetec', 0, y, ZF - 0.75, 1.17, 0, MAD);
-  const eje = mesh(new THREE.CylinderGeometry(0.15, 0.15, 1.6, 48).rotateX(PI / 2), lam('ejeC', () => ({ color: '#8a90a4' })));
-  eje.position.set(0, EJE, ZF - 0.5);
+  const eje = mesh(new THREE.CylinderGeometry(0.13, 0.13, 3.7, 64).rotateX(PI / 2), lam('ejeC', () => ({ color: '#9aa2b8' })));
+  eje.position.set(0, EJE, -2.4);
   R.add(eje);
+  for (const [z, r, w] of [[ZF + 0.05, 0.30, 0.10], [ZF + 0.13, 0.21, 0.08]] as const) { const q = mesh(new THREE.CylinderGeometry(r, r, w, 64).rotateX(PI / 2), lam('platoC', () => ({ color: '#e2ac3c' }))); q.position.set(0, EJE, z); R.add(q); }
   // trastos de taller a los lados
   ponerEscultura(R, 'barrilv', -5.9, y, -3.2, 1.15, 0.4, MAD);
   ponerEscultura(R, 'barrilv', -7.1, y, -2.4, 1.15, 1.4, MAD);
@@ -158,7 +166,9 @@ export function columpio(M: Mundo, v: number) {
   R.add(S, C);
   salon(I, bruja);
   caja94(S);
-  taller(M, R);
+  const TA = new THREE.Group();
+  R.add(TA);
+  taller(M, TA);
   ponerEscultura(C, 'gondolac', 0, 0, 0, 1, 0, { luz: 0.52, brillo: '#ffe0b0', pulido: 40 });
   const sol = ponerEscultura(C, 'cuboc', 0, 0, 0.72, 0.86, 0, ORO);
   // la noche en calma
@@ -180,6 +190,8 @@ export function columpio(M: Mundo, v: number) {
     const calma = f > GOLPE.cierra && f < GOLPE.abre ? uno((f - GOLPE.cierra) / 5) : 0;
     M.base = { mundo: (0.9 - 0.42 * fuera) * (1 - 0.75 * calma), figuras: 0.96 - 0.05 * fuera - 0.12 * calma };
     noche.visible = calma > 0;
+    // con los ojos cerrados del todo no hay ni sala ni taller: la tinta dibujaba sus bordes por detrás de la noche
+    S.visible = TA.visible = calma < 0.7;
     (noche.material as THREE.MeshBasicMaterial).opacity = calma;
     const lx = -Math.sin(ang) * 1.5, ly = Math.cos(ang) * 1.5; // la lámpara va con la sala
     M.focos = [

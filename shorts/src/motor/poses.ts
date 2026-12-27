@@ -223,6 +223,19 @@ export function poseDe(e: EntradaPose): PoseCuadro {
       front.tilt = q(-4 + 2 * Math.sin(e.f * 1.9), 0.05);
       break;
     }
+    case 'mareado': {
+      // sale dando tumbos: los pies van por un lado y el cuerpo por otro, y los brazos buscan dónde agarrarse
+      const w = t * 4.1, c = Math.sin(w), b = Math.sin(w * 1.9 + 0.7);
+      front.mode = 'stroll';
+      front.phase = q(fr(t * 0.85), 1 / 240);
+      front.lift = 52;
+      front.tilt = q(6.5 * Math.sin(w - 0.7), 0.05);
+      front.headTilt = q(13 * Math.sin(w - 1.5), 0.05);
+      out.roll = q(0.155 * c + 0.03 * b, 0.002);
+      out.dx = 0.05 * Math.sin(w - 0.3);
+      arms({ l: [58 + 20 * Math.max(0, c) + 6 * b, 74 + 42 * c - 10 * b], r: [58 + 20 * Math.max(0, -c) - 6 * b, 74 - 42 * c + 10 * b] });
+      break;
+    }
     case 'caer': {
       // cae hacia atrás durante 12 cuadros y se queda tumbado
       const k = smooth(e.fl / 12);

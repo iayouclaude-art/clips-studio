@@ -58,8 +58,8 @@ export const G = {
   tornillo: [di('table') + 1, di('piano') + 1, di('carriage') + 1, di('bolted') + 1],
   /** arranca el tren de al lado y deja ver el andén, que está quieto */
   tren: [di('pulls') - 2, di('swears') + 6],
-  cierra: di('eyes') - 1,
-  abre: fin('eyes') + 1,
+  cierra: di('closing') + 4,
+  abre: di('and', 5) - 2,
   /** la broma del final: el sombrero cae en la cerveza */
   chof: fin('beer') + 22,
 } as const;
@@ -76,9 +76,17 @@ export const SALA = {
   s08: [k(E.s08, 0, 1.6), k(E.s08 + 12, 23, 0), k(E.s09 + 1, -14, -4.2)],
   s09: [k(E.s09, -10, -4.6), k(E.s09 + 12, -50, 0), k(E.s09 + 28, 74, 0), k(E.s10, 14, -6.8)],
   /** …y vuelta entera */
-  s10: [k(E.s10, 14, -6.8), k(E.s10 + 12, -86, -8.6), k(E.s10 + 22, -170, -8.0), k(E.s11, -252, -8.0)],
+  s10: [k(E.s10, -34, -7.4), k(di('top') + 4, -172, -3.6), k(E.s11, -232, -6.4)],
   /** el truco, de cara: la sala no para y el columpio se queda quieto */
-  s13: [k(E.s13, -62, 3.0), k(E.s14, -62 + 3.0 * (E.s14 - E.s13), 2.2)],
-  s14: [k(E.s14, 154, 2.0), k(E.s15, 154 + 2.0 * (E.s15 - E.s14), 2.0)],
+  s13: [k(E.s13, -62, 3.0), k(E.s14, -62 + 3.0 * (E.s14 - E.s13), 3.0)],
+  s14: [k(E.s14, 154, 2.2), k(E.s15, 154 + 2.2 * (E.s15 - E.s14), 2.2)],
   s15: [k(E.s15, 0, 2.0), k(E.s16, 2.0 * (E.s16 - E.s15), 2.0)],
+  /** boca abajo, despacio: los muebles cuelgan del suelo */
+  s16: [k(E.s16, 172, 0.13), k(E.s17, 172 + 0.13 * (E.s17 - E.s16), 0.13)],
+  /** el físico: primero se balancea y luego, vueltas y más vueltas */
+  s19: [k(E.s19, -4, 0.5), k(E.s19 + 20, 9, 0), k(E.s19 + 44, -16, 0), k(E.s20, 22, 3.4)],
+  s20: [k(E.s20, 22, 3.6), k(E.s20 + 14, 96, 7.0), k(E.s21, 270, 6.8)],
+  s21: [k(E.s21, 0, 7.0), k(E.s22, 7.0 * (E.s22 - E.s21), 7.0)],
+  s22: [k(E.s22, 203, 7.0), k(E.s23, 203 + 7.0 * (E.s23 - E.s22), 7.0)],
+  s23: [k(E.s23, 60, 8.0), k(E.s24, 60 + 8.0 * (E.s24 - E.s23), 8.0)],
 } as const satisfies Record<string, ClaveGiro[]>;
