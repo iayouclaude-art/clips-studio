@@ -5,7 +5,7 @@ import { NOINK } from '../skill/ink';
 import { ctex } from '../skill/paint';
 import type { Outfit } from '../skill/toon';
 import { crearPersonaje, type Rasgos } from '../reparto';
-import { E, G as GOLPE, di } from '../../videos/columpio/tiempos';
+import { E, G as GOLPE, di, monedaEn } from '../../videos/columpio/tiempos';
 import { escultura, lamina, ponerEscultura, type OpcEscultura } from '../esculturas';
 import type { Mundo } from './base';
 import { caja, col, glow, halo, hh, lam, mesh, rayo } from './kit';
@@ -174,17 +174,19 @@ export function paseomar(M: Mundo, v: number) {
       const b = mesh(new THREE.SphereGeometry(0.17, 28, 18), lam('bolaP', () => ({ color: '#ffd24a' }))); b.position.set(x, 5.2, PZ[i]); R.add(b);
     }
   }
-  // la moneda de la entrada: del cliente al pregonero, dando vueltas en el aire
+  // la moneda de la entrada: del cliente a la palma del pregonero, dando vueltas en el aire (su sitio sale de tiempos.ts, igual que las manos)
   const moneda = new THREE.Group();
-  const oroM = lam('oroM', () => ({ color: '#ffcb3a' }));
-  moneda.add(mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.02, 48).rotateX(PI / 2), oroM), mesh(new THREE.TorusGeometry(0.083, 0.012, 12, 48), lam('oroM2', () => ({ color: '#ffe48a' }))));
+  const oroM = lam('oroM', () => ({ color: '#ffc42e', emissive: '#b87a00' })), oroM2 = lam('oroM2', () => ({ color: '#ffeb9a', emissive: '#d8a840' }));
+  moneda.add(mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.02, 48).rotateX(PI / 2), oroM), mesh(new THREE.TorusGeometry(0.083, 0.012, 12, 48), oroM2));
+  const estr = new THREE.Shape(); // una estrella plana por las dos caras: con relieve, la tinta le pinta rayitas sueltas
+  for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.023 : 0.052, w = (i * PI) / 5; if (i) estr.lineTo(r * Math.sin(w), r * Math.cos(w)); else estr.moveTo(0, r); }
+  moneda.add(mesh(new THREE.ShapeGeometry(estr).translate(0, 0, 0.0112), oroM2), mesh(new THREE.ShapeGeometry(estr).rotateY(PI).translate(0, 0, -0.0112), oroM2));
   R.add(moneda);
   M.anim.push((t) => {
-    const f = t * 30, u = (f - (GOLPE.moneda - 7)) / 9;
+    const f = t * 30, m = monedaEn(f);
     moneda.visible = !tarde && f >= E.s05 && f < E.s06;
-    const q = Math.max(0, Math.min(1, u));
-    moneda.position.set(0.10 - 0.24 * q, 1.10 + 0.42 * 4 * q * (1 - q), -2.02);
-    moneda.rotation.y = u > 0 && u < 1 ? u * 9.4 : 0.3;
+    moneda.position.set(m.x, m.y, -1.99);
+    moneda.rotation.y = m.giro;
   });
   gaviotas(M, R, 8, [14, 11, -30], 57);
   M.base = tarde ? { mundo: 0.95, figuras: 0.98 } : { mundo: 0.9, figuras: 0.95 };

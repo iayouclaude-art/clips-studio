@@ -64,6 +64,24 @@ export const G = {
   chof: fin('beer') + 22,
 } as const;
 
+// ------------------------------------------------------------ la moneda de la entrada: el cliente la lanza, cae en la palma del pregonero
+// y se queda en ella. La usan las manos de los dos (tomas.ts) y el decorado (columpio2.ts), así no puede quedarse flotando.
+const recorrido = (K: [number, number, number][], f: number): [number, number] => {
+  let i = 0;
+  while (i + 2 < K.length && K[i + 1][0] <= f) i++;
+  const [a, b] = [K[i], K[i + 1]], u = Math.max(0, Math.min(1, (f - a[0]) / (b[0] - a[0]))), q = u * u * (3 - 2 * u);
+  return [a[1] + (b[1] - a[1]) * q, a[2] + (b[2] - a[2]) * q];
+};
+const SALE = G.moneda - 6, LLEGA = G.moneda + 1;
+export const manoPaga = (f: number) => recorrido([[E.s05, 0.18, 0.98], [SALE, 0.14, 1.14], [SALE + 3, 0.16, 1.17], [LLEGA + 3, 0.26, 0.84], [E.s06, 0.27, 0.80]], f);
+export const manoCobra = (f: number) => recorrido([[E.s05, -0.21, 1.00], [LLEGA - 2, -0.17, 1.07], [LLEGA, -0.17, 1.06], [LLEGA + 2, -0.18, 0.99], [LLEGA + 5, -0.20, 1.11], [E.s06, -0.22, 1.16]], f);
+export const monedaEn = (f: number) => {
+  const alto = 0.095;
+  if (f <= SALE || f >= LLEGA) { const [x, y] = (f <= SALE ? manoPaga : manoCobra)(f); return { x, y: y + alto, giro: 0.6 }; }
+  const u = (f - SALE) / (LLEGA - SALE), [x0, y0] = manoPaga(SALE), [x1, y1] = manoCobra(LLEGA);
+  return { x: x0 + (x1 - x0) * u, y: y0 + alto + (y1 - y0) * u + 1.6 * u * (1 - u), giro: 0.6 + u * Math.PI * 4 };
+};
+
 // ------------------------------------------------------------ la sala que gira: ángulo (grados) de cada escena. Positivo = la sala da
 // vueltas en contra de las agujas; con la cámara fija a la sala (cam = sala) son los del columpio los que giran a favor.
 const k = (f: number, a: number, v?: number): ClaveGiro => ({ f: Math.round(f), a, ...(v === undefined ? {} : { v }) });

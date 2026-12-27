@@ -5,7 +5,7 @@ import { giroEn } from '../../motor/camara';
 import { manoObrero } from '../../motor/mundos/columpio';
 import { CERVEZA } from '../../motor/mundos/columpio2';
 import { PERSONAJES as P } from './personajes';
-import { E, G, SALA, TOTAL as T, di, fin } from './tiempos';
+import { E, G, SALA, TOTAL as T, di, fin, manoCobra, manoPaga } from './tiempos';
 
 export const PERSONAJES = P;
 export const TITULO = 'The Swing That Never Moves';
@@ -74,8 +74,8 @@ export const TOMAS: Toma[] = [
     c(E.s05 - 1, [0.42, 1.7, 3.5], [0.1, 2.9, -8], 60),
   ], { beat: 'lugar' }),
   toma('S05', E.s05, E.s06, 'paseomar', 0, 'people paid to sit', [
-    act('pregonero', -0.62, -2.1, 'ofrecer', 'grin', 1, { cambios: [{ f: G.moneda + 5, expr: 'love' }] }),
-    act('hero', 0.56, -2.2, 'ofrecer', 'smile', -1, { cambios: [{ f: G.moneda + 4, expr: 'grin' }] }),
+    act('pregonero', -0.62, -2.1, 'empujar', 'grin', 1, { paso: 0, manos: llaves(E.s05, E.s06, (f) => ({ f, r: [...manoCobra(f), -1.99] as V3 })), cambios: [{ f: G.moneda + 5, expr: 'love' }] }),
+    act('hero', 0.56, -2.2, 'empujar', 'smile', -1, { paso: 0, manos: llaves(E.s05, E.s06, (f) => ({ f, l: [...manoPaga(f), -1.99] as V3 })), cambios: [{ f: G.moneda + 4, expr: 'grin' }] }),
   ], [
     c(E.s05, [0.05, 1.55, 1.7], [0, 1.42, -2], 48),
     c(E.s06 - 1, [0.02, 1.52, 1.4], [0, 1.44, -2], 48),
