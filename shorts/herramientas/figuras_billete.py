@@ -302,3 +302,176 @@ def cartelmarca(p):
         for q in (0.055, 1.305):
             _perno(P, p, (s * 0.440, q, 0.042), 0.018, 2, ACERO)
     return P
+
+
+# ---------------------------------------------------------------- el local por dentro
+def _burguer2d(R, x, y, cx, cy, k, alto):
+    """hamburguesa plana en relieve para carteles: k = medio ancho"""
+    u, v = (x - cx) / k, (y - cy) / k
+    d = lambda q: q * k  # noqa: E731
+    R.capa(d(np.maximum(np.abs(u) - 0.92, np.abs(v + 0.62) - 0.16) - 0.06), alto, PANB, 0.05 * k)
+    R.capa(d(np.maximum(np.abs(u) - 1.04, np.abs(v + 0.36 + 0.05 * np.sin(u * 14)) - 0.09)), alto * 1.15, LECHU, 0.05 * k)
+    R.capa(d(np.maximum(np.abs(u) - 0.94, np.abs(v + 0.18) - 0.11) - 0.03), alto * 1.05, CARNEB, 0.05 * k)
+    R.capa(d(np.minimum(np.maximum(np.abs(u) - 0.98, np.abs(v + 0.03) - 0.05), poli2(u, v, [(-0.55, 0.0), (0.05, 0.0), (-0.25, -0.34)]))), alto * 1.25, QUESOB, 0.03 * k)
+    R.capa(d(np.maximum(np.hypot(u, (v - 0.06) * 1.12) - 0.98, 0.06 - v)), alto * 1.3, PANB, 0.25 * k)
+    for j in range(9):
+        a, q = 0.35 + 0.30 * j, 0.50 + 0.22 * (j % 2)
+        cu, cv = q * np.cos(a) * 1.15, 0.10 + q * np.abs(np.sin(a)) * 0.85
+        R.capa(d(np.hypot((u - cu) * 0.8, (v - cv) * 1.4) - 0.055), alto * 1.42, SESAM, 0.03 * k)
+
+
+def mostradorh(p):
+    """mostrador de la hamburguesería: frente de listones rojos y crema con una hamburguesa en relieve, zócalo y encimera de acero; 3.0 x 1.05 x 0.72 m"""
+    x, y, z = p
+    P = Pieza(x.shape)
+    ax = np.abs(x)
+    fr = 0.27 + 0.014 * np.abs(np.cos(x * np.pi / 0.15)) ** 0.5
+    P.mas(np.maximum(np.maximum(ax - 1.44, z - fr), np.maximum(0.12 - y, np.maximum(y - 0.97, -0.33 - z))) * 0.8, CARTR, 0.004)
+    P.m = np.where((P.m == CARTR) & (np.floor(x / 0.15 + 0.5) % 2 == 0) & (z > 0.2), CARTB, P.m).astype(np.int8)
+    P.mas(cajar(p, (0, 0.06, -0.04), (1.40, 0.06, 0.26), 0.01), ACERO2, 0.004)
+    # encimera y sus cantos
+    P.mas(cajar(p, (0, 1.005, 0), (1.50, 0.040, 0.36), 0.022), CARTB, 0.006)
+    P.mas(np.maximum(np.abs(cajar(p, (0, 0.992, 0), (1.505, 0.012, 0.365), 0.01)) - 0.010, np.abs(y - 0.992) - 0.014), ACERO, 0.004)
+    P.mas(np.hypot(y - 0.155, z - 0.295) - 0.022 + 9 * (ax > 1.44), ACERO, 0.004)
+    P.mas(np.hypot(y - 0.905, z - 0.290) - 0.018 + 9 * (ax > 1.44), ACERO, 0.004)
+    # medallón con la hamburguesa
+    q = np.hypot(x, y - 0.53)
+    P.mas(np.maximum(q - 0.315, np.abs(z - 0.295) - 0.030) * 0.9, ORO, 0.006)
+    P.mas(np.maximum(q - 0.275, np.abs(z - 0.305) - 0.034) * 0.9, NOCHE, 0.004)
+    u, v = x / 0.205, (y - 0.545) / 0.205
+    for d, m, g in ((np.maximum(np.abs(u) - 0.92, np.abs(v + 0.62) - 0.16) - 0.04, PANB, 0.045), (np.maximum(np.abs(u) - 1.04, np.abs(v + 0.36 + 0.05 * np.sin(u * 14)) - 0.09), LECHU, 0.055),
+                    (np.maximum(np.abs(u) - 0.94, np.abs(v + 0.17) - 0.12) - 0.02, CARNEB, 0.048), (np.maximum(np.abs(u) - 0.98, np.abs(v + 0.01) - 0.06), QUESOB, 0.056),
+                    (np.maximum(np.hypot(u, (v - 0.07) * 1.12) - 0.98, 0.07 - v), PANB, 0.058)):
+        P.mas(np.maximum(d * 0.205, np.abs(z - 0.325) - g) * 0.8, m, 0.004)
+    for j in range(8):
+        a = 0.35 + 0.34 * j
+        P.mas(elip(p, (0.205 * 0.62 * np.cos(a) * 1.1, 0.545 + 0.205 * (0.16 + 0.55 * np.sin(a)), 0.383), (0.013, 0.008, 0.007)), SESAM, 0.002)
+    return P
+
+
+def menuh(p):
+    """cartel luminoso del menú: tres paneles con hamburguesa, patatas y refresco en relieve; 3.3 x 1.05 m, de cara a +z"""
+    x, y, z = p
+    R = Relieve(x.shape, ACERO2)
+    R.h = (0.02 + 0 * x).astype(F)
+    for j in range(3):
+        cx = -1.08 + 1.08 * j
+        e = rect(x, y, cx, 0.525, 1.00, 0.95, 0.05)
+        R.capa(e, 0.075, ACERO, 0.03)
+        q = rect(x, y, cx, 0.525, 0.92, 0.87, 0.03)
+        R.h, R.m = np.where(q < 0, 0.055, R.h).astype(F), np.where(q < 0, VENTL, R.m).astype(np.int8)
+        R.capa(np.maximum(q, 0.79 - y), 0.075, [CARTR, NARJ, POLIA][j], 0.01)
+        R.capa(texto(x, y, ['BURGERS', 'FRIES', 'SHAKES'][j], cx, 0.875, 0.105, BOLD), 0.095, CARTB, 0.01)
+        # precios de pega: tres rayas
+        for i in range(3):
+            R.capa(np.maximum(np.abs(x - cx - 0.24) - 0.15 + 0.03 * i, np.abs(y - 0.30 + 0.085 * i) - 0.018), 0.070, NOCHE, 0.008)
+    _burguer2d(R, x, y, -1.16, 0.50, 0.215, 0.13)
+    # patatas
+    cx = -0.13
+    for j in range(8):
+        a = -0.30 + 0.086 * j
+        b0, b1 = (cx - 0.105 + 0.030 * j, 0.34), (cx - 0.105 + 0.030 * j + 0.30 * np.sin(a) * 0.6, 0.66 + 0.05 * (j % 3))
+        R.capa(segm2(x, y, b0, b1) - 0.021, 0.115 + 0.012 * (j % 2), FRITA if j % 2 else FRITA2, 0.02)
+    R.capa(np.maximum(poli2(x, y, [(cx - 0.12, 0.20), (cx + 0.12, 0.20), (cx + 0.165, 0.50), (cx - 0.165, 0.50)]), y - 0.44 - 1.6 * (x - cx) ** 2), 0.15, CARTR, 0.03)
+    R.capa(np.maximum(np.abs(np.abs(x - cx) - 0.055) - 0.020, np.maximum(0.21 - y, y - 0.43 - 1.6 * (x - cx) ** 2)), 0.155, CARTB, 0.01)
+    # refresco
+    cx = 0.96
+    R.capa(poli2(x, y, [(cx - 0.095, 0.20), (cx + 0.095, 0.20), (cx + 0.135, 0.56), (cx - 0.135, 0.56)]), 0.13, CARTB, 0.05)
+    R.capa(np.maximum(np.abs(np.abs(x - cx) - 0.052 * (0.8 + 0.5 * (y - 0.20))) - 0.020, np.maximum(0.22 - y, y - 0.54)), 0.14, POLIA, 0.01)
+    R.capa(np.maximum(np.abs(x - cx) - 0.155, np.abs(y - 0.580) - 0.026), 0.15, ACERO, 0.02)
+    R.capa(np.minimum(segm2(x, y, (cx + 0.02, 0.60), (cx + 0.04, 0.70)), segm2(x, y, (cx + 0.04, 0.70), (cx + 0.12, 0.735))) - 0.016, 0.13, CARTR, 0.012)
+    return talla(R, z, np.maximum(np.abs(x) - 1.66, np.abs(y - 0.525) - 0.525))
+
+
+@repetible(1.2)
+def azulejoh(p):
+    """pared de azulejos de metro crema con cenefa roja y zócalo de ajedrez; 1.2 x 3.6 m (se repite)"""
+    x, y, z = p
+    R = Relieve(x.shape, CARTB)
+    fila = np.floor(y / 0.10)
+    u = ((x / 0.20 + 0.5 * (fila % 2)) % 1 - 0.5) * 0.20
+    v = (y / 0.10 - fila - 0.5) * 0.10
+    d = np.maximum(np.abs(u) - 0.095, np.abs(v) - 0.045)
+    R.h = np.where(d < 0, 0.020 + 0.016 * np.sqrt(np.clip(-d / 0.014, 0, 1)), 0.008).astype(F)
+    R.m = np.where(d < 0, CARTB, HORMI).astype(np.int8)
+    # cenefa roja a media altura y zócalo de ajedrez
+    cen = (y > 1.10) & (y < 1.30)
+    R.m = np.where(cen & (d < 0), CARTR, R.m).astype(np.int8)
+    w = 0.20
+    a, b = np.floor(x / w), np.floor(y / w)
+    du, dv = ((x / w) % 1 - 0.5) * w, ((y / w) % 1 - 0.5) * w
+    e = np.maximum(np.abs(du), np.abs(dv)) - 0.094
+    zo = y < 0.60
+    R.h = np.where(zo, np.where(e < 0, 0.022 + 0.018 * np.sqrt(np.clip(-e / 0.014, 0, 1)), 0.008), R.h).astype(F)
+    R.m = np.where(zo, np.where(e < 0, np.where((a + b) % 2 == 0, CARTR, CARTB), HORMI), R.m).astype(np.int8)
+    R.capa(np.abs(y - 0.63) - 0.030, 0.070, ACERO, 0.024)
+    R.capa(np.abs(y - 3.52) - 0.055, 0.085, CARTR, 0.03)
+    R.capa(np.abs(y - 3.42) - 0.022, 0.065, ACERO, 0.018)
+    return talla(R, z, 0.0 * x - 1)
+
+
+def cocinah(p):
+    """la cocina de detrás: campana de acero, plancha con carnes, freidora con dos cestas y grifos de refresco; 3.0 x 2.5 x 0.7 m"""
+    x, y, z = p
+    P = Pieza(x.shape)
+    ax = np.abs(x)
+    # mueble bajo con puertas
+    P.mas(cajar(p, (0, 0.46, 0), (1.50, 0.46, 0.33), 0.02), ACERO, 0.004)
+    for j in range(5):
+        cx = -1.2 + 0.6 * j
+        P.mas(cajar(p, (cx, 0.42, 0.33), (0.275, 0.34, 0.014), 0.012), ACERO2, 0.004)
+        P.mas(cap(p, (cx - 0.12, 0.70, 0.365), (cx + 0.12, 0.70, 0.365), 0.014), ACERO, 0.004)
+    # plancha con carnes que humean
+    P.mas(cajar(p, (-0.80, 0.95, 0.02), (0.62, 0.035, 0.28), 0.012), HIERRO, 0.004)
+    P.mas(cajar(p, (-0.80, 1.04, -0.27), (0.62, 0.10, 0.012), 0.008), ACERO, 0.004)
+    for i in range(4):
+        for j in range(2):
+            P.mas(_disco(p, 1.000, 0.026, 0.100, 0.020, -1.24 + 0.29 * i, -0.10 + 0.24 * j), CARNEB, 0.003)
+            if (i + j) % 2:
+                P.mas(np.maximum(np.maximum(np.abs((x + 1.24 - 0.29 * i) * 0.8 + (z + 0.10 - 0.24 * j) * 0.6), np.abs((z + 0.10 - 0.24 * j) * 0.8 - (x + 1.24 - 0.29 * i) * 0.6)) - 0.082, np.abs(y - 1.030) - 0.008), QUESOB, 0.006)
+    # freidora: cuba y dos cestas llenas de patatas
+    P.mas(cajar(p, (0.30, 1.00, 0.0), (0.36, 0.09, 0.29), 0.02), ACERO2, 0.006)
+    for s in (-1, 1):
+        cx = 0.30 + s * 0.17
+        P.menos(cajar(p, (cx, 1.09, 0.0), (0.135, 0.07, 0.22), 0.02), 0.006, NOCHE)
+        P.mas(cap(p, (cx, 1.10, 0.20), (cx, 1.20, 0.46), 0.016), HIERRO, 0.004)
+        P.mas(cap(p, (cx, 1.18, 0.41), (cx, 1.215, 0.50), 0.026), CARTR, 0.004)
+        for j in range(16):
+            x0, z0 = (azar(j, 1.0 + s) - 0.5) * 0.20, (azar(j, 2.0 + s) - 0.5) * 0.34
+            P.mas(_palo(p, (cx + x0, 1.04, z0), (cx + x0 + (azar(j, 3.0) - 0.5) * 0.16, 1.15 + 0.05 * azar(j, 4.0), z0 + (azar(j, 5.0) - 0.5) * 0.16), 0.014, azar(j, 6.0)), FRITA if j % 3 else FRITA2, 0.002)
+    # grifos de refresco
+    P.mas(cajar(p, (1.12, 1.27, -0.06), (0.34, 0.35, 0.22), 0.03), CARTR, 0.006)
+    P.mas(cajar(p, (1.12, 1.47, 0.165), (0.30, 0.11, 0.014), 0.012), CARTB, 0.004)
+    for j, m in enumerate((NARJ, VERDECL, ROSA, POLIA)):
+        cx = 0.90 + 0.147 * j
+        P.mas(np.maximum(np.hypot(x - cx, y - 1.47) - 0.052, np.abs(z - 0.18) - 0.014), m, 0.003)
+        P.mas(cap(p, (cx, 1.34, 0.19), (cx, 1.24, 0.19), 0.024, 0.016), ACERO, 0.004)
+    P.mas(cajar(p, (1.12, 0.945, 0.12), (0.32, 0.018, 0.17), 0.008), ACERO2, 0.004)
+    # campana: tronco de pirámide con filo y tres filtros
+    k = np.clip((y - 1.95) / 0.45, 0, 1)
+    P.mas(np.maximum(np.maximum(np.abs(x + 0.35) - (1.08 - 0.45 * k), np.abs(z + 0.02) - (0.36 - 0.12 * k)), np.maximum(1.95 - y, y - 2.50)) * 0.75, ACERO, 0.006)
+    P.mas(cajar(p, (-0.35, 1.92, -0.02), (1.10, 0.045, 0.38), 0.012), ACERO2, 0.004)
+    for j in range(5):  # espátulas y cazos colgados
+        cx = -1.10 + 0.26 * j
+        P.mas(cap(p, (cx, 1.86, 0.34), (cx, 1.58, 0.34), 0.011), ACERO, 0.003)
+        P.mas(cajar(p, (cx, 1.50, 0.34), (0.052, 0.075, 0.007), 0.006) if j % 2 == 0 else elip(p, (cx, 1.52, 0.35), (0.055, 0.055, 0.034)), ACERO2 if j % 2 == 0 else ACERO, 0.005)
+    return P
+
+
+def puertah(p):
+    """la puerta del local por dentro: marco rojo, dos hojas de cristal (huecos) con barra y cartel de abierto; 1.90 x 2.62 m"""
+    x, y, z = p
+    P = Pieza(x.shape)
+    ax = np.abs(x)
+    P.mas(np.maximum(cajar(p, (0, 1.31, 0), (0.95, 1.31, 0.085), 0.03), -np.maximum(ax - 0.80, y - 2.42)), CARTR, 0.004)
+    P.mas(np.maximum(np.abs(np.maximum(ax - 0.80, y - 2.42)) - 0.022, np.abs(z) - 0.105) * 0.9, ACERO, 0.004)
+    for s in (-1, 1):
+        u = x - s * 0.40
+        hoja = np.maximum(np.abs(u) - 0.385, np.abs(y - 1.21) - 1.19)
+        hue = np.hypot(np.maximum(np.abs(u) - 0.24, 0), np.maximum(np.abs(y - 1.32) - 0.84, 0)) - 0.05
+        P.mas(np.maximum(np.maximum(hoja, -hue), np.abs(z) - 0.032) * 0.9, ACERO2, 0.004)
+        P.mas(np.maximum(np.abs(hue) - 0.014, np.abs(z) - 0.042) * 0.9, NEGRO, 0.002)
+        P.mas(cap(p, (s * 0.40 - 0.28, 1.05, 0.085), (s * 0.40 + 0.28, 1.05, 0.085), 0.024), ORO, 0.006)
+        for q in (-1, 1):
+            P.mas(cap(p, (s * 0.40 + q * 0.25, 1.05, 0.03), (s * 0.40 + q * 0.25, 1.05, 0.085), 0.016), ORO, 0.006)
+    return P
