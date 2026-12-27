@@ -535,7 +535,7 @@ def bicih(p):
         P.mas(np.maximum(q - 0.040, np.abs(z) - 0.05), ACERO2, 0.004)
         an = np.arctan2(y - ay, x - cx)
         rad = np.abs(((an / (np.pi / 7)) % 1) - 0.5) * (np.pi / 7) * np.maximum(q, 0.02)
-        P.mas(np.maximum(np.hypot(rad, z) - 0.0075, q - 0.30), ACERO, 0.002)
+        P.mas(np.maximum(np.hypot(rad, z) - 0.0100, q - 0.30), ACERO, 0.002)
         # guardabarros
         P.mas(np.maximum(np.maximum(np.abs(q - 0.372) - 0.010, np.abs(z) - 0.030), ay - 0.02 - y), NEGRO, 0.004)
     t = lambda a, b, r, m=NEGRO: P.mas(cap(p, a, b, r), m, 0.006)  # noqa: E731
@@ -595,14 +595,27 @@ def policianl(p):
     P.mas(np.maximum(np.maximum(np.abs(x - 0.98 + 0.62 * k) - 0.022, az - 0.62), np.abs(y - 1.19) - 0.19) * 0.7, CRISTAL, 0.006)
     P.mas(np.maximum(np.maximum(np.abs(x + 1.62 - 0.36 * k) - 0.022, az - 0.60), np.abs(y - 1.19) - 0.17) * 0.7, CRISTAL, 0.006)
     # franjas en diagonal en los costados
-    lado = np.maximum(np.abs(az - 0.846) - 0.012, np.abs(y - 0.70) - 0.15)
+    arco = np.minimum(np.hypot(x + 1.22, y - 0.34), np.hypot(x - 1.20, y - 0.34)) - 0.415
+    lado = np.maximum(np.maximum(np.abs(az - 0.846) - 0.012, np.abs(y - 0.715) - 0.135), -arco)
     for j in range(9):
         u = x - 0.62 * (y - 0.70) + 1.68 - 0.42 * j
         P.mas(np.maximum(np.maximum(lado, np.abs(u) - 0.085), np.abs(x) - 1.86) * 0.8, CARTR if j % 2 else POLIA, 0.003)
+    # juntas de las puertas, tiradores, retrovisores y matrículas amarillas
+    for xx in (0.70, -0.30, -1.08):
+        P.mas(np.maximum(np.maximum(np.maximum(np.abs(x - xx) - 0.009, np.abs(az - 0.843) - 0.010), np.abs(y - 0.665) - 0.255), -arco) * 0.9, GRISM, 0.002)
+    P.mas(np.maximum(np.maximum(np.abs(y - 0.905) - 0.008, np.abs(az - 0.838) - 0.012), np.abs(x + 0.19) - 0.89) * 0.9, GRISM, 0.002)
+    for s in (-1, 1):
+        for xx in (-0.14, -0.94):
+            P.mas(cajar(p, (xx, 0.875, s * 0.862), (0.075, 0.016, 0.018), 0.010), ACERO2, 0.004)
+        P.mas(cap(p, (0.60, 0.99, s * 0.76), (0.58, 1.04, s * 0.90), 0.022), NEGRO, 0.006)
+        P.mas(elip(p, (0.58, 1.07, s * 0.94), (0.055, 0.075, 0.095)), CARTB, 0.006)
+        P.mas(cajar(p, (s * 2.045, 0.42, 0), (0.014, 0.058, 0.25), 0.012), CUBOA, 0.004)
+        for j in range(5):
+            P.mas(cajar(p, (s * 2.058, 0.42, -0.17 + 0.085 * j), (0.012, 0.030, 0.022), 0.004), NEGRO, 0.002)
     # letras en la puerta y en el capó
-    let = texto(x, y, 'POLITIE', -0.10, 0.455, 0.17, BOLD)
+    let = texto(x, y, 'POLITIE', -0.10, 0.455, 0.19, BOLD)
     P.mas(np.maximum(let, np.abs(z - 0.850) - 0.016) * 0.8, POLIA, 0.003)
-    P.mas(np.maximum(texto(-x, y, 'POLITIE', 0.10, 0.455, 0.17, BOLD), np.abs(z + 0.850) - 0.016) * 0.8, POLIA, 0.003)
+    P.mas(np.maximum(texto(-x, y, 'POLITIE', 0.10, 0.455, 0.19, BOLD), np.abs(z + 0.850) - 0.016) * 0.8, POLIA, 0.003)
     # ruedas, parachoques, faros, puente de luces
     for cx in (-1.22, 1.20):
         for s in (-1, 1):
@@ -641,11 +654,14 @@ def fachadah(p):
     for cx in (-2.28, -1.05, 0.18):
         R.capa(np.maximum(np.abs(x - cx + (1.23 if cx < -2 else 0) * 0) - 0.030, e), 0.13, CARTR, 0.02)
     R.capa(np.maximum(np.abs(y - 2.22) - 0.025, e), 0.13, CARTR, 0.02)
-    # siluetas de dentro: mesas y taburetes
-    for cx in (-2.35, -0.95):
-        R.capa(np.maximum(np.maximum(np.abs(x - cx) - 0.42, np.abs(y - 1.18) - 0.035), e), 0.075, NARJ, 0.02)
-        R.capa(np.maximum(np.maximum(np.abs(x - cx) - 0.035, np.abs(y - 0.92) - 0.26), e), 0.07, NARJ, 0.01)
-        _burguer2d(R, x, y, cx - 0.10, 1.31, 0.13, 0.085)
+    # siluetas de dentro: dos mesas con su hamburguesa y dos clientes en cada una, centradas en los cristales
+    for cx in (-1.665, -0.435):
+        for s in (-1, 1):
+            busto = np.minimum(np.hypot(x - cx - s * 0.42, y - 1.69) - 0.165, segm2(x, y, (cx + s * 0.47, 0.98), (cx + s * 0.45, 1.40)) - 0.165)
+            R.capa(np.maximum(busto, e), 0.064, NARJ, 0.03)
+        R.capa(np.maximum(np.maximum(np.abs(x - cx) - 0.30, np.abs(y - 1.16) - 0.035), e), 0.085, CARNEB, 0.02)
+        R.capa(np.maximum(np.maximum(np.abs(x - cx) - 0.035, np.abs(y - 0.90) - 0.24), e), 0.078, CARNEB, 0.01)
+        _burguer2d(R, x, y, cx, 1.31, 0.15, 0.095)
     # rótulo
     R.capa(rect(x, y, 0, 3.62, 5.9, 0.98, 0.10), 0.26, CARTR, 0.05)
     R.capa(np.abs(rect(x, y, 0, 3.62, 5.62, 0.72, 0.08)) - 0.022, 0.31, ORO, 0.02)
@@ -658,9 +674,9 @@ def fachadah(p):
     P.mas(np.maximum(np.abs(np.maximum(np.abs(x - 2.05) - 0.86, y - 2.48)) - 0.055, np.abs(z - 0.10) - 0.10), CARTR, 0.01)
     # toldo a rayas sobre el escaparate
     yy = 2.98 - 0.62 * (z - 0.10)
-    t = np.maximum(np.maximum(np.abs(y - yy) - 0.026, np.abs(x + 1.05) - 2.02), np.abs(z - 0.52) - 0.42)
+    t = np.maximum(np.maximum(np.abs(y - yy) - 0.052, np.abs(x + 1.05) - 2.02), np.abs(z - 0.52) - 0.42)
     P.mas(t * 0.8, CARTR, 0.01)
-    fr = np.maximum(np.maximum(np.abs(z - 0.94) - 0.022, np.abs(x + 1.05) - 2.02), np.maximum(2.29 + 0.06 * np.abs(np.sin((x + 1.05) * np.pi / 0.404)) - y, y - 2.49))
+    fr = np.maximum(np.maximum(np.abs(z - 0.925) - 0.042, np.abs(x + 1.05) - 2.02), np.maximum(2.29 + 0.06 * np.abs(np.sin((x + 1.05) * np.pi / 0.404)) - y, y - 2.49))
     P.mas(fr * 0.8, CARTR, 0.01)
     raya = (np.floor((x + 1.05) / 0.404 + 0.5) % 2 == 0)
     P.m = np.where((P.m == CARTR) & raya & (z > 0.13) & (y < 3.0) & (y > 2.2) & (np.abs(x + 1.05) < 2.05), CARTB, P.m).astype(np.int8)
