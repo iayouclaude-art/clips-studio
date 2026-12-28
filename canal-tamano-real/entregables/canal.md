@@ -94,11 +94,18 @@ Así llega a Latinoamérica una o dos horas antes de su hora punta (de 19:00 a 2
 - Datos: `generador/hoyo/antipodas.py` (Natural Earth 1:10m) → `generador/hoyo/antipodas.json`.
 - Por qué este tema: en español no hay ningún vídeo país por país; en inglés, RealLifeLore tiene uno general con 2,9 millones de vistas.
 
+## Vídeo 5: ¿Qué hay ENFRENTE de la playa de tu país? (no es lo que crees)
+
+- 31 playas de los 20 países hispanos y Puerto Rico: de frente al mar, en línea recta sobre el globo, hasta el primer país extranjero.
+- Ganchos: Chile no mira a Australia, sino a Japón; Puerto Vallarta pasa a 34 km de Hawái; Acapulco mira más de media vuelta al mundo (24.816 km, hasta Omán).
+- Datos: `generador/enfrente/enfrente.py` (Natural Earth 1:10m) → `generador/enfrente/enfrente.json`. La dirección de la costa se mide en ±25 km; se probó también girando ±10° para saber qué resultados son firmes.
+- Resultado: `video-enfrente.mp4`, `miniatura-enfrente-A/B.jpg` y `descripcion-video-enfrente.txt`. Se rehace con `npm run enfrente`.
+
 ## 10 temas para los siguientes vídeos
 
 Revisados en la web el 28 de diciembre de 2026: en español no aparece ningún vídeo de YouTube con los temas 1, 2, 3, 5 y 7 (solo artículos o mapas sueltos).
 
-1. **¿Qué hay ENFRENTE de la playa de tu país?** Desde cada costa hispana, en línea recta por el mar. Mismo motor del globo que el del hoyo.
+1. ✅ (vídeo 5) **¿Qué hay ENFRENTE de la playa de tu país?** Desde cada costa hispana, en línea recta por el mar. Mismo motor del globo que el del hoyo.
 2. **Si tu país es más pequeño que un DESIERTO, desaparece.** Del Atacama al Sahara, el jefe final (unos 9,2 millones de km²): solo sobreviven Rusia, Canadá, EE. UU. y China. Brasil cae.
 3. **Si tu país es más pequeño que lo que perdió BOLIVIA, desaparece.** Bolivia perdió cerca del 45 % de su territorio (Acre, el Litoral, el Chaco…). Plantilla de «perdido».
 4. **Si tu país es más pequeño que lo que perdió ESPAÑA, desaparece.** El Imperio español en su máximo (unos 13,7 millones de km²): solo sobrevive Rusia.

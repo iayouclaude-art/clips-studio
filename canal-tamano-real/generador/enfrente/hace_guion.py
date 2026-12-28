@@ -30,7 +30,7 @@ def s(q, texto, *acc, pre=0):
 
 # ---------------- gancho
 s('n', "Te sientas en la playa, miras al horizonte… y te preguntas: ¿qué país hay justo enfrente?",
-  {'a': 'titulo', 'en': '^', 'en2': 'enfrente', 'hasta': '$'})
+  {'a': 'titulo', 'en': '^', 'en2': 'qué', 'hasta': '$'})
 s('n', "En el mapa parece fácil. Desde Chile, enfrente está Australia… ¿verdad?",
   {'a': 'mapa', 'k': 'vina', 'en': '^', 'hasta': '$', 'duda': True})
 s('n', "Pues no. Si miras de frente y sigues en línea recta… desde Chile llegas a JAPÓN.",

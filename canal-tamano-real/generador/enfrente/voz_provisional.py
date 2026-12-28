@@ -6,7 +6,7 @@ if os.path.exists('enfrente/audio/voz.json'):
     real = {s['id']: s for s in json.load(open('enfrente/audio/voz.json'))['segs']}
 out = []
 for s in G['segmentos']:
-    if s['id'] in real: out.append(real[s['id']]); continue
+    if s['id'] in real and real[s['id']].get('texto') == s['texto']: out.append(real[s['id']]); continue
     toks = s['texto'].split()
     dur = len(s['texto']) / 14.5 + 0.3
     pal = []; t = 0.1

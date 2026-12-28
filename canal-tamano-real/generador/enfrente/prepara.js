@@ -90,6 +90,7 @@ let t = 0.6;
 for (const s of G.segmentos) {
   const v = voz[s.id];
   if (!v) throw new Error(`Falta la voz de ${s.id} (ejecuta: PROYECTO=enfrente /opt/cbx/bin/python caben/voz_qwen.py)`);
+  if (v.texto && v.texto !== s.texto) throw new Error(`La voz de ${s.id} es de un texto anterior: vuelve a ejecutar npm run enfrente:voz`);
   const prev = segs[segs.length - 1];
   const t0 = prev ? prev.t1 + (s.q === 'n' && prev.q === 'n' ? PAUSA_N : PAUSA_C) + (s.pre || 0) : t;
   segs.push({ id: s.id, q: s.q, t0: +t0.toFixed(3), t1: +(t0 + v.dur).toFixed(3), audio: v.archivo, texto: s.texto, toks: s.texto.match(/\S+/g), pal: v.palabras, boca: v.boca });

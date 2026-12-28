@@ -505,7 +505,7 @@ function escena(t) {
     lineas.push([a.k, a.a0 || 0, d, {}]);
     despues.push(() => {
       if (a.a === 'viaje') playa(a.k, cam, t, 1 - clamp((d - 150) / 500));
-      for (const r of p.roces) { const tr = cuando(a, r.km); if (tr) roce(r, cam, t, tr - 0.2); }
+      for (const r of p.roces) { if (a.a === 'adelanto' && a.txt.startsWith('¿')) continue; const tr = cuando(a, r.km); if (tr) roce(r, cam, t, tr - 0.2, { solo: a.a === 'adelanto' }); }
       for (const m of a.marcas || []) if (m.antipoda) {
         const tr = cuando(a, m.km); if (!tr || t < tr) continue;
         const q = punto(a.k, m.km); if (!visible(q, cam)) continue;
@@ -695,6 +695,58 @@ function mapita(a, t) {
   ctx.restore();
 }
 
+// ---------------------------------------------------------------- la playa del principio
+const finPlaya = () => A.mapa[0].t + 0.35;           // hasta que el mapa plano la tapa del todo
+function playaInicial(t) {
+  const a = A.titulo && A.titulo[0];
+  if (!a || t > finPlaya()) return;
+  const HZ = 560;                                   // altura del horizonte
+  const v = 1;
+  const z = 1 + 0.10 * clamp(t / a.th) + 5 * E.io(clamp((t - a.th + 0.35) / 0.95)) ** 2;   // al final, la cámara se lanza al horizonte
+  ctx.save(); ctx.globalAlpha = v;
+  ctx.translate(960, HZ); ctx.scale(z, z); ctx.translate(-960, -HZ);
+  let g = ctx.createLinearGradient(0, 0, 0, HZ); g.addColorStop(0, '#2f9be8'); g.addColorStop(0.7, '#9fdcff'); g.addColorStop(1, '#fff1c2');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, HZ + 2);
+  // sol y nubes
+  const sol = ctx.createRadialGradient(1500, 330, 20, 1500, 330, 330); sol.addColorStop(0, 'rgba(255,244,190,0.95)'); sol.addColorStop(1, 'rgba(255,244,190,0)');
+  ctx.fillStyle = sol; ctx.fillRect(1100, 0, 820, HZ); ctx.fillStyle = '#ffe27a'; ctx.beginPath(); ctx.arc(1500, 330, 74, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.92)';
+  for (const [nx, ny, ne] of [[240, 420, 1], [1010, 470, 0.7], [1760, 455, 0.9]]) {
+    const x = nx + t * 9 * ne;
+    for (const [dx, dy, r] of [[0, 0, 40], [44, -20, 48], [94, -4, 40], [134, 6, 28], [-36, 8, 26]]) { ctx.beginPath(); ctx.arc(x + dx * ne, ny + dy * ne, r * ne, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillRect(x - 40 * ne, ny + 8 * ne, 180 * ne, 26 * ne);
+  }
+  // el interrogante asoma por el horizonte justo con la pregunta
+  const u = a.t2 ? clamp((t - a.t2 + 0.9) / 0.7) : 0;
+  if (u > 0) {
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, HZ); ctx.clip();
+    const yy = HZ + 170 - 250 * E.back(u) + Math.sin(t * 3) * 5;
+    ctx.beginPath(); ctx.arc(960, yy, 128, 0, Math.PI * 2); ctx.fillStyle = COL.rojo; ctx.fill(); ctx.lineWidth = 9; ctx.strokeStyle = COL.tinta; ctx.stroke();
+    texto('?', 960, yy + 66, LILITA(200), '#fff', { al: 'center' });
+    ctx.restore();
+  }
+  // mar
+  g = ctx.createLinearGradient(0, HZ, 0, 860); g.addColorStop(0, '#1f6fc4'); g.addColorStop(1, '#45c3e6');
+  ctx.fillStyle = g; ctx.fillRect(0, HZ, W, 340);
+  ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineCap = 'round';
+  for (let i = 0; i < 46; i++) {
+    const f = (i % 9) / 9, y = HZ + 12 + 230 * f ** 1.6, l = 18 + 90 * f, x = ((hash('ola' + i * 7919) * 2300 + t * (14 + 60 * f) * (i % 2 ? 1 : -1)) % 2200 + 2200) % 2200 - 140;
+    ctx.lineWidth = 2 + 4 * f; ctx.globalAlpha = v * (0.35 + 0.3 * Math.sin(t * 2 + i)); ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + l / 2, y - 5 - 6 * f, x + l, y); ctx.stroke();
+  }
+  ctx.globalAlpha = v;
+  // orilla y arena
+  const orilla = (dy) => { ctx.beginPath(); ctx.moveTo(-20, H + 20); for (let x = -20; x <= W + 40; x += 40) ctx.lineTo(x, 822 + dy + 14 * Math.sin(x / 210 + t * 0.9) + 12 * Math.sin(t * 1.5) + 34 * ((x - 960) / 960) ** 2); ctx.lineTo(W + 40, H + 20); ctx.closePath(); };
+  orilla(-16); ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fill();
+  orilla(8); ctx.fillStyle = '#d9bd7c'; ctx.fill();
+  orilla(34); g = ctx.createLinearGradient(0, 840, 0, H); g.addColorStop(0, '#f6e2a8'); g.addColorStop(1, '#e8c981'); ctx.fillStyle = g; ctx.fill();
+  // sombrilla y amigos sentados de espaldas, mirando al mar
+  ctx.save(); ctx.translate(430, 985); ctx.rotate(-0.10); ctx.strokeStyle = COL.tinta; ctx.lineWidth = 13; ctx.beginPath(); ctx.moveTo(0, 60); ctx.lineTo(0, -290); ctx.stroke();
+  for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(0, -280); ctx.arc(0, -205, 215, Math.PI + (i * Math.PI) / 6, Math.PI + ((i + 1) * Math.PI) / 6); ctx.closePath(); ctx.fillStyle = i % 2 ? '#fff' : COL.rojo; ctx.fill(); ctx.lineWidth = 6; ctx.stroke(); }
+  ctx.restore();
+  ['mx', 'cl', 'ar'].forEach((p, i) => bola(p, 720 + i * 240, 872 + 6 * Math.sin(t * 2.4 + i * 1.7), 84, t, { cara: false }));
+  ctx.restore();
+}
+
 // ---------------------------------------------------------------- tarjetas encima
 function oscurece(t) {
   let o = 0;
@@ -708,12 +760,12 @@ function titulo(t) {
     if (t < a.t || t > a.th + 0.4) continue;
     const u = clamp((t - a.t) / 0.5), v = 1 - clamp((t - a.th) / 0.4);
     ctx.save(); ctx.globalAlpha = v;
-    ctx.translate(960, 300); const k = 0.6 + 0.4 * E.back(u); ctx.scale(k, k); ctx.rotate(-0.025);
+    ctx.translate(960, 150); const k = 0.6 + 0.4 * E.back(u); ctx.scale(k, k); ctx.rotate(-0.02);
     texto('¿QUÉ HAY ENFRENTE', 0, 0, LILITA(118), '#fff', { al: 'center', max: 1800, borde: COL.tinta, bw: 20, sombra: 10 });
     texto('DE TU PLAYA?', 0, 124, LILITA(118), '#fff', { al: 'center', max: 1800, borde: COL.tinta, bw: 20, sombra: 10 });
     if (a.t2 && t > a.t2) {
       const w = clamp((t - a.t2) / 0.3);
-      ctx.save(); ctx.translate(0, 290); const kk = 2.2 - 1.2 * E.out(w); ctx.scale(kk, kk); ctx.globalAlpha *= clamp(w * 3);
+      ctx.save(); ctx.translate(0, 610); const kk = 2.2 - 1.2 * E.out(w); ctx.scale(kk, kk); ctx.globalAlpha *= clamp(w * 3);
       const g = ctx.createLinearGradient(0, -60, 0, 30); g.addColorStop(0, '#fff06a'); g.addColorStop(1, '#ffb01f');
       texto('NO ES LO QUE CREES', 0, 0, LILITA(110), g, { al: 'center', borde: COL.tinta, bw: 16 });
       ctx.restore();
@@ -988,8 +1040,10 @@ function DIBUJA(t) {
   // mapa plano a pantalla completa (si lo tapa todo, no hace falta el globo)
   const m = (A.mapa || []).find((a) => t >= a.t && t <= a.th + 0.4);
   const mal = m ? clamp((t - m.t) / 0.35) * (1 - clamp((t - m.th) / 0.4)) : 0;
-  if (mal < 1) escena(t);
+  const enPlaya = t < finPlaya();
+  if (mal < 1 && !enPlaya) escena(t);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
+  playaInicial(t);
   if (m) mapaGrande(m, t);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   const o = oscurece(t);
