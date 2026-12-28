@@ -178,7 +178,7 @@ const cambio = (f: number): Bill | null => {
 export const billeteEn = (f: number, variante: number): Bill | null => {
   if (variante === 0) return f < E.s02 ? gancho(f) : f < E.s03 ? trasluz(f) : f >= E.s04b && f < E.s05 ? regalo(f) : f >= E.s07 && f < E.s07b ? repite(f) : null;
   if (variante === 2) return despiste(f);
-  return f >= E.s16b ? cambio(f) : f >= E.s13b ? manosArriba(f, G.bum3, 1.66, 1.93) : f >= E.s13 ? manosArriba(f, G.bum2 - 3, 1.30, 1.62) : f >= E.s12b ? manosArriba(f, G.bum, 1.21, 1.93) : null;
+  return f >= E.s16b ? cambio(f) : f >= E.s13b ? manosArriba(f, G.bum3, 1.82, 1.96) : f >= E.s13 ? manosArriba(f, G.bum2 - 3, 1.30, 1.81) : f >= E.s12b ? manosArriba(f, G.bum, 1.21, 1.93) : null;
 };
 /** punto del borde del billete donde va una mano: lado −1 = el que se ve a la izquierda de la pantalla, 1 = a la derecha */
 export const enBorde = (b: Bill, lado: -1 | 1, dentro = 0.012, dy = -0.045): P3 => {

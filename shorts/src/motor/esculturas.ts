@@ -65,7 +65,7 @@ const DE: Record<string, string[]> = {
   azotea20: ['acera', 'palomarz', 'tanquez', 'farol', 'pancz', 'montonz', 'copaz', 'cronoz', 'torresz', 'perlaz'],
   campo20: ['cespedr', 'sendero', 'arbustoz', 'camionz', 'rejaz'],
   cielo20: ['nubez', 'nubez2', 'flechaz'],
-  anden20: ['marmolr', 'andenc', 'trenbala', 'vagonz', 'panelz', 'caracolz'],
+  anden20: ['marmolr', 'andenc', 'trenbala', 'vagonz', 'panelz', 'caracolz', 'bancotubo'],
   juzgado20: ['tarima', 'librero', 'muroliso', 'estradoz', 'marcor'],
   museosilla: ['muromus', 'tarimam', 'marcor', 'poste', 'noseas', 'peanam', 'sillat', 'cepo', 'candado', 'lupa', 'techor'],
 };

@@ -173,9 +173,9 @@ export const TOMAS: Toma[] = [
     act('cajera', 0.24, -0.72, 'empujar', 'tired', 1, { manos: llaves(E.s12, E.s12b, (f) => { const q = billeteEn(f, 2)!, b = enBorde(q, -1), u = entre([[E.s12 + 2, 0], [G.despiste - 3, 1]], f)[0]; return { f, r: [0.45 + (b[0] - 0.45) * u, 1.08 + (b[1] - 1.08) * u, -0.30 + (b[2] + 0.30) * u] as V3 }; }), cambios: [{ f: di('make'), expr: 'smile_closed', mira: 0 }] }),
   ], [
     // muy cerca del billete asustado (S11 acaba en plano medio: si no, el corte parece un salto) y se abre cuando ella lo coge
-    c(E.s12, [0.66, 1.52, 1.02], [0.45, 1.38, -0.3], 50),
-    c(G.despiste - 1, [0.67, 1.54, 1.10], [0.45, 1.38, -0.35], 50),
-    c(E.s12b - 1, [0.77, 1.72, 1.74], [0.44, 1.34, -0.7], 54, L),
+    c(E.s12, [0.74, 1.52, 1.08], [0.52, 1.39, -0.3], 52),
+    c(G.despiste - 1, [0.77, 1.54, 1.16], [0.54, 1.40, -0.35], 52),
+    c(E.s12b - 1, [0.78, 1.72, 1.76], [0.46, 1.205, -0.7], 54, L), // baja un poco: el billete queda por encima del subtítulo
   ], { dof: { cInf: 6, nitido: [[0.45, 1.4, 0.3]] }, beat: 'quiebre' }),
   // la puerta revienta: los dos entran corriendo hacia la cámara
   toma('S12b', E.s12b, E.s12c, 'burgerh', 1, 'and boom! Police…', [
@@ -233,7 +233,7 @@ export const TOMAS: Toma[] = [
     act('ladron', 0.75, -3.0, 'puntillas', 'evil', 1, { hastaX: 1.72, hastaZ: -3.2, llega: 0.55, cambios: [{ f: di('sign'), expr: 'wow' }, { f: di('door', 3), expr: 'confused', accion: 'pensar' }] }),
   ], [
     c(E.s15, [1.62, 1.42, 0.10], [1.80, 1.36, -3.9], 48),
-    c(di('you', 9) - 4, [1.98, 1.50, -0.75], [2.10, 1.48, -3.9], 46),
+    c(di('you', 9) - 4, [1.95, 1.50, -0.72], [2.055, 1.48, -3.9], 47),
   ], { beat: 'remate' }),
   toma('S15b', di('you', 9) - 3, E.s16, 'rotterdam', 1, "You steal, you're marked.", [], [
     c(di('you', 9) - 3, [2.32, 1.55, -1.95], [2.455, 1.515, -3.9], 44),
@@ -252,7 +252,7 @@ export const TOMAS: Toma[] = [
     }),
   ], [
     c(E.s16b, [0.44, 1.64, -1.12], [0.34, 1.60, 0.75], 53),
-    c(G.cambio + 12, [0.42, 1.64, -0.98], [0.32, 1.63, 0.75], 52),
-    c(T - 1, [0.41, 1.64, -0.94], [0.31, 1.63, 0.75], 52),
+    c(G.cambio + 12, [0.40, 1.64, -0.98], [0.30, 1.63, 0.75], 54.5),
+    c(T - 1, [0.39, 1.64, -0.95], [0.29, 1.63, 0.75], 54.5),
   ], { golpes: [G.cambio + 14], beat: 'remate' }),
 ];

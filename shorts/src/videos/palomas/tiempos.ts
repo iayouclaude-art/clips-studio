@@ -93,6 +93,23 @@ export const G = {
 export const PLATOS20 = [5.26, 5.74, 6.22, 6.70] as const;
 export const CARTONES20 = [-0.13, 0.32, 0.77, 1.22] as const;
 export const CRONO20: [number, number, number] = [-0.48, 0, 0];
+/** el andén: la puerta abierta del tren (centro x, altura del suelo y plano del costado) */
+export const PUERTA20 = { x: 1.30, y: 0.06, z: -0.41 } as const;
+/** cuánto ha avanzado el tren desde que se cierran las puertas (m) */
+export const trenAnden = (f: number) => { const u = Math.max(0, (f - G.cierra - 3) / 30); return 5 * u * u; };
+/** por dónde va el dueño con la bandeja: corre, salta, cae dentro y viaja con el tren: [x, altura de los pies, z] */
+export const carrera20 = (f: number): [number, number, number] => {
+  const a = G.salta, b = G.salta + 11, P = PUERTA20;
+  if (f <= a) { const u = (f - E.s10b) / Math.max(1, a - E.s10b); return [-1.30 + 0.95 * u, 0, 1.10 - 0.30 * u]; }
+  if (f <= b) { const u = (f - a) / (b - a); return [-0.35 + (P.x + 0.35) * u, 1.75 * u * (1 - u) + P.y * u, 0.80 + (P.z + 0.15 - 0.80) * u]; }
+  return [P.x + trenAnden(f), P.y, P.z + 0.15];
+};
+/** los cartones de la bandeja: posición de cada uno respecto al dueño, y el brinco que pegan al saltar y al caer */
+export const BANDEJA20 = { y: 0.70, z: 0.10, x: [-0.279, -0.093, 0.093, 0.279] } as const;
+export const brinco20 = (i: number, f: number) => {
+  const g = (f0: number, d: number, h: number) => { const u = (f - f0) / d; return u > 0 && u < 1 ? 4 * h * u * (1 - u) : 0; };
+  return g(G.salta + 5 + (i % 2), 9, 0.10 + 0.03 * ((i * 2) % 3)) + g(G.salta + 15 + ((i * 2) % 3), 6, 0.05) + g(G.cierra + 1, 6, 0.04);
+};
 
 /** interpola una tabla [cuadro, valor…] con entrada y salida suaves (recto = lineal) */
 export const entre = (K: readonly (readonly number[])[], f: number, recto = false): number[] => {
