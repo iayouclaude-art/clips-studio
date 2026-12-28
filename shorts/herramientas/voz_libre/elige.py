@@ -10,7 +10,7 @@ D = sys.argv[1]; T = json.load(open(D + '/textos.json')); NAT = json.load(open(D
 W = WhisperModel('/home/user/oidos/wsp', device='cpu', compute_type='int8', cpu_threads=4)
 def nor(s):
     s = re.sub(r'\[.*?\]', '', s.lower()).replace('-', ' ')
-    for a, b in (('80 tons', 'eighty tons'), ('80 ton', 'eighty ton'), ('tonne', 'ton'), ('60', 'sixty'), ('1 2', 'one two'), ('€10', '10 euro'), ('10 euro euro', '10 euro'), ('10', 'ten'), ('2 years', 'two years')): s = s.replace(a, b)
+    for a, b in (('$150,000', 'a hundred and fifty thousand dollars'), ('150,000', 'a hundred and fifty thousand'), ('180', 'a hundred and eighty'), ('400', 'four hundred'), ('1st', 'first'), ('2nd', 'second'), ('3rd', 'third'), ('4th', 'fourth'), ('80 tons', 'eighty tons'), ('80 ton', 'eighty ton'), ('tonne', 'ton'), ('60', 'sixty'), ('1 2', 'one two'), ('€10', '10 euro'), ('10 euro euro', '10 euro'), ('10', 'ten'), ('2 years', 'two years')): s = s.replace(a, b)
     return re.sub(r"[^a-z0-9' ]", ' ', s).split()
 et = E.texto(['an energetic enthusiastic man telling an exciting story', 'a professional voice actor narrating a cartoon', 'a robotic text to speech voice'])
 R = {}

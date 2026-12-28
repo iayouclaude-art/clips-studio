@@ -443,6 +443,10 @@ Regla (28-12-2026): gana el primer pájaro que pía 50 veces; dos jueces cuentan
 guyanachronicle.com ?p=153270). Es un parque de Richmond Hill, los domingos por la mañana. Dijeron que le daban 3.000 dólares por el
 viaje (500 antes y 2.500 después: CBS, cbp.gov); salió con una fianza de 25.000. Ojo: hay otro caso de 2019 con 34 (Irish Times), y
 en marzo de 2021 otro con 29. No nombrar al hombre. Los pájaros se quedan en cuarentena: contarlo con cariño («jubilados»), sin afirmar más.
+Cómo acaba (28-12-2026): el jefe que pagó ese viaje («finch-smuggling kingpin») fue detenido en enero de 2022 y condenado en febrero de
+2023 a un año y un día (NBC rcna70017, foxnews.com «nyc bird smuggling kingpin gets year prison», irishexaminer.com arid-41068229,
+theday.com ?p=381527). Y no era la primera vez: 70 pinzones en rulos en diciembre de 2018 (fortune.com 2018/12/13) y 34 en junio de 2019
+(CBS, abc7), siempre en el JFK. De los 70 de 2018 se sabe que pasaron a los veterinarios de Agricultura; de los 35, no se dice.
 
 **Ya muy hechas estos días (descartadas):** trulli de Alberobello, bocadillo de la ley Raines, gato que vendía ginebra,
 barómetro de sanguijuelas, guisantes en el tambor de Viena, multa por calcular el semáforo, comisaría falsa de la India,
