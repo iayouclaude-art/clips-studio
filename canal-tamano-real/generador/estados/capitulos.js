@@ -8,8 +8,9 @@ const G = require(path.join(__dirname, '..', PROY, 'guion.json'));
 
 const ronda = (q) => L.rondas.find((r) => r.n === q || r.e === q).t;
 const accion = (a) => L.acc.find((x) => x.a === a).t;
-const momento = (m) => (typeof m === 'number' ? m : m.startsWith('ronda:') ? ronda(m.slice(6)) : accion(m));
-const CAP = G.capitulos ? G.capitulos.map(([m, titulo]) => [momento(m), titulo]) : [
+const momento = (m) => (typeof m === 'number' ? m : /^s\d+$/.test(m) ? L.segs.find((s) => s.id === m).t0 : m.startsWith('ronda:') ? ronda(m.slice(6)) : accion(m));
+const LISTA = G.capitulos && (Array.isArray(G.capitulos) ? G.capitulos : Object.entries(G.capitulos));   // también {sNN: título}
+const CAP = LISTA ? LISTA.map(([m, titulo], i) => [i ? momento(m) : 0, titulo]) : [
   [0, 'Si un estado es más grande que tu país… desaparece'],
   [accion('regla'), 'La regla y la ronda 1: Ciudad de México'],
   [ronda(7), 'Hidalgo y El Salvador, por poquito'],

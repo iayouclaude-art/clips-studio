@@ -1,0 +1,63 @@
+TÍTULO (principal)
+¿Qué hay ENFRENTE de la playa de tu país? 🏖️ (no es lo que crees)
+
+TÍTULOS ALTERNATIVOS (para test A/B)
+• Miras al mar desde CHILE… ¿y qué país hay ENFRENTE? (no es Australia)
+• Esta playa de MÉXICO mira más LEJOS que ninguna 🌊
+• Si caminas RECTO desde tu playa… ¿a qué PAÍS llegas?
+
+MINIATURAS
+• miniatura-enfrente-A.jpg → Chile: Australia tachada, flecha a Japón (va con el título principal y con el primero alternativo)
+• miniatura-enfrente-B.jpg → México y el signo de pregunta (va con «Esta playa de MÉXICO mira más LEJOS que ninguna»)
+
+CUÁNDO SUBIRLO
+Lunes a las 15:00, hora de Ciudad de México (misma hora que los demás: 18:00 en Argentina y Chile, 16:00 en Colombia, Perú y Ecuador, 22:00 en España).
+Si lo tienes a tiempo, hoy lunes 28 de diciembre. Si no, prográmalo para mañana martes 29 a la misma hora.
+
+────────────────────────────────────────
+DESCRIPCIÓN
+────────────────────────────────────────
+Te sientas en la playa, miras al horizonte… ¿qué país hay justo enfrente? 🌊 Lo comprobamos en las playas de los 20 países que hablan español (y Puerto Rico), y casi nunca es lo que dice el mapa: desde Chile no llegas a Australia, sino a JAPÓN. Y una playa de México mira más de media vuelta al mundo.
+
+¿Qué hay enfrente de TU playa? Escríbelo en los comentarios antes de verlo 👇
+
+CAPÍTULOS
+@@CAPITULOS@@
+
+CÓMO LO HICIMOS
+Te paras en la orilla, miras de frente al mar (perpendicular a la costa) y sigues en línea recta, sin girar nunca. Como la Tierra es redonda, ese camino es un círculo máximo: en un globo es una línea recta, pero en un mapa plano se ve curvo. La dirección de la costa se mide en un tramo de unos 50 km alrededor de cada playa, y contamos el primer país extranjero que toca la línea. Unos grados más a un lado o al otro pueden cambiar el resultado, sobre todo en las líneas que pasan rozando una isla.
+
+DATOS CURIOSOS
+• Boliviamar existe: es una franja de playa cerca de Ilo que Perú le cedió a Bolivia en 1992.
+• Desde Acapulco, la línea pasa a unos 2 km del atolón Ducie (islas Pitcairn), cruza las antípodas de Acapulco y termina en Omán, a 24.800 km.
+
+FUENTES
+• Costas, islas y fronteras: Natural Earth, escala 1:10 millones (dominio público). Las islas muy pequeñas que no salen en ese mapa no se cuentan.
+• Distancias: cálculo propio sobre una Tierra esférica de 6.371 km de radio.
+• Voces, música y efectos: generados por ordenador para este vídeo.
+
+#mapas #geografía #curiosidades #playas #latinoamérica
+
+────────────────────────────────────────
+ETIQUETAS
+────────────────────────────────────────
+qué hay enfrente de la playa, qué país hay enfrente, línea recta en el mar, qué hay al otro lado del mar, enfrente de chile, enfrente de méxico, enfrente de argentina, enfrente de españa, acapulco, viña del mar, malecón de la habana, mapa plano vs globo, círculo máximo, mapas, geografía, curiosidades geográficas, mapa animado, países hispanos, countryballs
+
+────────────────────────────────────────
+COMENTARIO FIJADO (sin spoiler)
+────────────────────────────────────────
+📌 ¿Desde qué playa miras tú al mar? 🏖️ Escribe tu playa y qué país crees que tienes enfrente… 👇
+
+SEGUNDO COMENTARIO (votación del próximo vídeo)
+Publícalo desde el canal y respóndete a ti mismo con una opción por respuesta, para que la gente vote con "me gusta":
+🗳️ ¿Qué hacemos la próxima vez? Dale like a tu favorito 👇
+  ↳ 🕳️ Si cavas un hoyo desde tu país… ¿dónde sales?
+  ↳ 🏖️ Segunda parte: las playas que pidan en los comentarios
+  ↳ 🧭 ¿Qué país está justo al norte del tuyo?
+
+RESPUESTAS RÁPIDAS (la primera hora, responde a todos)
+• Si dicen su playa: "¡Buena playa! 🏖️ La apuntamos para la segunda parte 👀"
+• Si dicen "pero en el mapa está Australia": "En el mapa plano sí 😅 pero la Tierra es redonda: pon un hilo recto en un globo y verás."
+• Si discuten la dirección: "Depende de hacia dónde mire cada playa 🤓 Medimos la costa en unos 50 km; unos grados pueden cambiarlo todo."
+• Si comentan un acento: "¿Le atinamos al acento? 😂 ¿De qué país quieres oír la próxima voz?"
+• Si señalan un error: "¡Gracias por avisar! Lo revisamos para el próximo 🙏"

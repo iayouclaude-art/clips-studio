@@ -226,7 +226,7 @@
   {
    "id": "s07",
    "q": "n",
-   "texto": "Y una playa de México mira más lejos que ninguna: más de media vuelta al mundo… sin ver tierra.",
+   "texto": "Y una playa de México mira más lejos que ninguna: más de media vuelta al mundo… sin tocar tierra.",
    "acc": [
     {
      "a": "adelanto",
@@ -940,7 +940,7 @@
   {
    "id": "s63",
    "q": "n",
-   "texto": "Cruzamos a España. Casi todas sus playas miran a África: desde Barcelona y Benidorm, Argelia. Desde Marbella, Marruecos.",
+   "texto": "Cruzamos a España. Muchas de sus playas miran a África: desde Barcelona y Benidorm, Argelia. Desde Marbella, Marruecos.",
    "acc": []
   },
   {
@@ -1077,7 +1077,7 @@
   {
    "id": "s72",
    "q": "n",
-   "texto": "Ninguna playa del mundo hispano mira tan lejos.",
+   "texto": "De todas las que probamos, ninguna mira tan lejos.",
    "acc": []
   },
   {

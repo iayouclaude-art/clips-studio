@@ -41,7 +41,7 @@ s('n', "Una pasa a treinta y cuatro kilómetros de Hawái… sin tocarla.",
   {'a': 'adelanto', 'k': 'vallarta', 'a0': 4850, 'b': 5700, 'en': '^', 'en2': 'tocarla', 'hasta': '$', 'txt': '¡A 34 KM DE HAWÁI!'})
 s('n', "Otra mira directo a África.",
   {'a': 'adelanto', 'k': 'puntacana', 'a0': 4500, 'en': '^', 'en2': 'África', 'hasta': '$', 'txt': '¡DIRECTO A ÁFRICA!'})
-s('n', "Y una playa de México mira más lejos que ninguna: más de media vuelta al mundo… sin ver tierra.",
+s('n', "Y una playa de México mira más lejos que ninguna: más de media vuelta al mundo… sin tocar tierra.",
   {'a': 'adelanto', 'k': 'acapulco', 'a0': 2500, 'b': 19000, 'en': '^', 'en2': 'tierra', 'hasta': '$', 'txt': '¿CUÁL SERÁ?', 'lejos': True})
 s('n', "Antes de empezar: escribe en los comentarios qué crees que hay enfrente de tu playa.",
   {'a': 'comenta', 'en': '^', 'hasta': '$'})
@@ -136,7 +136,7 @@ s('n', "…y llega a JAPÓN. Casi diecisiete mil kilómetros.",
   {'a': 'viaje', 'k': 'vina', 'en': 's60:Desde', 'en2': 'JAPÓN', 'mapa': 'AUSTRALIA', 'tmapa': 's60:mapa'})
 s('cl', "¿Japón? ¡Cachai! ¡Sushi todos los días, po!")
 # ---------------- España y Guinea Ecuatorial
-s('n', "Cruzamos a España. Casi todas sus playas miran a África: desde Barcelona y Benidorm, Argelia. Desde Marbella, Marruecos.")
+s('n', "Cruzamos a España. Muchas de sus playas miran a África: desde Barcelona y Benidorm, Argelia. Desde Marbella, Marruecos.")
 s('n', "Desde San Sebastián, Francia. Y desde A Coruña… Irlanda.",
   {'a': 'racha', 'items': [{'k': 'barcelona', 'en': 's63:Barcelona', 'en2': 's63:Argelia'}, {'k': 'benidorm', 'en': 's63:Benidorm', 'en2': 's63:Argelia'},
                           {'k': 'marbella', 'en': 's63:Marbella', 'en2': 's63:Marruecos'}, {'k': 'sansebastian', 'en': 'San', 'en2': 'Francia'},
@@ -154,7 +154,7 @@ s('n', "Veinticuatro mil ochocientos kilómetros después… más de media vuelt
    'marcas': [{'en': 's68:Pasa', 'km': 5345}, {'en': 's69:Zelanda', 'km': 10600}, {'en': 's69:Australia', 'km': 13600},
               {'en': 's69:lado', 'km': 20015, 'antipoda': True}, {'en': 's69:Índico', 'km': 21500}, {'en': 'Veinticuatro', 'km': 23400}]})
 s('mx', "¿Omán? ¿Y eso dónde queda, compadre?")
-s('n', "Ninguna playa del mundo hispano mira tan lejos.")
+s('n', "De todas las que probamos, ninguna mira tan lejos.")
 s('n', "El ranking final: Acapulco, Arica, Viña del Mar, Nicaragua y Ecuador.",
   {'a': 'ranking', 'ks': ['acapulco', 'arica', 'vina', 'sanjuansur', 'montanita'], 'en': 'ranking', 'hasta': '$'})
 s('n', "¿Y desde tu playa? Escríbeme en los comentarios desde dónde miras al mar… y te digo qué tienes enfrente.",

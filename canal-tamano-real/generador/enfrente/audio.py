@@ -77,7 +77,8 @@ GANCHOS = [(a['t'], a.get('th', a['t'] + 3)) for a in AC if a['a'] == 'gancho']
 
 
 def seccion(t):
-    if t < T_REGLA: return 1             # gancho: ritmo ligero
+    if t < SEG['s02']['t0']: return 1    # primera frase: olas y ukelele
+    if t < T_REGLA: return 4             # gancho: entra el ritmo
     if t < T_CARIBE: return 2            # la regla
     if t < T_LEJOS: return 3             # Caribe
     if t < T_ESP: return 4               # viajes largos

@@ -18,7 +18,6 @@ const RUTAP = d3.geoPath(PLANO, ctx);
 let TIERRA, BORDES, TIERRA110, PAIS = {}, PARCHES = {}, ESTRELLAS = [];
 const GRAT = d3.geoGraticule10();
 let SHOTS = [];
-const TR = 1.1;
 const MAPA_DE = {};   // viaje -> inset de mapa plano
 const CAJAS = [];     // carteles ya puestos en el fotograma (para no taparlos)
 
@@ -131,7 +130,8 @@ function prepara() {
       polys: pa.polys.map((x) => ({ iso: x.iso, g: { type: 'Polygon', coordinates: derecho(x.p) } })),
     }));
   }
-  for (let i = 0; i < 260; i++) ESTRELLAS.push([hash('x' + i) * W, hash('y' + i) * H, 0.4 + 1.6 * hash('r' + i), hash('a' + i)]);
+  let az = 20261; const azar = () => (az = (az * 48271) % 2147483647) / 2147483647;
+  for (let i = 0; i < 260; i++) ESTRELLAS.push([azar() * W, azar() * H, 0.8 + 2 * azar() ** 3, azar()]);
   // viajes: distancia recorrida en cada segundo
   for (const a of [...(A.viaje || []), ...(A.adelanto || [])]) {
     a.d = pchip(a.kf);
@@ -141,7 +141,7 @@ function prepara() {
   // planos de cámara
   SHOTS = [{ t: -10, fn: (t) => ({ c: [-88 + t * 2.5, -6], s: 470, T: [960, 560] }) }];
   for (const a of L.acc) {
-    if (a.a === 'viaje') SHOTS.push({ t: a.t, a, fn: camViaje(a) });
+    if (a.a === 'viaje') SHOTS.push({ t: a.t - 0.45, a, fn: camViaje(a) });
     if (a.a === 'adelanto') SHOTS.push({ t: a.t, a, cut: true, fn: camViaje(a) });
     if (a.a === 'racha') for (const it of a.items) {
       const f = ajusta(puntos(it.k, 0, D.playas[it.k].km), a.lejos ? 400 : 360);
@@ -222,17 +222,51 @@ function camViaje(a) {
   };
 }
 function shotEn(t) { let i = 0; for (let j = 0; j < SHOTS.length; j++) if (SHOTS[j].t <= t) i = j; return i; }
-function camara(t) {
-  const i = shotEn(t), sh = SHOTS[i], b = sh.fn(t);
-  const u = (t - sh.t) / TR;
-  if (i === 0 || sh.cut || u >= 1) return { ...b, i };
-  const a = SHOTS[i - 1].fn(t);
-  const e = E.io(clamp(u));
-  const dist = d3.geoDistance(a.c, b.c);
-  const c = d3.geoInterpolate(a.c, b.c)(e);
-  let s = Math.exp(lerp(Math.log(a.s), Math.log(b.s), e));
-  s = Math.max(430, s / (1 + 3.2 * Math.sin(Math.PI * e) * clamp(dist / 1.0)));
+// Si un plano empieza antes de que acabe la transición anterior, se mezcla desde ella (sin saltos)
+function camaraCruda(t, i = shotEn(t)) {
+  const sh = SHOTS[i], b = sh.fn(t);
+  if (i === 0 || sh.cut) return { ...b, i };
+  if (sh.dur === undefined) sh.dur = 1.15 + 0.5 * clamp(d3.geoDistance(SHOTS[i - 1].fn(sh.t).c, sh.fn(sh.t).c) / 1.2);
+  const u = clamp((t - sh.t) / sh.dur);
+  if (u >= 1) return { ...b, i };
+  const a = camaraCruda(t, i - 1);
+  const e = E.io(u), dist = d3.geoDistance(a.c, b.c);
+  // en los saltos largos: primero se aleja hasta ver el globo, viaja y vuelve a acercarse
+  const ec = lerp(e, E.io(clamp((u - 0.18) / 0.64)), clamp(dist / 0.8));
+  const c = d3.geoInterpolate(a.c, b.c)(ec);
+  const la = Math.log(a.s), lb = Math.log(b.s), medio = (la + lb) / 2;
+  const meta = Math.log(clamp(700 / Math.max(dist, 0.05), 480, 9000));   // escala a mitad de camino: el salto cabe en pantalla
+  const baja = Math.max(0, medio - meta) * clamp(dist / 0.12);
+  const s = Math.max(430, Math.exp(lerp(la, lb, e) - baja * Math.sin(Math.PI * e)));
   return { c, s, T: [lerp(a.T[0], b.T[0], e), lerp(a.T[1], b.T[1], e)], i };
+}
+// Escala y encuadre suavizados en el tiempo (media gaussiana de ±0,6 s, sin cruzar los cortes secos)
+const FPSC = 30, SUAVE = [];
+function suaviza() {
+  const n = Math.ceil(L.total * FPSC) + 2, crudo = [], tramo = [];
+  let g = 0, ant = -1;
+  for (let f = 0; f < n; f++) {
+    const c = camaraCruda(f / FPSC);
+    if (c.i !== ant && SHOTS[c.i].cut) g++;
+    ant = c.i; tramo.push(g); crudo.push([Math.log(c.s), c.T[0], c.T[1]]);
+  }
+  const K = 18, w = Array.from({ length: 2 * K + 1 }, (_, k) => Math.exp(-(((k - K) / 7) ** 2) / 2));
+  for (let f = 0; f < n; f++) {
+    const o = [0, 0, 0]; let sw = 0;
+    for (let k = -K; k <= K; k++) {
+      const q = f + k; if (q < 0 || q >= n || tramo[q] !== tramo[f]) continue;
+      sw += w[k + K]; for (let z = 0; z < 3; z++) o[z] += w[k + K] * crudo[q][z];
+    }
+    SUAVE.push(o.map((v) => v / sw));
+  }
+  SUAVE.tramo = tramo;
+}
+function camara(t) {
+  const c = camaraCruda(t);
+  if (!SUAVE.length) suaviza();
+  const x = clamp(t * FPSC, 0, SUAVE.length - 1.001), f = Math.floor(x), u = SUAVE.tramo[f] === SUAVE.tramo[f + 1] ? x - f : 0;
+  const m = [0, 1, 2].map((z) => lerp(SUAVE[f][z], SUAVE[f + 1][z], u));
+  return { c: c.c, s: Math.exp(m[0]), T: [m[1], m[2]], i: c.i };
 }
 
 // ---------------------------------------------------------------- el globo
@@ -978,43 +1012,50 @@ function DIBUJA(t) {
 }
 
 // ---------------------------------------------------------------- miniaturas (1920x1080)
+function flechaGorda(pts, col, o = {}) {
+  const g = { type: 'LineString', coordinates: pts };
+  const [ax, ay] = PROJ(pts[pts.length - 2]), [bx, by] = PROJ(pts[pts.length - 1]), ang = Math.atan2(by - ay, bx - ax);
+  const cabeza = () => { ctx.save(); ctx.translate(bx, by); ctx.rotate(ang); ctx.beginPath(); ctx.moveTo(74, 0); ctx.lineTo(-24, -58); ctx.lineTo(-24, 58); ctx.closePath(); ctx.restore(); };
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if (o.dash) ctx.setLineDash(o.dash);
+  ctx.beginPath(); RUTA(g); ctx.strokeStyle = COL.tinta; ctx.lineWidth = 46; ctx.stroke();
+  ctx.setLineDash([]); cabeza(); ctx.lineWidth = 22; ctx.stroke(); if (o.dash) ctx.setLineDash(o.dash);
+  ctx.beginPath(); RUTA(g); ctx.strokeStyle = col; ctx.lineWidth = 26; ctx.stroke();
+  ctx.setLineDash([]); cabeza(); ctx.fillStyle = col; ctx.fill();
+  ctx.restore();
+}
+function titularMini(lineas, x, y) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(-0.035);
+  lineas.forEach(([txt, px, col, dy]) => texto(txt, 0, dy, LILITA(px), col, { al: 'left', borde: '#0b1220', bw: px * 0.2, sombra: 12 }));
+  ctx.restore();
+}
 function miniatura(v) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  const t = 3;
+  const t = 3, k = v === 'b' ? 'acapulco' : 'vina', p = D.playas[k];
+  fondo();
   if (v === 'b') {
-    // Chile mira a Japón: globo con la línea y las dos banderas
-    const k = 'vina', p = D.playas[k];
-    const pts = puntos(k, 0, p.km);
-    const f = ajusta(pts, 470);
-    fondo();
-    globo({ ...f, T: [1060, 560] }, t, { banderas: { cl: 1, jp: 1 }, rotulos: false });
-    trazo(k, 0, p.km);
-    const [ox, oy] = PROJ(p.orilla), [lx, ly] = PROJ(p.llega.pos);
-    bola('cl', ox, oy, 70, t, { est: { tipo: 'sorpresa', sem: 0.2, mira: [-0.8, -0.4] } });
-    bola('jp', lx, ly, 70, t, { est: { tipo: 'feliz', sem: 0.6, mira: [0.8, 0.3] } });
-    ctx.save(); ctx.translate(430, 300); ctx.rotate(-0.04);
-    texto('CHILE MIRA', 0, 0, LILITA(140), '#fff', { al: 'center', borde: COL.tinta, bw: 22, sombra: 10 });
-    texto('A JAPÓN', 0, 150, LILITA(170), COL.amar, { al: 'center', borde: COL.tinta, bw: 24, sombra: 10 });
-    ctx.restore();
-    ctx.save(); ctx.translate(430, 640); ctx.rotate(-0.04);
-    pastilla('¿Y TU PLAYA?', 0, 0, LILITA(76), COL.rojo, '#fff', { al: 'center', h: 116, pad: 80, bw: 6 });
-    ctx.restore();
+    // México mira… ¿a dónde?
+    globo({ c: punto(k, 5600), s: 610, T: [1330, 520] }, t, { banderas: { mx: 1 }, rotulos: false });
+    flechaGorda(puntos(k, 250, 8300), COL.amar);
+    const [ox, oy] = PROJ(p.orilla), [qx, qy] = PROJ(punto(k, 10900));
+    bola('mx', ox + 30, oy + 20, 150, t, { est: { tipo: 'sorpresa', sem: 0.2, mira: [-0.8, 0.6] } });
+    ctx.beginPath(); ctx.arc(qx, qy, 128, 0, Math.PI * 2); ctx.fillStyle = COL.rojo; ctx.fill(); ctx.lineWidth = 14; ctx.strokeStyle = '#fff'; ctx.stroke();
+    texto('?', qx, qy + 78, LILITA(230), '#fff', { al: 'center' });
+    titularMini([['¿QUÉ HAY', 180, '#fff', 0], ['ENFRENTE?', 180, COL.amar, 185]], 60, 250);
     return;
   }
-  // A: Acapulco, media vuelta al mundo sin ver tierra
-  const k = 'acapulco', p = D.playas[k];
-  const cam = { c: punto(k, 9500), s: 500, T: [1180, 560] };
-  fondo();
-  globo(cam, t, { banderas: { mx: 1 }, rotulos: false });
-  trazo(k, 0, 15000);
-  punta(k, 15000, cam, 0.2);
-  const [ox, oy] = PROJ(p.orilla);
-  bola('mx', ox + 10, oy - 10, 76, t, { est: { tipo: 'sorpresa', sem: 0.2, mira: [0.6, 0.5] } });
-  ctx.save(); ctx.translate(470, 330); ctx.rotate(-0.04);
-  texto('¿QUÉ HAY', 0, 0, LILITA(150), '#fff', { al: 'center', borde: COL.tinta, bw: 22, sombra: 10 });
-  texto('ENFRENTE?', 0, 160, LILITA(150), COL.amar, { al: 'center', borde: COL.tinta, bw: 22, sombra: 10 });
+  // Chile: el mapa dice Australia, la línea recta dice Japón
+  const cam = { c: [-150, -2], s: 640, T: [1240, 560] };
+  globo(cam, t, { banderas: { cl: 1, jp: 1, au: 1 }, rotulos: false });
+  const par = paralelo(k, p.paralelo.km);
+  flechaGorda(par.slice(2, Math.floor(par.length * 0.80)), '#ffffff', { dash: [54, 58] });
+  flechaGorda(puntos(k, 700, p.km * 0.86), COL.amar);
+  const [ox, oy] = PROJ(p.orilla), [jx, jy] = PROJ(p.llega.pos), [ax, ay] = PROJ([148, -33]);
+  bola('cl', ox - 10, oy + 10, 140, t, { est: { tipo: 'sorpresa', sem: 0.2, mira: [-0.9, -0.5] } });
+  bola('jp', jx + 10, jy + 10, 118, t, { est: { tipo: 'feliz', sem: 0.6, mira: [0.9, 0.5] } });
+  bola('au', ax + 10, ay, 112, t, { est: { tipo: 'triste', sem: 0.4, mira: [0.8, 0] } });
+  ctx.save(); ctx.translate(ax + 10, ay); ctx.lineCap = 'round';
+  for (const [w, c] of [[52, '#fff'], [34, COL.rojo]]) { ctx.lineWidth = w; ctx.strokeStyle = c; ctx.beginPath(); ctx.moveTo(-92, -92); ctx.lineTo(92, 92); ctx.moveTo(92, -92); ctx.lineTo(-92, 92); ctx.stroke(); }
   ctx.restore();
-  ctx.save(); ctx.translate(470, 700); ctx.rotate(-0.04);
-  pastilla('24.816 KM SIN TIERRA', 0, 0, LILITA(64), COL.rojo, '#fff', { al: 'center', h: 104, pad: 70, bw: 6 });
-  ctx.restore();
+  titularMini([['¿QUÉ HAY', 150, '#fff', 0], ['ENFRENTE?', 150, COL.amar, 155]], 40, 420);
 }
