@@ -441,7 +441,8 @@ efecto('silbido_aire', 0.0, -5, .2, -2, sale=.2)
 for k in range(3):
     efecto('silbido_aire2', .55 + k * .62, -12 - k, (-.4, .4)[k % 2], -5 - k, sale=.2)
 efecto('arrullo_1', F(di('hour')) - .05, -9, 0, 2)
-efecto('aire_puertas', F(E['S02']) - .03, -17, 0, 2, dura=.6, sale=.3)
+efecto('silbido_aire2', F(E['S02']) - .02, -4, 0, 1, sale=.2)  # el zoom se abre de golpe
+efecto('aire_puertas', F(E['S02']) + .25, -17, 0, 2, dura=.6, sale=.3)
 efecto('plop_1', F(di('isnt')) - .02, -11, 0, 1)
 efecto('arrullo_3', F(di('flapping')) + .02, -9, .1, 3, dura=.8, sale=.25)
 # la azotea y el premio
@@ -494,8 +495,10 @@ for k, f in enumerate(EMBUTE):
 efecto('timbre_escuela', F(E['S10b']) + .02, -17, .4, 3, dura=.5, sale=.15)
 pasos(F(E['S10b']) + .05, F(SALTA) - .05, 6.5, -8, -.4, 0, 'zapato', 1)
 efecto('silbido_aire2', F(SALTA), -9, 0, 1)
-efecto('cuerpo_cae2', F(SALTA) + .34, -8, .1, 3)
-efecto('aire_puertas', F(CIERRA) - .02, -4, 0, 0, dura=.7, sale=.3)
+efecto('arrullo_3', F(SALTA) + .06, -11, 0, 5, dura=.4, sale=.1)
+efecto('cuerpo_cae2', F(SALTA) + .36, -8, .1, 3)
+efecto('aire_puertas', F(CIERRA) - .20, -6, 0, 1, dura=.7, sale=.3)
+efecto('golpe_metal', F(CIERRA) + .02, -9, .1, 3, dura=.3, sale=.12)
 efecto('tren_llega', F(CIERRA) + .28, -10, .3, 2, dura=max(.4, F(E['S11']) - F(CIERRA) - .3), sale=.2)
 # la tormenta y la ventanilla
 efecto('silbido_aire', F(E['S11']) + .02, -6, -.4, -5, sale=.3)

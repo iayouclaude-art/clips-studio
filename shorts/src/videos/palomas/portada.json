@@ -1,0 +1,95 @@
+{
+ "texto": "0 flaps|180 mph!",
+ "y": 1500,
+ "tam": 165,
+ "f": 40,
+ "toma": {
+  "lugar": "anden20",
+  "variante": 0,
+  "hora": "dia",
+  "camara": {
+   "pos": [
+    7.4,
+    1.05,
+    3.3
+   ],
+   "look": [
+    4.6,
+    1.3,
+    -0.4
+   ],
+   "fov": 52,
+   "giro": 0
+  },
+  "dof": {
+   "cInf": 4,
+   "nitido": [
+    [
+     5.68,
+     1.3,
+     1.34
+    ],
+    [
+     5.78,
+     1.44,
+     0.64
+    ]
+   ]
+  },
+  "actores": [
+   {
+    "personaje": "dueno",
+    "x": 5.8,
+    "z": 0.62,
+    "accion": "empujar",
+    "expr": "evil",
+    "mira": -1,
+    "manos": [
+     {
+      "f": 0,
+      "l": [
+       5.52,
+       0.86,
+       1.1
+      ],
+      "r": [
+       5.86,
+       0.86,
+       1.1
+      ]
+     },
+     {
+      "f": 90,
+      "l": [
+       5.52,
+       0.86,
+       1.1
+      ],
+      "r": [
+       5.86,
+       0.86,
+       1.1
+      ]
+     }
+    ]
+   },
+   {
+    "personaje": "p1",
+    "x": 5.68,
+    "z": 1.34,
+    "accion": "sentado",
+    "expr": "determined",
+    "mira": -1,
+    "alzado": 0.7,
+    "escala": 1.75,
+    "ropa": {
+     "paloma": {
+      "gafas": "vuelo",
+      "bufanda": "#ff3d3d",
+      "viento": 1
+     }
+    }
+   }
+  ]
+ }
+}

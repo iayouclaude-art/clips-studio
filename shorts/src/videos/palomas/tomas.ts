@@ -28,8 +28,6 @@ const OCHO = ['p1', 'p2', 'p3', 'p4'] as const;
 const TRAMPOSAS = [['p1', 0.18, 1.0, 0.02, 'determined'], ['p2', 1.18, 0.8, 0.22, 'grin'], ['p3', 0.34, 1.15, -0.78, 'smile'], ['p4', 1.26, 1.05, -0.62, 'determined']] as const;
 const PILOTO: AdornosPaloma = { gafas: 'vuelo', bufanda: '#ff3d3d', viento: 1 };
 
-/** S01: las nubes que cruzan por delante a toda velocidad y tapan el cartón: con el objetivo largo parece que vuela de verdad */
-const corriente = (a: number, b: number): Efecto[] => Array.from({ length: Math.ceil((b - a) / 2) }, (_, i) => nube(a + i * 2, [1.46, 0.905 + 0.022 * ((i * 7) % 3), -0.42], [-4, 0, 0], 0.24 + 0.03 * ((i * 5) % 3), i + 3));
 /** el vapor de los fideos, que el ventilador convierte en nubes delante del cartón */
 const vapor = (a: number, b: number): Efecto[] => Array.from({ length: Math.ceil((b - a) / 5) }, (_, i) => nube(a + i * 5, [1.15, 0.83 + 0.03 * (i % 3), -0.46 + 0.03 * (i % 2)], [-1.15, 0.45, 0.05], 0.15, i + 3));
 
@@ -42,19 +40,19 @@ export const TOMAS: Toma[] = [
     act('p1', 0.95, -0.62, 'sentado', 'determined', 1, { alzado: 0.74, ...ad(PILOTO), cambios: [{ f: di('pigeon') + 4, expr: 'scared' }, { f: di('hundred') + 2, expr: 'determined' }, { f: di('miles') + 2, expr: 'wow' }] }),
   ], [
     // desde el pasillo y con el objetivo largo: solo se ven la paloma, las nubes y el campo a toda velocidad (ni cartón ni ventanilla)
-    c(E.s01, [1.10, 1.216, 2.60], [1.036, 1.216, -0.62], 11.6),
-    c(di('hundred') - 2, [1.10, 1.212, 2.60], [1.034, 1.212, -0.62], 10.8),
-    c(E.s02 - 1, [1.10, 1.206, 2.60], [1.032, 1.206, -0.62], 9.7),
-  ], { lineas: [{ f: 0, d: 26 }, { f: di('hundred') - 1, d: 40 }], efectos: corriente(E.s01 - 12, E.s02), beat: 'gancho' }),
+    c(E.s01, [1.10, 1.208, 2.60], [1.030, 1.208, -0.62], 11.0),
+    c(di('hundred') - 2, [1.10, 1.206, 2.60], [1.028, 1.206, -0.62], 10.3),
+    c(E.s02 - 1, [1.10, 1.202, 2.60], [1.026, 1.202, -0.62], 9.4),
+  ], { lineas: [{ f: 0, d: 26 }, { f: di('hundred') - 1, d: 40 }], beat: 'gancho' }),
   toma('S02', E.s02, E.s03, 'tren20', 0, "And no… it isn't even flapping!", [
     act('p1', 0.95, -0.62, 'sentado', 'determined', 1, { alzado: 0.74, ...ad(PILOTO), cambios: [{ f: di('flapping') - 2, expr: 'nervous', mira: 0 }] }),
     act('dueno', 1.98, -0.50, 'sentado', 'whistle', -1, { asiento: 0.47, alzado: 0.0, lleva: 'cafe', cambios: [{ f: di('even') - 2, expr: 'grin' }, { f: di('flapping') + 4, expr: 'smile_closed' }] }),
   ], [
     // y el zoom se abre de golpe: va sentada en un cartón de leche, con un ventilador y unos fideos
-    c(E.s02, [1.10, 1.206, 2.60], [1.032, 1.206, -0.62], 9.6),
+    c(E.s02, [1.10, 1.202, 2.60], [1.026, 1.202, -0.62], 9.3),
     c(E.s02 + 18, [1.52, 1.32, 2.82], [1.52, 1.12, -0.60], 51, L),
     c(E.s03 - 1, [1.53, 1.34, 2.98], [1.53, 1.11, -0.60], 51),
-  ], { efectos: [...corriente(E.s02 - 18, E.s02 + 3), ...vapor(E.s02 + 2, E.s03)], entrada: 'continua', beat: 'gancho' }),
+  ], { efectos: vapor(E.s02 + 6, E.s03), entrada: 'continua', beat: 'gancho' }),
   // ------------------------------------------------------------------ S03–S06 · la carrera y sus reglas
   toma('S03', E.s03, E.s04, 'azotea20', 0, 'Say you want to win a pigeon race to Shanghai.', [
     act('dueno', 0.27, 0.55, 'jarras', 'determined', 1, { cambios: [{ f: di('win'), accion: 'celebrar', expr: 'grin' }, { f: di('race') + 6, accion: 'jarras', expr: 'smile' }] }),
