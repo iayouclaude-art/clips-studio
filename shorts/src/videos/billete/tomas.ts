@@ -122,8 +122,8 @@ export const TOMAS: Toma[] = [
     act('ladron', 0.02, 0.5, 'oler', 'smile_closed', -1, { cambios: [{ f: di('smell') + 7, expr: 'confused', accion: 'encogerse', mira: 0 }] }),
   ], [
     // algo más abierta: al agacharse a olerse, el gorro se salía por el lado
-    c(E.s08b, [-0.10, 1.46, 2.12], [-0.03, 1.38, 0.3], 51),
-    c(E.s08c - 1, [-0.05, 1.46, 1.98], [0.01, 1.38, 0.3], 51),
+    c(E.s08b, [-0.11, 1.46, 2.12], [-0.045, 1.38, 0.3], 55),
+    c(E.s08c - 1, [-0.05, 1.46, 2.00], [0.015, 1.38, 0.3], 55),
   ], { beat: 'explicacion' }),
   toma('S08c', E.s08c, E.s09, 'bano19', 0, "And it won't wash off!", [
     act('ladron', 0, -0.62, 'empujar', 'determined', -1, {
@@ -172,8 +172,10 @@ export const TOMAS: Toma[] = [
   toma('S12a', E.s12, E.s12b, 'burgerh', 2, "They'd grab that bill to make change…", [
     act('cajera', 0.24, -0.72, 'empujar', 'tired', 1, { manos: llaves(E.s12, E.s12b, (f) => { const q = billeteEn(f, 2)!, b = enBorde(q, -1), u = entre([[E.s12 + 2, 0], [G.despiste - 3, 1]], f)[0]; return { f, r: [0.45 + (b[0] - 0.45) * u, 1.08 + (b[1] - 1.08) * u, -0.30 + (b[2] + 0.30) * u] as V3 }; }), cambios: [{ f: di('make'), expr: 'smile_closed', mira: 0 }] }),
   ], [
-    c(E.s12, [0.80, 1.72, 1.74], [0.44, 1.36, -0.7], 54),
-    c(E.s12b - 1, [0.74, 1.69, 1.56], [0.43, 1.36, -0.7], 54),
+    // muy cerca del billete asustado (S11 acaba en plano medio: si no, el corte parece un salto) y se abre cuando ella lo coge
+    c(E.s12, [0.66, 1.52, 1.02], [0.45, 1.38, -0.3], 50),
+    c(G.despiste - 1, [0.67, 1.54, 1.10], [0.45, 1.38, -0.35], 50),
+    c(E.s12b - 1, [0.77, 1.72, 1.74], [0.44, 1.34, -0.7], 54, L),
   ], { dof: { cInf: 6, nitido: [[0.45, 1.4, 0.3]] }, beat: 'quiebre' }),
   // la puerta revienta: los dos entran corriendo hacia la cámara
   toma('S12b', E.s12b, E.s12c, 'burgerh', 1, 'and boom! Police…', [

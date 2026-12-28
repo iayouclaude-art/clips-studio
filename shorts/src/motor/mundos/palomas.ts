@@ -7,7 +7,7 @@ import { NOINK } from '../skill/ink';
 import { ctex } from '../skill/paint';
 import { INK } from '../skill/toon';
 import { bandada, type Ave } from '../bandada';
-import { CARTONES20, CRONO20, E, G as GOLPE, di, entre, fin } from '../../videos/palomas/tiempos';
+import { CARTONES20, CRONO20, PLATOS20, E, G as GOLPE, di, entre, fin } from '../../videos/palomas/tiempos';
 import { lamina, ponerEscultura, type OpcEscultura } from '../esculturas';
 import type { Mundo } from './base';
 import { caja, col, glow, halo, hh, lam, mesh } from './kit';
@@ -187,6 +187,7 @@ export function azotea20(M: Mundo, v: number) {
   const PZ = lam('poste20', () => ({ color: '#6a3a58' }));
   for (const [x, z] of [[-6.6, -3.9], [6.6, -3.9], [-6.6, 3.6], [6.6, 3.6]] as const) cil(R, 0.05, 0.06, 3.9, PZ, x, 1.95, z, 14);
   for (const [z, y, n] of [[-3.9, 3.72, 9], [3.6, 3.72, 7]] as const) {
+    if (v === 0 && z > 0) continue; // la cámara de la pancarta empieza por detrás de esta cuerda y salía una banda oscura
     const p = (u: number): P3 => [-6.6 + 13.2 * u, y - 0.72 * (1 - (2 * u - 1) ** 2), z];
     for (let i = 0; i < 24; i++) barra(R, p(i / 24), p((i + 1) / 24), 0.012, PZ);
     for (let i = 0; i < n; i++) { const q = p((i + 0.5) / n); ponerEscultura(R, 'farol', q[0], q[1] - 0.62, q[2], 0.42, 0.7 * i, { luz: 0.6, propia: 0.34, brillo: '#ffd0a0', pulido: 26 }); halo(R, q[0], q[1] - 0.36, q[2] + 0.1, '#ff7a50', 1.3, 0.42); }
@@ -214,11 +215,12 @@ export function azotea20(M: Mundo, v: number) {
     caja(R, 2.3, 0.07, 0.82, lam('tabla20', () => ({ color: '#c8864a' })), x, y - 0.07, z);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) caja(R, 0.08, y - 0.07, 0.08, lam('pata20', () => ({ color: '#8a4a2a' })), x + sx * 1.04, 0, z + sz * 0.30);
     caja(R, 2.34, 0.24, 0.02, lam('faldon20', () => ({ color: '#e2342e' })), x, y - 0.27, z + 0.41);
-    ponerEscultura(R, 'pancz', 1.1, 0, -2.95, 1, -0.05, RICO);
+    ponerEscultura(R, 'pancz', 1.46, 0, -2.95, 1, -0.05, RICO);
     CARTONES20.forEach((cx, i) => cartonLeche(M, cx, y, z + 0.06, i));
+    M.focos.push({ p: [x, 1.15, 0.9], r: 2.3, color: '#fff0dc', k: 0.42 });
   }
   if (v === 3) for (const [x, z] of [[-3.7, 0.4], [3.9, -0.3]] as const) cesta(R, x, z);
-  if (v === 3) { bombilla(M, 0.10, 2.10, 0.72, GOLPE.idea, E.s08 + 6); pizarra(M, 0.42, 1.92, -0.95); }
+  if (v === 3) { bombilla(M, 0.13, 2.10, 0.72, GOLPE.idea, E.s08 + 6); pizarra(M, 0.46, 1.98, -0.30); }
   if (v === 4) {
     // el cronómetro gigante: las agujas corren cada vez más y se vuelve loco justo cuando echa humo
     const G = new THREE.Group(); G.position.set(CRONO20[0], 0, CRONO20[2]); R.add(G); ponerEscultura(G, 'cronoz', 0, 0, 0, 1, 0, RICO);
@@ -272,14 +274,14 @@ function pizarra(M: Mundo, x: number, y: number, z: number) {
 /** cuatro puntos → un cuadrilátero con su normal */
 const cuad = (a: P3, b: P3, c: P3, d: P3) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...b, ...c, ...a, ...c, ...d], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1], 2)); g.computeVertexNormals(); return g; };
 /** cara del cartón: manchas de vaca, franja azul con MILK y una rendija por la que miran dos ojos */
-const CARA20 = (tipo: 'ojos' | 'parpadeo' | 'lado') => ctex(`carton20${tipo}`, 400, 600, (g) => {
+const CARA20 = (tipo: 'ojos' | 'parpadeo' | 'vacio' | 'lado') => ctex(`carton20${tipo}`, 400, 600, (g) => {
   g.fillStyle = tipo === 'lado' ? '#d4e2f4' : '#ffffff'; g.fillRect(0, 0, 400, 600);
   g.fillStyle = '#2c2440'; for (const [x, y, a, b, r] of [[70, 520, 92, 58, 0.4], [340, 560, 80, 52, -0.3], [330, 300, 62, 44, 0.5], [10, 330, 50, 70, 0]]) { g.beginPath(); g.ellipse(x, y, a, b, r, 0, 2 * PI); g.fill(); }
   g.fillStyle = tipo === 'lado' ? '#2f6ad0' : '#3f8cf0'; g.fillRect(0, 0, 400, 236); g.fillStyle = '#ffd23c'; g.fillRect(0, 236, 400, 24);
   if (tipo === 'lado') return;
-  g.font = '900 150px Outfit, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 26; g.strokeStyle = INK; g.strokeText('MILK', 200, 126); g.fillStyle = '#ffffff'; g.fillText('MILK', 200, 126);
+  g.font = '900 134px Outfit, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 26; g.strokeStyle = INK; g.strokeText('MILK', 200, 126); g.fillStyle = '#ffffff'; g.fillText('MILK', 200, 126);
   g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(66, 334, 268, 124, 40); g.fill(); g.fillStyle = '#1c1430'; g.beginPath(); g.roundRect(80, 346, 240, 100, 32); g.fill();
-  for (const x of [146, 254]) {
+  if (tipo !== 'vacio') for (const x of [146, 254]) {
     if (tipo === 'ojos') { g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(x, 396, 40, 42, 0, 0, 2 * PI); g.fill(); g.fillStyle = INK; g.beginPath(); g.arc(x + 9, 400, 19, 0, 2 * PI); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x + 15, 392, 7, 0, 2 * PI); g.fill(); }
     else { g.strokeStyle = '#ffffff'; g.lineWidth = 12; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - 32, 396); g.quadraticCurveTo(x, 414, x + 32, 396); g.stroke(); }
   }
@@ -287,7 +289,7 @@ const CARA20 = (tipo: 'ojos' | 'parpadeo' | 'lado') => ctex(`carton20${tipo}`, 4
 /** un cartón de leche en la mesa: cerrado tiembla y mira; con su palabra se abre y saca su puesto en una escarapela */
 function cartonLeche(M: Mundo, x: number, y: number, z: number, i: number) {
   const W = 0.23, H = 0.345, D = 0.20, P = 0.095, G = new THREE.Group(), fA = GOLPE.corcho[i]; G.position.set(x, y, z); G.rotation.y = [0.10, 0.04, -0.04, -0.10][i]; M.root.add(G);
-  const ojos = CARA20('ojos'), par = CARA20('parpadeo'), cara = lam(`caraC20${i}`, () => ({ map: ojos })), lado = lam('ladoC20', () => ({ map: CARA20('lado') })), TAPA = lam('tapaC20', () => ({ color: '#eaf3fc', side: THREE.DoubleSide })), DEN = lam('dentroC20', () => ({ color: '#2a3a62', side: THREE.DoubleSide }));
+  const ojos = CARA20('ojos'), par = CARA20('parpadeo'), sin = CARA20('vacio'), cara = lam(`caraC20${i}`, () => ({ map: ojos, emissive: '#ffffff', emissiveMap: ojos, emissiveIntensity: 0.20 })), lado = lam('ladoC20', () => ({ map: CARA20('lado') })), TAPA = lam('tapaC20', () => ({ color: '#eaf3fc', side: THREE.DoubleSide })), DEN = lam('dentroC20', () => ({ color: '#2a3a62', side: THREE.DoubleSide }));
   const cuerpo = mesh(new THREE.BoxGeometry(W, H, D), [lado, lado, TAPA, TAPA, cara, lado]); cuerpo.position.y = H / 2; G.add(cuerpo);
   const [w, d] = [W / 2, D / 2], cer = new THREE.Group(), abi = new THREE.Group(); G.add(cer, abi);
   // cerrado: tejadillo a dos aguas con su cresta
@@ -299,21 +301,21 @@ function cartonLeche(M: Mundo, x: number, y: number, z: number, i: number) {
   for (const s of [-1, 1]) abi.add(mesh(cuad([s * w, H, d], [s * w, H, -d], [s * (w + 0.082), H + 0.052, -d + 0.02], [s * (w + 0.082), H + 0.052, d - 0.02]), TAPA));
   const fondo = mesh(new THREE.PlaneGeometry(W - 0.01, D - 0.01), DEN, false); fondo.rotation.x = -PI / 2; fondo.position.y = H + 0.004; abi.add(fondo);
   // la escarapela del puesto, en su palito
-  const esc = new THREE.Group(); esc.position.set(0, H - 0.02, 0.0); G.add(esc); const palo = mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.30, 10), lam('palito20', () => ({ color: '#f4e2c0' })), false); palo.position.y = 0.15; esc.add(palo);
+  const esc = new THREE.Group(); esc.position.set(0, H - 0.02, 0.0); G.add(esc); const palo = mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.17, 10), lam('palito20', () => ({ color: '#f4e2c0' })), false); palo.position.y = 0.085; esc.add(palo);
   const T = ctex(`puesto20${i}`, 320, 320, (g) => {
     const c = [['#ffc81e', '#fff0a0'], ['#b8c4d8', '#f2f6ff'], ['#d8823c', '#ffc890'], ['#ff5aa0', '#ffc0dc']][i]; g.translate(160, 160);
     for (const [r, k] of [[156, INK], [146, c[0]]] as const) { g.fillStyle = k; g.beginPath(); for (let a = 0; a <= 72; a++) { const an = (a / 72) * 2 * PI, q = r * (0.93 + 0.07 * Math.cos(an * 12)); g.lineTo(q * Math.cos(an), q * Math.sin(an)); } g.closePath(); g.fill(); }
     g.fillStyle = INK; g.beginPath(); g.arc(0, 0, 104, 0, 2 * PI); g.fill(); g.fillStyle = c[1]; g.beginPath(); g.arc(0, 0, 95, 0, 2 * PI); g.fill();
     g.font = '900 158px Outfit, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = INK; g.fillText(String(i + 1), 0, 10);
   });
-  const flor = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.24), new THREE.MeshBasicMaterial({ map: T, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide })); flor.position.set(0, 0.36, 0.012); flor.layers.set(NOINK); esc.add(flor);
+  const flor = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.24), new THREE.MeshBasicMaterial({ map: T, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide })); flor.position.set(0, 0.205, 0.012); flor.layers.set(NOINK); esc.add(flor);
   M.anim.push((t) => {
     const f = t * 30, ab = f >= fA, k = f - fA; cer.visible = !ab; abi.visible = ab; esc.visible = ab;
     // tiembla a tirones mientras espera, más cuanto más cerca está su palabra
     const tir = Math.max(0, Math.sin(f * 0.115 + i * 1.9)) ** 3, ner = ab ? 0 : 0.35 + 0.65 * Math.exp(-Math.max(0, fA - f) / 16);
     G.rotation.z = ab ? 0.05 * Math.exp(-k * 0.16) * Math.sin(k * 0.9) : 0.052 * tir * ner * Math.sin(f * 1.35 + i);
     const ap = ab ? 1 + 0.16 * Math.exp(-k * 0.28) * Math.cos(k * 0.8) : fA - f < 5 ? 1 - 0.13 * (1 - (fA - f) / 5) : 1; G.scale.set(1 / Math.sqrt(ap), ap, 1 / Math.sqrt(ap));
-    const m = Math.floor(f + i * 23) % 47 < 4 || ab ? par : ojos; if (cara.map !== m) cara.map = m;
+    const m = ab ? sin : Math.floor(f + i * 23) % 47 < 4 ? par : ojos; if (cara.map !== m) { cara.map = m; cara.emissiveMap = m; }
     const q = k < 4 ? 0 : 1 - Math.exp(-(k - 4) * 0.36) * Math.cos((k - 4) * 0.62); esc.scale.setScalar(Math.max(0.001, q)); esc.rotation.z = 0.10 * Math.sin(k * 0.24 + i) * Math.exp(-Math.max(0, k) * 0.03);
   });
 }
@@ -366,6 +368,11 @@ export function campo20(M: Mundo, v: number) {
     for (const s of [-1, 1]) cil(R, 0.05, 0.05, 2.3, lam('posteC20', () => ({ color: '#e8e0d0' })), -4.6 + s * 0.8, 1.15, -0.9, 14);
     letrero(R, 'SHANGHAI', -4.6, 1.95, -0.84, 2.3, 0.50, { fondo: '#1a8a4a', tinta: '#ffffff', borde: '#ffffff' });
     letrero(R, '400+ MILES', -4.6, 1.42, -0.84, 2.3, 0.50, { fondo: '#1a8a4a', tinta: '#ffe04a', borde: '#ffffff' });
+    // la salida: el cartel «START» con su banderín de cuadros, al lado del camión
+    for (const s of [-1, 1]) cil(R, 0.035, 0.035, 2.5, lam('posteC20', () => ({ color: '#e8e0d0' })), 2.9 + s * 0.42, 1.25, -0.66, 14);
+    letrero(R, 'START', 2.9, 2.28, -0.60, 1.06, 0.42, { fondo: '#e2342e', tinta: '#ffffff', borde: '#ffffff' });
+    const cu = ctex('cuadros20', 512, 64, (g) => { for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#1c1430' : '#ffffff'; g.fillRect(i * 32, j * 32, 32, 32); } });
+    const ti = mesh(new THREE.PlaneGeometry(1.06, 0.13), lam('cuadrosM20', () => ({ map: cu, side: THREE.DoubleSide }))); ti.position.set(2.9, 2.00, -0.60); R.add(ti);
     // las de dentro de las jaulas y la estampida hacia la cámara
     bandada(M, R, 58, (i, f): Ave | null => {
       const c = i % 5, r = Math.floor(i / 5) % 3, x0 = x - 1.72 - 0.86 + 0.86 * c, y0 = 1.12 + 0.70 * r, z0 = z + 0.55;
@@ -382,7 +389,7 @@ export function campo20(M: Mundo, v: number) {
     caja(R, 2.9, 0.06, 0.95, lam('manteltop20', () => ({ map: T2 })), x, y - 0.06, z); caja(R, 2.94, 0.20, 0.99, lam('mantelf20', () => ({ map: T2 })), x, y - 0.25, z);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) caja(R, 0.08, y - 0.2, 0.08, lam('pata20', () => ({ color: '#8a4a2a' })), x + sx * 1.3, 0, z + sz * 0.36);
     for (let i = 0; i < 4; i++) {
-      const px = x - 1.02 + 0.68 * i; cil(R, 0.19, 0.15, 0.03, lam('plato20', () => ({ color: '#eaf4ff' })), px + 0.10, y + 0.015, z + 0.22, 28);
+      const px = PLATOS20[i] + 0.04; cil(R, 0.19, 0.15, 0.03, lam('plato20', () => ({ color: '#eaf4ff' })), px + 0.10, y + 0.015, z + 0.22, 28);
       for (let j = 0; j < 22; j++) { const a = j * 2.4, r = 0.022 * Math.sqrt(j), g = mesh(new THREE.SphereGeometry(0.021, 8, 6), col(j % 3 ? '#ffc21e' : '#ffdc50'), false); g.scale.set(1, 0.8, 1.25); g.position.set(px + 0.10 + r * Math.cos(a), y + 0.045 + 0.018 * Math.max(0, 3 - Math.sqrt(j)), z + 0.22 + r * Math.sin(a)); R.add(g); }
     }
     ponerEscultura(R, 'camionz', -7.2, 0, -7.5, 1, 0.5, LACA);

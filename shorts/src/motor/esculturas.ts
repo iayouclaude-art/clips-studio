@@ -62,7 +62,7 @@ const DE: Record<string, string[]> = {
   bano19: ['suelobano', 'azulejoh', 'banerab'],
   codigo19: ['muroliso', 'tarima', 'hamburg'],
   tren20: ['paredz', 'asientoz', 'ventiz'],
-  azotea20: ['acera', 'palomarz', 'tanquez', 'farol', 'pancz', 'montonz', 'copaz', 'torresz', 'perlaz'],
+  azotea20: ['acera', 'palomarz', 'tanquez', 'farol', 'pancz', 'montonz', 'copaz', 'cronoz', 'torresz', 'perlaz'],
   campo20: ['cespedr', 'sendero', 'arbustoz', 'camionz', 'rejaz'],
   cielo20: ['nubez', 'nubez2', 'flechaz'],
   anden20: ['marmolr', 'andenc', 'trenbala', 'vagonz', 'panelz', 'caracolz'],

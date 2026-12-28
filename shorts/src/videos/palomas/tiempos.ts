@@ -89,6 +89,8 @@ export const G = {
 } as const;
 
 /** sitios que comparten el decorado y las tomas: cada cartón de leche en la mesa de la llegada (x) y el cronómetro gigante */
+/** la cena y los cartones: dónde se pone cada una de las cuatro (x) */
+export const PLATOS20 = [5.26, 5.74, 6.22, 6.70] as const;
 export const CARTONES20 = [-0.13, 0.32, 0.77, 1.22] as const;
 export const CRONO20: [number, number, number] = [-0.48, 0, 0];
 

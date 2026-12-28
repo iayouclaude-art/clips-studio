@@ -737,3 +737,11 @@ Desde el 13-12-2026 el usuario sube los vídeos a @clumsycenturies. No se public
 - **Los objetos que ya lleva alguien en la mano no se ponen además esculpidos** (el mazo del juez salía dos veces y uno le tapaba la
   boca). Para que un golpe que se repite caiga en su palabra: `accionDesde` (reloj del gesto) en el actor.
 - **Letras en una tarjeta en espejo**: dibujarlas al revés cuando el personaje mira a la izquierda (el cartón decía «KLIM»).
+- **Lo que nombra la voz tiene que estar en la foto** (palomas, 28-12-2026): los cartones de leche y el cronómetro estaban en el plan y no en
+  la escena. Al mirar las fotos, leer la frase y buscar cada objeto; en una sorpresa («se abren cuatro cartones») los objetos se ven cerrados antes.
+- **Antes de fotografiar, medir a cada persona con `herramientas/revision/encuadre.py`** (±0,38 m, sombrero y manos): seis tomas de las palomas
+  cortaban a alguien por la orilla.
+- **Lo que flota (pompas, plumas) no cruza una cara**: una pompa verde entre los ojos parecía una nariz. Que suba por los lados.
+- **Una bombilla de «idea» o un signo pequeño junto a la cabeza se pierde detrás de un sombrero ancho**: hacerlo en 3D dentro del mundo.
+- **No cerrar nunca el turno con un render a medias**: el ordenador de la nube se apaga y se pierde lo que estaba en marcha (28-12-2026, seis
+  horas). Ante un aviso automático se sigue trabajando.
