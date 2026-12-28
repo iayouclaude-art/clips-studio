@@ -22,3 +22,8 @@ web/estados-linea.json
 perdido/audio/*.wav
 web/perdido-datos.json
 web/perdido-linea.json
+# Vídeo «hoyo»: voces y datos generados
+hoyo/audio/*.wav
+hoyo/audio/eventos.json
+web/hoyo-datos.json
+web/hoyo-linea.json

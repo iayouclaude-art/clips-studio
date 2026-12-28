@@ -84,3 +84,27 @@ Así llega a Latinoamérica una o dos horas antes de su hora punta (de 19:00 a 2
 3. ¿Cuántos países caben dentro de ESPAÑA? 🇪🇸 (spoiler: pocos, y eso genera comentarios)
 4. ¿Cuántos países caben dentro de COLOMBIA? 🇨🇴
 5. ¿Cuántos países caben dentro de ESTADOS UNIDOS? 🇺🇸
+
+---
+
+## Vídeo 4 (en proceso): Si cavas un hoyo desde tu país… ¿dónde sales?
+
+- 21 capitales hispanas, un hoyo en línea recta por el centro de la Tierra: solo 4 salen en tierra (Quito, Lima, Santiago y Madrid).
+- Ganchos: Bogotá se queda a 5 km de la costa de Sumatra; Santiago sale a unos 100 km de los guerreros de terracota; México acaba a 1.615 km de cualquier tierra.
+- Datos: `generador/hoyo/antipodas.py` (Natural Earth 1:10m) → `generador/hoyo/antipodas.json`.
+- Por qué este tema: en español no hay ningún vídeo país por país; en inglés, RealLifeLore tiene uno general con 2,9 millones de vistas.
+
+## 10 temas para los siguientes vídeos
+
+Revisados en la web el 28 de diciembre de 2026: en español no aparece ningún vídeo de YouTube con los temas 1, 2, 3, 5 y 7 (solo artículos o mapas sueltos).
+
+1. **¿Qué hay ENFRENTE de la playa de tu país?** Desde cada costa hispana, en línea recta por el mar. Mismo motor del globo que el del hoyo.
+2. **Si tu país es más pequeño que un DESIERTO, desaparece.** Del Atacama al Sahara, el jefe final (unos 9,2 millones de km²): solo sobreviven Rusia, Canadá, EE. UU. y China. Brasil cae.
+3. **Si tu país es más pequeño que lo que perdió BOLIVIA, desaparece.** Bolivia perdió cerca del 45 % de su territorio (Acre, el Litoral, el Chaco…). Plantilla de «perdido».
+4. **Si tu país es más pequeño que lo que perdió ESPAÑA, desaparece.** El Imperio español en su máximo (unos 13,7 millones de km²): solo sobrevive Rusia.
+5. **Si tu país es más pequeño que un LAGO, desaparece.** Del Titicaca al mar Caspio (371.000 km²), que se come a Alemania mientras Japón se salva por unos 7.000 km².
+6. **Si tu país es más pequeño que una ISLA, desaparece.** Baffin se come a España por unos 1.460 km²; Groenlandia es el jefe final.
+7. **Metimos TODOS los países del mundo en el océano Pacífico… y sobró sitio.** Plantilla de «caben».
+8. **¿Cuántos países caben dentro de la AMAZONÍA?** Plantilla de «caben».
+9. **Si cada país midiera lo que su POBLACIÓN.** Los países crecen o se encogen según la gente que vive en ellos: Argentina se encoge y Bangladés se come a sus vecinos.
+10. **El hoyo, parte 2:** cavamos desde las ciudades que nos dejen en los comentarios del vídeo 4.

@@ -1,0 +1,1006 @@
+{
+ "titulo": "Si cavas un HOYO desde tu PAÍS… ¿DÓNDE SALES?",
+ "voces_qwen": {
+  "n": {
+   "ref": "narrador_qwen",
+   "lang": "es"
+  },
+  "mx": {
+   "diseno": "Mexican man in his forties from Mexico City with a strong chilango accent. Male voice, medium pitch, panicked and funny, asking for help, not shouting. Comedic cartoon character, natural and human, not robotic.",
+   "lang": "es",
+   "tono": [
+    100,
+    190
+   ]
+  },
+  "cr": {
+   "diseno": "Young Costa Rican woman from San José with a Costa Rican Spanish accent. Female voice, cheerful but soaked and annoyed, laughing at herself. Comedic cartoon character, natural and human, not robotic.",
+   "lang": "es",
+   "tono": [
+    170,
+    380
+   ]
+  },
+  "cu": {
+   "diseno": "Cuban man from Havana with a strong Cuban Caribbean Spanish accent, speaks fast. Male voice, medium pitch, outraged and funny, not shouting. Comedic cartoon character, natural and human, not robotic.",
+   "lang": "es",
+   "tono": [
+    95,
+    190
+   ]
+  },
+  "ve": {
+   "diseno": "Venezuelan man from Caracas with a strong caraqueño Venezuelan Spanish accent. Male voice, not shouting, indignant and funny. Comedic cartoon character, natural and human, not robotic.",
+   "lang": "es",
+   "tono": [
+    95,
+    190
+   ]
+  },
+  "co": {
+   "diseno": "Young man from Medellín, Colombia, with a strong paisa Colombian accent. Male voice, not shouting, frustrated and dramatic, almost crying of frustration. Comedic cartoon character, natural and human, not robotic.",
+   "lang": "es",
+   "tono": [
+    95,
+    190
+   ]
+  },
+  "ec": {
+   "diseno": "Young Ecuadorian woman from Quito with a strong quiteño Ecuadorian Spanish accent. Female voice, sweating and complaining about the heat, happy and funny. Comedic cartoon character, natural and human, not robotic.",
+   "lang": "es",
+   "tono": [
+    170,
+    380
+   ]
+  },
+  "pe": {
+   "diseno": "Peruvian man from Lima with a limeño Peruvian Spanish accent. Male voice, not shouting, surprised and excited, friendly. Comedic cartoon character, natural and human, not robotic.",
+   "lang": "es",
+   "tono": [
+    95,
+    190
+   ]
+  },
+  "bo": {
+   "diseno": "Bolivian woman from La Paz with an Andean Bolivian Spanish accent. Female voice, ironic and funny, slightly sad. Comedic cartoon character, natural and human, not robotic.",
+   "lang": "es",
+   "tono": [
+    170,
+    380
+   ]
+  },
+  "py": {
+   "diseno": "Paraguayan man from Asunción with a strong Paraguayan Spanish accent. Male voice, not shouting, amazed and a bit disappointed. Comedic cartoon character, natural and human, not robotic.",
+   "lang": "es",
+   "tono": [
+    95,
+    190
+   ]
+  },
+  "uy": {
+   "diseno": "Uruguayan man from Montevideo with a strong rioplatense Uruguayan accent. Low-pitched male voice, not shouting, relaxed and resigned. Comedic cartoon character, natural and human, not robotic.",
+   "lang": "es",
+   "tono": [
+    95,
+    190
+   ]
+  },
+  "ar": {
+   "diseno": "Argentine man from Buenos Aires with a strong porteño rioplatense accent. Low-pitched male voice, not shouting, outraged and dramatic, gesturing. Comedic cartoon character, natural and human, not robotic.",
+   "lang": "es",
+   "tono": [
+    95,
+    190
+   ]
+  },
+  "cl": {
+   "diseno": "Chilean man from Santiago with a strong Chilean accent, speaks fast. Low-pitched male voice, not shouting, happy and proud. Comedic cartoon character, natural and human, not robotic.",
+   "lang": "es",
+   "tono": [
+    95,
+    190
+   ]
+  },
+  "es": {
+   "diseno": "Spanish man in his forties from Madrid with a strong Castilian Spanish accent from Spain. Deep, low-pitched male voice. Amazed and delighted, not shouting. Comedic cartoon character, natural and human, not robotic.",
+   "lang": "es",
+   "tono": [
+    95,
+    190
+   ]
+  },
+  "nz": {
+   "diseno": "Friendly New Zealand man with a strong Kiwi New Zealand English accent, speaking Spanish slowly. Male voice, laid-back and amused, not shouting. Comedic cartoon character, natural and human, not robotic.",
+   "lang": "en",
+   "tono": [
+    95,
+    190
+   ]
+  },
+  "pez": {
+   "diseno": "Grumpy old fisherman with a raspy, gravelly voice and a neutral Latin American Spanish accent. Elderly male voice, annoyed and comedic, like a cartoon fish. Natural and human, not robotic.",
+   "lang": "es",
+   "tono": [
+    80,
+    200
+   ]
+  }
+ },
+ "ciudades": {
+  "co": {
+   "Bosa": [
+    4.62,
+    -74.19
+   ],
+   "Kennedy": [
+    4.63,
+    -74.15
+   ],
+   "Cali": [
+    3.4372,
+    -76.5225
+   ],
+   "Pereira": [
+    4.8133,
+    -75.6961
+   ],
+   "Bucaramanga": [
+    7.1254,
+    -73.1198
+   ]
+  },
+  "pe": {
+   "Cusco": [
+    -13.532,
+    -71.9675
+   ],
+   "Ica": [
+    -14.0678,
+    -75.7286
+   ]
+  },
+  "py": {
+   "Pozo Colorado": [
+    -23.49,
+    -58.79
+   ]
+  },
+  "ar": {
+   "Córdoba": [
+    -31.4201,
+    -64.1888
+   ],
+   "Rosario": [
+    -32.9442,
+    -60.6505
+   ],
+   "Mendoza": [
+    -32.8895,
+    -68.8458
+   ],
+   "Ushuaia": [
+    -54.8019,
+    -68.303
+   ]
+  },
+  "es": {
+   "Córdoba": [
+    37.8882,
+    -4.7794
+   ],
+   "Málaga": [
+    36.7213,
+    -4.4214
+   ],
+   "Barcelona": [
+    41.3874,
+    2.1686
+   ],
+   "Valencia": [
+    39.4699,
+    -0.3763
+   ]
+  }
+ },
+ "segmentos": [
+  {
+   "id": "s01",
+   "q": "n",
+   "texto": "Si cavas un hoyo en el patio de tu casa… y atraviesas toda la Tierra… ¿dónde sales?",
+   "acc": [
+    {
+     "a": "titulo",
+     "en": "^",
+     "en2": "dónde",
+     "hasta": "s02^"
+    }
+   ]
+  },
+  {
+   "id": "s02",
+   "q": "n",
+   "texto": "Lo probamos con los veinte países que hablan español… y Puerto Rico. Y casi todos… acaban en el agua.",
+   "acc": [
+    {
+     "a": "cifras",
+     "en": "veinte",
+     "en2": "agua",
+     "hasta": "$"
+    }
+   ]
+  },
+  {
+   "id": "s03",
+   "q": "n",
+   "texto": "Uno se queda a cinco kilómetros de la playa.",
+   "acc": [
+    {
+     "a": "adelanto",
+     "p": "co",
+     "txt": "¡A 5 KM DE LA PLAYA!",
+     "en": "^",
+     "hasta": "$"
+    }
+   ]
+  },
+  {
+   "id": "s04",
+   "q": "n",
+   "texto": "Otro sale a cien kilómetros de los guerreros de terracota.",
+   "acc": [
+    {
+     "a": "adelanto",
+     "p": "cl",
+     "txt": "¿EN CHINA?",
+     "en": "^",
+     "hasta": "$"
+    }
+   ]
+  },
+  {
+   "id": "s05",
+   "q": "n",
+   "texto": "Y México… va a necesitar un flotador.",
+   "acc": [
+    {
+     "a": "adelanto",
+     "p": "mx",
+     "txt": "¡AL AGUA!",
+     "flotador": true,
+     "en": "^",
+     "hasta": "$"
+    }
+   ]
+  },
+  {
+   "id": "s06",
+   "q": "n",
+   "texto": "Antes de empezar, escribe en los comentarios: ¿tu país sale en tierra… o en agua?",
+   "acc": [
+    {
+     "a": "comenta",
+     "en": "escribe",
+     "hasta": "$"
+    }
+   ]
+  },
+  {
+   "id": "s07",
+   "q": "n",
+   "texto": "La regla: cavamos desde la capital, en línea recta, pasando por el centro de la Tierra. Doce mil setecientos cuarenta y dos kilómetros de hoyo.",
+   "acc": [
+    {
+     "a": "regla",
+     "en": "regla",
+     "en2": "Doce",
+     "hasta": "$"
+    }
+   ]
+  },
+  {
+   "id": "s08",
+   "q": "n",
+   "texto": "Atraviesas la corteza, miles de kilómetros de roca ardiendo… y un núcleo de metal tan caliente como la superficie del Sol.",
+   "acc": [
+    {
+     "a": "corte",
+     "en": "^",
+     "hasta": "s09$",
+     "marcas": [
+      {
+       "en": "corteza",
+       "capa": 0
+      },
+      {
+       "en": "roca",
+       "capa": 1
+      },
+      {
+       "en": "núcleo",
+       "capa": 2
+      },
+      {
+       "en": "Sol",
+       "capa": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s09",
+   "q": "n",
+   "texto": "Y si te dejas caer… llegas al otro lado en unos cuarenta minutos.",
+   "acc": [
+    {
+     "a": "caida",
+     "en": "caer",
+     "en2": "cuarenta",
+     "hasta": "$"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "q": "n",
+   "texto": "Empezamos con México. Cavamos desde la Ciudad de México… y salimos en medio del océano Índico.",
+   "acc": [
+    {
+     "a": "excava",
+     "p": "mx",
+     "en": "Cavamos",
+     "en2": "océano"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "q": "n",
+   "texto": "La tierra más cercana está a mil seiscientos kilómetros. Ningún otro país hispano sale tan lejos de una costa.",
+   "acc": [
+    {
+     "a": "distancia",
+     "p": "mx",
+     "en": "mil"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "q": "mx",
+   "texto": "¿Mil seiscientos kilómetros? ¡Pásenme un flotador!"
+  },
+  {
+   "id": "s13",
+   "q": "pez",
+   "texto": "Oye, oye… ¿y tú de dónde saliste?",
+   "acc": [
+    {
+     "a": "pez",
+     "en": "^"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "q": "n",
+   "texto": "Centroamérica: Guatemala, El Salvador, Honduras, Nicaragua, Costa Rica y Panamá… los seis, al Índico también.",
+   "acc": [
+    {
+     "a": "racha",
+     "ps": [
+      "gt",
+      "sv",
+      "hn",
+      "ni",
+      "cr",
+      "pa"
+     ],
+     "nombres": [
+      "guatemala",
+      "salvador",
+      "honduras",
+      "nicaragua",
+      "costa",
+      "panama"
+     ],
+     "en": "^"
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "q": "n",
+   "texto": "Costa Rica se queda a doscientos sesenta kilómetros de las islas Cocos, de Australia.",
+   "acc": [
+    {
+     "a": "distancia",
+     "p": "cr",
+     "en": "doscientos"
+    }
+   ]
+  },
+  {
+   "id": "s16",
+   "q": "cr",
+   "texto": "¡Pura vida… pero empapada!"
+  },
+  {
+   "id": "s17",
+   "q": "pez",
+   "texto": "¡Otra vez! ¿Qué están haciendo allá arriba?",
+   "acc": [
+    {
+     "a": "pez",
+     "en": "^"
+    }
+   ]
+  },
+  {
+   "id": "s18",
+   "q": "n",
+   "texto": "El Caribe: Cuba, República Dominicana y Puerto Rico. Agua… agua… y agua.",
+   "acc": [
+    {
+     "a": "racha",
+     "ps": [
+      "cu",
+      "do",
+      "pr"
+     ],
+     "nombres": [
+      "cuba",
+      "republica",
+      "puerto"
+     ],
+     "en": "^"
+    }
+   ]
+  },
+  {
+   "id": "s19",
+   "q": "cu",
+   "texto": "¡Asere, aquí no hay ni una palmera!"
+  },
+  {
+   "id": "s20",
+   "q": "n",
+   "texto": "Si tu país ya se ahogó, dale like… para que alguien le lance un flotador.",
+   "acc": [
+    {
+     "a": "like",
+     "en": "dale",
+     "hasta": "$"
+    }
+   ]
+  },
+  {
+   "id": "s21",
+   "q": "n",
+   "texto": "Venezuela. Desde Caracas… otra vez al Índico, a doscientos veinte kilómetros de la isla de Java.",
+   "acc": [
+    {
+     "a": "excava",
+     "p": "ve",
+     "en": "Venezuela",
+     "en2": "Índico"
+    },
+    {
+     "a": "distancia",
+     "p": "ve",
+     "en": "doscientos"
+    }
+   ]
+  },
+  {
+   "id": "s22",
+   "q": "ve",
+   "texto": "¿Doscientos kilómetros nadando? ¡Ni de vaina, chamo!"
+  },
+  {
+   "id": "s23",
+   "q": "n",
+   "texto": "Ojo con el siguiente: se queda tan cerca de la tierra… que desde el hoyo ya se ve la playa.",
+   "acc": [
+    {
+     "a": "gancho",
+     "en": "^",
+     "hasta": "$",
+     "txt": "¡OJO CON EL SIGUIENTE!",
+     "sub": "SE QUEDA A NADA DE LA PLAYA",
+     "ps": [
+      "co"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s24",
+   "q": "n",
+   "texto": "Colombia. Desde el centro de Bogotá… agua. Pero a solo cinco kilómetros de la costa de Sumatra, en Indonesia.",
+   "acc": [
+    {
+     "a": "excava",
+     "p": "co",
+     "en": "Colombia",
+     "en2": "agua"
+    },
+    {
+     "a": "distancia",
+     "p": "co",
+     "en": "cinco"
+    }
+   ]
+  },
+  {
+   "id": "s25",
+   "q": "co",
+   "texto": "¿Cinco kilómetros? ¡Pero si ya se ve la playa, parce!"
+  },
+  {
+   "id": "s26",
+   "q": "n",
+   "texto": "Y aquí viene lo bueno: si cavas desde el sur de Bogotá, desde Bosa o Kennedy… sí sales en tierra. Y desde Cali, Pereira o Bucaramanga, también.",
+   "acc": [
+    {
+     "a": "ciudades",
+     "p": "co",
+     "en": "aquí",
+     "lista": [
+      "Bosa",
+      "Kennedy",
+      "Cali",
+      "Pereira",
+      "Bucaramanga"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s27",
+   "q": "n",
+   "texto": "Pero la regla es la capital… así que Colombia cuenta como agua.",
+   "acc": [
+    {
+     "a": "cuenta",
+     "p": "co",
+     "en": "agua"
+    }
+   ]
+  },
+  {
+   "id": "s28",
+   "q": "n",
+   "texto": "Ecuador. Desde Quito… ¡tierra! Por fin. Sales en la isla de Sumatra, a cuarenta kilómetros de la ciudad de Pekanbaru.",
+   "acc": [
+    {
+     "a": "excava",
+     "p": "ec",
+     "en": "Ecuador",
+     "en2": "tierra"
+    }
+   ]
+  },
+  {
+   "id": "s29",
+   "q": "n",
+   "texto": "Y como Quito está pegadito a la línea del ecuador… del otro lado, también sales en el ecuador.",
+   "acc": [
+    {
+     "a": "ecuador",
+     "en": "línea",
+     "hasta": "$"
+    }
+   ]
+  },
+  {
+   "id": "s30",
+   "q": "ec",
+   "texto": "¡Arrarray, ñaño, qué calor!"
+  },
+  {
+   "id": "s31",
+   "q": "n",
+   "texto": "Perú. Desde Lima… ¡tierra otra vez! Sales en Camboya, cerca de la frontera con Tailandia.",
+   "acc": [
+    {
+     "a": "excava",
+     "p": "pe",
+     "en": "Perú",
+     "en2": "tierra"
+    }
+   ]
+  },
+  {
+   "id": "s32",
+   "q": "n",
+   "texto": "Desde Cusco, sales en Vietnam. Y desde Ica… en la misma provincia que Angkor Wat, el templo más grande del mundo.",
+   "acc": [
+    {
+     "a": "ciudades",
+     "p": "pe",
+     "en": "^",
+     "lista": [
+      "Cusco",
+      "Ica"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33",
+   "q": "pe",
+   "texto": "¡Asu mare, causa! ¡Salí en Camboya!"
+  },
+  {
+   "id": "s34",
+   "q": "n",
+   "texto": "Bolivia. Desde La Paz… agua, en el mar de la China Meridional, a unos veinte kilómetros de unos islotes.",
+   "acc": [
+    {
+     "a": "excava",
+     "p": "bo",
+     "en": "Bolivia",
+     "en2": "agua"
+    },
+    {
+     "a": "distancia",
+     "p": "bo",
+     "en": "veinte"
+    }
+   ]
+  },
+  {
+   "id": "s35",
+   "q": "bo",
+   "texto": "¡Siempre quise ver el mar… pero no desde adentro!"
+  },
+  {
+   "id": "s36",
+   "q": "n",
+   "texto": "Paraguay. Desde Asunción… agua, a cincuenta kilómetros de Taiwán. Pero desde Pozo Colorado, en el Chaco, sales en las montañas de Taiwán.",
+   "acc": [
+    {
+     "a": "excava",
+     "p": "py",
+     "en": "Paraguay",
+     "en2": "agua"
+    },
+    {
+     "a": "distancia",
+     "p": "py",
+     "en": "cincuenta"
+    },
+    {
+     "a": "ciudades",
+     "p": "py",
+     "en": "Pero",
+     "lista": [
+      "Pozo Colorado"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s37",
+   "q": "py",
+   "texto": "¡Ndeee, tan cerquita!"
+  },
+  {
+   "id": "s38",
+   "q": "n",
+   "texto": "Uruguay. Desde Montevideo… agua, a unos ciento cincuenta kilómetros de Corea del Sur.",
+   "acc": [
+    {
+     "a": "excava",
+     "p": "uy",
+     "en": "Uruguay",
+     "en2": "agua"
+    },
+    {
+     "a": "distancia",
+     "p": "uy",
+     "en": "ciento"
+    }
+   ]
+  },
+  {
+   "id": "s39",
+   "q": "uy",
+   "texto": "Ta, bo… ¿y ahora quién me alcanza el mate?"
+  },
+  {
+   "id": "s40",
+   "q": "n",
+   "texto": "Quedan los dos que más tierra tienen del otro lado. Y uno de ellos sale casi entero en China.",
+   "acc": [
+    {
+     "a": "gancho",
+     "en": "^",
+     "hasta": "$",
+     "txt": "QUEDAN LOS DOS GIGANTES",
+     "sub": "UNO SALE CASI ENTERO EN CHINA",
+     "ps": [
+      "ar",
+      "cl"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s41",
+   "q": "n",
+   "texto": "Argentina. Desde Buenos Aires… ¡agua! En el mar Amarillo, a unos ciento cuarenta kilómetros de China.",
+   "acc": [
+    {
+     "a": "excava",
+     "p": "ar",
+     "en": "Argentina",
+     "en2": "agua"
+    },
+    {
+     "a": "distancia",
+     "p": "ar",
+     "en": "ciento"
+    }
+   ]
+  },
+  {
+   "id": "s42",
+   "q": "ar",
+   "texto": "¡No te lo puedo creer! ¡Ciento cuarenta kilómetros, che!"
+  },
+  {
+   "id": "s43",
+   "q": "n",
+   "texto": "Pero el resto de Argentina sí sale en tierra: Córdoba, Rosario y Mendoza, en China… y Ushuaia, en Siberia.",
+   "acc": [
+    {
+     "a": "ciudades",
+     "p": "ar",
+     "en": "^",
+     "lista": [
+      "Córdoba",
+      "Rosario",
+      "Mendoza",
+      "Ushuaia"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s44",
+   "q": "n",
+   "texto": "En total, el ochenta y seis por ciento de Argentina sale en tierra firme.",
+   "acc": [
+    {
+     "a": "reves",
+     "p": "ar",
+     "en": "^",
+     "en2": "ochenta"
+    }
+   ]
+  },
+  {
+   "id": "s45",
+   "q": "n",
+   "texto": "Chile. Desde Santiago… ¡tierra! En China, a unos cien kilómetros de los guerreros de terracota.",
+   "acc": [
+    {
+     "a": "excava",
+     "p": "cl",
+     "en": "Chile",
+     "en2": "tierra"
+    }
+   ]
+  },
+  {
+   "id": "s46",
+   "q": "cl",
+   "texto": "¡Cachai! ¡Salí en China, po!"
+  },
+  {
+   "id": "s47",
+   "q": "n",
+   "texto": "Y Chile es el campeón: el noventa y cinco por ciento de su territorio sale en tierra. En China, Mongolia y Rusia.",
+   "acc": [
+    {
+     "a": "reves",
+     "p": "cl",
+     "en": "^",
+     "en2": "noventa"
+    }
+   ]
+  },
+  {
+   "id": "s48",
+   "q": "n",
+   "texto": "Guinea Ecuatorial, el único país de África con el español como idioma oficial. Desde Malabo… al Pacífico, a setenta kilómetros de una isla deshabitada.",
+   "acc": [
+    {
+     "a": "excava",
+     "p": "gq",
+     "en": "Desde",
+     "en2": "Pacífico"
+    },
+    {
+     "a": "distancia",
+     "p": "gq",
+     "en": "setenta"
+    }
+   ]
+  },
+  {
+   "id": "s49",
+   "q": "n",
+   "texto": "Y el último: España, la pareja más famosa de las antípodas. Desde Madrid…",
+   "acc": [
+    {
+     "a": "excava",
+     "p": "es",
+     "en": "Desde",
+     "en2": "s50^"
+    }
+   ]
+  },
+  {
+   "id": "s50",
+   "q": "n",
+   "texto": "¡Nueva Zelanda! Justo al lado del pueblito de Weber."
+  },
+  {
+   "id": "s51",
+   "q": "es",
+   "texto": "¡Hombre! ¡Pero qué verde está todo esto!"
+  },
+  {
+   "id": "s52",
+   "q": "nz",
+   "texto": "¿Otra vez los españoles? ¡Bienvenidos, mate!",
+   "acc": [
+    {
+     "a": "nz",
+     "en": "^"
+    }
+   ]
+  },
+  {
+   "id": "s53",
+   "q": "n",
+   "texto": "Desde Córdoba y Málaga, también sales en Nueva Zelanda. Pero desde Barcelona o Valencia… al agua.",
+   "acc": [
+    {
+     "a": "ciudades",
+     "p": "es",
+     "en": "^",
+     "lista": [
+      "Córdoba",
+      "Málaga",
+      "Barcelona",
+      "Valencia"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s54",
+   "q": "n",
+   "texto": "Resultado final: de veintiuna capitales, solo cuatro salen en tierra. Quito, Lima, Santiago… y Madrid.",
+   "acc": [
+    {
+     "a": "marcador",
+     "en": "Resultado",
+     "hasta": "$"
+    }
+   ]
+  },
+  {
+   "id": "s55",
+   "q": "n",
+   "texto": "Y si le das la vuelta a todo el mundo hispano, se ve así.",
+   "acc": [
+    {
+     "a": "mundoReves",
+     "en": "vuelta",
+     "hasta": "s57$"
+    }
+   ]
+  },
+  {
+   "id": "s56",
+   "q": "n",
+   "texto": "Argentina y Chile caen encima de China. España, sobre Nueva Zelanda. Y México… se pierde en medio del océano.",
+   "acc": [
+    {
+     "a": "resalta",
+     "ps": [
+      "ar",
+      "es",
+      "mx"
+     ],
+     "nombres": [
+      "argentina",
+      "espana",
+      "mexico"
+     ],
+     "en": "^"
+    }
+   ]
+  },
+  {
+   "id": "s57",
+   "q": "pez",
+   "texto": "Ya no caben, señores. ¡Ya no caben!",
+   "acc": [
+    {
+     "a": "pez",
+     "en": "^"
+    }
+   ]
+  },
+  {
+   "id": "s58",
+   "q": "n",
+   "texto": "¿Y tu ciudad? Escribe en los comentarios desde dónde cavarías… y te digo dónde sales.",
+   "acc": [
+    {
+     "a": "final",
+     "en": "^"
+    }
+   ]
+  },
+  {
+   "id": "s59",
+   "q": "n",
+   "texto": "Suscríbete… que el próximo hoyo lo cavamos desde tu ciudad.",
+   "acc": [
+    {
+     "a": "suscribe",
+     "en": "Suscríbete"
+    }
+   ]
+  }
+ ],
+ "capitulos": [
+  [
+   0,
+   "Si cavas un hoyo desde tu país… ¿dónde sales?"
+  ],
+  [
+   "regla",
+   "La regla: 12.742 km de hoyo"
+  ],
+  [
+   "excava:mx",
+   "México: al océano Índico"
+  ],
+  [
+   "racha",
+   "Centroamérica y el Caribe"
+  ],
+  [
+   "excava:co",
+   "Colombia: a 5 km de la playa"
+  ],
+  [
+   "excava:ec",
+   "Ecuador y Perú: ¡tierra!"
+  ],
+  [
+   "excava:bo",
+   "Bolivia, Paraguay y Uruguay"
+  ],
+  [
+   "excava:ar",
+   "Argentina y Chile"
+  ],
+  [
+   "excava:es",
+   "España y Nueva Zelanda"
+  ],
+  [
+   "marcador",
+   "Resultado final y el mundo al revés"
+  ]
+ ]
+}

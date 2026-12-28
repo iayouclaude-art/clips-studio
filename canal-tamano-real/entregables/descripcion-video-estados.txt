@@ -18,7 +18,15 @@ DESCRIPCIÓN
 ¿Sobrevive tu país? Escríbelo en los comentarios ANTES de que llegue su ronda 👇
 
 CAPÍTULOS
-{CAPITULOS}
+0:00 Si un estado es más grande que tu país… desaparece
+0:43 La regla y la ronda 1: Ciudad de México
+2:27 Hidalgo y El Salvador, por poquito
+4:34 La racha: nadie desaparece
+4:51 Baja California
+5:47 Durango: llegan los gigantes
+6:45 Chihuahua contra el Reino Unido
+7:17 Jefe final: México completo
+7:46 Los 12 países que sobreviven
 
 CÓMO LO HICIMOS
 Cada ronda, un estado compara su superficie con la de todos los países que siguen vivos, y elimina a los que son más pequeños. Los estados y los países se dibujan con su forma y su tamaño reales, a la misma escala, en una proyección que conserva las superficies. Algunos se salvan por muy poquito: Burundi pierde contra Nayarit por solo 23 km².
