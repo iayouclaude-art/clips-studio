@@ -11,7 +11,7 @@ medalla, viento, servilleta } }`. Escala 1 = 0,42 de un adulto. Se puede ver con
 | S03 | Say you want to win a pigeon race to Shanghai | azotea20 | Azotea al atardecer con palomar y la ciudad detrás; pancarta PIGEON RACE |
 | S04 | The prize? | azotea20 | Montaña de billetes y copa; ojos de corazón |
 | S05 | they let the birds go over 400 miles away | campo20 | Camión con la pared de jaulas; mapa o cuentakilómetros |
-| S06 | the first one home wins | azotea20 | La puertecita del palomar con campana y reloj |
+| S06 | the fastest one home wins | azotea20 | La puertecita del palomar con campana y reloj |
 | S07 | had two homes? | azotea20 | El dueño piensa; dos casitas en las manos |
 | S08 | One in Shanghai… and a secret one | campo20 | Barrido: al lado del camión, un palomar disfrazado de arbusto |
 | S09 | The cages open! | campo20 | Estampida de palomas hacia la cámara (la toma gigante) |

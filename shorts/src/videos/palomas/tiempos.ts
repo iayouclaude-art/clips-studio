@@ -35,7 +35,7 @@ export const E = {
   s11: di('the', 7) - 3,
   s11b: di('yours', 1) - 3,
   s12: di('in', 1) - 3,
-  s12b: di('first', 1) - 3,
+  s12b: di('first') - 3,
   s13: di('there') - 3,
   s13b: di('no', 1) - 3,
   s14: di('the', 10) - 3,
@@ -73,7 +73,7 @@ export const G = {
   /** las gafas de sol caen en su sitio */
   gafas: di('yours', 1) + 4,
   /** los cartones se abren y salen como corchos, una por palabra */
-  corcho: [di('first', 1) - 1, di('second') - 1, di('third') - 1, di('fourth') - 1],
+  corcho: [di('first') - 1, di('second') - 1, di('third') - 1, di('fourth') - 1],
   /** el cronómetro echa humo */
   humo: di('fast') - 6,
   /** las cuentas: tres golpes de ábaco */

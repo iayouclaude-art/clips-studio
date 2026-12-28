@@ -78,7 +78,7 @@ export const TOMAS: Toma[] = [
     c(di('go') + 8, [-1.3, 1.9, 6.4], [-1.0, 1.72, -2.4], 54, L),
     c(E.s06 - 1, [0.25, 1.7, 5.6], [0.2, 1.75, -2.4], 53),
   ], { entrada: 'continua', beat: 'escalada' }),
-  toma('S06', E.s06, E.s07, 'azotea20', 0, 'and the first one home wins.', [
+  toma('S06', E.s06, E.s07, 'azotea20', 0, 'and the fastest one home wins.', [
     act('p2', 0.6, -0.55, 'correr', 'determined', -1, { ruta: vuelo([E.s06, 1.9, -0.45, 2.7], [G.campana - 6, -0.95, -0.62, 1.42], [G.campana, -1.47, -0.70, 0.93], [E.s07, -1.47, -0.70, 0.93]), cambios: [{ f: G.campana, accion: 'celebrar', expr: 'laugh' }] }),
     act('rival2', -0.35, -0.35, 'mirar', 'nervous', 1, { cambios: [{ f: G.campana + 1, accion: 'celebrar', expr: 'laugh', mira: -1 }] }),
   ], [

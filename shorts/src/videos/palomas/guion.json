@@ -19,7 +19,7 @@
    "beat": "lugar"
   },
   {
-   "texto": "The rules are simple: they let the birds go over four hundred miles away… and the first one home wins.",
+   "texto": "The rules are simple: they let the birds go over four hundred miles away… and the fastest one home wins.",
    "beat": "escalada"
   },
   {
@@ -112,7 +112,7 @@
   "proveedor": "voz gratis local (Chatterbox Turbo de Resemble AI, licencia MIT): herramientas/voz_libre; con «bloques»",
   "bloques": [
    "[surprised] This pigeon is doing a hundred and eighty miles an hour! And no... it isn't even flapping! [happy] Say you want to win a pigeon race to Shanghai. The prize? About a hundred and fifty thousand dollars!",
-   "The rules are simple: they let the birds go over four hundred miles away... and the first one home wins. [happy] But what if your pigeons... had two homes? One in Shanghai... and a secret one, right next to the starting line!",
+   "The rules are simple: they let the birds go over four hundred miles away... and the fastest one home wins. [happy] But what if your pigeons... had two homes? One in Shanghai... and a secret one, right next to the starting line!",
    "[surprised] The cages open! Every pigeon heads for Shanghai... except yours. They pop next door for dinner! [happy] You stuff them into milk cartons... and jump on the bullet train! The other birds fight the wind. Yours? Window seat.",
    "[happy] In Shanghai, you open the cartons. First! Second! Third! And fourth! [sigh] There was just one problem: no pigeon flies that fast.",
    "[gasp] The other owners did the math... and you never dared to pick up the money. The judge called it fraud! [happy] So if you ever cheat with a train... at least pick one that runs late!"
