@@ -103,7 +103,7 @@ Cada día se hace la primera historia **pendiente**.
    casa que da la vuelta entera con su góndola, la caja gigante por fuera con los obreros, el paseo marítimo con la taquilla, los dos trenes de
    la estación y la Oktoberfest con la bruja y la jarra gigante. Personajes nuevos: la pareja del columpio, el feriante, los obreros, el físico,
    la niña del helado, el bávaro y la camarera. Música: un vals de carrusel propio que se toca boca abajo cuando la sala se da la vuelta.
-19. The Ten-Euro Bill That Catches Robbers (el billete chivato, Róterdam, 2008–2010). Carpeta `src/videos/billete/`. Hecho el 27-12-2026
+19. The Ten-Euro Bill That Catches Robbers (el billete chivato, Róterdam, 2008–2010). Carpeta `src/videos/billete/`. Hecho el 28-12-2026
    (`entregas/billete/`), para subir el martes 29-12 a las 21:00. Voz gratis (Chatterbox Turbo, 0 créditos). 30 planos con las tomas escritas a
    mano. Lugares nuevos esculpidos (`src/motor/mundos/billete.ts`, `herramientas/figuras_billete.py`): la hamburguesería por dentro
    (de noche y de día) con la caja naranja viva encima de la puerta, la calle de Róterdam con el barco, el baño con la bañera, la comisaría con el

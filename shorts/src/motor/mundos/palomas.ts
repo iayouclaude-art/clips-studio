@@ -58,7 +58,7 @@ const FRANJA = (capa: 'cielo' | 'montes' | 'campos' | 'setos', gris: boolean) =>
     g.globalAlpha = 1;
   });
 /** las cuatro capas del paisaje, que corren hacia −x (el tren va hacia +x); `v` = metros por segundo, 0 = parado */
-const lamNube = () => new THREE.MeshBasicMaterial({ map: NUBE20(), color: '#f0f0f0', alphaTest: 0.5, fog: false });
+const lamNube = (k: string, tinta: string, estela: number) => new THREE.MeshBasicMaterial({ map: NUBE20(k, tinta, estela), color: '#fbfbfb', transparent: true, alphaTest: 0.12, fog: false });
 function paisaje(M: Mundo, R: THREE.Object3D, gris: boolean, v: (t: number) => number) {
   const capas = ([['cielo', -62, 150, 60, 10, 0.02], ['montes', -44, 130, 30, 6, 0.10], ['campos', -22, 74, 16, 2.6, 0.42], ['setos', -5.2, 34, 4.6, 0.55, 1]] as const).map(([n, z, w, h, y, k]) => {
     const T = FRANJA(n, gris).clone(); T.needsUpdate = true; T.wrapS = THREE.RepeatWrapping;
@@ -73,12 +73,15 @@ function paisaje(M: Mundo, R: THREE.Object3D, gris: boolean, v: (t: number) => n
   M.anim.push((t) => { const f = Math.max(0, Math.min(2398, t * 30)), i = Math.floor(f), d = D[i] + (D[i + 1] - D[i]) * (f - i); capas.forEach(({ T, w, k }) => (T.offset.x = (((d * k) / w) % 1 + 1) % 1)); });
   return capas;
 }
-/** nubecita de dibujos, con su contorno: las del gancho, que tapan el cartón y pasan volando */
-const NUBE20 = () => ctex('nubeg20', 520, 320, (g) => {
-  const B = [[104, 206, 60], [178, 150, 84], [276, 124, 100], [374, 160, 78], [430, 214, 52]] as const;
-  const todo = (e: number, c: string, dx = 0, dy = 0) => { g.fillStyle = c; for (const [x, y, r] of B) { g.beginPath(); g.arc(x + dx, y + dy, r + e, 0, 2 * PI); g.fill(); } g.beginPath(); g.roundRect(48 - e + dx, 176 - e + dy, 430 + 2 * e, 100 + 2 * e, 48 + e); g.fill(); };
-  todo(11, INK); todo(0, '#d5e2fb');
-  g.save(); g.beginPath(); for (const [x, y, r] of B) { g.moveTo(x + r, y); g.arc(x, y, r, 0, 2 * PI); } g.roundRect(48, 176, 430, 100, 48); g.clip(); todo(-4, '#ffffff', -4, -20); g.restore();
+/** nubecita de dibujos con la estela de ir corriendo de lado: el motor solo desenfoca lo que mueve la cámara, y en el gancho va quieta */
+const NUBE20 = (k: string, tinta: string, estela: number) => ctex('nubeg20' + k, 580, 320, (g) => {
+  const B = [[104, 206, 60], [178, 150, 84], [276, 124, 100], [374, 160, 78], [430, 214, 52]] as const, N = document.createElement('canvas'), n = 22;
+  N.width = 520; N.height = 320;
+  const h = N.getContext('2d')!, todo = (e: number, c: string, dx = 0, dy = 0) => { h.fillStyle = c; for (const [x, y, r] of B) { h.beginPath(); h.arc(x + dx, y + dy, r + e, 0, 2 * PI); h.fill(); } h.beginPath(); h.roundRect(48 - e + dx, 176 - e + dy, 430 + 2 * e, 100 + 2 * e, 48 + e); h.fill(); };
+  todo(11, tinta); todo(0, '#cfdefa');
+  h.save(); h.beginPath(); for (const [x, y, r] of B) { h.moveTo(x + r, y); h.arc(x, y, r, 0, 2 * PI); } h.roundRect(48, 176, 430, 100, 48); h.clip(); todo(-4, '#ffffff', -4, -20); h.restore();
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 / n;
+  for (let i = 0; i < n; i++) g.drawImage(N, 30 - estela / 2 + (estela * i) / (n - 1), 0);
 });
 /** cristal con dos brillos inclinados */
 const VIDRIO20 = () => ctex('vidrio20', 512, 512, (g) => {
@@ -113,26 +116,32 @@ export function tren20(M: Mundo, v: number) {
   const R = M.root, ZW = -1.25;
   const PA = paisaje(M, R, v === 1, () => 80), wx = v ? 0 : -0.06;
   let cristal: THREE.Mesh | null = null;
-  for (let i = -5; i < 5; i++) { ponerEscultura(R, 'paredz', i * 1.6 + wx, 0, ZW, 1, 0, { luz: 0.56, propia: 0.05, brillo: '#ffffff', pulido: 40 }); const g = vidrio(R, 1.2, 0.88, i * 1.6 + 0.8 + wx, 1.36, ZW - 0.05); if (i === 0) cristal = g; }
+  // un pilar y una escuadra tapan cada junta: el canto de los paneles brillaba en una raya blanca
+  for (let i = -5; i < 5; i++) { ponerEscultura(R, 'paredz', i * 1.6 + wx, 0, ZW, 1, 0, { luz: 0.56, propia: 0.05, brillo: '#ffffff', pulido: 40 }); const g = vidrio(R, 1.2, 0.88, i * 1.6 + 0.8 + wx, 1.36, ZW - 0.05); if (i === 0) cristal = g;
+    caja(R, 0.052, 2.70, 0.15, lam('pilar20', () => ({ color: '#d3dbe7' })), i * 1.6 + wx, 0, ZW + 0.02);
+    caja(R, 0.052, 0.10, 0.52, lam('escuadra20', () => ({ color: '#9aa6bb' })), i * 1.6 + wx, 2.095, ZW + 0.235); }
   if (v === 0) {
     // el gancho parece un vuelo de verdad: por la ventanilla solo se ve cielo (el tren va por un viaducto) y unas nubes tapan el cartón;
     // cuando el zoom se abre, el campo sube a su sitio y las nubes se van
-    const mat = lamNube(), pon = (w: number, y: number, z: number) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 0.615), mat); m.position.set(0, y, z); m.layers.set(NOINK); R.add(m); return m; };
-    const LE = Array.from({ length: 10 }, (_, i) => pon(0.42 + 0.40 * hh(i, 71), 1.12 + 1.15 * hh(i, 72), -9 - 0.05 * i)), CE = Array.from({ length: 16 }, (_, i) => pon(0.36 + 0.10 * hh(i, 73), (i % 2 ? 0.965 : 0.915) + 0.018 * hh(i, 74), -0.44 + 0.012 * (i % 2 ? 0 : 3) + 0.0008 * i));
+    const cielo = lamNube('c', INK, 46), mar = lamNube('m', '#7d93c8', 26), pon = (mat: THREE.Material, w: number, y: number, z: number) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.115, w * 0.615), mat); m.position.set(0, y, z); m.layers.set(NOINK); R.add(m); return m; };
+    const LE = Array.from({ length: 10 }, (_, i) => pon(cielo, 0.42 + 0.40 * hh(i, 71), 1.12 + 1.15 * hh(i, 72), -9 - 0.05 * i));
+    // el mar de nubes: una fila a la altura del pecho y otra delante, más baja y más rápida; [fila, x de salida, altura]
+    const CE = Array.from({ length: 22 }, (_, i) => { const at = i < 12, w = at ? 0.54 + 0.14 * hh(i, 73) : 0.60 + 0.20 * hh(i, 73), y = (at ? 1.094 + 0.022 * hh(i, 74) : 1.012 + 0.03 * hh(i, 74)) - 0.2825 * w; return { m: pon(mar, w, y, (at ? -0.44 : -0.40) + 0.0008 * i), at, y, i: at ? i : i - 12 }; });
     M.anim.push((t) => {
       const f = t * 30, q = suave((f - E.s02 - 1) / 15), s = Math.max(0, f - E.s02) / 30;
-      for (const c of PA) { const [a, b] = ({ 1: [-6, 0], 0.42: [-10, -1.7], 0.10: [-8.5, -1.6] } as Record<number, [number, number]>)[c.k] ?? [0, 0]; c.m.position.y = c.y + a + (b - a) * q; }
+      for (const c of PA) { const [a, b] = ({ 1: [-6, 0], 0.42: [-10, -1.7], 0.10: [-15, -1.6] } as Record<number, [number, number]>)[c.k] ?? [0, 0]; c.m.position.y = c.y + a + (b - a) * q; }
       if (cristal) cristal.visible = f > E.s02 + 6;
       LE.forEach((m, i) => { const u = (((i * 0.93 + 0.5 * hh(i, 75) - 2.7 * t) % 9.3) + 9.3) % 9.3; m.position.x = u - 3.4; });
-      CE.forEach((m, i) => { const u = (((i * 0.105 - 2.3 * Math.min(t, E.s02 / 30)) % 1.68) + 1.68) % 1.68; m.position.x = 0.36 + u - 3.2 * s - 9 * s * s; m.position.y = m.userData.y + 0.012 * Math.sin(f * 0.5 + i * 1.7) - 0.6 * s * s; m.visible = f < E.s02 + 14; });
+      // al final suben un poco y tapan el cartón, que ya está detrás cuando el zoom se abre
+      const sube = 0.03 * suave((f - E.s02 + 14) / 12);
+      CE.forEach(({ m, at, y, i }) => { const v = at ? 0.9 : 1.2, L = at ? 1.92 : 2.2, u = (((i * (at ? 0.16 : 0.22) - v * Math.min(t, E.s02 / 30)) % L) + L) % L; m.position.x = 0.30 + u - v * s - 13 * s * s; m.position.y = y + sube + 0.010 * Math.sin(f * 0.21 + i * 1.7) - 0.6 * s * s; m.visible = f < E.s02 + 14; });
     });
-    CE.forEach((m) => (m.userData.y = m.position.y));
   }
   const S = MOQUETA(); S.repeat.set(9, 3);
   const su = mesh(new THREE.PlaneGeometry(17, 5.4).rotateX(-PI / 2), lam('moquetaM20', () => ({ map: S })), false); su.position.set(0, 0, ZW + 2.7); su.receiveShadow = true; R.add(su);
   // techo con la tira de luz y el riel del pasillo
   caja(R, 17, 0.14, 5.4, lam('techo20', () => ({ color: '#eef2f8' })), 0, 2.70, ZW + 2.7);
-  for (const z of [0.35, 1.35]) { const l = mesh(new THREE.BoxGeometry(17, 0.05, 0.22), glow('#fff4d8'), false); l.position.set(0, 2.70, ZW + z); R.add(l); halo(R, 0.9, 2.62, ZW + z + 0.05, '#fff0c8', 2.4, 0.18); }
+  for (const z of [0.35, 1.35]) { const l = mesh(new THREE.BoxGeometry(17, 0.05, 0.22), glow('#fff4d8'), false); l.position.set(0, 2.70, ZW + z); l.layers.set(NOINK); R.add(l); halo(R, 0.9, 2.62, ZW + z + 0.05, '#fff0c8', 2.4, 0.18); }
   // paredes del fondo, con la puerta y el letrero luminoso de la velocidad
   for (const s of [-1, 1]) {
     caja(R, 0.12, 2.75, 5.4, lam('testero20', () => ({ color: '#d4dce8' })), s * 8.05, 0, ZW + 2.7);
@@ -391,7 +400,7 @@ export function campo20(M: Mundo, v: number) {
   for (let i = 0; i < 26; i++) { const x = -48 + 96 * hh(i, 51), z = -20 - 20 * hh(i, 52), k = 2.2 + 1.6 * hh(i, 53); cil(R, 0.16 * k * 0.5, 0.22 * k * 0.5, k, lam('tronco20', () => ({ color: '#8a5228' })), x, k / 2, z, 10); for (const [a, b, c1, r] of [[0, 1.25, 0, 0.62], [-0.45, 0.98, 0.1, 0.46], [0.46, 1.02, 0.05, 0.48]]) { const h = mesh(new THREE.SphereGeometry(r * k, 18, 13), lam(`copa20${i % 3}`, () => ({ color: ['#3cae3c', '#2c9440', '#5cc83c'][i % 3] }))); h.position.set(x + a * k, b * k, z + c1 * k); R.add(h); } }
   ponerEscultura(R, 'arbustoz', ARBUSTO20[0], 0, ARBUSTO20[2], 1, -0.06, { luz: 0.58, brillo: '#e8ffc0', pulido: 12 });
   // plantado en la copa, torcido: el cartel de la estaca siempre salía cortado
-  { const T = new THREE.Group(); T.position.set(ARBUSTO20[0] - 0.02, 1.86, ARBUSTO20[2] + 0.10); T.rotation.z = -0.055; R.add(T); for (const s of [-1, 1]) cil(T, 0.030, 0.034, 0.66, lam('estaca20', () => ({ color: '#b8743a' })), s * 0.46, 0.30, -0.04, 12); letrero(T, 'JUST A BUSH', 0, 0.66, 0.02, 1.62, 0.46, { fondo: '#ffe9b8', tinta: '#c8321e', borde: '#a8602c', luz: true }); }
+  { const T = new THREE.Group(); T.position.set(ARBUSTO20[0] - 0.10, 1.86, ARBUSTO20[2] + 0.10); T.rotation.z = -0.055; R.add(T); for (const s of [-1, 1]) cil(T, 0.030, 0.034, 0.66, lam('estaca20', () => ({ color: '#b8743a' })), s * 0.46, 0.30, -0.04, 12); letrero(T, 'JUST A BUSH', 0, 0.66, 0.02, 1.62, 0.46, { fondo: '#ffe9b8', tinta: '#c8321e', borde: '#a8602c', luz: true }); }
   if (v === 0) {
     const [x, , z] = CAMION20;
     ponerEscultura(R, 'camionz', x, 0, z, 1, 0, LACA);
@@ -421,7 +430,16 @@ export function campo20(M: Mundo, v: number) {
     const [x, y, z] = CENA20;
     const T = ctex('mantel20', 256, 256, (g) => { g.fillStyle = '#fff6ec'; g.fillRect(0, 0, 256, 256); g.fillStyle = 'rgba(226,52,60,0.62)'; for (let i = 0; i < 4; i++) { g.fillRect(i * 64, 0, 32, 256); g.fillRect(0, i * 64, 256, 32); } });
     T.wrapS = T.wrapT = THREE.RepeatWrapping; const T2 = T.clone(); T2.needsUpdate = true; T2.repeat.set(5, 1.6);
-    caja(R, 2.9, 0.06, 0.95, lam('manteltop20', () => ({ map: T2 })), x, y - 0.06, z); caja(R, 2.94, 0.20, 0.99, lam('mantelf20', () => ({ map: T2 })), x, y - 0.25, z);
+caja(R, 2.88, 0.27, 0.93, lam('mesad20', () => ({ color: '#f6c9c4' })), x, y - 0.285, z);
+    const ta = mesh(new THREE.PlaneGeometry(2.96, 0.99).rotateX(-PI / 2), lam('manteltop20', () => ({ map: T2 }))); ta.position.set(x, y, z); ta.receiveShadow = true; R.add(ta);
+    // la caída del mantel, con sus pliegues y el bajo ondulado; los cuadros siguen los de arriba
+    const caida = (w: number, cx: number, cz: number, yaw: number) => {
+      const G = new THREE.PlaneGeometry(w, 0.32, 150, 5), P = G.attributes.position, U = G.attributes.uv;
+      for (let i = 0; i < P.count; i++) { const px = P.getX(i), b = (0.16 - P.getY(i)) / 0.32, o = Math.sin(px * 19 + 0.7 * Math.sin(px * 5)); U.setXY(i, (px + w / 2) / 0.592, 1 - (b * 0.32) / 0.592); P.setZ(i, 0.024 * o * b + 0.006 * b); P.setY(i, P.getY(i) - 0.016 * o * b * b); }
+      G.computeVertexNormals();
+      const m = mesh(G, lam('mantelc20', () => ({ map: T, side: THREE.DoubleSide }))); m.position.set(x + cx, y - 0.16, z + cz); m.rotation.y = yaw; R.add(m);
+    };
+    caida(2.96, 0, 0.495, 0); caida(0.99, 1.48, 0, PI / 2); caida(0.99, -1.48, 0, -PI / 2);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) caja(R, 0.08, y - 0.2, 0.08, lam('pata20', () => ({ color: '#8a4a2a' })), x + sx * 1.3, 0, z + sz * 0.36);
     for (let i = 0; i < 4; i++) {
       const px = PLATOS20[i] + 0.04; cil(R, 0.19, 0.15, 0.03, lam('plato20', () => ({ color: '#eaf4ff' })), px + 0.10, y + 0.015, z + 0.22, 28);

@@ -545,8 +545,9 @@ efecto('arrullo_1', F(MAZO) + .95, -11, -.3, 4, dura=.4, sale=.12)
 # el andén
 efecto('suspiro_hombre', F(E['S16']) + .15, -10, -.2, 0)
 efecto('arrullo_2', F(di('cheat')) + .1, -13, .3, 0, dura=.7, sale=.2)
-for k in range(9):
-    efecto('maquina_tecla', F(PANEL) + k * .045, -9 - .5 * k, .2, 2 + k % 3, dura=.05, sale=.02)
+for k in range(4):  # las cuatro lamas del panel: cada una empieza 3 cuadros después de la anterior y golpea a los 6
+    efecto('maquina_tecla', F(PANEL + 3 * k) + .03, -16, .2, 5 + k % 2, dura=.05, sale=.02)
+    efecto('maquina_tecla', F(PANEL + 3 * k + 6) - .01, -7 - k, .2, 1 + k % 3, dura=.08, sale=.03)
 efecto('campanillas', F(PANEL) + .02, -14, .2, 2, dura=.7, sale=.4)
 efecto('tos', F(PANEL) + .55, -15, .5, 0, dura=.45, sale=.15)
 for k in range(5):

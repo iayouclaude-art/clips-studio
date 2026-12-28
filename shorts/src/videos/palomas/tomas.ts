@@ -37,7 +37,7 @@ const SALE20 = [[-0.20, 1.86], [0.33, 2.16], [0.82, 1.90], [1.32, 2.18]] as cons
 export const TOMAS: Toma[] = [
   // ------------------------------------------------------------------ S01, S02 · el gancho: la paloma más rápida del mundo
   toma('S01', E.s01, E.s02, 'tren20', 0, 'This pigeon is doing a hundred and eighty miles an hour!', [
-    act('p1', 0.95, -0.62, 'sentado', 'determined', 1, { alzado: 0.74, ...ad(PILOTO), cambios: [{ f: di('pigeon') + 4, expr: 'scared' }, { f: di('hundred') + 2, expr: 'determined' }, { f: di('miles') + 2, expr: 'wow' }] }),
+    act('p1', 0.95, -0.62, 'sentado', 'determined', 1, { alzado: 0.74, ...ad({ ...PILOTO, sinCarton: true }), cambios: [{ f: di('pigeon') + 4, expr: 'scared' }, { f: di('hundred') + 2, expr: 'determined' }, { f: di('miles') + 2, expr: 'wow' }] }),
   ], [
     // desde el pasillo y con el objetivo largo: solo se ven la paloma, las nubes y el campo a toda velocidad (ni cartón ni ventanilla)
     c(E.s01, [1.10, 1.208, 2.60], [1.030, 1.208, -0.62], 11.0),
@@ -124,8 +124,8 @@ export const TOMAS: Toma[] = [
   ], [
     c(E.s08b, [2.28, 1.55, 4.45], [2.18, 1.62, -1.5], 50),
     c(G.barrido, [2.42, 1.55, 4.35], [2.34, 1.60, -1.5], 50),
-    c(G.barrido + 11, [5.55, 1.38, 3.75], [5.80, 1.30, -1.5], 54, S),
-    c(E.s09 - 1, [5.66, 1.34, 3.40], [5.86, 1.28, -1.5], 54),
+    c(G.barrido + 11, [5.43, 1.38, 3.75], [5.68, 1.30, -1.5], 54, S),
+    c(E.s09 - 1, [5.52, 1.34, 3.40], [5.72, 1.28, -1.5], 54),
   ], { beat: 'giro' }),
   // ------------------------------------------------------------------ S09 · la estampida y la cena
   toma('S09', E.s09, E.s09b, 'campo20', 0, 'The cages open!', [
@@ -158,8 +158,9 @@ export const TOMAS: Toma[] = [
     ...OCHO.map((p, i) => act(p, PLATOS20[i], 0.30, 'sentado', (['smile', 'nervous', 'laugh', 'scared'] as const)[i], 1, { alzado: 0.46, escala: i === 3 ? 1.25 : 1, ...(i === 3 ? { cambios: G.embute.map((f) => ({ f, expr: 'pained' as const })) } : {}) })),
     act('dueno', 6.74, -0.35, 'empujar', 'determined', 0, { manos: [{ f: E.s10, l: [6.52, 1.42, 0.28], r: [6.90, 1.42, 0.28] }, ...G.embute.flatMap((f) => [{ f: f - 4, l: [6.52, 1.46, 0.28] as V3, r: [6.90, 1.46, 0.28] as V3 }, { f, l: [6.54, 1.14, 0.28] as V3, r: [6.88, 1.14, 0.28] as V3 }])], cambios: [{ f: G.embute[0], expr: 'pained' }, { f: G.embute[2], expr: 'grin' }] }),
   ], [
-    c(E.s10, [5.92, 1.38, 4.35], [6.02, 1.08, 0], 48),
-    c(E.s10b - 1, [6.22, 1.32, 3.70], [6.28, 1.08, 0], 48),
+    // empieza encima del cartón que se resiste y se aleja hasta que se ven los cuatro
+    c(E.s10, [6.42, 1.36, 3.40], [6.46, 1.12, 0], 46),
+    c(E.s10b - 1, [6.03, 1.33, 4.42], [6.07, 1.10, 0], 48.5),
   ], { golpes: G.embute.map((f) => f + 1), beat: 'climax' }),
   toma('S10b', E.s10b, E.s11, 'anden20', 0, 'and jump on the bullet train!', [
     // corre con la bandeja de los cuatro cartones, salta y cae justo dentro; la hoja se cierra delante de su cara
