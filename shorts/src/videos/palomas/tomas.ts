@@ -28,8 +28,6 @@ const OCHO = ['p1', 'p2', 'p3', 'p4'] as const;
 const TRAMPOSAS = [['p1', 0.18, 1.0, 0.02, 'determined'], ['p2', 1.18, 0.8, 0.22, 'grin'], ['p3', 0.34, 1.15, -0.78, 'smile'], ['p4', 1.26, 1.05, -0.62, 'determined']] as const;
 const PILOTO: AdornosPaloma = { gafas: 'vuelo', bufanda: '#ff3d3d', viento: 1 };
 
-/** el vapor de los fideos, que el ventilador convierte en nubes delante del cartón */
-const vapor = (a: number, b: number): Efecto[] => Array.from({ length: Math.ceil((b - a) / 5) }, (_, i) => nube(a + i * 5, [1.15, 0.83 + 0.03 * (i % 3), -0.46 + 0.03 * (i % 2)], [-1.15, 0.45, 0.05], 0.15, i + 3));
 
 /** hasta dónde sale cada paloma de su cartón: por encima de las cabezas, en zigzag */
 const SALE20 = [[-0.20, 1.86], [0.33, 2.16], [0.82, 1.90], [1.32, 2.18]] as const;
@@ -52,7 +50,7 @@ export const TOMAS: Toma[] = [
     c(E.s02, [1.10, 1.202, 2.60], [1.026, 1.202, -0.62], 9.3),
     c(E.s02 + 18, [1.52, 1.32, 2.82], [1.52, 1.12, -0.60], 51, L),
     c(E.s03 - 1, [1.53, 1.34, 2.98], [1.53, 1.11, -0.60], 51),
-  ], { efectos: vapor(E.s02 + 6, E.s03), entrada: 'continua', beat: 'gancho' }),
+  ], { entrada: 'continua', beat: 'gancho' }),
   // ------------------------------------------------------------------ S03–S06 · la carrera y sus reglas
   toma('S03', E.s03, E.s04, 'azotea20', 0, 'Say you want to win a pigeon race to Shanghai.', [
     act('dueno', 0.27, 0.55, 'jarras', 'determined', 1, { cambios: [{ f: di('win'), accion: 'celebrar', expr: 'grin' }, { f: di('race') + 6, accion: 'jarras', expr: 'smile' }] }),
@@ -148,7 +146,7 @@ export const TOMAS: Toma[] = [
   ], { dof: { cInf: 4 }, golpes: [G.vuelta + 1], efectos: TRAMPOSAS.map(([, x, z, y], i) => ({ tipo: 'pluma' as const, f: G.vuelta + i, pos: [x - 0.25, y + 0.15, z + 0.05] as V3, vel: [0.7, 0.35, 0.2] as V3, tam: 0.16, sem: 11 + i })), beat: 'climax' }),
   toma('S09d', E.s09d, E.s10, 'campo20', 1, 'They pop next door for dinner!', [
     ...OCHO.map((p, i) => act(p, PLATOS20[i], 0.34, 'comer', (['laugh', 'smile_closed', 'lick', 'grin'] as const)[i], 1, { alzado: 0.46, ...ad({ servilleta: true }), cambios: [{ f: G.cena + 2 + 2 * i, accion: 'celebrar', expr: 'laugh' }] })),
-    act('dueno', 6.95, -0.75, 'presentar', 'grin', -1, { hastaX: 6.25, lleva: 'bandejab', cambios: [{ f: G.cena, accion: 'ofrecer', expr: 'smile_closed' }] }),
+    act('dueno', 6.95, -0.50, 'presentar', 'grin', -1, { hastaX: 6.25, lleva: 'bandejab', cambios: [{ f: G.cena, accion: 'ofrecer', expr: 'smile_closed' }] }),
   ], [
     c(E.s09d, [5.85, 1.66, 5.0], [5.98, 1.10, -0.4], 48),
     c(E.s10 - 1, [5.97, 1.40, 4.35], [6.00, 1.04, -0.4], 48),

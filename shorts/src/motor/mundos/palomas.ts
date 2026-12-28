@@ -140,7 +140,7 @@ export function tren20(M: Mundo, v: number) {
   const S = MOQUETA(); S.repeat.set(9, 3);
   const su = mesh(new THREE.PlaneGeometry(17, 5.4).rotateX(-PI / 2), lam('moquetaM20', () => ({ map: S })), false); su.position.set(0, 0, ZW + 2.7); su.receiveShadow = true; R.add(su);
   // techo con la tira de luz y el riel del pasillo
-  caja(R, 17, 0.14, 5.4, lam('techo20', () => ({ color: '#eef2f8' })), 0, 2.70, ZW + 2.7);
+  caja(R, 17, 0.14, 5.4, lam('techo20', () => ({ color: '#eef2f8' })), 0, 2.70, ZW + 2.7).layers.set(NOINK); // sin tinta: el canto con la pared salía a rayitas; así lo perfila la pared entera
   for (const z of [0.35, 1.35]) { const l = mesh(new THREE.BoxGeometry(17, 0.05, 0.22), glow('#fff4d8'), false); l.position.set(0, 2.70, ZW + z); l.layers.set(NOINK); R.add(l); halo(R, 0.9, 2.62, ZW + z + 0.05, '#fff0c8', 2.4, 0.18); }
   // paredes del fondo, con la puerta y el letrero luminoso de la velocidad
   for (const s of [-1, 1]) {

@@ -383,7 +383,7 @@ cada una). Ninguna de estas cinco está en su canal.
 | 33 (hecha: vídeo 16) | **La silla trampa del rey** | Nadie. Las bromas con sillas llegan a 187 y 76 millones | Confirmado (ver «Nº 33») |
 | 37 | **Palomas que ganaron una carrera en tren bala** | 5 pequeños de las dos últimas semanas (máximo 1.300), uno en este estilo (del 21-12) | Confirmado |
 | 38 (hecha: vídeo 15) | **El árbol de Navidad de la selva (Colombia, 2010)** | 4 o 5 pequeños (máximo 1.900) | Confirmado; pega con Navidad |
-| 39 | **Pájaros en rulos dentro del pantalón (JFK)** | Ningún Short en dibujos; solo noticias | Confirmado, falta la regla del concurso |
+| 39 | **Pájaros en rulos dentro del pantalón (JFK)** | Ningún Short en dibujos; solo noticias | Confirmado, también la regla del concurso (28-12) |
 
 **Nº 36, sumo.** Cada torneo son 15 combates y hacen falta 8 victorias para no bajar de categoría. El último día, el
 que va 7-7 contra uno que va 8-6 debería ganar el 48,7 % de las veces y gana cerca del 80 % (más de 32.000 combates
@@ -438,6 +438,11 @@ my child. / You can hide from an army… but not from your mom!»
 
 **Nº 39, pájaros.** 26-4-2021: un hombre aterriza en el JFK con 35 pinzones en rulos del pelo, cosidos a la chaqueta y al
 pantalón. Son para concursos de canto en Brooklyn y Queens; un campeón vale 10.000 dólares. Fuentes: NBC, CBS, Irish Times.
+Regla (28-12-2026): gana el primer pájaro que pía 50 veces; dos jueces cuentan, dura unos minutos y se apuesta (AFP en geo.tv
+76561 e iol.co.za 2014-12-07; roadsandkingdoms.com «The siren song of the mighty towa-towa»; «Tiny Birds, Big Drama» en
+guyanachronicle.com ?p=153270). Es un parque de Richmond Hill, los domingos por la mañana. Dijeron que le daban 3.000 dólares por el
+viaje (500 antes y 2.500 después: CBS, cbp.gov); salió con una fianza de 25.000. Ojo: hay otro caso de 2019 con 34 (Irish Times), y
+en marzo de 2021 otro con 29. No nombrar al hombre. Los pájaros se quedan en cuarentena: contarlo con cariño («jubilados»), sin afirmar más.
 
 **Ya muy hechas estos días (descartadas):** trulli de Alberobello, bocadillo de la ley Raines, gato que vendía ginebra,
 barómetro de sanguijuelas, guisantes en el tambor de Viena, multa por calcular el semáforo, comisaría falsa de la India,
