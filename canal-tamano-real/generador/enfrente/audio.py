@@ -351,6 +351,8 @@ def lee_wav(path, fx=None):
 def voz():
     v = np.zeros((2, N))
     for s in LIN['segs']:
+        if os.environ.get('PREVIA') and not os.path.exists(os.path.join(HERE, 'audio', s['audio'])):
+            continue   # avance: aún no están todas las voces
         x = lee_wav(os.path.join(HERE, 'audio', s['audio']), VOZ_FX)
         hab = np.abs(x) > 0.02  # todas las frases al mismo volumen (RMS de lo hablado ≈ -18 dBFS)
         if hab.any():

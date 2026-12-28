@@ -51,7 +51,7 @@ s('n', "La regla: te paras en la orilla, miras de frente al mar… y sigues en l
 s('n', "Pero cuidado: en un mapa plano, la línea recta no es la que parece.",
   {'a': 'mapa', 'k': 'vina', 'en': '^', 'hasta': 's11$', 'en2': None})
 s('n', "Como la Tierra es redonda, si vas siempre de frente, en el mapa tu camino se curva… aunque tú no gires nunca.",
-  {'a': 'curva', 'en': 'curva'})
+  {'a': 'curva', 'en': 'siempre'})
 s('n', "En el globo se ve clarísimo: la línea es recta de verdad. ¡Empezamos!",
   {'a': 'adelanto', 'k': 'vina', 'a0': 0, 'b': 9000, 'en': '^', 'en2': 'verdad', 'hasta': '$', 'txt': 'LÍNEA RECTA', 'lejos': True})
 # ---------------- el Caribe

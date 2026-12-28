@@ -50,6 +50,7 @@ LOTE = 2
 MAX_LOTE = 180  # letras: los segmentos largos van solos (si no, se acaba la memoria)
 INTENTOS = 5
 ACEPTA = 0.9
+PRIMERO = set(filter(None, os.environ.get('PRIMERO', '').split(',')))
 FPS_CODEC = 12.5  # el códec de Qwen3-TTS da 12,5 pasos por segundo de audio
 
 OIDO = Oido()
@@ -160,7 +161,8 @@ if __name__ == '__main__':
         pend = [s for s in falta if s['id'] not in mejor or mejor[s['id']][0] < ACEPTA]
         # primero las voces copiadas y luego las diseñadas (un modelo cada vez);
         # lotes de la misma voz y de largo parecido (menos relleno)
-        pend.sort(key=lambda s: ('diseno' in VOCES[s['q']], s['q'], len(s['texto'])))
+        # (PRIMERO=s07,s11 adelanta esos segmentos)
+        pend.sort(key=lambda s: ('diseno' in VOCES[s['q']], s['id'] not in PRIMERO, s['q'], len(s['texto'])))
         for i in range(0, len(pend), LOTE):
             lote = [s for s in pend[i:i + LOTE] if s['q'] == pend[i]['q']]
             resto = [s for s in pend[i:i + LOTE] if s['q'] != pend[i]['q']]
