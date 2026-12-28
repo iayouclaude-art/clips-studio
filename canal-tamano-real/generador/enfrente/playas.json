@@ -1,0 +1,324 @@
+{
+ "cancun": {
+  "p": "mx",
+  "nombre": "Cancún",
+  "pos": [
+   21.135,
+   -86.745
+  ]
+ },
+ "acapulco": {
+  "p": "mx",
+  "nombre": "Acapulco",
+  "pos": [
+   16.845,
+   -99.895
+  ]
+ },
+ "vallarta": {
+  "p": "mx",
+  "nombre": "Puerto Vallarta",
+  "pos": [
+   20.62,
+   -105.235
+  ]
+ },
+ "veracruz": {
+  "p": "mx",
+  "nombre": "Veracruz",
+  "pos": [
+   19.17,
+   -96.12
+  ]
+ },
+ "rosarito": {
+  "p": "mx",
+  "nombre": "Rosarito",
+  "pos": [
+   32.36,
+   -117.06
+  ]
+ },
+ "monterrico": {
+  "p": "gt",
+  "nombre": "Monterrico",
+  "pos": [
+   13.89,
+   -90.48
+  ]
+ },
+ "libertad": {
+  "p": "sv",
+  "nombre": "La Libertad",
+  "pos": [
+   13.485,
+   -89.32
+  ]
+ },
+ "roatan": {
+  "p": "hn",
+  "nombre": "Tela",
+  "pos": [
+   15.785,
+   -87.45
+  ]
+ },
+ "sanjuansur": {
+  "p": "ni",
+  "nombre": "San Juan del Sur",
+  "pos": [
+   11.25,
+   -85.875
+  ]
+ },
+ "tamarindo": {
+  "p": "cr",
+  "nombre": "Tamarindo",
+  "pos": [
+   10.3,
+   -85.84
+  ]
+ },
+ "puertoviejo": {
+  "p": "cr",
+  "nombre": "Puerto Viejo",
+  "pos": [
+   9.655,
+   -82.75
+  ]
+ },
+ "panama": {
+  "p": "pa",
+  "nombre": "Ciudad de Panamá",
+  "pos": [
+   8.95,
+   -79.52
+  ]
+ },
+ "malecon": {
+  "p": "cu",
+  "nombre": "El Malecón de La Habana",
+  "pos": [
+   23.145,
+   -82.37
+  ]
+ },
+ "varadero": {
+  "p": "cu",
+  "nombre": "Varadero",
+  "pos": [
+   23.16,
+   -81.24
+  ],
+  "rumbo": 345
+ },
+ "puntacana": {
+  "p": "do",
+  "nombre": "Punta Cana",
+  "pos": [
+   18.58,
+   -68.37
+  ]
+ },
+ "stodomingo": {
+  "p": "do",
+  "nombre": "Santo Domingo",
+  "pos": [
+   18.465,
+   -69.92
+  ]
+ },
+ "sanjuan": {
+  "p": "pr",
+  "nombre": "San Juan",
+  "pos": [
+   18.465,
+   -66.09
+  ]
+ },
+ "laguaira": {
+  "p": "ve",
+  "nombre": "La Guaira",
+  "pos": [
+   10.605,
+   -66.95
+  ]
+ },
+ "margarita": {
+  "p": "ve",
+  "nombre": "Isla Margarita",
+  "pos": [
+   11.13,
+   -63.84
+  ]
+ },
+ "cartagena": {
+  "p": "co",
+  "nombre": "Cartagena",
+  "pos": [
+   10.41,
+   -75.55
+  ]
+ },
+ "santamarta": {
+  "p": "co",
+  "nombre": "Santa Marta",
+  "pos": [
+   11.245,
+   -74.215
+  ]
+ },
+ "montanita": {
+  "p": "ec",
+  "nombre": "Montañita",
+  "pos": [
+   -1.825,
+   -80.755
+  ]
+ },
+ "mancora": {
+  "p": "pe",
+  "nombre": "Máncora",
+  "pos": [
+   -4.105,
+   -81.05
+  ]
+ },
+ "miraflores": {
+  "p": "pe",
+  "nombre": "Miraflores (Lima)",
+  "pos": [
+   -12.13,
+   -77.035
+  ]
+ },
+ "vina": {
+  "p": "cl",
+  "nombre": "Viña del Mar",
+  "pos": [
+   -33.015,
+   -71.555
+  ]
+ },
+ "arica": {
+  "p": "cl",
+  "nombre": "Arica",
+  "pos": [
+   -18.48,
+   -70.325
+  ]
+ },
+ "mardelplata": {
+  "p": "ar",
+  "nombre": "Mar del Plata",
+  "pos": [
+   -38.005,
+   -57.54
+  ]
+ },
+ "puntadeleste": {
+  "p": "uy",
+  "nombre": "Punta del Este",
+  "pos": [
+   -34.965,
+   -54.94
+  ]
+ },
+ "barcelona": {
+  "p": "es",
+  "nombre": "Barcelona",
+  "pos": [
+   41.38,
+   2.19
+  ]
+ },
+ "benidorm": {
+  "p": "es",
+  "nombre": "Benidorm",
+  "pos": [
+   38.535,
+   -0.12
+  ]
+ },
+ "cadiz": {
+  "p": "es",
+  "nombre": "Cádiz",
+  "pos": [
+   36.525,
+   -6.3
+  ],
+  "rumbo": 250
+ },
+ "marbella": {
+  "p": "es",
+  "nombre": "Marbella",
+  "pos": [
+   36.505,
+   -4.885
+  ]
+ },
+ "sansebastian": {
+  "p": "es",
+  "nombre": "San Sebastián",
+  "pos": [
+   43.32,
+   -1.99
+  ]
+ },
+ "coruna": {
+  "p": "es",
+  "nombre": "A Coruña",
+  "pos": [
+   43.37,
+   -8.41
+  ]
+ },
+ "malabo": {
+  "p": "gq",
+  "nombre": "Malabo",
+  "pos": [
+   3.755,
+   8.78
+  ]
+ },
+ "venao": {
+  "p": "pa",
+  "nombre": "Playa Venao",
+  "pos": [
+   7.43,
+   -80.19
+  ]
+ },
+ "bocas": {
+  "p": "pa",
+  "nombre": "Bocas del Toro",
+  "pos": [
+   9.4,
+   -82.24
+  ]
+ },
+ "valparaiso": {
+  "p": "cl",
+  "nombre": "Valparaíso",
+  "pos": [
+   -33.03,
+   -71.63
+  ]
+ },
+ "tulum": {
+  "p": "mx",
+  "nombre": "Tulum",
+  "pos": [
+   20.21,
+   -87.43
+  ]
+ },
+ "boliviamar": {
+  "p": "bo",
+  "nombre": "Boliviamar (Ilo, Perú)",
+  "pos": [
+   -17.78,
+   -71.22
+  ]
+ }
+}

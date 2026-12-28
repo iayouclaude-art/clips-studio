@@ -1,0 +1,108 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="comun.css">
+<script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="topojson-client.min.js"></script>
+</head><body><canvas id="c"></canvas>
+<script>
+// Identidad visual de "Mapa Justo": foto de perfil y banner.
+const HISP = new Set(['484','170','032','724','604','862','152','218','320','192','068','214','340','600','222','558','188','591','858','630','226']);
+const ORO = '#ffc83d', ORO_OSC = '#b98410', NAVY = '#0a1a2f';
+const tipo = new URLSearchParams(location.search).get('tipo') || 'perfil';
+const cv = document.getElementById('c');
+const W = innerWidth, H = innerHeight; cv.width = W; cv.height = H;
+const ctx = cv.getContext('2d');
+
+function anillo(cx, cy, r) {
+  // Anillo de "regla": marcas como una cinta métrica alrededor del globo.
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+  ctx.lineWidth = r * 0.018;
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.stroke();
+  for (let i = 0; i < 120; i++) {
+    const a = (i / 120) * 2 * Math.PI - Math.PI / 2;
+    const largo = i % 10 === 0 ? r * 0.085 : i % 5 === 0 ? r * 0.055 : r * 0.03;
+    ctx.lineWidth = i % 10 === 0 ? r * 0.016 : r * 0.009;
+    ctx.strokeStyle = i === 0 ? ORO : 'rgba(255,255,255,0.85)';
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+    ctx.lineTo(cx + Math.cos(a) * (r - largo), cy + Math.sin(a) * (r - largo));
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function globo(world, cx, cy, r, rot) {
+  const proj = d3.geoOrthographic().rotate(rot).scale(r).translate([cx, cy]).clipAngle(90);
+  const path = d3.geoPath(proj, ctx);
+  // Océano con un poco de volumen
+  const g = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r);
+  g.addColorStop(0, '#2a78b8'); g.addColorStop(0.7, '#14518a'); g.addColorStop(1, '#0c3763');
+  ctx.fillStyle = g; ctx.beginPath(); path({ type: 'Sphere' }); ctx.fill();
+  // Retícula suave
+  ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.lineWidth = Math.max(1, r * 0.004);
+  ctx.beginPath(); path(d3.geoGraticule10()); ctx.stroke();
+  for (const f of world.features) {
+    const h = HISP.has(f.id);
+    ctx.beginPath(); path(f);
+    ctx.fillStyle = h ? ORO : '#e9f0f7'; ctx.fill();
+    ctx.strokeStyle = h ? ORO_OSC : '#9fb3c8'; ctx.lineWidth = Math.max(0.6, r * (h ? 0.004 : 0.0025)); ctx.stroke();
+  }
+  // Brillo del borde
+  const b = ctx.createRadialGradient(cx, cy, r * 0.75, cx, cy, r);
+  b.addColorStop(0, 'rgba(255,255,255,0)'); b.addColorStop(1, 'rgba(160,210,255,0.28)');
+  ctx.fillStyle = b; ctx.beginPath(); path({ type: 'Sphere' }); ctx.fill();
+}
+
+function perfil(world) {
+  const bg = ctx.createRadialGradient(W / 2, H * 0.4, 50, W / 2, H / 2, W * 0.75);
+  bg.addColorStop(0, '#143259'); bg.addColorStop(1, NAVY);
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  const cx = W / 2, cy = H / 2, r = W * 0.36;
+  globo(world, cx, cy, r, [70, 12]);
+  anillo(cx, cy, r * 1.13);
+}
+
+function banner(world) {
+  // Mapa Mercator oscuro de fondo, con los países hispanohablantes en oro.
+  const proj = d3.geoMercator().center([-20, 22]).scale(W / 5.2).translate([W / 2, H / 2]);
+  const path = d3.geoPath(proj, ctx);
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#0b2038'); bg.addColorStop(1, '#081628');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = 1.5; ctx.beginPath(); path(d3.geoGraticule().step([10, 10])()); ctx.stroke();
+  for (const f of world.features) {
+    const h = HISP.has(f.id);
+    ctx.beginPath(); path(f);
+    ctx.fillStyle = h ? 'rgba(255,200,61,0.95)' : '#1e3a5c'; ctx.fill();
+    ctx.strokeStyle = h ? ORO_OSC : '#2f5480'; ctx.lineWidth = h ? 2 : 1.2; ctx.stroke();
+  }
+  // Banda central oscura para leer el texto (zona segura 1546x423 en el centro)
+  const sy = (H - 423) / 2, sx = (W - 1546) / 2;
+  const banda = ctx.createLinearGradient(0, sy - 120, 0, sy + 423 + 120);
+  banda.addColorStop(0, 'rgba(8,22,40,0)'); banda.addColorStop(0.22, 'rgba(8,22,40,0.86)');
+  banda.addColorStop(0.78, 'rgba(8,22,40,0.86)'); banda.addColorStop(1, 'rgba(8,22,40,0)');
+  ctx.fillStyle = banda; ctx.fillRect(0, sy - 120, W, 423 + 240);
+  // Logo (globo) a la izquierda de la zona segura
+  const r = 150, lx = sx + 40 + r, ly = H / 2;
+  globo(world, lx, ly, r, [70, 12]);
+  anillo(lx, ly, r * 1.13);
+  // Textos
+  const tx = lx + r * 1.13 + 70;
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#ffffff'; ctx.font = '900 150px Montserrat';
+  ctx.fillText('MAPA', tx, ly - 18);
+  const wMapa = ctx.measureText('MAPA ').width;
+  ctx.fillStyle = ORO; ctx.fillText('JUSTO', tx + wMapa, ly - 18);
+  ctx.fillStyle = '#ffffff'; ctx.font = '800 58px Montserrat';
+  ctx.fillText('Tu país, a su tamaño real.', tx + 4, ly + 62);
+  ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.font = '500 38px Inter';
+  ctx.fillText('Mapas sin mentiras · Nuevo video cada semana', tx + 6, ly + 122);
+}
+
+(async () => {
+  await document.fonts.load('900 150px Montserrat'); await document.fonts.load('800 58px Montserrat'); await document.fonts.load('500 38px Inter');
+  const topo = await (await fetch('countries-50m.json')).json();
+  const world = topojson.feature(topo, topo.objects.countries);
+  if (tipo === 'perfil') perfil(world); else banner(world);
+  window.LISTO = true;
+})();
+</script></body></html>

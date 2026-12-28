@@ -1,0 +1,83 @@
+TÍTULO (principal)
+Si tu PAÍS es más PEQUEÑO que lo que PERDIÓ MÉXICO, DESAPARECE 🇲🇽💥
+
+TÍTULOS ALTERNATIVOS (para test A/B)
+• TEXAS era de MÉXICO… y es más GRANDE que ESPAÑA
+• Lo que PERDIÓ MÉXICO contra TODOS los países del mundo
+• El MÉXICO de 1822 contra el MUNDO: solo sobreviven 6 países
+
+MINIATURAS
+• miniatura-perdido-A.jpg → «¿SOBREVIVE TU PAÍS?» con el México de 1822 (va con el título principal)
+• miniatura-perdido-B.jpg → Texas > España, «ERA DE MÉXICO» (va con el primer título alternativo)
+
+CUÁNDO SUBIRLO
+A las 15:00, hora de Ciudad de México, el mismo día de la semana que el vídeo anterior (ver la tabla de horas en canal.md).
+
+────────────────────────────────────────
+DESCRIPCIÓN
+────────────────────────────────────────
+10 territorios que México perdió contra 194 países del mundo. La regla es simple: si el territorio es más grande que tu país, tu país desaparece. 💥 Vamos del más chiquito (la isla Clipperton, 1,7 km²) al más grande (todo lo que perdió con Estados Unidos)… y al final llega el jefe final: el México de 1822.
+
+¿Hasta dónde llega tu país? Escríbelo en los comentarios ANTES de que llegue su ronda 👇
+
+CAPÍTULOS
+0:00 Si tu país es más pequeño que lo que perdió México… desaparece
+0:30 La regla y la isla Clipperton
+1:08 La Mesilla: 79 países de golpe
+1:41 Utah y Nevada
+2:20 Arizona y Nuevo México
+2:46 Centroamérica contra California
+3:29 Texas se come a España
+4:02 Todo lo que perdió con Estados Unidos
+4:39 Jefe final: el México de 1822
+5:00 Los 6 países que sobreviven
+
+CÓMO LO HICIMOS
+Cada ronda, un territorio compara su superficie con la de todos los países que siguen vivos y elimina a los que son más pequeños. Territorios y países se dibujan con su forma y su tamaño reales, a la misma escala, en una proyección que conserva las superficies. Algunos se salvan por muy poquito: Mónaco aguanta contra Clipperton por 0,3 km², y California y Centroamérica se diferencian en solo 75 km².
+
+LOS 10 TERRITORIOS
+• Isla Clipperton: 1,7 km² de tierra. En 1931, el rey Víctor Manuel III de Italia, como árbitro, decidió que era de Francia.
+• La Mesilla: 76.845 km². Santa Anna se la vendió a Estados Unidos en 1853 por 10 millones de dólares.
+• Utah, Nevada, Arizona, Nuevo México y California: perdidos en la guerra con Estados Unidos (1846-1848) y la venta de La Mesilla.
+• Centroamérica (Guatemala, El Salvador, Honduras, Nicaragua y Costa Rica): parte del Imperio Mexicano entre 1822 y 1823.
+• Texas: independiente en 1836 y anexada por Estados Unidos en 1845.
+• Todo lo perdido con Estados Unidos: 2.378.539 km², la cifra más citada (algunas fuentes dan algo más de 2,4 millones).
+• El México de 1822: el México de hoy, más lo perdido con Estados Unidos, más Centroamérica: unos 4,77 millones de km².
+
+FUENTES
+• Contornos: Natural Earth (dominio público). Las fronteras históricas son aproximadas: se dibujan con los estados actuales de EE. UU. y los cursos de los ríos Gila y Arkansas.
+• Superficies: Oficina del Censo de EE. UU. (superficie total de cada estado); INEGI para México; datos oficiales de cada país (CIA World Factbook y oficinas nacionales de estadística) para el resto. Cada fuente da cifras algo distintas para los territorios históricos.
+• Países: los 193 miembros de la ONU (sin México), más el Vaticano y Palestina.
+• Voces sintéticas: narrador y personajes con Qwen3-TTS (voces diseñadas con palabras, sin clonar a nadie; Apache 2.0).
+
+Comenta qué territorio se comió a tu país. 🗺️
+
+#mapas #geografía #méxico #historia #curiosidades
+
+────────────────────────────────────────
+ETIQUETAS
+────────────────────────────────────────
+lo que perdió méxico, territorio que perdió méxico, méxico vs el mundo, texas era de méxico, texas vs españa, méxico en 1822, imperio mexicano, la mesilla, isla clipperton, tratado de guadalupe hidalgo, tamaño real de los países, comparación de países, mapas, geografía, historia de méxico, curiosidades de méxico, mapa animado, countryballs
+
+────────────────────────────────────────
+COMENTARIO FIJADO (sin spoiler)
+────────────────────────────────────────
+📌 ¿Hasta dónde llegó tu país? 🇲🇽💥 Escribe tu país y el territorio que lo borró… o presume si llegó al jefe final 😎👇
+
+SEGUNDO COMENTARIO (votación del próximo vídeo)
+Publícalo desde el canal y respóndete a ti mismo con una opción por respuesta, para que la gente vote con "me gusta":
+🗳️ ¿Qué imperio lanzamos contra el mundo la próxima vez? Dale like a tu favorito 👇
+  ↳ 🇪🇸 Lo que perdió España (su imperio)
+  ↳ 🇷🇺 Lo que perdió Rusia (la URSS)
+  ↳ 🇹🇷 Lo que perdió el Imperio Otomano
+  ↳ 🇨🇴 Lo que perdió la Gran Colombia
+  ↳ 🇧🇴 Lo que perdió Bolivia
+
+RESPUESTAS RÁPIDAS (la primera hora, responde a todos)
+• Si dicen su país: "¡Saludos a [país] [bandera]! ¿Te lo esperabas? 👀"
+• Si su país sobrevivió: "¡Superviviente! 😎 Solo quedaron 6 en todo el planeta."
+• Si se quejan de que su país cayó: "Jaja, el que manda es el tamaño 😂 ¿Qué territorio te dolió más?"
+• Si discuten las cifras: "Las fronteras de entonces no están tan claras y cada fuente da un número algo distinto 🤓 Usamos las cifras más citadas."
+• Si comentan un acento: "¿Le atinamos al acento? 😂 ¿De qué país quieres oír la próxima voz?"
+• Si señalan un error: "¡Gracias por avisar! Lo revisamos para el próximo 🙏"
+• Si piden un imperio o un país: "¡Apuntado! 📝 Si tiene muchos likes, va en el próximo vídeo."

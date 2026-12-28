@@ -1,0 +1,90 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="comun.css">
+<script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="topojson-client.min.js"></script>
+</head><body><canvas id="c"></canvas>
+<script>
+// Miniaturas del vídeo. ?v=a (México sobre Europa) | ?v=b (Argentina de África a Escandinavia)
+const W = innerWidth, H = innerHeight;
+const cv = document.getElementById('c'); cv.width = W; cv.height = H;
+const ctx = cv.getContext('2d');
+const ORO = '#ffc83d', NAVY = '#0a1a2f';
+const v = new URLSearchParams(location.search).get('v') || 'a';
+const polys = (g) => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates);
+function mueve(g, from, to) {
+  const a = d3.geoRotation([-from[0], -from[1]]), b = d3.geoRotation([-to[0], -to[1]]);
+  return { type: 'MultiPolygon', coordinates: polys(g).map((p) => p.map((r) => r.map((q) => b.invert(a(q))))) };
+}
+const cargaImg = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = src; });
+
+function mapa(feats, proj, resaltar = new Set()) {
+  const path = d3.geoPath(proj, ctx);
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#12355a'); g.addColorStop(1, '#0a1d33');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.lineJoin = 'round';
+  for (const f of feats) {
+    ctx.beginPath(); path(f);
+    ctx.fillStyle = resaltar.has(f.properties.name) ? '#4a6f99' : '#2f5079'; ctx.fill();
+    ctx.strokeStyle = '#5f86b3'; ctx.lineWidth = 1.6; ctx.stroke();
+  }
+}
+function pais(geom, img, proj) {
+  const path = d3.geoPath(proj, ctx);
+  const [[x0, y0], [x1, y1]] = path.bounds(geom);
+  ctx.save(); ctx.beginPath(); path(geom);
+  ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 10; ctx.fillStyle = '#000'; ctx.fill();
+  ctx.shadowColor = 'rgba(255,200,61,1)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 0; ctx.strokeStyle = ORO; ctx.lineWidth = 10; ctx.stroke();
+  ctx.shadowBlur = 0; ctx.save(); ctx.clip();
+  const fw = x1 - x0, fh = y1 - y0, s = Math.max(fw / 4, fh / 3);
+  ctx.drawImage(img, x0 + (fw - 4 * s) / 2, y0 + (fh - 3 * s) / 2, 4 * s, 3 * s);
+  ctx.restore();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.stroke();
+  ctx.restore();
+}
+function texto(t, x, y, size, color, o = {}) {
+  ctx.save(); ctx.font = `400 ${size}px Anton`; ctx.textAlign = o.align || 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.lineJoin = 'round'; ctx.lineWidth = size * 0.16; ctx.strokeStyle = '#05101e';
+  ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 6;
+  ctx.strokeText(t, x, y); ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  ctx.fillStyle = color; ctx.fillText(t, x, y); ctx.restore();
+}
+function flecha(x0, y0, x1, y1, color = '#ff3d3d') {
+  const ang = Math.atan2(y1 - y0, x1 - x0), L = Math.hypot(x1 - x0, y1 - y0);
+  ctx.save(); ctx.translate(x0, y0); ctx.rotate(ang);
+  ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(L - 50, -14); ctx.lineTo(L - 50, -40); ctx.lineTo(L, 0); ctx.lineTo(L - 50, 40); ctx.lineTo(L - 50, 14); ctx.lineTo(0, 14); ctx.closePath();
+  ctx.lineWidth = 12; ctx.strokeStyle = '#05101e'; ctx.lineJoin = 'round'; ctx.stroke();
+  ctx.fillStyle = color; ctx.fill(); ctx.restore();
+}
+
+(async () => {
+  await Promise.all(['400 100px Anton', '900 40px Montserrat', '800 40px Montserrat'].map((f) => document.fonts.load(f)));
+  const topo = await (await fetch('countries-50m.json')).json();
+  const feats = topojson.feature(topo, topo.objects.countries).features;
+  const by = (n) => feats.find((f) => f.properties.name === n);
+  if (v === 'a') {
+    const mx = by('Mexico').geometry;
+    const geo = mueve(mx, d3.geoCentroid(mx), [8, 48]);
+    const proj = d3.geoMercator().fitExtent([[330, 150], [1250, 700]], geo);
+    mapa(feats, proj);
+    pais(geo, await cargaImg('flags/mx.svg'), proj);
+    texto('EL MAPA', 40, 150, 140, '#ffffff');
+    texto('TE MINTIÓ', 40, 290, 140, ORO);
+    // etiqueta de escala
+    ctx.save(); ctx.font = '900 34px Montserrat'; const tw = ctx.measureText('A TAMAÑO REAL').width;
+    ctx.fillStyle = '#ff3d3d'; ctx.beginPath(); ctx.roundRect(44, 640 - 44, tw + 40, 62, 12); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText('A TAMAÑO REAL', 64, 640 - 12); ctx.restore();
+    texto('EUROPA', 1120, 118, 54, '#ffffff', { align: 'center' });
+  } else {
+    const ar = by('Argentina').geometry;
+    const geo = mueve(ar, d3.geoCentroid(ar), [12, 52]);
+    const proj = d3.geoMercator().fitExtent([[700, 20], [1240, 700]], geo);
+    mapa(feats, proj);
+    pais(geo, await cargaImg('flags/ar.svg'), proj);
+    texto('¿TAN', 50, 200, 190, '#ffffff');
+    texto('GRANDE?', 50, 400, 190, ORO);
+    flecha(655, 300, 850, 370);
+    ctx.save(); ctx.font = '900 40px Montserrat'; ctx.fillStyle = '#fff'; ctx.shadowColor = '#000'; ctx.shadowBlur = 12;
+    ctx.fillText('Argentina en Europa', 58, 480); ctx.restore();
+  }
+  window.LISTO = true;
+})();
+</script></body></html>
