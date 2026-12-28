@@ -7,7 +7,7 @@ import { NOINK } from '../skill/ink';
 import { ctex } from '../skill/paint';
 import { INK } from '../skill/toon';
 import { bandada, type Ave } from '../bandada';
-import { E, G as GOLPE, di, entre, fin } from '../../videos/palomas/tiempos';
+import { CARTONES20, CRONO20, E, G as GOLPE, di, entre, fin } from '../../videos/palomas/tiempos';
 import { lamina, ponerEscultura, type OpcEscultura } from '../esculturas';
 import type { Mundo } from './base';
 import { caja, col, glow, halo, hh, lam, mesh } from './kit';
@@ -181,7 +181,8 @@ export function azotea20(M: Mundo, v: number) {
   caja(R, 0.98, 2.02, 0.06, lam('puertaA20', () => ({ color: '#2a8a9c' })), 5.2, 0, -1.68); const po = mesh(new THREE.SphereGeometry(0.045, 16, 12), col('#ffd23c'), false); po.position.set(4.86, 1.02, -1.62); R.add(po);
   shanghai(R);
   ponerEscultura(R, 'palomarz', PALOMAR20[0], 0, PALOMAR20[2], 1, 0.10, RICO);
-  ponerEscultura(R, 'tanquez', 3.5, 0, -3.3, 0.9, 0.3, { luz: 0.55, brillo: '#ffd8b0', pulido: 14 });
+  // con la pancarta, el depósito se aparta para no comérsela
+  ponerEscultura(R, 'tanquez', v === 0 || v === 2 ? 4.9 : 3.5, 0, -3.3, 0.9, 0.3, { luz: 0.55, brillo: '#ffd8b0', pulido: 14 });
   // farolillos rojos y bombillas de lado a lado
   const PZ = lam('poste20', () => ({ color: '#6a3a58' }));
   for (const [x, z] of [[-6.6, -3.9], [6.6, -3.9], [-6.6, 3.6], [6.6, 3.6]] as const) cil(R, 0.05, 0.06, 3.9, PZ, x, 1.95, z, 14);
@@ -196,29 +197,142 @@ export function azotea20(M: Mundo, v: number) {
     for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 0.10 + 0.10 * hh(i, 5), h = mesh(new THREE.SphereGeometry(0.13 * k, 12, 9), lam(`mata20${i % 3}`, () => ({ color: ['#2f9a48', '#48b83c', '#1f7a44'][i % 3] }))); h.position.set(x + r * k * Math.cos(a), (0.42 + 0.20 * hh(i, 6)) * k, z + r * k * Math.sin(a)); R.add(h); }
   }
   if (v === 0) {
-    ponerEscultura(R, 'pancz', 1.1, 0, -2.75, 1, -0.05, RICO);
+    ponerEscultura(R, 'pancz', 1.5, 0, -2.75, 1, -0.05, RICO);
     for (const [x, z] of [[2.9, -1.0], [3.7, -0.6]] as const) cesta(R, x, z);
   }
   if (v === 1) {
     // el premio: montaña de billetes con la copa encima, que cae de golpe con la palabra
     const G = new THREE.Group(); G.position.set(...PREMIO20); R.add(G);
     ponerEscultura(G, 'montonz', 0, 0, 0, 1.25, 0.3, { luz: 0.62, propia: 0.10, brillo: '#e8ffd0', pulido: 18 });
-    const C = ponerEscultura(G, 'copaz', 0, 1.36, 0, 1.0, 0, { luz: 0.7, propia: 0.16, brillo: '#fff4c0', pulido: 70 });
+    const C = ponerEscultura(G, 'copaz', 0, 1.275, 0, 1.0, 0, { luz: 0.7, propia: 0.16, brillo: '#fff4c0', pulido: 70 });
     const h = halo(R, PREMIO20[0], 1.9, PREMIO20[2] - 0.3, '#ffe070', 5, 0);
-    M.anim.push((t) => { const f = t * 30 - GOLPE.premio, q = f < 0 ? 0 : 1 - Math.exp(-f * 0.42) * Math.cos(f * 0.62); G.visible = f >= -0.5; G.scale.setScalar(Math.max(0.001, q)); C.position.y = 1.36 + (f < 0 ? 0 : 0.5 * Math.exp(-f * 0.16) * Math.abs(Math.cos(f * 0.30))); C.rotation.y = 0.35 * Math.sin(t * 1.3); (h.material as THREE.SpriteMaterial).opacity = f < 0 ? 0 : 0.42 + 0.5 * Math.exp(-f * 0.2); });
+    M.anim.push((t) => { const f = t * 30 - GOLPE.premio, q = f < 0 ? 0 : 1 - Math.exp(-f * 0.42) * Math.cos(f * 0.62); G.visible = f >= -0.5; G.scale.setScalar(Math.max(0.001, q)); C.position.y = 1.275 + (f < 0 ? 0 : 0.5 * Math.exp(-f * 0.16) * Math.abs(Math.cos(f * 0.30))); C.rotation.y = 0.35 * Math.sin(t * 1.3); (h.material as THREE.SpriteMaterial).opacity = f < 0 ? 0 : 0.42 + 0.5 * Math.exp(-f * 0.2); });
     M.focos.push({ p: [0, 2.2, 0.6], r: 4.2, color: '#ffe080', k: 0.5 });
   }
   if (v === 2) {
     const [x, y, z] = MESITA20;
-    caja(R, 2.7, 0.07, 0.82, lam('tabla20', () => ({ color: '#c8864a' })), x, y - 0.07, z);
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) caja(R, 0.08, y - 0.07, 0.08, lam('pata20', () => ({ color: '#8a4a2a' })), x + sx * 1.22, 0, z + sz * 0.30);
-    caja(R, 2.74, 0.24, 0.02, lam('faldon20', () => ({ color: '#e2342e' })), x, y - 0.27, z + 0.41);
+    caja(R, 2.3, 0.07, 0.82, lam('tabla20', () => ({ color: '#c8864a' })), x, y - 0.07, z);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) caja(R, 0.08, y - 0.07, 0.08, lam('pata20', () => ({ color: '#8a4a2a' })), x + sx * 1.04, 0, z + sz * 0.30);
+    caja(R, 2.34, 0.24, 0.02, lam('faldon20', () => ({ color: '#e2342e' })), x, y - 0.27, z + 0.41);
     ponerEscultura(R, 'pancz', 1.1, 0, -2.95, 1, -0.05, RICO);
+    CARTONES20.forEach((cx, i) => cartonLeche(M, cx, y, z + 0.06, i));
   }
   if (v === 3) for (const [x, z] of [[-3.7, 0.4], [3.9, -0.3]] as const) cesta(R, x, z);
+  if (v === 3) { bombilla(M, 0.10, 2.10, 0.72, GOLPE.idea, E.s08 + 6); pizarra(M, 0.42, 1.92, -0.95); }
+  if (v === 4) {
+    // el cronómetro gigante: las agujas corren cada vez más y se vuelve loco justo cuando echa humo
+    const G = new THREE.Group(); G.position.set(CRONO20[0], 0, CRONO20[2]); R.add(G); ponerEscultura(G, 'cronoz', 0, 0, 0, 1, 0, RICO);
+    const eje = new THREE.Group(); eje.position.set(0, 1.02, 0.155); G.add(eje);
+    const AG = lam('aguja20', () => ({ color: '#e2342e' })), ag = mesh(new THREE.BoxGeometry(0.030, 0.40, 0.014), AG, false), cola = mesh(new THREE.BoxGeometry(0.044, 0.11, 0.014), AG, false), eje2 = mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.034, 28), lam('eje20', () => ({ color: '#2a1f3c' })), false);
+    ag.position.y = 0.17; cola.position.y = -0.055; eje2.rotation.x = PI / 2; eje.add(ag, cola, eje2);
+    const luz = halo(R, CRONO20[0], 1.02, CRONO20[2] + 0.35, '#ff7a3c', 1.9, 0);
+    M.anim.push((t) => { const f = t * 30 - GOLPE.humo, g = f < 0 ? f * 0.10 : f * 0.62; eje.rotation.z = -g; const k = f < 0 ? 0 : 0.35 + 0.65 * Math.exp(-f * 0.07); G.rotation.z = k * 0.045 * Math.sin(f * 1.9); G.position.y = k * 0.030 * Math.abs(Math.sin(f * 1.25)); (luz.material as THREE.SpriteMaterial).opacity = f < 0 ? 0 : 0.30 + 0.14 * Math.sin(f * 0.8); });
+  }
   polvillo(M, 34, [0, 2, 0], [6, 2, 4], '#ffd8a0', 0.35);
   M.base = { mundo: 0.92, figuras: 0.98 };
   M.focos = [...M.focos, { p: [PALOMAR20[0], 2.2, PALOMAR20[2] + 1.9], r: 4.6, color: '#ffc080', k: 0.42 }, { p: [1.0, 3.0, -2.2], r: 5.2, color: '#ff9a70', k: 0.40 }, { p: [0.5, 1.8, 2.4], r: 5, color: '#ffc8b0', k: 0.30 }];
+}
+/** pizarra de las cuentas en su caballete: PALOMA + RELOJ = ¡TREN?!, un dibujo con cada golpe de la voz. Sin cifras: solo lo que se puede probar */
+const CUENTA20 = (n: number) => ctex(`cuenta20${n}`, 1280, 640, (g) => {
+  const c = g.createLinearGradient(0, 0, 1280, 640); c.addColorStop(0, '#2f6a52'); c.addColorStop(1, '#1f4a3c'); g.fillStyle = c; g.fillRect(0, 0, 1280, 640);
+  for (let i = 0; i < 42; i++) { g.strokeStyle = `rgba(255,255,255,${0.02 + 0.03 * hh(i, 1)})`; g.lineWidth = 10 + 26 * hh(i, 2); g.beginPath(); const x = 1280 * hh(i, 3), y = 640 * hh(i, 4); g.moveTo(x, y); g.lineTo(x + 180 * (hh(i, 5) - 0.3), y + 60 * (hh(i, 6) - 0.5)); g.stroke(); }
+  g.lineCap = 'round'; g.lineJoin = 'round'; const T = (col1: string, w: number, P: [number, number][], cierra = false, rel = '') => { g.beginPath(); P.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); if (cierra) g.closePath(); if (rel) { g.fillStyle = rel; g.fill(); } g.strokeStyle = col1; g.lineWidth = w; g.stroke(); };
+  const curva = (P: [number, number][]) => { const o: [number, number][] = []; for (let i = 0; i < P.length; i++) { const a = P[(i - 1 + P.length) % P.length], b = P[i], c2 = P[(i + 1) % P.length], d = P[(i + 2) % P.length]; for (let k = 0; k < 8; k++) { const u = k / 8, u2 = u * u, u3 = u2 * u; o.push([0, 1].map((j) => 0.5 * (2 * b[j] + (c2[j] - a[j]) * u + (2 * a[j] - 5 * b[j] + 4 * c2[j] - d[j]) * u2 + (3 * b[j] - a[j] - 3 * c2[j] + d[j]) * u3)) as [number, number]); } } return o; };
+  const tx = (s: string, x: number, y: number, h: number, col1: string) => { g.font = `900 ${h}px Outfit, Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col1; g.fillText(s, x, y); };
+  if (n >= 1) { // la paloma
+    T('#ffffff', 13, curva([[70, 360], [150, 330], [220, 250], [268, 190], [318, 178], [348, 214], [336, 268], [300, 330], [240, 396], [150, 410]]), true, 'rgba(255,255,255,0.16)');
+    T('#ffffff', 11, [[346, 206], [392, 222], [344, 238]], true, '#ffd23c'); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(308, 214, 13, 0, 7); g.fill();
+    T('#8fe0ff', 12, curva([[140, 350], [190, 312], [262, 316], [230, 366], [170, 384]]), true); for (const x of [196, 234]) T('#ffb0a0', 11, [[x, 400], [x - 6, 462], [x + 24, 462]]);
+  }
+  if (n >= 2) { // más reloj
+    tx('+', 446, 318, 170, '#ffe27a'); g.strokeStyle = '#ffffff'; g.lineWidth = 15; g.beginPath(); g.arc(610, 330, 112, 0, 7); g.stroke(); T('#ffffff', 14, [[610, 216], [610, 178]]); T('#ffffff', 16, [[576, 170], [644, 170]]);
+    T('#ff8a7a', 14, [[610, 330], [610, 254]]); T('#ff8a7a', 14, [[610, 330], [668, 362]]); for (let k = 0; k < 12; k++) { const a = (k / 12) * 2 * PI; T('#ffffff', 7, [[610 + 92 * Math.cos(a), 330 + 92 * Math.sin(a)], [610 + 102 * Math.cos(a), 330 + 102 * Math.sin(a)]]); }
+  }
+  if (n >= 3) { // igual a… un tren
+    tx('=', 772, 318, 170, '#ffe27a'); T('#ffffff', 14, curva([[1226, 398], [1224, 300], [1130, 236], [1010, 224], [872, 224], [866, 300], [866, 398], [1050, 404]]), true, 'rgba(255,255,255,0.18)');
+    T('#ff8a7a', 16, [[876, 352], [1216, 352]]); for (const x of [908, 976, 1044]) T('#8fe0ff', 11, [[x, 262], [x + 44, 262], [x + 44, 304], [x, 304]], true); T('#8fe0ff', 11, [[1118, 258], [1176, 300], [1118, 304]], true);
+    T('#ffffff', 10, [[850, 430], [1244, 430]]); for (const y of [262, 312, 362]) T('#ffffff', 8, [[826 - (y % 3) * 10, y], [850, y]]);
+    tx('?!', 1050, 124, 160, '#ffd23c'); g.strokeStyle = '#ff5a4a'; g.lineWidth = 13; g.beginPath(); g.ellipse(1046, 330, 226, 154, -0.05, 0.3, 6.9); g.stroke();
+  }
+});
+function pizarra(M: Mundo, x: number, y: number, z: number) {
+  const G = new THREE.Group(); G.position.set(x, 0, z); M.root.add(G);
+  const MA = lam('caballete20', () => ({ color: '#b8743a' })), W = 2.30, H = 1.15, mat = lam('pizarra20', () => ({ map: CUENTA20(0) }));
+  const T = new THREE.Group(); T.position.y = y; G.add(T);
+  caja(T, W + 0.16, H + 0.16, 0.06, MA, 0, -0.08, -0.04); const p = mesh(new THREE.PlaneGeometry(W, H), mat, false); p.position.set(0, H / 2, 0.026); T.add(p);
+  caja(T, W * 0.8, 0.05, 0.12, MA, 0, -0.10, 0.05); caja(T, 0.16, 0.035, 0.035, lam('tiza20', () => ({ color: '#ffffff' })), -0.4, -0.05, 0.07); caja(T, 0.20, 0.06, 0.07, lam('borrador20', () => ({ color: '#e2342e' })), 0.5, -0.05, 0.07);
+  for (const s of [-1, 1]) barra(G, [s * 0.86, 0, 0.16], [s * 0.70, y + 0.10, -0.02], 0.035, MA); barra(G, [0, 0, -0.70], [0, y + H, -0.08], 0.032, MA);
+  M.anim.push((t) => {
+    const f = t * 30; G.visible = f >= E.s14 - 0.5 && f < E.s14b - 0.5; if (!G.visible) return;
+    let n = 0; for (const g of GOLPE.cuentas) if (f >= g) n++;
+    const m = CUENTA20(n); if (mat.map !== m) mat.map = m;
+    const k = n ? f - GOLPE.cuentas[n - 1] : 99; T.rotation.z = 0.030 * Math.exp(-k * 0.22) * Math.sin(k * 1.1); T.scale.setScalar(1 + 0.05 * Math.exp(-k * 0.30) * Math.cos(k * 0.7));
+  });
+}
+/** cuatro puntos → un cuadrilátero con su normal */
+const cuad = (a: P3, b: P3, c: P3, d: P3) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...b, ...c, ...a, ...c, ...d], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1], 2)); g.computeVertexNormals(); return g; };
+/** cara del cartón: manchas de vaca, franja azul con MILK y una rendija por la que miran dos ojos */
+const CARA20 = (tipo: 'ojos' | 'parpadeo' | 'lado') => ctex(`carton20${tipo}`, 400, 600, (g) => {
+  g.fillStyle = tipo === 'lado' ? '#d4e2f4' : '#ffffff'; g.fillRect(0, 0, 400, 600);
+  g.fillStyle = '#2c2440'; for (const [x, y, a, b, r] of [[70, 520, 92, 58, 0.4], [340, 560, 80, 52, -0.3], [330, 300, 62, 44, 0.5], [10, 330, 50, 70, 0]]) { g.beginPath(); g.ellipse(x, y, a, b, r, 0, 2 * PI); g.fill(); }
+  g.fillStyle = tipo === 'lado' ? '#2f6ad0' : '#3f8cf0'; g.fillRect(0, 0, 400, 236); g.fillStyle = '#ffd23c'; g.fillRect(0, 236, 400, 24);
+  if (tipo === 'lado') return;
+  g.font = '900 150px Outfit, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 26; g.strokeStyle = INK; g.strokeText('MILK', 200, 126); g.fillStyle = '#ffffff'; g.fillText('MILK', 200, 126);
+  g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(66, 334, 268, 124, 40); g.fill(); g.fillStyle = '#1c1430'; g.beginPath(); g.roundRect(80, 346, 240, 100, 32); g.fill();
+  for (const x of [146, 254]) {
+    if (tipo === 'ojos') { g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(x, 396, 40, 42, 0, 0, 2 * PI); g.fill(); g.fillStyle = INK; g.beginPath(); g.arc(x + 9, 400, 19, 0, 2 * PI); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x + 15, 392, 7, 0, 2 * PI); g.fill(); }
+    else { g.strokeStyle = '#ffffff'; g.lineWidth = 12; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - 32, 396); g.quadraticCurveTo(x, 414, x + 32, 396); g.stroke(); }
+  }
+});
+/** un cartón de leche en la mesa: cerrado tiembla y mira; con su palabra se abre y saca su puesto en una escarapela */
+function cartonLeche(M: Mundo, x: number, y: number, z: number, i: number) {
+  const W = 0.23, H = 0.345, D = 0.20, P = 0.095, G = new THREE.Group(), fA = GOLPE.corcho[i]; G.position.set(x, y, z); G.rotation.y = [0.10, 0.04, -0.04, -0.10][i]; M.root.add(G);
+  const ojos = CARA20('ojos'), par = CARA20('parpadeo'), cara = lam(`caraC20${i}`, () => ({ map: ojos })), lado = lam('ladoC20', () => ({ map: CARA20('lado') })), TAPA = lam('tapaC20', () => ({ color: '#eaf3fc', side: THREE.DoubleSide })), DEN = lam('dentroC20', () => ({ color: '#2a3a62', side: THREE.DoubleSide }));
+  const cuerpo = mesh(new THREE.BoxGeometry(W, H, D), [lado, lado, TAPA, TAPA, cara, lado]); cuerpo.position.y = H / 2; G.add(cuerpo);
+  const [w, d] = [W / 2, D / 2], cer = new THREE.Group(), abi = new THREE.Group(); G.add(cer, abi);
+  // cerrado: tejadillo a dos aguas con su cresta
+  cer.add(mesh(cuad([-w, H, d], [w, H, d], [w, H + P, 0.008], [-w, H + P, 0.008]), TAPA), mesh(cuad([w, H, -d], [-w, H, -d], [-w, H + P, -0.008], [w, H + P, -0.008]), TAPA));
+  for (const s of [-1, 1]) cer.add(mesh(cuad([s * w, H, d], [s * w, H, -d], [s * (w - 0.022), H + P, -0.006], [s * (w - 0.022), H + P, 0.006]), DEN));
+  const cresta = mesh(new THREE.BoxGeometry(W + 0.004, 0.044, 0.018), lam('crestaC20', () => ({ color: '#3f8cf0' }))); cresta.position.y = H + P + 0.018; cer.add(cresta);
+  // abierto: las cuatro solapas hacia fuera
+  abi.add(mesh(cuad([-w, H, d], [w, H, d], [w + 0.012, H + 0.045, d + 0.088], [-w - 0.012, H + 0.045, d + 0.088]), TAPA), mesh(cuad([-w, H, -d], [w, H, -d], [w + 0.012, H + 0.092, -d - 0.040], [-w - 0.012, H + 0.092, -d - 0.040]), TAPA));
+  for (const s of [-1, 1]) abi.add(mesh(cuad([s * w, H, d], [s * w, H, -d], [s * (w + 0.082), H + 0.052, -d + 0.02], [s * (w + 0.082), H + 0.052, d - 0.02]), TAPA));
+  const fondo = mesh(new THREE.PlaneGeometry(W - 0.01, D - 0.01), DEN, false); fondo.rotation.x = -PI / 2; fondo.position.y = H + 0.004; abi.add(fondo);
+  // la escarapela del puesto, en su palito
+  const esc = new THREE.Group(); esc.position.set(0, H - 0.02, 0.0); G.add(esc); const palo = mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.30, 10), lam('palito20', () => ({ color: '#f4e2c0' })), false); palo.position.y = 0.15; esc.add(palo);
+  const T = ctex(`puesto20${i}`, 320, 320, (g) => {
+    const c = [['#ffc81e', '#fff0a0'], ['#b8c4d8', '#f2f6ff'], ['#d8823c', '#ffc890'], ['#ff5aa0', '#ffc0dc']][i]; g.translate(160, 160);
+    for (const [r, k] of [[156, INK], [146, c[0]]] as const) { g.fillStyle = k; g.beginPath(); for (let a = 0; a <= 72; a++) { const an = (a / 72) * 2 * PI, q = r * (0.93 + 0.07 * Math.cos(an * 12)); g.lineTo(q * Math.cos(an), q * Math.sin(an)); } g.closePath(); g.fill(); }
+    g.fillStyle = INK; g.beginPath(); g.arc(0, 0, 104, 0, 2 * PI); g.fill(); g.fillStyle = c[1]; g.beginPath(); g.arc(0, 0, 95, 0, 2 * PI); g.fill();
+    g.font = '900 158px Outfit, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = INK; g.fillText(String(i + 1), 0, 10);
+  });
+  const flor = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.24), new THREE.MeshBasicMaterial({ map: T, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide })); flor.position.set(0, 0.36, 0.012); flor.layers.set(NOINK); esc.add(flor);
+  M.anim.push((t) => {
+    const f = t * 30, ab = f >= fA, k = f - fA; cer.visible = !ab; abi.visible = ab; esc.visible = ab;
+    // tiembla a tirones mientras espera, más cuanto más cerca está su palabra
+    const tir = Math.max(0, Math.sin(f * 0.115 + i * 1.9)) ** 3, ner = ab ? 0 : 0.35 + 0.65 * Math.exp(-Math.max(0, fA - f) / 16);
+    G.rotation.z = ab ? 0.05 * Math.exp(-k * 0.16) * Math.sin(k * 0.9) : 0.052 * tir * ner * Math.sin(f * 1.35 + i);
+    const ap = ab ? 1 + 0.16 * Math.exp(-k * 0.28) * Math.cos(k * 0.8) : fA - f < 5 ? 1 - 0.13 * (1 - (fA - f) / 5) : 1; G.scale.set(1 / Math.sqrt(ap), ap, 1 / Math.sqrt(ap));
+    const m = Math.floor(f + i * 23) % 47 < 4 || ab ? par : ojos; if (cara.map !== m) cara.map = m;
+    const q = k < 4 ? 0 : 1 - Math.exp(-(k - 4) * 0.36) * Math.cos((k - 4) * 0.62); esc.scale.setScalar(Math.max(0.001, q)); esc.rotation.z = 0.10 * Math.sin(k * 0.24 + i) * Math.exp(-Math.max(0, k) * 0.03);
+  });
+}
+/** la bombilla de la idea: sale de golpe con la palabra, se balancea y echa rayitos */
+function bombilla(M: Mundo, x: number, y: number, z: number, f0: number, f1: number) {
+  const G = new THREE.Group(); G.position.set(x, y, z); M.root.add(G);
+  const V = lam('vidrio20', () => ({ color: '#ffe23a', emissive: '#ffb800', emissiveIntensity: 0.55 })), ME = lam('casquillo20', () => ({ color: '#b8c0d0' }));
+  const pera = mesh(new THREE.LatheGeometry([[0, 0.262], [0.05, 0.255], [0.088, 0.228], [0.106, 0.185], [0.104, 0.142], [0.084, 0.098], [0.054, 0.064], [0.046, 0.040]].map(([r, h]) => new THREE.Vector2(r, h)).reverse(), 36), V, false); G.add(pera);
+  for (let i = 0; i < 3; i++) { const q = mesh(new THREE.TorusGeometry(0.043 - 0.003 * i, 0.011, 10, 24), ME, false); q.rotation.x = PI / 2; q.position.y = 0.030 - 0.020 * i; G.add(q); }
+  const pie = mesh(new THREE.SphereGeometry(0.026, 16, 10), lam('pie20', () => ({ color: '#4a4456' })), false); pie.position.y = -0.030; G.add(pie);
+  const RA = glow('#fff3a0'), rayos = Array.from({ length: 7 }, (_, i) => { const b = mesh(new THREE.CapsuleGeometry(0.012, 0.062, 4, 10), RA, false), a = -0.62 * PI + (i / 6) * 1.24 * PI; b.position.set(0.185 * Math.sin(a), 0.17 + 0.185 * Math.cos(a), 0); b.rotation.z = -a; G.add(b); return b; });
+  const h = halo(M.root, x, y + 0.17, z - 0.06, '#ffe060', 0.95, 0);
+  M.anim.push((t) => {
+    const f = t * 30 - f0, on = f >= 0 && t * 30 < f1, q = 1 - Math.exp(-f * 0.42) * Math.cos(f * 0.66);
+    G.visible = on; h.visible = on; if (!on) return;
+    G.scale.setScalar(Math.max(0.01, q)); G.rotation.z = 0.10 * Math.sin(f * 0.21); G.position.y = y + 0.016 * Math.sin(f * 0.17);
+    rayos.forEach((b, i) => b.scale.setScalar(0.75 + 0.35 * Math.sin(f * 0.55 + i * 1.7)));
+    (h.material as THREE.SpriteMaterial).opacity = 0.55 * Math.min(1, f / 3) + 0.4 * Math.exp(-f * 0.25);
+  });
 }
 /** cesta de mimbre de llevar palomas, con dos asomadas */
 function cesta(R: THREE.Object3D, x: number, z: number) {
@@ -284,8 +398,8 @@ export const CARTEL20 = { x: 1.0, y: 0.62, z: -1.9, k: 0.86 } as const;
 /** nubes esculpidas [cuál, x, y, z, tamaño, giro]; todas se van despacio hacia atrás, como si las siguiéramos nosotros */
 type Nube = readonly ['nubez' | 'nubez2', number, number, number, number, number];
 const NUBES_DIA: Nube[] = [
-  ['nubez2', -2.7, -2.9, -0.4, 1.25, 0.25], ['nubez', 3.4, -3.5, -1.2, 1.45, -0.5], ['nubez2', -4.4, 2.5, -6.5, 1.7, -0.2], ['nubez', 5.2, 4.3, -9, 2.1, 0.4], ['nubez', -5.6, -4.4, -8, 2.4, 0.9],
-  ['nubez2', 4.4, -5.0, -9, 2.6, -0.3], ['nubez', -9, 5.5, -20, 4.4, 0.3], ['nubez2', 9, 0.6, -24, 4.6, 0.1], ['nubez', -14, -7, -28, 5.6, 1.2], ['nubez2', 2, 10.5, -32, 6.0, -0.1], ['nubez', 17, -6.5, -34, 6.4, -0.6],
+  ['nubez2', -2.7, -2.9, -0.4, 1.25, 0.25], ['nubez', 3.4, -3.5, -1.2, 1.45, -0.5], ['nubez', 5.2, 4.3, -9, 2.1, 0.4], ['nubez', -5.6, -4.4, -8, 2.4, 0.9],
+  ['nubez2', 4.4, -5.0, -9, 2.6, -0.3], ['nubez', -9, 5.5, -20, 4.4, 0.3], ['nubez', -14, -7, -28, 5.6, 1.2], ['nubez2', 2, 10.5, -32, 6.0, -0.1], ['nubez', 17, -6.5, -34, 6.4, -0.6],
   ['nubez2', -25, 2, -46, 8.5, 0.2], ['nubez', 27, 10, -50, 9, 0.5], ['nubez2', 5, -9, -48, 9, 0], ['nubez', -9, 16, -60, 10, 0.7],
 ];
 const NUBES_TORMENTA: Nube[] = [
@@ -340,7 +454,8 @@ export function cielo20(M: Mundo, v: number) {
     M.anim.push((t) => { for (let i = 0; i < n; i++) { const z = 2.6 - 13 * hh(i, 13) ** 0.8, d = 5.4 - z, an = 3.5 + 1.5 * d, u = (hh(i, 11) + t * (24 + 10 * hh(i, 12)) / an) % 1, k = 0.35 + 0.16 * d; LL.setMatrixAt(i, q.makeRotationFromEuler(e.set(0, 0, 0.42)).scale(es.set(k, k, 1)).setPosition(an * (0.5 - u), -5 + 10 * hh(i, 14) - 0.45 * an * (u - 0.5), z)); } LL.instanceMatrix.needsUpdate = true; });
     // el relámpago: cae entre las nubes, detrás de la protagonista, y enciende el cielo entero
     const ray = mesh(new THREE.ShapeGeometry(RAYO20()), glow('#fff8c8'), false); ray.position.set(1.05, 3.1, -3.0); ray.scale.set(1.15, 1.0, 1); ray.layers.set(NOINK); R.add(ray);
-    const luzR = [halo(R, 0.75, 1.4, -3.1, '#ffe9a0', 7, 0), halo(R, 0.1, -1.6, -3.1, '#ffd0ff', 4.5, 0), halo(R, -2, 5, -20, '#e8d8ff', 46, 0)];
+    // los dos de cerca, por delante de la panza de las nubes (si no, el resplandor las corta en redondo); el grande, detrás de todas
+    const luzR = [halo(R, 0.62, 1.12, -1.35, '#ffe9a0', 5.6, 0), halo(R, 0.08, -1.25, -1.35, '#ffd0ff', 3.6, 0), halo(R, -4, 11, -62, '#e8d8ff', 120, 0)];
     M.anim.push((t) => {
       const f = t * 30 - GOLPE.rayo, k = f < 0 || f > 10 ? 0 : f < 2 ? 1 : f < 3 ? 0.25 : f < 5 ? 0.9 : 0.9 * (1 - (f - 5) / 5);
       ray.visible = f >= 0 && f < 6 && !(f >= 2 && f < 3); ray.scale.x = f >= 3 ? -1.05 : 1.15;
@@ -393,7 +508,7 @@ export function anden20(M: Mundo, v: number) {
 
 // ================================================================================================ el juzgado
 /** el mazo del juez: gira desde el puño (tomas.ts pone la mano) */
-export const MAZO20: P3 = [0.92, 2.06, -1.35];
+export const MAZO20: P3 = [0.68, 1.74, -1.93];
 /** el retrato que preside la sala: una paloma con peluca y golilla de juez */
 const RETRATO20 = () => ctex('retrato20', 480, 600, (g) => {
   const ci = (x: number, y: number, r: number, c: string, w = 7, ry = r) => { g.beginPath(); g.ellipse(x, y, r, ry, 0, 0, 2 * PI); g.fillStyle = c; g.fill(); if (w) { g.lineWidth = w; g.strokeStyle = INK; g.stroke(); } };
@@ -427,11 +542,9 @@ export function juzgado20(M: Mundo) {
   // cortinas granates con cordón a los lados del estrado
   for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { const c = mesh(new THREE.CylinderGeometry(0.13, 0.17, 4.3, 16), lam('cortinaJ20', () => ({ color: '#c02440' }))); c.position.set(s * (2.55 + 0.24 * i), 2.15, Z + 0.24 + 0.05 * (i % 2)); R.add(c); }
   ponerEscultura(R, 'estradoz', 0, 0, -1.55, 1, 0, { luz: 0.6, propia: 0.06, brillo: '#ffe0b0', pulido: 34 });
-  // el mazo, que golpea con «fraud!»
-  const G = new THREE.Group(); G.position.set(...MAZO20); R.add(G);
-  const I = new THREE.Group(); I.position.x = 0; G.add(I);
-  ponerEscultura(I, 'mazoz', 0, 0, 0, 1.0, 0, { luz: 0.62, brillo: '#ffe8c0', pulido: 50 });
-  M.anim.push((t) => { const f = t * 30 - GOLPE.mazo; const a = f < -14 ? 0 : f < -4 ? 0.95 * suave((f + 14) / 10) : f < 0 ? 0.95 * (1 - ((f + 4) / 4) ** 2) : 0.16 * Math.exp(-f * 0.2) * Math.abs(Math.sin(f * 0.55)); G.position.y = MAZO20[1] - 0.36 + 0.75 * a; I.rotation.z = 0.5 * a; });
+  // el taco de madera donde golpea el mazo que lleva el juez en la mano (la acción 'mazo' de tomas.ts)
+  cil(R, 0.13, 0.15, 0.035, lam('tacoJ20', () => ({ color: '#7a3a1c' })), MAZO20[0], MAZO20[1] + 0.017, MAZO20[2], 26);
+  cil(R, 0.10, 0.115, 0.05, lam('taco2J20', () => ({ color: '#c8803a' })), MAZO20[0], MAZO20[1] + 0.06, MAZO20[2], 26);
   // el retrato del fundador
   const cu = mesh(new THREE.PlaneGeometry(0.75, 0.94), lam('cuadroJ20', () => ({ map: RETRATO20(), emissive: '#ffffff', emissiveMap: RETRATO20(), emissiveIntensity: 0.22 })), false); cu.position.set(0, 3.76, Z + 0.135); cu.layers.set(NOINK); R.add(cu);
   ponerEscultura(R, 'marcor', 0, 3.76, Z + 0.10, 0.63, 0, { luz: 0.6, propia: 0.08, brillo: '#ffe0a0', pulido: 40 });

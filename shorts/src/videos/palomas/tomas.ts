@@ -3,7 +3,7 @@
 import type { ActorToma, ClaveCam, Efecto, Toma, V3 } from '../../motor/tipos';
 import type { AdornosPaloma } from '../../motor/paloma';
 import { PERSONAJES as P } from './personajes';
-import { E, G, TOTAL as T, di, entre, fin } from './tiempos';
+import { CARTONES20, CRONO20, E, G, TOTAL as T, di, entre, fin } from './tiempos';
 
 export const PERSONAJES = P;
 export const TITULO = 'The Pigeon That Won a Race by Bullet Train';
@@ -29,6 +29,9 @@ const PILOTO: AdornosPaloma = { gafas: 'vuelo', bufanda: '#ff3d3d', viento: 1 };
 /** el vapor de los fideos, que el ventilador convierte en nubes delante del cartón */
 const vapor = (a: number, b: number): Efecto[] => Array.from({ length: Math.ceil((b - a) / 5) }, (_, i) => nube(a - 10 + i * 5, [1.30, 0.80 + 0.05 * (i % 3), -0.40 + 0.03 * (i % 2)], [-1.25, 0.10, 0.05], 0.16, i + 3));
 
+/** hasta dónde sale cada paloma de su cartón: por encima de las cabezas, en zigzag */
+const SALE20 = [[-0.20, 1.86], [0.33, 2.16], [0.82, 1.90], [1.32, 2.18]] as const;
+
 export const TOMAS: Toma[] = [
   // ------------------------------------------------------------------ S01, S02 · el gancho: la paloma más rápida del mundo
   toma('S01', E.s01, E.s02, 'tren20', 0, 'This pigeon is doing a hundred and eighty miles an hour!', [
@@ -49,22 +52,24 @@ export const TOMAS: Toma[] = [
   // ------------------------------------------------------------------ S03–S06 · la carrera y sus reglas
   toma('S03', E.s03, E.s04, 'azotea20', 0, 'Say you want to win a pigeon race to Shanghai.', [
     act('dueno', 0.15, 0.55, 'jarras', 'determined', 1, { cambios: [{ f: di('win'), accion: 'celebrar', expr: 'grin' }, { f: di('race') + 6, accion: 'jarras', expr: 'smile' }] }),
-    act('p1', -0.62, 0.75, 'quieto', 'smile', 1, { cambios: [{ f: di('win') + 3, accion: 'celebrar', expr: 'laugh' }, { f: di('race') + 6, accion: 'quieto', expr: 'smile' }] }),
+    // en la tabla de aterrizaje del palomar, a la altura de su mano
+    act('p1', -0.70, -0.70, 'quieto', 'smile', 1, { alzado: 0.945, escala: 1.35, cambios: [{ f: di('win') + 3, accion: 'celebrar', expr: 'laugh' }, { f: di('race') + 6, accion: 'quieto', expr: 'smile' }] }),
     act('rival2', 2.55, -0.55, 'hablar', 'determined', -1, { cambios: [{ f: di('win') + 6, expr: 'angry' }] }),
     act('rival1', -3.4, 0.0, 'saludar', 'smile', 1),
   ], [
-    c(E.s03, [0.55, 2.55, 4.3], [0.95, 3.25, -4.5], 54),
-    c(di('win') - 2, [0.18, 1.15, 3.25], [0.18, 1.62, -0.6], 54, L),
-    c(E.s04 - 1, [0.05, 1.10, 2.85], [0.10, 1.55, -0.6], 54),
+    // primero la pancarta entera con la ciudad detrás; luego baja al dueño
+    c(E.s03, [0.95, 2.45, 5.0], [1.42, 3.05, -4.5], 57),
+    c(di('win') - 2, [0.10, 1.18, 3.40], [0.08, 1.58, -0.6], 54, L),
+    c(E.s04 - 1, [-0.02, 1.12, 3.0], [0.02, 1.52, -0.6], 54),
   ], { beat: 'lugar' }),
   toma('S04', E.s04, E.s05, 'azotea20', 1, 'The prize? About a hundred and fifty thousand dollars!', [
-    act('dueno', -1.20, 0.55, 'pensar', 'think', 1, { cambios: [{ f: G.premio + 1, accion: 'asustarse', expr: 'shock' }, { f: G.premio + 12, accion: 'celebrar', expr: 'love' }] }),
-    act('p1', 1.25, 0.75, 'quieto', 'neutral', -1, { cambios: [{ f: G.premio + 2, accion: 'asustarse', expr: 'shock' }, { f: G.premio + 14, accion: 'celebrar', expr: 'love' }] }),
+    act('dueno', -0.64, 1.10, 'pensar', 'think', 1, { cambios: [{ f: G.premio + 1, accion: 'asustarse', expr: 'shock' }, { f: G.premio + 12, accion: 'celebrar', expr: 'love' }] }),
+    act('p1', 0.74, 1.30, 'quieto', 'neutral', -1, { escala: 1.25, cambios: [{ f: G.premio + 2, accion: 'asustarse', expr: 'shock' }, { f: G.premio + 14, accion: 'celebrar', expr: 'love' }] }),
   ], [
-    c(E.s04, [-0.75, 1.55, 3.1], [-0.70, 1.45, -0.3], 48),
-    c(G.premio, [-0.30, 1.35, 3.5], [-0.22, 1.35, -0.5], 52),
-    c(G.premio + 14, [0.0, 0.95, 4.3], [0.0, 1.50, -0.6], 54, S),
-    c(E.s05 - 1, [0.18, 0.98, 4.0], [0.0, 1.55, -0.6], 53),
+    c(E.s04, [-0.42, 1.52, 3.45], [-0.46, 1.40, -0.3], 48),
+    c(G.premio, [-0.26, 1.36, 3.75], [-0.24, 1.38, -0.5], 50),
+    c(G.premio + 14, [0.04, 1.0, 4.95], [0.0, 1.46, -0.6], 51, S),
+    c(E.s05 - 1, [0.12, 1.02, 4.70], [0.0, 1.48, -0.6], 51),
   ], { golpes: [G.premio + 3], cifra: { texto: '$150,000', f: G.premio + 2 }, beat: 'escalada' }),
   toma('S05', E.s05, E.s05b, 'campo20', 0, 'The rules are simple:', [
     act('arbitro', -3.05, 0.55, 'senalar', 'whistle', 1, { cambios: [{ f: G.silba, expr: 'whistle' }, { f: di('simple') + 6, expr: 'stern' }] }),
@@ -82,27 +87,29 @@ export const TOMAS: Toma[] = [
   ], { entrada: 'continua', beat: 'escalada' }),
   toma('S06', E.s06, E.s07, 'azotea20', 0, 'and the fastest one home wins.', [
     act('p2', 0.6, -0.55, 'correr', 'determined', -1, { ruta: vuelo([E.s06, 1.9, -0.45, 2.7], [G.campana - 6, -0.95, -0.62, 1.42], [G.campana, -1.47, -0.70, 0.93], [E.s07, -1.47, -0.70, 0.93]), cambios: [{ f: G.campana, accion: 'celebrar', expr: 'laugh' }] }),
-    act('rival2', -0.35, -0.35, 'mirar', 'nervous', 1, { cambios: [{ f: G.campana + 1, accion: 'celebrar', expr: 'laugh', mira: -1 }] }),
+    act('rival2', -0.30, -0.25, 'mirar', 'nervous', 1, { cambios: [{ f: G.campana + 1, accion: 'celebrar', expr: 'laugh', mira: -1 }] }),
   ], [
-    c(E.s06, [-0.45, 1.75, 3.0], [-0.55, 1.85, -1.0], 50),
-    c(G.campana, [-1.05, 1.45, 2.3], [-1.15, 1.42, -1.0], 48, L),
-    c(E.s07 - 1, [-1.10, 1.42, 2.1], [-1.15, 1.40, -1.0], 48),
+    // al final caben los dos: la paloma en su puerta y el dueño con los brazos en alto
+    c(E.s06, [-0.45, 1.75, 3.2], [-0.50, 1.85, -1.0], 50),
+    c(G.campana, [-0.76, 1.44, 3.20], [-0.80, 1.44, -1.0], 51, L),
+    c(E.s07 - 1, [-0.78, 1.42, 3.04], [-0.80, 1.42, -1.0], 51),
   ], { golpes: [G.campana + 1], beat: 'escalada' }),
   // ------------------------------------------------------------------ S07, S08 · la trampa: dos casas
   toma('S07', E.s07, E.s08, 'azotea20', 3, 'But what if your pigeons… had two homes?', [
-    act('dueno', 0.55, 0.75, 'pensar', 'think', -1, { globo: 'idea', globoF: G.idea, cambios: [{ f: di('pigeons', 0) + 2, mira: 1 }, { f: G.idea, accion: 'dos', expr: 'evil', mira: 0 }] }),
-    act('p1', 0.55, 0.70, 'quieto', 'think', 1, { alzado: 1.80, escala: 0.80, cambios: [{ f: G.idea + 2, accion: 'celebrar', expr: 'evil' }] }),
+    // la idea es de los dos: la bombilla (3D, en el mundo) sale al lado de la paloma, que está subida en su sombrero
+    act('dueno', 0.55, 0.75, 'pensar', 'think', -1, { cambios: [{ f: di('pigeons', 0) + 2, mira: 1 }, { f: G.idea, accion: 'dos', expr: 'evil', mira: 0 }] }),
+    act('p1', 0.55, 0.70, 'quieto', 'think', 1, { alzado: 1.80, escala: 0.80, cambios: [{ f: di('pigeons', 0) + 6, expr: 'neutral' }, { f: G.idea + 2, accion: 'celebrar', expr: 'evil' }] }),
   ], [
-    c(E.s07, [0.30, 1.75, 3.2], [0.50, 1.62, 0.5], 46),
-    c(E.s08 - 1, [0.55, 1.62, 2.45], [0.55, 1.68, 0.5], 46),
+    c(E.s07, [0.32, 1.76, 3.45], [0.48, 1.70, 0.5], 46),
+    c(E.s08 - 1, [0.46, 1.68, 3.02], [0.47, 1.76, 0.5], 46),
   ], { golpes: [G.idea + 1], beat: 'giro' }),
   toma('S08', E.s08, E.s08b, 'azotea20', 3, 'One in Shanghai…', [
-    act('dueno', -0.30, -0.10, 'presentar', 'grin', -1),
-    act('p1', -1.47, -0.70, 'quieto', 'smile', 1, { alzado: 0.93 }),
-    act('p3', -2.03, -0.70, 'quieto', 'grin', 1, { alzado: 0.93 }),
+    act('dueno', -0.05, -0.10, 'presentar', 'grin', -1),
+    act('p1', -0.89, -0.70, 'quieto', 'smile', 1, { alzado: 0.93 }),
+    act('p3', -1.47, -0.70, 'quieto', 'grin', 1, { alzado: 0.93 }),
   ], [
-    c(E.s08, [-0.95, 1.50, 3.3], [-1.05, 1.55, -1.2], 52),
-    c(E.s08b - 1, [-0.98, 1.48, 3.0], [-1.05, 1.52, -1.2], 52),
+    c(E.s08, [-0.62, 1.50, 3.85], [-0.70, 1.52, -1.2], 53),
+    c(E.s08b - 1, [-0.64, 1.48, 3.60], [-0.70, 1.50, -1.2], 53),
   ], { beat: 'giro' }),
   toma('S08b', E.s08b, E.s09, 'campo20', 0, 'and a secret one, right next to the starting line!', [
     act('arbitro', 1.95, 0.35, 'mirar', 'bored', -1),
@@ -172,21 +179,22 @@ export const TOMAS: Toma[] = [
   ], { beat: 'climax' }),
   // ------------------------------------------------------------------ S12 · los corchos
   toma('S12', E.s12, E.s12b, 'azotea20', 2, 'In Shanghai, you open the cartons.', [
-    act('dueno', 0.55, -0.55, 'ofrecer', 'nervous', 0, { globo: 'sudor', globoF: di('open', 1), cambios: [{ f: di('open', 1), expr: 'evil' }] }),
-    act('arbitro', 2.35, -0.25, 'mirar', 'bored', -1),
+    // los cuatro cartones (3D, en el mundo) tiemblan encima de la mesa y de cada uno asoman dos ojos
+    act('dueno', 0.12, -0.60, 'presentar', 'nervous', 1, { globo: 'sudor', globoF: di('open', 1), cambios: [{ f: di('open', 1), accion: 'frotar', expr: 'evil', mira: 0 }] }),
+    act('arbitro', 1.04, -0.62, 'mirar', 'bored', -1, { cambios: [{ f: di('cartons', 1) - 2, expr: 'confused' }] }),
   ], [
-    c(E.s12, [0.0, 2.0, 4.6], [0.55, 2.0, -1.5], 52),
-    c(di('open', 1) - 2, [0.45, 1.55, 3.3], [0.70, 1.35, -0.4], 50, L),
-    c(E.s12b - 1, [0.50, 1.50, 3.0], [0.70, 1.30, -0.4], 50),
+    c(E.s12, [0.30, 1.80, 3.45], [0.55, 1.62, -1.0], 55),
+    c(di('open', 1) - 2, [0.50, 1.44, 3.20], [0.55, 1.26, -0.2], 54, L),
+    c(E.s12b - 1, [0.55, 1.40, 3.00], [0.56, 1.22, -0.2], 54),
   ], { beat: 'giro' }),
   toma('S12b', E.s12b, E.s13, 'azotea20', 2, 'First! Second! Third! And fourth!', [
-    ...OCHO.map((p, i) => act(p, -0.32 + 0.58 * i, 0.10, 'correr', 'laugh', i % 2 ? -1 : 1, { alzado: 0.80, desde: G.corcho[i], ruta: vuelo([G.corcho[i], -0.32 + 0.58 * i, 0.12, 0.70], [G.corcho[i] + 6, -0.40 + 0.63 * i, 0.20, 2.0 + 0.12 * (i % 2)], [G.corcho[i] + 13, -0.40 + 0.63 * i, 0.22, 1.72 + 0.16 * (i % 2)], [E.s13, -0.40 + 0.63 * i, 0.22, 1.78 + 0.16 * (i % 2)]), ...ad({ medalla: ['#ffc81e', '#d4dcea', '#d8864a', '#7ac8ff'][i] }) })),
-    act('dueno', 0.55, -0.55, 'alzar', 'grin', 0, { cambios: [{ f: G.corcho[1], expr: 'laugh' }, { f: G.corcho[3] + 4, expr: 'evil' }] }),
-    act('arbitro', 2.05, -0.25, 'mirar', 'neutral', -1, { cambios: [{ f: G.corcho[0] + 2, expr: 'wow' }, { f: G.corcho[1] + 2, expr: 'shock' }, { f: G.corcho[2] + 2, accion: 'asustarse', expr: 'shock' }, { f: G.corcho[3] + 2, expr: 'dazed' }] }),
+    ...OCHO.map((p, i) => act(p, CARTONES20[i], 0.16, 'correr', 'laugh', i % 2 ? -1 : 1, { alzado: 0.80, desde: G.corcho[i], ruta: vuelo([G.corcho[i], CARTONES20[i], 0.16, 0.80], [G.corcho[i] + 6, SALE20[i][0], 0.22, SALE20[i][1] + 0.26], [G.corcho[i] + 13, SALE20[i][0], 0.24, SALE20[i][1]], [E.s13, SALE20[i][0], 0.24, SALE20[i][1] + 0.05]) })),
+    act('dueno', 0.12, -0.60, 'alzar', 'grin', 0, { cambios: [{ f: G.corcho[1], expr: 'laugh' }, { f: G.corcho[3] + 4, expr: 'evil' }] }),
+    act('arbitro', 1.04, -0.62, 'mirar', 'neutral', -1, { cambios: [{ f: G.corcho[0] + 2, expr: 'wow' }, { f: G.corcho[1] + 2, expr: 'shock' }, { f: G.corcho[2] + 2, accion: 'asustarse', expr: 'shock' }, { f: G.corcho[3] + 2, expr: 'dazed' }] }),
   ], [
-    c(E.s12b, [0.25, 1.35, 3.3], [0.45, 1.55, -0.2], 52),
-    c(E.s13 - 1, [0.75, 1.20, 3.7], [0.75, 1.62, -0.2], 53),
-  ], { golpes: G.corcho.map((f) => f + 1), efectos: G.corcho.flatMap((f, i) => [nube(f, [-0.32 + 0.58 * i, 1.12, 0.25], [-0.35, 0.7, 0.5], 0.2, i * 3), nube(f, [-0.20 + 0.58 * i, 1.12, 0.25], [0.35, 0.8, 0.5], 0.2, i * 3 + 1)]), beat: 'climax' }),
+    c(E.s12b, [0.52, 1.34, 3.35], [0.55, 1.45, -0.2], 55),
+    c(E.s13 - 1, [0.58, 1.18, 3.95], [0.56, 1.56, -0.2], 55),
+  ], { golpes: G.corcho.map((f) => f + 1), efectos: G.corcho.flatMap((f, i) => [nube(f, [CARTONES20[i], 1.18, 0.25], [-0.35, 0.7, 0.5], 0.18, i * 3), nube(f, [CARTONES20[i] + 0.06, 1.18, 0.25], [0.35, 0.8, 0.5], 0.18, i * 3 + 1), { tipo: 'pluma' as const, f: f + 1, pos: [CARTONES20[i], 1.25, 0.3] as V3, vel: [i % 2 ? 0.7 : -0.7, 1.3, 0.2] as V3, tam: 0.14, sem: 31 + i }]), beat: 'climax' }),
   // ------------------------------------------------------------------ S13, S14 · las cuentas
   toma('S13', E.s13, E.s13b, 'azotea20', 3, 'There was just one problem:', [
     act('arbitro', 0.55, 0.75, 'pensar', 'confused', -1, { cambios: [{ f: di('problem') - 2, accion: 'cruzar', expr: 'stern', mira: 0 }] }),
@@ -195,41 +203,44 @@ export const TOMAS: Toma[] = [
     c(E.s13b - 1, [0.55, 1.52, 2.5], [0.55, 1.56, 0.5], 46),
   ], { beat: 'ruptura' }),
   toma('S13b', E.s13b, E.s14, 'azotea20', 4, 'no pigeon flies that fast.', [
-    act('arbitro', 1.05, 0.35, 'asustarse', 'shock', -1, { globo: 'sudor', globoF: G.humo, cambios: [{ f: G.humo, accion: 'senalar', expr: 'angry' }] }),
-    act('p1', 1.75, 0.65, 'quieto', 'whistle', 1, { ...ad({ medalla: '#ffc81e' }), globo: 'sudor', globoF: di('pigeon', 2) }),
+    act('arbitro', 0.72, 0.42, 'asustarse', 'shock', -1, { globo: 'sudor', globoF: G.humo, cambios: [{ f: G.humo, accion: 'senalar', expr: 'angry' }] }),
+    // subida en el cronómetro, silbando como si no fuera con ella
+    act('p1', CRONO20[0], 0.06, 'quieto', 'whistle', 1, { alzado: 1.71, ...ad({ medalla: '#ffc81e' }), cambios: [{ f: G.humo + 1, expr: 'nervous', mira: 1 }] }),
   ], [
-    c(E.s13b, [0.55, 1.45, 3.9], [0.35, 1.30, 0], 50),
-    c(E.s14 - 1, [0.35, 1.35, 3.3], [0.35, 1.28, 0], 50),
-  ], { golpes: [G.humo + 1], efectos: [0, 5, 10, 15].flatMap((d, i) => [nube(G.humo + d, [-0.42 + 0.1 * i, 1.62, 0.25], [-0.3 + 0.2 * i, 0.9, 0.1], 0.24, 20 + i)]), beat: 'ruptura' }),
+    c(E.s13b, [0.42, 1.45, 4.35], [0.10, 1.32, 0], 53),
+    c(E.s14 - 1, [0.24, 1.36, 3.85], [0.08, 1.30, 0], 53),
+  ], { golpes: [G.humo + 1], efectos: [0, 5, 10, 15].flatMap((d, i) => [nube(G.humo + d, [CRONO20[0] - 0.42 + 0.06 * i, 1.35, 0.25], [-0.5 + 0.1 * i, 0.8, 0.1], 0.24, 20 + i), nube(G.humo + d + 2, [CRONO20[0] + 0.40 - 0.05 * i, 1.38, 0.25], [0.35, 0.9, 0.1], 0.22, 40 + i)]), beat: 'ruptura' }),
   toma('S14', E.s14, E.s14b, 'azotea20', 3, 'The other owners did the math…', [
-    act('rival1', -0.62, 0.55, 'teclear', 'think', 1, { lleva: 'libreta', cambios: [{ f: G.cuentas[2] + 2, accion: 'cruzar', expr: 'angry', mira: 0, lleva: 'nada' }] }),
-    act('rival2', 0.45, 0.35, 'telefono', 'confused', -1, { cambios: [{ f: G.cuentas[2] + 4, accion: 'jarras', expr: 'furious', mira: 0 }] }),
-    act('rival3', 1.45, 0.60, 'pensar', 'think', -1, { cambios: [{ f: G.cuentas[2] + 6, accion: 'cruzar', expr: 'stern', mira: 0 }] }),
+    act('rival1', -0.30, 0.42, 'teclear', 'think', 1, { lleva: 'libreta', cambios: [{ f: G.cuentas[2] + 2, accion: 'cruzar', expr: 'angry', mira: 0, lleva: 'nada' }] }),
+    act('rival2', 0.44, 0.22, 'pensar', 'confused', -1, { cambios: [{ f: G.cuentas[2] + 4, accion: 'jarras', expr: 'furious', mira: 0 }] }),
+    act('rival3', 1.18, 0.42, 'telefono', 'think', -1, { cambios: [{ f: G.cuentas[2] + 6, accion: 'cruzar', expr: 'stern', mira: 0 }] }),
   ], [
-    c(E.s14, [0.10, 1.60, 4.1], [0.42, 1.45, 0], 48),
-    c(E.s14b - 1, [0.42, 1.50, 3.4], [0.42, 1.48, 0], 48),
+    c(E.s14, [0.30, 1.62, 4.55], [0.42, 1.78, -0.5], 55),
+    c(E.s14b - 1, [0.44, 1.50, 4.10], [0.43, 1.70, -0.5], 55),
   ], { golpes: [G.cuentas[2] + 3], beat: 'ruptura' }),
   toma('S14b', E.s14b, E.s15, 'azotea20', 1, 'and you never dared to pick up the money.', [
-    act('dueno', 1.55, 0.85, 'alcanzar', 'love', -1, { hastaX: 1.30, cambios: [{ f: G.mano + 6, expr: 'nervous' }, { f: G.retira, accion: 'puntillas', expr: 'scared', mira: 1 }], globo: 'sudor', globoF: G.mano + 6 }),
-    act('rival1', -2.2, -1.5, 'cruzar', 'angry', 1),
-    act('rival2', -1.45, -1.75, 'cruzar', 'furious', 1),
-    act('rival3', 2.6, -1.7, 'cruzar', 'stern', -1),
+    act('dueno', -0.80, 0.95, 'alcanzar', 'love', 1, { hastaX: -0.62, cambios: [{ f: G.mano + 6, expr: 'nervous' }, { f: G.retira, accion: 'puntillas', expr: 'scared', mira: -1 }], globo: 'sudor', globoF: G.mano + 6 }),
+    // los tres rivales no le quitan ojo desde detrás del montón
+    act('rival2', 0.94, -2.05, 'jarras', 'furious', -1),
+    act('rival1', 1.52, -1.70, 'cruzar', 'angry', -1),
+    act('rival3', 2.10, -2.10, 'cruzar', 'stern', -1),
   ], [
-    c(E.s14b, [0.55, 1.35, 3.6], [0.55, 1.30, -0.2], 50),
-    c(E.s15 - 1, [0.75, 1.45, 4.1], [0.70, 1.35, -0.2], 51),
+    c(E.s14b, [-0.10, 1.36, 4.35], [0.10, 1.32, -0.4], 53),
+    c(E.s15 - 1, [-0.20, 1.44, 4.80], [0.16, 1.36, -0.4], 54),
   ], { beat: 'ruptura' }),
   // ------------------------------------------------------------------ S15, S16 · el juez y el remate
   toma('S15', E.s15, E.s16, 'juzgado20', 0, 'The judge called it fraud!', [
-    act('juez', 0.12, -2.15, 'mazo', 'stern', 0, { alzado: 0.80, cambios: [{ f: G.mazo - 8, expr: 'angry' }, { f: G.mazo, expr: 'shout' }] }),
-    act('dueno', -0.62, 1.15, 'encogerse', 'nervous', 1, { globo: 'sudor', globoF: E.s15 + 4, cambios: [{ f: G.mazo + 1, accion: 'asustarse', expr: 'shock' }] }),
-    act('p1', 0.55, 1.25, 'quieto', 'whistle', -1, { cambios: [{ f: G.mazo + 5, accion: 'celebrar', expr: 'stern' }] }),
-    act('p3', 1.10, 1.05, 'quieto', 'whistle', -1, { cambios: [{ f: G.mazo + 7, accion: 'celebrar', expr: 'stern' }] }),
+    // el mazo da su tercer golpe justo con «fraud!» (la acción golpea a los 6 cuadros y luego cada 18,75)
+    act('juez', 0.12, -2.15, 'mazo', 'stern', 0, { alzado: 0.96, accionDesde: G.mazo - 43, cambios: [{ f: G.mazo - 8, expr: 'angry' }, { f: G.mazo, expr: 'shout' }] }),
+    act('dueno', -0.42, 1.30, 'encogerse', 'nervous', 1, { globo: 'sudor', globoF: E.s15 + 4, cambios: [{ f: G.mazo + 1, accion: 'asustarse', expr: 'shock' }] }),
+    act('p1', -0.29, -1.32, 'quieto', 'whistle', -1, { alzado: 1.74, cambios: [{ f: G.mazo + 1, expr: 'shock' }, { f: G.mazo + 9, expr: 'nervous', mira: 1 }] }),
+    act('p3', 1.16, -1.30, 'quieto', 'whistle', 1, { alzado: 1.74, cambios: [{ f: G.mazo + 2, expr: 'shock' }, { f: G.mazo + 10, expr: 'nervous', mira: -1 }] }),
   ], [
-    // de cerca con el juez; con el mazazo, la cámara sale hacia atrás entre el dueño y las palomas
-    c(E.s15, [0.30, 1.98, 1.15], [0.16, 2.26, -2.15], 46),
-    c(G.mazo, [0.22, 2.02, 0.80], [0.14, 2.24, -2.15], 46),
-    c(G.mazo + 12, [0.14, 1.28, 4.5], [0.10, 1.92, -1.5], 52, S),
-    c(E.s16 - 1, [0.12, 1.24, 4.7], [0.10, 1.90, -1.5], 52),
+    // de cerca con el juez y su cómplice; con el mazazo, la cámara sale hacia atrás por encima del dueño
+    c(E.s15, [0.26, 2.06, 1.55], [0.12, 2.34, -2.15], 47),
+    c(G.mazo, [0.20, 2.08, 1.20], [0.12, 2.32, -2.15], 47),
+    c(G.mazo + 12, [0.04, 1.34, 4.4], [0.0, 1.98, -1.5], 52, S),
+    c(E.s16 - 1, [0.02, 1.30, 4.6], [0.0, 1.96, -1.5], 52),
   ], { golpes: [G.mazo + 1], lineas: [{ f: G.mazo, d: 9 }], beat: 'consecuencia' }),
   toma('S16', E.s16, E.s16b, 'anden20', 1, 'So if you ever cheat with a train…', [
     act('dueno', -0.10, 1.35, 'sentado', 'bored', 0, { asiento: 0.46, cambios: [{ f: di('cheat'), expr: 'sad' }, { f: di('train', 1), expr: 'tired', mira: 1 }] }),

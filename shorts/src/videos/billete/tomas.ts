@@ -121,8 +121,9 @@ export const TOMAS: Toma[] = [
   toma('S08b', E.s08b, E.s08c, 'bano19', 0, "You can't smell it.", [
     act('ladron', 0.02, 0.5, 'oler', 'smile_closed', -1, { cambios: [{ f: di('smell') + 7, expr: 'confused', accion: 'encogerse', mira: 0 }] }),
   ], [
-    c(E.s08b, [-0.10, 1.46, 2.05], [-0.02, 1.36, 0.3], 47),
-    c(E.s08c - 1, [-0.06, 1.46, 1.88], [0.0, 1.36, 0.3], 47),
+    // algo más abierta: al agacharse a olerse, el gorro se salía por el lado
+    c(E.s08b, [-0.10, 1.46, 2.12], [-0.03, 1.38, 0.3], 51),
+    c(E.s08c - 1, [-0.05, 1.46, 1.98], [0.01, 1.38, 0.3], 51),
   ], { beat: 'explicacion' }),
   toma('S08c', E.s08c, E.s09, 'bano19', 0, "And it won't wash off!", [
     act('ladron', 0, -0.62, 'empujar', 'determined', -1, {

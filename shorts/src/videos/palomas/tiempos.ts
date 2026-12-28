@@ -88,6 +88,10 @@ export const G = {
   caracol: fin('late') + 6,
 } as const;
 
+/** sitios que comparten el decorado y las tomas: cada cartón de leche en la mesa de la llegada (x) y el cronómetro gigante */
+export const CARTONES20 = [-0.13, 0.32, 0.77, 1.22] as const;
+export const CRONO20: [number, number, number] = [-0.48, 0, 0];
+
 /** interpola una tabla [cuadro, valor…] con entrada y salida suaves (recto = lineal) */
 export const entre = (K: readonly (readonly number[])[], f: number, recto = false): number[] => {
   if (f <= K[0][0]) return K[0].slice(1);

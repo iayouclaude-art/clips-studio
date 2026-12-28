@@ -730,3 +730,10 @@ Desde el 13-12-2026 el usuario sube los vídeos a @clumsycenturies. No se public
 - **Una luz con halo no se pone delante de una mano**: el halo suma color encima de lo que tapa, y una mano oscura junto a una lucecita verde
   parecía una bola verde (primer cuadro del billete). Halo más pequeño y la mano empieza fuera de él.
 - **Si un cartel ya enseña en grande lo que dice la voz**, no se pone el subtítulo encima: `--sin t0-t1` en `fijo.txt` (28-12-2026).
+- **Un resplandor (`halo`) no puede quedar cortado** (billete y palomas, 28-12-2026): si pasa cerca de un techo, una pared o una
+  nube con bulto, el plano del halo se corta en línea recta o en redondo. O va por delante de todo lo que tiene cerca, o lleva
+  `material.depthTest = false` y se apaga cuando llega a una cara o a una mano.
+- **Un brazo largo se mira hasta el último cuadro de la toma**: el de la cajera atravesaba la pinza solo en los 8 últimos.
+- **Los objetos que ya lleva alguien en la mano no se ponen además esculpidos** (el mazo del juez salía dos veces y uno le tapaba la
+  boca). Para que un golpe que se repite caiga en su palabra: `accionDesde` (reloj del gesto) en el actor.
+- **Letras en una tarjeta en espejo**: dibujarlas al revés cuando el personaje mira a la izquierda (el cartón decía «KLIM»).

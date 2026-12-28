@@ -12,7 +12,7 @@ const suave = (x: number) => { const t = Math.max(0, Math.min(1, x)); return t *
 
 export interface ColoresPaloma { pluma: string; cuello: [string, string]; anilla: string }
 /** adornos que cambian según la toma (ropa: { paloma: … }) */
-export interface AdornosPaloma { gafas?: 'vuelo' | 'sol'; bufanda?: string; medalla?: string; viento?: number; servilleta?: boolean }
+export interface AdornosPaloma { gafas?: 'vuelo' | 'sol'; bufanda?: string; medalla?: string; viento?: number; servilleta?: boolean; /** la tarjeta va en espejo: las letras se dibujan del revés para que se lean */ espejo?: boolean }
 export interface PosePaloma {
   modo: 'pie' | 'vuela' | 'carton';
   /** ala: −1 abajo … 1 arriba (volando); 0 plegada … 1 en alto (de pie) */
@@ -107,8 +107,11 @@ const elipse = (cx: number, cy: number, rx: number, ry: number, giro = 0, n = 44
 });
 
 /** ala abierta con sus plumas: hombro, ángulo (° hacia arriba desde la horizontal de atrás) y largo */
-function alaAbierta(pen: Pen, h: P2, ang: number, largo: number, claro: string, medio: string, punta: string, light: number, ow: number) {
-  const n = 7, dir = (d: number, r: number): P2 => [h[0] - Math.cos(rad(d)) * r, h[1] - Math.sin(rad(d)) * r];
+/** de canto no se queda nunca (parecería un garabato): pasa de golpe de arriba a abajo */
+const batir = (k: number) => (k < 0 ? Math.min(k, -0.26) : Math.max(k, 0.26));
+/** `sy`: cuánto sube (1) o baja (−0.75) vista de lado; al pasar por el medio se ve de canto. Así aletea arriba y abajo sin taparle la cara */
+function alaAbierta(pen: Pen, h: P2, ang: number, largo: number, claro: string, medio: string, punta: string, light: number, ow: number, sy = 1) {
+  const n = 7, dir = (d: number, r: number): P2 => [h[0] - Math.cos(rad(d)) * r, h[1] - Math.sin(rad(d)) * r * sy];
   // primarias: abanico de plumas redondeadas, de la más larga (borde de delante) a la más corta
   for (let i = n - 1; i >= 0; i--) {
     const a = ang - 9 - i * 11.5, r = largo * (1 - 0.052 * i - 0.004 * i * i), e = dir(a, r), b = dir(a + 7, r * 0.32), c = dir(a - 9, r * 0.32);
@@ -209,7 +212,7 @@ export function palomaLado(pen: Pen, c: ColoresPaloma, s: PosePaloma, ad: Adorno
     pen.clip(C, () => pen.poly([[-330, v - 60], [-262, v - 60], [-250, v + 90], [-330, v + 90]], punta, 0));
     for (const k of [-14, 14, 40]) pen.stroke([[-300, v + k], [-190, v + k * 0.6]], 6, mix(base, INK, 0.45));
     pen.poly(C, null, ow);
-    alaAbierta(pen, [70, v - 52], 90 + 66 * s.ala - (s.ala < 0 ? 26 * s.ala : 0) + 6, 300, mix(luz, INK, 0.18), lejos, punta, light, ow);
+    alaAbierta(pen, [92, v - 52], 120 + 8 * s.ala, 292, mix(luz, INK, 0.18), lejos, punta, light, ow, batir(0.14 + 0.84 * s.ala));
     for (const x of [-96, -70]) pen.line([[x, v + 78], [x - 62, v + 94]], pata, 13);
     const B = curva([[-150, v - 8], [-70, v - 78], [60, v - 92], [150, v - 48], [168, v + 16], [110, v + 84], [0, v + 104], [-100, v + 66]], 9);
     pen.shadedFill(B, luz, osc, light, 170, 0.45, 0.95, 1.3); pen.poly(B, null, ow);
@@ -219,7 +222,7 @@ export function palomaLado(pen: Pen, c: ColoresPaloma, s: PosePaloma, ad: Adorno
     pen.clip(B, () => pen.poly(elipse(96, v - 26, 56, 64), mix(luz, base, 0.4), 0));
     bufanda([H[0] - 74, H[1] + 34], [H[0] - 12, H[1] + 82], 60);
     cabeza(pen, c, s, ad, H, light, ow, s.cab[2] + 4);
-    alaAbierta(pen, [40, v - 26], 90 + 74 * s.ala - (s.ala < 0 ? 30 * s.ala : 0), 330, luz, base, punta, light, ow);
+    alaAbierta(pen, [36, v - 30], 108 + 8 * s.ala, 330, luz, base, punta, light, ow, batir(0.13 + 0.87 * s.ala));
   } else if (s.modo === 'carton') {
     // cuello y cabeza saliendo de un cartón de leche
     const T = -352, H: P2 = [16 + s.cab[0], T - 150 - s.cab[1]];
@@ -238,7 +241,8 @@ export function palomaLado(pen: Pen, c: ColoresPaloma, s: PosePaloma, ad: Adorno
     });
     pen.poly([[-128, T], [66, T], [66, 0], [-128, 0]], null, ow);
     g.font = '900 78px Outfit, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-    g.strokeStyle = INK; g.lineWidth = 14; g.strokeText('MILK', -31, T + 88); g.fillStyle = '#ffffff'; g.fillText('MILK', -31, T + 88);
+    g.save(); g.translate(-31, 0); if (ad.espejo) g.scale(-1, 1);
+    g.strokeStyle = INK; g.lineWidth = 14; g.strokeText('MILK', 0, T + 88); g.fillStyle = '#ffffff'; g.fillText('MILK', 0, T + 88); g.restore();
     pen.poly([[-128, T], [66, T], [40, T + 34], [-104, T + 34]], '#e6f0fa', ow * 0.85);
     cabeza(pen, c, s, ad, H, light, ow, s.cab[2]);
     if (ad.medalla) { pen.stroke([[H[0] - 40, H[1] + 80], [H[0] + 2, T + 20], [H[0] + 44, H[1] + 82]], 13, '#e0364a'); }

@@ -183,11 +183,11 @@ def paredz(p):
     x, y, z = p
     P = Pieza(x.shape)
     u = x - 0.8
-    P.mas(np.maximum(np.maximum(np.abs(y - 1.35) - 1.35, np.abs(z + 0.04) - 0.04), np.abs(u) - 0.8), PLASB)
+    P.mas(np.maximum(np.maximum(np.abs(y - 1.35) - 1.35, np.abs(z + 0.04) - 0.04), np.abs(u) - 0.806), PLASB)
     # panel de abajo tapizado, con su moldura y su rejilla de la calefacción
-    P.mas(np.maximum(np.maximum(np.abs(y - 0.36) - 0.27, np.abs(z - 0.010) - 0.022), np.abs(u) - 0.8), TRENA, 0.004)
+    P.mas(np.maximum(np.maximum(np.abs(y - 0.36) - 0.27, np.abs(z - 0.010) - 0.022), np.abs(u) - 0.806), TRENA, 0.004)
     for yy in (0.655, 0.085):
-        P.mas(np.maximum(np.hypot(y - yy, z - 0.015) - 0.032, np.abs(u) - 0.8), PLASG, 0.004)
+        P.mas(np.maximum(np.hypot(y - yy, z - 0.015) - 0.032, np.abs(u) - 0.806), PLASG, 0.004)
     q = np.abs(((u / 0.052 + 0.5) % 1) - 0.5) * 0.052
     P.mas(np.maximum(np.maximum(q - 0.014, np.abs(y - 0.24) - 0.085), np.maximum(np.abs(u) - 0.55, np.abs(z - 0.036) - 0.010)) * 0.9, PLASG, 0.002)
     # marco y agujero de la ventana
@@ -197,9 +197,12 @@ def paredz(p):
     P.menos(np.maximum(v + 0.022, np.abs(z) - 0.30), 0.012)
     # persiana recogida arriba, con su tirador
     pl = 0.010 * np.cos(y * 150)
-    P.mas(np.maximum(np.maximum(v + 0.028, 1.60 - y), np.abs(z - 0.006 - pl) - 0.010) * 0.7, CREMA, 0.003)
+    P.mas(np.maximum(np.maximum(v - 0.016, 1.60 - y), np.abs(z - 0.006 - pl) - 0.010) * 0.7, CREMA, 0.003)
     P.mas(np.maximum(np.hypot(y - 1.60, z - 0.012) - 0.020, np.abs(u) - 0.585), PLASG, 0.003)
-    P.mas(np.hypot(np.hypot(u, y - 1.545) - 0.030, z - 0.020) - 0.008, LATON, 0.002)
+    P.mas(cap(p, (0.8, 1.60, 0.030), (0.8, 1.560, 0.030), 0.0075), PLASG, 0.002)
+    P.mas(np.hypot(np.hypot(u, y - 1.520) - 0.036, z - 0.030) - 0.0115, LATON, 0.002)
+    # junquillo que tapa la junta con el módulo de al lado
+    P.mas(np.maximum(np.hypot(np.abs(u) - 0.8, z + 0.004) - 0.020, np.abs(y - 1.315) - 0.655), PLASG, 0.004)
     # repisa bajo la ventana
     P.mas(cajar(p, (0.8, 0.835, 0.06), (0.60, 0.018, 0.075), 0.014), PLASG, 0.006)
     # número de asiento y percha
@@ -207,11 +210,11 @@ def paredz(p):
     P.mas(np.maximum(texto(x, y, '7A', 0.12, 1.92, 0.052, BOLD), np.abs(z - 0.030) - 0.008), PLASB, 0.001)
     P.mas(tira(p, [(1.49, 1.60, 0.0), (1.49, 1.57, 0.050), (1.49, 1.60, 0.075)], [0.012, 0.012, 0.015]), METAL, 0.006)
     # portaequipajes: escuadras, balda de cristal con canto de metal y una luz larga debajo
-    P.mas(np.maximum(cajar(p, (0.8, 2.14, 0.22), (0.9, 0.012, 0.22), 0.008), np.abs(u) - 0.8), CELESTE, 0.004)
-    P.mas(np.maximum(np.hypot(y - 2.15, z - 0.445) - 0.024, np.abs(u) - 0.8), METAL, 0.004)
-    P.mas(np.maximum(np.hypot(y - 2.085, z - 0.055) - 0.032, np.abs(u) - 0.8), VENTI, 0.003)
+    P.mas(np.maximum(cajar(p, (0.8, 2.14, 0.22), (0.9, 0.012, 0.22), 0.008), np.abs(u) - 0.806), CELESTE, 0.004)
+    P.mas(np.maximum(np.hypot(y - 2.15, z - 0.445) - 0.024, np.abs(u) - 0.806), METAL, 0.004)
+    P.mas(np.maximum(np.hypot(y - 2.085, z - 0.055) - 0.032, np.abs(u) - 0.806), VENTI, 0.003)
     P.mas(np.maximum(_losa(z, y, u, [(0.0, 1.98), (0.03, 1.98), (0.43, 2.12), (0.43, 2.16), (0.0, 2.16)], 0.024, 0.008), -9.0), PLASG, 0.004)
-    P.mas(np.maximum(np.hypot(y - 2.62, z - 0.03) - 0.055, np.abs(u) - 0.8), PLASG, 0.02)
+    P.mas(np.maximum(np.hypot(y - 2.62, z - 0.03) - 0.055, np.abs(u) - 0.806), PLASG, 0.02)
     return P
 
 
@@ -719,7 +722,7 @@ PARTES = {
     'trenbala': {'esc': 3.2, 'cajas': [((-5.0, -0.02, -1.75), (5.05, 4.0, 1.75), 3.2, 90000)]},
     'vagonz': {'esc': 3.2, 'cajas': [((0.0, -0.02, -1.75), (5.0, 3.72, 1.75), 3.4, 40000)]},
     'asientoz': {'esc': 1.0, 'cajas': [((-0.68, -0.02, -0.62), (0.68, 1.42, 0.46), 0.9, 60000)]},
-    'paredz': {'esc': 1.2, 'cajas': [((0.0, -0.02, -0.10), (1.6, 2.72, 0.50), 1.1, 40000)]},
+    'paredz': {'esc': 0.92, 'cajas': [((-0.03, -0.02, -0.10), (1.63, 2.72, 0.50), 1.1, 64000)]},
     'palomarz': {'esc': 1.9, 'cajas': [((-1.60, -0.02, -1.05), (1.60, 4.05, 1.15), 1.8, 90000)]},
     'arbustoz': {'esc': 1.6, 'cajas': [((-1.55, -0.02, -1.02), (1.62, 2.38, 1.16), 1.6, 90000)]},
     'camionz': {'esc': 2.4, 'cajas': [((-2.98, -0.02, -1.16), (3.42, 3.32, 1.16), 2.2, 120000)]},

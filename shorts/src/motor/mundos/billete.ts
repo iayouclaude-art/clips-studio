@@ -711,7 +711,8 @@ export function bano19(M: Mundo) {
   letrero(R, 'WASH ME', -1.35, 2.18, Z + 0.05, 0.8, 0.24, { fondo: '#fff4e0', tinta: '#c8283a', borde: '#c8283a' });
   // pompas que suben
   const P = Array.from({ length: 16 }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshPhongMaterial({ color: '#c8f0ff', transparent: true, opacity: 0.34, shininess: 120, specular: '#ffffff', depthWrite: false })); m.layers.set(NOINK); R.add(m); return m; });
-  M.anim.push((t) => P.forEach((m, i) => { const u = (t * (0.16 + 0.12 * hh(i, 1)) + hh(i, 2)) % 1, r = 0.028 + 0.05 * hh(i, 3); m.position.set(-1.0 + 2.0 * hh(i, 4) + 0.08 * Math.sin(t * 2 + i), 0.9 + 1.9 * u, -0.7 + 0.9 * hh(i, 5)); m.scale.setScalar(r * Math.min(1, 8 * u, 8 * (1 - u))); }));
+  M.anim.push((t) => P.forEach((m, i) => { const u = (t * (0.16 + 0.12 * hh(i, 1)) + hh(i, 2)) % 1, r = 0.028 + 0.05 * hh(i, 3); const x0 = -1.0 + 2.0 * hh(i, 4), z0 = -0.7 + 0.9 * hh(i, 5); // las de delante suben por los lados: una pasaba entre los ojos y parecía una nariz
+    m.position.set((z0 > -0.64 && Math.abs(x0) < 0.5 ? Math.sign(x0) * (0.44 + 0.5 * Math.abs(x0)) : x0) + 0.08 * Math.sin(t * 2 + i), 0.9 + 1.9 * u, z0); m.scale.setScalar(r * Math.min(1, 8 * u, 8 * (1 - u))); }));
   halo(R, 0, 2.5, -0.2, '#fff0c0', 2.6, 0.35);
   M.base = { mundo: 0.84, figuras: 0.98 };
   M.focos = [{ p: [0, 2.6, 0.6], r: 5, color: '#fff0c8', k: 0.4 }];

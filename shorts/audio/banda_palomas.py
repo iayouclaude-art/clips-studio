@@ -506,7 +506,9 @@ efecto('trueno_2', F(RAYO) + .22, -5, .4, -3, dura=1.0, sale=.5)
 efecto('aire_puertas', F(E['S11b']) - .02, -14, 0, 3, dura=.5, sale=.3)
 efecto('plop_2', F(GAFAS), -8, 0, 3)
 efecto('arrullo_3', F(di('seat')), -8, 0, 4, dura=.8, sale=.25)
-# en Shanghái: cuatro tapones
+# en Shanghái: cuatro tapones (antes, los cartones cerrados se menean con ellas dentro)
+efecto('aleteo_2', F(E['S12']) + .12, -15, -.3, -3, dura=.4, sale=.15)
+efecto('aleteo_1', F(E['S12']) + .95, -15, .3, -2, dura=.4, sale=.15)
 efecto('arrullo_1', F(E['S12']) + .3, -12, -.3, 1)
 efecto('esfuerzo_hombre', F(di('open', 1)) - .02, -10, .1, 3)
 efecto('tela_tira', F(di('cartons', 1)), -8, .1, -1, dura=.35, sale=.12)
@@ -523,8 +525,8 @@ efecto('cuerda_1', F(HUMO) + .02, -7, 0, 6, dura=.5, sale=.2)
 efecto('vapor', F(HUMO) + .06, -7, .1, 0)
 # las cuentas y la mano
 for k, f in enumerate(CUENTAS):
-    for j in range(4):
-        efecto('palos', F(f) + j * .055, -9 + k, (-.2, 0, .2, .3)[j], 6 + j + k)
+    efecto('palos', F(f) - .01, -7 + k, .1, 4 + 2 * k)
+    efecto('lapiz_escribe', F(f) + .03, -8 + k, .1, -2, dura=.32, sale=.08)  # la tiza en la pizarra
 efecto('sorpresa_grupo', F(CUENTAS[2]) + .33, -9, 0, 0, dura=.6, sale=.2)
 efecto('monedas_pocas', F(di('you', 3)) - .02, -13, .2, 0, dura=.8, sale=.4)
 efecto('trago_3', F(MANO), -8, 0, 0)
@@ -533,8 +535,10 @@ pasos(F(RETIRA) + .10, F(E['S15']) - .02, 7.5, -10, .1, .7, 'zapatilla', 2)
 # el juicio
 efecto('murmullo_salon', F(E['S15']), -13, 0, 0, dura=F(MAZO) - F(E['S15']), sale=.1)
 efecto('mazo_1', F(MAZO) - .01, 1, 0, 0)
-efecto('mazo_2', F(MAZO) + .30, -6, .1, 1, dura=.5, sale=.3)
-efecto('arrullo_1', F(MAZO) + .62, -11, -.3, 4, dura=.4, sale=.12)
+# el mazo que lleva en la mano da cada 18,75 cuadros: uno flojo antes, el fuerte con «fraud» y otro de remate
+if F(MAZO) - .61 > F(E['S15']) + .03: efecto('mazo_3', F(MAZO) - .62, -9, 0, 1, dura=.4, sale=.2)
+efecto('mazo_2', F(MAZO) + .63, -6, .1, 1, dura=.5, sale=.3)
+efecto('arrullo_1', F(MAZO) + .95, -11, -.3, 4, dura=.4, sale=.12)
 # el andén
 efecto('suspiro_hombre', F(E['S16']) + .15, -10, -.2, 0)
 efecto('arrullo_2', F(di('cheat')) + .1, -13, .3, 0, dura=.7, sale=.2)

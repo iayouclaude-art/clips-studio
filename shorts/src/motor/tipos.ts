@@ -137,6 +137,8 @@ export interface ActorToma {
   hasta?: number;
   /** cambios de cara y gesto dentro de la toma, en su palabra (como la referencia: la cara cambia de golpe 2–4 veces
    *  por frase, ojos que se abren, cejas, boca). Cuadros absolutos; la posición no cambia. */
+  /** cuadro en que empieza el reloj del gesto base (puede ser anterior a la toma: así un golpe que se repite cae justo en su palabra) */
+  accionDesde?: number;
   cambios?: { f: number; expr?: Expr; accion?: Accion; mira?: -1 | 0 | 1; lleva?: Lleva; ropa?: Partial<Outfit> }[];
   /** corte de 1670: ráfaga en el pelo y las plumas (-1..1) y calzones mojados (0..1), por llaves (cuadros absolutos, recto entre dos) */
   corte?: { f: number; viento?: number; mojado?: number }[];

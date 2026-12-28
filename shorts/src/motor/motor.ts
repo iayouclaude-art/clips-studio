@@ -666,10 +666,10 @@ export class Motor {
         for (const c of a.cambios ?? []) if (c.f <= f) { if (c.accion) { acP = c.accion; desdeP = c.f; } if (c.expr) exP = c.expr; if (c.mira) dirP = c.mira; }
         if (mueve) dirP = lat >= 0 ? 1 : -1;
         const pp = posePaloma(acP, exP, f - desdeP, fps, semilla, dc < 25 ? parpadeo(f, semilla * 13 + ficha.n * 7) : 0);
-        const ad = o.paloma ?? {};
+        const ad = { ...(o.paloma ?? {}), espejo: pp.modo === 'carton' && dirP < 0 };
         const colores = { pluma: o.animal?.fur ?? '#8fa2cc', cuello: ['#2fb59a', '#8a5ad0'] as [string, string], anilla: ficha.p.rasgos?.chaqueta ?? '#ff3d3d' };
         const yp = pp.lift * kp + suelo;
-        puestos.push({ key: `PL|${sig}|${JSON.stringify(pp)}|${light}`, draw: (pen) => palomaLado(pen, colores, pp, ad, light), x, y: yp, z, mirror: dirP < 0, roll: 0, size: tier(dc / kp), escala: kp });
+        puestos.push({ key: `PL|${sig}|${JSON.stringify(pp)}|${ad.espejo}|${light}`, draw: (pen) => palomaLado(pen, colores, pp, ad, light), x, y: yp, z, mirror: dirP < 0, roll: 0, size: tier(dc / kp), escala: kp });
         donde.set(a.personaje, { x, z, y: yp, alto: 1.45 * kp });
         if (pp.modo !== 'vuela' && dc < 60) blob(st, sun, x, suelo, z, 0.55 * kp, 1);
         continue;
@@ -750,7 +750,7 @@ export class Motor {
       let expr = a.expr;
       let miraC = a.mira;
       let lleva = a.lleva ?? 'nada';
-      let f0 = t.a;
+      let f0 = a.accionDesde ?? t.a;
       let cara = a.expr;
       const caras: number[] = []; // cuadros en que cambia la cara: el parpadeo los tapa
       for (const c of a.cambios ?? []) {
