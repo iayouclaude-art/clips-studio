@@ -36,7 +36,7 @@ export const TOMAS: Toma[] = [
   // ------------------------------------------------------------------ S01, S02 · el gancho: el billete que se chiva
   toma('S01', E.s01, E.s02, 'burgerh', 0, 'Steal this ten-euro bill, and it will tell on you!', [
     act('ladron', 0.20, 0.82, 'empujar', 'evil', -1, {
-      manos: llaves(E.s01, E.s02, (f) => { const q = billeteEn(f, 0)!, w = entre([[G.tira, 0], [G.tira + 6, 1]], f)[0], b = enBorde(q, 1).map((v, i) => v + (enBajo(q, -0.11 * (q.k ?? 1))[i] - v) * w), u = entre([[E.s01, 0], [G.toca + 2, 1]], f)[0]; return { f, l: [0.36 + (b[0] - 0.36) * u, 1.06 + (b[1] - 1.06) * u, 0.45 + (b[2] - 0.45) * u] as V3 }; }),
+      manos: llaves(E.s01, E.s02, (f) => { const q = billeteEn(f, 0)!, w = entre([[G.tira, 0], [G.tira + 6, 1]], f)[0], b = enBorde(q, 1).map((v, i) => v + (enBajo(q, -0.11 * (q.k ?? 1))[i] - v) * w), u = entre([[E.s01, 0], [G.toca + 2, 1]], f)[0]; return { f, l: [0.20 + (b[0] - 0.20) * u, 1.10 + (b[1] - 1.10) * u, 0.45 + (b[2] - 0.45) * u] as V3 }; }),
       cambios: [{ f: G.toca + 1, expr: 'grin' }, { f: G.toca + 11, expr: 'pained' }, { f: G.tira + 1, expr: 'laugh' }, { f: di('it') + 2, expr: 'confused' }, { f: G.grita + 2, expr: 'shock' }, { f: G.senala + 6, expr: 'nervous' }],
       globo: 'sudor', globoF: G.grita + 5,
     }),

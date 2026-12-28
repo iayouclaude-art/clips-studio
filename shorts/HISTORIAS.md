@@ -141,7 +141,7 @@ Reglas que salen de ahí (sus temas no se copian; ver la lista de abajo):
 | 33 | ~~The King's Chair Nobody Could Escape~~ (hecha, nº 16) | — | — |
 | 34 | ~~The Rock Nobody Could Knock Over~~ (hecha, nº 17) | — | — |
 | 35 | ~~The Swing That Never Moves~~ (hecha, nº 18) | — | — |
-| 32 | **The Ten-Euro Bill That Catches Robbers** (Róterdam, 2008–2010) — **la primera de la cola** (enfoque nuevo del 27-12-2026) | Rob this register, and this ten-euro bill will tell on you! And no, there's no chip inside. (Datos y fuentes en «Nº 32», más abajo) | hamburguesería, calle, comisaría a oscuras |
+| 32 | ~~The Ten-Euro Bill That Catches Robbers~~ (hecha, nº 19) | — | — |
 | 21 | ~~Why Coins Have Ridges~~ (hecho, nº 6) | — | — |
 | 22 | ~~The Fake Town That Became Real~~ (hecho, nº 7) | — | — |
 | 31 | ~~The Theft That Made the Mona Lisa Famous~~ (hecho, nº 8) | — | — |

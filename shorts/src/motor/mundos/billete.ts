@@ -296,7 +296,7 @@ export function burgerh(M: Mundo, v: number) {
   const led = mesh(new THREE.SphereGeometry(0.021, 20, 14), glow('#4dff5a'), false);
   led.position.set(CLIP[0] - 0.125, CLIP[1] + 0.080, CLIP[2] - 0.045);
   R.add(led);
-  const lh = [halo(R, led.position.x, led.position.y, led.position.z - 0.03, '#5aff6a', 0.30, 0.8), halo(R, led.position.x, led.position.y, led.position.z - 0.03, '#ff3a2a', 0.46, 0.95)];
+  const lh = [halo(R, led.position.x, led.position.y, led.position.z - 0.03, '#5aff6a', 0.20, 0.7), halo(R, led.position.x, led.position.y, led.position.z - 0.03, '#ff3a2a', 0.46, 0.95)];
   const roja = (led.material as THREE.MeshBasicMaterial).clone();
   roja.color.set('#ff4030');
   const verde = led.material;

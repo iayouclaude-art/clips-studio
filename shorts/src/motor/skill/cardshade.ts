@@ -45,6 +45,10 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
   outgoingLight *= mix( uCharShade, 1.0, sunVis ) * ( 1.0 - g * dark ) * sideK * top * lift * uGain;
   // charcos de luz: fuera de ellos la figura baja a uCharBase y dentro sube hasta su color, teñida por el foco
   outgoingLight *= min( vec3( uCharBase ) + focosEn( cameraPosition - aMundo( vViewPosition ), vec3( 0.0, 1.0, 0.0 ), 1.0 ), vec3( 1.12 ) );
+  { // [28-12-2026] justo debajo de una lámpara lo blanco pasaba el umbral del brillo (0,95): se encendía un ojo y la pupila salía gris
+    float lum = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) );
+    if ( lum > 0.88 ) outgoingLight *= ( 0.88 + ( lum - 0.88 ) * 0.22 ) / lum;
+  }
   if ( uNeon > 0.0 ) { // luz morada (vídeo 19): los colores muy vivos entre el amarillo y el verde agua brillan solos
     vec3 cn = sqrt( max( diffuseColor.rgb, vec3( 0.0 ) ) );
     float mx = max( cn.r, max( cn.g, cn.b ) ), mn = min( cn.r, min( cn.g, cn.b ) );

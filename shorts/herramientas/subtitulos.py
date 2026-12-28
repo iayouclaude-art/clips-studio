@@ -11,6 +11,8 @@
 # no por el color. Con --video, las paredes crema del metro parecían piel y 72 de 96 subtítulos se iban arriba (22-12-2026).
 # --fijo t0-t1:y (repetible) pone a mano la altura entre esos segundos: el detector solo ve caras humanas, así que
 # sirve para no tapar la cabeza de un animal (p. ej. el perro de monedas: --fijo 33.6-38.0:1480).
+# --sin t0-t1 (repetible) no pone subtítulos entre esos segundos: cuando un cartel de la escena ya enseña, en grande, las
+# mismas palabras que se están diciendo (billete, 28-12-2026: «YOU STEAL, YOU'RE MARKED!»).
 import json
 import os
 import re
@@ -28,6 +30,11 @@ for i, a in enumerate(sys.argv):
     if a == '--fijo':
         tr, yy = sys.argv[i + 1].split(':')
         FIJO.append((*map(float, tr.split('-')), int(yy)))
+        arg.remove(sys.argv[i + 1])
+SIN = []
+for i, a in enumerate(sys.argv):
+    if a == '--sin':
+        SIN.append(tuple(map(float, sys.argv[i + 1].split('-'))))
         arg.remove(sys.argv[i + 1])
 pal = json.load(open(arg[0]))
 out = arg[1]
@@ -231,6 +238,8 @@ for k, g in enumerate(grupos):
     sig = cs(pal[grupos[k + 1][0]]['t0']) if k + 1 < len(grupos) else cs(pal[g[-1]]['t1'] + 0.4)
     t1 = min(sig, cs(pal[g[-1]]['t1'] + 0.35))
     t1 = max(t1, min(sig, t0 + 14))
+    if any(t0 / 100 < b - 0.05 and t1 / 100 > a + 0.05 for a, b in SIN):
+        continue
     subs.append((t0 / 100, t1 / 100, txt))
 ys, saltos = alturas(subs)
 lin = []
