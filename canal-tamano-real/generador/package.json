@@ -44,7 +44,12 @@
     "hoyo:capitulos": "node hoyo/capitulos.js",
     "hoyo:miniaturas": "mkdir -p hoyo/salida && node captura.js \"hoyo.html?mini=a\" 1920 1080 hoyo/salida/mini-a.png && ffmpeg -loglevel error -y -i hoyo/salida/mini-a.png -vf scale=1280:720:flags=lanczos -q:v 2 ../entregables/miniatura-hoyo-A.jpg && node captura.js \"hoyo.html?mini=b\" 1920 1080 hoyo/salida/mini-b.png && ffmpeg -loglevel error -y -i hoyo/salida/mini-b.png -vf scale=1280:720:flags=lanczos -q:v 2 ../entregables/miniatura-hoyo-B.jpg",
     "hoyo": "npm run web && npm run hoyo:voz && npm run hoyo:datos && npm run hoyo:render && npm run hoyo:audio && npm run hoyo:monta && npm run hoyo:miniaturas && npm run hoyo:capitulos",
-    "perdido": "npm run web && npm run perdido:voz && npm run perdido:datos && npm run perdido:render && npm run perdido:audio && npm run perdido:monta && npm run perdido:miniaturas && npm run perdido:capitulos"
+    "perdido": "npm run web && npm run perdido:voz && npm run perdido:datos && npm run perdido:render && npm run perdido:audio && npm run perdido:monta && npm run perdido:miniaturas && npm run perdido:capitulos",
+    "enfrente:voz": "PROYECTO=enfrente PYTHONPATH=/opt/qwpk MALLOC_ARENA_MAX=2 /opt/cbx/bin/python caben/voz_qwen.py",
+    "enfrente:datos": "node enfrente/prepara.js",
+    "enfrente:render": "PAGINA=enfrente.html node render.js --workers 3 --salida enfrente/salida/video.mp4 --eventos enfrente/audio/eventos.json",
+    "enfrente:audio": "/opt/cbx/bin/python enfrente/audio.py",
+    "enfrente:capitulos": "PROYECTO=enfrente node estados/capitulos.js"
   },
   "license": "UNLICENSED",
   "dependencies": {

@@ -20,6 +20,7 @@ const GRAT = d3.geoGraticule10();
 let SHOTS = [];
 const TR = 1.1;
 const MAPA_DE = {};   // viaje -> inset de mapa plano
+const CAJAS = [];     // carteles ya puestos en el fotograma (para no taparlos)
 
 // ---------------------------------------------------------------- carga
 async function INICIA() {
@@ -30,7 +31,7 @@ async function INICIA() {
   TIERRA110 = topojson.feature(t110, t110.objects.land);
   for (const f of topojson.feature(t50, t50.objects.countries).features) {
     const iso = D.num2iso[String(+f.id)];
-    if (iso) PAIS[iso] = f;
+    if (iso && (!PAIS[iso] || d3.geoArea(f) > d3.geoArea(PAIS[iso]))) PAIS[iso] = f;
   }
   await Promise.all([document.fonts.load(LILITA(40)), document.fonts.load(FUENTE(800, 40)), document.fonts.load(FUENTE(900, 40))]);
   await Promise.all(Object.keys(D.nombres).map(cargaBandera));
@@ -74,11 +75,16 @@ function paralelo(k, km) {
 const visible = (pt, cam) => d3.geoDistance(pt, cam.c) < Math.PI / 2 - 0.02;
 // anillos al derecho (d3 quiere el exterior en sentido horario)
 function derecho(poly) {
+  poly = poly.map((r) => r.flatMap((p, i) => {   // los cortes largos por un paralelo se siembran de puntos (si no, d3 los curva)
+    const q = r[i + 1]; if (!q || Math.abs(q[0] - p[0]) < 0.4 || Math.abs(q[1] - p[1]) > 0.02) return [p];
+    const n = Math.ceil(Math.abs(q[0] - p[0]) / 0.25); return Array.from({ length: n }, (_, j) => [lerp(p[0], q[0], j / n), lerp(p[1], q[1], j / n)]);
+  }));
   const g = { type: 'Polygon', coordinates: poly };
   return d3.geoArea(g) > 2 * Math.PI ? poly.map((r) => r.slice().reverse()) : poly;
 }
 function caja(c) {
-  const [x0, y0, x1, y1] = c, ring = [], n = 24;
+  const mx = (c[2] - c[0]) * 0.03, my = (c[3] - c[1]) * 0.03;   // un poco menos que el recorte: así no se ve su borde
+  const x0 = c[0] + mx, y0 = c[1] + my, x1 = c[2] - mx, y1 = c[3] - my, ring = [], n = 24;
   for (let i = 0; i <= n; i++) ring.push([x0 + ((x1 - x0) * i) / n, y0]);
   for (let i = 1; i <= n; i++) ring.push([x1, y0 + ((y1 - y0) * i) / n]);
   for (let i = 1; i <= n; i++) ring.push([x1 - ((x1 - x0) * i) / n, y1]);
@@ -127,29 +133,32 @@ function prepara() {
   }
   for (let i = 0; i < 260; i++) ESTRELLAS.push([hash('x' + i) * W, hash('y' + i) * H, 0.4 + 1.6 * hash('r' + i), hash('a' + i)]);
   // viajes: distancia recorrida en cada segundo
-  for (const a of [...(A.viaje || []), ...(A.adelanto || [])]) a.d = pchip(a.kf);
+  for (const a of [...(A.viaje || []), ...(A.adelanto || [])]) {
+    a.d = pchip(a.kf);
+    a.lentos = (a.lentos || []).map((km) => { const r = D.playas[a.k].roces.find((x) => x.km === km); return r && { ...r, t: cuando(a, r.km) }; }).filter((r) => r && r.t);
+  }
   for (const a of A.racha || []) for (const it of a.items) { const n = pchip([[it.t + 0.15, 0], [it.t2, D.playas[it.k].km]]); it.d = n; }
   // planos de cámara
   SHOTS = [{ t: -10, fn: (t) => ({ c: [-88 + t * 2.5, -6], s: 470, T: [960, 560] }) }];
   for (const a of L.acc) {
     if (a.a === 'viaje') SHOTS.push({ t: a.t, a, fn: camViaje(a) });
     if (a.a === 'adelanto') SHOTS.push({ t: a.t, a, cut: true, fn: camViaje(a) });
-    if (a.a === 'racha') {
-      const pts = a.items.flatMap((it) => puntos(it.k, 0, D.playas[it.k].km));
-      const f = ajusta(pts, a.lejos ? 420 : 400);
-      SHOTS.push({ t: a.t - 0.2, a, fn: () => f });
+    if (a.a === 'racha') for (const it of a.items) {
+      const f = ajusta(puntos(it.k, 0, D.playas[it.k].km), a.lejos ? 400 : 360);
+      SHOTS.push({ t: it.t - 0.35, a, fn: () => f });
     }
     if (a.a === 'zona') {
       const pts = a.ks.flatMap((k) => [D.playas[k].orilla, D.playas[k].llega.pos]);
       const f = ajusta(pts, 380);
       SHOTS.push({ t: a.t, a, fn: () => f });
     }
-    if (a.a === 'foco') { const r = D.playas[a.k].roces[a.roce]; SHOTS.push({ t: a.t - 0.3, a, fn: () => ({ c: r.linea, s: 13000, T: [960, 540] }) }); }
+    if (a.a === 'foco') { const r = D.playas[a.k].roces[a.roce]; const c = d3.geoInterpolate(r.linea, r.pos)(0.5); SHOTS.push({ t: a.t - 0.3, a, fn: () => ({ c, s: clamp((300 * R) / r.dist, 9000, 42000), T: [960, 600] }) }); }
     if (a.a === 'pin') SHOTS.push({ t: a.t - 0.6, a, fn: () => ({ c: D.playas[a.k].orilla, s: 7000, T: [960, 600] }) });
     if (a.a === 'pais') {
-      const f = PAIS[a.p]; const pts = f.geometry.coordinates.flat(2);
+      const f = PAIS[a.p]; const pts = f.geometry.type === 'Polygon' ? f.geometry.coordinates.flat(1) : f.geometry.coordinates.flat(2);
       const j = ajusta(pts, 300); SHOTS.push({ t: a.t - 0.2, a, fn: () => j });
     }
+    if (['banderas', 'comenta', 'regla', 'like', 'gancho'].includes(a.a)) SHOTS.push({ t: a.t - 0.1, a: null, fn: (t) => ({ c: [-75 + (t - a.t) * 3, 0], s: 460, T: [960, 560] }) });
     if (a.a === 'ranking') SHOTS.push({ t: a.t - 0.6, a, fn: (t) => ({ c: [-60 + (t - a.t) * 4, -12], s: 470, T: [960, 560] }) });
   }
   SHOTS.sort((x, y) => x.t - y.t);
@@ -196,7 +205,16 @@ function camViaje(a) {
   return (t) => {
     const dd = a.d(t), pt = punto(k, dd), b = rumboEn(k, dd);
     const v = vel(a, t);
-    let s = clamp((1000 * R) / Math.max(420, 2.3 * v), 430, 9000);
+    // cerca de un islote del que habla la voz, la cámara se acerca mucho
+    const base = clamp((560 * R) / D.playas[k].km, 9000, 32000);   // viajes cortísimos (Malabo): más cerca
+    // en alta mar, plano abierto: que siempre se vea por qué parte del mundo va
+    const largo = D.playas[k].km, mar = a.a === 'viaje' && largo > 4000 ? E.io(clamp((Math.min(dd, largo - dd) - 350) / 1300)) : 0;
+    let smax = Math.exp(lerp(Math.log(base), Math.log(largo > 15000 ? 900 : 1500), mar));
+    for (const r of a.lentos || []) {
+      const w = E.io(1 - clamp(Math.abs(t - r.t) / 1.3));
+      if (w > 0) smax = Math.max(smax, Math.exp(lerp(Math.log(smax), Math.log(clamp((190 * R) / Math.max(r.dist, 4), 9000, 42000)), w)));
+    }
+    let s = clamp((1000 * R) / Math.max(25, 2.3 * v), 430, smax);
     if (a.lejos) s = Math.min(s, 560);
     const fin = a.tl ? clamp((t - a.tl) / 1.2) : 0;
     const ko = clamp((s - 700) / 2500) * (1 - E.io(fin));
@@ -232,13 +250,17 @@ function mar(cam) {
   g.addColorStop(0, MAR0); g.addColorStop(1, MAR1);
   return g;
 }
-function banderaEn(iso, geo, alfa = 1) {
+function rectBandera(geo) {
+  const b = RUTA.bounds(geo);
+  return [Math.max(b[0][0], -200), Math.max(b[0][1], -200), Math.min(b[1][0], W + 200), Math.min(b[1][1], H + 200)];
+}
+function banderaEn(iso, geo, alfa = 1, rect = null) {
   if (!FL[iso] || alfa <= 0.01) return;
   ctx.save(); ctx.globalAlpha *= alfa;
   ctx.beginPath(); RUTA(geo); ctx.clip();
-  const b = RUTA.bounds(geo);
-  const x0 = Math.max(b[0][0], -200), y0 = Math.max(b[0][1], -200), x1 = Math.min(b[1][0], W + 200), y1 = Math.min(b[1][1], H + 200);
-  if (x1 > x0 && y1 > y0) cubre(FL[iso], x0, y0, x1, y1);
+  if (iso === 'aq') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H); ctx.restore(); return; }
+  const [x0, y0, x1, y1] = rect || rectBandera(geo);
+  if (x1 > x0 && y1 > y0) cubre(FLG[iso], x0, y0, x1, y1);
   ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
   ctx.restore();
 }
@@ -256,12 +278,13 @@ function globo(cam, t, o = {}) {
   ctx.beginPath(); RUTA(GRAT); ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.lineWidth = 1; ctx.stroke();
   ctx.beginPath(); RUTA(TIERRA); ctx.fillStyle = TIERRA_C; ctx.fill();
   const ban = o.banderas || {};
-  for (const [iso, al] of Object.entries(ban)) if (PAIS[iso]) banderaEn(iso, PAIS[iso], al);
+  const rects = {};
+  for (const [iso, al] of Object.entries(ban)) if (PAIS[iso] && al > 0.01) { rects[iso] = rectBandera(PAIS[iso]); banderaEn(iso, PAIS[iso], al, rects[iso]); }
   ctx.beginPath(); RUTA(BORDES); ctx.strokeStyle = 'rgba(93,81,55,0.45)'; ctx.lineWidth = s > 3000 ? 1.4 : 0.8; ctx.stroke();
   ctx.beginPath(); RUTA(TIERRA); ctx.strokeStyle = COSTA; ctx.lineWidth = s > 3000 ? 2 : 1.1; ctx.stroke();
   // primeros planos con la costa 1:10m
-  if (s > 2200) for (const k of o.parches || []) for (const pa of PARCHES[k] || []) {
-    if (d3.geoDistance(pa.centro, cam.c) > Math.min(1.2, 2600 / s)) continue;
+  if (s > 800) for (const k of o.parches || []) for (const pa of PARCHES[k] || []) {
+    if (d3.geoDistance(pa.centro, cam.c) > Math.min(1.3, 1900 / s)) continue;
     ctx.save();
     ctx.beginPath(); RUTA(pa.caja); ctx.clip();
     ctx.beginPath(); RUTA({ type: 'Sphere' }); ctx.fillStyle = mar(cam); ctx.fill();
@@ -269,7 +292,7 @@ function globo(cam, t, o = {}) {
     ctx.beginPath(); for (const x of pa.polys) RUTA(x.g); ctx.fillStyle = TIERRA_C; ctx.fill();
     for (const [iso, al] of Object.entries(ban)) {
       const ps = pa.polys.filter((x) => x.iso === iso);
-      if (ps.length) banderaEn(iso, { type: 'GeometryCollection', geometries: ps.map((x) => x.g) }, al);
+      if (ps.length) banderaEn(iso, { type: 'GeometryCollection', geometries: ps.map((x) => x.g) }, al, rects[iso]);
     }
     ctx.beginPath(); for (const x of pa.polys) RUTA(x.g); ctx.strokeStyle = COSTA; ctx.lineWidth = 2; ctx.stroke();
     ctx.restore();
@@ -326,6 +349,7 @@ function playa(k, cam, t, al = 1, o = {}) {
   const p = D.playas[k];
   if (!visible(p.orilla, cam) || al <= 0.01) return null;
   const [x, y] = PROJ(p.orilla);
+  if (x < -60 || x > W + 60 || y < -60 || y > H + 200) return null;
   ctx.save(); ctx.globalAlpha *= al;
   ctx.fillStyle = 'rgba(5,12,28,0.35)'; ctx.beginPath(); ctx.ellipse(x + 4, y + 4, 16, 6, 0, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = COL.tinta; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 46); ctx.stroke();
@@ -338,7 +362,8 @@ function playa(k, cam, t, al = 1, o = {}) {
   if (o.cartel !== false) {
     const font = FUENTE(900, o.grande ? 40 : 30);
     ctx.font = font; const w = ctx.measureText(o.txt || p.nombre.toUpperCase()).width + 110;
-    const bx = clamp(x - w / 2, 20, W - w - 20), by = clamp(y - 150, 20, H - 220);
+    const bx = clamp(x - w / 2, 20, W - w - 20), by = clamp(y - (o.sub ? 200 : 150), 20, H - 220);
+    if (ctx.globalAlpha > 0.3) CAJAS.push([bx, by, w, o.grande ? 74 : 62]);
     tarjeta(bx, by, w, o.grande ? 74 : 62, { r: 31, bw: 4 });
     banderita(p.p, bx + 16, by + (o.grande ? 17 : 14), 52, o.grande ? 40 : 34);
     texto(o.txt || p.nombre.toUpperCase(), bx + 82, by + (o.grande ? 51 : 42), font, COL.tinta);
@@ -353,6 +378,7 @@ function llegada(k, cam, t, t0, o = {}) {
   const u = clamp((t - t0) / 0.45);
   if (u <= 0 || !visible(l.pos, cam)) return;
   const [x, y] = PROJ(l.pos);
+  if (x < 0 || x > W || y < 60 || y > H - 60) return;
   explota(x, y, t0, t, k, FCOL[l.iso], 18, 0.8);
   ctx.save(); ctx.globalAlpha *= (o.alfa ?? 1) * clamp(u * 3);
   const font = LILITA(o.chico ? 46 : 64), w0 = (ctx.font = font, ctx.measureText(l.tit).width);
@@ -361,7 +387,7 @@ function llegada(k, cam, t, t0, o = {}) {
   const w = Math.max(w0, w1) + (o.chico ? 120 : 160), h = o.chico ? 78 : sub ? 128 : 104;
   let bx = x - w / 2, by = y - h - 60;
   if (by < 175) by = y + 50;
-  bx = clamp(bx, 30, W - w - 30); by = clamp(by, 170, H - h - 150);
+  bx = clamp(bx, o.mapita ? 790 : 30, W - w - 30); by = clamp(by, 170, H - h - 150);
   const k2 = 0.6 + 0.4 * E.back(u);
   ctx.translate(bx + w / 2, by + h / 2); ctx.scale(k2, k2); ctx.translate(-(bx + w / 2), -(by + h / 2));
   ctx.strokeStyle = COL.tinta; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(clamp(x, bx + 30, bx + w - 30), by > y ? by : by + h); ctx.stroke();
@@ -374,21 +400,25 @@ function llegada(k, cam, t, t0, o = {}) {
   ctx.restore();
 }
 // casi choques: anillo en el islote y la distancia
-function roce(r, cam, t, t0) {
+function roce(r, cam, t, t0, o = {}) {
   const u = t - t0;
   if (u < 0 || u > 2.6 || !visible(r.pos, cam)) return;
   const v = 1 - clamp((u - 2.2) / 0.4);
   const [x, y] = PROJ(r.pos), [lx, ly] = PROJ(r.linea);
   ctx.save(); ctx.globalAlpha *= v;
   const pu = E.out(clamp(u / 0.5));
-  ctx.strokeStyle = COL.rojo; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(x, y, 14 + 40 * (1 - pu) + 6, 0, Math.PI * 2); ctx.stroke();
+  const rad = clamp(Math.sqrt(r.isla || 1) * cam.s / R * 0.9, 18, 120);
+  ctx.strokeStyle = COL.rojo; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(x, y, rad + 40 * (1 - pu), 0, Math.PI * 2); ctx.stroke();
   ctx.setLineDash([8, 6]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(lx, ly); ctx.stroke(); ctx.setLineDash([]);
   const k = 0.5 + 0.5 * E.back(clamp(u / 0.4));
-  const ty = y < 330 ? y + 90 : y - 86;
+  const rad2 = Math.min(rad, 90);
+  let ty = y < 330 ? y + rad2 + 70 : y - rad2 - 70;
+  const pisa = (yy) => CAJAS.some(([bx, by, bw, bh]) => x + 230 > bx && x - 230 < bx + bw && yy + 90 > by && yy - 40 < by + bh);
+  if (pisa(ty) && !pisa(y + rad2 + 70)) ty = y + rad2 + 70;
   ctx.translate(x, ty); ctx.scale(k, k); ctx.rotate(-0.03);
   const km = r.dist < 1 ? 'MENOS DE 1 KM' : `${fmt(r.dist)} KM`;
-  pastilla(`¡CASI! A ${km}`, 0, 0, LILITA(44), COL.rojo, '#fff', { al: 'center', h: 70, pad: 50, bw: 4 });
-  texto(r.nombre, 0, 62, FUENTE(900, 28), '#fff', { al: 'center', borde: COL.tinta, bw: 8 });
+  if (!o.solo) pastilla(`¡CASI! A ${km}`, 0, 0, LILITA(44), COL.rojo, '#fff', { al: 'center', h: 70, pad: 50, bw: 4 });
+  texto(r.nombre, 0, o.solo ? 0 : 62, FUENTE(900, o.solo ? 36 : 28), '#fff', { al: 'center', borde: COL.tinta, bw: 8 });
   ctx.restore();
 }
 // contador de km del viaje en curso (arriba, en el centro)
@@ -414,10 +444,9 @@ function record(t) {
   ctx.save(); ctx.globalAlpha = fin * clamp((t - rs[0].t) / 0.4);
   ctx.translate(1700, 82); const k = 1 + 0.25 * (1 - E.out(u)); ctx.scale(k, k);
   tarjeta(-190, -56, 380, 112, { r: 26, bw: 4, fondo: COL.amar });
-  texto('RÉCORD', -110, -18, FUENTE(900, 22), COL.tinta, { al: 'left' });
-  bola(p.p, -150, 10, 30, t, { cara: false, sombra: false });
-  texto(`${fmt(r.km)} KM`, -110, 28, LILITA(48), COL.tinta, { al: 'left' });
-  texto(p.nombre.split(' (')[0].toUpperCase(), 150, -18, FUENTE(900, 17), COL.tinta, { al: 'right', max: 160 });
+  bola(p.p, -132, 0, 38, t, { cara: false, sombra: false });
+  texto(`RÉCORD · ${D.nombres[p.p].toUpperCase()}`, -78, -16, FUENTE(900, 20), COL.tinta, { al: 'left', max: 250 });
+  texto(`${fmt(r.km)} KM`, -80, 34, LILITA(50), COL.tinta, { al: 'left' });
   ctx.restore();
 }
 
@@ -441,7 +470,7 @@ function escena(t) {
     if (llego) ban[p.llega.iso] = clamp((t - (cuando(a, p.km - 0.5) || a.tl)) / 0.4) * 0.95;
     lineas.push([a.k, a.a0 || 0, d, {}]);
     despues.push(() => {
-      if (a.a === 'viaje') playa(a.k, cam, t, 1 - clamp((d - 150) / 400) * 0.6);
+      if (a.a === 'viaje') playa(a.k, cam, t, 1 - clamp((d - 150) / 500));
       for (const r of p.roces) { const tr = cuando(a, r.km); if (tr) roce(r, cam, t, tr - 0.2); }
       for (const m of a.marcas || []) if (m.antipoda) {
         const tr = cuando(a, m.km); if (!tr || t < tr) continue;
@@ -454,7 +483,7 @@ function escena(t) {
         ctx.restore();
       }
       if (d > (a.a0 || 0) + 0.5 && !llego) punta(a.k, d, cam, t);
-      if (llego) llegada(a.k, cam, t, cuando(a, p.km - 0.5) || a.tl);
+      if (llego) llegada(a.k, cam, t, cuando(a, p.km - 0.5) || a.tl, { mapita: !!a.mapa });
     });
   }
   if (a && a.a === 'racha') {
@@ -466,9 +495,12 @@ function escena(t) {
       lineas.push([it.k, 0, d, {}]);
       parches.push(it.k);
       despues.push(() => {
-        playa(it.k, cam, t, clamp((t - it.t + 0.1) / 0.25), { cartel: !a.lejos || true });
+        const sig = a.items[a.items.indexOf(it) + 1];
+        const activa = clamp((t - it.t + 0.1) / 0.25) * (sig ? 1 - clamp((t - sig.t + 0.3) / 0.3) : 1);
+        playa(it.k, cam, t, Math.max(activa, 0.0), { cartel: activa > 0.02 });
+        if (activa <= 0.02) playa(it.k, cam, t, 1, { cartel: false });
         if (d < p.km - 0.5) punta(it.k, d, cam, t);
-        else llegada(it.k, cam, t, it.t2, { chico: a.items.length > 2 });
+        else llegada(it.k, cam, t, it.t2, { chico: !!sig || a.items.length > 2, alfa: sig ? 1 - 0.5 * clamp((t - sig.t) / 0.4) : 1 });
       });
       if (d >= p.km - 0.5) ban[p.llega.iso] = clamp((t - it.t2) / 0.4) * 0.95;
     }
@@ -481,7 +513,7 @@ function escena(t) {
     lineas.push([a.k, 0, p.km, {}]);
     parches.push(a.k);
     despues.push(() => {
-      roce({ ...r, nombre: r.nombre }, cam, Math.min(t, a.t + 2.0), a.t);
+      roce(r, cam, Math.min(t, a.t + 2.0), a.t, { solo: true });
       const u = clamp((t - a.t) / 0.4);
       ctx.save(); ctx.translate(960, 200); ctx.scale(0.5 + 0.5 * E.back(u), 0.5 + 0.5 * E.back(u)); ctx.globalAlpha = u;
       pastilla(a.txt, 0, 0, LILITA(54), COL.amar, COL.tinta, { al: 'center', h: 86, pad: 70, bw: 5 }); ctx.restore();
@@ -504,7 +536,6 @@ function escena(t) {
       const [x, y] = PROJ(d3.geoCentroid(PAIS[a.p]));
       ctx.save(); ctx.translate(x, y - 40); ctx.scale(0.5 + 0.5 * E.back(u), 0.5 + 0.5 * E.back(u)); ctx.globalAlpha = u; ctx.rotate(-0.05);
       pastilla(a.txt, 0, 0, LILITA(60), COL.rojo, '#fff', { al: 'center', h: 92, pad: 70, bw: 5 }); ctx.restore();
-      POS.py = { x: x + 150, y: y + 120, s: 30 };
     });
   }
   if (a && a.a === 'ranking') for (const v of [...(A.viaje || [])]) ban[D.playas[v.k].p] = 0.0;
@@ -542,6 +573,7 @@ function planoBase(rect, fina) {
   ctx.beginPath(); RUTAP(GRAT); ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1; ctx.stroke();
   ctx.beginPath(); RUTAP(fina ? TIERRA : TIERRA110); ctx.fillStyle = TIERRA_C; ctx.fill(); ctx.strokeStyle = COSTA; ctx.lineWidth = 1.2; ctx.stroke();
   if (fina) { ctx.beginPath(); RUTAP(BORDES); ctx.strokeStyle = 'rgba(93,81,55,0.4)'; ctx.lineWidth = 0.8; ctx.stroke(); }
+  ctx.restore();
 }
 function lineaPlana(pts, u, o = {}) {
   if (u <= 0) return null;
@@ -560,7 +592,7 @@ function mapaGrande(a, t) {
   const al = clamp((t - a.t) / 0.35) * (1 - clamp((t - a.th) / 0.4));
   if (al <= 0) return 0;
   const k = a.k, p = D.playas[k];
-  const rect = [[60, 150], [1860, 930]];
+  const rect = [[260, 190], [1700, 880]];
   encuadraPlano(k, rect);
   ctx.save(); ctx.globalAlpha = al;
   planoBase([[0, 0], [W, H]], true);
@@ -571,7 +603,7 @@ function mapaGrande(a, t) {
   const fp = lineaPlana(par, E.io(clamp((t - a.t - 0.3) / 1.4)), { discontinua: true });
   if (fp && t > a.t + 1.6) {
     const u = clamp((t - a.t - 1.6) / 0.4);
-    ctx.save(); ctx.translate(fp[0], fp[1] - 70); ctx.scale(0.6 + 0.4 * E.back(u), 0.6 + 0.4 * E.back(u)); ctx.globalAlpha *= u;
+    ctx.save(); ctx.translate(clamp(fp[0], 330, W - 330), fp[1] - 70); ctx.scale(0.6 + 0.4 * E.back(u), 0.6 + 0.4 * E.back(u)); ctx.globalAlpha *= u;
     const nom = D.nombres[p.paralelo.iso].toUpperCase();
     const tached = a.tc && t > a.tc + 2.3;
     pastilla(a.duda ? `¿${nom}?` : `LO QUE PARECE: ${nom}`, 0, 0, LILITA(44), tached ? '#ccc' : '#fff', COL.tinta, { al: 'center', h: 72, pad: 50, bw: 4 });
@@ -585,7 +617,7 @@ function mapaGrande(a, t) {
     if (fg && t > a.tc + 2.1) {
       const u = clamp((t - a.tc - 2.1) / 0.4);
       explota(fg[0], fg[1], a.tc + 2.1, t, 'mp', FCOL[p.llega.iso], 16, 0.7);
-      ctx.save(); ctx.translate(fg[0], fg[1] + 76); ctx.scale(0.6 + 0.4 * E.back(u), 0.6 + 0.4 * E.back(u)); ctx.globalAlpha *= u;
+      ctx.save(); ctx.translate(clamp(fg[0], 330, W - 330), fg[1] + 76); ctx.scale(0.6 + 0.4 * E.back(u), 0.6 + 0.4 * E.back(u)); ctx.globalAlpha *= u;
       pastilla(`LÍNEA RECTA: ${D.nombres[p.llega.iso].toUpperCase()}`, 0, 0, LILITA(44), COL.amar, COL.tinta, { al: 'center', h: 72, pad: 50, bw: 4 });
       ctx.restore();
     }
@@ -603,8 +635,8 @@ function mapita(a, t) {
   const al = clamp((t - a.tm) / 0.4) * (1 - clamp((t - a.tl - 3) / 0.5));
   if (al <= 0) return;
   const k = a.k, p = D.playas[k];
-  const x0 = 40, y0 = 170, w = 600, h = 330;
-  const rect = [[x0 + 14, y0 + 56], [x0 + w - 14, y0 + h - 14]];
+  const x0 = 40, y0 = 170, w = 720, h = 420;
+  const rect = [[x0 + 60, y0 + 100], [x0 + w - 60, y0 + h - 50]];
   ctx.save(); ctx.globalAlpha = al;
   tarjeta(x0, y0, w, h, { r: 22, bw: 5 });
   encuadraPlano(k, rect);
@@ -619,8 +651,8 @@ function mapita(a, t) {
   ctx.restore();
   if (fp && t > a.tm + 0.9) {
     const malo = t > a.tl;
-    pastilla(`MAPA: ${a.mapa}`, clamp(fp[0], x0 + 120, x0 + w - 120), fp[1] - 34, FUENTE(900, 20), malo ? '#ddd' : '#fff', COL.tinta, { al: 'center', h: 38, pad: 26, bw: 3 });
-    if (malo) texto('✗', clamp(fp[0], x0 + 120, x0 + w - 120) + 90, fp[1] - 22, LILITA(46), COL.rojo, { al: 'center', borde: '#fff', bw: 6 });
+    pastilla(`MAPA: ${a.mapa}`, clamp(fp[0], x0 + 150, x0 + w - 170), fp[1] - 34, FUENTE(900, 20), malo ? '#ddd' : '#fff', COL.tinta, { al: 'center', h: 38, pad: 26, bw: 3 });
+    if (malo) texto('✗', clamp(fp[0], x0 + 150, x0 + w - 170) + 124, fp[1] - 18, LILITA(46), COL.rojo, { al: 'center', borde: '#fff', bw: 6 });
   }
   if (fg && t > a.tl) texto('✓', fg[0] + 22, fg[1] + 14, LILITA(52), '#0d8a3c', { al: 'center', borde: '#fff', bw: 7 });
   const [bx, by] = PLANO(p.orilla);
@@ -724,18 +756,18 @@ function regla(t) {
     // flecha perpendicular a la orilla (la orilla baja hacia la izquierda: su normal mira al mar)
     const ang = Math.atan2(160, 620);
     const L1 = 120 + 760 * E.io(clamp((t - a.t - 0.4) / 0.8));
-    ctx.save(); ctx.translate(px + 40, py - 10); ctx.rotate(-ang);
+    ctx.save(); ctx.translate(px + 40, py - 10); ctx.rotate(ang);
     ctx.setLineDash([22, 14]); ctx.strokeStyle = COL.tinta; ctx.lineWidth = 16; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(L1, 0); ctx.stroke();
     ctx.strokeStyle = COL.amar; ctx.lineWidth = 9; ctx.stroke(); ctx.setLineDash([]);
     ctx.beginPath(); ctx.moveTo(L1 + 34, 0); ctx.lineTo(L1 - 6, -26); ctx.lineTo(L1 - 6, 26); ctx.closePath(); ctx.fillStyle = COL.amar; ctx.fill(); ctx.lineWidth = 5; ctx.stroke();
     ctx.restore();
     // ángulo recto con la orilla
-    ctx.save(); ctx.translate(-268, 0); ctx.rotate(-ang); ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.strokeRect(10, -44, 34, 34); ctx.restore();
+    ctx.save(); ctx.translate(px + 40, py - 10); ctx.rotate(ang); ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.strokeRect(0, -34, 34, 34); ctx.restore();
     texto('DE FRENTE AL MAR', 260, -150, LILITA(62), '#fff', { al: 'center', borde: COL.tinta, bw: 12 });
     if (a.t2 && t > a.t2) {
       const w = clamp((t - a.t2) / 0.35);
-      ctx.save(); ctx.translate(260, 190); ctx.scale(0.6 + 0.4 * E.back(w), 0.6 + 0.4 * E.back(w)); ctx.globalAlpha *= w;
+      ctx.save(); ctx.translate(250, -50); ctx.scale(0.6 + 0.4 * E.back(w), 0.6 + 0.4 * E.back(w)); ctx.globalAlpha *= w;
       pastilla('EN LÍNEA RECTA, SIN GIRAR', 0, 0, LILITA(48), COL.amar, COL.tinta, { al: 'center', h: 80, pad: 60, bw: 5 });
       ctx.restore();
     }
@@ -818,11 +850,11 @@ function ranking(t) {
       bola(p.p, -610, y, 46, t, { est: { tipo: i === 0 ? 'feliz' : 'sorpresa', sem: hash(kk) } });
       texto(p.nombre.split(' (')[0].toUpperCase(), -545, y - 8, FUENTE(900, 34), COL.tinta, { max: 360 });
       texto(D.nombres[p.p], -545, y + 30, FUENTE(800, 24), COL.gris, { max: 360 });
-      const bw = 640 * (p.km / max) * E.out(w);
+      const bw = 600 * (p.km / max) * E.out(w);
       rr(-160, y - 30, Math.max(bw, 40), 60, 30); ctx.fillStyle = i === 0 ? COL.amar : '#9fd3ff'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = COL.tinta; ctx.stroke();
       texto(`${fmt(p.km * E.out(w))} KM`, -160 + Math.max(bw, 40) - 20, y + 14, FUENTE(900, 32), COL.tinta, { al: 'right' });
-      banderita(p.llega.iso, 520, y - 25, 70, 50);
-      texto(p.llega.tit, 605, y + 13, FUENTE(900, 28), COL.tinta, { max: 150 });
+      banderita(p.llega.iso, 462, y - 25, 70, 50);
+      texto(p.llega.tit, 546, y + 11, FUENTE(900, 28), COL.tinta, { max: 190 });
       ctx.restore();
     });
     ctx.restore();
@@ -916,6 +948,7 @@ function subtitulos(t) {
 // ---------------------------------------------------------------- fotograma
 function DIBUJA(t) {
   for (const k in POS) delete POS[k];
+  CAJAS.length = 0;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
   // mapa plano a pantalla completa (si lo tapa todo, no hace falta el globo)

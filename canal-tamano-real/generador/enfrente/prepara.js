@@ -66,7 +66,7 @@ for (const k of USADAS) {
   playas[k] = {
     nombre: PL[k].nombre, p: PL[k].p, orilla: r.orilla, rumbo: r.rumbo, km: l.km,
     llega: { pos: l.pos, iso: l.iso, tit, sub },
-    roces: (r.roces || []).filter((x) => x.dist < 45 && x.iso !== PL[k].p).map((x) => ({ km: x.km, dist: x.dist, pos: x.pos, linea: x.linea, iso: x.iso, nombre: nombreRoce(x) })),
+    roces: (r.roces || []).filter((x) => x.dist < 45 && x.iso !== PL[k].p).map((x) => ({ km: x.km, dist: x.dist, pos: x.pos, linea: x.linea, iso: x.iso, isla: x.isla_km2, nombre: nombreRoce(x) })),
     paralelo: par ? { km: par.km, pos: par.pos, iso: par.iso, sgn: r.rumbo < 180 ? 1 : -1 } : null,
     parches: Object.values(r.parches || {}),
   };
@@ -115,6 +115,8 @@ for (const s of G.segmentos) {
   for (const a of s.acc || []) {
     const r = { ...a, seg: s.id };
     r.t = r3(ancla(seg, a.en || '^', a.d || 0));
+    // los viajes que empiezan con la frase despegan ya en la pausa de antes
+    if (a.a === 'viaje' && /\^$/.test(a.en || '^')) { const s0 = G.segmentos.find((x) => x.id === ((a.en || '^').replace('^', '') || s.id)); r.t = r3(r.t - (s0.pre || 0)); }
     if (a.en2) r.t2 = r3(ancla(seg, a.en2, a.d2 || 0));
     if (a.hasta) r.th = r3(ancla(seg, a.hasta));
     if (a.tmapa) r.tm = r3(ancla(seg, a.tmapa));
@@ -132,7 +134,7 @@ for (const c of ACC.filter((a) => a.a === 'curva')) {
   m.tc = c.t;
 }
 // viajes: fotogramas clave (segundo, km) para que la línea pase por cada sitio cuando la voz lo dice
-const DESPEGA = 1.1;
+const DESPEGA = 0.55;
 for (const a of ACC.filter((x) => x.a === 'viaje' || x.a === 'adelanto')) {
   const p = playas[a.k];
   const fin = a.b ?? p.km;
@@ -141,10 +143,11 @@ for (const a of ACC.filter((x) => x.a === 'viaje' || x.a === 'adelanto')) {
   for (const m of (a.marcas || []).slice().sort((x, y) => x.t - y.t)) {
     const prev = kf[kf.length - 1];
     if (m.t < prev[0] + 0.35 || m.km <= prev[1] || m.km >= fin || m.t > a.t2 - 0.35) continue;
-    const roce = p.roces.find((x) => Math.abs(x.km - m.km) < 120);
+    const roce = p.roces.find((x) => Math.abs(x.km - m.km) < 120 && !(a.lentos || []).includes(x.km));
     if (roce) {
-      // despacio al pasar junto a la isla
-      const dk = Math.min(60, (m.km - prev[1]) * 0.08);
+      // despacio al pasar junto a la isla (la cámara se acerca)
+      (a.lentos = a.lentos || []).push(roce.km);
+      const dk = Math.min(14, (m.km - prev[1]) * 0.05);
       if (m.t - 0.35 > prev[0] + 0.2) kf.push([r3(m.t - 0.35), roce.km - dk]);
       kf.push([r3(m.t + 0.35), roce.km + dk]);
     } else kf.push([m.t, m.km]);
@@ -154,6 +157,14 @@ for (const a of ACC.filter((x) => x.a === 'viaje' || x.a === 'adelanto')) {
   a.kf = kf;
   a.tl = r3(tl);
 }
+// en pantalla: los casi choques que cuenta la voz y, de los demás, solo los muy ajustados y aparte
+for (const [k, p] of Object.entries(playas)) {
+  const contados = new Set(ACC.filter((a) => a.k === k).flatMap((a) => [...(a.lentos || []), ...(a.a === 'foco' ? [p.roces[a.roce].km] : [])]));
+  const foco = ACC.find((a) => a.a === 'foco' && a.k === k), rf = foco && p.roces[foco.roce];
+  p.roces = p.roces.filter((r) => contados.has(r.km) || (r.dist < 8 && r.iso !== p.llega.iso && r.km < p.km - 800 && ![...contados].some((c) => Math.abs(c - r.km) < 1500)));
+  if (foco) foco.roce = p.roces.indexOf(rf);
+}
+fs.writeFileSync(path.join(WEB, `${PROY}-datos.json`), JSON.stringify(datos));
 // récord: cada llegada que supera a la anterior
 const llegadas = [];
 for (const a of ACC) {

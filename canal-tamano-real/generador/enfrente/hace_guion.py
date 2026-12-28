@@ -91,7 +91,7 @@ s('n', "Pero en línea recta rozas un atolón de Kiribati, a menos de un kilóme
 s('n', "Desde Puerto Vallarta, el mapa dice Hawái. Y casi: pasas a treinta y cuatro kilómetros de Hawái… sin tocarla.")
 s('mx', "¿Treinta y cuatro kilómetros? ¡No manches! ¡Ya traía mi collar de flores!")
 s('n', "Sigues… y llegas a Nueva Guinea, a doce mil seiscientos kilómetros.",
-  {'a': 'viaje', 'k': 'vallarta', 'en': 's32^', 'en2': 'Nueva', 'mapa': 'HAWÁI', 'tmapa': 's32:mapa', 'marcas': [{'en': 's32:pasas', 'km': 5260}, {'en': 's33$', 'km': 5300}]})
+  {'a': 'viaje', 'k': 'vallarta', 'en': 's32^', 'en2': 'Nueva', 'mapa': 'HAWÁI', 'tmapa': 's32:mapa', 'marcas': [{'en': 's32:pasas', 'km': 5260}, {'en': 's33^', 'km': 5290}]})
 s('n', "Guatemala y El Salvador miran al sur… y no hay nada hasta la ANTÁRTIDA. Casi doce mil kilómetros.",
   {'a': 'racha', 'lejos': True, 'items': [{'k': 'monterrico', 'en': 'Guatemala', 'en2': 'ANTÁRTIDA'}, {'k': 'libertad', 'en': 'Salvador', 'en2': 'ANTÁRTIDA'}], 'hasta': 's36$'})
 s('n', "El Salvador pasa a veintiocho kilómetros de las Galápagos… y ni así.",
@@ -111,7 +111,7 @@ s('n', "Desde Montañita, en Ecuador, cruzas todo el Pacífico… rozas un atol�
   {'a': 'viaje', 'k': 'montanita', 'en': '^', 'en2': 'Papúa', 'marcas': [{'en': 'atolón', 'km': 9680}]})
 s('ec', "¡Chuta, ñaño! ¡Qué lejote!")
 s('n', "Perú sorprende. Desde Máncora no miras a Asia… miras a MÉXICO: cuatro mil trescientos kilómetros, hasta Los Cabos.",
-  {'a': 'viaje', 'k': 'mancora', 'en': 'Desde', 'en2': 'MÉXICO'})
+  {'a': 'viaje', 'k': 'mancora', 'en': '^', 'en2': 'MÉXICO'})
 s('pe', "¿México? ¡Asu mare, causa! ¡Vamos por unos tacos!")
 s('n', "Pero desde Lima, la línea va al suroeste… hasta Nueva Zelanda.",
   {'a': 'viaje', 'k': 'miraflores', 'en': '^', 'en2': 'Nueva'})
@@ -130,7 +130,7 @@ s('n', "Y desde Punta del Este, en Uruguay, lo primero que encuentras… es la A
 s('uy', "¡Ta, bo! ¡Pasame el termo, que hace un frío!")
 s('n', "Ahora, Chile. Desde Arica, la línea pasa entre los atolones de la Polinesia… sin tocar ni uno…")
 s('n', "…dieciocho mil setecientos kilómetros… y llega a Filipinas. Récord… por ahora.",
-  {'a': 'viaje', 'k': 'arica', 'en': 's58:Desde', 'en2': 'Filipinas', 'marcas': [{'en': 's58:atolones', 'km': 7875}, {'en': 'dieciocho', 'km': 14835}]})
+  {'a': 'viaje', 'k': 'arica', 'en': 's58^', 'en2': 'Filipinas', 'marcas': [{'en': 's58:tocar', 'km': 7875}, {'en': 'dieciocho', 'km': 14835}]})
 s('n', "Y desde Viña del Mar, lo que te prometí: el mapa dice Australia… pero la línea recta sube, y sube…")
 s('n', "…y llega a JAPÓN. Casi diecisiete mil kilómetros.",
   {'a': 'viaje', 'k': 'vina', 'en': 's60:Desde', 'en2': 'JAPÓN', 'mapa': 'AUSTRALIA', 'tmapa': 's60:mapa'})
@@ -152,7 +152,7 @@ s('n', "Pasa por debajo de Nueva Zelanda… por debajo de Australia… cruza el 
 s('n', "Veinticuatro mil ochocientos kilómetros después… más de media vuelta al mundo… llega a OMÁN.",
   {'a': 'viaje', 'k': 'acapulco', 'en': 's68^', 'en2': 'OMÁN',
    'marcas': [{'en': 's68:Pasa', 'km': 5345}, {'en': 's69:Zelanda', 'km': 10600}, {'en': 's69:Australia', 'km': 13600},
-              {'en': 's69:punto', 'km': 20015, 'antipoda': True}, {'en': 's69:Índico', 'km': 21500}, {'en': 'Veinticuatro', 'km': 23400}]})
+              {'en': 's69:lado', 'km': 20015, 'antipoda': True}, {'en': 's69:Índico', 'km': 21500}, {'en': 'Veinticuatro', 'km': 23400}]})
 s('mx', "¿Omán? ¿Y eso dónde queda, compadre?")
 s('n', "Ninguna playa del mundo hispano mira tan lejos.")
 s('n', "El ranking final: Acapulco, Arica, Viña del Mar, Nicaragua y Ecuador.",
@@ -167,6 +167,9 @@ CAP = {'s01': 'Si miras al mar desde tu país… ¿qué hay enfrente?', 's09': '
        's19': 'Puerto Rico, Venezuela y Punta Cana: las sorpresas', 's30': 'El Pacífico: casi Hawái', 's44': 'Sudamérica: de Ecuador a Mar del Plata',
        's57': 'Chile: Filipinas y Japón', 's62': 'España y Guinea Ecuatorial', 's66': 'La playa que mira más lejos', 's72': 'El ranking final'}
 G = {'titulo': '¿Qué hay ENFRENTE de la playa de tu país? (no es lo que crees)', 'voces_qwen': V, 'segmentos': S, 'capitulos': CAP}
+# aire antes de los vuelos largos: la línea despega en esa pausa (prepara.js arranca el viaje «pre» segundos antes de la voz)
+for i, p in {'s32': 0.5, 's38': 1.2, 's44': 0.7, 's46': 0.4, 's48': 0.9, 's50': 1.2, 's58': 0.4, 's68': 0.6, 's74': 1.4}.items():
+    next(x for x in S if x['id'] == i)['pre'] = p
 json.dump(G, open(sys.argv[1], 'w'), ensure_ascii=False, indent=1)
 n = sum(len(x['texto']) for x in S if x['q'] == 'n'); c = sum(len(x['texto']) for x in S if x['q'] != 'n')
 print(len(S), 'segmentos', n, 'letras narrador', c, 'personajes', max(len(x['texto']) for x in S), 'máx')

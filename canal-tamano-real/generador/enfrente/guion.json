@@ -562,7 +562,8 @@
    "id": "s32",
    "q": "n",
    "texto": "Desde Puerto Vallarta, el mapa dice Hawái. Y casi: pasas a treinta y cuatro kilómetros de Hawái… sin tocarla.",
-   "acc": []
+   "acc": [],
+   "pre": 0.5
   },
   {
    "id": "s33",
@@ -588,8 +589,8 @@
        "km": 5260
       },
       {
-       "en": "s33$",
-       "km": 5300
+       "en": "s33^",
+       "km": 5290
       }
      ]
     }
@@ -644,7 +645,8 @@
    "id": "s38",
    "q": "n",
    "texto": "Nicaragua es otra locura: pasa por debajo de Nueva Zelanda… por debajo de Tasmania…",
-   "acc": []
+   "acc": [],
+   "pre": 1.2
   },
   {
    "id": "s39",
@@ -735,7 +737,8 @@
       }
      ]
     }
-   ]
+   ],
+   "pre": 0.7
   },
   {
    "id": "s45",
@@ -751,10 +754,11 @@
     {
      "a": "viaje",
      "k": "mancora",
-     "en": "Desde",
+     "en": "^",
      "en2": "MÉXICO"
     }
-   ]
+   ],
+   "pre": 0.4
   },
   {
    "id": "s47",
@@ -773,7 +777,8 @@
      "en": "^",
      "en2": "Nueva"
     }
-   ]
+   ],
+   "pre": 0.9
   },
   {
    "id": "s49",
@@ -806,7 +811,8 @@
       }
      ]
     }
-   ]
+   ],
+   "pre": 1.2
   },
   {
    "id": "s51",
@@ -878,7 +884,8 @@
    "id": "s58",
    "q": "n",
    "texto": "Ahora, Chile. Desde Arica, la línea pasa entre los atolones de la Polinesia… sin tocar ni uno…",
-   "acc": []
+   "acc": [],
+   "pre": 0.4
   },
   {
    "id": "s59",
@@ -888,11 +895,11 @@
     {
      "a": "viaje",
      "k": "arica",
-     "en": "s58:Desde",
+     "en": "s58^",
      "en2": "Filipinas",
      "marcas": [
       {
-       "en": "s58:atolones",
+       "en": "s58:tocar",
        "km": 7875
       },
       {
@@ -1012,7 +1019,8 @@
    "id": "s68",
    "q": "n",
    "texto": "Miras al mar… y la línea baja por todo el Pacífico. Pasa a dos kilómetros de un atolón perdido, en las islas Pitcairn… y sigue.",
-   "acc": []
+   "acc": [],
+   "pre": 0.6
   },
   {
    "id": "s69",
@@ -1044,7 +1052,7 @@
        "km": 13600
       },
       {
-       "en": "s69:punto",
+       "en": "s69:lado",
        "km": 20015,
        "antipoda": true
       },
@@ -1101,7 +1109,8 @@
      "en": "^",
      "hasta": "$"
     }
-   ]
+   ],
+   "pre": 1.4
   },
   {
    "id": "s75",

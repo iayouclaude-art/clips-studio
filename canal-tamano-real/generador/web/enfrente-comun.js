@@ -20,12 +20,13 @@ const hash = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.ch
 const COL = { tinta: '#1b2430', verde: '#1fbf5b', rojo: '#ef3b3b', amar: '#ffc928', azul: '#2f7de1', gris: '#5b6575' };
 const FUENTE = (peso, px) => `${peso} ${px}px Montserrat`;
 const LILITA = (px) => `400 ${px}px "Lilita One"`;
-const FL = {}, FCOL = {};
+const FL = {}, FLG = {}, FCOL = {};
 function cargaBandera(k) {
   return new Promise((res) => {
     const im = new Image();
     im.onload = () => {
       const c = document.createElement('canvas'); c.width = 240; c.height = 180; c.getContext('2d').drawImage(im, 0, 0, 240, 180); FL[k] = c;
+      const g = document.createElement('canvas'); g.width = 1200; g.height = 900; g.getContext('2d').drawImage(im, 0, 0, 1200, 900); FLG[k] = g;   // nítida para rellenar países en primer plano
       // colores principales (para las partículas)
       const s = document.createElement('canvas'); s.width = 16; s.height = 12; const sc = s.getContext('2d'); sc.drawImage(c, 0, 0, 16, 12);
       const px = sc.getImageData(0, 0, 16, 12).data, cuenta = {};
