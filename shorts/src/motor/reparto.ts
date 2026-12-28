@@ -5,9 +5,10 @@ import type { Selva } from './skill/selva';
 import type { Corte } from './skill/corte';
 import type { Feria } from './skill/feria';
 import type { Atraco } from './skill/atraco';
+import type { Pajarera } from './skill/pajarera';
 import type { Personaje } from './tipos';
 
-export type Especie = 'humano' | 'gato' | 'perro' | 'conejo' | 'oso' | 'raton' | 'zorro' | 'leon' | 'cerdo' | 'mono' | 'dinosaurio' | 'pajaro' | 'cochino' | 'toro' | 'paloma';
+export type Especie = 'humano' | 'gato' | 'perro' | 'conejo' | 'oso' | 'raton' | 'zorro' | 'leon' | 'cerdo' | 'mono' | 'dinosaurio' | 'pajaro' | 'cochino' | 'toro' | 'paloma' | 'pinzon';
 export type Edad = 'nino' | 'adulto' | 'mayor';
 export type Pelo = 'ninguno' | 'corto' | 'largo' | 'coleta' | 'rizado' | 'pincho' | 'mohicano' | 'mono' | 'cresta';
 export type Sombrero =
@@ -115,6 +116,8 @@ export interface Rasgos {
   feria?: Feria;
   /** el billete chivato (skill/atraco.ts): antifaz, gorro de lana, rayas, uniforme de hamburguesería, policía, brillo… */
   atraco?: Atraco;
+  /** los 35 pájaros (skill/pajarera.ts): traje de cuadros con bolsillos, gabardina, rulos, jefe, preso y aduana */
+  pajarera?: Pajarera;
 }
 
 /** estatura dibujada por la skill (m) a escala 1, por complexión */
@@ -175,6 +178,7 @@ const ANIMAL: Record<Exclude<Especie, 'humano'>, AnimalKind> = {
   cochino: 'pig',
   toro: 'pig',
   paloma: 'bird',
+  pinzon: 'bird',
 };
 
 const mix = (a: string, b: string, t: number) => {
@@ -232,6 +236,7 @@ export function vestuario(r: Rasgos): { outfit: Outfit; build: Build } {
   if (r.corte) o.corte = r.corte;
   if (r.feria) o.feria = r.feria;
   if (r.atraco) o.atraco = r.atraco;
+  if (r.pajarera) o.pajarera = r.pajarera;
   const pelo = r.edad === 'mayor' && r.colorPelo === '#4a3426' ? '#d9d6d2' : r.colorPelo;
   const hs = HAIR[r.pelo];
   const hat = HAT[r.sombrero];

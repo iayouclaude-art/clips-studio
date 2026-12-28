@@ -46,6 +46,7 @@ export { ESTATURA } from './reparto';
 import { ESTATURA } from './reparto';
 import { cerdoLado, perroLado, poseCerdo, posePerro, poseToro, toroLado } from './animales';
 import { palomaLado, posePaloma } from './paloma';
+import { PLUMAS_PINZON, pinzonLado, posePinzon } from './pinzon';
 import { caraEn, dibujarSumo } from './sumo';
 import { OBJETOS_SELVA, SEPARA, dibujaPareja } from './skill/selva';
 import { OBJETOS_CORTE, pelucaVolando } from './skill/corte';
@@ -672,6 +673,42 @@ export class Motor {
         puestos.push({ key: `PL|${sig}|${JSON.stringify(pp)}|${ad.espejo}|${light}`, draw: (pen) => palomaLado(pen, colores, pp, ad, light), x, y: yp, z, mirror: dirP < 0, roll: 0, size: tier(dc / kp), escala: kp });
         donde.set(a.personaje, { x, z, y: yp, alto: 1.45 * kp });
         if (pp.modo !== 'vuela' && dc < 60) blob(st, sun, x, suelo, z, 0.55 * kp, 1);
+        continue;
+      }
+      // pinzón cantor (pinzon.ts): posado, cantando, metido en un rulo o asomado a un bolsillo (pegado al traje de quien lo lleva)
+      if (ficha.p.rasgos?.especie === 'pinzon') {
+        const ad = { ...(o.pinzon ?? {}) };
+        const quien = a.pegado ? donde.get(a.pegado.a) : undefined;
+        if (a.pegado && !quien) continue;
+        const kw = quien?.escala ?? 1, kp = 0.3 * (a.escala ?? 1) * (a.pegado ? kw : 1);
+        let acP = a.accion, exP = a.expr, dirP: number = a.mira || 1, desdeP = a.accionDesde ?? a.desde ?? t.a;
+        for (const c of a.cambios ?? []) if (c.f <= f) { if (c.accion) { acP = c.accion; desdeP = c.f; } if (c.expr) exP = c.expr; if (c.mira) dirP = c.mira; }
+        if (mueve) dirP = lat >= 0 ? 1 : -1;
+        let X = x, Y = suelo, Z = z;
+        if (a.pegado && quien) {
+          const r = quien.roll ?? 0, dx = (a.pegado.dx * Math.cos(r) - a.pegado.dy * Math.sin(r)) * kw, dy = (a.pegado.dx * Math.sin(r) + a.pegado.dy * Math.cos(r)) * kw;
+          X = quien.x + right.x * dx; Y = quien.y + dy; Z = quien.z + right.z * dx;
+          const v = new THREE.Vector3(cam.position.x - X, cam.position.y - Y, cam.position.z - Z), kv = (a.pegado.d ?? 0.05) / v.length();
+          X += v.x * kv; Y += v.y * kv; Z += v.z * kv;
+        }
+        const dc = cam.position.distanceTo(new THREE.Vector3(X, Y + 0.5 * kp, Z));
+        const pp = posePinzon(acP, exP, f - desdeP, fps, semilla + ficha.n * 3, dc < 25 ? parpadeo(f, semilla * 13 + ficha.n * 7) : 0, ad);
+        // asoma con un rebote y, antes de irse, se esconde
+        const sale = a.desde !== undefined ? (f - a.desde + 1) / 6 : 1, entra = a.hasta !== undefined ? (a.hasta - f) / 5 : 1;
+        const su = sale >= 1 ? 1 : 1 + 2.6 * (sale - 1) ** 3 + 1.6 * (sale - 1) ** 2;
+        pp.sube = Math.round(Math.max(0, Math.min(su, entra < 1 ? entra * entra * (3 - 2 * entra) : 9)) * 24) / 24;
+        const colores = PLUMAS_PINZON[ficha.p.rasgos?.edad === 'nino' ? 0 : (ad.pluma as number | undefined) ?? 0];
+        const yp = pp.lift * kp + Y;
+        puestos.push({ key: `PZ|${sig}|${JSON.stringify(pp)}|${light}`, draw: (pen) => pinzonLado(pen, colores, pp, ad, light), x: X, y: yp, z: Z, mirror: dirP < 0, roll: a.pegado ? quien?.roll ?? 0 : 0, size: tier(dc / kp), escala: kp });
+        donde.set(a.personaje, { x: X, z: Z, y: yp, alto: 1.3 * kp, escala: kp });
+        if (!a.pegado && pp.modo !== 'vuela' && dc < 60) blob(st, sun, X, Y, Z, 0.55 * kp, 1);
+        if (a.globo && a.globo !== 'ninguno') {
+          const k0 = (f - (a.globoF ?? t.a + 4)) / (0.25 * fps);
+          if (k0 > 0) {
+            const pop = Math.min(1, k0), sg = (pop < 1 ? 1.25 - 0.25 * pop : 1) * pop, w = 0.9 * kp * sg;
+            st.fx.push({ key: `globo|${a.globo}`, cw: 256, ch: 256, draw: dibujoGlobo(a.globo), x: X + right.x * 0.62 * kp * dirP, y: yp + 1.55 * kp + Math.sin((f / fps) * 3 + semilla) * 0.03, z: Z + right.z * 0.62 * kp * dirP, w, h: w });
+          }
+        }
         continue;
       }
       // perro a cuatro patas (animales.ts): los animales se dibujan como animales, no con cuerpo de persona

@@ -89,7 +89,7 @@ export function posePaloma(accion: Accion, expr: string, fl: number, fps: number
   return p;
 }
 
-const curva = (P: P2[], n = 8, cerrada = true): P2[] => {
+export const curva = (P: P2[], n = 8, cerrada = true): P2[] => {
   const m = P.length, L: P2[] = [];
   for (let i = 0; i < (cerrada ? m : m - 1); i++) {
     const [a, b, c, d] = [-1, 0, 1, 2].map((k) => P[cerrada ? (i + k + m) % m : Math.max(0, Math.min(m - 1, i + k))]);
@@ -101,16 +101,16 @@ const curva = (P: P2[], n = 8, cerrada = true): P2[] => {
   if (!cerrada) L.push(P[m - 1]);
   return L;
 };
-const elipse = (cx: number, cy: number, rx: number, ry: number, giro = 0, n = 44): P2[] => Array.from({ length: n }, (_, i): P2 => {
+export const elipse = (cx: number, cy: number, rx: number, ry: number, giro = 0, n = 44): P2[] => Array.from({ length: n }, (_, i): P2 => {
   const a = (i / n) * 2 * Math.PI, x = rx * Math.cos(a), y = ry * Math.sin(a), c = Math.cos(rad(giro)), s = Math.sin(rad(giro));
   return [cx + x * c - y * s, cy + x * s + y * c];
 });
 
 /** ala abierta con sus plumas: hombro, ángulo (° hacia arriba desde la horizontal de atrás) y largo */
 /** de canto no se queda nunca (parecería un garabato): pasa de golpe de arriba a abajo */
-const batir = (k: number) => (k < 0 ? Math.min(k, -0.26) : Math.max(k, 0.26));
+export const batir = (k: number) => (k < 0 ? Math.min(k, -0.26) : Math.max(k, 0.26));
 /** `sy`: cuánto sube (1) o baja (−0.75) vista de lado; al pasar por el medio se ve de canto. Así aletea arriba y abajo sin taparle la cara */
-function alaAbierta(pen: Pen, h: P2, ang: number, largo: number, claro: string, medio: string, punta: string, light: number, ow: number, sy = 1) {
+export function alaAbierta(pen: Pen, h: P2, ang: number, largo: number, claro: string, medio: string, punta: string, light: number, ow: number, sy = 1) {
   const n = 7, dir = (d: number, r: number): P2 => [h[0] - Math.cos(rad(d)) * r, h[1] - Math.sin(rad(d)) * r * sy];
   // primarias: abanico de plumas redondeadas, de la más larga (borde de delante) a la más corta
   for (let i = n - 1; i >= 0; i--) {

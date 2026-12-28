@@ -144,6 +144,9 @@ export interface ActorToma {
   corte?: { f: number; viento?: number; mojado?: number }[];
   /** va montado en el columpio de la toma (`gira.vaiven`): se balancea con él */
   subido?: boolean;
+  /** (pinzones) va pegado a otro personaje de la toma, que tiene que estar ANTES en la lista: `dx`/`dy` en metros de quien lo lleva a escala 1,
+   *  desde el centro de los pies (derecha de la pantalla y arriba); sigue su balanceo, su tamaño y su camino. `d` = cuánto por delante (0,05) */
+  pegado?: { a: string; dx: number; dy: number; d?: number };
   /** plano z (m) al que se trae su tarjeta SIN que cambie de sitio ni de tamaño en la imagen (se acerca y se encoge a la vez). Para quien va de
    *  frente en un banco hondo, como el del columpio: en medio del banco, el asiento le tapaba las piernas y el respaldo le cortaba el brazo.
    *  Solo con la cámara de frente (mirando hacia −z) */

@@ -474,7 +474,7 @@ efecto('silbido_aire', F(BARRIDO) - .03, -8, 0, -3, sale=.2)
 efecto('hojas_1', F(BARRIDO) + .36, -9, .1, 0, dura=.8, sale=.3)
 efecto('grillos', F(di('starting')) - .1, -17, -.4, 0, dura=.9, sale=.3)
 # ¡las jaulas!
-efecto('trinquete', F(E['S09']), -18, -.2, 3, dura=F(ABRE) - F(E['S09']) - .02, sale=.04)
+efecto('trinquete', F(di('cages')) - .06, -14, -.2, 3, dura=.15, sale=.04)  # después de «The», que la voz dice muy flojito
 efecto('compuerta', F(ABRE) - .02, -4, 0, 0, dura=.9, sale=.3)
 for k in range(5):
     efecto(('aleteo_2', 'aleteo_3', 'aleteo_1')[k % 3], F(ABRE) + .06 + k * .21, -4 - 1.6 * k, (-.5, .4, -.1, .5, 0)[k], (0, 2, -2, 1, 3)[k])
