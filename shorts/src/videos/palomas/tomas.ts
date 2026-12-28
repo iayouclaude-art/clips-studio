@@ -43,7 +43,8 @@ export const TOMAS: Toma[] = [
     c(E.s02 - 1, [1.10, 1.202, 2.60], [1.026, 1.202, -0.62], 9.4),
   ], { lineas: [{ f: 0, d: 26 }, { f: di('hundred') - 1, d: 40 }], beat: 'gancho' }),
   toma('S02', E.s02, E.s03, 'tren20', 0, "And no… it isn't even flapping!", [
-    act('p1', 0.95, -0.62, 'sentado', 'determined', 1, { alzado: 0.74, ...ad(PILOTO), cambios: [{ f: di('flapping') - 2, expr: 'nervous', mira: 0 }] }),
+    // empieza con la misma cara con que acaba la anterior: durante el fundido no se ven dos picos
+    act('p1', 0.95, -0.62, 'sentado', 'wow', 1, { alzado: 0.74, ...ad(PILOTO), cambios: [{ f: E.s02 + 12, expr: 'determined' }, { f: di('flapping') - 2, expr: 'nervous', mira: 0 }] }),
     act('dueno', 1.98, -0.50, 'sentado', 'whistle', -1, { asiento: 0.47, alzado: 0.0, lleva: 'cafe', cambios: [{ f: di('even') - 2, expr: 'grin' }, { f: di('flapping') + 4, expr: 'smile_closed' }] }),
   ], [
     // y el zoom se abre de golpe: va sentada en un cartón de leche, con un ventilador y unos fideos
@@ -80,7 +81,7 @@ export const TOMAS: Toma[] = [
     c(E.s05b - 1, [2.28, 1.52, 4.05], [2.22, 1.68, -0.6], 50),
   ], { golpes: [G.silba + 1], beat: 'escalada' }),
   toma('S05b', E.s05b, E.s06, 'campo20', 0, 'they let the birds go over four hundred miles away…', [
-    act('arbitro', 1.75, 0.55, 'senalar', 'shout', 1, { cambios: [{ f: di('go') + 4, expr: 'stern' }] }),
+    act('arbitro', 1.75, 0.55, 'senalar', 'stern', 1, { accionDesde: E.s05, cambios: [{ f: E.s05b + 8, expr: 'shout' }, { f: di('go') + 4, expr: 'stern' }] }),
     // subida en el cartel de la distancia: se asoma a leerlo y se le cae el alma a los pies
     act('p1', -4.60, -0.86, 'quieto', 'smile', 1, { alzado: 2.19, escala: 1.45, cambios: [{ f: di('miles', 1) - 3, accion: 'asustarse', expr: 'shock' }, { f: di('away') + 3, accion: 'quieto', expr: 'nervous' }] }),
   ], [
@@ -208,7 +209,7 @@ export const TOMAS: Toma[] = [
   ], [
     c(E.s12b, [0.52, 1.34, 3.35], [0.55, 1.45, -0.2], 55),
     c(E.s13 - 1, [0.58, 1.18, 3.95], [0.56, 1.56, -0.2], 55),
-  ], { golpes: G.corcho.map((f) => f + 1), efectos: G.corcho.flatMap((f, i) => [nube(f, [CARTONES20[i], 1.18, 0.25], [-0.35, 0.7, 0.5], 0.18, i * 3), nube(f, [CARTONES20[i] + 0.06, 1.18, 0.25], [0.35, 0.8, 0.5], 0.18, i * 3 + 1), { tipo: 'pluma' as const, f: f + 1, pos: [CARTONES20[i], 1.25, 0.3] as V3, vel: [i % 2 ? 0.7 : -0.7, 1.3, 0.2] as V3, tam: 0.14, sem: 31 + i }]), beat: 'climax' }),
+  ], { golpes: G.corcho.map((f) => f + 1), efectos: G.corcho.flatMap((f, i) => [nube(f, [CARTONES20[i] - 0.05, 1.10, 0.25], [-0.75, 0.25, 0.3], 0.12, i * 3), nube(f, [CARTONES20[i] + 0.05, 1.10, 0.25], [0.75, 0.25, 0.3], 0.12, i * 3 + 1), { tipo: 'pluma' as const, f: f + 1, pos: [CARTONES20[i], 1.25, 0.3] as V3, vel: [i % 2 ? 0.7 : -0.7, 1.3, 0.2] as V3, tam: 0.14, sem: 31 + i }]), beat: 'climax' }),
   // ------------------------------------------------------------------ S13, S14 · las cuentas
   toma('S13', E.s13, E.s13b, 'azotea20', 3, 'There was just one problem:', [
     act('arbitro', 0.55, 0.75, 'pensar', 'confused', -1, { cambios: [{ f: di('problem') - 2, accion: 'cruzar', expr: 'stern', mira: 0 }] }),
@@ -247,7 +248,7 @@ export const TOMAS: Toma[] = [
     // el mazo da su tercer golpe justo con «fraud!» (la acción golpea a los 6 cuadros y luego cada 18,75)
     act('juez', 0.12, -2.15, 'mazo', 'stern', 0, { alzado: 0.96, accionDesde: G.mazo - 43, cambios: [{ f: G.mazo - 8, expr: 'angry' }, { f: G.mazo, expr: 'shout' }] }),
     act('dueno', -0.42, 1.30, 'encogerse', 'nervous', 1, { globo: 'sudor', globoF: E.s15 + 4, cambios: [{ f: G.mazo + 1, accion: 'asustarse', expr: 'shock' }] }),
-    act('p1', -0.26, -1.32, 'quieto', 'whistle', -1, { alzado: 1.74, cambios: [{ f: G.mazo + 1, expr: 'shock' }, { f: G.mazo + 9, expr: 'nervous', mira: 1 }] }),
+    act('p1', -0.36, -1.32, 'quieto', 'whistle', -1, { alzado: 1.74, cambios: [{ f: G.mazo + 1, expr: 'shock' }, { f: G.mazo + 9, expr: 'nervous', mira: 1 }] }),
     act('p3', 1.16, -1.30, 'quieto', 'whistle', 1, { alzado: 1.74, cambios: [{ f: G.mazo + 2, expr: 'shock' }, { f: G.mazo + 10, expr: 'nervous', mira: -1 }] }),
   ], [
     // de cerca con el juez y su cómplice; con el mazazo, la cámara sale hacia atrás por encima del dueño
@@ -266,7 +267,7 @@ export const TOMAS: Toma[] = [
   ], { beat: 'remate' }),
   toma('S16b', E.s16b, T, 'anden20', 1, 'at least pick one that runs late!', [
     act('dueno', -0.06, 1.38, 'sentado', 'tired', 1, { asiento: 0.478, cambios: [{ f: G.panel, expr: 'confused' }, { f: G.caracol + 10, expr: 'shock', mira: -1 }, { f: G.caracol + 26, mira: 0 }, { f: G.caracol + 40, expr: 'tired', mira: 1 }] }),
-    act('p1', 0.58, 1.38, 'quieto', 'bored', 1, { alzado: 0.485, cambios: [{ f: G.caracol + 12, expr: 'shock', mira: -1 }, { f: G.caracol + 42, expr: 'laugh', mira: 1 }] }),
+    act('p1', 0.58, 1.38, 'quieto', 'bored', -1, { alzado: 0.485, cambios: [{ f: E.s16b + 14, mira: 1 }, { f: G.caracol + 12, expr: 'shock', mira: -1 }, { f: G.caracol + 42, expr: 'laugh', mira: 1 }] }),
     act('p2', -0.72, 1.38, 'quieto', 'tired', 1, { alzado: 0.485, cambios: [{ f: G.caracol + 6, expr: 'wow', mira: -1 }, { f: G.caracol + 24, expr: 'laugh', mira: 1 }] }),
   ], [
     c(E.s16b, [-0.05, 1.10, 5.64], [-0.05, 1.41, 0.2], 48),

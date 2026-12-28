@@ -11,7 +11,7 @@ PREMIO, SILBA, CAMPANA, IDEA, BARRIDO = di('hundred', 1) - 1, di('simple') - 2, 
 ABRE, VUELTA, CENA = di('cages') + 3, di('except') + 1, di('dinner') - 2
 EMBUTE = [di('stuff') + 2, di('milk') + 2, di('cartons') + 3]
 SALTA, CIERRA, RAYO, GAFAS = di('jump') - 1, di('train') - 2, di('wind') - 1, di('yours', 1) + 4
-CORCHO = [di('first', 1) - 1, di('second') - 1, di('third') - 1, di('fourth') - 1]
+CORCHO = [di('first') - 1, di('second') - 1, di('third') - 1, di('fourth') - 1]
 HUMO, CUENTAS = di('fast') - 6, [di('owners'), di('did') + 2, di('math') + 1]
 MANO, RETIRA, MAZO, PANEL, CARACOL = di('dared') - 4, di('pick') + 2, di('fraud') - 1, di('late') - 3, fin('late') + 6
 
@@ -474,7 +474,7 @@ efecto('silbido_aire', F(BARRIDO) - .03, -8, 0, -3, sale=.2)
 efecto('hojas_1', F(BARRIDO) + .36, -9, .1, 0, dura=.8, sale=.3)
 efecto('grillos', F(di('starting')) - .1, -17, -.4, 0, dura=.9, sale=.3)
 # ¡las jaulas!
-efecto('trinquete', F(E['S09']), -10, -.2, 3, dura=F(ABRE) - F(E['S09']) - .02, sale=.04)
+efecto('trinquete', F(E['S09']), -18, -.2, 3, dura=F(ABRE) - F(E['S09']) - .02, sale=.04)
 efecto('compuerta', F(ABRE) - .02, -4, 0, 0, dura=.9, sale=.3)
 for k in range(5):
     efecto(('aleteo_2', 'aleteo_3', 'aleteo_1')[k % 3], F(ABRE) + .06 + k * .21, -4 - 1.6 * k, (-.5, .4, -.1, .5, 0)[k], (0, 2, -2, 1, 3)[k])

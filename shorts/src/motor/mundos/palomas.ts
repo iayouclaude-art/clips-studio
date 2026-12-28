@@ -229,7 +229,7 @@ export function azotea20(M: Mundo, v: number) {
   const PZ = lam('poste20', () => ({ color: '#6a3a58' }));
   for (const [x, z] of [[-6.6, -3.9], [6.6, -3.9], [-6.6, 3.6], [6.6, 3.6]] as const) cil(R, 0.05, 0.06, 3.9, PZ, x, 1.95, z, 14);
   for (const [z, y, n] of [[-3.9, 3.72, 9], [3.6, 3.72, 7]] as const) {
-    if (v === 0 && z > 0) continue; // la cámara de la pancarta empieza por detrás de esta cuerda y salía una banda oscura
+    if (v < 2 && z > 0) continue; // la cámara de la pancarta empieza por detrás de esta cuerda (salía una banda oscura) y en la del dinero asomaba media borla
     const p = (u: number): P3 => [-6.6 + 13.2 * u, y - 0.72 * (1 - (2 * u - 1) ** 2), z];
     for (let i = 0; i < 24; i++) barra(R, p(i / 24), p((i + 1) / 24), 0.012, PZ);
     for (let i = 0; i < n; i++) { const q = p((i + 0.5) / n); ponerEscultura(R, 'farol', q[0], q[1] - 0.62, q[2], 0.42, 0.7 * i, { luz: 0.6, propia: 0.34, brillo: '#ffd0a0', pulido: 26 }); halo(R, q[0], q[1] - 0.36, q[2] + 0.1, '#ff7a50', 1.3, 0.42); }
@@ -262,7 +262,7 @@ export function azotea20(M: Mundo, v: number) {
     M.focos.push({ p: [x, 1.15, 0.9], r: 2.3, color: '#fff0dc', k: 0.42 });
   }
   if (v === 3) for (const [x, z] of [[-3.7, 0.4], [3.9, -0.3]] as const) cesta(R, x, z);
-  if (v === 3) { bombilla(M, 0.13, 2.10, 0.72, GOLPE.idea, E.s08 + 6); pizarra(M, 0.46, 1.98, -0.30); }
+  if (v === 3) { bombilla(M, 0.13, 2.10, 0.72, GOLPE.idea, E.s08); pizarra(M, 0.46, 1.98, -0.30); }
   if (v === 4) {
     // el cronómetro gigante: las agujas corren cada vez más y se vuelve loco justo cuando echa humo
     const G = new THREE.Group(); G.position.set(CRONO20[0], 0, CRONO20[2]); R.add(G); ponerEscultura(G, 'cronoz', 0, 0, 0, 1, 0, RICO);
