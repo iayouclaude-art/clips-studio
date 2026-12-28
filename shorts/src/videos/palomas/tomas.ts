@@ -22,6 +22,8 @@ const nube = (f: number, pos: V3, vel: V3, tam: number, sem: number): Efecto => 
 /** camino por llaves [cuadro, x, z, alzado] (recto entre dos) */
 const vuelo = (...K: [number, number, number, number][]): NonNullable<ActorToma['ruta']> => K.map(([f, x, z, alzado]) => ({ f: Math.round(f), x, z, alzado, recto: true }));
 const OCHO = ['p1', 'p2', 'p3', 'p4'] as const;
+/** las cuatro tramposas en el cielo: dónde se paran delante del cartel [quién, x, z, altura, cara] */
+const TRAMPOSAS = [['p1', 0.18, 1.0, 0.02, 'determined'], ['p2', 1.18, 0.8, 0.22, 'grin'], ['p3', 0.34, 1.15, -0.78, 'smile'], ['p4', 1.26, 1.05, -0.62, 'determined']] as const;
 const PILOTO: AdornosPaloma = { gafas: 'vuelo', bufanda: '#ff3d3d', viento: 1 };
 
 /** el vapor de los fideos, que el ventilador convierte en nubes delante del cartón */
@@ -119,14 +121,19 @@ export const TOMAS: Toma[] = [
     c(E.s09, [0.1, 1.25, 4.6], [0.2, 1.75, -2.0], 56),
     c(E.s09b - 1, [0.1, 1.05, 5.4], [0.2, 1.95, -2.0], 58, S),
   ], { golpes: [G.abre + 2, G.abre + 6], lineas: [{ f: G.abre + 2, d: 16 }], efectos: [nube(G.abre, [-1.6, 0.9, -1.2], [-0.8, 0.3, 1.6], 0.5, 1), nube(G.abre, [1.2, 0.9, -1.2], [0.9, 0.3, 1.6], 0.5, 2)], beat: 'climax' }),
-  toma('S09b', E.s09b, E.s09c, 'cielo20', 0, 'Every pigeon heads for Shanghai…', [], [
-    c(E.s09b, [-4.2, -1.4, 7.8], [1.2, 0.8, -4], 54),
-    c(E.s09c - 1, [-1.2, -0.5, 7.2], [1.2, 0.35, -4], 52),
+  toma('S09b', E.s09b, E.s09c, 'cielo20', 0, 'Every pigeon heads for Shanghai…', [
+    ...TRAMPOSAS.map(([p, x, z, y, e], i) => act(p, x - 2.5, z, 'correr', e, 1, { escala: 1.9, ruta: vuelo([E.s09b, x - 2.5, z, y - 0.35], [E.s09c, x - 0.25, z, y - 0.10]), semilla: 3 + i * 5 })),
+  ], [
+    c(E.s09b, [-1.5, -0.55, 6.3], [0.25, 0.95, -1.9], 54),
+    c(E.s09c - 1, [0.45, -0.15, 5.5], [0.85, 0.95, -1.9], 52),
   ], { dof: { cInf: 0 }, beat: 'climax' }),
-  toma('S09c', E.s09c, E.s09d, 'cielo20', 0, 'except yours.', [], [
-    c(E.s09c, [-0.6, -0.1, 5.8], [0.35, 0.1, 0], 48),
-    c(E.s09d - 1, [-1.5, -0.5, 5.2], [-1.0, -0.35, 0], 50),
-  ], { dof: { cInf: 4 }, golpes: [G.vuelta + 1], beat: 'climax' }),
+  // cuatro frenan delante de la flecha, se dan la vuelta y se van hacia el otro lado
+  toma('S09c', E.s09c, E.s09d, 'cielo20', 0, 'except yours.', [
+    ...TRAMPOSAS.map(([p, x, z, y, e], i) => act(p, x, z, 'correr', e, 1, { escala: 1.9, semilla: 3 + i * 5, ruta: vuelo([E.s09c, x - 0.22, z, y - 0.08], [G.vuelta, x, z, y], [G.vuelta + 7 + 2 * i, x + 0.04, z, y + 0.03], [G.vuelta + 18 + 2 * i, x - 1.9, z + 0.15, y - 0.35]), cambios: [{ f: G.vuelta, expr: 'wow' }, { f: G.vuelta + 5 + 2 * i, mira: -1, expr: 'evil' }, { f: G.vuelta + 11 + 2 * i, expr: 'laugh' }] })),
+  ], [
+    c(E.s09c, [0.62, 0.02, 5.1], [0.74, 0.86, -1.9], 52),
+    c(E.s09d - 1, [0.36, -0.02, 4.7], [0.46, 0.78, -1.9], 52),
+  ], { dof: { cInf: 4 }, golpes: [G.vuelta + 1], efectos: TRAMPOSAS.map(([, x, z, y], i) => ({ tipo: 'pluma' as const, f: G.vuelta + i, pos: [x - 0.25, y + 0.15, z + 0.05] as V3, vel: [0.7, 0.35, 0.2] as V3, tam: 0.16, sem: 11 + i })), beat: 'climax' }),
   toma('S09d', E.s09d, E.s10, 'campo20', 1, 'They pop next door for dinner!', [
     ...OCHO.map((p, i) => act(p, 5.04 + 0.68 * i, 0.34, 'comer', (['laugh', 'smile_closed', 'lick', 'grin'] as const)[i], i % 2 ? -1 : 1, { alzado: 0.0, ...ad({ servilleta: true }) , cambios: [{ f: G.cena + 2 + 2 * i, accion: 'celebrar', expr: 'laugh' }] })),
     act('dueno', 6.95, -0.75, 'presentar', 'grin', -1, { hastaX: 6.25, lleva: 'bandejab', cambios: [{ f: G.cena, accion: 'ofrecer', expr: 'smile_closed' }] }),
@@ -151,11 +158,11 @@ export const TOMAS: Toma[] = [
     c(E.s11 - 1, [2.4, 1.2, 5.6], [2.7, 1.5, -1], 56),
   ], { golpes: [G.cierra + 1], lineas: [{ f: G.salta, d: 14 }], beat: 'climax' }),
   toma('S11', E.s11, E.s11b, 'cielo20', 1, 'The other birds fight the wind.', [
-    act('p2', -0.1, 1.6, 'correr', 'pained', 1, { alzado: -0.25, paso: 1.6, cambios: [{ f: G.rayo, expr: 'shock' }, { f: G.rayo + 10, expr: 'agony' }] }),
+    act('p5', 0.25, 1.6, 'correr', 'pained', 1, { alzado: -0.35, escala: 2.0, ruta: vuelo([E.s11, 0.45, 1.6, -0.40], [E.s11 + 14, 0.15, 1.6, -0.12], [E.s11 + 26, 0.28, 1.6, -0.42], [G.rayo, 0.0, 1.6, -0.22], [G.rayo + 4, -0.18, 1.6, 0.02], [E.s11b, -0.55, 1.6, -0.35]), cambios: [{ f: G.rayo, expr: 'shock' }, { f: G.rayo + 9, expr: 'agony' }] }),
   ], [
-    c(E.s11, [-0.5, -0.1, 5.4], [0.2, 0.25, 0], 52),
-    c(E.s11b - 1, [0.25, -0.2, 4.6], [0.1, 0.20, 0], 52),
-  ], { golpes: [G.rayo + 1], lineas: [{ f: E.s11, d: 50 }], beat: 'climax' }),
+    c(E.s11, [-0.35, -0.35, 5.4], [0.15, 0.35, 0], 54),
+    c(E.s11b - 1, [0.10, -0.25, 4.7], [0.0, 0.30, 0], 53),
+  ], { golpes: [G.rayo + 1], lineas: [{ f: E.s11, d: 50 }], efectos: [0, 1, 2, 3].map((i) => ({ tipo: 'pluma' as const, f: G.rayo + 1 + i, pos: [-0.2, 0.05 + 0.08 * i, 1.55] as V3, vel: [-1.6 + 0.3 * i, 0.7 - 0.2 * i, 0.3] as V3, tam: 0.18, sem: 21 + i })), beat: 'climax' }),
   toma('S11b', E.s11b, E.s12, 'tren20', 1, 'Yours? Window seat.', [
     ...OCHO.map((p, i) => act(p, 0.60 + 0.235 * i, -0.60 + 0.02 * (i % 2), 'sentado', (['smile_closed', 'grin', 'smile', 'relief'] as const)[i], i < 2 ? 1 : -1, { alzado: 0.74, escala: 0.80, ropa: { paloma: { gafas: 'sol' } }, desde: E.s11b })),
     act('dueno', 1.98, -0.50, 'sentado_cruzar', 'smile_closed', -1, { asiento: 0.47, lleva: 'cafe', cambios: [{ f: di('seat') - 1, expr: 'grin' }] }),
@@ -218,9 +225,11 @@ export const TOMAS: Toma[] = [
     act('p1', 0.55, 1.25, 'quieto', 'whistle', -1, { cambios: [{ f: G.mazo + 5, accion: 'celebrar', expr: 'stern' }] }),
     act('p3', 1.10, 1.05, 'quieto', 'whistle', -1, { cambios: [{ f: G.mazo + 7, accion: 'celebrar', expr: 'stern' }] }),
   ], [
-    c(E.s15, [0.15, 1.30, 5.2], [0.12, 2.0, -1.5], 50),
-    c(G.mazo, [0.15, 1.25, 4.6], [0.12, 1.95, -1.5], 50, L),
-    c(E.s16 - 1, [0.12, 1.22, 4.7], [0.10, 1.75, -1.5], 51),
+    // de cerca con el juez; con el mazazo, la cámara sale hacia atrás entre el dueño y las palomas
+    c(E.s15, [0.30, 1.98, 1.15], [0.16, 2.26, -2.15], 46),
+    c(G.mazo, [0.22, 2.02, 0.80], [0.14, 2.24, -2.15], 46),
+    c(G.mazo + 12, [0.14, 1.28, 4.5], [0.10, 1.92, -1.5], 52, S),
+    c(E.s16 - 1, [0.12, 1.24, 4.7], [0.10, 1.90, -1.5], 52),
   ], { golpes: [G.mazo + 1], lineas: [{ f: G.mazo, d: 9 }], beat: 'consecuencia' }),
   toma('S16', E.s16, E.s16b, 'anden20', 1, 'So if you ever cheat with a train…', [
     act('dueno', -0.10, 1.35, 'sentado', 'bored', 0, { asiento: 0.46, cambios: [{ f: di('cheat'), expr: 'sad' }, { f: di('train', 1), expr: 'tired', mira: 1 }] }),

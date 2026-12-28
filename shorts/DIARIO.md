@@ -724,3 +724,9 @@ Desde el 13-12-2026 el usuario sube los vídeos a @clumsycenturies. No se public
   `herramientas/revision/mar_blanco.py`.
 - **Una chispa no es una bola blanca** (billete, 27-12-2026): se dibuja como una estrella de fuego con borde oscuro que gira, con chispitas que
   saltan hacia atrás (`CHISPITA` en `mundos/billete.ts`), y por delante del borde de la mesa, que si no la tapa.
+- **Un ojo que se enciende** (billete, 28-12-2026): lo blanco justo debajo de una lámpara pasaba el umbral del brillo (0,95), salía un ojo con
+  resplandor y la pupila gris. Ya está frenado en `cardshade.ts` (todo lo que pasa de 0,88 se comprime; la luz morada no se toca). Si vuelve
+  a verse una cara «lavada», mirar primero ahí.
+- **Una luz con halo no se pone delante de una mano**: el halo suma color encima de lo que tapa, y una mano oscura junto a una lucecita verde
+  parecía una bola verde (primer cuadro del billete). Halo más pequeño y la mano empieza fuera de él.
+- **Si un cartel ya enseña en grande lo que dice la voz**, no se pone el subtítulo encima: `--sin t0-t1` en `fijo.txt` (28-12-2026).

@@ -14,6 +14,7 @@ export const PERSONAJES: Personaje[] = [
   p('p2', 'Pigeon', { especie: 'paloma', piel: '#f0f2fa', chaqueta: '#2c8cff' }),
   p('p3', 'Pigeon', { especie: 'paloma', piel: '#d09a74', chaqueta: '#2cc05a' }),
   p('p4', 'Pigeon', { especie: 'paloma', piel: '#6474a4', chaqueta: '#ffc21e' }),
+  p('p5', 'Pigeon', { especie: 'paloma', piel: '#e8c27a', chaqueta: '#2cc05a' }), // una de las honradas: la de la tormenta
   // los dueños rivales
   p('rival1', 'Rival owner', { edad: 'mayor', pelo: 'mono', colorPelo: '#e6e0ee', cara: 'gafas', chaqueta: '#c23a6a', vestido: true, delantal: '#fff0d8', zapatos: '#6a2a5a' }),
   p('rival2', 'Rival owner', { pelo: 'corto', colorPelo: '#6a3a1c', sombrero: 'gorra', colorSombrero: '#2a7ae0', barbaCerrada: true, chaqueta: '#e8842a', cuello: '#ffffff', pantalon: '#3a3458', zapatos: '#ffffff' }),

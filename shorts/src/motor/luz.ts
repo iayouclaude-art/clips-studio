@@ -274,6 +274,7 @@ export function luzDe(lugar: Lugar, hora: Hora, clima: Clima): Luz {
   if (lugar === 'paseomar') return hora === 'atardecer' ? 'ocaso' : 'day';
   if (lugar === 'oktober' || lugar === 'rotterdam') return 'feria';
   if (lugar === 'azotea20') return 'ocaso';
+  if (lugar === 'cielo20' && clima === 'lluvia') return 'feria'; // la tormenta, morada con el horizonte encendido (gris salía sosa)
   if (lugar === 'anden20' && hora === 'noche') return 'feria';
   // el museo de noche, cerrado y en penumbra (antes luz de luna azul: todo salía azul)
   if (lugar === 'museo' && hora === 'noche') return 'museum_night';

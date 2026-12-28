@@ -279,57 +279,76 @@ export function campo20(M: Mundo, v: number) {
 }
 
 // ================================================================================================ el cielo de la bandada
-/** nubes de bulto: racimos de bolas con la panza plana */
-function nube(R: THREE.Object3D, x: number, y: number, z: number, s: number, i: number, c: string, sombra: string) {
-  const G = new THREE.Group(); G.position.set(x, y, z);
-  for (let j = 0; j < 9; j++) {
-    const u = j / 8 - 0.5, r = s * (0.62 - 0.55 * Math.abs(u)) * (0.8 + 0.4 * hh(i, 70 + j)), m = mesh(new THREE.SphereGeometry(r, 26, 18), lam(`nube20${c}`, () => ({ color: c, emissive: sombra, emissiveIntensity: 0.55 })), false);
-    m.position.set(u * s * 3.0, r * 0.55 + s * 0.12 * hh(i, 80 + j), s * 0.5 * (hh(i, 90 + j) - 0.5)); m.scale.y = 0.82; m.layers.set(NOINK); G.add(m);
-  }
-  R.add(G);
-  return G;
-}
-/** las cuatro de la bandada que dan media vuelta: dónde están en el cuadro f (tomas.ts no las dibuja; van con la bandada) */
+/** el cartel «SHANGHAI →», clavado en una nube: las tomas encuadran a las cuatro tramposas delante de él */
+export const CARTEL20 = { x: 1.0, y: 0.62, z: -1.9, k: 0.86 } as const;
+/** nubes esculpidas [cuál, x, y, z, tamaño, giro]; todas se van despacio hacia atrás, como si las siguiéramos nosotros */
+type Nube = readonly ['nubez' | 'nubez2', number, number, number, number, number];
+const NUBES_DIA: Nube[] = [
+  ['nubez2', -2.7, -2.9, -0.4, 1.25, 0.25], ['nubez', 3.4, -3.5, -1.2, 1.45, -0.5], ['nubez2', -4.4, 2.5, -6.5, 1.7, -0.2], ['nubez', 5.2, 4.3, -9, 2.1, 0.4], ['nubez', -5.6, -4.4, -8, 2.4, 0.9],
+  ['nubez2', 4.4, -5.0, -9, 2.6, -0.3], ['nubez', -9, 5.5, -20, 4.4, 0.3], ['nubez2', 9, 0.6, -24, 4.6, 0.1], ['nubez', -14, -7, -28, 5.6, 1.2], ['nubez2', 2, 10.5, -32, 6.0, -0.1], ['nubez', 17, -6.5, -34, 6.4, -0.6],
+  ['nubez2', -25, 2, -46, 8.5, 0.2], ['nubez', 27, 10, -50, 9, 0.5], ['nubez2', 5, -9, -48, 9, 0], ['nubez', -9, 16, -60, 10, 0.7],
+];
+const NUBES_TORMENTA: Nube[] = [
+  // el techo: panzas oscuras justo encima
+  ['nubez2', -2.6, 2.75, -3.6, 1.55, 0.2], ['nubez', 2.7, 2.95, -4.6, 1.6, -0.4], ['nubez', -5.4, 4.0, -8.5, 2.9, 0.7], ['nubez2', 4.8, 4.4, -10, 3.3, 0.1], ['nubez', 0.2, 6.6, -14, 4.2, 0.3], ['nubez2', -11, 7, -20, 5.6, -0.2], ['nubez', 13, 8, -22, 5.6, 0.9],
+  // el mar de nubes de abajo
+  ['nubez', -2.6, -4.7, -3.0, 1.7, 0.5], ['nubez2', 2.4, -4.4, -4.0, 1.9, -0.2], ['nubez2', -6.5, -5.6, -9, 3.2, 0.3], ['nubez', 5.8, -6.8, -10, 3.4, -0.8], ['nubez', -0.6, -8.0, -15, 4.8, 0.2], ['nubez2', -14, -7.4, -22, 6.4, 0.1], ['nubez2', 13, -7.0, -24, 6.6, -0.1],
+  ['nubez', -24, -8.5, -36, 9, 0.6], ['nubez', 3, -9.5, -34, 9, 1.4], ['nubez', 26, -9, -40, 10, 0.2],
+];
+/** el rayo, en zigzag y con una rama; crece hacia abajo desde y = 0 */
+const RAYO20 = () => { const s = new THREE.Shape(); ([[0.10, 0], [-0.34, -1.55], [-0.02, -1.50], [-0.62, -3.05], [-0.26, -2.98], [-0.98, -5.2], [0.12, -2.62], [-0.20, -2.70], [0.40, -1.22], [0.06, -1.26], [0.52, 0]] as const).forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); return s; };
+/** v = 0: todas hacia donde manda la flecha (cuatro no: van en tomas.ts); v = 1: la tormenta */
 export function cielo20(M: Mundo, v: number) {
   const R = M.root, gris = v === 1;
-  // el campo, muy abajo
-  const sue = mesh(new THREE.PlaneGeometry(1600, 900).rotateX(-PI / 2), lam(`campoAlto20${gris}`, () => ({ map: (() => { const T = ctex(`parcelas20${gris}`, 1024, 1024, (g) => {
-    for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) { g.fillStyle = (gris ? ['#3c5c48', '#4c6a4c', '#5c7850', '#34523f'] : ['#5cb83c', '#8ed84c', '#e2cc4c', '#3f9c3a'])[Math.floor(4 * hh(i * 12 + j, 6))]; g.fillRect(i * 85.4, j * 85.4, 86, 86); g.fillStyle = 'rgba(0,0,0,0.10)'; for (let q = 0; q < 6; q++) if (hh(i * 12 + j, 7) < 0.6) g.fillRect(i * 85.4, j * 85.4 + q * 14, 86, 5); }
-    g.strokeStyle = gris ? '#2a4034' : '#2f7a34'; g.lineWidth = 5; for (let i = 0; i <= 12; i++) { g.beginPath(); g.moveTo(i * 85.4, 0); g.lineTo(i * 85.4, 1024); g.stroke(); g.beginPath(); g.moveTo(0, i * 85.4); g.lineTo(1024, i * 85.4); g.stroke(); }
-  }); T.wrapS = T.wrapT = THREE.RepeatWrapping; T.repeat.set(4, 2.2); T.anisotropy = 12; return T; })() })), false);
-  sue.position.set(0, -58, -260); R.add(sue);
-  const N = [[-9, -3.4, -16, 3.4], [8, 4.6, -22, 4.4], [15, -5.5, -26, 5.0], [-18, 6.2, -34, 6.0], [3, -9, -30, 5.6], [27, 9, -46, 8], [-32, -10, -48, 9], [-4, 13, -52, 8]] as const;
-  const nubes = N.map(([x, y, z, s], i) => ({ g: nube(R, x, y, z, s, i, gris ? '#8b93a8' : '#ffffff', gris ? '#3c4258' : '#a8d0f4'), x, z }));
-  M.anim.push((t) => nubes.forEach(({ g, x, z }) => (g.position.x = x - (gris ? 9 : 5) * (t - E.s09b / 30) * (16 / -z))));
+  const N = gris ? NUBES_TORMENTA : NUBES_DIA, t0 = (gris ? E.s11 : E.s09b) / 30, va = gris ? 2.6 : 0.55;
+  const G = new THREE.Group(); R.add(G);
+  for (const [q, x, y, z, k, a] of N) {
+    // de cerca, moradas y oscuras; de lejos se funden con el horizonte encendido
+    const u = suave(uno(-z / 30)), tinte = gris ? `#${new THREE.Color('#6a50a8').lerp(new THREE.Color('#c86a94'), u).getHexString()}` : undefined;
+    ponerEscultura(G, q, x, y, z, k, a, { luz: gris ? 0.30 : 0.60, propia: gris ? 0.05 : 0.10, tinte, brillo: '#ffffff', pulido: 6, sombra: false });
+  }
+  M.anim.push((t) => { G.position.x = -va * (t - t0); });
   if (!gris) {
-    // todas hacia la derecha; en «except» cuatro frenan, se miran y dan media vuelta hacia la cámara
+    // el campo, muy abajo
+    const sue = mesh(new THREE.PlaneGeometry(1600, 900).rotateX(-PI / 2), lam('campoAlto20', () => ({ map: (() => { const T = ctex('parcelas20', 1024, 1024, (g) => {
+      for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) { g.fillStyle = ['#5cb83c', '#8ed84c', '#e2cc4c', '#3f9c3a'][Math.floor(4 * hh(i * 12 + j, 6))]; g.fillRect(i * 85.4, j * 85.4, 85.4, 85.4); g.fillStyle = 'rgba(255,255,255,0.10)'; for (let k = 0; k < 6; k++) g.fillRect(i * 85.4 + 4, j * 85.4 + 8 + k * 14, 77, 4); }
+      g.strokeStyle = '#2f7a34'; g.lineWidth = 5; for (let i = 0; i <= 12; i++) { g.beginPath(); g.moveTo(i * 85.4, 0); g.lineTo(i * 85.4, 1024); g.stroke(); g.beginPath(); g.moveTo(0, i * 85.4); g.lineTo(1024, i * 85.4); g.stroke(); }
+    }); T.wrapS = T.wrapT = THREE.RepeatWrapping; T.repeat.set(4, 2.2); T.anisotropy = 12; return T; })() })), false);
+    sue.position.set(0, -58, -260); R.add(sue);
+    // el cartel y su nube, quietos: son los únicos que no se mueven del sitio
+    ponerEscultura(R, 'nubez', CARTEL20.x - 0.25, CARTEL20.y - 1.78, CARTEL20.z - 0.25, 1.02, 0.15, { luz: 0.60, propia: 0.10, brillo: '#ffffff', pulido: 6 });
+    ponerEscultura(R, 'flechaz', CARTEL20.x, CARTEL20.y, CARTEL20.z, CARTEL20.k, 0.10, { luz: 0.62, propia: 0.10, brillo: '#fff4d8', pulido: 30 }).rotation.z = 0.05;
+    // la bandada: todas hacia la derecha, unas por delante del cartel y otras por detrás
     const Q = GOLPE.vuelta;
-    bandada(M, R, 64, (i, f): Ave | null => {
-      const s = (f - E.s09b) / 30, fila = i % 8, col1 = Math.floor(i / 8);
-      if (i < 4) { // las tramposas
-        const x0 = 0.5 + 1.15 * (i - 1.5), y0 = 0.35 * Math.sin(i * 2.2) - 0.1, u = Math.max(0, (f - Q) / 30), w = suave(uno(u / 0.5));
-        const p: P3 = [x0 * (1 - 0.3 * w) - 7.5 * Math.max(0, u - 0.35) ** 1.4, y0 - 0.2 * w - 1.6 * Math.max(0, u - 0.35) ** 1.6, 0.25 * i + 1.4 * w];
-        return { p, k: 1.05 + 0.25 * w, dir: u > 0.12 + 0.05 * i ? -1 : 1, giro: 0.14 * Math.sin(f * 0.2 + i) - 0.16 * w, bate: 5.4 + 0.5 * hh(i, 1) };
-      }
-      const x = -5.6 + 1.62 * col1 + 0.8 * hh(i, 2) + 2.4 * s + 3.2 * Math.max(0, (f - Q) / 30) ** 1.6, y = -2.7 + 0.82 * fila + 0.5 * hh(i, 3), z = -3.4 - 6.5 * hh(i, 4);
-      return { p: [x, y + 0.10 * Math.sin(f * 0.16 + i), z], k: 1, dir: 1, giro: 0.10 * Math.sin(f * 0.13 + i * 1.7) + 0.06, bate: 5 + 1.6 * hh(i, 5) };
+    bandada(M, R, 72, (i, f): Ave | null => {
+      const s = (f - E.s09b) / 30, fila = i % 9, col1 = Math.floor(i / 9);
+      const z = -2.9 - 7.0 * hh(i, 4), an = 1 + 0.10 * (-z - 2.9);
+      const x = an * (-5.4 + 1.55 * col1 + 0.9 * hh(i, 2)) + 2.6 * s + 3.0 * Math.max(0, (f - Q) / 30) ** 1.6, y = an * (-2.7 + 0.80 * fila + 0.5 * hh(i, 3));
+      return { p: [x, y + 0.10 * Math.sin(f * 0.16 + i), z], k: 1.25 + 0.45 * hh(i, 9), dir: 1, giro: 0.10 * Math.sin(f * 0.13 + i * 1.7) + 0.06, bate: 5 + 1.6 * hh(i, 5) };
     });
   } else {
-    // contra el viento: suben y bajan sin avanzar, y alguna sale despedida hacia atrás
-    bandada(M, R, 34, (i, f): Ave | null => {
-      const s = (f - E.s11) / 30, x = -3.4 + 1.25 * (i % 6) + 0.8 * hh(i, 2) + 0.35 * Math.sin(f * 0.11 + i * 2), y = -2.5 + 0.92 * Math.floor(i / 6) + 0.5 * hh(i, 3) + 0.28 * Math.sin(f * 0.19 + i), z = -0.6 - 5 * hh(i, 4);
-      const fuera = i % 5 === 2 ? Math.max(0, s - 0.25 - 0.9 * hh(i, 8)) : 0;
-      return { p: [x - 11 * fuera ** 1.3, y + 2.2 * fuera, z], k: 1.12, dir: 1, giro: 0.32 + 0.22 * Math.sin(f * 0.23 + i * 1.3) + 5.5 * fuera, bate: 8.5 + 2 * hh(i, 5) };
-    }, { expr: 'scared', tinte: '#d4d8e8' });
-    // lluvia de lado: rayas que cruzan la pantalla
-    const n = 260, G = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.5, 0.018), new THREE.MeshBasicMaterial({ color: '#d8e6ff', transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }), n), q = new THREE.Matrix4(), e = new THREE.Euler();
-    G.frustumCulled = false; G.layers.set(NOINK); R.add(G);
-    M.anim.push((t) => { for (let i = 0; i < n; i++) { const z = 3.2 - 12 * hh(i, 13), an = 9 + (3.2 - z) * 1.2, u = (hh(i, 11) + t * (26 + 10 * hh(i, 12)) / an) % 1; G.setMatrixAt(i, q.makeRotationFromEuler(e.set(0, 0, 0.42)).setPosition(an * (0.5 - u), -5 + 10 * hh(i, 14) - 0.45 * an * (u - 0.5), z)); } G.instanceMatrix.needsUpdate = true; });
-    // el relámpago: el cielo entero se enciende dos cuadros
-    const h = halo(R, -4, 6, -24, '#e8f0ff', 60, 0);
-    M.anim.push((t) => { const f = t * 30 - GOLPE.rayo; const k = f < 0 || f > 9 ? 0 : f < 2 ? 0.95 : f < 3.5 ? 0.2 : f < 5 ? 0.7 : 0.7 * (1 - (f - 5) / 4); (h.material as THREE.SpriteMaterial).opacity = k; M.base.mundo = 0.72 + 0.55 * k; });
+    // contra el viento: suben y bajan sin avanzar, y alguna sale despedida hacia atrás dando vueltas
+    bandada(M, R, 30, (i, f): Ave | null => {
+      const s = (f - E.s11) / 30, z = -0.9 - 5.5 * hh(i, 4), an = 1 + 0.13 * (-z - 0.9);
+      const x = an * (-2.9 + 1.12 * (i % 6) + 0.7 * hh(i, 2)) + 0.35 * Math.sin(f * 0.11 + i * 2), y = an * (-2.35 + 1.05 * Math.floor(i / 6) + 0.5 * hh(i, 3)) + 0.28 * Math.sin(f * 0.19 + i);
+      const fuera = i % 4 === 2 ? Math.max(0, s - 0.15 - 0.9 * hh(i, 8)) : 0;
+      return { p: [x - 11 * fuera ** 1.3, y + 2.2 * fuera, z], k: 1.45 + 0.35 * hh(i, 9), dir: 1, giro: 0.32 + 0.22 * Math.sin(f * 0.23 + i * 1.3) + 5.5 * fuera, bate: 8.5 + 2 * hh(i, 5) };
+    }, { expr: 'scared', tinte: '#d8c8ee' });
+    // lluvia de lado: rayas que cruzan la pantalla (finas de cerca, para que no parezcan barrotes)
+    const n = 300, LL = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.0, 0.012), new THREE.MeshBasicMaterial({ color: '#e4dcff', transparent: true, opacity: 0.50, depthWrite: false, side: THREE.DoubleSide }), n), q = new THREE.Matrix4(), e = new THREE.Euler(), es = new THREE.Vector3();
+    LL.frustumCulled = false; LL.layers.set(NOINK); R.add(LL);
+    M.anim.push((t) => { for (let i = 0; i < n; i++) { const z = 2.6 - 13 * hh(i, 13) ** 0.8, d = 5.4 - z, an = 3.5 + 1.5 * d, u = (hh(i, 11) + t * (24 + 10 * hh(i, 12)) / an) % 1, k = 0.35 + 0.16 * d; LL.setMatrixAt(i, q.makeRotationFromEuler(e.set(0, 0, 0.42)).scale(es.set(k, k, 1)).setPosition(an * (0.5 - u), -5 + 10 * hh(i, 14) - 0.45 * an * (u - 0.5), z)); } LL.instanceMatrix.needsUpdate = true; });
+    // el relámpago: cae entre las nubes, detrás de la protagonista, y enciende el cielo entero
+    const ray = mesh(new THREE.ShapeGeometry(RAYO20()), glow('#fff8c8'), false); ray.position.set(1.05, 3.1, -3.0); ray.scale.set(1.15, 1.0, 1); ray.layers.set(NOINK); R.add(ray);
+    const luzR = [halo(R, 0.75, 1.4, -3.1, '#ffe9a0', 7, 0), halo(R, 0.1, -1.6, -3.1, '#ffd0ff', 4.5, 0), halo(R, -2, 5, -20, '#e8d8ff', 46, 0)];
+    M.anim.push((t) => {
+      const f = t * 30 - GOLPE.rayo, k = f < 0 || f > 10 ? 0 : f < 2 ? 1 : f < 3 ? 0.25 : f < 5 ? 0.9 : 0.9 * (1 - (f - 5) / 5);
+      ray.visible = f >= 0 && f < 6 && !(f >= 2 && f < 3); ray.scale.x = f >= 3 ? -1.05 : 1.15;
+      luzR.forEach((h, i) => { (h.material as THREE.SpriteMaterial).opacity = k * [0.8, 0.6, 0.7][i]; });
+      M.base.mundo = 0.80 + 0.55 * k; M.base.figuras = 0.96 + 0.16 * k;
+    });
   }
-  M.base = gris ? { mundo: 0.72, figuras: 0.92 } : { mundo: 1.0, figuras: 1.0 };
+  M.base = gris ? { mundo: 0.80, figuras: 0.96 } : { mundo: 1.0, figuras: 1.0 };
 }
 
 // ================================================================================================ el andén
@@ -375,6 +394,27 @@ export function anden20(M: Mundo, v: number) {
 // ================================================================================================ el juzgado
 /** el mazo del juez: gira desde el puño (tomas.ts pone la mano) */
 export const MAZO20: P3 = [0.92, 2.06, -1.35];
+/** el retrato que preside la sala: una paloma con peluca y golilla de juez */
+const RETRATO20 = () => ctex('retrato20', 480, 600, (g) => {
+  const ci = (x: number, y: number, r: number, c: string, w = 7, ry = r) => { g.beginPath(); g.ellipse(x, y, r, ry, 0, 0, 2 * PI); g.fillStyle = c; g.fill(); if (w) { g.lineWidth = w; g.strokeStyle = INK; g.stroke(); } };
+  const po = (P: number[][], c: string, w = 7) => { g.beginPath(); P.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fillStyle = c; g.fill(); if (w) { g.lineWidth = w; g.lineJoin = 'round'; g.strokeStyle = INK; g.stroke(); } };
+  const F = g.createRadialGradient(240, 230, 40, 240, 300, 420); F.addColorStop(0, '#5a8a6a'); F.addColorStop(1, '#173a34'); g.fillStyle = F; g.fillRect(0, 0, 480, 600);
+  // toga y golilla
+  g.beginPath(); g.moveTo(20, 620); g.bezierCurveTo(20, 440, 120, 400, 240, 396); g.bezierCurveTo(360, 400, 460, 440, 460, 620); g.closePath(); g.fillStyle = '#2c2240'; g.fill(); g.lineWidth = 9; g.strokeStyle = INK; g.stroke();
+  g.fillStyle = '#4a3a68'; g.beginPath(); g.moveTo(70, 600); g.bezierCurveTo(80, 470, 130, 430, 190, 418); g.lineTo(150, 600); g.closePath(); g.fill();
+  // cuello tornasolado
+  const N = g.createLinearGradient(0, 300, 0, 440); N.addColorStop(0, '#9cb0d8'); N.addColorStop(0.4, '#2fb59a'); N.addColorStop(0.8, '#8a5ad0'); N.addColorStop(1, '#7a8cc0');
+  g.beginPath(); g.moveTo(168, 290); g.bezierCurveTo(150, 380, 140, 410, 150, 436); g.lineTo(330, 436); g.bezierCurveTo(338, 400, 326, 350, 312, 290); g.closePath(); g.fillStyle = N; g.fill(); g.lineWidth = 8; g.strokeStyle = INK; g.stroke();
+  for (const [x, a] of [[216, 0.16], [264, -0.16]] as const) { g.save(); g.translate(x, 420); g.rotate(a); g.beginPath(); g.roundRect(-26, 0, 52, 120, 10); g.fillStyle = '#ffffff'; g.fill(); g.lineWidth = 6; g.strokeStyle = INK; g.stroke(); g.restore(); }
+  // cabeza, pico y ojo severo
+  ci(244, 216, 104, '#a8b8dc', 9);
+  po([[334, 206], [430, 246], [336, 266]], '#ffb45a', 8); g.lineWidth = 5; g.beginPath(); g.moveTo(338, 238); g.lineTo(424, 246); g.stroke(); ci(346, 212, 18, '#ffffff', 6, 13);
+  ci(284, 208, 42, '#ffe9c0', 7); ci(284, 208, 32, '#ff8a3c', 0); ci(296, 212, 17, '#1a1020', 0); ci(302, 205, 6, '#ffffff', 0);
+  po([[236, 160], [336, 184], [332, 204], [238, 184]], '#6a7cac', 7);
+  // peluca de rizos: el casco y tres filas de rulos
+  g.beginPath(); g.moveTo(326, 140); g.bezierCurveTo(300, 70, 160, 60, 128, 170); g.bezierCurveTo(112, 240, 118, 330, 128, 400); g.lineTo(208, 400); g.bezierCurveTo(196, 330, 204, 260, 226, 190); g.bezierCurveTo(250, 160, 290, 150, 326, 140); g.closePath(); g.fillStyle = '#f6f2ea'; g.fill(); g.lineWidth = 9; g.strokeStyle = INK; g.stroke();
+  for (const [x, y, r] of [[300, 128, 26], [252, 116, 28], [202, 126, 28], [160, 158, 28], [138, 206, 28], [192, 188, 26], [130, 258, 28], [184, 244, 26], [132, 310, 28], [186, 300, 26], [136, 362, 28], [190, 356, 26]]) { ci(x, y, r, '#ffffff', 6); g.lineWidth = 5; g.strokeStyle = '#b8b0c8'; g.beginPath(); g.arc(x, y, r * 0.5, 0.4, 5.2); g.stroke(); }
+});
 export function juzgado20(M: Mundo) {
   const R = M.root, X = 4.4, Z = -3.4, H = 4.62;
   piso(R, 'tarima', -X, X, Z, 5.5, { luz: 0.55, tinte: '#ffc89a' });
@@ -392,6 +432,9 @@ export function juzgado20(M: Mundo) {
   const I = new THREE.Group(); I.position.x = 0; G.add(I);
   ponerEscultura(I, 'mazoz', 0, 0, 0, 1.0, 0, { luz: 0.62, brillo: '#ffe8c0', pulido: 50 });
   M.anim.push((t) => { const f = t * 30 - GOLPE.mazo; const a = f < -14 ? 0 : f < -4 ? 0.95 * suave((f + 14) / 10) : f < 0 ? 0.95 * (1 - ((f + 4) / 4) ** 2) : 0.16 * Math.exp(-f * 0.2) * Math.abs(Math.sin(f * 0.55)); G.position.y = MAZO20[1] - 0.36 + 0.75 * a; I.rotation.z = 0.5 * a; });
+  // el retrato del fundador
+  const cu = mesh(new THREE.PlaneGeometry(0.75, 0.94), lam('cuadroJ20', () => ({ map: RETRATO20(), emissive: '#ffffff', emissiveMap: RETRATO20(), emissiveIntensity: 0.22 })), false); cu.position.set(0, 3.76, Z + 0.135); cu.layers.set(NOINK); R.add(cu);
+  ponerEscultura(R, 'marcor', 0, 3.76, Z + 0.10, 0.63, 0, { luz: 0.6, propia: 0.08, brillo: '#ffe0a0', pulido: 40 });
   // lámparas de bola y focos cálidos
   for (const s of [-1, 1]) { cil(R, 0.02, 0.02, 1.0, lam('molduraJ20', () => ({ color: '#ffc85a' })), s * 2.3, H - 0.5, 0.4, 10); const b = mesh(new THREE.SphereGeometry(0.26, 28, 20), glow('#fff0c8'), false); b.position.set(s * 2.3, H - 1.2, 0.4); R.add(b); halo(R, s * 2.3, H - 1.2, 0.5, '#ffd890', 2.6, 0.5); }
   cono(R, [0, H - 0.1, 1.4], [0, 1.6, -1.4], 0.25, 2.0, '#ffe0a0', 0.10);

@@ -64,9 +64,9 @@ const DE: Record<string, string[]> = {
   tren20: ['paredz', 'asientoz', 'ventiz'],
   azotea20: ['acera', 'palomarz', 'tanquez', 'farol', 'pancz', 'montonz', 'copaz', 'torresz', 'perlaz'],
   campo20: ['cespedr', 'sendero', 'arbustoz', 'camionz', 'rejaz'],
-  cielo20: [],
+  cielo20: ['nubez', 'nubez2', 'flechaz'],
   anden20: ['marmolr', 'andenc', 'trenbala', 'vagonz', 'panelz', 'caracolz'],
-  juzgado20: ['tarima', 'librero', 'muroliso', 'estradoz', 'mazoz'],
+  juzgado20: ['tarima', 'librero', 'muroliso', 'estradoz', 'mazoz', 'marcor'],
   museosilla: ['muromus', 'tarimam', 'marcor', 'poste', 'noseas', 'peanam', 'sillat', 'cepo', 'candado', 'lupa', 'techor'],
 };
 /** Tallas planas: el color no va en los vértices sino en una imagen sacada de la propia escultura (esculpir.py <figura>

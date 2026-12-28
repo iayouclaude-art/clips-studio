@@ -8,7 +8,7 @@ import { ctex } from '../skill/paint';
 import { INK } from '../skill/toon';
 import { NEON, pintaBillete, type CaraBillete } from '../skill/atraco';
 import { crearPersonaje, type Rasgos } from '../reparto';
-import { ALTO_B, ANCHO_B as ANCHO, CLIP, E, G as GOLPE, billeteEn, di, enBajo, entre, type Bill } from '../../videos/billete/tiempos';
+import { ALTO_B, ANCHO_B as ANCHO, CLIP, E, G as GOLPE, billeteEn, di, enBajo, entre, fin, type Bill } from '../../videos/billete/tiempos';
 import { lamina, ponerEscultura, recorte, type OpcEscultura } from '../esculturas';
 import type { Mundo } from './base';
 import { caja, col, glow, halo, hh, lam, mesh } from './kit';
@@ -355,13 +355,15 @@ export function burgerh(M: Mundo, v: number) {
   void CV;
   // el chispazo que corre por el cable: una estrella de fuego que gira, con su resplandor y chispitas que saltan hacia atrás
   const chi = [0, 1, 2, 3, 4, 5].map((i) => halo(R, 0, 0, 0, i ? '#ff9a2a' : '#fff2b0', i ? 0.40 - 0.04 * i : 0.80, i ? 0.8 - 0.12 * i : 1));
+  for (const q of chi) q.material.depthTest = false; // que el techo, la pared y el mostrador no corten el resplandor en línea recta
   const nuc = CHISPITA(R, 6), saltan = Array.from({ length: 9 }, () => CHISPITA(R, 6));
   const PT = new THREE.Vector3();
   const por = (u: number) => { CABLE.getPointAt(u, PT); const m = 1 - suave((u - 0.09) / 0.04); PT.y += 0.085 * m; PT.z -= 0.05 * m; }; // por encima del mostrador, que si no el borde la tapa
   M.anim.push((t) => {
     const f = t * 30, u = chispazo(f), on = v === 0 && f >= GOLPE.clac && f <= GOLPE.despierta + 2;
     nuc.visible = on;
-    chi.forEach((q, i) => { q.visible = on; por(uno(u - i * 0.016)); q.position.copy(PT); if (!i) nuc.position.copy(PT); });
+    const baja = 1 - 0.88 * suave((u - 0.90) / 0.09); // al meterse en la caja se apaga, que si no le tapa los ojos
+    chi.forEach((q, i) => { q.visible = on; por(uno(u - i * 0.016)); q.position.copy(PT); q.material.opacity = (i ? 0.8 - 0.12 * i : 1) * baja; if (!i) nuc.position.copy(PT); });
     nuc.scale.setScalar(0.20 + 0.04 * Math.sin(f * 2.9)); nuc.material.rotation = f * 0.9;
     saltan.forEach((q, i) => {
       const n = Math.floor((f - GOLPE.clac + i * 1.0) / 9), d = f - GOLPE.clac + i * 1.0 - n * 9, f0 = f - d; // cada una vive 9 cuadros
@@ -434,7 +436,8 @@ function manoSuelta(M: Mundo, R: THREE.Object3D, manga: [string, string?], estad
 function manoCajera(M: Mundo, R: THREE.Object3D, v: number) {
   if (v > 1) return;
   manoSuelta(M, R, ['#ffd23c', '#d8283a'], (f) => {
-    const b = billeteEn(f, v), rep = v === 0 && f >= E.s07 && f < E.s07b, de: P3 = rep ? [-0.35, 0.72, -0.28] : [0.98, 0.62, -0.62], D: P3 = rep ? [0.22, 0.86, -0.36] : [0.86, 0.80, -0.42]; // en S07a entra y se va por la derecha
+    const alza = v === 0 ? suave((f - fin('special') + 6) / 14) : 0; // S04b: al alargar el brazo sube el codo y pasa por encima de la pinza, que si no la atraviesa
+    const b = billeteEn(f, v), rep = v === 0 && f >= E.s07 && f < E.s07b, de: P3 = rep ? [-0.35, 0.72, -0.28] : [0.98 - 0.10 * alza, 0.62 + 0.62 * alza, -0.62 - 0.04 * alza], D: P3 = rep ? [0.22, 0.86, -0.36] : [0.86, 0.80, -0.42]; // en S07a entra y se va por la derecha
     if (!b) return null;
     if (v === 0) {
       const [a, z, llega] = f >= E.s04b && f < E.s05 ? [E.s04b, E.s05, di('very')] : f >= E.s07 && f < E.s07b ? [E.s07, E.s07b, di('when') + 4] : [0, 0, 0];
