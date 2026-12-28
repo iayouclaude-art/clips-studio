@@ -27,3 +27,9 @@ hoyo/audio/*.wav
 hoyo/audio/eventos.json
 web/hoyo-datos.json
 web/hoyo-linea.json
+# Vídeo «enfrente»: voces y datos generados
+enfrente/audio/*.wav
+enfrente/audio/eventos.json
+enfrente/salida/
+web/enfrente-datos.json
+web/enfrente-linea.json

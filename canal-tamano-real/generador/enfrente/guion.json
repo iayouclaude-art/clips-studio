@@ -1,0 +1,1131 @@
+{
+ "titulo": "¿Qué hay ENFRENTE de la playa de tu país? (no es lo que crees)",
+ "voces_qwen": {
+  "n": {
+   "ref": "narrador_qwen",
+   "lang": "es"
+  },
+  "cu": {
+   "diseno": "Cuban man from Havana with a strong Cuban Caribbean Spanish accent, speaks fast. Male voice, medium pitch, nostalgic and funny, sighing, not shouting. Comedic cartoon character, natural and human, not robotic.",
+   "tono": [
+    95,
+    190
+   ],
+   "lang": "es"
+  },
+  "pr": {
+   "diseno": "Puerto Rican man from San Juan with a strong Puerto Rican Spanish accent. Male voice, medium pitch, shocked and funny, shivering from the cold, not shouting. Comedic cartoon character, natural and human, not robotic.",
+   "tono": [
+    95,
+    190
+   ],
+   "lang": "es"
+  },
+  "ve": {
+   "diseno": "Venezuelan man from Caracas with a strong caraqueño Venezuelan Spanish accent. Male voice, excited and cocky, laughing, not shouting. Comedic cartoon character, natural and human, not robotic.",
+   "tono": [
+    95,
+    190
+   ],
+   "lang": "es"
+  },
+  "do": {
+   "diseno": "Young Dominican woman from Santo Domingo with a strong Dominican Spanish accent, speaks fast. Female voice, dramatic and exasperated, funny, not shouting. Comedic cartoon character, natural and human, not robotic.",
+   "tono": [
+    170,
+    380
+   ],
+   "lang": "es"
+  },
+  "mx": {
+   "diseno": "Mexican man in his forties from Mexico City with a strong chilango accent. Male voice, medium pitch, surprised and funny, not shouting. Comedic cartoon character, natural and human, not robotic.",
+   "tono": [
+    100,
+    190
+   ],
+   "lang": "es"
+  },
+  "sv": {
+   "diseno": "Salvadoran man from San Salvador with a strong Salvadoran Spanish accent. Male voice, medium pitch, disappointed and funny, not shouting. Comedic cartoon character, natural and human, not robotic.",
+   "tono": [
+    95,
+    190
+   ],
+   "lang": "es"
+  },
+  "ni": {
+   "diseno": "Nicaraguan man from Managua with a strong Nicaraguan Spanish accent. Male voice, amazed and excited, laughing, not shouting. Comedic cartoon character, natural and human, not robotic.",
+   "tono": [
+    95,
+    190
+   ],
+   "lang": "es"
+  },
+  "cr": {
+   "diseno": "Young Costa Rican woman from San José with a Costa Rican Spanish accent. Female voice, cheerful but tired, laughing at herself. Comedic cartoon character, natural and human, not robotic.",
+   "tono": [
+    170,
+    380
+   ],
+   "lang": "es"
+  },
+  "ec": {
+   "diseno": "Young Ecuadorian woman from Quito with a strong quiteño Ecuadorian Spanish accent. Female voice, amazed and funny. Comedic cartoon character, natural and human, not robotic.",
+   "tono": [
+    170,
+    380
+   ],
+   "lang": "es"
+  },
+  "pe": {
+   "diseno": "Peruvian man from Lima with a limeño Peruvian Spanish accent. Male voice, not shouting, excited and hungry, friendly. Comedic cartoon character, natural and human, not robotic.",
+   "tono": [
+    95,
+    190
+   ],
+   "lang": "es"
+  },
+  "bo": {
+   "diseno": "Bolivian woman from La Paz with an Andean Bolivian Spanish accent. Female voice, ironic and funny, slightly disappointed. Comedic cartoon character, natural and human, not robotic.",
+   "tono": [
+    170,
+    380
+   ],
+   "lang": "es"
+  },
+  "py": {
+   "diseno": "Paraguayan man from Asunción with a strong Paraguayan Spanish accent. Male voice, not shouting, relaxed and proud, laughing. Comedic cartoon character, natural and human, not robotic.",
+   "tono": [
+    95,
+    190
+   ],
+   "lang": "es"
+  },
+  "ar": {
+   "diseno": "Argentine man from Buenos Aires with a strong porteño rioplatense accent. Low-pitched male voice, not shouting, confused and dramatic, gesturing. Comedic cartoon character, natural and human, not robotic.",
+   "tono": [
+    95,
+    190
+   ],
+   "lang": "es"
+  },
+  "uy": {
+   "diseno": "Uruguayan man from Montevideo with a strong rioplatense Uruguayan accent. Low-pitched male voice, not shouting, relaxed and freezing cold. Comedic cartoon character, natural and human, not robotic.",
+   "tono": [
+    95,
+    190
+   ],
+   "lang": "es"
+  },
+  "cl": {
+   "diseno": "Chilean man from Santiago with a strong Chilean accent, speaks fast. Low-pitched male voice, not shouting, happy and proud. Comedic cartoon character, natural and human, not robotic.",
+   "tono": [
+    95,
+    190
+   ],
+   "lang": "es"
+  },
+  "es": {
+   "diseno": "Spanish man in his forties from Madrid with a strong Castilian Spanish accent from Spain. Deep, low-pitched male voice. Delighted and cheerful, not shouting. Comedic cartoon character, natural and human, not robotic.",
+   "tono": [
+    95,
+    190
+   ],
+   "lang": "es"
+  }
+ },
+ "segmentos": [
+  {
+   "id": "s01",
+   "q": "n",
+   "texto": "Te sientas en la playa, miras al horizonte… y te preguntas: ¿qué país hay justo enfrente?",
+   "acc": [
+    {
+     "a": "titulo",
+     "en": "^",
+     "en2": "enfrente",
+     "hasta": "$"
+    }
+   ]
+  },
+  {
+   "id": "s02",
+   "q": "n",
+   "texto": "En el mapa parece fácil. Desde Chile, enfrente está Australia… ¿verdad?",
+   "acc": [
+    {
+     "a": "mapa",
+     "k": "vina",
+     "en": "^",
+     "hasta": "$",
+     "duda": true
+    }
+   ]
+  },
+  {
+   "id": "s03",
+   "q": "n",
+   "texto": "Pues no. Si miras de frente y sigues en línea recta… desde Chile llegas a JAPÓN.",
+   "acc": [
+    {
+     "a": "adelanto",
+     "k": "vina",
+     "a0": 15700,
+     "en": "Si",
+     "en2": "JAPÓN",
+     "hasta": "$",
+     "txt": "CHILE → ¡JAPÓN!"
+    }
+   ]
+  },
+  {
+   "id": "s04",
+   "q": "n",
+   "texto": "Lo probamos en las playas de los veinte países que hablan español… y Puerto Rico.",
+   "acc": [
+    {
+     "a": "banderas",
+     "en": "^",
+     "hasta": "$"
+    }
+   ]
+  },
+  {
+   "id": "s05",
+   "q": "n",
+   "texto": "Una pasa a treinta y cuatro kilómetros de Hawái… sin tocarla.",
+   "acc": [
+    {
+     "a": "adelanto",
+     "k": "vallarta",
+     "a0": 4850,
+     "b": 5700,
+     "en": "^",
+     "en2": "tocarla",
+     "hasta": "$",
+     "txt": "¡A 34 KM DE HAWÁI!"
+    }
+   ]
+  },
+  {
+   "id": "s06",
+   "q": "n",
+   "texto": "Otra mira directo a África.",
+   "acc": [
+    {
+     "a": "adelanto",
+     "k": "puntacana",
+     "a0": 4500,
+     "en": "^",
+     "en2": "África",
+     "hasta": "$",
+     "txt": "¡DIRECTO A ÁFRICA!"
+    }
+   ]
+  },
+  {
+   "id": "s07",
+   "q": "n",
+   "texto": "Y una playa de México mira más lejos que ninguna: más de media vuelta al mundo… sin ver tierra.",
+   "acc": [
+    {
+     "a": "adelanto",
+     "k": "acapulco",
+     "a0": 2500,
+     "b": 19000,
+     "en": "^",
+     "en2": "tierra",
+     "hasta": "$",
+     "txt": "¿CUÁL SERÁ?",
+     "lejos": true
+    }
+   ]
+  },
+  {
+   "id": "s08",
+   "q": "n",
+   "texto": "Antes de empezar: escribe en los comentarios qué crees que hay enfrente de tu playa.",
+   "acc": [
+    {
+     "a": "comenta",
+     "en": "^",
+     "hasta": "$"
+    }
+   ]
+  },
+  {
+   "id": "s09",
+   "q": "n",
+   "texto": "La regla: te paras en la orilla, miras de frente al mar… y sigues en línea recta, sin girar nunca.",
+   "acc": [
+    {
+     "a": "regla",
+     "en": "^",
+     "en2": "recta",
+     "hasta": "$"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "q": "n",
+   "texto": "Pero cuidado: en un mapa plano, la línea recta no es la que parece.",
+   "acc": [
+    {
+     "a": "mapa",
+     "k": "vina",
+     "en": "^",
+     "hasta": "s11$",
+     "en2": null
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "q": "n",
+   "texto": "Como la Tierra es redonda, si vas siempre de frente, en el mapa tu camino se curva… aunque tú no gires nunca.",
+   "acc": [
+    {
+     "a": "curva",
+     "en": "curva"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "q": "n",
+   "texto": "En el globo se ve clarísimo: la línea es recta de verdad. ¡Empezamos!",
+   "acc": [
+    {
+     "a": "adelanto",
+     "k": "vina",
+     "a0": 0,
+     "b": 9000,
+     "en": "^",
+     "en2": "verdad",
+     "hasta": "$",
+     "txt": "LÍNEA RECTA",
+     "lejos": true
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "q": "n",
+   "texto": "Primero, el Caribe, donde todo está cerquita.",
+   "acc": [
+    {
+     "a": "zona",
+     "ks": [
+      "malecon",
+      "cancun",
+      "cartagena",
+      "puertoviejo",
+      "stodomingo",
+      "roatan"
+     ],
+     "en": "^"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "q": "n",
+   "texto": "Desde el Malecón de La Habana, enfrente tienes Estados Unidos: rozas los Cayos de Florida… y llegas a Florida, a setecientos setenta kilómetros.",
+   "acc": [
+    {
+     "a": "viaje",
+     "k": "malecon",
+     "en": "Malecón",
+     "en2": "llegas",
+     "marcas": [
+      {
+       "en": "rozas",
+       "km": 175
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "q": "cu",
+   "texto": "¡Asere, tan cerquita… y tan lejos!",
+   "acc": []
+  },
+  {
+   "id": "s16",
+   "q": "n",
+   "texto": "Desde Cancún, Cuba… pero no la punta que tienes al lado: la línea pasa por debajo y llega al otro extremo, a mil kilómetros.",
+   "acc": [
+    {
+     "a": "viaje",
+     "k": "cancun",
+     "en": "^",
+     "en2": "otro"
+    }
+   ]
+  },
+  {
+   "id": "s17",
+   "q": "n",
+   "texto": "Desde Cartagena, Nicaragua. Desde el Caribe de Costa Rica, Jamaica. Desde Santo Domingo, Venezuela. Y desde Honduras… Florida.",
+   "acc": [
+    {
+     "a": "racha",
+     "items": [
+      {
+       "k": "cartagena",
+       "en": "Cartagena",
+       "en2": "Nicaragua"
+      },
+      {
+       "k": "puertoviejo",
+       "en": "Caribe",
+       "en2": "Jamaica"
+      },
+      {
+       "k": "stodomingo",
+       "en": "Santo",
+       "en2": "Venezuela"
+      },
+      {
+       "k": "roatan",
+       "en": "Honduras",
+       "en2": "Florida"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s18",
+   "q": "n",
+   "texto": "Fácil, ¿no? Pues salimos del Caribe… y empiezan las sorpresas.",
+   "acc": [
+    {
+     "a": "gancho",
+     "en": "salimos",
+     "hasta": "$",
+     "txt": "AHORA SÍ",
+     "sub": "EMPIEZAN LAS SORPRESAS"
+    }
+   ]
+  },
+  {
+   "id": "s19",
+   "q": "n",
+   "texto": "Desde San Juan de Puerto Rico miras al norte… pasas a veintitrés kilómetros de las Bermudas…",
+   "acc": []
+  },
+  {
+   "id": "s20",
+   "q": "n",
+   "texto": "…y no paras hasta CANADÁ. Casi tres mil kilómetros.",
+   "acc": [
+    {
+     "a": "viaje",
+     "k": "sanjuan",
+     "en": "s19^",
+     "en2": "CANADÁ",
+     "marcas": [
+      {
+       "en": "s19:Bermudas",
+       "km": 1540
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s21",
+   "q": "pr",
+   "texto": "¿Canadá? ¡Wepa! ¡Pero qué frío, mano!",
+   "acc": []
+  },
+  {
+   "id": "s22",
+   "q": "n",
+   "texto": "Venezuela hace algo todavía más loco. Desde La Guaira, la línea se cuela por un hueco entre Puerto Rico y República Dominicana… a dieciséis kilómetros de la costa…",
+   "acc": []
+  },
+  {
+   "id": "s23",
+   "q": "n",
+   "texto": "…y llega hasta NUEVA YORK.",
+   "acc": [
+    {
+     "a": "viaje",
+     "k": "laguaira",
+     "en": "s22:Desde",
+     "en2": "NUEVA",
+     "marcas": [
+      {
+       "en": "s22:hueco",
+       "km": 900
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s24",
+   "q": "ve",
+   "texto": "¡Epa, chamo! ¡Directo a Nueva York y sin pasaporte!",
+   "acc": []
+  },
+  {
+   "id": "s25",
+   "q": "n",
+   "texto": "Y desde Punta Cana, en República Dominicana, la cosa se pone tensa. Pasas a siete kilómetros de Puerto Rico…",
+   "acc": []
+  },
+  {
+   "id": "s26",
+   "q": "n",
+   "texto": "…a un kilómetro de un islote de Anguila… a treinta y cinco de Cabo Verde…",
+   "acc": []
+  },
+  {
+   "id": "s27",
+   "q": "n",
+   "texto": "…y llegas a ÁFRICA. Senegal, a cinco mil quinientos kilómetros.",
+   "acc": [
+    {
+     "a": "viaje",
+     "k": "puntacana",
+     "en": "s25:Punta",
+     "en2": "ÁFRICA",
+     "marcas": [
+      {
+       "en": "s25:Pasas",
+       "km": 130
+      },
+      {
+       "en": "s26:Anguila",
+       "km": 520
+      },
+      {
+       "en": "s26:Cabo",
+       "km": 4655
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s28",
+   "q": "do",
+   "texto": "¡Ay, mi madre! ¡Yo nada más quería ver el mar, loco!",
+   "acc": []
+  },
+  {
+   "id": "s29",
+   "q": "n",
+   "texto": "Si alguna ya te sorprendió, dale like… porque lo del Pacífico es otra cosa.",
+   "acc": [
+    {
+     "a": "like",
+     "en": "^",
+     "hasta": "$"
+    }
+   ]
+  },
+  {
+   "id": "s30",
+   "q": "n",
+   "texto": "Cambiamos de océano. Desde Rosarito, en Baja California, el mapa dice que enfrente está Japón.",
+   "acc": []
+  },
+  {
+   "id": "s31",
+   "q": "n",
+   "texto": "Pero en línea recta rozas un atolón de Kiribati, a menos de un kilómetro… y llegas a Vanuatu. Casi diez mil kilómetros.",
+   "acc": [
+    {
+     "a": "viaje",
+     "k": "rosarito",
+     "en": "s30:Desde",
+     "en2": "Vanuatu",
+     "mapa": "JAPÓN",
+     "tmapa": "s30:mapa",
+     "marcas": [
+      {
+       "en": "atolón",
+       "km": 5445
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s32",
+   "q": "n",
+   "texto": "Desde Puerto Vallarta, el mapa dice Hawái. Y casi: pasas a treinta y cuatro kilómetros de Hawái… sin tocarla.",
+   "acc": []
+  },
+  {
+   "id": "s33",
+   "q": "mx",
+   "texto": "¿Treinta y cuatro kilómetros? ¡No manches! ¡Ya traía mi collar de flores!",
+   "acc": []
+  },
+  {
+   "id": "s34",
+   "q": "n",
+   "texto": "Sigues… y llegas a Nueva Guinea, a doce mil seiscientos kilómetros.",
+   "acc": [
+    {
+     "a": "viaje",
+     "k": "vallarta",
+     "en": "s32^",
+     "en2": "Nueva",
+     "mapa": "HAWÁI",
+     "tmapa": "s32:mapa",
+     "marcas": [
+      {
+       "en": "s32:pasas",
+       "km": 5260
+      },
+      {
+       "en": "s33$",
+       "km": 5300
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s35",
+   "q": "n",
+   "texto": "Guatemala y El Salvador miran al sur… y no hay nada hasta la ANTÁRTIDA. Casi doce mil kilómetros.",
+   "acc": [
+    {
+     "a": "racha",
+     "lejos": true,
+     "items": [
+      {
+       "k": "monterrico",
+       "en": "Guatemala",
+       "en2": "ANTÁRTIDA"
+      },
+      {
+       "k": "libertad",
+       "en": "Salvador",
+       "en2": "ANTÁRTIDA"
+      }
+     ],
+     "hasta": "s36$"
+    }
+   ]
+  },
+  {
+   "id": "s36",
+   "q": "n",
+   "texto": "El Salvador pasa a veintiocho kilómetros de las Galápagos… y ni así.",
+   "acc": [
+    {
+     "a": "foco",
+     "k": "libertad",
+     "roce": 0,
+     "en": "veintiocho",
+     "hasta": "$",
+     "txt": "¡A 28 KM DE GALÁPAGOS!"
+    }
+   ]
+  },
+  {
+   "id": "s37",
+   "q": "sv",
+   "texto": "¡Puchica! ¡Y yo que me traje el traje de baño!",
+   "acc": []
+  },
+  {
+   "id": "s38",
+   "q": "n",
+   "texto": "Nicaragua es otra locura: pasa por debajo de Nueva Zelanda… por debajo de Tasmania…",
+   "acc": []
+  },
+  {
+   "id": "s39",
+   "q": "n",
+   "texto": "…y llega a Australia. Dieciséis mil trescientos kilómetros.",
+   "acc": [
+    {
+     "a": "viaje",
+     "k": "sanjuansur",
+     "en": "s38^",
+     "en2": "Australia",
+     "marcas": [
+      {
+       "en": "s38:Zelanda",
+       "km": 12235
+      },
+      {
+       "en": "s38:Tasmania",
+       "km": 13900
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s40",
+   "q": "ni",
+   "texto": "¡Dale pues! ¡Australia, chocho!",
+   "acc": []
+  },
+  {
+   "id": "s41",
+   "q": "n",
+   "texto": "Costa Rica, desde Tamarindo, mira a las Islas Salomón. Y Panamá… mira directo a Colombia.",
+   "acc": [
+    {
+     "a": "racha",
+     "lejos": true,
+     "items": [
+      {
+       "k": "tamarindo",
+       "en": "Tamarindo",
+       "en2": "Salomón"
+      },
+      {
+       "k": "panama",
+       "en": "Panamá",
+       "en2": "Colombia"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s42",
+   "q": "cr",
+   "texto": "¡Pura vida… pero qué viaje más largo!",
+   "acc": []
+  },
+  {
+   "id": "s43",
+   "q": "n",
+   "texto": "Y ahora, Sudamérica. Aquí hay una playa que mira a casi diecinueve mil kilómetros.",
+   "acc": [
+    {
+     "a": "gancho",
+     "en": "Aquí",
+     "hasta": "$",
+     "txt": "¡19.000 KM!",
+     "sub": "¿QUÉ PLAYA SERÁ?"
+    }
+   ]
+  },
+  {
+   "id": "s44",
+   "q": "n",
+   "texto": "Desde Montañita, en Ecuador, cruzas todo el Pacífico… rozas un atolón de Samoa Americana… y llegas a Papúa Nueva Guinea. Casi catorce mil kilómetros.",
+   "acc": [
+    {
+     "a": "viaje",
+     "k": "montanita",
+     "en": "^",
+     "en2": "Papúa",
+     "marcas": [
+      {
+       "en": "atolón",
+       "km": 9680
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s45",
+   "q": "ec",
+   "texto": "¡Chuta, ñaño! ¡Qué lejote!",
+   "acc": []
+  },
+  {
+   "id": "s46",
+   "q": "n",
+   "texto": "Perú sorprende. Desde Máncora no miras a Asia… miras a MÉXICO: cuatro mil trescientos kilómetros, hasta Los Cabos.",
+   "acc": [
+    {
+     "a": "viaje",
+     "k": "mancora",
+     "en": "Desde",
+     "en2": "MÉXICO"
+    }
+   ]
+  },
+  {
+   "id": "s47",
+   "q": "pe",
+   "texto": "¿México? ¡Asu mare, causa! ¡Vamos por unos tacos!",
+   "acc": []
+  },
+  {
+   "id": "s48",
+   "q": "n",
+   "texto": "Pero desde Lima, la línea va al suroeste… hasta Nueva Zelanda.",
+   "acc": [
+    {
+     "a": "viaje",
+     "k": "miraflores",
+     "en": "^",
+     "en2": "Nueva"
+    }
+   ]
+  },
+  {
+   "id": "s49",
+   "q": "n",
+   "texto": "¿Y Bolivia? Bolivia no tiene mar… pero tiene una playa. En Perú. Perú le cedió un trocito de costa cerca de Ilo: se llama Boliviamar.",
+   "acc": [
+    {
+     "a": "pin",
+     "k": "boliviamar",
+     "en": "playa",
+     "hasta": "$",
+     "txt": "BOLIVIAMAR"
+    }
+   ]
+  },
+  {
+   "id": "s50",
+   "q": "n",
+   "texto": "Y desde Boliviamar… doce mil quinientos kilómetros… Australia.",
+   "acc": [
+    {
+     "a": "viaje",
+     "k": "boliviamar",
+     "en": "^",
+     "en2": "Australia",
+     "marcas": [
+      {
+       "en": "kilómetros",
+       "km": 10725
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s51",
+   "q": "bo",
+   "texto": "¡Por fin tengo playa… y me sale Australia!",
+   "acc": []
+  },
+  {
+   "id": "s52",
+   "q": "n",
+   "texto": "¿Y Paraguay?",
+   "acc": [
+    {
+     "a": "pais",
+     "p": "py",
+     "en": "^",
+     "hasta": "s53$",
+     "txt": "SIN MAR"
+    }
+   ]
+  },
+  {
+   "id": "s53",
+   "q": "py",
+   "texto": "¡Nosotros miramos al río, nomás, y bien contentos!",
+   "acc": []
+  },
+  {
+   "id": "s54",
+   "q": "n",
+   "texto": "Del otro lado, desde Mar del Plata, el mapa dice Australia… pero en línea recta llegas a SUDÁFRICA. Seis mil setecientos kilómetros.",
+   "acc": [
+    {
+     "a": "viaje",
+     "k": "mardelplata",
+     "en": "Mar",
+     "en2": "SUDÁFRICA",
+     "mapa": "AUSTRALIA",
+     "tmapa": "mapa"
+    }
+   ]
+  },
+  {
+   "id": "s55",
+   "q": "ar",
+   "texto": "¿Sudáfrica? ¡Mirá vos! ¡Y yo buscando canguros, che!",
+   "acc": []
+  },
+  {
+   "id": "s56",
+   "q": "n",
+   "texto": "Y desde Punta del Este, en Uruguay, lo primero que encuentras… es la ANTÁRTIDA.",
+   "acc": [
+    {
+     "a": "viaje",
+     "k": "puntadeleste",
+     "en": "^",
+     "en2": "ANTÁRTIDA"
+    }
+   ]
+  },
+  {
+   "id": "s57",
+   "q": "uy",
+   "texto": "¡Ta, bo! ¡Pasame el termo, que hace un frío!",
+   "acc": []
+  },
+  {
+   "id": "s58",
+   "q": "n",
+   "texto": "Ahora, Chile. Desde Arica, la línea pasa entre los atolones de la Polinesia… sin tocar ni uno…",
+   "acc": []
+  },
+  {
+   "id": "s59",
+   "q": "n",
+   "texto": "…dieciocho mil setecientos kilómetros… y llega a Filipinas. Récord… por ahora.",
+   "acc": [
+    {
+     "a": "viaje",
+     "k": "arica",
+     "en": "s58:Desde",
+     "en2": "Filipinas",
+     "marcas": [
+      {
+       "en": "s58:atolones",
+       "km": 7875
+      },
+      {
+       "en": "dieciocho",
+       "km": 14835
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s60",
+   "q": "n",
+   "texto": "Y desde Viña del Mar, lo que te prometí: el mapa dice Australia… pero la línea recta sube, y sube…",
+   "acc": []
+  },
+  {
+   "id": "s61",
+   "q": "n",
+   "texto": "…y llega a JAPÓN. Casi diecisiete mil kilómetros.",
+   "acc": [
+    {
+     "a": "viaje",
+     "k": "vina",
+     "en": "s60:Desde",
+     "en2": "JAPÓN",
+     "mapa": "AUSTRALIA",
+     "tmapa": "s60:mapa"
+    }
+   ]
+  },
+  {
+   "id": "s62",
+   "q": "cl",
+   "texto": "¿Japón? ¡Cachai! ¡Sushi todos los días, po!",
+   "acc": []
+  },
+  {
+   "id": "s63",
+   "q": "n",
+   "texto": "Cruzamos a España. Casi todas sus playas miran a África: desde Barcelona y Benidorm, Argelia. Desde Marbella, Marruecos.",
+   "acc": []
+  },
+  {
+   "id": "s64",
+   "q": "n",
+   "texto": "Desde San Sebastián, Francia. Y desde A Coruña… Irlanda.",
+   "acc": [
+    {
+     "a": "racha",
+     "items": [
+      {
+       "k": "barcelona",
+       "en": "s63:Barcelona",
+       "en2": "s63:Argelia"
+      },
+      {
+       "k": "benidorm",
+       "en": "s63:Benidorm",
+       "en2": "s63:Argelia"
+      },
+      {
+       "k": "marbella",
+       "en": "s63:Marbella",
+       "en2": "s63:Marruecos"
+      },
+      {
+       "k": "sansebastian",
+       "en": "San",
+       "en2": "Francia"
+      },
+      {
+       "k": "coruna",
+       "en": "Coruña",
+       "en2": "Irlanda"
+      }
+     ],
+     "hasta": "s65$"
+    }
+   ]
+  },
+  {
+   "id": "s65",
+   "q": "es",
+   "texto": "¡Hombre! ¡Pues me voy a Irlanda a tomarme una pinta!",
+   "acc": []
+  },
+  {
+   "id": "s66",
+   "q": "n",
+   "texto": "Y Guinea Ecuatorial gana el premio a la más cerquita: desde Malabo, Camerún está a solo ochenta y cinco kilómetros.",
+   "acc": [
+    {
+     "a": "viaje",
+     "k": "malabo",
+     "en": "Malabo",
+     "en2": "ochenta"
+    }
+   ]
+  },
+  {
+   "id": "s67",
+   "q": "n",
+   "texto": "Y falta una. La playa que mira más lejos de todas… Acapulco.",
+   "acc": [
+    {
+     "a": "pin",
+     "k": "acapulco",
+     "en": "Acapulco",
+     "hasta": "$",
+     "txt": "ACAPULCO",
+     "oscuro": "falta"
+    }
+   ]
+  },
+  {
+   "id": "s68",
+   "q": "n",
+   "texto": "Miras al mar… y la línea baja por todo el Pacífico. Pasa a dos kilómetros de un atolón perdido, en las islas Pitcairn… y sigue.",
+   "acc": []
+  },
+  {
+   "id": "s69",
+   "q": "n",
+   "texto": "Pasa por debajo de Nueva Zelanda… por debajo de Australia… cruza el punto exacto del otro lado de la Tierra… y sube por todo el océano Índico…",
+   "acc": []
+  },
+  {
+   "id": "s70",
+   "q": "n",
+   "texto": "Veinticuatro mil ochocientos kilómetros después… más de media vuelta al mundo… llega a OMÁN.",
+   "acc": [
+    {
+     "a": "viaje",
+     "k": "acapulco",
+     "en": "s68^",
+     "en2": "OMÁN",
+     "marcas": [
+      {
+       "en": "s68:Pasa",
+       "km": 5345
+      },
+      {
+       "en": "s69:Zelanda",
+       "km": 10600
+      },
+      {
+       "en": "s69:Australia",
+       "km": 13600
+      },
+      {
+       "en": "s69:punto",
+       "km": 20015,
+       "antipoda": true
+      },
+      {
+       "en": "s69:Índico",
+       "km": 21500
+      },
+      {
+       "en": "Veinticuatro",
+       "km": 23400
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s71",
+   "q": "mx",
+   "texto": "¿Omán? ¿Y eso dónde queda, compadre?",
+   "acc": []
+  },
+  {
+   "id": "s72",
+   "q": "n",
+   "texto": "Ninguna playa del mundo hispano mira tan lejos.",
+   "acc": []
+  },
+  {
+   "id": "s73",
+   "q": "n",
+   "texto": "El ranking final: Acapulco, Arica, Viña del Mar, Nicaragua y Ecuador.",
+   "acc": [
+    {
+     "a": "ranking",
+     "ks": [
+      "acapulco",
+      "arica",
+      "vina",
+      "sanjuansur",
+      "montanita"
+     ],
+     "en": "ranking",
+     "hasta": "$"
+    }
+   ]
+  },
+  {
+   "id": "s74",
+   "q": "n",
+   "texto": "¿Y desde tu playa? Escríbeme en los comentarios desde dónde miras al mar… y te digo qué tienes enfrente.",
+   "acc": [
+    {
+     "a": "final",
+     "en": "^",
+     "hasta": "$"
+    }
+   ]
+  },
+  {
+   "id": "s75",
+   "q": "n",
+   "texto": "Suscríbete… que el próximo lo hacemos desde tu playa.",
+   "acc": [
+    {
+     "a": "suscribe",
+     "en": "^",
+     "hasta": "$"
+    }
+   ]
+  }
+ ],
+ "capitulos": {
+  "s01": "Si miras al mar desde tu país… ¿qué hay enfrente?",
+  "s09": "La regla (y por qué el mapa engaña)",
+  "s13": "El Caribe: todo cerquita",
+  "s19": "Puerto Rico, Venezuela y Punta Cana: las sorpresas",
+  "s30": "El Pacífico: casi Hawái",
+  "s44": "Sudamérica: de Ecuador a Mar del Plata",
+  "s57": "Chile: Filipinas y Japón",
+  "s62": "España y Guinea Ecuatorial",
+  "s66": "La playa que mira más lejos",
+  "s72": "El ranking final"
+ }
+}
