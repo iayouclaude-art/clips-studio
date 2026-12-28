@@ -54,16 +54,17 @@ export const TOMAS: Toma[] = [
   ], { entrada: 'continua', beat: 'gancho' }),
   // ------------------------------------------------------------------ S03–S06 · la carrera y sus reglas
   toma('S03', E.s03, E.s04, 'azotea20', 0, 'Say you want to win a pigeon race to Shanghai.', [
-    act('dueno', 0.27, 0.55, 'jarras', 'determined', 1, { cambios: [{ f: di('win'), accion: 'celebrar', expr: 'grin' }, { f: di('race') + 6, accion: 'jarras', expr: 'smile' }] }),
+    act('dueno', 0.13, 0.55, 'jarras', 'determined', 1, { cambios: [{ f: di('win'), accion: 'celebrar', expr: 'grin' }, { f: di('race') + 6, accion: 'jarras', expr: 'smile' }] }),
     // en la tabla de aterrizaje del palomar, a la altura de su mano
     act('p1', -0.70, -0.70, 'quieto', 'smile', 1, { alzado: 0.945, escala: 1.35, cambios: [{ f: di('win') + 3, accion: 'celebrar', expr: 'laugh' }, { f: di('race') + 6, accion: 'quieto', expr: 'smile' }] }),
     act('rival2', 2.44, -0.55, 'hablar', 'determined', -1, { cambios: [{ f: di('win') + 6, expr: 'angry' }] }),
     act('rival1', -3.4, 0.0, 'saludar', 'smile', 1),
   ], [
     // primero la pancarta entera con la ciudad detrás; luego baja al dueño
-    c(E.s03, [0.95, 2.45, 5.0], [1.42, 3.05, -4.5], 57),
-    c(di('win') - 2, [0.16, 1.18, 3.42], [0.10, 1.58, -0.6], 54, L),
-    c(E.s04 - 1, [0.0, 1.12, 3.12], [0.0, 1.52, -0.6], 54),
+    c(E.s03, [0.84, 2.45, 5.0], [1.27, 3.05, -4.5], 57),
+    // desde la izquierda, para que la flecha de la veleta no asome cortada en el borde
+    c(di('win') - 2, [-0.36, 1.18, 3.42], [0.12, 1.58, -0.6], 54, L),
+    c(E.s04 - 1, [-0.48, 1.12, 3.12], [0.08, 1.52, -0.6], 54),
   ], { beat: 'lugar' }),
   toma('S04', E.s04, E.s05, 'azotea20', 1, 'The prize? About a hundred and fifty thousand dollars!', [
     act('dueno', -0.64, 1.10, 'pensar', 'think', 1, { cambios: [{ f: G.premio + 1, accion: 'asustarse', expr: 'shock' }, { f: G.premio + 12, accion: 'celebrar', expr: 'love' }] }),
