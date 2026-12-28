@@ -70,8 +70,9 @@ export const TOMAS: Toma[] = [
     act('dueno', -0.64, 1.10, 'pensar', 'think', 1, { cambios: [{ f: G.premio + 1, accion: 'asustarse', expr: 'shock' }, { f: G.premio + 12, accion: 'celebrar', expr: 'love' }] }),
     act('p1', 0.68, 1.30, 'quieto', 'neutral', -1, { escala: 1.25, cambios: [{ f: G.premio + 2, accion: 'asustarse', expr: 'shock' }, { f: G.premio + 14, accion: 'celebrar', expr: 'love' }] }),
   ], [
-    c(E.s04, [-0.42, 1.52, 3.45], [-0.46, 1.40, -0.3], 48),
-    c(G.premio, [-0.26, 1.36, 3.75], [-0.24, 1.38, -0.5], 50),
+    // cerca, para que la flecha de la veleta quede fuera del cuadro
+    c(E.s04, [-0.50, 1.44, 3.45], [-0.56, 1.28, -0.3], 41.5),
+    c(G.premio, [-0.42, 1.34, 3.62], [-0.44, 1.26, -0.5], 41.5),
     c(G.premio + 14, [0.02, 1.0, 5.20], [0.0, 1.46, -0.6], 52, S),
     c(E.s05 - 1, [0.04, 1.02, 5.02], [0.0, 1.48, -0.6], 52),
   ], { golpes: [G.premio + 3], cifra: { texto: '$150,000', f: G.premio + 2 }, beat: 'escalada' }),

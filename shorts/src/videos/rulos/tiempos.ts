@@ -97,19 +97,32 @@ type P3 = [number, number, number];
 export const PLAZA21: P3 = [-0.29, 0, -0.62];
 /** el traje en su maniquí, bajo la farola */
 export const MANIQUI21: P3 = [0.62, 0, -0.35];
-/** la parrilla de salida: x de cada pinzón */
-export const PARRILLA21 = [-1.16, -0.58, 0, 0.58, 1.16] as const;
-/** las dos jaulas y los contadores de los jueces */
-export const JAULAS21: readonly P3[] = [[-0.86, 0, 0.35], [0.86, 0, 0.35]];
+/** la parrilla de salida: x de cada pinzón, y la z de la raya */
+export const PARRILLA21 = [-0.92, -0.46, 0, 0.46, 0.92] as const;
+export const RAYA21 = 0.7;
+/** las dos jaulas (el contador va al pie de cada una y su juez encima, en la tribuna) */
+export const JAULAS21: readonly P3[] = [[-0.47, 0, 0.30], [0.47, 0, 0.30]];
+/** la tribuna de los jueces: altura de la tarima y z de la mesa */
+export const TRIBUNA21 = { y: 1.18, z: -0.95 } as const;
 export const CUENTA21 = (f: number, quien: 0 | 1) => {
   // de 41 a 50 el que gana; el otro se queda en 49
   const a = E.s08b, b = G.gana, u = Math.max(0, Math.min(1, (f - a) / (b - a)));
   return quien === 0 ? Math.min(50, 41 + Math.floor(9.001 * u)) : Math.min(49, 40 + Math.floor(9.6 * u));
 };
+/** el cojín del campeón: encima del nido de billetes */
+export const NIDO21: P3 = [0, 1.12, 0];
+/** la suite del rulo de primera clase, delante de la pared de los 35 */
+export const SUITE21: P3 = [0, 0, 0.9];
+/** la butaca de la abuela y lo que sube el casco (0 puesto, 1 echado hacia atrás) */
+export const BUTACA21: P3 = [0.30, 0, -0.10];
+export const casco21 = (f: number) => brinco(f, G.casco, 8);
 /** la chaqueta gigante: dos paños de 3 x 5 rulos; cuánto está abierta en cada cuadro (0 cerrada, 1 de par en par) */
-export const PANO21 = { ancho: 0.60, alto: 0.98, y: 0.98, x: 0.20, cols: 3, filas: 5 } as const;
+export const PANO21 = { ancho: 0.62, alto: 1.00, y: 0.52, x: 0.19, cols: 3, filas: 5 } as const;
 export const abierta21 = (f: number) => brinco(f, G.abre, 7);
-/** inclinación del brazo de la balanza (rad; positivo = baja la derecha) */
-export const balanza21 = (f: number) => (f < G.fianza ? -0.10 + 0.02 * Math.sin(f * 0.18) : -0.10 + 0.44 * brinco(f, G.fianza, 7));
+/** los cinco de los tobillos, alrededor de los pies de quien está en x = 0 */
+export const TOBILLOS21: readonly P3[] = [[-0.21, 0.10, 0.16], [-0.09, 0.06, 0.24], [0.02, 0.11, 0.20], [0.13, 0.06, 0.24], [0.25, 0.10, 0.16]];
+/** la balanza: su sitio, y la inclinación del brazo (rad; positivo = baja la derecha) */
+export const BALANZA21: P3 = [0.45, 0, -0.55];
+export const balanza21 = (f: number) => (f < G.fianza ? -0.14 + 0.02 * Math.sin(f * 0.18) : -0.14 + 0.44 * brinco(f, G.fianza, 7));
 /** día que marca el calendario del jefe */
 export const dia21 = (f: number) => (f < G.hojas ? 1 : f < G.dia366 ? Math.min(365, 1 + Math.round(364 * entre(f, G.hojas, G.dia366 - 12))) : 366);
