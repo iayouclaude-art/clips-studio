@@ -819,7 +819,7 @@ export class Motor {
         paso: a.paso,
         fantasma: !!o.ghost,
       });
-      const enAlto = accion === 'sentado' || accion === 'sentado_cruzar' || accion === 'sentado_viva' || accion === 'atrapado';
+      const enAlto = accion === 'sentado' || accion === 'sentado_cruzar' || accion === 'sentado_musica' || accion === 'sentado_viva' || accion === 'atrapado';
       if (a.asiento && a.levanta && pose.front.mode !== 'fall') { // se levanta (o se sienta) sin saltos: las piernas pasan de una postura a otra
         const k = Math.round(entreLlaves(a.levanta, f, 'k') * 40) / 40;
         if (enAlto || k < 1) {
@@ -872,7 +872,7 @@ export class Motor {
       const conObjeto = objeto ? { objeto, reloj: Math.round((f / fps) * 1000) / 1000 } : {};
       if (objeto) lleva = 'nada';
       // sentado en el suelo la cabeza queda más baja: las estrellas del mareo le salían medio metro por encima
-      const bajo = (accion === 'sentado' || accion === 'sentado_cruzar' || accion === 'sentado_viva') && !a.asiento ? (1.2 + BUILD[build].torso) / (1 + BUILD[build].torso + BUILD[build].legs) : 1;
+      const bajo = (accion === 'sentado' || accion === 'sentado_cruzar' || accion === 'sentado_musica' || accion === 'sentado_viva') && !a.asiento ? (1.2 + BUILD[build].torso) / (1 + BUILD[build].torso + BUILD[build].legs) : 1;
       const enP = pose.front, colgado = enP.mode === 'sit' && enP.asiento ? enP.asiento : 0, B = BUILD[build];
       donde.set(a.personaje, { x: px, z: pz, y, alto: alto * ks * bajo, roll: vuelco, escala: ks, encara, cabeza: [semilla, build, enP.facing ?? 0], cresta: (colgado ? colgado - 0.05 : enP.mode === 'sit' ? 0.2 : B.legs) + B.torso + 0.5 });
       if (pose.perfil) {

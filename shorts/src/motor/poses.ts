@@ -153,6 +153,13 @@ export function poseDe(e: EntradaPose): PoseCuadro {
       front.headTilt = q(3.2 * Math.sin(t * 2.3), 0.05);
       front.tilt = q(1.6 * Math.sin(t * 4.6), 0.05);
       break;
+    case 'sentado_musica': { // con cascos: la cabeza y el cuerpo siguen el compás
+      front.mode = 'sit';
+      const w = (t * Math.PI) / (e.paso ?? 0.44);
+      front.headTilt = q(6.5 * Math.sin(w), 0.05);
+      front.tilt = q(2.4 * Math.sin(w - 0.5), 0.05);
+      break;
+    }
     case 'sentado_viva': {
       front.mode = 'sit';
       const k = smooth(tl / 0.2);

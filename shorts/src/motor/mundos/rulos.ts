@@ -93,6 +93,13 @@ function techoCabina(R: THREE.Object3D, XI: number, XD: number, tarde: boolean) 
   }
 }
 /** v = 0 el gancho, de día; 1 el final, al atardecer */
+/** nota musical de bulto, de unos 26 cm: 0 corchea, 1 dos corcheas unidas */
+const nota21 = (R: THREE.Object3D, tipo: number, color: string) => {
+  const g = new THREE.Group(), m = glow(color), pon = (geo: THREE.BufferGeometry, x: number, y: number, giro = 0) => { const h = mesh(geo, m, false); h.position.set(x, y, 0); h.rotation.z = giro; g.add(h); return h; };
+  for (const x of tipo ? [-0.085, 0.085] : [0]) { pon(new THREE.SphereGeometry(0.060, 20, 14), x, 0, 0.35).scale.set(1.18, 0.84, 0.7); pon(new THREE.CylinderGeometry(0.014, 0.014, 0.21, 10), x + 0.054, 0.105); }
+  if (tipo) pon(new THREE.BoxGeometry(0.198, 0.050, 0.030), 0.054, 0.200); else pon(new THREE.BoxGeometry(0.105, 0.040, 0.030), 0.098, 0.178, -0.62);
+  g.visible = false; R.add(g); return g;
+};
 export function avion21(M: Mundo, v: number) {
   const R = M.root, XI = -1.34, XD = 3.55, Z0 = 3.6, tarde = v === 1;
   suelo(R, 'moquetaM21', MOQUETA21(), XI - 0.2, XD + 0.2, -10.4, Z0 + 0.4, 1.0);
@@ -122,6 +129,20 @@ export function avion21(M: Mundo, v: number) {
   // balizas del pasillo
   for (const x of [0.86, 1.38]) for (let i = 0; i < 26; i++) { const b = mesh(new THREE.BoxGeometry(0.030, 0.012, 0.16), glow('#ffd27a'), false); b.position.set(x, 0.008, 2.6 - 0.46 * i); R.add(b); }
   polvillo(M, 24, [0.2, 1.4, 0.2], [2.4, 1.2, 1.6], tarde ? '#ffd0a0' : '#ffffff', 0.22);
+  if (tarde) {
+    // la música: notas de bulto que salen de los cascos y suben por detrás de las cabezas; y al final, del pico del que se ha colado
+    const C = ['#ffd24a', '#ff6fa8', '#4fd8ea', '#a6e84a'];
+    const N = [...Array.from({ length: 9 }, (_, i) => ({ b: E.s16 + 6 + 7 * i, vida: 40, s: i % 2 ? 1 : -1, pico: false })), ...Array.from({ length: 4 }, (_, i) => ({ b: GOLPE.pia + 5 + 11 * i, vida: 38, s: 1, pico: true }))]
+      .map((n, i) => ({ ...n, g: nota21(R, i % 3 === 1 ? 1 : 0, C[i % 4]) }));
+    M.anim.push((t) => N.forEach(({ b, vida, s, pico, g }, i) => {
+      const u = (t * 30 - b) / vida; g.visible = u > 0 && u < 1; if (!g.visible) return;
+      const k = Math.min(1, u * 6, (1 - u) * 5), y = pico ? 1.80 + 0.34 * u : 1.20 + 0.78 * u;
+      g.scale.setScalar(0.06 + 0.94 * k * (2 - k));
+      if (pico) g.position.set(PLAZA21[0] + 0.24 + 0.86 * u, y + 0.05 * Math.sin(9 * u + i), PLAZA21[2] - 0.10);
+      else g.position.set(PLAZA21[0] - 0.05 + s * (0.33 + 0.05 * Math.sin(8 * u + i)) + (s < 0 ? 0.24 * u : 0), y, PLAZA21[2] - 0.34); // las de la ventanilla, hacia dentro: los maleteros cuelgan
+      g.rotation.set(0, 0.45 * Math.sin(5 * u + i), 0.22 * Math.sin(7 * u + 2 * i));
+    }));
+  }
   M.base = tarde ? { mundo: 0.78, figuras: 0.97 } : { mundo: 0.92, figuras: 1.0 };
   M.focos = tarde
     ? [{ p: [-0.9, 1.5, 0.2], r: 3.0, color: '#ffb070', k: 0.55 }, { p: [0.5, 2.2, 0.4], r: 3.6, color: '#ffd8a8', k: 0.40 }]

@@ -21,6 +21,7 @@ export type Accion =
   | 'saltar'
   | 'sentado'
   | 'sentado_cruzar'
+  | 'sentado_musica' // con cascos: cabeza y cuerpo siguen el compás (`paso` = segundos por negra, 0.44)
   /** sentado (en el suelo o en un asiento) con los dos brazos en alto: «¡ganamos!» desde el suelo */
   | 'sentado_viva'
   /** se huele el sobaco; se frota con el cepillo */

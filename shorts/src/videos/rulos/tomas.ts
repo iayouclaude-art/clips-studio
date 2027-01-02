@@ -152,17 +152,17 @@ export const TOMAS: Toma[] = [
   ], { golpes: [G.gana], beat: 'climax' }),
   toma('S09', E.s09, E.s09b, 'parque21', 2, 'People bet real money…', [
     act('a1', NIDO21[0], NIDO21[2], 'quieto', 'proud', 1, { alzado: NIDO21[1], escala: 1.9, ...ad({ pluma: 0 }) }),
-    act('paso1', -0.82, 0.50, 'celebrar', 'shout', 1, { lleva: 'fajo', cambios: [{ f: di('real') + 2, expr: 'laugh' }] }),
-    act('paso2', 0.82, 0.46, 'celebrar', 'angry', -1, { lleva: 'fajo', semilla: 7, cambios: [{ f: di('money') + 1, expr: 'love' }] }), // el fajo, siempre con el mismo gesto: si no, da un salto
+    act('paso1', -0.82, 0.50, 'celebrar', 'shout', 1, { alzado: 0.06, lleva: 'fajo', cambios: [{ f: di('real') + 2, expr: 'laugh' }] }),
+    act('paso2', 0.82, 0.46, 'celebrar', 'angry', -1, { alzado: 0.06, lleva: 'fajo', semilla: 7, cambios: [{ f: di('money') + 1, expr: 'love' }] }), // el fajo, siempre con el mismo gesto: si no, da un salto
   ], [
     c(E.s09, [0.20, 1.18, 5.22], [0.0, 1.16, 0.1], 50),
     c(E.s09b - 1, [0.04, 1.24, 5.02], [0.0, 1.22, 0.1], 50),
   ], { beat: 'escalada' }),
   toma('S09b', E.s09b, E.s10, 'parque21', 2, 'and one champion can sell for more than ten thousand dollars!', [
     act('a1', NIDO21[0], NIDO21[2], 'quieto', 'proud', 1, { alzado: NIDO21[1], escala: 1.9, ...ad({ pluma: 0 }), cambios: [{ f: G.corona, accion: 'asustarse', expr: 'wow', ropa: { pinzon: { pluma: 0, gorro: 'corona' } } }, { f: G.corona + 12, accion: 'quieto', expr: 'grin' }, { f: G.diezmil + 2, accion: 'celebrar', expr: 'love' }, { f: G.diezmil + 22, accion: 'quieto', expr: 'proud' }] }),
-    act('juez1', 0.92, -0.32, 'abanicar', 'smile', -1, { lleva: 'abanicoc', cambios: [{ f: G.diezmil + 4, expr: 'wow' }] }),
+    act('juez1', 0.92, -0.32, 'abanicar', 'smile', -1, { alzado: 0.06, lleva: 'abanicoc', cambios: [{ f: G.diezmil + 4, expr: 'wow' }] }),
     // la reverencia, cuando ya se le ve entera (en el primer plano solo se colaba una mano suelta) y por delante del nido: la mano no se mete dentro
-    act('juez2', -0.80, 0.46, 'quieto', 'smile', 1, { cambios: [{ f: G.corona + 30, accion: 'reverencia' }, { f: G.diezmil + 9, accion: 'celebrar', expr: 'laugh' }] }),
+    act('juez2', -0.80, 0.46, 'quieto', 'smile', 1, { alzado: 0.06, cambios: [{ f: G.corona + 30, accion: 'reverencia' }, { f: G.diezmil + 9, accion: 'celebrar', expr: 'laugh' }] }),
   ], [
     c(E.s09b, [0.10, 1.40, 2.55], [0.0, 1.50, 0.0], 40),
     c(G.corona + 10, [0.04, 1.36, 2.35], [0.0, 1.50, 0.0], 40),
@@ -268,8 +268,9 @@ export const TOMAS: Toma[] = [
   ], { entrada: 'continua', golpes: [G.dia366], beat: 'consecuencia' }),
   // ------------------------------------------------------------------ S16 · y la próxima vez… unos cascos
   toma('S16', E.s16, T, 'avion21', 1, 'So next time you want music on a plane… just bring headphones!', [
-    act('viajero', PLAZA21[0], PLAZA21[2], 'sentado', 'smile_closed', 0, { ...SENTADO, ropa: { feria: { cascos: '#ff4a4a' } }, cambios: [{ f: di('headphones') - 2, expr: 'grin' }, { f: G.pia + 3, expr: 'shock', mira: 1 }, { f: G.pia + 20, expr: 'nervous', mira: 0 }] }),
-    act('vecino', 0.38, PLAZA21[2], 'sentado', 'relief', -1, { ...SENTADO, cambios: [{ f: G.pia + 5, expr: 'wow' }, { f: G.pia + 22, expr: 'laugh' }] }),
+    // él, a su música; el vecino no se fía (mira la chaqueta de reojo) hasta que ve que esta vez solo suenan los cascos
+    act('viajero', PLAZA21[0], PLAZA21[2], 'sentado_musica', 'smile_closed', 0, { ...SENTADO, ropa: { feria: { cascos: '#ff4a4a' } }, cambios: [{ f: di('want'), expr: 'whistle' }, { f: di('headphones') - 2, expr: 'grin' }, { f: G.pia, accion: 'sentado' }, { f: G.pia + 3, expr: 'shock', mira: 1 }, { f: G.pia + 20, expr: 'nervous', mira: 0 }] }),
+    act('vecino', 0.38, PLAZA21[2], 'sentado', 'stern', -1, { ...SENTADO, cambios: [{ f: di('plane', 1), expr: 'relief' }, { f: di('headphones') + 2, expr: 'smile' }, { f: G.pia + 5, expr: 'wow' }, { f: G.pia + 22, expr: 'laugh' }] }),
     // llega volando por el pasillo, se le posa en la coronilla y se pone a cantar a pleno pulmón
     act('a1', 1.40, -0.36, 'correr', 'smile', -1, { escala: 0.95, desde: G.pia - 11, hasta: G.pia, ruta: [{ f: G.pia - 11, x: 1.40, z: -0.36, alzado: 2.05 }, { f: G.pia, x: PLAZA21[0], z: PLAZA21[2] + 0.03, alzado: CORONILLA }], ...ad({ pluma: 0, auriculares: '#ff4a4a' }) }),
     act('a1', 0, 0, 'opera', 'sing', 1, { escala: 0.95, pegado: { a: 'viajero', dx: 0, dy: CORONILLA, d: 0.03 }, desde: G.pia, ...ad({ pluma: 0, auriculares: '#ff4a4a' }) }),
