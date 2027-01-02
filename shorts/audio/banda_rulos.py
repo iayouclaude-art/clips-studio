@@ -365,9 +365,10 @@ efecto('trinquete', F(CASCO) - .02, -8, .2, 3, dura=.3, sale=.08)
 efecto('barra_1', F(CASCO) + .18, -12, .2, 5, dura=.35, sale=.15)
 efecto('sorpresa_mujer', F(di('hair', 1)) + .02, -9, .2, 0)
 pio(F(di('curlers')) + .12, -9, -.4, 0)
-# la parrilla: cinco luces y ¡fuera!
+# la parrilla: cinco luces rojas y todas verdes de golpe
 for k, f in enumerate(LUCES):
     efecto('bip', F(f), -11, LADO[k], 0, dura=.16, sale=.05)
+efecto('bip', F(SALE), -9, 0, 5, dura=.5, sale=.2)  # ¡verde!
 efecto('viva_grupo', F(SALE) + .02, -12, 0, 0, dura=.9, sale=.3)
 efecto('silbido_aire', F(SALE) - .03, -7, .3, 2, sale=.2)
 # nadie vuela… cantan

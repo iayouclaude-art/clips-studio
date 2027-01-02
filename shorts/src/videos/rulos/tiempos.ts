@@ -79,6 +79,8 @@ export const G = {
   fianza: di('twentyfive') - 1,
   /** la reja cae delante del jefe */
   reja: di('trip') - 1,
+  /** y se agarra a los barrotes */
+  agarra: E.s15b + 9,
   /** las hojas del calendario: 365 de carrerilla… y una más */
   hojas: di('year') - 2,
   dia366: di('day') - 1,
@@ -122,10 +124,12 @@ export const abierta21 = (f: number) => brinco(f, G.abre, 7);
 /** los cinco de los tobillos, alrededor de los pies de quien está en x = 0 */
 export const TOBILLOS21: readonly P3[] = [[-0.215, 0.100, 0.15], [-0.095, 0.100, 0.33], [0.02, 0.100, 0.16], [0.13, 0.100, 0.33], [0.25, 0.100, 0.15]]; // apoyados: el rulo baja 0,577·k
 /** la balanza: su sitio, y la inclinación del brazo (rad; positivo = baja la derecha) */
-export const BALANZA21: P3 = [0.45, 0, -0.55];
+export const BALANZA21: P3 = [0.42, 0, -0.45];
 export const balanza21 = (f: number) => (f < G.fianza ? -0.14 + 0.02 * Math.sin(f * 0.18) : -0.14 + 0.44 * brinco(f, G.fianza, 7));
 /** día que marca el calendario del jefe */
 export const dia21 = (f: number) => (f < G.hojas ? 1 : f < G.dia366 ? Math.min(365, 1 + Math.round(364 * entre(f, G.hojas, G.dia366 - 12))) : 366);
 /** el jefe en su celda y el calendario que cuelga de la reja */
 export const JEFE21: P3 = [-0.46, 0, -0.05];
 export const CAL21: P3 = [0.40, 0.98, 0.52];
+/** los dos barrotes entre los que saca la cara, a la altura de las manos */
+export const MANOS21: readonly P3[] = [[-0.6145, 1.11, 0.42], [-0.3055, 1.11, 0.42]];

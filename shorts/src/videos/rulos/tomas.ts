@@ -4,7 +4,7 @@
 import type { ActorToma, ClaveCam, Efecto, Toma, V3 } from '../../motor/tipos';
 import type { AdornosPinzon } from '../../motor/pinzon';
 import { PERSONAJES as P, TELA21, TRAJE21 } from './personajes';
-import { BUTACA21, CAL21, E, G, JAULAS21, JEFE21, NIDO21, PARRILLA21, PLAZA21, RAYA21, SUITE21, TOTAL as T, TRIBUNA21, di, fin } from './tiempos';
+import { BUTACA21, CAL21, E, G, JAULAS21, JEFE21, MANOS21, NIDO21, PARRILLA21, PLAZA21, RAYA21, SUITE21, TOTAL as T, TRIBUNA21, di, fin } from './tiempos';
 
 export const PERSONAJES = P;
 export const TITULO = '35 Birds in One Suit';
@@ -128,8 +128,8 @@ export const TOMAS: Toma[] = [
   toma('S08', E.s08, E.s08b, 'parque21', 1, 'Two cages. Two judges.', [
     act('a1', JAULAS21[0][0], JAULAS21[0][2], 'quieto', 'determined', 1, { alzado: 1.0, escala: 1.08, ...ad({ pluma: 0 }) }),
     act('a4', JAULAS21[1][0], JAULAS21[1][2], 'quieto', 'stern', -1, { alzado: 1.0, escala: 1.08, ...ad({ pluma: 3 }) }),
-    act('juez1', -0.52, TRIBUNA21.z - 0.52, 'mirar', 'stern', 1, { alzado: TRIBUNA21.y, desde: G.jueces - 1, lleva: 'libreta' }),
-    act('juez2', 0.52, TRIBUNA21.z - 0.52, 'mirar', 'determined', -1, { alzado: TRIBUNA21.y, desde: G.jueces + 3, lleva: 'lupa' }),
+    act('juez1', -0.34, TRIBUNA21.z - 0.52, 'mirar', 'stern', 1, { alzado: TRIBUNA21.y, desde: G.jueces - 1, lleva: 'prismaticos' }),
+    act('juez2', 0.34, TRIBUNA21.z - 0.47, 'mirar', 'determined', -1, { alzado: TRIBUNA21.y, desde: G.jueces + 3, lleva: 'lupa' }),
   ], [
     // los números de los contadores, por encima de los subtítulos, y los jueces enteros
     c(E.s08, [0.0, 1.00, 3.75], [0.0, 0.74, 0.3], 46),
@@ -140,21 +140,22 @@ export const TOMAS: Toma[] = [
   toma('S08b', E.s08b, E.s09, 'parque21', 1, 'The first bird to chirp fifty times wins!', [
     act('a1', JAULAS21[0][0], JAULAS21[0][2], 'opera', 'sing', 1, { alzado: 1.0, escala: 1.08, ...ad({ pluma: 0 }), cambios: [{ f: G.gana + 1, accion: 'celebrar', expr: 'laugh' }] }),
     act('a4', JAULAS21[1][0], JAULAS21[1][2], 'opera', 'sing', -1, { alzado: 1.0, escala: 1.08, ...ad({ pluma: 3 }), cambios: [{ f: G.gana + 1, accion: 'asustarse', expr: 'shock' }, { f: G.gana + 13, accion: 'quieto', expr: 'sad' }] }),
-    act('juez1', -0.52, TRIBUNA21.z - 0.52, 'mirar', 'determined', 1, { alzado: TRIBUNA21.y, lleva: 'libreta', cambios: [{ f: G.gana + 3, accion: 'celebrar', expr: 'laugh', lleva: 'nada' }] }),
-    act('juez2', 0.52, TRIBUNA21.z - 0.52, 'mirar', 'determined', -1, { alzado: TRIBUNA21.y, lleva: 'lupa', cambios: [{ f: G.gana + 5, accion: 'celebrar', expr: 'wow', lleva: 'nada' }] }),
+    act('juez1', -0.34, TRIBUNA21.z - 0.52, 'mirar', 'determined', 1, { alzado: TRIBUNA21.y, lleva: 'prismaticos', cambios: [{ f: G.gana + 3, accion: 'celebrar', expr: 'laugh', lleva: 'nada' }] }),
+    act('juez2', 0.34, TRIBUNA21.z - 0.47, 'mirar', 'determined', -1, { alzado: TRIBUNA21.y, lleva: 'lupa', cambios: [{ f: G.gana + 5, accion: 'celebrar', expr: 'wow', lleva: 'nada' }] }),
   ], [
-    c(E.s08b, [0.06, 0.34, 3.78], [0.02, 0.90, 0.3], 47),
-    c(G.gana - 4, [-0.06, 0.35, 3.58], [-0.04, 0.91, 0.3], 47),
-    c(G.gana + 6, [-0.34, 0.40, 3.24], [-0.33, 0.88, 0.3], 47, L),
-    c(E.s09 - 1, [-0.36, 0.41, 3.14], [-0.33, 0.89, 0.3], 47),
+    // ni la anilla ni el tejadillo de la jaula tapan la cara a los jueces
+    c(E.s08b, [0.06, 0.50, 3.90], [0.02, 1.00, 0.3], 47),
+    c(G.gana - 4, [-0.06, 0.56, 3.72], [-0.04, 1.02, 0.3], 47),
+    c(G.gana + 6, [-0.29, 0.61, 3.42], [-0.23, 1.00, 0.3], 47, L),
+    c(E.s09 - 1, [-0.31, 0.63, 3.32], [-0.25, 1.01, 0.3], 47),
   ], { golpes: [G.gana], beat: 'climax' }),
   toma('S09', E.s09, E.s09b, 'parque21', 2, 'People bet real money…', [
     act('a1', NIDO21[0], NIDO21[2], 'quieto', 'proud', 1, { alzado: NIDO21[1], escala: 1.9, ...ad({ pluma: 0 }) }),
-    act('paso1', -0.90, 0.50, 'celebrar', 'shout', 1, { lleva: 'fajo', cambios: [{ f: di('real') + 2, expr: 'laugh' }] }),
-    act('paso2', 0.94, 0.48, 'ofrecer', 'shout', -1, { lleva: 'fajo', cambios: [{ f: di('money') + 1, accion: 'celebrar', expr: 'laugh' }] }),
+    act('paso1', -0.82, 0.50, 'celebrar', 'shout', 1, { lleva: 'fajo', cambios: [{ f: di('real') + 2, expr: 'laugh' }] }),
+    act('paso2', 0.82, 0.46, 'celebrar', 'angry', -1, { lleva: 'fajo', semilla: 7, cambios: [{ f: di('money') + 1, expr: 'love' }] }), // el fajo, siempre con el mismo gesto: si no, da un salto
   ], [
-    c(E.s09, [0.22, 1.18, 4.85], [0.0, 1.16, 0.1], 50),
-    c(E.s09b - 1, [0.04, 1.24, 4.72], [0.0, 1.22, 0.1], 50.5),
+    c(E.s09, [0.20, 1.18, 5.22], [0.0, 1.16, 0.1], 50),
+    c(E.s09b - 1, [0.04, 1.24, 5.02], [0.0, 1.22, 0.1], 50),
   ], { beat: 'escalada' }),
   toma('S09b', E.s09b, E.s10, 'parque21', 2, 'and one champion can sell for more than ten thousand dollars!', [
     act('a1', NIDO21[0], NIDO21[2], 'quieto', 'proud', 1, { alzado: NIDO21[1], escala: 1.9, ...ad({ pluma: 0 }), cambios: [{ f: G.corona, accion: 'asustarse', expr: 'wow', ropa: { pinzon: { pluma: 0, gorro: 'corona' } } }, { f: G.corona + 12, accion: 'quieto', expr: 'grin' }, { f: G.diezmil + 2, accion: 'celebrar', expr: 'love' }, { f: G.diezmil + 22, accion: 'quieto', expr: 'proud' }] }),
@@ -232,34 +233,34 @@ export const TOMAS: Toma[] = [
   ], { entrada: 'continua', golpes: [G.tobillos], beat: 'climax' }),
   // ------------------------------------------------------------------ S14 · la balanza
   toma('S14', E.s14, E.s14b, 'dinero21', 0, 'They promised you three thousand dollars.', [
-    act('viajero', -0.98, 0.45, 'senalar', 'smile', 1, { cambios: [{ f: di('dollars', 2), accion: 'celebrar', expr: 'love' }] }),
+    act('viajero', -1.05, 0.25, 'senalar', 'smile', 1, { cambios: [{ f: di('dollars', 2), accion: 'celebrar', expr: 'love' }] }),
   ], [
-    c(E.s14, [-0.98, 1.08, 2.85], [-0.76, 1.16, -0.2], 42),
-    c(E.s14b - 1, [-0.66, 1.12, 3.40], [-0.60, 1.18, -0.2], 45),
+    c(E.s14, [-1.04, 1.10, 3.05], [-0.86, 1.16, -0.1], 42),
+    c(E.s14b - 1, [-0.80, 1.12, 3.50], [-0.75, 1.16, -0.1], 45),
   ], { beat: 'escalada' }),
   toma('S14b', E.s14b, E.s15, 'dinero21', 0, 'Getting out costs a twenty-five thousand dollar bond!', [
-    act('viajero', -0.98, 0.45, 'celebrar', 'love', 1, { accionDesde: di('dollars', 2), cambios: [{ f: di('costs'), accion: 'pensar', expr: 'confused' }, { f: G.fianza + 1, accion: 'asustarse', expr: 'shock' }, { f: G.fianza + 26, accion: 'llorar', expr: 'cry' }] }),
+    act('viajero', -1.05, 0.25, 'celebrar', 'love', 1, { accionDesde: di('dollars', 2), cambios: [{ f: di('costs'), accion: 'pensar', expr: 'confused' }, { f: G.fianza + 1, accion: 'asustarse', expr: 'shock' }, { f: G.fianza + 26, accion: 'llorar', expr: 'cry' }] }),
   ], [
-    c(E.s14b, [-0.66, 1.12, 3.40], [-0.60, 1.18, -0.2], 45),
-    c(G.fianza - 2, [-0.44, 1.10, 3.80], [-0.40, 1.22, -0.3], 47),
-    c(G.fianza + 8, [0.14, 0.86, 5.24], [0.18, 1.24, -0.4], 55, L),
-    c(E.s15 - 1, [0.17, 0.86, 5.40], [0.19, 1.24, -0.4], 55),
+    c(E.s14b, [-0.80, 1.12, 3.50], [-0.75, 1.16, -0.1], 45),
+    c(G.fianza - 2, [-0.64, 1.10, 3.90], [-0.58, 1.20, -0.2], 47),
+    c(G.fianza + 8, [0.06, 0.88, 5.45], [0.10, 1.30, -0.3], 55, L), // del viajero al montón, los dos enteros
+    c(E.s15 - 1, [0.08, 0.88, 5.62], [0.11, 1.30, -0.3], 55),
   ], { entrada: 'continua', golpes: [G.fianza], beat: 'remate' }),
   // ------------------------------------------------------------------ S15 · el jefe
   toma('S15', E.s15, E.s15b, 'celda21', 0, 'And the boss who paid for the trip?', [
     act('jefe', JEFE21[0], JEFE21[2], 'abanicar', 'grin', 0, { lleva: 'fajo', cambios: [{ f: di('paid'), expr: 'laugh' }, { f: G.reja - 3, accion: 'quieto', expr: 'confused', lleva: 'nada' }, { f: G.reja + 1, accion: 'asustarse', expr: 'shock', ropa: PRESO }] }),
   ], [
-    c(E.s15, [-0.18, 1.12, 2.25], [-0.43, 1.22, 0.0], 40),
-    c(G.reja - 4, [-0.22, 1.13, 2.45], [-0.41, 1.20, 0.0], 41),
+    c(E.s15, [-0.10, 1.12, 2.78], [-0.27, 1.22, 0.0], 40), // con el abanico de billetes dentro
+    c(G.reja - 4, [-0.14, 1.13, 2.92], [-0.29, 1.20, 0.0], 41),
     c(E.s15b - 1, [0.0, 1.12, 3.62], [0.0, 1.16, 0.1], 48, L),
   ], { golpes: [G.reja], beat: 'consecuencia' }),
   toma('S15b', E.s15b, E.s16, 'celda21', 0, 'A year in prison… and one day!', [
-    act('jefe', JEFE21[0], JEFE21[2], 'atrapado', 'shock', 0, { ropa: PRESO, cambios: [{ f: di('prison') + 2, expr: 'sad', mira: 1 }, { f: G.dia366 + 1, expr: 'cry' }] }),
-    act('a1', CAL21[0], CAL21[2] + 0.04, 'quieto', 'smile', -1, { alzado: 1.94, escala: 1.0, desde: G.dia366 - 8, ...ad({ pluma: 0 }), cambios: [{ f: G.dia366 + 1, accion: 'celebrar', expr: 'laugh' }] }),
+    act('jefe', JEFE21[0], JEFE21[2], 'asustarse', 'shock', 0, { accionDesde: G.reja + 1, ropa: PRESO, manos: [{ f: G.agarra, l: MANOS21[0] as V3, r: MANOS21[1] as V3 }], cambios: [{ f: G.agarra, accion: 'alzar', expr: 'shock' }, { f: di('prison') + 2, expr: 'sad', mira: 1 }, { f: G.dia366 + 1, expr: 'cry' }] }),
+    act('a1', CAL21[0], CAL21[2] + 0.04, 'quieto', 'smile', -1, { alzado: 1.92, escala: 1.0, desde: G.dia366 - 8, ...ad({ pluma: 0 }), cambios: [{ f: G.dia366 + 1, accion: 'celebrar', expr: 'laugh' }] }),
   ], [
     c(E.s15b, [0.0, 1.12, 3.62], [0.0, 1.16, 0.1], 48),
-    c(G.dia366 - 4, [0.04, 1.16, 3.48], [0.03, 1.21, 0.2], 48),
-    c(E.s16 - 1, [0.07, 1.20, 3.32], [0.06, 1.27, 0.2], 48),
+    c(G.dia366 - 4, [0.02, 1.16, 3.50], [0.02, 1.21, 0.2], 48),
+    c(E.s16 - 1, [0.03, 1.20, 3.40], [0.03, 1.27, 0.2], 48), // la cabeza del jefe, entera hasta el final
   ], { entrada: 'continua', golpes: [G.dia366], beat: 'consecuencia' }),
   // ------------------------------------------------------------------ S16 · y la próxima vez… unos cascos
   toma('S16', E.s16, T, 'avion21', 1, 'So next time you want music on a plane… just bring headphones!', [

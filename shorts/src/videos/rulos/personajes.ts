@@ -21,7 +21,7 @@ export const PERSONAJES: Personaje[] = [
   // la abuela, con la cabeza llena de rulos (y dos huecos)
   p('abuela', 'Grandma', { edad: 'mayor', pelo: 'mono', colorPelo: '#e6e0ee', cara: 'gafas', chaqueta: '#e0609a', vestido: true, zapatos: '#6a2a5a', panuelo: '#5ad0c8', pajarera: { rulos: ['#ff6fb2', '10110'] } }),
   // los jueces del concurso
-  p('juez1', 'Judge', { edad: 'mayor', pelo: 'corto', colorPelo: '#ece6f2', cara: 'barba', chaqueta: '#2fa58e', pantalon: '#2a2038', zapatos: '#1a1424', feria: { canotier: ['#e8f0ff', '#2c8cff'] } }),
+  p('juez1', 'Judge', { edad: 'mayor', pelo: 'corto', colorPelo: '#8d86a0', cara: 'bigote', chaqueta: '#2fa58e', pantalon: '#2a2038', zapatos: '#1a1424', feria: { canotier: ['#e8f0ff', '#2c8cff'] } }),
   p('juez2', 'Judge', { pelo: 'coleta', colorPelo: '#2a1a20', cara: 'gafas', chaqueta: '#e2532e', cuello: '#ffffff', pantalon: '#34304a', zapatos: '#1a1424' }),
   // quien viaja al lado en el avión
   p('vecino', 'Neighbour', { pelo: 'corto', colorPelo: '#c8743a', gafas: '#2a2038', chaqueta: '#3aa07a', capucha: 'abajo', pantalon: '#3a3a5a', zapatos: '#ffffff' }),

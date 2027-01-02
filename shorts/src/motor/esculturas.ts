@@ -75,7 +75,7 @@ const DE: Record<string, string[]> = {
   parque21: ['arbolo', 'hojasr', 'arcogp', 'jaulap', 'contadorg', 'mesaj', 'nidod', 'cespedr'],
   terminal21: ['pilart', 'avionr', 'mostradora', 'carritom'],
   aduana21: ['arcodet', 'mesaad', 'carritom'],
-  dinero21: ['balanzab', 'brazob', 'platob', 'fajor', 'montonz', 'cortinav', 'marmolr'],
+  dinero21: ['balanzab', 'brazob', 'platob', 'fajor', 'montonz', 'muroviena', 'columnav', 'techor', 'cortinav', 'marmolr'],
   celda21: ['murocel', 'rejac', 'calendr', 'sueloc'],
   museosilla: ['muromus', 'tarimam', 'marcor', 'poste', 'noseas', 'peanam', 'sillat', 'cepo', 'candado', 'lupa', 'techor'],
 };

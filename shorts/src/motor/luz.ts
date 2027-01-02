@@ -265,7 +265,7 @@ export function luzDe(lugar: Lugar, hora: Hora, clima: Clima): Luz {
   if (lugar === 'rio') return 'ocaso';
   if (lugar === 'salida') return 'alba';
   if (lugar === 'estadio') return 'arena';
-  if (lugar === 'salonrey' || lugar === 'rayosx') return 'palacio';
+  if (lugar === 'salonrey' || lugar === 'rayosx' || lugar === 'dinero21') return 'palacio';
   if (lugar === 'castillorey') return 'ocaso';
   if (lugar === 'gruta') return 'gruta';
   if (lugar === 'museosilla') return 'galeria';

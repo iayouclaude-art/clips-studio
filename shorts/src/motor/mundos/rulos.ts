@@ -7,8 +7,8 @@ import { NOINK } from '../skill/ink';
 import { ctex } from '../skill/paint';
 import { INK } from '../skill/toon';
 import { coro, type Pinzoncito } from '../coro';
-import { BALANZA21, BUTACA21, CAL21, CUENTA21, E, G as GOLPE, JAULAS21, JEFE21, MANIQUI21, NIDO21, PANO21, PLAZA21, SUITE21, TOBILLOS21, TRIBUNA21, abierta21, balanza21, brinco, dia21 } from '../../videos/rulos/tiempos';
-import { ponerEscultura, type OpcEscultura } from '../esculturas';
+import { BALANZA21, BUTACA21, CAL21, CUENTA21, E, G as GOLPE, JAULAS21, JEFE21, MANIQUI21, MANOS21, NIDO21, PANO21, PLAZA21, SUITE21, TOBILLOS21, TRIBUNA21, abierta21, balanza21, brinco, dia21 } from '../../videos/rulos/tiempos';
+import { lamina, ponerEscultura, type OpcEscultura } from '../esculturas';
 import type { Mundo } from './base';
 import { caja, glow, halo, hh, lam, mesh } from './kit';
 import { barra, cil, letrero, uno } from './londres';
@@ -389,9 +389,23 @@ export function parque21(M: Mundo, v: number) {
     for (let i = 0; i < 28; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2 === 0) { const l = mesh(new THREE.PlaneGeometry(0.115, 0.115).rotateX(-PI / 2), lam('damero21', () => ({ color: '#1c1628' })), false); l.position.set(-1.552 + 0.115 * i, 0.028, 0.30 + 0.115 * j); R.add(l); }
     const bl = mesh(new THREE.PlaneGeometry(3.24, 0.24).rotateX(-PI / 2), lam('raya21', () => ({})), false); bl.position.set(0, 0.024, 0.357); R.add(bl);
     ponerEscultura(R, 'arcogp', 0, 0, -1.55, 1, 0, { luz: 0.62, propia: 0.06, brillo: '#ffe8d0', pulido: 34 });
-    // las cinco luces: se encienden una a una y se apagan de golpe
-    const LU = [0, 1, 2, 3, 4].map((k) => { const m = mesh(new THREE.SphereGeometry(0.098, 22, 14).scale(1, 1, 0.5), new THREE.MeshBasicMaterial({ color: '#ff3b30' }), false); m.position.set((k - 2) * 0.3, 2.40, -1.55 + 0.18); m.layers.set(NOINK); R.add(m); const h = halo(R, (k - 2) * 0.3, 2.40, -1.55 + 0.30, '#ff4a3c', 0.95, 0.85); return { m, h }; });
-    M.anim.push((t) => { const f = t * 30; LU.forEach(({ m, h }, k) => { const on = f >= GOLPE.luces[k] && f < GOLPE.sale; m.visible = h.visible = on; if (on) h.scale.setScalar(0.95 + 0.7 * Math.exp(-(f - GOLPE.luces[k]) * 0.4)); }); });
+    // las cinco luces: apagadas son cristal oscuro; se encienden en rojo una a una y se ponen verdes de golpe («¡ya!»)
+    const LU = [0, 1, 2, 3, 4].map((k) => {
+      const x = (k - 2) * 0.3, z = -1.55 + 0.18;
+      const ap = mesh(new THREE.SphereGeometry(0.101, 22, 14).scale(1, 1, 0.5), lam('lenteOff21', () => ({ color: '#4e1420' })), false); ap.position.set(x, 2.40, z); ap.layers.set(NOINK); R.add(ap);
+      const m = mesh(new THREE.SphereGeometry(0.104, 22, 14).scale(1, 1, 0.52), new THREE.MeshBasicMaterial({ color: '#ff2418' }), false); m.position.set(x, 2.40, z); m.layers.set(NOINK); R.add(m);
+      const n = mesh(new THREE.SphereGeometry(0.044, 16, 12).scale(1, 1, 0.5), new THREE.MeshBasicMaterial({ color: '#ffe2cc' }), false); n.position.set(x - 0.018, 2.418, z + 0.045); n.layers.set(NOINK); R.add(n);
+      const h = halo(R, x, 2.40, z + 0.12, '#ff3a2c', 0.80, 0.34), v = halo(R, x, 2.40, z + 0.12, '#46ff86', 0.80, 0.34);
+      return { m, n, h, v };
+    });
+    M.anim.push((t) => {
+      const f = t * 30, ya = f >= GOLPE.sale;
+      LU.forEach(({ m, n, h, v }, k) => {
+        const on = f >= GOLPE.luces[k], e = 1 + 0.8 * Math.exp(-(f - (ya ? GOLPE.sale : GOLPE.luces[k])) * 0.4);
+        m.visible = n.visible = on; h.visible = on && !ya; v.visible = ya; (m.material as THREE.MeshBasicMaterial).color.set(ya ? '#1fdc62' : '#ff2418'); (n.material as THREE.MeshBasicMaterial).color.set(ya ? '#e2ffe8' : '#ffe2cc');
+        h.scale.setScalar(0.80 * e); v.scale.setScalar(0.80 * e);
+      });
+    });
     // vallas con banderines a los lados de la pista
     for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const z = 1.9 - 1.5 * i; caja(R, 0.06, 0.62, 1.42, lam('valla21' + (i % 2), () => ({ color: i % 2 ? '#fff2e0' : '#d8304a' })), s * 2.02, 0.05, z); caja(R, 0.12, 0.08, 1.46, lam('vallaT21', () => ({ color: '#ffd070' })), s * 2.02, 0.66, z); }
   }
@@ -557,26 +571,27 @@ export function aduana21(M: Mundo, v: number) {
 
 // ================================================================================================ la balanza del dinero
 export function dinero21(M: Mundo) {
-  const R = M.root, X = 4.0, Z = -3.0, [bx, , bz] = BALANZA21, K = 0.86;
+  const R = M.root, X = 4.8, Z = -3.2, H = 6, [bx, , bz] = BALANZA21, K = 0.76;
   piso(R, 'marmolr', -X, X, Z, 6, { luz: 0.55, brillo: '#ffffff', pulido: 60 });
-  // sala de juicios: madera, columnas y cortinones
-  for (let i = 0; i < 9; i++) { const x = -X + 0.46 + 0.89 * i; caja(R, 0.80, 1.25, 0.10, lam('maderaJ21' + (i % 2), () => ({ color: i % 2 ? '#a8582e' : '#9a4e28' })), x, 0.14, Z + 0.05); caja(R, 0.60, 0.98, 0.05, lam('maderaK21', () => ({ color: '#c06a36' })), x, 0.28, Z + 0.12); }
-  caja(R, 2 * X, 0.14, 0.24, lam('zocaloJ21', () => ({ color: '#6a2f1c' })), 0, 0, Z + 0.08); caja(R, 2 * X, 0.12, 0.26, lam('zocaloJ21', () => ({})), 0, 1.40, Z + 0.08);
-  caja(R, 2 * X, 5.2, 0.2, lam('paredJ21', () => ({ color: '#e8b070' })), 0, 0, Z - 0.1);
-  for (const s of [-1, 1]) { caja(R, 0.2, 5.2, 9, lam('paredJ21', () => ({})), s * X, 0, Z + 4.5); for (const x of [1.75, 3.55]) { cil(R, 0.21, 0.24, 4.2, lam('columnaJ21', () => ({ color: '#fff2dc' })), s * x, 2.1 + 0.2, Z + 0.45, 26); for (const [y, r, h] of [[0.10, 0.34, 0.20], [4.42, 0.33, 0.18]] as const) cil(R, r, r, h, lam('capitelJ21', () => ({ color: '#ffd070' })), s * x, y, Z + 0.45, 26); } const c = ponerEscultura(R, 'cortinav', s * 2.65, 0.1, Z + 0.36, 0.98, 0, { ...RICO, tinte: '#ff9aa8' }); c.scale.x *= -s; }
-  letrero(R, 'COURT OF CHIRPS', 0, 3.85, Z + 0.22, 2.9, 0.50, { fondo: '#6a2f1c', tinta: '#ffe07a', borde: '#ffc94a', luz: true });
+  // el salón del juzgado: paredes doradas esculpidas, columnas, cortinones y artesonado
+  const op: OpcEscultura = { luz: 0.62, propia: 0.07, brillo: '#fff0c8', pulido: 40 };
+  for (let i = 0; i < 3; i++) { lamina(R, 'muroviena', [0, 3.2], [0, H], 1, 1, (u, w) => [-X + 3.2 * i + u, w, Z], op); lamina(R, 'muroviena', [0, 3.2], [0, H], 1, 1, (u, w) => [-X, w, Z + 9.6 - 3.2 * i - u], op); lamina(R, 'muroviena', [0, 3.2], [0, H], 1, 1, (u, w) => [X, w, Z + 3.2 * i + u], op); }
+  lamina(R, 'techor', [0, 2 * X], [0, 9], 1, 1, (u, w) => [-X + u, H - 0.01, Z + w], { luz: 0.7, propia: 0.08 });
+  for (const s of [-1, 1]) { ponerEscultura(R, 'columnav', s * 1.98, 0, Z + 0.62, 1.18, 0, { luz: 0.60, propia: 0.05, brillo: '#fff0d8', pulido: 40 }); const c = ponerEscultura(R, 'cortinav', s * 3.05, 0.1, Z + 0.50, 1.16, 0, { ...RICO, tinte: '#ff9aa8' }); c.scale.x *= -s; }
+  // por encima de lo que enseñan los primeros planos: aparece entero cuando la cámara se aleja
+  letrero(R, 'COURT OF CHIRPS', 0.10, 4.62, Z + 0.34, 2.9, 0.54, { fondo: '#7a1f3c', tinta: '#ffe07a', borde: '#ffc94a', luz: true });
   // la balanza
-  const al = mesh(new THREE.CylinderGeometry(1.0, 1.06, 0.08, 48), lam('alfombraJ21', () => ({ color: '#b01f4a' }))); al.position.set(bx, 0.04, bz); R.add(al);
+  const al = mesh(new THREE.CylinderGeometry(1.0, 1.06, 0.08, 48), lam('alfombraJ21', () => ({ color: '#c8244e' }))); al.position.set(bx, 0.04, bz); R.add(al);
   ponerEscultura(R, 'balanzab', bx, 0.08, bz, K, 0, { luz: 0.62, propia: 0.05, brillo: '#fff0c0', pulido: 40 });
   const B = new THREE.Group(); B.position.set(bx, 0.08 + 2.15 * K, bz); R.add(B);
   ponerEscultura(B, 'brazob', 0, 0, 0, K, 0, { luz: 0.62, propia: 0.05, brillo: '#fff0c0', pulido: 40 });
   const PL = [-1, 1].map((s) => {
     const G = new THREE.Group(); R.add(G);
     ponerEscultura(G, 'platob', 0, 0, 0, K, 0, { luz: 0.62, propia: 0.05, brillo: '#fff0c0', pulido: 44 });
-    letrero(G, s < 0 ? '$3,000' : '$25,000', 0, -1.03 * K, 0.44 * K, 0.50, 0.19, { fondo: s < 0 ? '#2f8a4a' : '#d8303a', tinta: '#ffffff', borde: '#fff0c0', luz: true });
+    letrero(G, s < 0 ? '$3,000' : '$25,000', 0, -1.03 * K - (s < 0 ? 0.02 : 0.05), 0.46 * K, s < 0 ? 0.50 : 0.62, s < 0 ? 0.20 : 0.25, { fondo: s < 0 ? '#2f8a4a' : '#d8303a', tinta: '#ffffff', borde: '#fff0c0', luz: true });
     return { G, s };
   });
-  const FA = ponerEscultura(R, 'fajor', 0, 0, 0, 1.25, 0.2, { ...RICO, luz: 0.66 }), MO = ponerEscultura(R, 'montonz', 0, 0, 0, 0.54, 0.3, { luz: 0.62, propia: 0.10, brillo: '#e8ffd0', pulido: 18 });
+  const FA = ponerEscultura(R, 'fajor', 0, 0, 0, 1.25, 0.2, { ...RICO, luz: 0.66 }), MO = ponerEscultura(R, 'montonz', 0, 0, 0, 0.44, 0.3, { luz: 0.62, propia: 0.10, brillo: '#e8ffd0', pulido: 18 });
   const HM = halo(R, 0, 0, 0, '#ffe08a', 2.0, 0);
   M.anim.push((t) => {
     const f = t * 30, a = balanza21(f), h = f - GOLPE.fianza;
@@ -585,9 +600,9 @@ export function dinero21(M: Mundo) {
     for (const { G, s } of PL) { G.position.set(bx + gx(s), 0.08 + 2.15 * K + gy(s), bz); G.rotation.z = 0.05 * Math.sin(f * 0.16 + s) + (h > 0 ? 0.16 * Math.exp(-h * 0.09) * Math.sin(h * 0.6) : 0); }
     const base = (s: number): P3 => [bx + gx(s), 0.08 + 2.15 * K + gy(s) - 0.975 * K, bz];
     // el montón cae del cielo sobre el platillo derecho; el fajo sale despedido hacia arriba
-    const [mx, my, mz] = base(1), cae = Math.min(0, h); MO.position.set(mx, my + 0.055 * cae * cae, mz); MO.visible = h > -10; const ap = h >= 0 ? 1 - 0.22 * Math.exp(-h * 0.28) * Math.cos(h * 0.7) : 1.12; MO.scale.set(0.54 * (2 - ap), 0.54 * ap, 0.54 * (2 - ap));
+    const [mx, my, mz] = base(1), cae = Math.min(0, h); MO.position.set(mx, my + 0.055 * cae * cae, mz); MO.visible = h > -10; const ap = h >= 0 ? 1 - 0.22 * Math.exp(-h * 0.28) * Math.cos(h * 0.7) : 1.12; MO.scale.set(0.44 * (2 - ap), 0.62 * ap, 0.44 * (2 - ap));
     const [fx, fy, fz] = base(-1); if (h < 2) { FA.position.set(fx, fy, fz); FA.rotation.z = 0; } else { const d = h - 2; FA.position.set(fx - 0.004 * d, fy + 0.150 * d - 0.0021 * d * d, fz + 0.012 * d); FA.rotation.z = 0.26 * d; }
-    HM.position.set(mx, my + 0.35, mz + 0.5); (HM.material as THREE.SpriteMaterial).opacity = h > 0 ? 0.35 + 0.4 * Math.exp(-h * 0.1) : 0;
+    HM.position.set(mx, my + 0.45, mz - 0.5); (HM.material as THREE.SpriteMaterial).opacity = h > 0 ? 0.35 + 0.4 * Math.exp(-h * 0.1) : 0;
   });
   polvillo(M, 26, [0, 1.8, 0.4], [3, 2, 2], '#ffe8a8', 0.3);
   M.base = { mundo: 0.74, figuras: 0.98 };
@@ -642,6 +657,9 @@ export function celda21(M: Mundo) {
   // la reja cae delante de sus narices
   const RE = ponerEscultura(R, 'rejac', JX - REJA21, 0, 0.42, 1, 0, { luz: 0.56, propia: 0.04, brillo: '#c8d8ff', pulido: 46 }); RE.scale.set(1.5, 1, 1);
   M.anim.push((t) => { const h = t * 30 - GOLPE.reja; RE.visible = h > -7; RE.position.y = h < 0 ? 3.2 * Math.min(1, (h * h) / 36) : 0.10 * Math.exp(-h * 0.3) * Math.abs(Math.sin(h * 0.9)); });
+  // los puños del jefe, cerrados alrededor de los barrotes (los brazos llegan hasta ahí desde detrás)
+  const PU = MANOS21.map(([x, y, z], i) => { const g = new THREE.Group(); g.position.set(x, y, z); R.add(g); const m = mesh(new THREE.CapsuleGeometry(0.036, 0.034, 8, 16).rotateZ(i ? -1.35 : 1.35), lam('punoC21', () => ({ color: '#2a1a2c' })), false); m.position.z = 0.034; m.layers.set(NOINK); g.add(m); return g; });
+  M.anim.push((t) => { const h = t * 30 - GOLPE.agarra; for (const g of PU) { g.visible = h >= 0; g.position.y = MANOS21[0][1] + (h < 30 ? 0.012 * Math.exp(-h * 0.12) * Math.sin(h * 1.1) : 0); } });
   // el calendario, colgado de la reja: 365 hojas de carrerilla… y una más
   const C = new THREE.Group(); C.position.set(CAL21[0], CAL21[1], CAL21[2]); R.add(C);
   ponerEscultura(C, 'calendr', 0, 0, 0, 1, 0, { luz: 0.64, propia: 0.06, brillo: '#ffffff', pulido: 20 });
@@ -659,6 +677,6 @@ export function celda21(M: Mundo) {
     V.forEach((m, i) => { const q = f - (T0 + ((T1 - T0) * i) / n), s = i % 2 ? 1 : -1; m.visible = q >= 0 && q < 26; if (!m.visible) return; m.position.set(s * (0.02 * q + 0.0016 * q * q) * (0.6 + 0.8 * hh(i, 3)), 0.365 + 0.060 * q * (0.4 + 0.8 * hh(i, 4)) - 0.0030 * q * q, 0.10 + 0.012 * q); m.rotation.set(-0.10 * q, 0.07 * q * s, 0.05 * q * s); m.scale.setScalar(Math.max(0.05, 1 - q * 0.028)); });
   });
   polvillo(M, 22, [0, 1.6, 0.4], [2.6, 1.8, 1.6], '#ffe0b0', 0.26);
-  M.base = { mundo: 0.62, figuras: 0.92 };
-  M.focos = [{ p: [0.0, 1.7, 0.9], r: 2.8, color: '#ffe0a8', k: 0.80 }, { p: [-1.6, 1.8, Z + 0.8], r: 2.2, color: '#a8b8ff', k: 0.45 }];
+  M.base = { mundo: 0.74, figuras: 1.0 };
+  M.focos = [{ p: [0.0, 1.7, 0.9], r: 2.8, color: '#ffe0a8', k: 0.85 }, { p: [0.0, 1.9, Z + 0.5], r: 2.4, color: '#ffc078', k: 0.85 }, { p: [-1.6, 1.8, Z + 0.8], r: 2.2, color: '#c8a8ff', k: 0.40 }];
 }
