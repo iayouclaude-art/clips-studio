@@ -166,7 +166,11 @@ La tarea programada lo sigue cada día. Rutas relativas a `shorts/`.
   6. `LINEAS=out/<id>/vlibre ESTIRADOR=atempo FUNDIDO=25 PAUSAS=0.5 TEMPO=1.08 $V herramientas/voz_elevenlabs.py src/videos/<id> libre 1.0`,
      `$V herramientas/pausas.py src/videos/<id>` y, si el final pide una carcajada, `$V herramientas/voz_libre/risa.py src/videos/<id> <risa.wav> .28 -2 1.08`.
   Ojo: una sola prueba de voz a la vez (dos a la vez van a la mitad); `[happy]` a mitad de párrafo suele soltar un «hahaha»; con «And…» delante a
-  veces repite la frase anterior (lo caza el dictado). El usuario decide si prefiere Liam: 14 créditos de vidIQ con su sí.
+  veces repite la frase anterior (lo caza el dictado); dos frases muy cortas seguidas («Don't sweat. Don't sneeze.») las suele decir dos veces, y a
+  veces se come la primera palabra del párrafo («So» se entiende «See»).
+  Si ninguna toma de un párrafo sale entera bien, no hace falta volver a tirar: `$O herramientas/voz_libre/palabras_toma.py out/<id>/libre t3_0 t3_1 …`
+  enseña en qué segundo cae cada palabra y `$L herramientas/voz_libre/empalma.py out/<id>/libre t3_9 t3_1:0-2.7 t3_1:3.44-5.8 t3_5:7.2-99` cose los
+  trozos buenos en una toma nueva (t3_9) con el mismo volumen y el mismo brillo. Cortar siempre en un silencio y volver a dictar la toma cosida. El usuario decide si prefiere Liam: 14 créditos de vidIQ con su sí.
 - Último recurso (sin emoción): `KOKORO_DIR=/opt/voz $V herramientas/voz.py src/videos/<id> am_eric 1.2`.
 - Meta: 3.2–3.8 palabras/s y que ningún silencio pase de 0.35 s.
 - **Voz de una sola toma (21-12-2026, la que más se parece a la referencia: 3.7 palabras/s y sin pausas).** En vez de

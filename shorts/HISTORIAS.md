@@ -116,6 +116,13 @@ Cada día se hace la primera historia **pendiente**.
    bala por dentro y por fuera, la mesa del premio con la pizarra de las cuentas y el juzgado. Personajes nuevos: las cuatro palomas (con gafas de
    aviador y medallas, de pie, volando y metidas en cartones de leche), los dos tramposos, los jueces y los dueños enfadados.
 
+21. 35 Birds in One Suit (los treinta y cinco pinzones en rulos del pelo, aeropuerto JFK, 2021). Carpeta `src/videos/rulos/`. Hecho el
+   2-1-2027 (`entregas/rulos/`), para subir el martes 5-1 a las 21:00. Voz gratis (Chatterbox Turbo, 0 créditos). 26 planos en 48,4 s con
+   las tomas escritas a mano. Lugares nuevos esculpidos (`src/motor/mundos/rulos.ts`, `herramientas/figuras_rulos.py`): el avión por dentro y
+   por fuera, el callejón del trato, el «hotel de los rulos», el salón de la abuela, el Gran Premio de los pinzones en el parque (con semáforo de
+   salida, cronómetros que cuentan píos y tribuna de jueces), la terminal, la aduana, el juzgado dorado con la balanza y la celda del calendario.
+   Personajes nuevos: los pinzones (`src/motor/pinzon.ts`, `coro.ts`), el viajero del traje de cuadros, la abuela, los jueces, el guardia y el jefe.
+
 Rechazadas por el usuario (no se hacen): The Great Emu War (Australia, 1932); Why Casino Dice Are See-Through (19-12-2026,
 pidió otro tema «más interesante»).
 
@@ -389,7 +396,7 @@ cada una). Ninguna de estas cinco está en su canal.
 | 33 (hecha: vídeo 16) | **La silla trampa del rey** | Nadie. Las bromas con sillas llegan a 187 y 76 millones | Confirmado (ver «Nº 33») |
 | 37 (hecha: vídeo 20) | **Palomas que ganaron una carrera en tren bala** | 5 pequeños de las dos últimas semanas (máximo 1.300), uno en este estilo (del 21-12) | Confirmado |
 | 38 (hecha: vídeo 15) | **El árbol de Navidad de la selva (Colombia, 2010)** | 4 o 5 pequeños (máximo 1.900) | Confirmado; pega con Navidad |
-| 39 | **Pájaros en rulos dentro del pantalón (JFK)** | Ningún Short en dibujos; solo noticias | Confirmado, también la regla del concurso (28-12) |
+| 39 (hecha: vídeo 21) | **Pájaros en rulos dentro del pantalón (JFK)** | Ningún Short en dibujos; solo noticias | Confirmado, también la regla del concurso (28-12) |
 
 **Nº 36, sumo.** Cada torneo son 15 combates y hacen falta 8 victorias para no bajar de categoría. El último día, el
 que va 7-7 contra uno que va 8-6 debería ganar el 48,7 % de las veces y gana cerca del 80 % (más de 32.000 combates

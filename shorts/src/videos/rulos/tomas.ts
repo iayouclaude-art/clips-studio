@@ -161,8 +161,8 @@ export const TOMAS: Toma[] = [
   toma('S09b', E.s09b, E.s10, 'parque21', 2, 'and one champion can sell for more than ten thousand dollars!', [
     act('a1', NIDO21[0], NIDO21[2], 'quieto', 'proud', 1, { alzado: NIDO21[1], escala: 1.9, ...ad({ pluma: 0 }), cambios: [{ f: G.corona, accion: 'asustarse', expr: 'wow', ropa: { pinzon: { pluma: 0, gorro: 'corona' } } }, { f: G.corona + 12, accion: 'quieto', expr: 'grin' }, { f: G.diezmil + 2, accion: 'celebrar', expr: 'love' }, { f: G.diezmil + 22, accion: 'quieto', expr: 'proud' }] }),
     act('juez1', 0.92, -0.32, 'abanicar', 'smile', -1, { lleva: 'abanicoc', cambios: [{ f: G.diezmil + 4, expr: 'wow' }] }),
-    // la reverencia, cuando ya se le ve entera: en el primer plano solo se colaba una mano suelta
-    act('juez2', -0.84, 0.10, 'quieto', 'smile', 1, { cambios: [{ f: G.corona + 24, accion: 'reverencia' }, { f: G.diezmil + 3, accion: 'celebrar', expr: 'laugh' }] }),
+    // la reverencia, cuando ya se le ve entera (en el primer plano solo se colaba una mano suelta) y por delante del nido: la mano no se mete dentro
+    act('juez2', -0.80, 0.46, 'quieto', 'smile', 1, { cambios: [{ f: G.corona + 30, accion: 'reverencia' }, { f: G.diezmil + 9, accion: 'celebrar', expr: 'laugh' }] }),
   ], [
     c(E.s09b, [0.10, 1.40, 2.55], [0.0, 1.50, 0.0], 40),
     c(G.corona + 10, [0.04, 1.36, 2.35], [0.0, 1.50, 0.0], 40),
