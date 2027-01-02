@@ -115,9 +115,9 @@ export const TOMAS: Toma[] = [
   ], { beat: 'lugar' }),
   toma('S06b', E.s06b, E.s07, 'parque21', 0, 'these little finches race!', PILOTOS.map((_, i) => piloto(i, 'quieto', (['determined', 'grin', 'determined', 'stern', 'proud'] as const)[i], { cambios: [{ f: E.s06b + 8 + 5 * i, expr: 'angry' }] })), [
     // al ras del suelo, pasando por delante de los cinco cascos
-    c(E.s06b, [-1.30, 0.33, 2.20], [-0.86, 0.35, 0.6], 34),
-    c(E.s07 - 1, [1.22, 0.31, 2.20], [0.90, 0.37, 0.6], 34),
-  ], { golpes: [G.sale], beat: 'escalada' }),
+    c(E.s06b, [-1.28, 0.35, 2.66], [-0.86, 0.39, 0.6], 34),
+    c(E.s07 - 1, [1.22, 0.33, 2.62], [0.88, 0.41, 0.6], 34),
+  ], { golpes: [G.sale], obturador: 0.34, beat: 'escalada' }),
   toma('S07', E.s07, E.s08, 'parque21', 0, 'But nobody flies. They sing!', PILOTOS.map((_, i) => piloto(i, 'quieto', 'bored', { cambios: [{ f: E.s07 + 10 + 3 * i, expr: 'think' }, { f: G.canta + (i % 3), accion: 'opera', expr: 'sing' }] })), [
     // primero los cinco enteros, con cara de aburrimiento; y al ponerse a cantar, encima de ellos
     c(E.s07, [0.22, 0.90, 5.15], [0.0, 0.62, 0.5], 48),
@@ -161,7 +161,8 @@ export const TOMAS: Toma[] = [
   toma('S09b', E.s09b, E.s10, 'parque21', 2, 'and one champion can sell for more than ten thousand dollars!', [
     act('a1', NIDO21[0], NIDO21[2], 'quieto', 'proud', 1, { alzado: NIDO21[1], escala: 1.9, ...ad({ pluma: 0 }), cambios: [{ f: G.corona, accion: 'asustarse', expr: 'wow', ropa: { pinzon: { pluma: 0, gorro: 'corona' } } }, { f: G.corona + 12, accion: 'quieto', expr: 'grin' }, { f: G.diezmil + 2, accion: 'celebrar', expr: 'love' }, { f: G.diezmil + 22, accion: 'quieto', expr: 'proud' }] }),
     act('juez1', 0.92, -0.32, 'abanicar', 'smile', -1, { lleva: 'abanicoc', cambios: [{ f: G.diezmil + 4, expr: 'wow' }] }),
-    act('juez2', -0.84, 0.10, 'reverencia', 'smile', 1, { cambios: [{ f: G.diezmil + 3, accion: 'celebrar', expr: 'laugh' }] }),
+    // la reverencia, cuando ya se le ve entera: en el primer plano solo se colaba una mano suelta
+    act('juez2', -0.84, 0.10, 'quieto', 'smile', 1, { cambios: [{ f: G.corona + 24, accion: 'reverencia' }, { f: G.diezmil + 3, accion: 'celebrar', expr: 'laugh' }] }),
   ], [
     c(E.s09b, [0.10, 1.40, 2.55], [0.0, 1.50, 0.0], 40),
     c(G.corona + 10, [0.04, 1.36, 2.35], [0.0, 1.50, 0.0], 40),
@@ -236,7 +237,7 @@ export const TOMAS: Toma[] = [
   toma('S14', E.s14, E.s14b, 'dinero21', 0, 'They promised you three thousand dollars.', [
     act('viajero', -1.05, 0.25, 'senalar', 'smile', 1, { cambios: [{ f: di('dollars', 2), accion: 'celebrar', expr: 'love' }] }),
   ], [
-    c(E.s14, [-1.04, 1.10, 3.05], [-0.86, 1.16, -0.1], 42),
+    c(E.s14, [-1.02, 1.10, 3.12], [-0.82, 1.16, -0.1], 42), // el cartel de los 3000, entero
     c(E.s14b - 1, [-0.80, 1.12, 3.50], [-0.75, 1.16, -0.1], 45),
   ], { beat: 'escalada' }),
   toma('S14b', E.s14b, E.s15, 'dinero21', 0, 'Getting out costs a twenty-five thousand dollar bond!', [

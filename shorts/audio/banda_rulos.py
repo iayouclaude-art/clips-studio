@@ -111,8 +111,8 @@ t, u1, z = F(E['S03']), F(FAJO), F(E['S03b'])
 c = Pieza('C el callejón', t, z, cola=.4, antes=.05)
 n, q = cuantos(t, z, .50, 3)
 suena(c, t, q, n, 0, mel=('vibra', 'clarinete'), f=.62, acomp=(), sw=.33, otro=noir)
-c.acorde(u1, (45, 55, 61, 64, 70), .14, .6, metal=True)
-chispas(c, u1 + .02, (85, 88, 91, 97), .035, .5)
+c.acorde(u1, (45, 55, 61, 64, 70), .14, .34, metal=True)
+chispas(c, u1 + .02, (85, 88, 91, 97), .035, .32)
 c.lista(-.5)
 
 # ---- D · «…just to wear it on a plane to New York.»: despega
@@ -345,8 +345,8 @@ pio(F(fin('trick')) - .02, -10, -.1, -5, 4)
 efecto('tela_tira', F(di('stranger')) - .04, -11, .1, 0, dura=.25, sale=.1)
 pio(F(di('offers')) - .05, -12, .5, -1)
 pio(F(di('offers')) + .12, -14, .5, 1)
-efecto('papel_abre', F(FAJO) - .02, -8, .1, 2, dura=.35, sale=.12)
-efecto('monedas_pocas', F(FAJO) + .02, -9, .1, 0, dura=.9, sale=.4)
+efecto('papel_abre', F(FAJO) - .10, -12, .1, 2, dura=.35, sale=.12)
+efecto('monedas_pocas', F(FAJO) + .02, -14, .1, 0, dura=.9, sale=.4)
 efecto('oh_hombre', F(di('dollars')), -13, -.4, 1)
 # el avión
 efecto('silbido_aire', F(E['S03b']) - .02, -6, .4, -4, sale=.3)
@@ -385,7 +385,7 @@ while u < b_ - .05:
     pio(u, -9, (-.45, .45)[k % 2], (0, 3)[k % 2], (1, 5)[k % 2])
     efecto('maquina_tecla', u + .03, -13, (-.3, .3)[k % 2], 3, dura=.05, sale=.02)
     u, d, k = u + d, max(.10, d * .93), k + 1
-efecto('barra_2', b_, -5, -.2, 7, dura=.9, sale=.5)
+efecto('barra_2', b_ + .06, -8, -.2, 7, dura=.9, sale=.5)
 efecto('viva_grupo', b_ + .05, -11, 0, 0, dura=1.0, sale=.4)
 efecto('trino_6', b_ + .28, -8, -.3, 2, dura=.5, sale=.12)
 # el campeón
@@ -423,15 +423,15 @@ for k in range(5):
 # la balanza
 efecto('campanillas', F(di('three', 1)) - .02, -13, -.3, 3, dura=.7, sale=.3)
 efecto('cuerda_cruje', F(FIANZA) - .30, -12, .2, 0, dura=.28, sale=.08)
-efecto('golpe_metal', F(FIANZA), -2, .2, -3, dura=.6, sale=.25)
-efecto('trueno_2', F(FIANZA) + .02, -7, 0, 0, dura=.9, sale=.4)
+efecto('golpe_metal', F(FIANZA), -4, .2, -3, dura=.6, sale=.25)
+efecto('trueno_2', F(FIANZA) + .02, -9, 0, 0, dura=.9, sale=.4)
 efecto('monedas_muchas', F(FIANZA) + .05, -9, .3, -2, dura=1.2, sale=.5)
 efecto('silbido_largo', F(FIANZA) + .12, -11, -.3, 4, dura=.6, sale=.15)
 efecto('llora_hombre', F(di('bond')) + .05, -12, -.4, 1, dura=.6, sale=.2)
 # el jefe
 efecto('risa_malvada', F(di('boss')) - .02, -11, 0, 0, dura=.9, sale=.25)
-efecto('portazo_grave', F(REJA), -2, 0, -2)
-efecto('hierro_2', F(REJA) + .02, -6, 0, -3, dura=.7, sale=.3)
+efecto('portazo_grave', F(REJA), -4, 0, -2)
+efecto('hierro_2', F(REJA) + .02, -9, 0, -3, dura=.7, sale=.3)
 efecto('sorpresa_hombre', F(REJA) + .16, -8, -.1, 0)
 for k in range(10):
     u = F(HOJAS) + .05 + k * (F(DIA366) - F(HOJAS) - .15) / 10
