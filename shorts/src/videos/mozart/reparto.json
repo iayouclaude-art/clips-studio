@@ -1,0 +1,225 @@
+{
+ "mozart": {
+  "papel": "persona",
+  "nombre": "Mozart",
+  "rasgos": {
+   "piel": "#e4f1fa",
+   "pelo": "ninguno",
+   "peluca": "caballero",
+   "sombrero": "guardia",
+   "colorSombrero": "#27408f",
+   "cintaGorra": "#191722",
+   "rotuloGorra": "SECURITY",
+   "chaqueta": "#d6293a",
+   "pantalon": "#d6293a",
+   "casaca": "#f2bd3f",
+   "chaleco": "#fff1cf",
+   "chorrera": "#ffffff",
+   "placa": true,
+   "fantasma": "#bfe9ff"
+  }
+ },
+ "jefe": {
+  "papel": "persona",
+  "nombre": "the boss",
+  "rasgos": {
+   "robusto": true,
+   "piel": "#f6cfa6",
+   "pelo": "cresta",
+   "colorPelo": "#37c94a",
+   "chaqueta": "#3b3550",
+   "pantalon": "#23202e",
+   "zapatos": "#1f1a24",
+   "tachuelas": "#d9293a",
+   "cadena": "BOSS",
+   "barbaDias": true,
+   "pendiente": "#f3c33f",
+   "tirita": true
+  }
+ },
+ "flaco": {
+  "papel": "persona",
+  "nombre": "the thin one",
+  "rasgos": {
+   "piel": "#ffe2c2",
+   "pelo": "corto",
+   "colorPelo": "#2a1f1a",
+   "capucha": "puesta",
+   "chaqueta": "#2f9e63",
+   "pantalon": "#2a2a33",
+   "zapatos": "#f4f1ea"
+  }
+ },
+ "peque": {
+  "papel": "persona",
+  "nombre": "the short one",
+  "rasgos": {
+   "edad": "nino",
+   "piel": "#e8b48a",
+   "pelo": "ninguno",
+   "sombrero": "gorro",
+   "colorSombrero": "#ff7a2e",
+   "capucha": "abajo",
+   "chaqueta": "#6b46c9",
+   "pantalon": "#2a2a33",
+   "zapatos": "#f4f1ea",
+   "barbaDias": true
+  }
+ },
+ "rosa": {
+  "papel": "persona",
+  "nombre": "the pink one",
+  "rasgos": {
+   "piel": "#c98c5f",
+   "pelo": "coleta",
+   "colorPelo": "#ff4f9a",
+   "cara": "gafas_sol",
+   "chaqueta": "#2f8fd8",
+   "pantalon": "#2a2a33",
+   "zapatos": "#ffffff",
+   "capucha": "abajo",
+   "pendiente": "#f3c33f"
+  }
+ },
+ "estacion": {
+  "papel": "persona",
+  "nombre": "the station master",
+  "rasgos": {
+   "piel": "#ffd9b8",
+   "pelo": "corto",
+   "colorPelo": "#8b8590",
+   "sombrero": "guardia",
+   "colorSombrero": "#23306b",
+   "cintaGorra": "#c8322c",
+   "chaqueta": "#2b3a78",
+   "pantalon": "#23306b",
+   "cuello": "#ffffff",
+   "corbata": "#c8322c",
+   "reflectante": "#ff7a1f",
+   "cara": "bigote"
+  }
+ },
+ "senora": {
+  "papel": "persona",
+  "nombre": "the lady",
+  "rasgos": {
+   "edad": "mayor",
+   "piel": "#ffe2c2",
+   "pelo": "mono",
+   "colorPelo": "#dcd6e6",
+   "chaqueta": "#1f9a8c",
+   "vestido": true,
+   "cara": "gafas"
+  }
+ },
+ "padre": {
+  "papel": "persona",
+  "nombre": "dad",
+  "rasgos": {
+   "robusto": true,
+   "piel": "#ffd9b8",
+   "pelo": "corto",
+   "colorPelo": "#6a4326",
+   "sombrero": "fiesta",
+   "colorSombrero": "#ff5a3c",
+   "chaqueta": "#1fa7c9",
+   "pantalon": "#c9a86a",
+   "zapatos": "#ffffff",
+   "flores": "#ff5f86",
+   "cara": "bigote",
+   "gafas": "#2a2530"
+  }
+ },
+ "hijo": {
+  "papel": "persona",
+  "nombre": "the kid",
+  "rasgos": {
+   "piel": "#ffd9b8",
+   "pelo": "rizado",
+   "colorPelo": "#6a4326",
+   "chaqueta": "#ffcf3a",
+   "pantalon": "#3b5a8a",
+   "zapatos": "#f4f1ea",
+   "capucha": "abajo"
+  }
+ },
+ "ana": {
+  "papel": "persona",
+  "nombre": "guest 1",
+  "rasgos": {
+   "piel": "#e8b48a",
+   "pelo": "largo",
+   "colorPelo": "#2a1f1a",
+   "chaqueta": "#e84a8a",
+   "vestido": true,
+   "zapatos": "#ffffff"
+  }
+ },
+ "leo": {
+  "papel": "persona",
+  "nombre": "guest 2",
+  "rasgos": {
+   "piel": "#a36a43",
+   "pelo": "rizado",
+   "colorPelo": "#1f1a17",
+   "chaqueta": "#48b04a",
+   "pantalon": "#2a2a33",
+   "zapatos": "#ffffff"
+  }
+ },
+ "pav": {
+  "papel": "persona",
+  "nombre": "Pavarotti",
+  "rasgos": {
+   "robusto": true,
+   "piel": "#f6cfa6",
+   "pelo": "corto",
+   "colorPelo": "#2a2028",
+   "barbaCerrada": true,
+   "chaqueta": "#332e47",
+   "pantalon": "#1f1c28",
+   "zapatos": "#17151c",
+   "frac": "#ffffff"
+  }
+ },
+ "dama": {
+  "papel": "persona",
+  "nombre": "the countess",
+  "rasgos": {
+   "piel": "#ffeadb",
+   "pelo": "ninguno",
+   "peluca": "dama",
+   "chaqueta": "#ff9fbf",
+   "vestido": true,
+   "cenefa": "#e2b03c",
+   "lunar": true,
+   "chorrera": "#ffffff"
+  }
+ },
+ "conde": {
+  "papel": "persona",
+  "nombre": "the count",
+  "rasgos": {
+   "robusto": true,
+   "piel": "#ffe2c2",
+   "pelo": "ninguno",
+   "peluca": "caballero",
+   "chaqueta": "#2f7fd6",
+   "pantalon": "#e8dcc0",
+   "zapatos": "#2a2030",
+   "casaca": "#f2bd3f",
+   "chaleco": "#ffe9b8",
+   "chorrera": "#ffffff"
+  }
+ },
+ "can": {
+  "papel": "perro",
+  "nombre": "the guard dog",
+  "rasgos": {
+   "especie": "perro",
+   "piel": "#9a6238",
+   "chaqueta": "#27408f",
+   "pelo": "ninguno"
+  }
+ }
+}

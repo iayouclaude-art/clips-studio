@@ -1,0 +1,16 @@
+{
+ "texto": "no magnet?!",
+ "y": 1345,
+ "tam": 150,
+ "toma": {
+  "lugar": "patio",
+  "variante": 11,
+  "hora": "dia",
+  "camara": { "pos": [0.35, 1.2, 5.3], "look": [0.42, 1.4, 0], "fov": 52, "giro": -2 },
+  "dof": { "cInf": 13, "foco": [0, 1.4, 1.9], "nitido": [[0, 1.4, 0], [1.4, 3, -1.75]] },
+  "actores": [
+   { "personaje": "majun", "x": -0.17, "z": 1.9, "accion": "cruzar", "expr": "determined", "mira": 1 },
+   { "personaje": "qin", "x": 0.86, "z": 1.9, "accion": "asustarse", "expr": "shock", "mira": -1 }
+  ]
+ }
+}

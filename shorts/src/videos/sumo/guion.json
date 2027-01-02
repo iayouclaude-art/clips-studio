@@ -1,0 +1,194 @@
+{
+ "titulo": "Math Caught These Sumo Wrestlers Cheating",
+ "personajes": [],
+ "frases": [
+  {
+   "texto": "One of these sumo wrestlers is losing on purpose!",
+   "beat": "gancho"
+  },
+  {
+   "texto": "Can you tell which?",
+   "beat": "gancho",
+   "pausa": 0.3
+  },
+  {
+   "texto": "The judges can't.",
+   "beat": "gancho"
+  },
+  {
+   "texto": "Eleven thousand fans can't.",
+   "beat": "gancho"
+  },
+  {
+   "texto": "But these two math nerds can!",
+   "beat": "gancho"
+  },
+  {
+   "texto": "Japan.",
+   "beat": "lugar"
+  },
+  {
+   "texto": "Win eight of your fifteen fights, and you're a star:",
+   "beat": "lugar"
+  },
+  {
+   "texto": "money, fame, servants!",
+   "beat": "lugar"
+  },
+  {
+   "texto": "Win seven, and you could end up washing another wrestler's back!",
+   "beat": "escalada"
+  },
+  {
+   "texto": "Last day. This guy has seven wins, his rival already has eight.",
+   "beat": "escalada"
+  },
+  {
+   "texto": "Should be fifty-fifty, right?",
+   "beat": "escalada"
+  },
+  {
+   "texto": "But the nerds check thirty-two thousand fights:",
+   "beat": "escalada"
+  },
+  {
+   "texto": "the desperate guy wins eighty percent!",
+   "beat": "escalada"
+  },
+  {
+   "texto": "People laugh: he just wants it more!",
+   "beat": "escalada"
+  },
+  {
+   "texto": "Okay, so why does he usually lose the next time they meet?",
+   "beat": "misterio"
+  },
+  {
+   "texto": "You see, it's a trade:",
+   "beat": "giro"
+  },
+  {
+   "texto": "I lose for you today, you lose for me next time.",
+   "beat": "giro"
+  },
+  {
+   "texto": "Just like copying homework!",
+   "beat": "giro",
+   "pausa": 0.6
+  },
+  {
+   "texto": "For years, the sumo bosses deny everything.",
+   "beat": "escalada"
+  },
+  {
+   "texto": "Until police grab some phones, and find this text:",
+   "beat": "escalada"
+  },
+  {
+   "texto": "Please hit hard, then go with the flow.",
+   "beat": "remate"
+  },
+  {
+   "texto": "And the reply?",
+   "beat": "remate",
+   "pausa": 0.4
+  },
+  {
+   "texto": "Will do! I'll put up a little resistance, to make it look good!",
+   "beat": "remate"
+  },
+  {
+   "texto": "Busted!",
+   "beat": "desenlace"
+  },
+  {
+   "texto": "Over twenty wrestlers kicked out!",
+   "beat": "desenlace"
+  },
+  {
+   "texto": "A whole tournament, canceled!",
+   "beat": "desenlace"
+  },
+  {
+   "texto": "So the nerds win…",
+   "beat": "cierre"
+  },
+  {
+   "texto": "and this time, nobody lost on purpose!",
+   "beat": "cierre"
+  }
+ ],
+ "fuentes": [
+  {
+   "dato": "Duggan y Levitt, «Winning Isn't Everything: Corruption in Sumo Wrestling» (American Economic Review, 2002): los que llegan 7-7 al último día ganan mucho más de lo que toca, y pierden más la siguiente vez que se ven con el mismo rival",
+   "url": [
+    "https://www.nber.org/papers/w7798",
+    "https://repository.upenn.edu/hcmg_papers/82"
+   ]
+  },
+  {
+   "dato": "15 combates por torneo; con 8 victorias se sube y con 7 o menos se baja",
+   "url": [
+    "https://en.wikipedia.org/wiki/Match-fixing_in_professional_sumo",
+    "https://jasumo.com/?p=28330"
+   ]
+  },
+  {
+   "dato": "7-7 contra 8-6: debería ganar el 48,7 % y gana cerca del 80 %",
+   "url": [
+    "https://en.wikipedia.org/wiki/Match-fixing_in_professional_sumo",
+    "https://careercenter.apsva.us/wp-content/uploads/sites/11/2022/06/APEconomics-Freakonomics-Chapter-1.pdf"
+   ]
+  },
+  {
+   "dato": "La siguiente vez que se ven gana solo el 40 %",
+   "url": [
+    "https://home.cerge-ei.cz/hromadkova/Files/AAU/reading2.pdf",
+    "https://www.litcharts.com/lit/freakonomics/chapter-1-what-do-schoolteachers-and-sumo-wrestlers-have-in-common"
+   ]
+  },
+  {
+   "dato": "Más de 32.000 combates estudiados",
+   "url": [
+    "https://im.ntu.edu.tw/~lckung/courses/SDA14/slides/SDA-Fa14_03_sumo.pdf",
+    "https://careercenter.apsva.us/wp-content/uploads/sites/11/2022/06/APEconomics-Freakonomics-Chapter-1.pdf"
+   ]
+  },
+  {
+   "dato": "Los de abajo sirven a los de arriba (comidas, limpieza, ayudar en el baño); los de la élite tienen ayudantes y sueldo",
+   "url": [
+    "https://www.japantimes.co.jp/sports/2019/07/18/sumo/sumo-101-tsukebito",
+    "https://www.goodreads.com/notes/57605171-freakonomics/91934379-robert/ad85be0e-ea14-4fa1-9560-1af9108065cc"
+   ]
+  },
+  {
+   "dato": "Estadio de Ryogoku: 11.098 personas",
+   "url": [
+    "https://japantimes.co.jp/sports/2019/07/10/sumo/sumo-101-kokugikan",
+    "https://www.wikipedia.org/wiki/Sumo_Hall"
+   ]
+  },
+  {
+   "dato": "2010-2011: la policía encuentra los mensajes en móviles requisados por apuestas ilegales de béisbol: «Please hit hard at the faceoff and then go with the flow» / «Will do!! I'll put up a little resistance to make it look good»",
+   "url": [
+    "https://www.japantimes.co.jp/opinion/2011/02/17/commentary/world-commentary/sumo-will-change-or-die/",
+    "https://www.seattletimes.com/nation-world/sumo-slap-text-messages-reveal-match-fixing-scandal/"
+   ]
+  },
+  {
+   "dato": "Se suspendió el torneo de marzo de 2011 (la primera vez desde 1946) y 23 fueron declarados culpables",
+   "url": [
+    "https://www.espn.co.uk/olympics/news/story?id=6094670",
+    "https://en.wikipedia.org/wiki/Match-fixing_in_professional_sumo"
+   ]
+  },
+  {
+   "dato": "1 y 11 de abril de 2011: más de veinte luchadores obligados a dejar el sumo (y varios maestros castigados) por amañar combates; en febrero se suspendió el torneo de marzo en Osaka",
+   "url": [
+    "https://www.japantimes.co.jp/news/2011/04/02/national/slew-of-wrestlers-forced-out-of-sumo/",
+    "https://www.japantimes.co.jp/sports/2011/04/12/sumo/two-more-wrestlers-forced-to-quit-sumo",
+    "https://www.japantimes.co.jp/news/2011/02/06/national/sumo-in-crisis-as-jsa-axes-spring-tourney/"
+   ]
+  }
+ ]
+}

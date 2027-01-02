@@ -1,0 +1,80 @@
+{
+ "texto": "upside|down?!",
+ "y": 1500,
+ "tam": 170,
+ "f": 40,
+ "toma": {
+  "lugar": "columpio",
+  "variante": 0,
+  "hora": "dia",
+  "camara": {
+   "pos": [
+    0,
+    2.4,
+    3.62
+   ],
+   "look": [
+    0,
+    2.3,
+    0
+   ],
+   "fov": 69
+  },
+  "dof": {
+   "cInf": 5
+  },
+  "gira": {
+   "eje": [
+    0,
+    2.5
+   ],
+   "sala": [
+    {
+     "f": 0,
+     "a": 183
+    },
+    {
+     "f": 90,
+     "a": 183
+    }
+   ],
+   "cam": [
+    {
+     "f": 0,
+     "a": 183
+    },
+    {
+     "f": 90,
+     "a": 183
+    }
+   ],
+   "tumba": true
+  },
+  "actores": [
+   {
+    "personaje": "hero",
+    "x": -0.82,
+    "z": 0,
+    "accion": "sentado_viva",
+    "expr": "laugh",
+    "mira": 1,
+    "alzado": 0.61,
+    "asiento": 0.455,
+    "subido": true,
+    "delante": 0.585
+   },
+   {
+    "personaje": "dama",
+    "x": 0.82,
+    "z": 0,
+    "accion": "sentado_viva",
+    "expr": "shock",
+    "mira": -1,
+    "alzado": 0.61,
+    "asiento": 0.455,
+    "subido": true,
+    "delante": 0.585
+   }
+  ]
+ }
+}

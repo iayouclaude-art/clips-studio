@@ -1,0 +1,128 @@
+{
+ "titulo": "35 Birds in One Suit",
+ "personajes": [],
+ "frases": [
+  {
+   "texto": "There are thirty-five birds inside this suit!",
+   "beat": "gancho"
+  },
+  {
+   "texto": "And no… it's not a magic trick!",
+   "beat": "gancho",
+   "pausa": 0.3
+  },
+  {
+   "texto": "Say a stranger offers you three thousand dollars just to wear it on a plane to New York.",
+   "beat": "lugar",
+   "pausa": 0.2
+  },
+  {
+   "texto": "Every bird rides inside its own hair curler.",
+   "beat": "escalada"
+  },
+  {
+   "texto": "Yes… your grandma's hair curlers!",
+   "beat": "escalada",
+   "pausa": 0.3
+  },
+  {
+   "texto": "Why? Because in a park in Queens, these little finches race!",
+   "beat": "giro"
+  },
+  {
+   "texto": "But nobody flies. They sing!",
+   "beat": "giro",
+   "pausa": 0.3
+  },
+  {
+   "texto": "Two cages. Two judges. The first bird to chirp fifty times wins!",
+   "beat": "explicacion"
+  },
+  {
+   "texto": "People bet real money… and one champion can sell for more than ten thousand dollars!",
+   "beat": "explicacion",
+   "pausa": 0.3
+  },
+  {
+   "texto": "So you walk through the airport. Slowly. Don't sweat. Don't sneeze.",
+   "beat": "escalada"
+  },
+  {
+   "texto": "And please… nobody sing!",
+   "beat": "escalada",
+   "pausa": 0.3
+  },
+  {
+   "texto": "Then an officer asks you to open your jacket.",
+   "beat": "giro"
+  },
+  {
+   "texto": "Curlers! In your jacket… and around your ankles!",
+   "beat": "giro",
+   "pausa": 0.3
+  },
+  {
+   "texto": "They promised you three thousand dollars. Getting out costs a twenty-five thousand dollar bond!",
+   "beat": "consecuencia"
+  },
+  {
+   "texto": "And the boss who paid for the trip? A year in prison… and one day!",
+   "beat": "consecuencia",
+   "pausa": 0.3
+  },
+  {
+   "texto": "So next time you want music on a plane… just bring headphones!",
+   "beat": "remate"
+  }
+ ],
+ "fuentes": [
+  {
+   "dato": "26-4-2021, aeropuerto JFK: un viajero llegado de Guyana llevaba 35 pinzones vivos, cada uno dentro de un rulo de pelo, por dentro de la chaqueta y alrededor de los tobillos",
+   "url": [
+    "https://www.nbcnews.com/news/us-news/man-nabbed-jfk-airport-35-birds-hidden-his-clothing-officials-n1265615",
+    "https://www.cbsnews.com/news/man-jfk-airport-smuggle-35-birds-singing-contests",
+    "https://brooklyneagle.com/articles/2021/04/27/man-arrested-at-jfk-with-35-live-finches-inside-his-coat-pants-legs/"
+   ]
+  },
+  {
+   "dato": "Le habían ofrecido 3.000 dólares por el viaje (500 antes y 2.500 al entregarlos) y salió con una fianza de 25.000",
+   "url": [
+    "https://www.cbsnews.com/news/man-jfk-airport-smuggle-35-birds-singing-contests",
+    "https://www.foxnews.com/us/man-busted-at-jfk-with-35-live-finches-stuffed-inside-hair-curlers"
+   ]
+  },
+  {
+   "dato": "Las «carreras» de pinzones: en un parque de Queens, dos jaulas, dos jueces, y gana el primero que pía 50 veces; se apuesta",
+   "url": [
+    "https://www.iol.co.za/news/amazon-songbirds-compete-in-races-1791594",
+    "https://www.geo.tv/latest/76561-amazon-songbirds-compete-in-guyana-races",
+    "https://roadsandkingdoms.com/2017/the-siren-song-of-the-mighty-towa-towa/"
+   ]
+  },
+  {
+   "dato": "Un pinzón campeón puede venderse por más de 10.000 dólares",
+   "url": [
+    "https://www.nbcnews.com/news/us-news/man-nabbed-jfk-airport-35-birds-hidden-his-clothing-officials-n1265615",
+    "https://www.occrp.org/en/daily/9990-smuggled-finches-en-route-to-chirping-contests-caught-at-jfk"
+   ]
+  },
+  {
+   "dato": "El jefe que pagó ese viaje fue condenado en febrero de 2023 a un año y un día de cárcel",
+   "url": [
+    "https://www.nbcnews.com/news/us-news/finch-smuggling-kingpin-gets-one-year-prison-bringing-birds-illegally-rcna70017",
+    "https://www.irishexaminer.com/world/arid-41068229.html"
+   ]
+  }
+ ],
+ "notas": "En segunda persona («say a stranger offers you…»): es un supuesto que cuenta un caso real. No nombrar a nadie ni a la aerolínea. Los pájaros, siempre cómodos y graciosos: nada de sufrimiento. No decir qué pasó con los 35 (no se sabe); solo con cariño.",
+ "voz": {
+  "proveedor": "voz gratis local (Chatterbox Turbo de Resemble AI, licencia MIT): herramientas/voz_libre; con «bloques»",
+  "bloques": [
+   "[surprised] There are thirty-five birds inside this suit! And no... it's not a magic trick! [happy] Say a stranger offers you three thousand dollars just to wear it on a plane to New York.",
+   "Every bird rides inside its own hair curler. Yes... your grandma's hair curlers! [happy] Why? Because in a park in Queens, these little finches race! But nobody flies. They sing!",
+   "Two cages. Two judges. The first bird to chirp fifty times wins! [happy] People bet real money... and one champion can sell for more than ten thousand dollars!",
+   "[happy] So you walk through the airport. Slowly. Don't sweat. Don't sneeze. And please... nobody sing! [gasp] Then an officer asks you to open your jacket. Curlers! In your jacket... and around your ankles!",
+   "[surprised] They promised you three thousand dollars. Getting out costs a twenty-five thousand dollar bond! And the boss who paid for the trip? A year in prison... and one day! [happy] So next time you want music on a plane... just bring headphones!"
+  ]
+ }
+}

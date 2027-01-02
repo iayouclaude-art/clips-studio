@@ -1,0 +1,131 @@
+{
+  "titulo": "The Ten-Euro Bill That Catches Robbers",
+  "personajes": [],
+  "frases": [
+    {
+      "texto": "Steal this ten-euro bill, and it will tell on you!",
+      "beat": "gancho"
+    },
+    {
+      "texto": "And no, there's no chip inside.",
+      "beat": "gancho",
+      "pausa": 0.3
+    },
+    {
+      "texto": "Say you rob this burger place in Rotterdam.",
+      "beat": "lugar"
+    },
+    {
+      "texto": "The cashier hands you the cash… plus one very special bill.",
+      "beat": "escalada"
+    },
+    {
+      "texto": "You run out the door, laughing… and nothing happens.",
+      "beat": "escalada"
+    },
+    {
+      "texto": "Nothing you can see!",
+      "beat": "giro",
+      "pausa": 0.3
+    },
+    {
+      "texto": "But when that bill left its clip, it woke up an orange box over the door… and it sprayed you on your way out!",
+      "beat": "explicacion"
+    },
+    {
+      "texto": "You can't see it. You can't smell it. And it won't wash off!",
+      "beat": "explicacion",
+      "pausa": 0.25
+    },
+    {
+      "texto": "Then the police turn on a purple light… and you glow like a Christmas tree!",
+      "beat": "consecuencia"
+    },
+    {
+      "texto": "Every shop even gets its own secret code, so the glow says exactly where you've been.",
+      "beat": "consecuencia",
+      "pausa": 0.3
+    },
+    {
+      "texto": "There was just one problem: the workers kept forgetting.",
+      "beat": "giro"
+    },
+    {
+      "texto": "They'd grab that bill to make change… and boom! Police at the door.",
+      "beat": "giro"
+    },
+    {
+      "texto": "Again. And again!",
+      "beat": "giro",
+      "pausa": 0.3
+    },
+    {
+      "texto": "So how many robbers did it catch? Zero!",
+      "beat": "remate",
+      "pausa": 0.15
+    },
+    {
+      "texto": "Because the sign on the door says: You steal, you're marked.",
+      "beat": "remate"
+    },
+    {
+      "texto": "And in two years… nobody even tried.",
+      "beat": "remate"
+    }
+  ],
+  "fuentes": [
+    {
+      "dato": "Una hamburguesería del centro de Róterdam tiene tras el mostrador un billete de 10 € sujeto en una pinza; al sacarlo se activa el sistema (rocía al salir y avisa a la policía). El billete no lleva chip: lo que cuenta es la pinza",
+      "url": [
+        "https://www.deccanherald.com/opinion/a-spray-dna-keeps-robbers-2530461",
+        "https://vechnayamolodost.ru/en/news/spray-will-save-from-hacking-robbers-will-be-marked-with-dna-markers/"
+      ]
+    },
+    {
+      "dato": "La caja naranja, del tamaño de un libro de bolsillo grande, está encima de la puerta y suelta una niebla que no se ve ni se huele, no se quita lavando y brilla con luz ultravioleta",
+      "url": [
+        "https://www.deccanherald.com/opinion/a-spray-dna-keeps-robbers-2530461",
+        "https://www.dutchnews.nl/2010/09/shops_say_dna_spray_has_deterr/"
+      ]
+    },
+    {
+      "dato": "Cada local lleva su propio código («ADN sintético»), así que la marca dice de qué local viene",
+      "url": [
+        "https://scientias.nl/synthetisch-dna-beschermt-hamburgers-in-rotterdam/",
+        "https://www.dutchnews.nl/2009/10/dutch_mcdonalds_installs_anti/"
+      ]
+    },
+    {
+      "dato": "Al principio saltaba muchas veces sin robo: los empleados que se olvidaban (o no lo sabían) cogían el billete para dar el cambio",
+      "url": [
+        "https://www.deccanherald.com/opinion/a-spray-dna-keeps-robbers-2530461",
+        "https://vechnayamolodost.ru/en/news/spray-will-save-from-hacking-robbers-will-be-marked-with-dna-markers/"
+      ]
+    },
+    {
+      "dato": "El cartel de la puerta: «You Steal, You're Marked»; aún no habían detenido a nadie con el espray",
+      "url": [
+        "https://gizmodo.com/as-if-mcdonalds-wasnt-dirty-enough-theyre-now-spraying-5668475",
+        "https://www.deccanherald.com/opinion/a-spray-dna-keeps-robbers-2530461"
+      ]
+    },
+    {
+      "dato": "Ninguna de las tiendas de Róterdam que lo pusieron (veinte y dos gasolineras a finales de 2008, luego unas cuarenta más) fue atracada en los dos años siguientes, según el diario AD. El diario no dice cuántos atracos había antes: por eso se cuenta «nobody even tried» y no un porcentaje",
+      "url": [
+        "https://www.dutchnews.nl/2010/09/shops_say_dna_spray_has_deterr/",
+        "https://gizmodo.com/as-if-mcdonalds-wasnt-dirty-enough-theyre-now-spraying-5668475"
+      ]
+    }
+  ],
+  "notas": "En segunda persona («say you rob…») porque nadie llegó a atracar esos locales: es un supuesto y se dice que lo es. Sin nombre ni logotipo de la cadena. El billete, de dibujo y con una carita: que no se parezca a uno de verdad.",
+  "voz": {
+    "proveedor": "voz gratis local (Chatterbox Turbo de Resemble AI, licencia MIT): herramientas/voz_libre; con «bloques»",
+    "bloques": [
+      "[surprised] Steal this ten-euro bill, and it will tell on you! And no, there's no chip inside. [happy] Say you rob this burger place in Rotterdam. The cashier hands you the cash... plus one very special bill.",
+      "[happy] You run out the door, laughing... and nothing happens. Nothing you can see! [surprised] But when that bill left its clip, it woke up an orange box over the door... and it sprayed you on your way out!",
+      "You can't see it. You can't smell it. And it won't wash off! [surprised] Then the police turn on a purple light... and you glow like a Christmas tree! Every shop even gets its own secret code, so the glow says exactly where you've been.",
+      "[sigh] There was just one problem: the workers kept forgetting. [surprised] They'd grab that bill to make change... and boom! Police at the door. Again. And again!",
+      "[gasp] So how many robbers did it catch? Zero! [happy] Because the sign on the door says: You steal, you're marked. And in two years... nobody even tried."
+    ]
+  }
+}

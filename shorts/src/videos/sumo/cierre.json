@@ -1,0 +1,52 @@
+{
+ "audio": "src/videos/sumo/voz_cierre.mp3",
+ "calentamiento": "And the reply? Will do! I'll put up a little resistance, to make it look good!",
+ "tomas": 5,
+ "fin_base": 44.918,
+ "tempo": 1.2,
+ "nivel": -14.2,
+ "trozos": [
+  {
+   "texto": "Busted!",
+   "toma": 2,
+   "cuadro": 1354,
+   "tempo": 1.1
+  },
+  {
+   "texto": "Over twenty wrestlers kicked out!",
+   "toma": 2,
+   "cuadro": 1379,
+   "tempo": 1.15
+  },
+  {
+   "texto": "A whole tournament,",
+   "toma": 2,
+   "cuadro": 1431,
+   "tempo": 1.15
+  },
+  {
+   "texto": "canceled!",
+   "toma": 2,
+   "cuadro": 1459,
+   "tempo": 1.1
+  },
+  {
+   "texto": "So the nerds win…",
+   "toma": 4,
+   "cuadro": 1485,
+   "tempo": 1.15
+  },
+  {
+   "texto": "and this time,",
+   "toma": 4,
+   "cuadro": 1522,
+   "tempo": 1.15
+  },
+  {
+   "texto": "nobody lost on purpose!",
+   "toma": 4,
+   "cuadro": 1546,
+   "tempo": 1.15
+  }
+ ]
+}

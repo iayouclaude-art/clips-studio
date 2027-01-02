@@ -1,0 +1,132 @@
+{
+ "titulo": "The Swing That Never Moves",
+ "personajes": [],
+ "frases": [
+  {
+   "texto": "This swing flips you completely upside down… but your hat never falls off!",
+   "beat": "gancho"
+  },
+  {
+   "texto": "And no, it's not glued on.",
+   "beat": "gancho",
+   "pausa": 0.3
+  },
+  {
+   "texto": "On Atlantic City's boardwalk, people paid to sit on a swing in the middle of a living room.",
+   "beat": "lugar"
+  },
+  {
+   "texto": "One little push, and up they went.",
+   "beat": "escalada"
+  },
+  {
+   "texto": "Higher… higher… right over the top!",
+   "beat": "escalada",
+   "pausa": 0.25
+  },
+  {
+   "texto": "Grown men staggered out, barely able to walk.",
+   "beat": "escalada",
+   "pausa": 0.2
+  },
+  {
+   "texto": "Wait, how?",
+   "beat": "giro"
+  },
+  {
+   "texto": "The swing hardly moved. The room did!",
+   "beat": "giro",
+   "pausa": 0.35
+  },
+  {
+   "texto": "The whole living room was a giant box, and outside, workers spun it right around you!",
+   "beat": "explicacion"
+  },
+  {
+   "texto": "The table, the piano, even the baby carriage… all bolted down!",
+   "beat": "explicacion"
+  },
+  {
+   "texto": "It's like when the train next to yours pulls out, and your stomach swears you're moving.",
+   "beat": "comparacion"
+  },
+  {
+   "texto": "One physicist took the ride knowing the trick… and his stomach still dropped!",
+   "beat": "consecuencia"
+  },
+  {
+   "texto": "The only escape? Closing your eyes.",
+   "beat": "consecuencia"
+  },
+  {
+   "texto": "And it still works.",
+   "beat": "remate"
+  },
+  {
+   "texto": "It's the oldest ride at Oktoberfest… right next to the beer!",
+   "beat": "remate"
+  }
+ ],
+ "fuentes": [
+  {
+   "dato": "El columpio encantado («haunted swing»): los que van sentados creen que dan la vuelta entera, pero es la habitación la que gira a su alrededor",
+   "url": [
+    "https://en.wikipedia.org/wiki/Haunted_swing",
+    "https://patents.google.com/patent/US508227"
+   ]
+  },
+  {
+   "dato": "Patente de Amariah Lake (Pleasantville, Nueva Jersey), 7 de noviembre de 1893: el columpio cuelga de un eje, la caja de la habitación gira suelta sobre ese mismo eje y un empleado de fuera la mueve, primero poco y luego hasta darle la vuelta entera",
+   "url": [
+    "https://patents.google.com/patent/US508227",
+    "https://darkridedatabase.com/madhouses-i-the-origin-of-the-haunted-swing/"
+   ]
+  },
+  {
+   "dato": "Se abrió hacia 1894 en el paseo marítimo de Atlantic City y en la feria de invierno de San Francisco",
+   "url": [
+    "https://en.wikipedia.org/wiki/Haunted_swing",
+    "https://www.nps.gov/goga/learn/historyculture/merrie-way-rides.htm"
+   ]
+  },
+  {
+   "dato": "Todos los muebles iban sujetos para no moverse; había mesas, sillas, cuadros, un piano, una caja fuerte y un cochecito de bebé",
+   "url": [
+    "https://patents.google.com/patent/US508227",
+    "https://en.wikipedia.org/wiki/Haunted_swing"
+   ]
+  },
+  {
+   "dato": "El físico R. W. Wood lo probó sabiendo el truco y aun así sentía el vacío en el estómago; al cerrar los ojos se le quitaba al momento. Mucha gente se mareó y algunos hombres le contaron que apenas podían salir andando",
+   "url": [
+    "https://zenodo.org/records/1894881",
+    "https://archive.org/stream/psychologicalrev02ameruoft/psychologicalrev02ameruoft_djvu.txt"
+   ]
+  },
+  {
+   "dato": "La «Hexenschaukel» (columpio de la bruja), con el mismo truco, es la atracción más antigua de la Oktoberfest: está allí desde 1894 y sigue abierta",
+   "url": [
+    "https://www.muenchen.de/veranstaltungen/oktoberfest/fahrgeschaefte/hexenschaukel",
+    "https://www.oktoberfest.de/attraktionen/fahrgeschaefte/die-hexenschaukel",
+    "https://oktoberfest-guide.com/attractions/hexenschaukel/"
+   ]
+  },
+  {
+   "dato": "Comparación (la ilusión del tren): cuando arranca el tren de al lado parece que se mueve el tuyo",
+   "url": [
+    "https://en.wikipedia.org/wiki/Illusions_of_self-motion",
+    "https://en.wikipedia.org/wiki/Haunted_swing"
+   ]
+  }
+ ],
+ "voz": {
+  "proveedor": "voz gratis local (Chatterbox Turbo de Resemble AI, licencia MIT): herramientas/voz_libre; con «bloques»",
+  "bloques": [
+   "[surprised] This swing flips you completely upside down... but your hat never falls off! And no, it's not glued on. [happy] On Atlantic City's boardwalk, people paid to sit on a swing in the middle of a living room.",
+   "[surprised] One little push, and up they went. Higher... higher... right over the top! Grown men staggered out, barely able to walk.",
+   "[gasp] Wait, how? The swing hardly moved. The room did! [surprised] The whole living room was a giant box, and outside, workers spun it right around you! The table, the piano, even the baby carriage... all bolted down!",
+   "[happy] It's like when the train next to yours pulls out, and your stomach swears you're moving. [surprised] One physicist took the ride knowing the trick... and his stomach still dropped! The only escape? Closing your eyes.",
+   "[surprised] And it still works. It's the oldest ride at Oktoberfest... right next to the beer!"
+  ]
+ }
+}

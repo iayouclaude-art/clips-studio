@@ -1,0 +1,121 @@
+{
+ "titulo": "The Pigeon That Won a Race by Bullet Train",
+ "personajes": [],
+ "frases": [
+  {
+   "texto": "This pigeon is doing a hundred and eighty miles an hour!",
+   "beat": "gancho"
+  },
+  {
+   "texto": "And no… it isn't even flapping!",
+   "beat": "gancho"
+  },
+  {
+   "texto": "Say you want to win a pigeon race to Shanghai.",
+   "beat": "lugar"
+  },
+  {
+   "texto": "The prize? About a hundred and fifty thousand dollars!",
+   "beat": "lugar"
+  },
+  {
+   "texto": "The rules are simple: they let the birds go over four hundred miles away… and the fastest one home wins.",
+   "beat": "escalada"
+  },
+  {
+   "texto": "But what if your pigeons… had two homes?",
+   "beat": "escalada"
+  },
+  {
+   "texto": "One in Shanghai… and a secret one, right next to the starting line!",
+   "beat": "explicacion"
+  },
+  {
+   "texto": "The cages open! Every pigeon heads for Shanghai… except yours. They pop next door for dinner!",
+   "beat": "escalada"
+  },
+  {
+   "texto": "You stuff them into milk cartons… and jump on the bullet train!",
+   "beat": "escalada"
+  },
+  {
+   "texto": "The other birds fight the wind. Yours? Window seat.",
+   "beat": "escalada"
+  },
+  {
+   "texto": "In Shanghai, you open the cartons. First! Second! Third! And fourth!",
+   "beat": "escalada"
+  },
+  {
+   "texto": "There was just one problem: no pigeon flies that fast.",
+   "beat": "quiebre"
+  },
+  {
+   "texto": "The other owners did the math… and you never dared to pick up the money.",
+   "beat": "consecuencia"
+  },
+  {
+   "texto": "The judge called it fraud!",
+   "beat": "consecuencia"
+  },
+  {
+   "texto": "So if you ever cheat with a train… at least pick one that runs late!",
+   "beat": "remate"
+  }
+ ],
+ "fuentes": [
+  {
+   "dato": "Dos hombres (Gong y Zhang) criaron las palomas con dos casas, una en Shanghái y otra en Henan, junto a la salida (Shangqiu); al soltarlas volaron a la segunda, donde ellos esperaban con los billetes del tren",
+   "url": [
+    "https://www.shine.cn/news/metro/1808301301/",
+    "https://news.cgtn.com/news/3d3d514e796b444f79457a6333566d54/index.html"
+   ]
+  },
+  {
+   "dato": "Las metieron en cartones de leche y las llevaron a Shanghái en tren bala; soltadas allí, entraron las cuatro primeras",
+   "url": [
+    "https://www.scmp.com/news/china/society/article/2162012/chinese-pigeon-racers-ruffle-feathers-bullet-train-ruse",
+    "https://newsinfo.inquirer.net/?p=1026551"
+   ]
+  },
+  {
+   "dato": "El premio pasaba del millón de yuanes (entre 145.000 y 160.000 dólares) y no se atrevieron a cobrarlo",
+   "url": [
+    "https://www.shine.cn/news/metro/1808301301/",
+    "https://newsinfo.inquirer.net/?p=1026551"
+   ]
+  },
+  {
+   "dato": "Las pillaron por ir demasiado rápido: los rivales dudaron y se quejaron a la asociación de Shanghái",
+   "url": [
+    "https://www.scmp.com/news/china/society/article/2162012/chinese-pigeon-racers-ruffle-feathers-bullet-train-ruse",
+    "https://news.cgtn.com/news/3d3d514e796b444f79457a6333566d54/index.html"
+   ]
+  },
+  {
+   "dato": "Un tribunal de Shanghái los condenó por fraude: tres años en suspenso y multas de 30.000 y 20.000 yuanes",
+   "url": [
+    "https://www.scmp.com/news/china/society/article/2162012/chinese-pigeon-racers-ruffle-feathers-bullet-train-ruse",
+    "https://newsinfo.inquirer.net/?p=1026551"
+   ]
+  },
+  {
+   "dato": "La salida estaba a más de 400 millas (405 en WORLD, unos 750 km en Khaleej Times/AFP)",
+   "url": [
+    "https://wng.org/podcasts/kicker-pigeon-racing-1617922297",
+    "https://www.pressreader.com/uae/khaleej-times/20180831/282299616038912"
+   ]
+  }
+ ],
+ "notas": "En segunda persona («say you want to win…»), como la del billete. No contar lo que les pasó a las palomas ni decir lo contrario. Sin fechas. El tren, inventado y sin marca. «Pop next door for dinner» es el chiste: lo cierto es que volaron a su otra casa, al lado de la salida.",
+ "voz": {
+  "proveedor": "voz gratis local (Chatterbox Turbo de Resemble AI, licencia MIT): herramientas/voz_libre; con «bloques»",
+  "bloques": [
+   "[surprised] This pigeon is doing a hundred and eighty miles an hour! And no... it isn't even flapping! [happy] Say you want to win a pigeon race to Shanghai. The prize? About a hundred and fifty thousand dollars!",
+   "The rules are simple: they let the birds go over four hundred miles away... and the fastest one home wins. [happy] But what if your pigeons... had two homes? One in Shanghai... and a secret one, right next to the starting line!",
+   "[surprised] The cages open! Every pigeon heads for Shanghai... except yours. They pop next door for dinner! [happy] You stuff them into milk cartons... and jump on the bullet train! The other birds fight the wind. Yours? Window seat.",
+   "[happy] In Shanghai, you open the cartons. First! Second! Third! And fourth! [sigh] There was just one problem: no pigeon flies that fast.",
+   "[gasp] The other owners did the math... and you never dared to pick up the money. The judge called it fraud! [happy] So if you ever cheat with a train... at least pick one that runs late!"
+  ]
+ }
+}

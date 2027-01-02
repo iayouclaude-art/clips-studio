@@ -1,0 +1,133 @@
+{
+ "titulo": "This Christmas Tree Was a Military Trap",
+ "personajes": [],
+ "frases": [
+  {
+   "texto": "This Christmas tree is a military trap!",
+   "beat": "gancho"
+  },
+  {
+   "texto": "But there's no bomb. Just lights!",
+   "beat": "gancho"
+  },
+  {
+   "texto": "Colombia.",
+   "beat": "lugar"
+  },
+  {
+   "texto": "For over forty years, rebels hide in the jungle, and the army can't get them out.",
+   "beat": "lugar"
+  },
+  {
+   "texto": "So the government calls… an advertising guy!",
+   "beat": "escalada"
+  },
+  {
+   "texto": "His plan? Don't shoot them. Make them homesick!",
+   "beat": "escalada"
+  },
+  {
+   "texto": "So two Black Hawks drop elite soldiers into rebel territory…",
+   "beat": "escalada"
+  },
+  {
+   "texto": "to decorate a tree!",
+   "beat": "escalada"
+  },
+  {
+   "texto": "Seventy-five feet, two thousand lights, and a motion sensor.",
+   "beat": "escalada"
+  },
+  {
+   "texto": "Now you're a rebel, sneaking through the dark, and…",
+   "beat": "momento"
+  },
+  {
+   "texto": "Merry Christmas!",
+   "beat": "momento",
+   "pausa": 0.5
+  },
+  {
+   "texto": "The sign says: if Christmas can come to the jungle, you can come home.",
+   "beat": "giro"
+  },
+  {
+   "texto": "And that Christmas, three hundred thirty-one rebels do!",
+   "beat": "escalada"
+  },
+  {
+   "texto": "Next, they fill the rivers with glowing balls, with letters from home.",
+   "beat": "escalada"
+  },
+  {
+   "texto": "But their best weapon? Moms!",
+   "beat": "escalada",
+   "pausa": 0.25
+  },
+  {
+   "texto": "And moms fight dirty: baby photos all over the jungle!",
+   "beat": "escalada"
+  },
+  {
+   "texto": "Nobody knows who these kids are… except the rebel staring at himself!",
+   "beat": "giro"
+  },
+  {
+   "texto": "It says: before you were a rebel, you were my child.",
+   "beat": "remate",
+   "pausa": 0.4
+  },
+  {
+   "texto": "You can hide from an army… but not from your mom!",
+   "beat": "remate"
+  }
+ ],
+ "fuentes": [
+  {
+   "dato": "Diciembre de 2010, Operation Christmas: el ejército de Colombia y una agencia de publicidad decoran un árbol de 23 m (75 pies) en la selva con 2.000 luces LED y sensores de movimiento, llevado en helicópteros Black Hawk por fuerzas especiales",
+   "url": [
+    "https://en.wikipedia.org/wiki/Operation_Christmas",
+    "https://colombiareports.com/army-gives-farc-giant-christmas-tree/",
+    "https://coffeeordie.com/operation-christmas/",
+    "https://www.rnz.co.nz/news/world/64555/giant-christmas-tree-used-to-urge-rebels-to-quit"
+   ]
+  },
+  {
+   "dato": "El cartel: «If Christmas can come to the jungle, you can come home. Demobilize.»",
+   "url": [
+    "https://en.wikipedia.org/wiki/Operation_Christmas",
+    "https://www.ted.com/talks/jose_miguel_sokoloff_how_christmas_lights_helped_guerrillas_put_down_their_guns/transcript"
+   ]
+  },
+  {
+   "dato": "Durante aquella campaña dejaron las armas 331 personas (cifra de la campaña; NO decir que fue gracias a ella: un estudio de 19.504 desmovilizados no encontró efecto)",
+   "url": [
+    "https://en.wikipedia.org/wiki/Operation_Christmas",
+    "https://www.ted.com/talks/jose_miguel_sokoloff_how_christmas_lights_helped_guerrillas_put_down_their_guns/transcript"
+   ]
+  },
+  {
+   "dato": "Las FARC nacen en 1964: en 2010 llevaban 46 años en la selva",
+   "url": [
+    "https://www.cbsnews.com/news/60-minutes-ads-helped-end-colombias-civil-war",
+    "https://coffeeordie.com/operation-christmas/"
+   ]
+  },
+  {
+   "dato": "Navidad de 2011, Rivers of Light: casi 7.000 bolas con luz bajan por los ríos con cartas y regalos de las familias",
+   "url": [
+    "https://www.cbsnews.com/news/60-minutes-ads-helped-end-colombias-civil-war",
+    "https://coffeeordie.com/operation-christmas/"
+   ]
+  },
+  {
+   "dato": "Navidad de 2013, You are my son: fotos de cuando eran niños, que solo ellos podían reconocer, con el lema «Antes de ser guerrillero, eres mi hijo»",
+   "url": [
+    "https://dandad.org/awards/professional/2014/direct/23440/you-are-my-son",
+    "https://www.pri.org/stories/2013/12/16/christmas-message-colombias-farc-rebels-come-home",
+    "https://www.elespectador.com/?p=2961191",
+    "https://www.las2orillas.co/?p=24684"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "texto": "just lights?!",
+ "y": 1500,
+ "tam": 146,
+ "f": 715,
+ "toma": {
+  "a": 700,
+  "b": 790,
+  "lugar": "jungla",
+  "variante": 0,
+  "hora": "noche",
+  "camara": {
+   "pos": [
+    0.1,
+    1.12,
+    5.35
+   ],
+   "look": [
+    0.12,
+    1.86,
+    0
+   ],
+   "fov": 48,
+   "giro": -2
+  },
+  "dof": {
+   "cInf": 5
+  },
+  "actores": [
+   {
+    "personaje": "rebelde",
+    "x": -0.22,
+    "z": 1.85,
+    "accion": "asustarse",
+    "expr": "shock",
+    "mira": 0,
+    "globo": "sudor",
+    "globoF": 700
+   },
+   {
+    "personaje": "cmd1",
+    "x": 0.7,
+    "z": 1.15,
+    "accion": "cruzar",
+    "expr": "evil",
+    "mira": -1
+   }
+  ]
+ }
+}

@@ -1,0 +1,153 @@
+{
+ "texto": "35 BIRDS|1 suit!",
+ "y": 1535,
+ "tam": 165,
+ "f": 46,
+ "toma": {
+  "lugar": "avion21",
+  "variante": 0,
+  "hora": "dia",
+  "camara": {
+   "pos": [
+    -0.52,
+    0.98,
+    1.3
+   ],
+   "look": [
+    -0.395,
+    1.06,
+    -0.62
+   ],
+   "fov": 46,
+   "giro": 0
+  },
+  "dof": {
+   "cInf": 5,
+   "nitido": [
+    [
+     -0.39,
+     1.1,
+     -0.6
+    ]
+   ]
+  },
+  "actores": [
+   {
+    "personaje": "viajero",
+    "x": -0.38,
+    "z": -0.62,
+    "accion": "sentado",
+    "expr": "scared",
+    "mira": 0,
+    "asiento": 0.54
+   },
+   {
+    "personaje": "a1",
+    "x": 0,
+    "z": 0,
+    "accion": "quieto",
+    "expr": "wow",
+    "mira": -1,
+    "escala": 0.74,
+    "pegado": {
+     "a": "viajero",
+     "dx": -0.123,
+     "dy": 0.724,
+     "d": 0.07
+    },
+    "ropa": {
+     "pinzon": {
+      "en": "asoma",
+      "pluma": 0
+     }
+    }
+   },
+   {
+    "personaje": "a2",
+    "x": 0,
+    "z": 0,
+    "accion": "quieto",
+    "expr": "smile",
+    "mira": -1,
+    "escala": 0.62,
+    "pegado": {
+     "a": "viajero",
+     "dx": -0.12,
+     "dy": 0.862,
+     "d": 0.04
+    },
+    "ropa": {
+     "pinzon": {
+      "en": "asoma",
+      "pluma": 1
+     }
+    }
+   },
+   {
+    "personaje": "a3",
+    "x": 0,
+    "z": 0,
+    "accion": "quieto",
+    "expr": "sing",
+    "mira": 1,
+    "escala": 0.74,
+    "pegado": {
+     "a": "viajero",
+     "dx": 0.123,
+     "dy": 0.724,
+     "d": 0.07
+    },
+    "ropa": {
+     "pinzon": {
+      "en": "asoma",
+      "pluma": 2
+     }
+    }
+   },
+   {
+    "personaje": "a4",
+    "x": 0,
+    "z": 0,
+    "accion": "quieto",
+    "expr": "wow",
+    "mira": 1,
+    "escala": 0.6,
+    "pegado": {
+     "a": "viajero",
+     "dx": 0.12,
+     "dy": 0.866,
+     "d": 0.04
+    },
+    "ropa": {
+     "pinzon": {
+      "en": "asoma",
+      "pluma": 3,
+      "ojal": "#e8a838"
+     }
+    }
+   },
+   {
+    "personaje": "a5",
+    "x": 0,
+    "z": 0,
+    "accion": "quieto",
+    "expr": "smile",
+    "mira": 1,
+    "escala": 0.6,
+    "pegado": {
+     "a": "viajero",
+     "dx": 0,
+     "dy": 0.759,
+     "d": 0.055
+    },
+    "ropa": {
+     "pinzon": {
+      "en": "asoma",
+      "pluma": 4,
+      "ojal": "#e8a838"
+     }
+    }
+   }
+  ]
+ }
+}
