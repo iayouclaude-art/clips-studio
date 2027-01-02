@@ -46,7 +46,7 @@ const pica = (id: string, h: Hueco, pluma: number, expr: ActorToma['expr'], desd
 /** los cinco pilotos: dorsal, casco y plumaje */
 const PILOTOS = ['a1', 'a2', 'a3', 'a4', 'a5'] as const;
 const CASCOS = ['#ff4a4a', '#2c8cff', '#ffc21e', '#2cc05a', '#b05aff'];
-const piloto = (i: number, accion: ActorToma['accion'], expr: ActorToma['expr'], o: Partial<ActorToma> = {}): ActorToma => act(PILOTOS[i], PARRILLA21[i], RAYA21, accion, expr, i < 2 ? 1 : i > 2 ? -1 : 1, { escala: 1.45, ...ad({ casco: CASCOS[i], dorsal: i + 1, pluma: i }), ...o });
+const piloto = (i: number, accion: ActorToma['accion'], expr: ActorToma['expr'], o: Partial<ActorToma> = {}): ActorToma => act(PILOTOS[i], PARRILLA21[i], RAYA21, accion, expr, i < 2 ? 1 : i > 2 ? -1 : 1, { escala: 1.28, ...ad({ casco: CASCOS[i], dorsal: i + 1, pluma: i }), ...o });
 
 export const TOMAS: Toma[] = [
   // ------------------------------------------------------------------ S01, S02 · el gancho: el traje que pía
@@ -57,7 +57,7 @@ export const TOMAS: Toma[] = [
     pica('a4', 'solapa', 3, 'wow', G.asoma[3], G.esconde + 5, {}, {}, 'viajero', BAJA), pica('a5', 'boton', 4, 'sing', G.asoma[4], G.esconde + 5, {}, {}, 'viajero', BAJA), pica('a6', 'barriga', 1, 'smile', G.asoma[5], G.esconde + 5, {}, {}, 'viajero', BAJA),
   ], [
     // empieza pegada al bolsillo que se mueve, desde abajo, y se abre a la vez que van saliendo
-    c(E.s01, [-0.62, 0.84, 1.02], [-0.46, 0.90, -0.62], 36),
+    c(E.s01, [-0.56, 0.86, 1.28], [-0.39, 0.97, -0.62], 38), // la cara entera y el bolsillo desde el primer cuadro
     c(di('birds') - 2, [-0.50, 1.00, 1.62], [-0.36, 0.98, -0.62], 41, L),
     c(E.s02 - 1, [-0.03, 1.06, 2.30], [0.0, 0.98, -0.62], 46), // la gente, alta en el cuadro: los picos quedan por encima del subtítulo
   ], { beat: 'gancho' }),
@@ -115,14 +115,15 @@ export const TOMAS: Toma[] = [
   ], { beat: 'lugar' }),
   toma('S06b', E.s06b, E.s07, 'parque21', 0, 'these little finches race!', PILOTOS.map((_, i) => piloto(i, 'quieto', (['determined', 'grin', 'determined', 'stern', 'proud'] as const)[i], { cambios: [{ f: E.s06b + 8 + 5 * i, expr: 'angry' }] })), [
     // al ras del suelo, pasando por delante de los cinco cascos
-    c(E.s06b, [-1.30, 0.36, 2.35], [-0.86, 0.40, 0.6], 34),
-    c(E.s07 - 1, [1.22, 0.34, 2.35], [0.90, 0.42, 0.6], 34),
+    c(E.s06b, [-1.30, 0.33, 2.20], [-0.86, 0.35, 0.6], 34),
+    c(E.s07 - 1, [1.22, 0.31, 2.20], [0.90, 0.37, 0.6], 34),
   ], { golpes: [G.sale], beat: 'escalada' }),
   toma('S07', E.s07, E.s08, 'parque21', 0, 'But nobody flies. They sing!', PILOTOS.map((_, i) => piloto(i, 'quieto', 'bored', { cambios: [{ f: E.s07 + 10 + 3 * i, expr: 'think' }, { f: G.canta + (i % 3), accion: 'opera', expr: 'sing' }] })), [
-    c(E.s07, [0.26, 0.86, 4.55], [0.0, 0.52, 0.5], 48),
-    c(G.canta - 3, [0.18, 0.80, 4.35], [0.0, 0.50, 0.5], 48),
-    c(G.canta + 5, [0.0, 0.36, 3.65], [0.0, 0.42, 0.5], 48, L),
-    c(E.s08 - 1, [0.0, 0.34, 3.50], [0.0, 0.42, 0.5], 48),
+    // primero los cinco enteros, con cara de aburrimiento; y al ponerse a cantar, encima de ellos
+    c(E.s07, [0.22, 0.90, 5.15], [0.0, 0.62, 0.5], 48),
+    c(G.canta - 3, [0.14, 0.84, 4.95], [0.0, 0.60, 0.5], 48),
+    c(G.canta + 5, [0.0, 0.34, 3.45], [0.0, 0.40, 0.5], 48, L),
+    c(E.s08 - 1, [0.0, 0.32, 3.30], [0.0, 0.40, 0.5], 48),
   ], { golpes: [G.canta], beat: 'giro' }),
   // ------------------------------------------------------------------ S08, S09 · el concurso
   toma('S08', E.s08, E.s08b, 'parque21', 1, 'Two cages. Two judges.', [

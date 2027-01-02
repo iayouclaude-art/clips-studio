@@ -1,8 +1,8 @@
 {
  "texto": "35 BIRDS|1 suit!",
- "y": 1500,
+ "y": 1535,
  "tam": 165,
- "f": 40,
+ "f": 46,
  "toma": {
   "lugar": "avion21",
   "variante": 0,
@@ -46,7 +46,7 @@
     "x": 0,
     "z": 0,
     "accion": "quieto",
-    "expr": "smile",
+    "expr": "wow",
     "mira": -1,
     "escala": 0.74,
     "pegado": {
@@ -67,7 +67,7 @@
     "x": 0,
     "z": 0,
     "accion": "quieto",
-    "expr": "grin",
+    "expr": "smile",
     "mira": -1,
     "escala": 0.62,
     "pegado": {
@@ -131,7 +131,7 @@
     "x": 0,
     "z": 0,
     "accion": "quieto",
-    "expr": "sing",
+    "expr": "smile",
     "mira": 1,
     "escala": 0.6,
     "pegado": {
@@ -144,28 +144,6 @@
      "pinzon": {
       "en": "asoma",
       "pluma": 4,
-      "ojal": "#e8a838"
-     }
-    }
-   },
-   {
-    "personaje": "a6",
-    "x": 0,
-    "z": 0,
-    "accion": "quieto",
-    "expr": "smile",
-    "mira": -1,
-    "escala": 0.6,
-    "pegado": {
-     "a": "viajero",
-     "dx": 0,
-     "dy": 0.619,
-     "d": 0.085
-    },
-    "ropa": {
-     "pinzon": {
-      "en": "asoma",
-      "pluma": 1,
       "ojal": "#e8a838"
      }
     }
