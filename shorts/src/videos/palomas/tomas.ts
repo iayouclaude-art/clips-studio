@@ -149,7 +149,7 @@ export const TOMAS: Toma[] = [
   ], { dof: { cInf: 4 }, golpes: [G.vuelta + 1], efectos: TRAMPOSAS.map(([, x, z, y], i) => ({ tipo: 'pluma' as const, f: G.vuelta + i, pos: [x - 0.25, y + 0.15, z + 0.05] as V3, vel: [0.7, 0.35, 0.2] as V3, tam: 0.16, sem: 11 + i })), beat: 'climax' }),
   toma('S09d', E.s09d, E.s10, 'campo20', 1, 'They pop next door for dinner!', [
     ...OCHO.map((p, i) => act(p, PLATOS20[i], 0.34, 'comer', (['laugh', 'smile_closed', 'lick', 'grin'] as const)[i], 1, { alzado: 0.46, ...ad({ servilleta: true }), cambios: [{ f: G.cena + 2 + 2 * i, accion: 'celebrar', expr: 'laugh' }] })),
-    act('dueno', 6.95, -0.50, 'presentar', 'grin', -1, { hastaX: 6.25, lleva: 'bandejab', cambios: [{ f: G.cena, accion: 'ofrecer', expr: 'smile_closed' }] }),
+    act('dueno', 6.95, -0.50, 'presentar', 'grin', -1, { hastaX: 6.25, lleva: 'bandejab', cambios: [{ f: G.cena, expr: 'smile_closed' }] }), // sin cambiar de gesto: al empezar otro, la bandeja bajaba de golpe en un cuadro
   ], [
     c(E.s09d, [5.85, 1.66, 5.0], [5.98, 1.10, -0.4], 48),
     c(E.s10 - 1, [5.97, 1.40, 4.35], [6.00, 1.04, -0.4], 48),

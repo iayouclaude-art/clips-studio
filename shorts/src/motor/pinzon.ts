@@ -245,6 +245,9 @@ export function pinzonLado(pen: Pen, c: ColoresPinzon, s: PosePinzon, ad: Adorno
   } else if (s.modo === 'rulo' || s.modo === 'asoma') {
     const enRulo = s.modo === 'rulo', col = ad.rulo ?? '#ff6fb2', W = 152, T = enRulo ? -430 : 0, y0 = enRulo ? T + 70 : 0;
     if (enRulo) { pen.poly(elipse(0, T, W + 9, W * 0.2 + 4), mix(col, INK, 0.55), ow); }
+    // sale del rulo: el rulo se queda quieto y solo se ve lo que ya asoma por encima del borde
+    const sb = s.sube ?? 1, dentro = enRulo && sb < 0.999;
+    if (dentro) { g.save(); g.beginPath(); g.rect(-500, -1400, 1000, 1400 + T + 34); g.clip(); g.translate(0, (1 - sb) * 360); }
     const p = 1 + 0.10 * s.pecho, H: P2 = [2 + s.cab[0], (enRulo ? T - 128 : -178) - s.cab[1] - 10 * s.pecho];
     const Y = enRulo ? T : -46;
     const B = curva([[-104 * p, y0], [-120 * p, Y - 6], [-84 * p, Y - 82], [0, Y - 112], [90 * p, Y - 82], [124 * p, Y - 6], [106 * p, y0]], 8, false);
@@ -252,12 +255,15 @@ export function pinzonLado(pen: Pen, c: ColoresPinzon, s: PosePinzon, ad: Adorno
     pen.clip(B, () => pen.poly(elipse(48, Y + 10, 92 * p, 96), c.tripa, 0));
     pen.poly(B, null, ow);
     if (ad.cinturon) { pen.clip(B, () => { pen.stroke([[-110, Y - 74], [96, Y + 42]], 46, INK); pen.stroke([[-110, Y - 74], [96, Y + 42]], 30, '#8b93b8'); }); }
+    if (dentro) { cabeza(pen, c, s, ad, H, light, ow, s.cab[2]); g.restore(); }
     if (enRulo) ruloDelante(pen, col, W, T, ow);
     if (ad.cinturon && enRulo) { pen.poly([[-34, T + 2], [34, T + 2], [34, T + 56], [-34, T + 56]], '#d8deee', ow * 0.8); pen.poly([[-14, T + 16], [14, T + 16], [14, T + 42], [-14, T + 42]], '#ff4d6d', ow * 0.6); }
-    cabeza(pen, c, s, ad, H, light, ow, s.cab[2]);
+    if (!dentro) cabeza(pen, c, s, ad, H, light, ow, s.cab[2]);
     const yb = enRulo ? T + 26 : -30;
-    manita(pen, -96, yb, -1, base, ow);
-    if (s.chis > 0.02) chiss(H, [70, yb]); else manita(pen, 104, yb, 1, base, ow);
+    if (!dentro || sb > 0.7) {
+      manita(pen, -96, yb, -1, base, ow);
+      if (s.chis > 0.02) chiss(H, [70, yb]); else manita(pen, 104, yb, 1, base, ow);
+    }
   } else {
     // de pie: cola, patas, cuerpo redondo, ala plegada y cabeza
     const e = 1 + 0.09 * s.erizo, ps = 26 * s.pecho;

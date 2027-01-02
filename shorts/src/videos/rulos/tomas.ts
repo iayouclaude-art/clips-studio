@@ -20,6 +20,8 @@ const toma = (id: string, a: number, b: number, lugar: Toma['lugar'], variante: 
 const act = (personaje: string, x: number, z: number, accion: ActorToma['accion'], expr: ActorToma['expr'], mira: -1 | 0 | 1 = 0, o: Partial<ActorToma> = {}): ActorToma => ({ personaje, x, z, accion, expr, mira, ...o });
 const ad = (pinzon: AdornosPinzon): Partial<ActorToma> => ({ ropa: { pinzon } });
 const SENTADO = { asiento: 0.54 } as const;
+/** sentado, el cuerpo baja: piernas de 0.634 m menos la altura del asiento */
+const BAJA = 0.634 - 0.54;
 /** en mangas de camisa y tirantes: sin el traje, o con la chaqueta abierta */
 const CAMISA: Partial<ActorToma> = { ropa: { pajarera: { traje: TRAJE21, abierto: true } } };
 
@@ -47,23 +49,23 @@ export const TOMAS: Toma[] = [
   toma('S01', E.s01, E.s02, 'avion21', 0, 'There are thirty-five birds inside this suit!', [
     act('viajero', PLAZA21[0], PLAZA21[2], 'sentado', 'nervous', 0, { ...SENTADO, cambios: [{ f: G.asoma[1], expr: 'scared', mira: -1 }, { f: G.asoma[3], expr: 'shock', mira: 1 }, { f: G.asoma[5] + 4, expr: 'nervous', mira: 0 }] }),
     act('vecino', 0.38, PLAZA21[2], 'sentado', 'bored', -1, { ...SENTADO, lleva: 'cafe', cambios: [{ f: G.asoma[2] + 6, expr: 'confused' }, { f: G.asoma[5] + 2, expr: 'wow' }] }),
-    pica('a1', 'izq', 0, 'smile', G.asoma[0], G.esconde + 5), pica('a2', 'pecho', 1, 'grin', G.asoma[1], G.esconde + 5), pica('a3', 'der', 2, 'sing', G.asoma[2], G.esconde + 5),
-    pica('a4', 'solapa', 3, 'wow', G.asoma[3], G.esconde + 5), pica('a5', 'cuello', 4, 'sing', G.asoma[4], G.esconde + 5), pica('a6', 'manga', 1, 'smile', G.asoma[5], G.esconde + 5), pica('a7', 'boton', 3, 'laugh', G.asoma[6], G.esconde + 5),
+    pica('a1', 'izq', 0, 'smile', G.asoma[0], G.esconde + 5, {}, {}, 'viajero', BAJA), pica('a2', 'pecho', 1, 'grin', G.asoma[1], G.esconde + 5, {}, {}, 'viajero', BAJA), pica('a3', 'der', 2, 'sing', G.asoma[2], G.esconde + 5, {}, {}, 'viajero', BAJA),
+    pica('a4', 'solapa', 3, 'wow', G.asoma[3], G.esconde + 5, {}, {}, 'viajero', BAJA), pica('a5', 'cuello', 4, 'sing', G.asoma[4], G.esconde + 5, {}, {}, 'viajero', BAJA), pica('a6', 'manga', 1, 'smile', G.asoma[5], G.esconde + 5, {}, {}, 'viajero', BAJA), pica('a7', 'boton', 3, 'laugh', G.asoma[6], G.esconde + 5, {}, {}, 'viajero', BAJA),
   ], [
     // empieza pegada al bolsillo que se mueve, desde abajo, y se abre a la vez que van saliendo
     c(E.s01, [-0.62, 0.98, 1.02], [-0.44, 1.03, -0.62], 36),
     c(di('birds') - 2, [-0.50, 1.10, 1.62], [-0.36, 1.13, -0.62], 41, L),
-    c(E.s02 - 1, [-0.30, 1.16, 1.98], [-0.24, 1.14, -0.62], 43),
+    c(E.s02 - 1, [-0.03, 1.18, 2.30], [0.0, 1.13, -0.62], 46),
   ], { beat: 'gancho' }),
   toma('S02', E.s02, E.s03, 'avion21', 0, "And no… it's not a magic trick!", [
     act('viajero', PLAZA21[0], PLAZA21[2], 'sentado', 'nervous', 0, { ...SENTADO, cambios: [{ f: E.s02 + 13, expr: 'smile' }, { f: di('magic') + 2, expr: 'nervous', mira: -1 }, { f: fin('trick') + 2, expr: 'smile_closed', mira: 0 }] }),
     act('vecino', 0.38, PLAZA21[2], 'sentado', 'wow', -1, { ...SENTADO, lleva: 'cafe', cambios: [{ f: E.s02 + 15, expr: 'think' }, { f: di('magic') + 4, expr: 'grin' }] }),
-    pica('a1', 'izq', 0, 'smile', undefined, G.esconde + 5), pica('a2', 'pecho', 1, 'grin', undefined, G.esconde + 5), pica('a3', 'der', 2, 'sing', undefined, G.esconde + 5),
-    pica('a4', 'solapa', 3, 'wow', undefined, G.esconde + 5), pica('a5', 'cuello', 4, 'sing', undefined, G.esconde + 5), pica('a6', 'manga', 1, 'smile', undefined, G.esconde + 5), pica('a7', 'boton', 3, 'laugh', undefined, G.esconde + 5),
+    pica('a1', 'izq', 0, 'smile', undefined, G.esconde + 5, {}, {}, 'viajero', BAJA), pica('a2', 'pecho', 1, 'grin', undefined, G.esconde + 5, {}, {}, 'viajero', BAJA), pica('a3', 'der', 2, 'sing', undefined, G.esconde + 5, {}, {}, 'viajero', BAJA),
+    pica('a4', 'solapa', 3, 'wow', undefined, G.esconde + 5, {}, {}, 'viajero', BAJA), pica('a5', 'cuello', 4, 'sing', undefined, G.esconde + 5, {}, {}, 'viajero', BAJA), pica('a6', 'manga', 1, 'smile', undefined, G.esconde + 5, {}, {}, 'viajero', BAJA), pica('a7', 'boton', 3, 'laugh', undefined, G.esconde + 5, {}, {}, 'viajero', BAJA),
     // el mago sale con su chistera… y se queda con las ganas
-    pica('a2', 'pecho', 1, 'proud', G.mago, undefined, { cambios: [{ f: fin('trick') - 3, expr: 'sad' }] }, { gorro: 'chistera' }),
+    pica('a2', 'pecho', 1, 'proud', G.mago, undefined, { cambios: [{ f: fin('trick') - 3, expr: 'sad' }] }, { gorro: 'chistera' }, 'viajero', BAJA),
   ], [
-    c(E.s02, [-0.30, 1.16, 1.98], [-0.24, 1.14, -0.62], 43),
+    c(E.s02, [-0.03, 1.18, 2.30], [0.0, 1.13, -0.62], 46),
     c(G.mago, [-0.42, 1.18, 1.42], [-0.38, 1.17, -0.62], 38, L),
     c(E.s03 - 1, [-0.44, 1.20, 1.28], [-0.39, 1.18, -0.62], 36.5),
   ], { entrada: 'continua', beat: 'gancho' }),
@@ -92,12 +94,13 @@ export const TOMAS: Toma[] = [
     c(E.s05 - 1, [0.0, 2.75, 7.9], [0.0, 3.95, -2.1], 55),
   ], { beat: 'escalada' }),
   toma('S05', E.s05, E.s06, 'pelu21', 0, "Yes… your grandma's hair curlers!", [
-    act('abuela', BUTACA21[0], BUTACA21[2] + 0.30, 'sentado', 'relief', 0, { asiento: 0.52, cambios: [{ f: G.casco + 5, expr: 'confused', mira: -1 }, { f: di('hair', 1) + 1, accion: 'sentado', expr: 'shock', mira: 0 }, { f: di('curlers') + 6, expr: 'angry', mira: -1 }] }),
-    act('a2', -0.42, 0.62, 'quieto', 'smile', 1, { alzado: 0.0, escala: 1.25, ...ad({ en: 'rulo', rulo: '#ff6fb2', pluma: 1 }), cambios: [{ f: G.casco + 6, expr: 'nervous' }, { f: di('curlers') + 4, accion: 'dedo', expr: 'nervous' }] }),
+    act('abuela', BUTACA21[0], BUTACA21[2] + 0.30, 'sentado', 'relief', 0, { asiento: 0.52, ropa: { pajarera: { rulos: ['#ff6fb2', '11110'] } }, cambios: [{ f: G.casco + 5, expr: 'confused', mira: 1 }, { f: di('hair', 1) + 2, expr: 'shy', mira: 0 }, { f: di('curlers') - 1, ropa: { pajarera: { rulos: ['#ff6fb2', '10110'] } } }, { f: di('curlers') + 3, expr: 'shock', mira: -1 }] }),
+    // uno de sus rulos se abre como una tapa: había alguien dentro
+    act('a2', 0, 0, 'quieto', 'wow', 1, { escala: 0.86, pegado: { a: 'abuela', dx: -0.15, dy: 1.60 - 0.152 }, desde: di('curlers') - 1, ...ad({ en: 'rulo', rulo: '#ff6fb2', pluma: 1 }), cambios: [{ f: di('curlers') + 9, accion: 'dedo', expr: 'nervous' }] }),
   ], [
-    c(E.s05, [0.52, 1.52, 2.85], [0.28, 1.50, 0.1], 38),
-    c(G.casco + 4, [0.34, 1.36, 3.02], [0.22, 1.36, 0.1], 42, L),
-    c(E.s06 - 1, [0.18, 1.20, 3.20], [0.06, 1.14, 0.1], 46),
+    c(E.s05, [0.56, 1.46, 2.80], [0.30, 1.42, 0.1], 40),
+    c(G.casco + 4, [0.46, 1.45, 2.72], [0.28, 1.43, 0.1], 40, L),
+    c(E.s06 - 1, [0.26, 1.47, 2.28], [0.22, 1.45, 0.15], 38),
   ], { beat: 'remate' }),
   // ------------------------------------------------------------------ S06, S07 · el Gran Premio
   toma('S06', E.s06, E.s06b, 'parque21', 0, 'Why? Because in a park in Queens,', PILOTOS.map((_, i) => piloto(i, 'quieto', (['determined', 'grin', 'determined', 'stern', 'proud'] as const)[i])), [
@@ -256,7 +259,7 @@ export const TOMAS: Toma[] = [
   toma('S16', E.s16, T, 'avion21', 1, 'So next time you want music on a plane… just bring headphones!', [
     act('viajero', PLAZA21[0], PLAZA21[2], 'sentado', 'smile_closed', 0, { ...SENTADO, ropa: { feria: { cascos: '#ff4a4a' } }, cambios: [{ f: di('headphones') - 2, expr: 'grin' }, { f: G.pia + 3, expr: 'shock', mira: 1 }, { f: G.pia + 20, expr: 'nervous', mira: 0 }] }),
     act('vecino', 0.38, PLAZA21[2], 'sentado', 'relief', -1, { ...SENTADO, cambios: [{ f: G.pia + 5, expr: 'wow' }, { f: G.pia + 22, expr: 'laugh' }] }),
-    act('a1', 0, 0, 'opera', 'sing', 1, { escala: 0.95, pegado: { a: 'viajero', dx: 0.30, dy: 1.60 }, desde: G.pia, ...ad({ pluma: 0, auriculares: '#ff4a4a' }) }),
+    act('a1', 0, 0, 'opera', 'sing', 1, { escala: 0.95, pegado: { a: 'viajero', dx: 0.30, dy: 1.60 - BAJA }, desde: G.pia, ...ad({ pluma: 0, auriculares: '#ff4a4a' }) }),
   ], [
     c(E.s16, [0.34, 1.52, 3.05], [0.06, 1.22, -0.62], 47),
     c(di('headphones') - 6, [-0.14, 1.30, 2.05], [-0.22, 1.26, -0.62], 41),
