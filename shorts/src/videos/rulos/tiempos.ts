@@ -120,7 +120,7 @@ export const casco21 = (f: number) => brinco(f, G.casco, 8);
 export const PANO21 = { ancho: 0.62, alto: 1.00, y: 0.52, x: 0.19, cols: 3, filas: 5 } as const;
 export const abierta21 = (f: number) => brinco(f, G.abre, 7);
 /** los cinco de los tobillos, alrededor de los pies de quien está en x = 0 */
-export const TOBILLOS21: readonly P3[] = [[-0.21, 0.10, 0.16], [-0.09, 0.06, 0.24], [0.02, 0.11, 0.20], [0.13, 0.06, 0.24], [0.25, 0.10, 0.16]];
+export const TOBILLOS21: readonly P3[] = [[-0.215, 0.100, 0.15], [-0.095, 0.100, 0.33], [0.02, 0.100, 0.16], [0.13, 0.100, 0.33], [0.25, 0.100, 0.15]]; // apoyados: el rulo baja 0,577·k
 /** la balanza: su sitio, y la inclinación del brazo (rad; positivo = baja la derecha) */
 export const BALANZA21: P3 = [0.45, 0, -0.55];
 export const balanza21 = (f: number) => (f < G.fianza ? -0.14 + 0.02 * Math.sin(f * 0.18) : -0.14 + 0.44 * brinco(f, G.fianza, 7));

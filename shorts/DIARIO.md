@@ -768,3 +768,13 @@ Desde el 13-12-2026 el usuario sube los vídeos a @clumsycenturies. No se public
   Y antes de un `kill` por carpeta (`/proc/<pid>/cwd`), salir de esa carpeta: si no, el intérprete se mata a sí mismo.
 - **Ante un aviso automático o una interrupción no se contesta «no hace falta respuesta» ni se cierra el turno**: el 28-12-2026 el ordenador de la
   nube estuvo apagado cinco días por eso. Se sigue, o se explica en palabras qué falta.
+- **Una raya a trozos en mitad del cielo** (rulos, 2-1-2027) era el canto de arriba de un dibujo recortado: la textura se repite y por el borde se
+  cuela su fila de abajo. Lo recortado lleva `ClampToEdgeWrapping` (`lienzo` de `rulos.ts` ya lo hace solo).
+- **Los carteles con chiste, donde quepan enteros**: pegados a la pared salían cortados por los dos lados. Colgados del techo, encima del arco, en
+  dos renglones de 7 cm de letra, se leen en las tres tomas. Medir sus cuatro esquinas con `encuadre.py` al principio y al final de la toma.
+- **Un primer plano con un cartel a medias detrás**: subir la cámara medio metro y mirar hacia abajo quita el cartel y da una toma distinta.
+- **Las fotos de un vídeo a medias**: primero el plan (`plan_manual.mjs`) y después `herramientas/revision/parcial.py src/videos/<id> out/<id>/parcial.json`;
+  al revés se fotografían las cámaras viejas.
+- **Subtítulos que cambian de altura dentro de una toma**: `herramientas/revision/alturas.py <id>` dice la toma y los segundos justos que hay que
+  poner en `fijo.txt` (los límites valen con 5 centésimas de margen: un corte en 9,20 pide empezar en 9,25).
+- **Lo que se apoya en el suelo lleva su sombra y su altura justa** (un rulo baja 0,577·k): dos se hundían cuatro centímetros.

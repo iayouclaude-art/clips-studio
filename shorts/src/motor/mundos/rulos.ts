@@ -446,10 +446,10 @@ export function terminal21(M: Mundo, v: number) {
   const AZ = ctex('camino21', 256, 512, (g) => { g.fillStyle = '#2f62d0'; g.fillRect(0, 0, 256, 512); g.fillStyle = '#ffd23f'; g.fillRect(8, 0, 12, 512); g.fillRect(236, 0, 12, 512); g.fillStyle = '#8fc0ff'; g.beginPath(); g.moveTo(128, 120); g.lineTo(188, 210); g.lineTo(150, 210); g.lineTo(150, 330); g.lineTo(106, 330); g.lineTo(106, 210); g.lineTo(68, 210); g.closePath(); g.fill(); });
   const ca = mesh(new THREE.PlaneGeometry(1.9, 9 - Z1).rotateX(-PI / 2), lam('caminoM21', () => ({ map: repite(AZ, 1, 14) })), false); ca.position.set(0, 0.012, (9 + Z1) / 2); R.add(ca);
   // cristaleras: pista, aviones y cielo; montantes blancos
-  const CIE = DEGRADADO('terminal', [[0, '#2f9af0'], [0.55, '#9adcfa'], [0.78, '#ffe8c0'], [0.80, '#8ac060'], [1, '#6aa84a']]);
+  const CIE = DEGRADADO('terminal', [[0, '#1c74dc'], [0.45, '#3f9ff0'], [0.68, '#74c6f8'], [0.755, '#b4e4fc'], [0.76, '#7ab858'], [1, '#5c9a44']]);
   for (const s of [-1, 1]) {
-    lienzo(R, CIE, 90, 24, s * 26, 6.5, -18, (-s * PI) / 2);
-    for (let i = 0; i < 5; i++) ponerEscultura(R, 'avionr', s * 16.5, 0.1, -2 - 11 * i, 1.55, s > 0 ? PI / 2 + 0.25 : -PI / 2 - 0.25, { luz: 0.62, propia: 0.05, brillo: '#ffffff', pulido: 40 });
+    lienzo(R, CIE, 300, 24, s * 26, 6.5, -80, (-s * PI) / 2); // larguísimo: mirando en diagonal se acababa y las ventanas salían blancas
+    for (let i = 0; i < 5; i++) ponerEscultura(R, 'avionr', s * 16.5, 0.1, -2 - 11 * i, 1.55, s > 0 ? PI / 2 + 0.25 : -PI / 2 - 0.25, { luz: 0.60, propia: 0.04, brillo: '#ffffff', pulido: 40, tinte: ['#ffc45a', '#6cc0ff', '#ff8aa8', '#8ee8a0', '#c4a0ff'][(i + (s > 0 ? 2 : 0)) % 5] });
     for (let i = 0; i <= 18; i++) { const z = 9 - 3.05 * i; caja(R, 0.16, H, 0.20, lam('montante21', () => ({ color: '#f2f5fc' })), s * X, 0, z); }
     for (const y of [0, 2.6, 5.0, H - 0.2]) caja(R, 0.12, y === 0 ? 0.62 : 0.14, 9 - Z1, lam(y === 0 ? 'zocaloT21' : 'montante21', () => ({ color: y === 0 ? '#5a86d8' : '#f2f5fc' })), s * X, y, (9 + Z1) / 2);
     const cr = new THREE.Mesh(new THREE.PlaneGeometry(9 - Z1, H), new THREE.MeshBasicMaterial({ color: '#dff2ff', transparent: true, opacity: 0.13, depthWrite: false, side: THREE.DoubleSide })); cr.position.set(s * (X - 0.02), H / 2, (9 + Z1) / 2); cr.rotation.y = PI / 2; cr.layers.set(NOINK); R.add(cr);
@@ -493,6 +493,17 @@ const FORRO21 = () => ctex('forro21', 496, 800, (g) => {
   g.restore();
   forma(); g.lineWidth = 14; g.strokeStyle = INK; g.stroke();
 });
+/** cartel de dos renglones colgado del techo por dos barras */
+const colgante21 = (R: THREE.Object3D, x: number, y: number, z: number, w: number, h: number, techo: number, L: [string, string], fondo: string) => {
+  const W = Math.round(w * 700), H = Math.round(h * 700), T = ctex('colg21' + L.join(''), W, H, (g) => {
+    g.fillStyle = fondo; g.fillRect(0, 0, W, H); g.strokeStyle = '#ffffff'; g.lineWidth = 11; g.beginPath(); g.roundRect(13, 13, W - 26, H - 26, 20); g.stroke();
+    g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    L.forEach((t, i) => { let s = H * 0.40; g.font = `${s}px Cabina`; const a = g.measureText(t).width; if (a > W * 0.86) s *= (W * 0.86) / a; g.font = `${s}px Cabina`; g.fillText(t, W / 2, H * (i ? 0.715 : 0.315)); });
+  });
+  const c = mesh(new THREE.BoxGeometry(w + 0.05, h + 0.05, 0.07), lam('cajaC21', () => ({ color: '#2a3050' }))); c.position.set(x, y, z); R.add(c);
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: T, color: '#dcdcdc', fog: false })); p.position.set(x, y, z + 0.037); R.add(p);
+  for (const t of [-0.38, 0.38]) cil(R, 0.014, 0.014, techo - y - h / 2, lam('barraC21', () => ({ color: '#c8d4e4' })), x + t * w, y + h / 2, z, 8);
+};
 /** v = 0 el control; 1 la chaqueta gigante abierta de par en par */
 export function aduana21(M: Mundo, v: number) {
   const R = M.root, X = 4.6, Z = -5.2, H = 4.4;
@@ -503,7 +514,7 @@ export function aduana21(M: Mundo, v: number) {
   for (const s of [-1, 1]) {
     const x = s * 2.35, c = s < 0 ? '#1f9a5a' : '#d8303a';
     caja(R, 1.7, 2.5, 0.10, lam('huecoA21' + s, () => ({ color: '#1c2440' })), x, 0, Z + 0.08); caja(R, 1.94, 0.14, 0.18, lam('marcoA21' + s, () => ({ color: c })), x, 2.5, Z + 0.10); for (const t of [-1, 1]) caja(R, 0.14, 2.6, 0.18, lam('marcoA21' + s, () => ({})), x + t * 0.92, 0, Z + 0.10);
-    letrero(R, s < 0 ? 'NOTHING TO DECLARE' : '35 THINGS TO DECLARE', x, 3.02, Z + 0.16, 2.3, 0.46, { fondo: c, tinta: '#ffffff', borde: '#ffffff', luz: true }); halo(R, x, 3.02, Z + 0.5, c, 2.6, 0.35);
+    letrero(R, s < 0 ? '< < < < < <' : '> > > > > >', x, 3.02, Z + 0.16, 2.3, 0.46, { fondo: c, tinta: '#ffffff', borde: '#ffffff', luz: true }); halo(R, x, 3.02, Z + 0.5, c, 2.6, 0.35);
   }
   // costados: cinta de maletas y columnas
   for (const s of [-1, 1]) { caja(R, 0.24, H, 12.2, lam('paredB21', () => ({ color: '#4486a6' })), s * X, 0, 0.9); for (let i = 0; i < 6; i++) caja(R, 0.08, 0.98, 1.8, lam('panelA21' + (i % 2), () => ({})), s * (X - 0.14), 0.12, -4.2 + 2.0 * i); }
@@ -514,6 +525,8 @@ export function aduana21(M: Mundo, v: number) {
   const HL = halo(R, 0, 3.02, -2.3, '#ff3a30', 1.4, 0.5);
   M.anim.push((t) => { const on = Math.sin(t * 13) > -0.2; LUZ.visible = on; (HL.material as THREE.SpriteMaterial).opacity = on ? 0.6 : 0.08; });
   ponerEscultura(R, 'mesaad', 1.95, 0, -1.55, 1, -0.42, { ...ACE, luz: 0.64 });
+  // los dos carteles que se leen: cuelgan del techo justo encima del arco, así nunca los corta el borde del cuadro
+  for (const s of [-1, 1]) colgante21(R, s * 0.565, 3.28, -2.15, 1.07, 0.42, H, s < 0 ? ['NOTHING', 'TO DECLARE'] : ['35 THINGS', 'TO DECLARE'], s < 0 ? '#1f9a5a' : '#d8303a');
   ponerEscultura(R, 'carritom', -2.1, 0, -1.7, 1.05, 0.5, RICO);
   if (v === 1) {
     // los dos paños de la chaqueta: se abren hacia los lados y enseñan treinta rulos; los otros cinco, en los tobillos
@@ -522,6 +535,10 @@ export function aduana21(M: Mundo, v: number) {
     const PA = [-1, 1].map((s) => { const P = new THREE.Group(); P.position.set(s * x, y, z0); const q = mesh(new THREE.PlaneGeometry(ancho, alto).translate(ancho / 2, alto / 2, 0), mat); if (s < 0) q.scale.x = -1; q.layers.set(NOINK); P.add(q); R.add(P); return { P, s }; });
     M.anim.push((t) => { const f = t * 30, a = ang(f); for (const { P, s } of PA) { P.rotation.y = -s * a; P.visible = f >= GOLPE.abre; P.scale.y = 1 + 0.04 * Math.sin(f * 0.21); } });
     const util = ancho * 0.80;
+    // la sombra de los cinco rulos de los tobillos, para que se vean apoyados en el suelo
+    const SR = ctex('sombraR21', 128, 128, (g) => { const c = g.createRadialGradient(64, 64, 6, 64, 64, 62); c.addColorStop(0, 'rgba(24,18,70,0.62)'); c.addColorStop(0.55, 'rgba(24,18,70,0.34)'); c.addColorStop(1, 'rgba(24,18,70,0)'); g.fillStyle = c; g.fillRect(0, 0, 128, 128); });
+    const SO = TOBILLOS21.map(([sx, , sz]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.20, 0.10).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: SR, transparent: true, depthWrite: false })); m.position.set(sx, 0.006, sz); m.layers.set(NOINK); R.add(m); return m; });
+    M.anim.push((t) => SO.forEach((m, j) => { const q = brinco(t * 30, GOLPE.tobillos + 2 * j, 6); m.visible = q > 0.05; m.scale.setScalar(Math.max(0.01, Math.min(1.1, q))); }));
     coro(M, R, cols * filas * 2 + TOBILLOS21.length, (i, f) => {
       if (i >= cols * filas * 2) {
         const j = i - cols * filas * 2, s = brinco(f, GOLPE.tobillos + 2 * j, 6);

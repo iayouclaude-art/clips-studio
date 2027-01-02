@@ -184,15 +184,17 @@ export const TOMAS: Toma[] = [
   toma('S11', E.s11, E.s11b, 'terminal21', 1, "Don't sweat.", [
     act('viajero', 0.0, 0.30, 'firmes', 'nervous', 0, { globo: 'sudor', globoF: G.gota, cambios: [{ f: G.gota + 6, expr: 'scared' }] }),
   ], [
-    c(E.s11, [0.10, 1.46, 2.05], [0.0, 1.42, 0.3], 38.5),
-    c(E.s11b - 1, [0.06, 1.46, 1.88], [0.0, 1.43, 0.3], 38.5), // la cabeza entera: con 34 se cortaba por los lados
+    // desde arriba: la cabeza entera (con 34 se cortaba por los lados) y sin el cartel a medias
+    c(E.s11, [0.10, 1.82, 1.98], [0.0, 1.40, 0.3], 38.5),
+    c(E.s11b - 1, [0.06, 1.81, 1.84], [0.0, 1.41, 0.3], 38.5),
   ], { beat: 'escalada' }),
   toma('S11b', E.s11b, E.s11c, 'terminal21', 1, "Don't sneeze.", [
     act('viajero', 0.0, 0.30, 'firmes', 'scared', 0, { globo: 'sudor', globoF: G.gota, cambios: [{ f: G.pluma + 5, expr: 'dazed', mira: 1 }, { f: di('sneeze') + 4, accion: 'nariz', expr: 'pained', mira: 0 }] }),
     pica('a2', 'pecho', 1, 'grin', G.pluma - 2, undefined, { cambios: [{ f: di('sneeze') + 5, accion: 'dedo', expr: 'nervous' }] }),
   ], [
-    c(E.s11b, [-0.30, 1.32, 2.10], [-0.05, 1.30, 0.3], 38),
-    c(E.s11c - 1, [-0.26, 1.33, 1.92], [-0.05, 1.31, 0.3], 38),
+    // aquí el cartel «NO SINGING ON BOARD» se lee entero
+    c(E.s11b, [-0.23, 1.32, 2.14], [-0.03, 1.30, 0.3], 38.5),
+    c(E.s11c - 1, [-0.21, 1.33, 2.00], [-0.03, 1.31, 0.3], 38.5),
   ], { efectos: [{ tipo: 'pluma', f: Math.round(G.pluma), pos: [0.17, 1.60, 0.58], vel: [-0.75, -1.02, 0], tam: 0.13, sem: 3 }], beat: 'escalada' }),
   toma('S11c', E.s11c, E.s12, 'terminal21', 1, 'And please… nobody sing!', [
     act('viajero', 0.0, 0.30, 'dedo', 'nervous', 0, { cambios: [{ f: di('sing', 1) + 6, expr: 'shock', mira: 1 }] }),
@@ -208,11 +210,11 @@ export const TOMAS: Toma[] = [
   toma('S12', E.s12, E.s13, 'aduana21', 0, 'Then an officer asks you to open your jacket.', [
     act('viajero', -0.46, 0.05, 'firmes', 'nervous', 1, { cambios: [{ f: di('officer') + 3, expr: 'shock' }, { f: di('open') + 2, accion: 'encogerse', expr: 'scared' }] }),
     act('agente', 0.52, 0.00, 'alto', 'stern', -1, { cambios: [{ f: di('open') - 1, accion: 'senalar', expr: 'determined' }] }),
-    act('perro', -0.02, 0.85, 'oler', 'think', -1, { escala: 0.95 }),
+    act('perro', -0.02, 0.85, 'oler', 'think', -1, { escala: 0.95, cambios: [{ f: di('open') + 5, accion: 'asustarse', expr: 'shock' }] }),
     pica('a1', 'izq', 0, 'shock', di('open') + 4, undefined),
   ], [
     c(E.s12, [0.56, 0.88, 3.50], [0.07, 1.19, 0.0], 46.5),
-    c(E.s13 - 1, [0.10, 1.10, 3.35], [0.02, 1.12, 0.0], 46),
+    c(E.s13 - 1, [0.16, 1.10, 3.52], [0.10, 1.15, 0.0], 46.5), // la gorra entera y los dos carteles del techo
   ], { beat: 'giro' }),
   toma('S13', E.s13, E.s13b, 'aduana21', 1, 'Curlers! In your jacket…', [
     act('viajero', 0.0, 0.0, 'encogerse', 'nervous', 0, { ...CAMISA, cambios: [{ f: G.abre + 12, expr: 'cry' }] }),
@@ -225,8 +227,8 @@ export const TOMAS: Toma[] = [
     act('viajero', 0.0, 0.0, 'encogerse', 'cry', 0, { ...CAMISA, accionDesde: E.s13 }),
   ], [
     c(E.s13b, [0.0, 0.88, 3.62], [0.0, 1.06, 0.0], 47),
-    c(G.tobillos + 2, [0.10, 0.20, 1.75], [0.0, 0.20, 0.1], 40, L),
-    c(E.s14 - 1, [0.06, 0.20, 1.62], [0.0, 0.20, 0.1], 40),
+    c(G.tobillos + 2, [0.10, 0.20, 1.88], [0.02, 0.20, 0.1], 40, L),
+    c(E.s14 - 1, [0.06, 0.20, 1.75], [0.02, 0.20, 0.1], 40), // los cinco rulos enteros
   ], { entrada: 'continua', golpes: [G.tobillos], beat: 'climax' }),
   // ------------------------------------------------------------------ S14 · la balanza
   toma('S14', E.s14, E.s14b, 'dinero21', 0, 'They promised you three thousand dollars.', [
