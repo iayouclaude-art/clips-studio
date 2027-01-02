@@ -94,7 +94,7 @@ export const brinco = (f: number, a: number, d = 8) => { const t = (f - a) / d; 
 // ------------------------------------------------------------------ medidas que comparten las tomas y los lugares
 type P3 = [number, number, number];
 /** el asiento del protagonista en el avión */
-export const PLAZA21: P3 = [-0.29, 0, -0.62];
+export const PLAZA21: P3 = [-0.38, 0, -0.62];
 /** el traje en su maniquí, bajo la farola */
 export const MANIQUI21: P3 = [0.62, 0, -0.35];
 /** la parrilla de salida: x de cada pinzón, y la z de la raya */
@@ -126,3 +126,6 @@ export const BALANZA21: P3 = [0.45, 0, -0.55];
 export const balanza21 = (f: number) => (f < G.fianza ? -0.14 + 0.02 * Math.sin(f * 0.18) : -0.14 + 0.44 * brinco(f, G.fianza, 7));
 /** día que marca el calendario del jefe */
 export const dia21 = (f: number) => (f < G.hojas ? 1 : f < G.dia366 ? Math.min(365, 1 + Math.round(364 * entre(f, G.hojas, G.dia366 - 12))) : 366);
+/** el jefe en su celda y el calendario que cuelga de la reja */
+export const JEFE21: P3 = [-0.40, 0, -0.05];
+export const CAL21: P3 = [0.62, 0.98, 0.52];

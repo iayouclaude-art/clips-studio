@@ -255,7 +255,7 @@ export const GRADE_OF: Record<Luz, { light: 'day' | 'golden'; amount: number }> 
   feria: { light: 'golden', amount: 0.4 },
 };
 
-export const INTERIORES: Lugar[] = ['casa', 'salon', 'carcel', 'sala', 'turco', 'ceca', 'pizza', 'hoy', 'mapas', 'museo', 'buhardilla', 'metro', 'portal', 'libreria', 'corte', 'taller', 'tubo', 'vestibulo', 'despacho', 'escalera', 'viena', 'fiesta', 'estadio', 'sento', 'mates', 'vestuario', 'aula', 'prensa', 'comisaria', 'movil', 'guerra', 'agencia', 'salonrey', 'rayosx', 'gruta', 'museosilla', 'almirantazgo', 'pubtreen', 'columpio', 'trenesc', 'burgerh', 'poli19', 'bano19', 'codigo19', 'tren20', 'juzgado20'];
+export const INTERIORES: Lugar[] = ['casa', 'salon', 'carcel', 'sala', 'turco', 'ceca', 'pizza', 'hoy', 'mapas', 'museo', 'buhardilla', 'metro', 'portal', 'libreria', 'corte', 'taller', 'tubo', 'vestibulo', 'despacho', 'escalera', 'viena', 'fiesta', 'estadio', 'sento', 'mates', 'vestuario', 'aula', 'prensa', 'comisaria', 'movil', 'guerra', 'agencia', 'salonrey', 'rayosx', 'gruta', 'museosilla', 'almirantazgo', 'pubtreen', 'columpio', 'trenesc', 'burgerh', 'poli19', 'bano19', 'codigo19', 'tren20', 'juzgado20', 'avion21', 'hotel21', 'pelu21', 'terminal21', 'aduana21', 'dinero21', 'celda21'];
 
 export function luzDe(lugar: Lugar, hora: Hora, clima: Clima): Luz {
   if (lugar === 'espacio') return 'space';
@@ -273,7 +273,8 @@ export function luzDe(lugar: Lugar, hora: Hora, clima: Clima): Luz {
   if (lugar === 'columpio') return 'salac';
   if (lugar === 'paseomar') return hora === 'atardecer' ? 'ocaso' : 'day';
   if (lugar === 'oktober' || lugar === 'rotterdam') return 'feria';
-  if (lugar === 'azotea20') return 'ocaso';
+  if (lugar === 'azotea20' || lugar === 'cielo21') return 'ocaso';
+  if (lugar === 'callejon21' || lugar === 'celda21') return 'feria'; // de noche, morado y con lámparas cálidas (azul entero quedaba sin luz)
   if (lugar === 'cielo20' && clima === 'lluvia') return 'feria'; // la tormenta, morada con el horizonte encendido (gris salía sosa)
   if (lugar === 'anden20' && hora === 'noche') return 'feria';
   // el museo de noche, cerrado y en penumbra (antes luz de luna azul: todo salía azul)

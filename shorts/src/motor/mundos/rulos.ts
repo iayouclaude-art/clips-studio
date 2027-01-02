@@ -7,11 +7,11 @@ import { NOINK } from '../skill/ink';
 import { ctex } from '../skill/paint';
 import { INK } from '../skill/toon';
 import { coro, type Pinzoncito } from '../coro';
-import { CUENTA21, E, G as GOLPE, JAULAS21, MANIQUI21, PANO21, PLAZA21, abierta21, balanza21, brinco, dia21, di, entre, fin } from '../../videos/rulos/tiempos';
+import { BALANZA21, BUTACA21, CAL21, CUENTA21, E, G as GOLPE, JAULAS21, JEFE21, MANIQUI21, NIDO21, PANO21, PLAZA21, SUITE21, TOBILLOS21, TRIBUNA21, abierta21, balanza21, brinco, dia21 } from '../../videos/rulos/tiempos';
 import { ponerEscultura, type OpcEscultura } from '../esculturas';
 import type { Mundo } from './base';
 import { caja, glow, halo, hh, lam, mesh } from './kit';
-import { barra, cil, letrero, plano, suave, uno } from './londres';
+import { barra, cil, letrero, uno } from './londres';
 import { pared, piso } from './japon';
 import { cono, polvillo } from './sumo';
 
@@ -311,4 +311,259 @@ export function pelu21(M: Mundo) {
   polvillo(M, 22, [0, 1.6, 0.4], [3, 1.4, 1.8], '#ffe8f0', 0.24);
   M.base = { mundo: 0.86, figuras: 0.98 };
   M.focos = [{ p: [bx, 1.9, 1.2], r: 3.6, color: '#fff0d8', k: 0.48 }, { p: [-1.4, 1.5, -0.8], r: 2.4, color: '#ffe0a8', k: 0.50 }];
+}
+
+// ================================================================================================ el parque: el Gran Premio de canto
+/** hojas que caen dando vueltas */
+function caenHojas(M: Mundo, R: THREE.Object3D, n: number, c: P3, t: P3) {
+  const F = new THREE.Shape(); F.moveTo(0, -0.5); F.bezierCurveTo(0.42, -0.25, 0.40, 0.25, 0, 0.5); F.bezierCurveTo(-0.40, 0.25, -0.42, -0.25, 0, -0.5);
+  const m = new THREE.InstancedMesh(new THREE.ShapeGeometry(F, 6), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, color: '#ffffff' }), n), q = new THREE.Matrix4(), e = new THREE.Euler(), Q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), k = new THREE.Color();
+  for (let i = 0; i < n; i++) m.setColorAt(i, k.set(['#f28a1e', '#d8402a', '#ffc83c', '#c9601e'][i % 4]));
+  m.frustumCulled = false; m.layers.set(NOINK); R.add(m);
+  M.anim.push((T) => { for (let i = 0; i < n; i++) { const v = 0.35 + 0.35 * hh(i, 81), u = ((T * v) / t[1] + hh(i, 82)) % 1; p.set(c[0] + (hh(i, 83) - 0.5) * t[0] + 0.32 * Math.sin(T * 1.9 + i * 1.7), c[1] + t[1] * (0.5 - u), c[2] + (hh(i, 84) - 0.5) * t[2]); e.set(T * (1.1 + hh(i, 85)) + i, 0.8 * Math.sin(T * 1.3 + i), T * 0.9 + i * 2); s.setScalar(0.07 + 0.05 * hh(i, 86)); m.setMatrixAt(i, q.compose(p, Q.setFromEuler(e), s)); } m.instanceMatrix.needsUpdate = true; });
+}
+/** los números del contador */
+const NUMERO21 = (n: number, c = '#9dff7a') => ctex(`numero21${n}${c}`, 360, 185, (g) => { g.fillStyle = '#16121e'; g.fillRect(0, 0, 360, 185); g.fillStyle = c; g.font = '170px Cabina'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), 180, 100); });
+/** v = 0 la parrilla de salida bajo el arco; 1 las dos jaulas con su contador y los jueces encima; 2 el campeón en su nido */
+export function parque21(M: Mundo, v: number) {
+  const R = M.root;
+  // cielo de otoño, la ciudad detrás de los árboles y el césped
+  const CI = lienzo(R, CIUDAD21(), 74, 27.8, 0, 9.5, -62, 0, { transparent: true, alphaTest: 0.4, color: '#e8d8f4' }); CI.renderOrder = -1;
+  for (let i = 0; i < 7; i++) { const w = 7 + 5 * hh(i, 91), m = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.88, w), matNube('dia')); m.position.set(-38 + 12.5 * i, 22 + 9 * hh(i, 92), -58); m.layers.set(NOINK); R.add(m); M.anim.push((t) => { m.position.x = -38 + 12.5 * i + 0.5 * t; }); }
+  piso(R, 'cespedr', -44, 44, -50, 14, { luz: 0.52, tinte: '#ffd27a' });
+  for (const [x, z, k, y] of [[-5.4, -6.2, 1.15, 0.3], [5.6, -7.0, 1.25, 2.1], [-9.6, -10.5, 1.35, 1.1], [9.8, -11.5, 1.4, 3.2], [-3.4, -14.5, 1.3, 4.0], [3.6, -15.5, 1.35, 5.1], [-14.5, -15.0, 1.5, 0.9], [14.8, -15.5, 1.5, 2.7], [0.4, -20.0, 1.5, 1.6], [-7.8, -21.0, 1.6, 2.4], [8.0, -21.0, 1.6, 0.2]] as const) ponerEscultura(R, 'arbolo', x, 0, z, k, y, { luz: 0.58, propia: 0.05, brillo: '#ffe0a0', pulido: 12, tinte: k > 1.45 ? '#ffd8b0' : '#ffffff' });
+  for (const [x, z, k, y] of [[-3.2, -1.6, 1.0, 0.4], [3.3, -2.0, 1.1, 1.9], [-3.6, 2.4, 0.9, 2.6], [3.7, 1.9, 0.9, 0.7], [-5.8, -4.4, 1.3, 1.0], [5.9, -4.9, 1.3, 2.2]] as const) ponerEscultura(R, 'hojasr', x, 0.0, z, k, y, { luz: 0.56, brillo: '#ffe0a0', pulido: 12 });
+  if (v === 0) {
+    // la pista, con sus calles, la raya de salida a cuadros y el arco
+    const PISTA = ctex('pista21', 512, 512, (g) => { g.fillStyle = '#e0683c'; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 1400; i++) { g.fillStyle = `rgba(${hh(i, 1) < 0.5 ? '90,20,20' : '255,190,140'},0.16)`; g.fillRect(512 * hh(i, 2), 512 * hh(i, 3), 4, 3); } });
+    const pi = mesh(new THREE.PlaneGeometry(3.3, 26).rotateX(-PI / 2), lam('pistaM21', () => ({ map: repite(PISTA, 3, 24) })), false); pi.position.set(0, 0.012, -4.6); R.add(pi);
+    for (let i = -3; i <= 3; i++) { const l = mesh(new THREE.PlaneGeometry(Math.abs(i) === 3 ? 0.075 : 0.035, 26).rotateX(-PI / 2), lam('raya21', () => ({ color: '#fff6ea' })), false); l.position.set(i * 0.46 + (i < 0 ? -0.23 : i > 0 ? 0.23 : 0) * 1, 0.02, -4.6); if (i === 0) l.visible = false; R.add(l); }
+    for (const x of [-0.23, 0.23]) { const l = mesh(new THREE.PlaneGeometry(0.035, 26).rotateX(-PI / 2), lam('raya21', () => ({})), false); l.position.set(x, 0.02, -4.6); R.add(l); }
+    for (let i = 0; i < 28; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2 === 0) { const l = mesh(new THREE.PlaneGeometry(0.115, 0.115).rotateX(-PI / 2), lam('damero21', () => ({ color: '#1c1628' })), false); l.position.set(-1.552 + 0.115 * i, 0.028, 0.30 + 0.115 * j); R.add(l); }
+    const bl = mesh(new THREE.PlaneGeometry(3.24, 0.24).rotateX(-PI / 2), lam('raya21', () => ({})), false); bl.position.set(0, 0.024, 0.357); R.add(bl);
+    ponerEscultura(R, 'arcogp', 0, 0, -1.55, 1, 0, { luz: 0.62, propia: 0.06, brillo: '#ffe8d0', pulido: 34 });
+    // las cinco luces: se encienden una a una y se apagan de golpe
+    const LU = [0, 1, 2, 3, 4].map((k) => { const m = mesh(new THREE.SphereGeometry(0.098, 22, 14).scale(1, 1, 0.5), new THREE.MeshBasicMaterial({ color: '#ff3b30' }), false); m.position.set((k - 2) * 0.3, 2.40, -1.55 + 0.18); m.layers.set(NOINK); R.add(m); const h = halo(R, (k - 2) * 0.3, 2.40, -1.55 + 0.30, '#ff4a3c', 0.95, 0.85); return { m, h }; });
+    M.anim.push((t) => { const f = t * 30; LU.forEach(({ m, h }, k) => { const on = f >= GOLPE.luces[k] && f < GOLPE.sale; m.visible = h.visible = on; if (on) h.scale.setScalar(0.95 + 0.7 * Math.exp(-(f - GOLPE.luces[k]) * 0.4)); }); });
+    // vallas con banderines a los lados de la pista
+    for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const z = 1.9 - 1.5 * i; caja(R, 0.06, 0.62, 1.42, lam('valla21' + (i % 2), () => ({ color: i % 2 ? '#fff2e0' : '#d8304a' })), s * 2.02, 0.05, z); caja(R, 0.12, 0.08, 1.46, lam('vallaT21', () => ({ color: '#ffd070' })), s * 2.02, 0.66, z); }
+  }
+  if (v === 1) {
+    // la tribuna de los jueces, encima de las jaulas
+    const { y, z } = TRIBUNA21;
+    caja(R, 2.9, y, 1.5, lam('tarima21', () => ({ color: '#8a3aa0' })), 0, 0, z - 0.25); caja(R, 3.0, 0.10, 1.6, lam('tarimaT21', () => ({ color: '#ffc85a' })), 0, y - 0.10, z - 0.25);
+    for (let i = 0; i < 9; i++) { const m = mesh(new THREE.SphereGeometry(0.17, 20, 12, 0, 2 * PI, PI / 2, PI / 2).scale(1, 1.1, 0.25), lam('guirnalda21' + (i % 2), () => ({ color: i % 2 ? '#ffd23f' : '#ff5a7a', side: THREE.DoubleSide }))); m.position.set(-1.36 + 0.34 * i, y - 0.12, z + 0.53); R.add(m); }
+    ponerEscultura(R, 'mesaj', 0, y, z, 0.86, 0, { luz: 0.62, propia: 0.05, brillo: '#ffe0c0', pulido: 20 });
+    JAULAS21.forEach(([x, , jz], i) => {
+      ponerEscultura(R, 'jaulap', x, 0, jz, 1, 0.3 * i, { luz: 0.62, propia: 0.06, brillo: '#fff0c0', pulido: 44 });
+      ponerEscultura(R, 'contadorg', x, 0, jz + 0.42, 1.02, 0, { luz: 0.62, propia: 0.05, brillo: '#ffffff', pulido: 50 });
+      const pl = lienzo(R, NUMERO21(41), 0.35, 0.18, x, 0.383, jz + 0.42 + 0.112, 0, { color: '#f4f4f4' }), h = halo(R, x, 0.40, jz + 0.62, '#a0ff80', 0.8, 0);
+      let antes = -1;
+      M.anim.push((t) => { const f = t * 30, n = CUENTA21(f, i as 0 | 1), g = i === 0 && f >= GOLPE.gana; if (n !== antes) { (pl.material as THREE.MeshBasicMaterial).map = NUMERO21(n, g ? '#ffe04a' : '#9dff7a'); antes = n; } (h.material as THREE.SpriteMaterial).opacity = i === 0 && f >= E.s08b ? (g ? 0.75 : 0.25) : 0; h.scale.setScalar(g ? 1.3 + 0.15 * Math.sin(f * 0.8) : 0.8); });
+    });
+    // confeti cuando llega a cincuenta
+    const n = 120, C = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.055, 0.034), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), n), q = new THREE.Matrix4(), e = new THREE.Euler(), Q = new THREE.Quaternion(), p = new THREE.Vector3(), s1 = new THREE.Vector3(1, 1, 1), k = new THREE.Color();
+    for (let i = 0; i < n; i++) C.setColorAt(i, k.set(RULOC[i % 6]));
+    C.frustumCulled = false; C.layers.set(NOINK); R.add(C);
+    M.anim.push((t) => { const d = t * 30 - GOLPE.gana; C.visible = d >= 0; if (d < 0) return; for (let i = 0; i < n; i++) { const a = 2 * PI * hh(i, 95), r = (0.5 + hh(i, 96)) * 1.5 * (1 - Math.exp(-d * 0.13)); p.set(JAULAS21[0][0] + 0.75 * r * Math.cos(a), 1.35 + r * (0.55 + 0.5 * Math.sin(a)) - 0.0011 * d * d, 0.45 + 0.8 * hh(i, 97)); e.set(d * 0.21 + i, d * 0.17 + i * 2, i); C.setMatrixAt(i, q.compose(p, Q.setFromEuler(e), s1)); } C.instanceMatrix.needsUpdate = true; });
+  }
+  if (v === 2) {
+    // el nido del campeón, con su alfombra y una lluvia de billetes
+    const al = mesh(new THREE.CylinderGeometry(1.05, 1.10, 0.06, 48), lam('podio21', () => ({ color: '#b01f4a' }))); al.position.set(NIDO21[0], 0.03, NIDO21[2]); R.add(al);
+    const aro = mesh(new THREE.TorusGeometry(1.05, 0.035, 10, 60).rotateX(PI / 2), lam('poste21', () => ({ color: '#ffc94a' }))); aro.position.set(NIDO21[0], 0.06, NIDO21[2]); R.add(aro);
+    ponerEscultura(R, 'nidod', NIDO21[0], 0.05, NIDO21[2], 1, 0.2, { luz: 0.64, propia: 0.07, brillo: '#fff0c0', pulido: 40 });
+    const BI = ctex('billete21', 200, 90, (g) => { g.fillStyle = '#7ad06a'; g.fillRect(0, 0, 200, 90); g.lineWidth = 8; g.strokeStyle = '#2f7a3a'; g.strokeRect(6, 6, 188, 78); g.fillStyle = '#d8f8c0'; g.beginPath(); g.ellipse(100, 45, 30, 30, 0, 0, 7); g.fill(); g.fillStyle = '#2f7a3a'; g.font = '46px Cabina'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('$', 100, 49); });
+    const n = 46, C = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.20, 0.09), new THREE.MeshBasicMaterial({ map: BI, side: THREE.DoubleSide }), n), q = new THREE.Matrix4(), e = new THREE.Euler(), Q = new THREE.Quaternion(), p = new THREE.Vector3(), s1 = new THREE.Vector3(1, 1, 1);
+    C.frustumCulled = false; C.layers.set(NOINK); R.add(C);
+    M.anim.push((t) => { const d = t * 30 - GOLPE.diezmil + 6; C.visible = d >= 0; if (d < 0) return; for (let i = 0; i < n; i++) { const v0 = 0.030 + 0.016 * hh(i, 102), y = 3.9 + 1.6 * hh(i, 101) - v0 * d * 1.4, a = 2.39996 * i, r = 0.62 + 1.7 * hh(i, 103); p.set(r * Math.cos(a) + 0.14 * Math.sin(d * 0.11 + i), Math.max(0.09 + 0.004 * (i % 9), y), -0.35 + 0.8 * r * Math.sin(a)); if (y > 0.09) e.set(d * 0.14 + i, d * 0.09 + i, 0.4 * Math.sin(d * 0.1 + i)); else e.set(-PI / 2, 0, i); C.setMatrixAt(i, q.compose(p, Q.setFromEuler(e), s1)); } C.instanceMatrix.needsUpdate = true; });
+    cono(R, [0, 5.2, 0.4], [0, 1.2, 0], 0.15, 1.0, '#fff0b0', 0.14);
+  }
+  caenHojas(M, R, 46, [0, 2.6, 0.2], [7, 5.2, 5]);
+  polvillo(M, 26, [0, 1.6, 0.8], [5, 2.2, 2.6], '#fff0c0', 0.28);
+  M.base = { mundo: 0.94, figuras: 1.0 };
+  M.focos = [{ p: [0, 1.8, 1.8], r: 5.0, color: '#ffe8b8', k: 0.34 }];
+}
+
+// ================================================================================================ la terminal
+const MARMOL21 = () => ctex('marmol21', 512, 512, (g) => {
+  g.fillStyle = '#e8ecf4'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2) { g.fillStyle = '#d2dcec'; g.fillRect(i * 256, j * 256, 256, 256); }
+  g.strokeStyle = 'rgba(120,140,180,0.30)'; for (let i = 0; i < 26; i++) { g.lineWidth = 2 + 4 * hh(i, 1); g.beginPath(); let x = 512 * hh(i, 2), y = 512 * hh(i, 3); g.moveTo(x, y); for (let k = 0; k < 4; k++) { x += 90 * (hh(i, k + 4) - 0.3); y += 80 * (hh(i, k + 9) - 0.4); g.lineTo(x, y); } g.stroke(); }
+  g.strokeStyle = '#a8b4cc'; g.lineWidth = 5; for (const k of [0, 256, 512]) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k, 512); g.moveTo(0, k); g.lineTo(512, k); g.stroke(); }
+});
+/** v = 0 el pasillo larguísimo; 1 el mostrador de Nueva York, para los primeros planos */
+export function terminal21(M: Mundo, v: number) {
+  const R = M.root, X = 8.6, H = 7.2, Z1 = -46;
+  suelo(R, 'marmolM21', MARMOL21(), -X, X, Z1, 9, 2.0, '#f0f2ff');
+  // la alfombra azul que lleva a las puertas, con sus flechas
+  const AZ = ctex('camino21', 256, 512, (g) => { g.fillStyle = '#2f62d0'; g.fillRect(0, 0, 256, 512); g.fillStyle = '#ffd23f'; g.fillRect(8, 0, 12, 512); g.fillRect(236, 0, 12, 512); g.fillStyle = '#8fc0ff'; g.beginPath(); g.moveTo(128, 120); g.lineTo(188, 210); g.lineTo(150, 210); g.lineTo(150, 330); g.lineTo(106, 330); g.lineTo(106, 210); g.lineTo(68, 210); g.closePath(); g.fill(); });
+  const ca = mesh(new THREE.PlaneGeometry(1.9, 9 - Z1).rotateX(-PI / 2), lam('caminoM21', () => ({ map: repite(AZ, 1, 14) })), false); ca.position.set(0, 0.012, (9 + Z1) / 2); R.add(ca);
+  // cristaleras: pista, aviones y cielo; montantes blancos
+  const CIE = DEGRADADO('terminal', [[0, '#2f9af0'], [0.55, '#9adcfa'], [0.78, '#ffe8c0'], [0.80, '#8ac060'], [1, '#6aa84a']]);
+  for (const s of [-1, 1]) {
+    lienzo(R, CIE, 90, 24, s * 26, 6.5, -18, (-s * PI) / 2);
+    for (let i = 0; i < 5; i++) ponerEscultura(R, 'avionr', s * 16.5, 0.1, -2 - 11 * i, 1.55, s > 0 ? PI / 2 + 0.25 : -PI / 2 - 0.25, { luz: 0.62, propia: 0.05, brillo: '#ffffff', pulido: 40 });
+    for (let i = 0; i <= 18; i++) { const z = 9 - 3.05 * i; caja(R, 0.16, H, 0.20, lam('montante21', () => ({ color: '#f2f5fc' })), s * X, 0, z); }
+    for (const y of [0, 2.6, 5.0, H - 0.2]) caja(R, 0.12, y === 0 ? 0.62 : 0.14, 9 - Z1, lam(y === 0 ? 'zocaloT21' : 'montante21', () => ({ color: y === 0 ? '#5a86d8' : '#f2f5fc' })), s * X, y, (9 + Z1) / 2);
+    const cr = new THREE.Mesh(new THREE.PlaneGeometry(9 - Z1, H), new THREE.MeshBasicMaterial({ color: '#dff2ff', transparent: true, opacity: 0.13, depthWrite: false, side: THREE.DoubleSide })); cr.position.set(s * (X - 0.02), H / 2, (9 + Z1) / 2); cr.rotation.y = PI / 2; cr.layers.set(NOINK); R.add(cr);
+  }
+  // techo de costillas con claraboyas, y las columnas que lo sujetan
+  caja(R, 2 * X + 0.4, 0.2, 9 - Z1, lam('techoT21', () => ({ color: '#dfe8f6' })), 0, H, (9 + Z1) / 2).layers.set(NOINK);
+  for (let i = 0; i < 18; i++) { const z = 8 - 3.05 * i; caja(R, 2 * X, 0.30, 0.26, lam('costilla21', () => ({ color: '#ffffff' })), 0, H - 0.28, z); const l = mesh(new THREE.BoxGeometry(5.2, 0.05, 1.5), glow('#fffaf0'), false); l.position.set(0, H - 0.04, z - 1.5); l.layers.set(NOINK); R.add(l); }
+  for (let i = 0; i < 7; i++) for (const s of [-1, 1]) ponerEscultura(R, 'pilart', s * 4.55, 0, 1.6 - 6.6 * i, 1.38, 0, { luz: 0.62, propia: 0.05, brillo: '#ffffff', pulido: 30 });
+  // el fondo: la pared de las puertas con su panel
+  caja(R, 2 * X, H, 0.3, lam('fondoT21', () => ({ color: '#3f6ad0' })), 0, 0, Z1);
+  letrero(R, 'GATES 1-35', 0, 4.9, Z1 + 0.4, 9.5, 1.7, { fondo: '#14182c', tinta: '#ffd23f', borde: '#8fc0ff', luz: true });
+  if (v === 0) {
+    ponerEscultura(R, 'carritom', 2.35, 0, 0.9, 1.15, -0.5, RICO);
+    ponerEscultura(R, 'carritom', -2.7, 0, -5.5, 1.15, 0.6, { ...RICO, tinte: '#fff0d8' });
+  }
+  if (v === 1) {
+    ponerEscultura(R, 'mostradora', 0.10, 0, -1.9, 1.12, 0, { luz: 0.64, propia: 0.07, brillo: '#ffffff', pulido: 34 });
+    ponerEscultura(R, 'mostradora', -3.3, 0, -2.3, 1.12, 0.12, { luz: 0.62, propia: 0.05, brillo: '#ffffff', pulido: 34 });
+    ponerEscultura(R, 'mostradora', 3.4, 0, -2.3, 1.12, -0.12, { luz: 0.62, propia: 0.05, brillo: '#ffffff', pulido: 34 });
+    ponerEscultura(R, 'carritom', 1.75, 0, -0.5, 1.0, -0.6, RICO);
+  }
+  polvillo(M, 26, [0, 2.2, 0], [6, 3, 4], '#ffffff', 0.2);
+  M.base = { mundo: 0.92, figuras: 1.0 };
+  M.focos = [{ p: [0, 2.2, 2.4], r: 4.6, color: '#fff0d0', k: 0.36 }];
+}
+
+// ================================================================================================ la aduana
+/** el forro de la chaqueta: raso morado, tiras doradas para los rulos y la vuelta del mismo cuadro que el traje */
+const FORRO21 = () => ctex('forro21', 496, 800, (g) => {
+  const W = 496, H = 800, forma = () => { g.beginPath(); g.moveTo(8, 60); g.quadraticCurveTo(8, 10, 60, 8); g.lineTo(330, 8); g.quadraticCurveTo(440, 60, 488, 210); g.lineTo(488, 660); g.quadraticCurveTo(480, 786, 350, 792); g.lineTo(20, 792); g.quadraticCurveTo(8, 792, 8, 780); g.closePath(); };
+  g.save(); forma(); g.clip();
+  const c = g.createLinearGradient(0, 0, W, H); c.addColorStop(0, '#8a3ac0'); c.addColorStop(0.5, '#6a28a0'); c.addColorStop(1, '#4c1c80'); g.fillStyle = c; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(255,190,240,0.20)'; for (let i = 0; i < 60; i++) { const x = (i % 8) * 62 + (Math.floor(i / 8) % 2) * 31, y = Math.floor(i / 8) * 104 + 40; g.beginPath(); g.moveTo(x, y - 12); g.lineTo(x + 8, y); g.lineTo(x, y + 12); g.lineTo(x - 8, y); g.fill(); }
+  // la vuelta de cuadros
+  g.save(); g.beginPath(); g.moveTo(330, 0); g.quadraticCurveTo(360, 70, 402, 230); g.lineTo(410, 680); g.quadraticCurveTo(400, 740, 340, 800); g.lineTo(W, H); g.lineTo(W, 0); g.closePath(); g.clip();
+  g.fillStyle = '#c0601f'; g.fillRect(300, 0, 200, H); g.strokeStyle = '#fff0c8'; g.lineWidth = 6; for (let x = 330; x < 500; x += 44) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); } for (let y = 20; y < H; y += 44) { g.beginPath(); g.moveTo(300, y); g.lineTo(W, y); g.stroke(); }
+  g.restore();
+  g.lineWidth = 9; g.strokeStyle = INK; g.beginPath(); g.moveTo(330, 8); g.quadraticCurveTo(360, 70, 402, 230); g.lineTo(410, 680); g.quadraticCurveTo(400, 740, 340, 792); g.stroke();
+  // las cinco tiras donde van sujetos los rulos
+  for (let k = 0; k < 5; k++) { const y = 800 - (k + 0.36) * 160; g.fillStyle = '#ffc94a'; g.fillRect(8, y, 398, 26); g.strokeStyle = INK; g.lineWidth = 6; g.strokeRect(8, y, 398, 26); g.fillStyle = '#a8701a'; for (let x = 24; x < 400; x += 26) g.fillRect(x, y + 11, 13, 4); }
+  g.restore();
+  forma(); g.lineWidth = 14; g.strokeStyle = INK; g.stroke();
+});
+/** v = 0 el control; 1 la chaqueta gigante abierta de par en par */
+export function aduana21(M: Mundo, v: number) {
+  const R = M.root, X = 4.6, Z = -5.2, H = 4.4;
+  suelo(R, 'marmolA21', MARMOL21(), -X, X, Z, 7, 1.7, '#dfe6ff');
+  // pared de paneles con las dos salidas, la verde y la roja
+  caja(R, 2 * X, H, 0.24, lam('paredA21', () => ({ color: '#3a7a9a' })), 0, 0, Z - 0.12);
+  for (let i = 0; i < 10; i++) for (let j = 0; j < 4; j++) caja(R, 0.86, 0.98, 0.05, lam('panelA21' + ((i + j) % 2), () => ({ color: (i + j) % 2 ? '#4e96b4' : '#58a4c0' })), -X + 0.5 + 0.92 * i, 0.12 + 1.07 * j, Z + 0.03);
+  for (const s of [-1, 1]) {
+    const x = s * 2.35, c = s < 0 ? '#1f9a5a' : '#d8303a';
+    caja(R, 1.7, 2.5, 0.10, lam('huecoA21' + s, () => ({ color: '#1c2440' })), x, 0, Z + 0.08); caja(R, 1.94, 0.14, 0.18, lam('marcoA21' + s, () => ({ color: c })), x, 2.5, Z + 0.10); for (const t of [-1, 1]) caja(R, 0.14, 2.6, 0.18, lam('marcoA21' + s, () => ({})), x + t * 0.92, 0, Z + 0.10);
+    letrero(R, s < 0 ? 'NOTHING TO DECLARE' : '35 THINGS TO DECLARE', x, 3.02, Z + 0.16, 2.3, 0.46, { fondo: c, tinta: '#ffffff', borde: '#ffffff', luz: true }); halo(R, x, 3.02, Z + 0.5, c, 2.6, 0.35);
+  }
+  // costados: cinta de maletas y columnas
+  for (const s of [-1, 1]) { caja(R, 0.24, H, 12.2, lam('paredB21', () => ({ color: '#4486a6' })), s * X, 0, 0.9); for (let i = 0; i < 6; i++) caja(R, 0.08, 0.98, 1.8, lam('panelA21' + (i % 2), () => ({})), s * (X - 0.14), 0.12, -4.2 + 2.0 * i); }
+  caja(R, 2 * X, 0.16, 12.2, lam('techoA21', () => ({ color: '#dfeaf4' })), 0, H, 0.9).layers.set(NOINK);
+  for (let i = 0; i < 4; i++) { const l = mesh(new THREE.BoxGeometry(2.6, 0.05, 0.5), glow('#f4fbff'), false); l.position.set(0, H - 0.03, -4 + 2.1 * i); l.layers.set(NOINK); R.add(l); }
+  ponerEscultura(R, 'arcodet', 0, 0, -2.5, 1.12, 0, { ...ACE, luz: 0.64 });
+  const LUZ = mesh(new THREE.SphereGeometry(0.09, 20, 14), new THREE.MeshBasicMaterial({ color: '#ff4030' }), false); LUZ.position.set(0, 3.02, -2.42); LUZ.layers.set(NOINK); R.add(LUZ);
+  const HL = halo(R, 0, 3.02, -2.3, '#ff3a30', 1.4, 0.5);
+  M.anim.push((t) => { const on = Math.sin(t * 13) > -0.2; LUZ.visible = on; (HL.material as THREE.SpriteMaterial).opacity = on ? 0.6 : 0.08; });
+  ponerEscultura(R, 'mesaad', 1.95, 0, -1.55, 1, -0.42, { ...ACE, luz: 0.64 });
+  ponerEscultura(R, 'carritom', -2.1, 0, -1.7, 1.05, 0.5, RICO);
+  if (v === 1) {
+    // los dos paños de la chaqueta: se abren hacia los lados y enseñan treinta rulos; los otros cinco, en los tobillos
+    const { ancho, alto, y, x, cols, filas } = PANO21, z0 = 0.10, ang = (f: number) => 1.42 - 1.26 * Math.min(1.12, abierta21(f));
+    const mat = lam('forroM21', () => ({ map: FORRO21(), side: THREE.DoubleSide, alphaTest: 0.5 }));
+    const PA = [-1, 1].map((s) => { const P = new THREE.Group(); P.position.set(s * x, y, z0); const q = mesh(new THREE.PlaneGeometry(ancho, alto).translate(ancho / 2, alto / 2, 0), mat); if (s < 0) q.scale.x = -1; q.layers.set(NOINK); P.add(q); R.add(P); return { P, s }; });
+    M.anim.push((t) => { const f = t * 30, a = ang(f); for (const { P, s } of PA) { P.rotation.y = -s * a; P.visible = f >= GOLPE.abre; P.scale.y = 1 + 0.04 * Math.sin(f * 0.21); } });
+    const util = ancho * 0.80;
+    coro(M, R, cols * filas * 2 + TOBILLOS21.length, (i, f) => {
+      if (i >= cols * filas * 2) {
+        const j = i - cols * filas * 2, s = brinco(f, GOLPE.tobillos + 2 * j, 6);
+        return s < 0.05 ? null : { p: TOBILLOS21[j], k: 0.17 * s, dir: j < 2 ? -1 : 1, hace: f < GOLPE.tobillos + 16 ? 'susto' : 'feliz' };
+      }
+      if (f < GOLPE.abre) return null;
+      const s = i % 2 ? 1 : -1, n = Math.floor(i / 2), c = n % cols, r = Math.floor(n / cols), a = ang(f), u = ((c + 0.5) / cols) * util + 0.012, co = Math.cos(a);
+      const h = f - GOLPE.abre, salto = Math.max(0, Math.sin((h - 9 - c - r) * 0.42)) * 0.012;
+      return { p: [s * (x + u * co), y + (r + 0.10) * (alto / filas) + salto, z0 + u * Math.sin(a) + 0.035 + 0.002 * r], k: 0.160 * Math.max(0.2, Math.min(1, 1.15 * co)), dir: s > 0 ? -1 : 1, hace: h < 11 ? 'susto' : (['canta', 'risa', 'canta', 'feliz', 'mira'] as const)[(n * 3 + (s > 0 ? 1 : 0)) % 5] };
+    });
+  }
+  polvillo(M, 20, [0, 1.8, 0.4], [4, 2, 2.4], '#d8f0ff', 0.2);
+  M.base = { mundo: 0.78, figuras: 1.0 };
+  M.focos = [{ p: [0, 1.7, 1.6], r: 3.6, color: '#fff2dc', k: 0.62 }, { p: [-2.3, 2.6, Z + 1.2], r: 2.4, color: '#6affa8', k: 0.35 }, { p: [2.3, 2.6, Z + 1.2], r: 2.4, color: '#ff7a70', k: 0.38 }];
+}
+
+// ================================================================================================ la balanza del dinero
+export function dinero21(M: Mundo) {
+  const R = M.root, X = 4.0, Z = -3.0, [bx, , bz] = BALANZA21, K = 0.86;
+  piso(R, 'marmolr', -X, X, Z, 6, { luz: 0.55, brillo: '#ffffff', pulido: 60 });
+  // sala de juicios: madera, columnas y cortinones
+  for (let i = 0; i < 9; i++) { const x = -X + 0.46 + 0.89 * i; caja(R, 0.80, 1.25, 0.10, lam('maderaJ21' + (i % 2), () => ({ color: i % 2 ? '#a8582e' : '#9a4e28' })), x, 0.14, Z + 0.05); caja(R, 0.60, 0.98, 0.05, lam('maderaK21', () => ({ color: '#c06a36' })), x, 0.28, Z + 0.12); }
+  caja(R, 2 * X, 0.14, 0.24, lam('zocaloJ21', () => ({ color: '#6a2f1c' })), 0, 0, Z + 0.08); caja(R, 2 * X, 0.12, 0.26, lam('zocaloJ21', () => ({})), 0, 1.40, Z + 0.08);
+  caja(R, 2 * X, 5.2, 0.2, lam('paredJ21', () => ({ color: '#e8b070' })), 0, 0, Z - 0.1);
+  for (const s of [-1, 1]) { caja(R, 0.2, 5.2, 9, lam('paredJ21', () => ({})), s * X, 0, Z + 4.5); for (const x of [1.75, 3.55]) { cil(R, 0.21, 0.24, 4.2, lam('columnaJ21', () => ({ color: '#fff2dc' })), s * x, 2.1 + 0.2, Z + 0.45, 26); for (const [y, r, h] of [[0.10, 0.34, 0.20], [4.42, 0.33, 0.18]] as const) cil(R, r, r, h, lam('capitelJ21', () => ({ color: '#ffd070' })), s * x, y, Z + 0.45, 26); } const c = ponerEscultura(R, 'cortinav', s * 2.65, 0.1, Z + 0.36, 0.98, 0, { ...RICO, tinte: '#ff9aa8' }); c.scale.x *= -s; }
+  letrero(R, 'COURT OF CHIRPS', 0, 3.85, Z + 0.22, 2.9, 0.50, { fondo: '#6a2f1c', tinta: '#ffe07a', borde: '#ffc94a', luz: true });
+  // la balanza
+  const al = mesh(new THREE.CylinderGeometry(1.0, 1.06, 0.08, 48), lam('alfombraJ21', () => ({ color: '#b01f4a' }))); al.position.set(bx, 0.04, bz); R.add(al);
+  ponerEscultura(R, 'balanzab', bx, 0.08, bz, K, 0, { luz: 0.62, propia: 0.05, brillo: '#fff0c0', pulido: 40 });
+  const B = new THREE.Group(); B.position.set(bx, 0.08 + 2.15 * K, bz); R.add(B);
+  ponerEscultura(B, 'brazob', 0, 0, 0, K, 0, { luz: 0.62, propia: 0.05, brillo: '#fff0c0', pulido: 40 });
+  const PL = [-1, 1].map((s) => {
+    const G = new THREE.Group(); R.add(G);
+    ponerEscultura(G, 'platob', 0, 0, 0, K, 0, { luz: 0.62, propia: 0.05, brillo: '#fff0c0', pulido: 44 });
+    letrero(G, s < 0 ? '$3,000' : '$25,000', 0, -1.03 * K, 0.44 * K, 0.50, 0.19, { fondo: s < 0 ? '#2f8a4a' : '#d8303a', tinta: '#ffffff', borde: '#fff0c0', luz: true });
+    return { G, s };
+  });
+  const FA = ponerEscultura(R, 'fajor', 0, 0, 0, 1.25, 0.2, { ...RICO, luz: 0.66 }), MO = ponerEscultura(R, 'montonz', 0, 0, 0, 0.54, 0.3, { luz: 0.62, propia: 0.10, brillo: '#e8ffd0', pulido: 18 });
+  const HM = halo(R, 0, 0, 0, '#ffe08a', 2.0, 0);
+  M.anim.push((t) => {
+    const f = t * 30, a = balanza21(f), h = f - GOLPE.fianza;
+    B.rotation.z = -a;
+    const co = Math.cos(a), si = Math.sin(a), gx = (s: number) => (s * 1.18 * co - 0.105 * si) * K, gy = (s: number) => (-s * 1.18 * si - 0.105 * co) * K;
+    for (const { G, s } of PL) { G.position.set(bx + gx(s), 0.08 + 2.15 * K + gy(s), bz); G.rotation.z = 0.05 * Math.sin(f * 0.16 + s) + (h > 0 ? 0.16 * Math.exp(-h * 0.09) * Math.sin(h * 0.6) : 0); }
+    const base = (s: number): P3 => [bx + gx(s), 0.08 + 2.15 * K + gy(s) - 0.975 * K, bz];
+    // el montón cae del cielo sobre el platillo derecho; el fajo sale despedido hacia arriba
+    const [mx, my, mz] = base(1), cae = Math.min(0, h); MO.position.set(mx, my + 0.055 * cae * cae, mz); MO.visible = h > -10; const ap = h >= 0 ? 1 - 0.22 * Math.exp(-h * 0.28) * Math.cos(h * 0.7) : 1.12; MO.scale.set(0.54 * (2 - ap), 0.54 * ap, 0.54 * (2 - ap));
+    const [fx, fy, fz] = base(-1); if (h < 2) { FA.position.set(fx, fy, fz); FA.rotation.z = 0; } else { const d = h - 2; FA.position.set(fx - 0.004 * d, fy + 0.150 * d - 0.0021 * d * d, fz + 0.012 * d); FA.rotation.z = 0.26 * d; }
+    HM.position.set(mx, my + 0.35, mz + 0.5); (HM.material as THREE.SpriteMaterial).opacity = h > 0 ? 0.35 + 0.4 * Math.exp(-h * 0.1) : 0;
+  });
+  polvillo(M, 26, [0, 1.8, 0.4], [3, 2, 2], '#ffe8a8', 0.3);
+  M.base = { mundo: 0.74, figuras: 0.98 };
+  M.focos = [{ p: [bx, 1.6, 1.0], r: 3.0, color: '#ffe8b8', k: 0.72 }, { p: [-1.0, 1.5, 1.6], r: 2.4, color: '#ffd8b0', k: 0.45 }];
+}
+
+// ================================================================================================ la celda del jefe
+/** hoja del calendario */
+const HOJA21 = (n: number) => ctex('hoja21' + n, 300, 290, (g) => { g.fillStyle = '#fffaf0'; g.fillRect(0, 0, 300, 290); g.fillStyle = '#e8dcc8'; g.fillRect(0, 262, 300, 28); g.fillStyle = n === 366 ? '#d8203a' : INK; g.font = `${n > 99 ? 168 : 205}px Cabina`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), 150, 140); });
+/** el x de la reja respecto al jefe: así un hueco cae justo delante de su cara */
+export const REJA21 = 0.1545;
+export function celda21(M: Mundo) {
+  const R = M.root, Z = -1.7, X = 3.2, JX = JEFE21[0];
+  piso(R, 'sueloc', -X, X, Z, 6, { luz: 0.50, tinte: '#c8b8e0', brillo: '#a0b0ff', pulido: 20 });
+  for (const x of [-5.1, -1.9, 1.3]) ponerEscultura(R, 'murocel', x, 0, Z, 1, 0, { luz: 0.56, propia: 0.04, tinte: '#d0c4f4', brillo: '#a0b0ff', pulido: 20 });
+  for (const s of [-1, 1]) { const m = mesh(new THREE.BoxGeometry(0.3, 3.4, 8), lam('muroC21', () => ({ color: '#6a5aa0' })), false); m.position.set(s * (X + 0.1), 1.7, Z + 4); m.receiveShadow = true; R.add(m); for (let j = 0; j < 10; j++) for (let i = 0; i < 12; i++) if ((i + j) % 2) caja(R, 0.05, 0.27, 0.60, lam('sillarC21', () => ({ color: '#7868b0' })), s * (X - 0.06), 0.03 + 0.31 * j, Z + 0.3 + 0.62 * i); }
+  caja(R, 2 * X, 0.2, 8, lam('techoC21', () => ({ color: '#4a3c78' })), 0, 3.1, Z + 4).layers.set(NOINK);
+  // la bombilla y el rayo de luna de la ventana
+  cil(R, 0.010, 0.010, 0.55, lam('cableC21', () => ({ color: '#1c1628' })), 0.05, 2.85, 0.1, 8); const b = mesh(new THREE.SphereGeometry(0.075, 18, 14), glow('#ffe8a0'), false); b.position.set(0.05, 2.52, 0.1); R.add(b); halo(R, 0.05, 2.50, 0.2, '#ffd070', 2.4, 0.55);
+  cono(R, [0.42, 2.35, Z + 0.10], [-0.5, 0, 1.3], 0.24, 0.62, '#a8c0ff', 0.16);
+  // la reja cae delante de sus narices
+  const RE = ponerEscultura(R, 'rejac', JX - REJA21, 0, 0.42, 1, 0, { luz: 0.56, propia: 0.04, brillo: '#c8d8ff', pulido: 46 }); RE.scale.set(1.5, 1, 1);
+  M.anim.push((t) => { const h = t * 30 - GOLPE.reja; RE.visible = h > -7; RE.position.y = h < 0 ? 3.2 * Math.min(1, (h * h) / 36) : 0.10 * Math.exp(-h * 0.3) * Math.abs(Math.sin(h * 0.9)); });
+  // el calendario, colgado de la reja: 365 hojas de carrerilla… y una más
+  const C = new THREE.Group(); C.position.set(CAL21[0], CAL21[1], CAL21[2]); R.add(C);
+  ponerEscultura(C, 'calendr', 0, 0, 0, 1, 0, { luz: 0.64, propia: 0.06, brillo: '#ffffff', pulido: 20 });
+  const HO = lienzo(C, HOJA21(1), 0.60, 0.58, 0, 0.365, 0.082, 0, { color: '#f4f0ec' });
+  let antes = -1;
+  const n = 26, V = Array.from({ length: n }, (_, i) => { const m = lienzo(C, HOJA21(1 + 14 * i), 0.60, 0.58, 0, 0, 0, 0, { color: '#f0ebe6' }); m.visible = false; return m; });
+  M.anim.push((t) => {
+    const f = t * 30, d = dia21(f), h = f - GOLPE.dia366, w = f - (GOLPE.reja + 8);
+    C.visible = w >= 0; C.scale.setScalar(Math.max(0.01, brinco(f, GOLPE.reja + 8, 6)));
+    if (d !== antes) { (HO.material as THREE.MeshBasicMaterial).map = HOJA21(d); antes = d; }
+    C.rotation.z = 0.02 * Math.sin(f * 0.12) + (h >= 0 ? 0.10 * Math.exp(-h * 0.16) * Math.sin(h * 0.8) : 0);
+    const e = h >= 0 ? 1 + 0.55 * Math.exp(-h * 0.34) : 1; HO.scale.set(e, e, 1); HO.position.z = 0.082 + 0.16 * (e - 1);
+    // las que van arrancando salen volando por la izquierda y por la derecha
+    const T0 = GOLPE.hojas, T1 = GOLPE.dia366 - 10;
+    V.forEach((m, i) => { const q = f - (T0 + ((T1 - T0) * i) / n), s = i % 2 ? 1 : -1; m.visible = q >= 0 && q < 26; if (!m.visible) return; m.position.set(s * (0.02 * q + 0.0016 * q * q) * (0.6 + 0.8 * hh(i, 3)), 0.365 + 0.060 * q * (0.4 + 0.8 * hh(i, 4)) - 0.0030 * q * q, 0.10 + 0.012 * q); m.rotation.set(-0.10 * q, 0.07 * q * s, 0.05 * q * s); m.scale.setScalar(Math.max(0.05, 1 - q * 0.028)); });
+  });
+  polvillo(M, 22, [0, 1.6, 0.4], [2.6, 1.8, 1.6], '#ffe0b0', 0.26);
+  M.base = { mundo: 0.62, figuras: 0.92 };
+  M.focos = [{ p: [0.0, 1.7, 0.9], r: 2.8, color: '#ffe0a8', k: 0.80 }, { p: [-1.6, 1.8, Z + 0.8], r: 2.2, color: '#a8b8ff', k: 0.45 }];
 }

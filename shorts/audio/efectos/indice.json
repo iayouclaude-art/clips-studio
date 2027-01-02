@@ -1217,5 +1217,89 @@
   "titulo": "freqroll2.wav",
   "segundos": 1.5,
   "web": "https://freesound.org/s/105299/"
+ },
+ "trino_1": {
+  "id": 164483,
+  "titulo": "Birdsong single isolated.wav",
+  "segundos": 1.86,
+  "web": "https://freesound.org/s/164483/"
+ },
+ "trino_2": {
+  "id": 182529,
+  "titulo": "bird chirps2.wav",
+  "segundos": 1.36,
+  "web": "https://freesound.org/s/182529/"
+ },
+ "trino_3": {
+  "id": 198377,
+  "titulo": "DSCN0098.wav",
+  "segundos": 1.12,
+  "web": "https://freesound.org/s/198377/"
+ },
+ "trino_4": {
+  "id": 198377,
+  "titulo": "DSCN0098.wav",
+  "segundos": 1.03,
+  "web": "https://freesound.org/s/198377/"
+ },
+ "trino_5": {
+  "id": 189542,
+  "titulo": "Turdus_merula_12.wav",
+  "segundos": 1.64,
+  "web": "https://freesound.org/s/189542/"
+ },
+ "trino_6": {
+  "id": 189544,
+  "titulo": "Turdus_merula_10.wav",
+  "segundos": 0.8,
+  "web": "https://freesound.org/s/189544/"
+ },
+ "pio_1": {
+  "id": 164489,
+  "titulo": "Tweeting.wav",
+  "segundos": 0.29,
+  "web": "https://freesound.org/s/164489/"
+ },
+ "pio_2": {
+  "id": 164489,
+  "titulo": "Tweeting.wav",
+  "segundos": 0.28,
+  "web": "https://freesound.org/s/164489/"
+ },
+ "pio_3": {
+  "id": 164489,
+  "titulo": "Tweeting.wav",
+  "segundos": 0.29,
+  "web": "https://freesound.org/s/164489/"
+ },
+ "pio_4": {
+  "id": 164489,
+  "titulo": "Tweeting.wav",
+  "segundos": 0.24,
+  "web": "https://freesound.org/s/164489/"
+ },
+ "pio_5": {
+  "id": 164489,
+  "titulo": "Tweeting.wav",
+  "segundos": 0.22,
+  "web": "https://freesound.org/s/164489/"
+ },
+ "pio_6": {
+  "id": 164489,
+  "titulo": "Tweeting.wav",
+  "segundos": 0.22,
+  "web": "https://freesound.org/s/164489/"
+ },
+ "pio_7": {
+  "id": 164489,
+  "titulo": "Tweeting.wav",
+  "segundos": 0.22,
+  "web": "https://freesound.org/s/164489/"
+ },
+ "pio_8": {
+  "id": 164489,
+  "titulo": "Tweeting.wav",
+  "segundos": 0.15,
+  "web": "https://freesound.org/s/164489/"
  }
 }

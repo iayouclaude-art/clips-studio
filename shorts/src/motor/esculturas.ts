@@ -67,6 +67,16 @@ const DE: Record<string, string[]> = {
   cielo20: ['nubez', 'nubez2', 'flechaz'],
   anden20: ['marmolr', 'andenc', 'trenbala', 'vagonz', 'panelz', 'caracolz', 'bancotubo'],
   juzgado20: ['tarima', 'librero', 'muroliso', 'estradoz', 'marcor'],
+  avion21: ['paredv', 'asientov', 'cortinav'],
+  callejon21: ['callejr', 'maniquir', 'empedrado', 'cajap', 'papelera'],
+  cielo21: ['avionr'],
+  hotel21: ['rulog'],
+  pelu21: ['secadorg', 'cascog', 'tocadorg', 'empapelado', 'macetac'],
+  parque21: ['arbolo', 'hojasr', 'arcogp', 'jaulap', 'contadorg', 'mesaj', 'nidod', 'cespedr'],
+  terminal21: ['pilart', 'avionr', 'mostradora', 'carritom'],
+  aduana21: ['arcodet', 'mesaad', 'carritom'],
+  dinero21: ['balanzab', 'brazob', 'platob', 'fajor', 'montonz', 'cortinav', 'marmolr'],
+  celda21: ['murocel', 'rejac', 'calendr', 'sueloc'],
   museosilla: ['muromus', 'tarimam', 'marcor', 'poste', 'noseas', 'peanam', 'sillat', 'cepo', 'candado', 'lupa', 'techor'],
 };
 /** Tallas planas: el color no va en los vértices sino en una imagen sacada de la propia escultura (esculpir.py <figura>
@@ -99,7 +109,7 @@ const PLANAS: Record<string, { img: string; x0: number; y0: number; w: number; h
     ).map(([n, x0, y0, w, h]) => [n, { img: n, x0, y0, w, h, lamina: true }]),
   ),
 };
-const LONDRES = ['tubo', 'vestibulo', 'calleelm', 'despacho', 'escalera', 'viena', 'fiesta', 'estadio', 'torneo', 'sento', 'mates', 'vestuario', 'aula', 'prensa', 'comisaria', 'movil', 'jungla', 'selvaire', 'guerra', 'agencia', 'rio', 'hogar', 'salida', 'salonrey', 'rayosx', 'castillorey', 'gruta', 'museosilla', 'treen', 'barco', 'callepueblo', 'almirantazgo', 'pubtreen', 'columpio', 'paseomar', 'trenesc', 'oktober', 'burgerh', 'rotterdam', 'poli19', 'bano19', 'codigo19', 'tren20', 'azotea20', 'campo20', 'cielo20', 'anden20', 'juzgado20'];
+const LONDRES = ['tubo', 'vestibulo', 'calleelm', 'despacho', 'escalera', 'viena', 'fiesta', 'estadio', 'torneo', 'sento', 'mates', 'vestuario', 'aula', 'prensa', 'comisaria', 'movil', 'jungla', 'selvaire', 'guerra', 'agencia', 'rio', 'hogar', 'salida', 'salonrey', 'rayosx', 'castillorey', 'gruta', 'museosilla', 'treen', 'barco', 'callepueblo', 'almirantazgo', 'pubtreen', 'columpio', 'paseomar', 'trenesc', 'oktober', 'burgerh', 'rotterdam', 'poli19', 'bano19', 'codigo19', 'tren20', 'azotea20', 'campo20', 'cielo20', 'anden20', 'juzgado20', 'avion21', 'callejon21', 'cielo21', 'hotel21', 'pelu21', 'parque21', 'terminal21', 'aduana21', 'dinero21', 'celda21'];
 const CACHE = new Map<string, THREE.BufferGeometry[]>();
 const MATS = new Map<string, THREE.Material>();
 const IMAGENES = new Map<string, THREE.Texture>();
