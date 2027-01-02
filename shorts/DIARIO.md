@@ -745,3 +745,13 @@ Desde el 13-12-2026 el usuario sube los vídeos a @clumsycenturies. No se public
 - **Una bombilla de «idea» o un signo pequeño junto a la cabeza se pierde detrás de un sombrero ancho**: hacerlo en 3D dentro del mundo.
 - **No cerrar nunca el turno con un render a medias**: el ordenador de la nube se apaga y se pierde lo que estaba en marcha (28-12-2026, seis
   horas). Ante un aviso automático se sigue trabajando.
+- **Cambiar de gesto con algo en la mano lo hace saltar** (palomas, 2-1-2027): al pasar de `presentar` a `ofrecer` el gesto empieza abajo, y la
+  bandeja bajaba de golpe en un cuadro. Si lleva un objeto, se cambia solo la cara (`expr`), o se cambia el gesto en el corte de la toma.
+- **Un objeto cortado por la orilla parece un gráfico suelto**: la flecha roja de la estación asomaba media y no se entendía qué era. O entra
+  entero o no entra.
+- **Fantasmas en los fundidos**: `fundido` y `continua` mezclan 6 cuadros; si a los dos lados no están el mismo gesto, la misma cara y el mismo
+  lado, se ven dos personas a la vez. Mismo gesto con `accionDesde` y el cambio de cara, 8–14 cuadros después.
+- **La voz libre tarda ocho veces más si se graba a la vez que el render** (25 s contra 200 s por toma): mejor antes o después.
+- **Sentado, el cuerpo baja**: lo que va pegado al traje o a la cabeza (`pegado`) también. Bajada = piernas (0,67 m; robusto 0,63) − `asiento`.
+- **Ante un aviso automático o una interrupción no se contesta «no hace falta respuesta» ni se cierra el turno**: el 28-12-2026 el ordenador de la
+  nube estuvo apagado cinco días por eso. Se sigue, o se explica en palabras qué falta.
