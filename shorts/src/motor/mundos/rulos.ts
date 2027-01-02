@@ -128,8 +128,9 @@ export function avion21(M: Mundo, v: number) {
 
 // ================================================================================================ el callejón del trato
 /** el fondo del callejón: la calle con sus rótulos encendidos y la luna */
+const NOCHE21 = () => ctex('noche21', 32, 1024, (g) => { const c = g.createLinearGradient(0, 0, 0, 1024); c.addColorStop(0, '#2a1a5e'); c.addColorStop(0.42, '#7a3a96'); c.addColorStop(0.70, '#f0784a'); c.addColorStop(1, '#ffc060'); g.fillStyle = c; g.fillRect(0, 0, 32, 1024); });
+/** el fondo de la calle, sin cielo: luna, estrellas y edificios (el cielo va detrás, mucho más ancho, para que no se le vea el canto) */
 const CALLE21 = () => ctex('calle21', 512, 1024, (g) => {
-  const c = g.createLinearGradient(0, 0, 0, 1024); c.addColorStop(0, '#2a1a5e'); c.addColorStop(0.42, '#7a3a96'); c.addColorStop(0.70, '#f0784a'); c.addColorStop(1, '#ffc060'); g.fillStyle = c; g.fillRect(0, 0, 512, 1024);
   g.fillStyle = '#fff2c0'; g.beginPath(); g.arc(356, 170, 62, 0, 7); g.fill(); g.fillStyle = 'rgba(220,180,140,0.5)'; for (const [x, y, r] of [[336, 150, 13], [378, 184, 17], [350, 204, 8]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
   for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(255,240,220,${0.3 + 0.6 * hh(i, 1)})`; g.beginPath(); g.arc(512 * hh(i, 2), 330 * hh(i, 3), 1.6 + 2.2 * hh(i, 4), 0, 7); g.fill(); }
   // edificios a contraluz con ventanas
@@ -152,7 +153,9 @@ export function callejon21(M: Mundo, v: number) {
   }
   // columnas de ladrillo que tapan los cantos de los módulos
   for (let i = 0; i <= 6; i++) for (const [x, s] of [[XI, 1], [XD, -1]] as const) caja(R, 0.22, 4.24, 0.16, lam('pilastra21', () => ({ color: '#7a3f5c' })), x + s * 0.03, 0, Z0 - 3.2 * i);
-  lienzo(R, CALLE21(), 7.4, 14.8, 0.1, 5.4, -17.5);
+  lienzo(R, NOCHE21(), 60, 14.8, 0, 5.4, -17.9);
+  lienzo(R, ctex('altoN21', 8, 8, (g) => { g.fillStyle = '#2a1a5e'; g.fillRect(0, 0, 8, 8); }), 60, 20, 0, 22.7, -17.95);
+  lienzo(R, CALLE21(), 7.4, 14.8, 0.1, 5.4, -17.5, 0, { transparent: true });
   halo(R, 0.1, 1.6, -15.5, '#ff9a50', 7.5, 0.55);
   // cables con ropa tendida de lado a lado
   const HILO = lam('hilo21', () => ({ color: '#2a1d2c' }));
@@ -174,7 +177,8 @@ export function callejon21(M: Mundo, v: number) {
   const [x, , z] = MANIQUI21;
   const G = ponerEscultura(R, 'maniquir', x, 0, z, 1.06, -0.12, { luz: 0.64, propia: 0.08, brillo: '#ffe0b0', pulido: 14 });
   cono(R, [x, 4.6, z + 0.1], [x, 0.0, z + 0.1], 0.10, 0.95, '#ffe2a0', 0.17);
-  const ch = mesh(new THREE.CircleGeometry(0.92, 40).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: '#ffd890', transparent: true, opacity: 0.24, depthWrite: false, blending: THREE.AdditiveBlending }), false); ch.position.set(x, 0.022, z + 0.1); ch.layers.set(NOINK); R.add(ch);
+  const CHARCO = ctex('charco21', 256, 256, (g) => { const c = g.createRadialGradient(128, 128, 6, 128, 128, 126); c.addColorStop(0, 'rgba(255,216,144,0.55)'); c.addColorStop(0.45, 'rgba(255,206,130,0.34)'); c.addColorStop(0.78, 'rgba(255,190,110,0.12)'); c.addColorStop(1, 'rgba(255,180,100,0)'); g.fillStyle = c; g.fillRect(0, 0, 256, 256); });
+  const ch = mesh(new THREE.PlaneGeometry(2.7, 2.7).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: CHARCO, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), false); ch.position.set(x, 0.022, z + 0.1); ch.layers.set(NOINK); R.add(ch);
   const [a, b] = v ? [E.s03b, 9999] : [E.s03, 9999];
   const Q: Asomado[] = [[x - 0.17, 0.82, z + 0.30, 0.21, -1, a + 22, b], [x + 0.18, 1.21, z + 0.28, 0.17, 1, a + 30, b], [x + 0.17, 0.82, z + 0.30, 0.21, 1, a + 44, b], [x - 0.20, 1.21, z + 0.28, 0.17, -1, a + 52, b]];
   coro(M, R, Q.length, (i, f) => asoma(Q[i], f, (f / 9 + i) % 5 < 2 ? 'canta' : 'mira'), { tinte: '#f4e8ea' });
@@ -228,22 +232,29 @@ const ESTATUA21 = () => ctex('estatua21', 360, 900, (g) => {
 export function cielo21(M: Mundo) {
   const R = M.root;
   lienzo(R, DEGRADADO('ny', [[0, '#4a2a9a'], [0.38, '#c04a9a'], [0.66, '#ff8a6a'], [0.86, '#ffc86a'], [1, '#ffe6a0']]), 130, 78, 0, 15, -46);
-  halo(R, 6, 2.2, -44, '#ffe08a', 30, 0.55);
-  const sol = lienzo(R, ctex('sol21', 256, 256, (g) => { g.fillStyle = '#fff0b0'; g.beginPath(); g.arc(128, 128, 120, 0, 7); g.fill(); }), 6.5, 6.5, 6, 2.4, -43.5, 0, { transparent: true });
+  // el resplandor del sol, paralelo al cielo (un halo que mira a la cámara se metía por detrás y quedaba cortado en diagonal)
+  const BRILLO = lienzo(R, ctex('brillo21', 256, 256, (g) => { const c = g.createRadialGradient(128, 128, 4, 128, 128, 127); c.addColorStop(0, 'rgba(255,236,160,0.75)'); c.addColorStop(0.4, 'rgba(255,214,130,0.34)'); c.addColorStop(1, 'rgba(255,190,110,0)'); g.fillStyle = c; g.fillRect(0, 0, 256, 256); }), 34, 34, 6, 2.4, -45.4, 0, { transparent: true, depthWrite: false });
+  // una pared lisa detrás del cielo: la tinta no ve los lienzos y sacaba una raya a trozos con lo que hay más allá
+  const tope = mesh(new THREE.PlaneGeometry(220, 140), new THREE.MeshBasicMaterial({ color: '#c04a9a', fog: false }), false); tope.position.set(0, 15, -47); R.add(tope);
+  const sol = lienzo(R, ctex('sol21', 256, 256, (g) => { g.fillStyle = '#fff0b0'; g.beginPath(); g.arc(128, 128, 120, 0, 7); g.fill(); }), 6.5, 6.5, 6, 2.4, -43.5, 0, { transparent: true, alphaTest: 0.5, depthWrite: false });
   const CI = lienzo(R, CIUDAD21(), 46, 17.2, 0, -1.0, -30, 0, { transparent: true, alphaTest: 0.4 }), ES = lienzo(R, ESTATUA21(), 3.4, 8.5, 3.7, -2.0, -22, 0, { transparent: true, alphaTest: 0.4 });
   // el agua del puerto con sus brillos
   const agua = lienzo(R, ctex('agua21', 512, 512, (g) => { const c = g.createLinearGradient(0, 0, 0, 512); c.addColorStop(0, '#ffb070'); c.addColorStop(0.35, '#d06a9a'); c.addColorStop(1, '#5a3aa0'); g.fillStyle = c; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 90; i++) { const y = 512 * hh(i, 1) ** 1.3; g.fillStyle = `rgba(255,236,190,${0.25 + 0.4 * hh(i, 2)})`; g.fillRect(512 * hh(i, 3), y, 18 + 60 * hh(i, 4), 3 + (y / 512) * 5); } }), 60, 16, 0, -11.6, -21);
   // el avión: treinta y cinco pasajeros con pico, uno en cada ventanilla y los demás encima, agarrados
   const A = new THREE.Group(); R.add(A);
   ponerEscultura(A, 'avionr', 0, 0, 0, 1, 0, { luz: 0.62, propia: 0.06, brillo: '#ffe0c0', pulido: 40 });
-  // doce asomados a las ventanillas, catorce en fila por el techo y nueve sobre el ala: los treinta y cinco
+  // doce en su balconcito, uno por ventanilla, catorce en fila por el techo y nueve sobre el ala: los treinta y cinco. El rulo se apoya
+  // 0,577·k por debajo de su centro (coro.ts): con eso se posan en el lomo, en el ala y en la repisa sin atravesarlos
+  const PIE = 0.577, LOMO: [number, number][] = [[-1.66, 1.54], [-1.17, 1.553], [-0.925, 1.574], [-0.68, 1.60], [-0.4, 1.61], [1.2, 1.61], [1.53, 1.59]];
+  const lomo = (x: number) => { let i = 0; while (i < LOMO.length - 2 && x > LOMO[i + 1][0]) i++; const [a, b] = [LOMO[i], LOMO[i + 1]]; return a[1] + (b[1] - a[1]) * Math.max(0, Math.min(1, (x - a[0]) / (b[0] - a[0]))); };
+  for (let i = 0; i < 12; i++) { caja(A, 0.19, 0.022, 0.15, lam('repisa21', () => ({ color: '#ffc94a' })), -1.43 + 0.26 * i, 0.935, 0.60); caja(A, 0.20, 0.034, 0.016, lam('cantoR21', () => ({ color: '#ff8a3a' })), -1.43 + 0.26 * i, 0.929, 0.68); }
   coro(M, A, 35, (i, f) => {
     const u = Math.floor((f + 11 * i) / 22) % 5, hace = (['canta', 'mira', 'feliz', 'canta', 'mira'] as const)[(u + i) % 5];
-    if (i < 12) return { p: [-1.43 + 0.26 * i, 1.065, 0.585], k: 0.19, dir: 1, hace };
+    if (i < 12) return { p: [-1.43 + 0.26 * i, 0.957 + PIE * 0.20, 0.625], k: 0.20, dir: 1, hace };
     const bote = 0.018 * Math.abs(Math.sin(f * 0.21 + i * 1.3));
-    if (i < 26) return { p: [-1.66 + 0.245 * (i - 12), 1.585 + bote, 0.06], k: 0.235, dir: 1, hace };
+    if (i < 26) { const x = -1.66 + 0.245 * (i - 12); return { p: [x, lomo(x) - 0.012 + PIE * 0.25 + bote, 0.06], k: 0.25, dir: 1, hace }; }
     const w = (i - 25.4) / 9.4, x0 = 0.62 - 1.30 * w, cu = 0.62 - 0.36 * w;
-    return { p: [x0 - cu * 0.5, 0.925 + 0.20 * w + bote, 0.52 + 1.95 * w], k: 0.235, dir: 1, hace };
+    return { p: [x0 - cu * 0.5, 0.945 + 0.162 * w + PIE * 0.25 + bote, 0.52 + 1.95 * w], k: 0.25, dir: 1, hace };
   }, { tinte: '#ffe6d6' });
   const EST = ctex('estela21', 512, 64, (g) => { const c = g.createLinearGradient(0, 0, 512, 0); c.addColorStop(0, 'rgba(255,240,225,0)'); c.addColorStop(1, 'rgba(255,246,236,0.85)'); g.fillStyle = c; g.beginPath(); g.moveTo(0, 32); g.lineTo(512, 6); g.lineTo(512, 58); g.closePath(); g.fill(); });
   for (const y of [0.62, 0.86]) lienzo(A, EST, 5.4, 0.30, -5.2, y, 0.3, 0, { transparent: true, depthWrite: false });
@@ -251,7 +262,7 @@ export function cielo21(M: Mundo) {
   M.anim.push((t) => {
     const f = t * 30, u = (f - E.s03b) / Math.max(1, E.s04 - E.s03b);
     A.position.set(-0.55 + 0.9 * u, 0.06 * Math.sin(f * 0.17), 0); A.rotation.z = 0.05 + 0.025 * Math.sin(f * 0.13);
-    CI.position.x = 1.6 - 1.5 * u; ES.position.x = 4.6 - 2.2 * u; sol.position.x = 6 - 0.4 * u; agua.position.x = -1.2 * u;
+    CI.position.x = 1.6 - 1.5 * u; ES.position.x = 4.6 - 2.2 * u; sol.position.x = BRILLO.position.x = 6 - 0.4 * u; agua.position.x = -1.2 * u;
     for (const q of cerca) { const L = q.v < 3 ? 26 : 22; q.m.position.set(L / 2 - ((((q.x + q.v * t) % L) + L) % L), q.y, q.z); }
   });
   polvillo(M, 20, [0, 0.6, 1.4], [5, 3, 1.6], '#ffe0b0', 0.3);

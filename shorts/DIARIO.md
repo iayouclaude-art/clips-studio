@@ -752,6 +752,19 @@ Desde el 13-12-2026 el usuario sube los vídeos a @clumsycenturies. No se public
 - **Fantasmas en los fundidos**: `fundido` y `continua` mezclan 6 cuadros; si a los dos lados no están el mismo gesto, la misma cara y el mismo
   lado, se ven dos personas a la vez. Mismo gesto con `accionDesde` y el cambio de cara, 8–14 cuadros después.
 - **La voz libre tarda ocho veces más si se graba a la vez que el render** (25 s contra 200 s por toma): mejor antes o después.
-- **Sentado, el cuerpo baja**: lo que va pegado al traje o a la cabeza (`pegado`) también. Bajada = piernas (0,67 m; robusto 0,63) − `asiento`.
+- **Sentado, el cuerpo baja**: lo que va pegado al traje o a la cabeza (`pegado`) también. La cuenta (piernas − `asiento`) se queda corta 3–5 cm:
+  se mide en una foto y se apunta la cifra (robusto en asiento de 0,54 m: 0,150; lo alto de la cabeza con auriculares, 1,468).
+- **Lo que sale de la ropa necesita por dónde salir** (rulos, 2-1-2027): un pájaro pegado al traje parecía una pegatina. Si no hay bolsillo, se
+  dibuja una ranura cosida (`ojal` en `pinzon.ts`) que se abre al asomar.
+- **Plumas y trocitos, del color del animal que los suelta** (palomas, 2-1-2027): salían de colores de loro. En `fx` `pluma`, `sem` ≥ 100 usa la
+  paleta de paloma. Y si el animal vuela deprisa, se quedan atrás: velocidad hacia atrás, no hacia arriba.
+- **Después de un barrido, medir las puntas de lo grande** (`encuadre.py`): mientras se leía el cartel de la distancia quedaba asomando por la orilla la
+  trasera del camión. Basta mover cartel, personaje y cámara juntos 40 cm.
+- **Un cielo pintado de 7 m de ancho enseña el canto** en cuanto la cámara gira: detrás va otro liso de 60 m con el mismo degradado, y la ciudad se
+  recorta delante con transparencia.
+- **Cristales y carteles, por delante del relieve de la pared** (los ladrillos salen hasta 2,6 cm): si no, asoman a través.
+- **Lo que se ofrece con la mano necesita sitio**: 0,92 m entre los dos personajes; con 0,76 los billetes quedaban detrás de la cabeza del otro.
+- **Partir el último tramo**: si queda un solo render largo y la máquina está libre, se corta en cuatro trozos en la misma cola.
+  Y antes de un `kill` por carpeta (`/proc/<pid>/cwd`), salir de esa carpeta: si no, el intérprete se mata a sí mismo.
 - **Ante un aviso automático o una interrupción no se contesta «no hace falta respuesta» ni se cierra el turno**: el 28-12-2026 el ordenador de la
   nube estuvo apagado cinco días por eso. Se sigue, o se explica en palabras qué falta.

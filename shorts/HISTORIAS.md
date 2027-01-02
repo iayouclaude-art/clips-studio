@@ -109,6 +109,12 @@ Cada día se hace la primera historia **pendiente**.
    (de noche y de día) con la caja naranja viva encima de la puerta, la calle de Róterdam con el barco, el baño con la bañera, la comisaría con el
    árbol de Navidad y la luz morada, la pared de los códigos secretos y el marcador «ROBBERS CAUGHT». Personajes nuevos: el ladrón, la cajera, los
    dos policías, la abuela, el chaval y el propio billete, que tiene cara, grita y señala.
+20. The Pigeons That Took the Bullet Train (las palomas del tren bala, Shanghái, 2017). Carpeta `src/videos/palomas/`. Hecho el 2-1-2027
+   (`entregas/palomas/`), para subir el lunes 4-1 a las 21:00. Voz gratis (Chatterbox Turbo, 0 créditos). 27 planos en 47,8 s con las tomas
+   escritas a mano. Lugares nuevos esculpidos (`src/motor/mundos/palomas.ts`, `bandada.ts`, `herramientas/figuras_palomas.py`): la azotea de la carrera con
+   Shanghái detrás, el campo de la salida con el camión de jaulas, el cielo con su flecha, la merienda con el arbusto falso, el andén, el tren
+   bala por dentro y por fuera, la mesa del premio con la pizarra de las cuentas y el juzgado. Personajes nuevos: las cuatro palomas (con gafas de
+   aviador y medallas, de pie, volando y metidas en cartones de leche), los dos tramposos, los jueces y los dueños enfadados.
 
 Rechazadas por el usuario (no se hacen): The Great Emu War (Australia, 1932); Why Casino Dice Are See-Through (19-12-2026,
 pidió otro tema «más interesante»).

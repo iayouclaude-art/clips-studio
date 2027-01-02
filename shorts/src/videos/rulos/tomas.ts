@@ -20,8 +20,10 @@ const toma = (id: string, a: number, b: number, lugar: Toma['lugar'], variante: 
 const act = (personaje: string, x: number, z: number, accion: ActorToma['accion'], expr: ActorToma['expr'], mira: -1 | 0 | 1 = 0, o: Partial<ActorToma> = {}): ActorToma => ({ personaje, x, z, accion, expr, mira, ...o });
 const ad = (pinzon: AdornosPinzon): Partial<ActorToma> => ({ ropa: { pinzon } });
 const SENTADO = { asiento: 0.54 } as const;
-/** sentado, el cuerpo baja: piernas de 0.634 m menos la altura del asiento, y 2,4 cm más que se hunde al doblarse (toon.ts, `torsoBot`) */
-const BAJA = 0.634 - 0.54 + 0.024;
+/** lo que bajan los bolsillos al sentarse: piernas de 0.634 m menos la altura del asiento, más lo que se hunde al doblarse. Medido en las fotos */
+const BAJA = 0.156;
+/** lo alto de la cabeza del viajero sentado, con los auriculares puestos */
+const CORONILLA = 1.468;
 /** en mangas de camisa y tirantes: sin el traje, o con la chaqueta abierta */
 const CAMISA: Partial<ActorToma> = { ropa: { pajarera: { traje: TRAJE21, abierto: true } } };
 
@@ -73,24 +75,25 @@ export const TOMAS: Toma[] = [
   ], { entrada: 'continua', beat: 'gancho' }),
   // ------------------------------------------------------------------ S03 · el trato
   toma('S03', E.s03, E.s03b, 'callejon21', 0, 'Say a stranger offers you three thousand dollars', [
-    act('viajero', -0.74, 0.42, 'pensar', 'confused', 1, { ...CAMISA, cambios: [{ f: G.fajo + 3, accion: 'asustarse', expr: 'wow' }, { f: G.fajo + 16, accion: 'frotar', expr: 'love' }] }),
-    act('extrano', 0.02, 0.30, 'presentar', 'grin', -1, { cambios: [{ f: G.fajo - 3, accion: 'ofrecer', expr: 'evil', lleva: 'fajo' }] }),
+    act('viajero', -0.85, 0.36, 'pensar', 'confused', 1, { ...CAMISA, cambios: [{ f: G.fajo + 3, accion: 'asustarse', expr: 'wow' }, { f: G.fajo + 16, accion: 'frotar', expr: 'love' }] }),
+    act('extrano', 0.08, 0.40, 'presentar', 'grin', -1, { cambios: [{ f: G.fajo - 3, accion: 'ofrecer', expr: 'evil', lleva: 'fajo' }] }),
   ], [
     c(E.s03, [1.30, 0.86, 2.70], [0.50, 1.20, -0.35], 44),
-    c(di('stranger') + 10, [-0.22, 1.12, 3.40], [-0.34, 1.16, -0.1], 48, L),
-    c(E.s03b - 1, [-0.32, 1.18, 3.12], [-0.36, 1.17, -0.1], 48),
+    c(di('stranger') + 10, [-0.22, 1.12, 3.80], [-0.34, 1.14, -0.1], 48, L),
+    c(E.s03b - 1, [-0.32, 1.18, 3.64], [-0.34, 1.15, -0.1], 48),
   ], { beat: 'lugar' }),
   toma('S03b', E.s03b, E.s04, 'cielo21', 0, 'just to wear it on a plane to New York.', [], [
-    c(E.s03b, [2.6, 1.7, 4.6], [0.2, 1.05, 0], 46),
-    c(di('plane') + 2, [-1.2, 0.4, 6.4], [0.1, 1.15, 0], 50, L),
-    c(E.s04 - 1, [-1.9, 0.2, 7.4], [0.4, 1.35, -1], 52),
+    c(E.s03b, [2.6, 2.05, 4.6], [0.2, 1.15, 0], 46),
+    c(di('plane') + 2, [-1.2, 2.30, 6.4], [0.1, 1.25, 0], 50, L), // por encima del ala: se ven los nueve que van en ella
+    c(E.s04 - 1, [-1.9, 2.45, 7.4], [0.4, 1.50, -1], 52),
   ], { beat: 'lugar' }),
   // ------------------------------------------------------------------ S04, S05 · los rulos de la abuela
   toma('S04', E.s04, E.s05, 'hotel21', 0, 'Every bird rides inside its own hair curler.', [
-    act('a1', SUITE21[0] - 0.05, SUITE21[2] + 0.12, 'quieto', 'proud', 1, { alzado: SUITE21[1] + 0.54, escala: 1.75, ...ad({ pluma: 0, gorro: 'dormir' }), cambios: [{ f: di('own'), accion: 'celebrar', expr: 'laugh' }, { f: di('curler') + 4, accion: 'quieto', expr: 'smile' }] }),
+    act('a1', SUITE21[0] + 0.06, SUITE21[2] + 0.12, 'quieto', 'proud', 1, { alzado: SUITE21[1] + 0.54, escala: 1.12, ...ad({ pluma: 0, gorro: 'dormir' }), cambios: [{ f: di('own'), accion: 'celebrar', expr: 'laugh' }, { f: di('curler') + 4, accion: 'quieto', expr: 'smile' }] }),
   ], [
-    c(E.s04, [0.22, 1.05, 2.95], [0.0, 0.98, 0.9], 38),
-    c(di('own') - 6, [0.12, 1.10, 3.30], [0.0, 1.01, 0.9], 40),
+    // desde abajo: se ve al huésped entero por debajo del borde del rulo, y el cartel encima
+    c(E.s04, [0.20, 0.80, 2.74], [0.01, 0.92, 0.9], 38),
+    c(di('own') - 6, [0.12, 0.84, 3.00], [0.0, 0.94, 0.9], 39),
     // y se abre de golpe: detrás están las treinta y cinco habitaciones
     c(di('curler') + 9, [0.0, 2.55, 7.6], [0.0, 3.75, -2.1], 55, L),
     c(E.s05 - 1, [0.0, 2.75, 7.9], [0.0, 3.95, -2.1], 55),
@@ -262,10 +265,11 @@ export const TOMAS: Toma[] = [
     act('viajero', PLAZA21[0], PLAZA21[2], 'sentado', 'smile_closed', 0, { ...SENTADO, ropa: { feria: { cascos: '#ff4a4a' } }, cambios: [{ f: di('headphones') - 2, expr: 'grin' }, { f: G.pia + 3, expr: 'shock', mira: 1 }, { f: G.pia + 20, expr: 'nervous', mira: 0 }] }),
     act('vecino', 0.38, PLAZA21[2], 'sentado', 'relief', -1, { ...SENTADO, cambios: [{ f: G.pia + 5, expr: 'wow' }, { f: G.pia + 22, expr: 'laugh' }] }),
     // llega volando por el pasillo, se le posa en la coronilla y se pone a cantar a pleno pulmón
-    act('a1', 1.40, -0.36, 'correr', 'smile', -1, { escala: 0.95, desde: G.pia - 11, ruta: [{ f: G.pia - 11, x: 1.40, z: -0.36, alzado: 2.05 }, { f: G.pia, x: PLAZA21[0], z: PLAZA21[2] + 0.03, alzado: 1.745 - BAJA }], cambios: [{ f: G.pia, accion: 'opera', expr: 'sing', mira: 1 }], ...ad({ pluma: 0, auriculares: '#ff4a4a' }) }),
+    act('a1', 1.40, -0.36, 'correr', 'smile', -1, { escala: 0.95, desde: G.pia - 11, hasta: G.pia, ruta: [{ f: G.pia - 11, x: 1.40, z: -0.36, alzado: 2.05 }, { f: G.pia, x: PLAZA21[0], z: PLAZA21[2] + 0.03, alzado: CORONILLA }], ...ad({ pluma: 0, auriculares: '#ff4a4a' }) }),
+    act('a1', 0, 0, 'opera', 'sing', 1, { escala: 0.95, pegado: { a: 'viajero', dx: 0, dy: CORONILLA, d: 0.03 }, desde: G.pia, ...ad({ pluma: 0, auriculares: '#ff4a4a' }) }),
   ], [
-    c(E.s16, [0.30, 1.40, 3.05], [0.04, 1.08, -0.62], 47),
-    c(di('headphones') - 6, [0.06, 1.26, 2.62], [0.0, 1.10, -0.62], 46),
-    c(T - 1, [0.0, 1.20, 2.40], [0.0, 1.13, -0.62], 45),
+    c(E.s16, [0.30, 1.40, 3.25], [0.04, 1.08, -0.62], 47),
+    c(di('headphones') - 6, [0.06, 1.26, 2.86], [0.0, 1.10, -0.62], 46),
+    c(T - 1, [0.0, 1.20, 2.66], [0.0, 1.12, -0.62], 45),
   ], { golpes: [G.pia], beat: 'remate' }),
 ];
