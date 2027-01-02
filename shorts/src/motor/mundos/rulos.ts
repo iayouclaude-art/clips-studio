@@ -209,6 +209,15 @@ export function cielo21(M: Mundo) {
   // el avión: treinta y cinco pasajeros con pico, uno en cada ventanilla y los demás encima, agarrados
   const A = new THREE.Group(); R.add(A);
   ponerEscultura(A, 'avionr', 0, 0, 0, 1, 0, { luz: 0.62, propia: 0.06, brillo: '#ffe0c0', pulido: 40 });
+  // doce asomados a las ventanillas, catorce en fila por el techo y nueve sobre el ala: los treinta y cinco
+  coro(M, A, 35, (i, f) => {
+    const u = Math.floor((f + 11 * i) / 22) % 5, hace = (['canta', 'mira', 'feliz', 'canta', 'mira'] as const)[(u + i) % 5];
+    if (i < 12) return { p: [-1.43 + 0.26 * i, 1.065, 0.585], k: 0.19, dir: 1, hace };
+    const bote = 0.018 * Math.abs(Math.sin(f * 0.21 + i * 1.3));
+    if (i < 26) return { p: [-1.66 + 0.245 * (i - 12), 1.585 + bote, 0.06], k: 0.235, dir: 1, hace };
+    const w = (i - 25.4) / 9.4, x0 = 0.62 - 1.30 * w, cu = 0.62 - 0.36 * w;
+    return { p: [x0 - cu * 0.5, 0.925 + 0.20 * w + bote, 0.52 + 1.95 * w], k: 0.235, dir: 1, hace };
+  }, { tinte: '#ffe6d6' });
   const EST = ctex('estela21', 512, 64, (g) => { const c = g.createLinearGradient(0, 0, 512, 0); c.addColorStop(0, 'rgba(255,240,225,0)'); c.addColorStop(1, 'rgba(255,246,236,0.85)'); g.fillStyle = c; g.beginPath(); g.moveTo(0, 32); g.lineTo(512, 6); g.lineTo(512, 58); g.closePath(); g.fill(); });
   for (const y of [0.62, 0.86]) lienzo(A, EST, 5.4, 0.30, -5.2, y, 0.3, 0, { transparent: true, depthWrite: false });
   const cerca = Array.from({ length: 12 }, (_, i) => { const d = i < 6, w = d ? 3.2 + 2.2 * hh(i, 41) : 2.4 + 1.6 * hh(i, 41), m = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.88, w), matNube('tarde')); m.layers.set(NOINK); m.renderOrder = d ? 0 : 3; R.add(m); return { m, z: d ? -7 - 1.4 * (i % 6) : 1.6 + 0.3 * (i % 6), y: d ? -2.6 + 5.2 * hh(i, 42) : -2.5 - 0.9 * hh(i, 42), v: d ? 1.6 : 4.2, x: i * (d ? 4.4 : 3.6) }; });
@@ -533,6 +542,33 @@ export function dinero21(M: Mundo) {
 // ================================================================================================ la celda del jefe
 /** hoja del calendario */
 const HOJA21 = (n: number) => ctex('hoja21' + n, 300, 290, (g) => { g.fillStyle = '#fffaf0'; g.fillRect(0, 0, 300, 290); g.fillStyle = '#e8dcc8'; g.fillRect(0, 262, 300, 28); g.fillStyle = n === 366 ? '#d8203a' : INK; g.font = `${n > 99 ? 168 : 205}px Cabina`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), 150, 140); });
+/** el decorado del jefe: una playa pintada que parece de verdad… hasta que se cae */
+const PLAYA21 = () => ctex('playa21', 1024, 1100, (g) => {
+  const cielo = g.createLinearGradient(0, 0, 0, 640); cielo.addColorStop(0, '#1f8fe8'); cielo.addColorStop(0.7, '#7fd4f4'); cielo.addColorStop(1, '#ffe9b0'); g.fillStyle = cielo; g.fillRect(0, 0, 1024, 660);
+  const sol = g.createRadialGradient(770, 200, 20, 770, 200, 210); sol.addColorStop(0, 'rgba(255,246,190,1)'); sol.addColorStop(0.34, 'rgba(255,232,140,1)'); sol.addColorStop(0.38, 'rgba(255,232,150,0.45)'); sol.addColorStop(1, 'rgba(255,232,150,0)'); g.fillStyle = sol; g.fillRect(540, 0, 484, 430);
+  g.lineJoin = g.lineCap = 'round'; g.strokeStyle = INK; g.lineWidth = 7;
+  const nube = (x: number, y: number, k: number) => { g.beginPath(); for (const [u, v, r] of [[-70, 0, 34], [-28, -24, 44], [26, -20, 40], [70, 2, 32], [0, 8, 40]] as const) { g.moveTo(x + (u + r) * k, y + v * k); g.arc(x + u * k, y + v * k, r * k, 0, 7); } g.stroke(); g.fillStyle = '#ffffff'; g.fill(); };
+  nube(330, 170, 1.05); nube(560, 330, 0.7); nube(950, 380, 0.8);
+  const mar = g.createLinearGradient(0, 620, 0, 820); mar.addColorStop(0, '#12a0c8'); mar.addColorStop(1, '#3fe0d0'); g.fillStyle = mar; g.fillRect(0, 620, 1024, 210);
+  g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = 6; for (let i = 0; i < 26; i++) { const x = hh(i, 31) * 1024, y = 642 + hh(i, 32) * 130, l = 24 + 40 * hh(i, 33); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y - 7, x + l, y); g.stroke(); }
+  g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(0, 800); for (let x = 0; x <= 1024; x += 64) g.quadraticCurveTo(x + 32, x % 128 ? 786 : 816, x + 64, 802); g.lineTo(1024, 840); g.lineTo(0, 840); g.fill();
+  const ar = g.createLinearGradient(0, 815, 0, 1100); ar.addColorStop(0, '#ffe2a0'); ar.addColorStop(1, '#f2b868'); g.fillStyle = ar; g.beginPath(); g.moveTo(0, 826); for (let x = 0; x <= 1024; x += 64) g.quadraticCurveTo(x + 32, x % 128 ? 812 : 838, x + 64, 826); g.lineTo(1024, 1100); g.lineTo(0, 1100); g.fill();
+  g.fillStyle = 'rgba(190,120,50,0.35)'; for (let i = 0; i < 90; i++) { g.beginPath(); g.arc(hh(i, 41) * 1024, 850 + hh(i, 42) * 240, 2 + 3 * hh(i, 43), 0, 7); g.fill(); }
+  // dos palmeras: tronco a tramos y hojas con su nervio
+  const palma = (x: number, y: number, dx: number, al: number, k: number) => {
+    const X = x + dx, Y = y - al;
+    for (let i = 0; i < 9; i++) { const u = i / 9, v = (i + 1) / 9, px = (q: number) => x + dx * q * q, py = (q: number) => y - al * q, w = (30 - 13 * u) * k; g.beginPath(); g.moveTo(px(u) - w, py(u)); g.lineTo(px(v) - w * 0.86, py(v)); g.lineTo(px(v) + w * 0.86, py(v)); g.lineTo(px(u) + w, py(u)); g.closePath(); g.fillStyle = i % 2 ? '#b0703a' : '#8f5528'; g.fill(); g.strokeStyle = INK; g.lineWidth = 6; g.stroke(); }
+    for (const [a, c] of [[-2.9, '#1f9a4a'], [-0.25, '#1f9a4a'], [-2.45, '#2fbf5a'], [-0.72, '#2fbf5a'], [-1.95, '#46d66a'], [-1.2, '#46d66a'], [2.75, '#178040'], [0.38, '#178040']] as const) {
+      const L = 205 * k, cx = Math.cos(a), sy = Math.sin(a), fx = X + cx * L, fy = Y + sy * L * 0.72 + 62 * k, mx = X + cx * L * 0.55, my = Y + sy * L * 0.85 - 46 * k;
+      g.beginPath(); g.moveTo(X, Y); g.quadraticCurveTo(mx, my - 20 * k, fx, fy); g.quadraticCurveTo(mx + 4, my + 46 * k, X, Y + 14 * k); g.closePath(); g.fillStyle = c; g.fill(); g.strokeStyle = INK; g.lineWidth = 6; g.stroke();
+      g.strokeStyle = 'rgba(12,70,36,0.55)'; g.lineWidth = 4; g.beginPath(); g.moveTo(X, Y + 4); g.quadraticCurveTo(mx + 2, my + 12 * k, fx, fy); g.stroke();
+    }
+    for (const [u, v] of [[-20, 22], [18, 26], [0, 34]] as const) { g.beginPath(); g.arc(X + u * k, Y + v * k, 17 * k, 0, 7); g.fillStyle = '#6a3a1a'; g.fill(); g.strokeStyle = INK; g.lineWidth = 5; g.stroke(); }
+  };
+  palma(150, 900, 96, 560, 1.1); palma(930, 880, -70, 420, 0.86);
+  // las cuatro esquinas, clavadas con chinchetas
+  for (const [x, y] of [[26, 26], [998, 26]] as const) { g.beginPath(); g.arc(x, y, 13, 0, 7); g.fillStyle = '#ff4a4a'; g.fill(); g.strokeStyle = INK; g.lineWidth = 4; g.stroke(); }
+});
 /** el x de la reja respecto al jefe: así un hueco cae justo delante de su cara */
 export const REJA21 = 0.1545;
 export function celda21(M: Mundo) {
@@ -544,6 +580,10 @@ export function celda21(M: Mundo) {
   // la bombilla y el rayo de luna de la ventana
   cil(R, 0.010, 0.010, 0.55, lam('cableC21', () => ({ color: '#1c1628' })), 0.05, 2.85, 0.1, 8); const b = mesh(new THREE.SphereGeometry(0.075, 18, 14), glow('#ffe8a0'), false); b.position.set(0.05, 2.52, 0.1); R.add(b); halo(R, 0.05, 2.50, 0.2, '#ffd070', 2.4, 0.55);
   cono(R, [0.42, 2.35, Z + 0.10], [-0.5, 0, 1.3], 0.24, 0.62, '#a8c0ff', 0.16);
+  // el decorado: parece que está en la playa… hasta que se descuelga y detrás hay una celda
+  const TE = new THREE.Group(); R.add(TE); lienzo(TE, PLAYA21(), 3.0, 3.22, 0, 1.61, 0, 0, { color: '#f4efe8' });
+  barra(TE, [-1.56, 3.2, 0.02], [1.56, 3.2, 0.02], 0.035, lam('palo21', () => ({ color: '#8a4a2a' })));
+  M.anim.push((t) => { const h = t * 30 - (GOLPE.reja - 5); TE.visible = h < 8; TE.position.set(JX - 0.16, h < 0 ? 0 : -0.098 * h * h, -0.85); TE.rotation.z = h < 0 ? 0 : 0.012 * h; });
   // la reja cae delante de sus narices
   const RE = ponerEscultura(R, 'rejac', JX - REJA21, 0, 0.42, 1, 0, { luz: 0.56, propia: 0.04, brillo: '#c8d8ff', pulido: 46 }); RE.scale.set(1.5, 1, 1);
   M.anim.push((t) => { const h = t * 30 - GOLPE.reja; RE.visible = h > -7; RE.position.y = h < 0 ? 3.2 * Math.min(1, (h * h) / 36) : 0.10 * Math.exp(-h * 0.3) * Math.abs(Math.sin(h * 0.9)); });

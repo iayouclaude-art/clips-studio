@@ -60,6 +60,8 @@ export const TOMAS: Toma[] = [
     act('vecino', 0.38, PLAZA21[2], 'sentado', 'wow', -1, { ...SENTADO, lleva: 'cafe', cambios: [{ f: E.s02 + 15, expr: 'think' }, { f: di('magic') + 4, expr: 'grin' }] }),
     pica('a1', 'izq', 0, 'smile', undefined, G.esconde + 5), pica('a2', 'pecho', 1, 'grin', undefined, G.esconde + 5), pica('a3', 'der', 2, 'sing', undefined, G.esconde + 5),
     pica('a4', 'solapa', 3, 'wow', undefined, G.esconde + 5), pica('a5', 'cuello', 4, 'sing', undefined, G.esconde + 5), pica('a6', 'manga', 1, 'smile', undefined, G.esconde + 5), pica('a7', 'boton', 3, 'laugh', undefined, G.esconde + 5),
+    // el mago sale con su chistera… y se queda con las ganas
+    pica('a2', 'pecho', 1, 'proud', G.mago, undefined, { cambios: [{ f: fin('trick') - 3, expr: 'sad' }] }, { gorro: 'chistera' }),
   ], [
     c(E.s02, [-0.30, 1.16, 1.98], [-0.24, 1.14, -0.62], 43),
     c(G.mago, [-0.42, 1.18, 1.42], [-0.38, 1.17, -0.62], 38, L),
@@ -84,9 +86,9 @@ export const TOMAS: Toma[] = [
     act('a1', SUITE21[0] - 0.05, SUITE21[2] + 0.12, 'quieto', 'proud', 1, { alzado: SUITE21[1] + 0.54, escala: 1.75, ...ad({ pluma: 0, gorro: 'dormir' }), cambios: [{ f: di('own'), accion: 'celebrar', expr: 'laugh' }, { f: di('curler') + 4, accion: 'quieto', expr: 'smile' }] }),
   ], [
     c(E.s04, [0.22, 1.05, 2.95], [0.0, 0.98, 0.9], 38),
-    c(di('own') - 4, [0.10, 1.12, 3.40], [0.0, 1.02, 0.9], 40),
+    c(di('own') - 6, [0.12, 1.10, 3.30], [0.0, 1.01, 0.9], 40),
     // y se abre de golpe: detrás están las treinta y cinco habitaciones
-    c(di('curler') + 2, [0.0, 2.55, 7.6], [0.0, 3.75, -2.1], 55, L),
+    c(di('curler') + 9, [0.0, 2.55, 7.6], [0.0, 3.75, -2.1], 55, L),
     c(E.s05 - 1, [0.0, 2.75, 7.9], [0.0, 3.95, -2.1], 55),
   ], { beat: 'escalada' }),
   toma('S05', E.s05, E.s06, 'pelu21', 0, "Yes… your grandma's hair curlers!", [
