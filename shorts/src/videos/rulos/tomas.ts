@@ -3,7 +3,7 @@
 // herramientas/plan_manual.ts.
 import type { ActorToma, ClaveCam, Efecto, Toma, V3 } from '../../motor/tipos';
 import type { AdornosPinzon } from '../../motor/pinzon';
-import { PERSONAJES as P, TRAJE21 } from './personajes';
+import { PERSONAJES as P, TELA21, TRAJE21 } from './personajes';
 import { BUTACA21, CAL21, E, G, JAULAS21, JEFE21, NIDO21, PARRILLA21, PLAZA21, RAYA21, SUITE21, TOTAL as T, TRIBUNA21, di, fin } from './tiempos';
 
 export const PERSONAJES = P;
@@ -20,23 +20,26 @@ const toma = (id: string, a: number, b: number, lugar: Toma['lugar'], variante: 
 const act = (personaje: string, x: number, z: number, accion: ActorToma['accion'], expr: ActorToma['expr'], mira: -1 | 0 | 1 = 0, o: Partial<ActorToma> = {}): ActorToma => ({ personaje, x, z, accion, expr, mira, ...o });
 const ad = (pinzon: AdornosPinzon): Partial<ActorToma> => ({ ropa: { pinzon } });
 const SENTADO = { asiento: 0.54 } as const;
-/** sentado, el cuerpo baja: piernas de 0.634 m menos la altura del asiento */
-const BAJA = 0.634 - 0.54;
+/** sentado, el cuerpo baja: piernas de 0.634 m menos la altura del asiento, y 2,4 cm más que se hunde al doblarse (toon.ts, `torsoBot`) */
+const BAJA = 0.634 - 0.54 + 0.024;
 /** en mangas de camisa y tirantes: sin el traje, o con la chaqueta abierta */
 const CAMISA: Partial<ActorToma> = { ropa: { pajarera: { traje: TRAJE21, abierto: true } } };
 
 /** el jefe, de presidiario y sin gafas de sol */
 const PRESO: NonNullable<ActorToma['ropa']> = { jacket: '#f2f0fa', pants: '#4a4a6a', sunglasses: false, pajarera: { preso: ['#f2f0fa', '#4a4a6a'] } };
 
-/** los bolsillos y rendijas del traje por donde asoman los picos: [quién, dx, dy, tamaño, lado, plumaje] en metros desde los pies */
+/** por dónde asoman los picos: [dx, dy, tamaño, lado, cuánto por delante del traje] en metros desde los pies; los de abajo, delante.
+ *  Los tres bolsillos los dibuja el traje (dy = el borde de
+ *  la tapeta); en la solapa, el cierre y la barriga sale por una ranura cosida (`ojal`) */
 const BOLSILLOS = {
-  izq: [-0.140, 0.725, 0.86, -1], der: [0.142, 0.725, 0.86, 1], pecho: [-0.138, 0.985, 0.72, -1], solapa: [0.075, 1.005, 0.70, 1], cuello: [0.150, 1.135, 0.66, 1], manga: [-0.235, 0.86, 0.66, -1], boton: [0.0, 0.845, 0.70, 1],
+  pecho: [-0.120, 1.018, 0.62, -1, 0.040], solapa: [0.120, 1.022, 0.60, 1, 0.040], boton: [0.0, 0.915, 0.60, 1, 0.055], izq: [-0.123, 0.880, 0.74, -1, 0.070], der: [0.123, 0.880, 0.74, 1, 0.070], barriga: [0.0, 0.775, 0.60, -1, 0.085],
 } as const;
+const RANURAS = ['solapa', 'boton', 'barriga'];
 type Hueco = keyof typeof BOLSILLOS;
 /** un pinzón que asoma del traje de quien lo lleva; `baja` = cuánto se hunde el traje al ir sentado */
 const pica = (id: string, h: Hueco, pluma: number, expr: ActorToma['expr'], desde: number | undefined, hasta: number | undefined, o: Partial<ActorToma> = {}, adorno: AdornosPinzon = {}, quien = 'viajero', baja = 0): ActorToma => {
-  const [dx, dy, k, lado] = BOLSILLOS[h];
-  return { ...act(id, 0, 0, 'quieto', expr, lado as -1 | 1, { escala: k, pegado: { a: quien, dx, dy: dy - baja }, ...ad({ en: 'asoma', pluma, ...adorno }) }), ...(desde === undefined ? {} : { desde: Math.round(desde) }), ...(hasta === undefined ? {} : { hasta: Math.round(hasta) }), ...o };
+  const [dx, dy, k, lado, d] = BOLSILLOS[h];
+  return { ...act(id, 0, 0, 'quieto', expr, lado as -1 | 1, { escala: k, pegado: { a: quien, dx, dy: dy - baja, d }, ...ad({ en: 'asoma', pluma, ...(RANURAS.includes(h) ? { ojal: TELA21 } : {}), ...adorno }) }), ...(desde === undefined ? {} : { desde: Math.round(desde) }), ...(hasta === undefined ? {} : { hasta: Math.round(hasta) }), ...o };
 };
 /** los cinco pilotos: dorsal, casco y plumaje */
 const PILOTOS = ['a1', 'a2', 'a3', 'a4', 'a5'] as const;
@@ -49,24 +52,24 @@ export const TOMAS: Toma[] = [
     act('viajero', PLAZA21[0], PLAZA21[2], 'sentado', 'nervous', 0, { ...SENTADO, cambios: [{ f: G.asoma[1], expr: 'scared', mira: -1 }, { f: G.asoma[3], expr: 'shock', mira: 1 }, { f: G.asoma[5] + 4, expr: 'nervous', mira: 0 }] }),
     act('vecino', 0.38, PLAZA21[2], 'sentado', 'bored', -1, { ...SENTADO, lleva: 'cafe', cambios: [{ f: G.asoma[2] + 6, expr: 'confused' }, { f: G.asoma[5] + 2, expr: 'wow' }] }),
     pica('a1', 'izq', 0, 'smile', G.asoma[0], G.esconde + 5, {}, {}, 'viajero', BAJA), pica('a2', 'pecho', 1, 'grin', G.asoma[1], G.esconde + 5, {}, {}, 'viajero', BAJA), pica('a3', 'der', 2, 'sing', G.asoma[2], G.esconde + 5, {}, {}, 'viajero', BAJA),
-    pica('a4', 'solapa', 3, 'wow', G.asoma[3], G.esconde + 5, {}, {}, 'viajero', BAJA), pica('a5', 'cuello', 4, 'sing', G.asoma[4], G.esconde + 5, {}, {}, 'viajero', BAJA), pica('a6', 'manga', 1, 'smile', G.asoma[5], G.esconde + 5, {}, {}, 'viajero', BAJA), pica('a7', 'boton', 3, 'laugh', G.asoma[6], G.esconde + 5, {}, {}, 'viajero', BAJA),
+    pica('a4', 'solapa', 3, 'wow', G.asoma[3], G.esconde + 5, {}, {}, 'viajero', BAJA), pica('a5', 'boton', 4, 'sing', G.asoma[4], G.esconde + 5, {}, {}, 'viajero', BAJA), pica('a6', 'barriga', 1, 'smile', G.asoma[5], G.esconde + 5, {}, {}, 'viajero', BAJA),
   ], [
     // empieza pegada al bolsillo que se mueve, desde abajo, y se abre a la vez que van saliendo
-    c(E.s01, [-0.62, 0.98, 1.02], [-0.44, 1.03, -0.62], 36),
-    c(di('birds') - 2, [-0.50, 1.10, 1.62], [-0.36, 1.13, -0.62], 41, L),
-    c(E.s02 - 1, [-0.03, 1.18, 2.30], [0.0, 1.13, -0.62], 46),
+    c(E.s01, [-0.62, 0.84, 1.02], [-0.46, 0.90, -0.62], 36),
+    c(di('birds') - 2, [-0.50, 1.00, 1.62], [-0.36, 0.98, -0.62], 41, L),
+    c(E.s02 - 1, [-0.03, 1.06, 2.30], [0.0, 0.98, -0.62], 46), // la gente, alta en el cuadro: los picos quedan por encima del subtítulo
   ], { beat: 'gancho' }),
   toma('S02', E.s02, E.s03, 'avion21', 0, "And no… it's not a magic trick!", [
     act('viajero', PLAZA21[0], PLAZA21[2], 'sentado', 'nervous', 0, { ...SENTADO, cambios: [{ f: E.s02 + 13, expr: 'smile' }, { f: di('magic') + 2, expr: 'nervous', mira: -1 }, { f: fin('trick') + 2, expr: 'smile_closed', mira: 0 }] }),
     act('vecino', 0.38, PLAZA21[2], 'sentado', 'wow', -1, { ...SENTADO, lleva: 'cafe', cambios: [{ f: E.s02 + 15, expr: 'think' }, { f: di('magic') + 4, expr: 'grin' }] }),
     pica('a1', 'izq', 0, 'smile', undefined, G.esconde + 5, {}, {}, 'viajero', BAJA), pica('a2', 'pecho', 1, 'grin', undefined, G.esconde + 5, {}, {}, 'viajero', BAJA), pica('a3', 'der', 2, 'sing', undefined, G.esconde + 5, {}, {}, 'viajero', BAJA),
-    pica('a4', 'solapa', 3, 'wow', undefined, G.esconde + 5, {}, {}, 'viajero', BAJA), pica('a5', 'cuello', 4, 'sing', undefined, G.esconde + 5, {}, {}, 'viajero', BAJA), pica('a6', 'manga', 1, 'smile', undefined, G.esconde + 5, {}, {}, 'viajero', BAJA), pica('a7', 'boton', 3, 'laugh', undefined, G.esconde + 5, {}, {}, 'viajero', BAJA),
+    pica('a4', 'solapa', 3, 'wow', undefined, G.esconde + 5, {}, {}, 'viajero', BAJA), pica('a5', 'boton', 4, 'sing', undefined, G.esconde + 5, {}, {}, 'viajero', BAJA), pica('a6', 'barriga', 1, 'smile', undefined, G.esconde + 5, {}, {}, 'viajero', BAJA),
     // el mago sale con su chistera… y se queda con las ganas
     pica('a2', 'pecho', 1, 'proud', G.mago, undefined, { cambios: [{ f: fin('trick') - 3, expr: 'sad' }] }, { gorro: 'chistera' }, 'viajero', BAJA),
   ], [
-    c(E.s02, [-0.03, 1.18, 2.30], [0.0, 1.13, -0.62], 46),
-    c(G.mago, [-0.42, 1.18, 1.42], [-0.38, 1.17, -0.62], 38, L),
-    c(E.s03 - 1, [-0.44, 1.20, 1.28], [-0.39, 1.18, -0.62], 36.5),
+    c(E.s02, [-0.03, 1.06, 2.30], [0.0, 0.98, -0.62], 46),
+    c(G.mago, [-0.42, 1.06, 1.42], [-0.38, 1.08, -0.62], 38, L),
+    c(E.s03 - 1, [-0.44, 1.08, 1.28], [-0.39, 1.09, -0.62], 36.5),
   ], { entrada: 'continua', beat: 'gancho' }),
   // ------------------------------------------------------------------ S03 · el trato
   toma('S03', E.s03, E.s03b, 'callejon21', 0, 'Say a stranger offers you three thousand dollars', [
@@ -192,7 +195,7 @@ export const TOMAS: Toma[] = [
   toma('S11c', E.s11c, E.s12, 'terminal21', 1, 'And please… nobody sing!', [
     act('viajero', 0.0, 0.30, 'dedo', 'nervous', 0, { cambios: [{ f: di('sing', 1) + 6, expr: 'shock', mira: 1 }] }),
     pica('a1', 'izq', 0, 'nervous', E.s11c + 3, undefined, { accion: 'dedo' }), pica('a2', 'pecho', 1, 'nervous', E.s11c + 6, undefined, { accion: 'dedo' }),
-    pica('a5', 'cuello', 4, 'nervous', E.s11c + 12, undefined, { accion: 'dedo' }),
+    pica('a5', 'solapa', 4, 'nervous', E.s11c + 12, undefined, { accion: 'dedo' }),
     pica('a3', 'der', 2, 'nervous', E.s11c + 9, undefined, { accion: 'dedo', cambios: [{ f: di('sing', 1) + 3, accion: 'opera', expr: 'sing' }] }),
   ], [
     c(E.s11c, [0.0, 1.02, 2.95], [0.0, 1.10, 0.3], 42),
@@ -258,10 +261,11 @@ export const TOMAS: Toma[] = [
   toma('S16', E.s16, T, 'avion21', 1, 'So next time you want music on a plane… just bring headphones!', [
     act('viajero', PLAZA21[0], PLAZA21[2], 'sentado', 'smile_closed', 0, { ...SENTADO, ropa: { feria: { cascos: '#ff4a4a' } }, cambios: [{ f: di('headphones') - 2, expr: 'grin' }, { f: G.pia + 3, expr: 'shock', mira: 1 }, { f: G.pia + 20, expr: 'nervous', mira: 0 }] }),
     act('vecino', 0.38, PLAZA21[2], 'sentado', 'relief', -1, { ...SENTADO, cambios: [{ f: G.pia + 5, expr: 'wow' }, { f: G.pia + 22, expr: 'laugh' }] }),
-    act('a1', 0, 0, 'opera', 'sing', 1, { escala: 0.95, pegado: { a: 'viajero', dx: 0.30, dy: 1.60 - BAJA }, desde: G.pia, ...ad({ pluma: 0, auriculares: '#ff4a4a' }) }),
+    // llega volando por el pasillo, se le posa en la coronilla y se pone a cantar a pleno pulmón
+    act('a1', 1.40, -0.36, 'correr', 'smile', -1, { escala: 0.95, desde: G.pia - 11, ruta: [{ f: G.pia - 11, x: 1.40, z: -0.36, alzado: 2.05 }, { f: G.pia, x: PLAZA21[0], z: PLAZA21[2] + 0.03, alzado: 1.745 - BAJA }], cambios: [{ f: G.pia, accion: 'opera', expr: 'sing', mira: 1 }], ...ad({ pluma: 0, auriculares: '#ff4a4a' }) }),
   ], [
-    c(E.s16, [0.30, 1.50, 3.05], [0.04, 1.20, -0.62], 47),
-    c(di('headphones') - 6, [0.06, 1.36, 2.62], [0.0, 1.22, -0.62], 46),
-    c(T - 1, [0.0, 1.30, 2.40], [0.0, 1.25, -0.62], 45),
+    c(E.s16, [0.30, 1.40, 3.05], [0.04, 1.08, -0.62], 47),
+    c(di('headphones') - 6, [0.06, 1.26, 2.62], [0.0, 1.10, -0.62], 46),
+    c(T - 1, [0.0, 1.20, 2.40], [0.0, 1.13, -0.62], 45),
   ], { golpes: [G.pia], beat: 'remate' }),
 ];

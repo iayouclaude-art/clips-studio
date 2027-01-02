@@ -25,6 +25,8 @@ const vuelo = (...K: [number, number, number, number][]): NonNullable<ActorToma[
 const llaves = <K,>(a: number, b: number, f: (f: number) => K, d = 1): K[] => Array.from({ length: Math.ceil((b - a) / d) + 1 }, (_, i) => f(Math.min(b, a + i * d)));
 const OCHO = ['p1', 'p2', 'p3', 'p4'] as const;
 /** las cuatro tramposas en el cielo: dónde se paran delante del cartel [quién, x, z, altura, cara] */
+/** la pluma que suelta cada una: gris, blanca, arena y azul */
+const PLUMAJE = [105, 107, 102, 106];
 const TRAMPOSAS = [['p1', 0.18, 1.0, 0.02, 'determined'], ['p2', 1.18, 0.8, 0.22, 'grin'], ['p3', 0.34, 1.15, -0.78, 'smile'], ['p4', 1.26, 1.05, -0.62, 'determined']] as const;
 const PILOTO: AdornosPaloma = { gafas: 'vuelo', bufanda: '#ff3d3d', viento: 1 };
 
@@ -85,12 +87,12 @@ export const TOMAS: Toma[] = [
   toma('S05b', E.s05b, E.s06, 'campo20', 0, 'they let the birds go over four hundred miles away…', [
     act('arbitro', 1.75, 0.55, 'senalar', 'stern', 1, { accionDesde: E.s05, cambios: [{ f: E.s05b + 8, expr: 'shout' }, { f: di('go') + 4, expr: 'stern' }] }),
     // subida en el cartel de la distancia: se asoma a leerlo y se le cae el alma a los pies
-    act('p1', -4.60, -0.86, 'quieto', 'smile', 1, { alzado: 2.19, escala: 1.45, cambios: [{ f: di('miles', 1) - 3, accion: 'asustarse', expr: 'shock' }, { f: di('away') + 3, accion: 'quieto', expr: 'nervous' }] }),
+    act('p1', -5.00, -0.86, 'quieto', 'smile', 1, { alzado: 2.19, escala: 1.45, cambios: [{ f: di('miles', 1) - 3, accion: 'asustarse', expr: 'shock' }, { f: di('away') + 3, accion: 'quieto', expr: 'nervous' }] }),
   ], [
     c(E.s05b, [2.27, 1.52, 4.05], [2.20, 1.68, -0.6], 50),
     c(di('go') - 5, [-0.10, 1.85, 6.1], [-0.40, 1.78, -2.6], 54, L),
-    c(di('miles', 1) - 1, [-4.18, 1.82, 4.45], [-4.56, 1.94, -0.84], 50, L),
-    c(E.s06 - 1, [-4.30, 1.87, 4.10], [-4.60, 1.99, -0.84], 50),
+    c(di('miles', 1) - 1, [-4.58, 1.82, 4.45], [-4.96, 1.94, -0.84], 50, L), // el camión ya queda fuera por la derecha
+    c(E.s06 - 1, [-4.70, 1.87, 4.10], [-5.00, 1.99, -0.84], 50),
   ], { entrada: 'continua', beat: 'escalada' }),
   toma('S06', E.s06, E.s07, 'azotea20', 0, 'and the fastest one home wins.', [
     act('p2', 0.6, -0.55, 'correr', 'determined', -1, { ruta: vuelo([E.s06, 1.9, -0.45, 2.7], [G.campana - 6, -0.95, -0.62, 1.42], [G.campana, -1.47, -0.70, 0.93], [E.s07, -1.47, -0.70, 0.93]), cambios: [{ f: G.campana, accion: 'celebrar', expr: 'laugh' }] }),
@@ -146,7 +148,7 @@ export const TOMAS: Toma[] = [
   ], [
     c(E.s09c, [0.62, 0.02, 5.1], [0.74, 0.86, -1.9], 52),
     c(E.s09d - 1, [0.36, -0.02, 4.7], [0.46, 0.78, -1.9], 52),
-  ], { dof: { cInf: 4 }, golpes: [G.vuelta + 1], efectos: TRAMPOSAS.map(([, x, z, y], i) => ({ tipo: 'pluma' as const, f: G.vuelta + i, pos: [x - 0.25, y + 0.15, z + 0.05] as V3, vel: [0.7, 0.35, 0.2] as V3, tam: 0.16, sem: 11 + i })), beat: 'climax' }),
+  ], { dof: { cInf: 4 }, golpes: [G.vuelta + 1], efectos: TRAMPOSAS.map(([, x, z, y], i) => ({ tipo: 'pluma' as const, f: G.vuelta + i, pos: [x - 0.25, y + 0.15, z + 0.05] as V3, vel: [0.7, 0.35, 0.2] as V3, tam: 0.16, sem: PLUMAJE[i] })), beat: 'climax' }),
   toma('S09d', E.s09d, E.s10, 'campo20', 1, 'They pop next door for dinner!', [
     ...OCHO.map((p, i) => act(p, PLATOS20[i], 0.34, 'comer', (['laugh', 'smile_closed', 'lick', 'grin'] as const)[i], 1, { alzado: 0.46, ...ad({ servilleta: true }), cambios: [{ f: G.cena + 2 + 2 * i, accion: 'celebrar', expr: 'laugh' }] })),
     act('dueno', 6.95, -0.50, 'presentar', 'grin', -1, { hastaX: 6.25, lleva: 'bandejab', cambios: [{ f: G.cena, expr: 'smile_closed' }] }), // sin cambiar de gesto: al empezar otro, la bandeja bajaba de golpe en un cuadro
@@ -184,7 +186,7 @@ export const TOMAS: Toma[] = [
   ], [
     c(E.s11, [-0.35, -0.35, 5.4], [0.15, 0.35, 0], 54),
     c(E.s11b - 1, [0.10, -0.25, 4.7], [0.0, 0.30, 0], 53),
-  ], { golpes: [G.rayo + 1], lineas: [{ f: E.s11, d: 50 }], efectos: [0, 1, 2, 3].map((i) => ({ tipo: 'pluma' as const, f: G.rayo + 1 + i, pos: [-0.2, 0.05 + 0.08 * i, 1.55] as V3, vel: [-1.6 + 0.3 * i, 0.7 - 0.2 * i, 0.3] as V3, tam: 0.18, sem: 21 + i })), beat: 'climax' }),
+  ], { golpes: [G.rayo + 1], lineas: [{ f: E.s11, d: 50 }], efectos: [0, 1, 2, 3].map((i) => ({ tipo: 'pluma' as const, f: G.rayo + 1 + i, pos: [-0.16 - 0.09 * i, 0.58 - 0.05 * i, 1.74] as V3, vel: [-6.6 + 0.9 * i, 2.0 - 1.3 * i, 0.2] as V3, tam: 0.17, sem: 102 + i + (i === 3 ? 3 : 0) })), beat: 'climax' }),
   toma('S11b', E.s11b, E.s12, 'tren20', 1, 'Yours? Window seat.', [
     ...OCHO.map((p, i) => act(p, 0.60 + 0.235 * i, -0.60 + 0.02 * (i % 2), 'sentado', (['smile_closed', 'grin', 'smile', 'relief'] as const)[i], i < 2 ? 1 : -1, { alzado: 0.74, escala: 0.80, ropa: { paloma: { gafas: 'sol' } }, desde: E.s11b })),
     act('dueno', 1.98, -0.50, 'sentado_cruzar', 'smile_closed', -1, { asiento: 0.47, lleva: 'cafe', cambios: [{ f: di('seat') - 1, expr: 'grin' }] }),
@@ -211,7 +213,7 @@ export const TOMAS: Toma[] = [
   ], [
     c(E.s12b, [0.52, 1.34, 3.35], [0.55, 1.45, -0.2], 55),
     c(E.s13 - 1, [0.58, 1.18, 3.95], [0.56, 1.56, -0.2], 55),
-  ], { golpes: G.corcho.map((f) => f + 1), efectos: G.corcho.flatMap((f, i) => [nube(f, [CARTONES20[i] - 0.05, 1.10, 0.25], [-0.75, 0.25, 0.3], 0.12, i * 3), nube(f, [CARTONES20[i] + 0.05, 1.10, 0.25], [0.75, 0.25, 0.3], 0.12, i * 3 + 1), { tipo: 'pluma' as const, f: f + 1, pos: [CARTONES20[i], 1.25, 0.3] as V3, vel: [i % 2 ? 0.7 : -0.7, 1.3, 0.2] as V3, tam: 0.14, sem: 31 + i }]), beat: 'climax' }),
+  ], { golpes: G.corcho.map((f) => f + 1), efectos: G.corcho.flatMap((f, i) => [nube(f, [CARTONES20[i] - 0.05, 1.10, 0.25], [-0.75, 0.25, 0.3], 0.12, i * 3), nube(f, [CARTONES20[i] + 0.05, 1.10, 0.25], [0.75, 0.25, 0.3], 0.12, i * 3 + 1), { tipo: 'pluma' as const, f: f + 1, pos: [CARTONES20[i], 1.25, 0.3] as V3, vel: [i % 2 ? 0.7 : -0.7, 1.3, 0.2] as V3, tam: 0.14, sem: PLUMAJE[i] }]), beat: 'climax' }),
   // ------------------------------------------------------------------ S13, S14 · las cuentas
   toma('S13', E.s13, E.s13b, 'azotea20', 3, 'There was just one problem:', [
     act('arbitro', 0.55, 0.75, 'pensar', 'confused', -1, { cambios: [{ f: di('problem') - 2, accion: 'cruzar', expr: 'stern', mira: 0 }] }),

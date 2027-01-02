@@ -64,6 +64,32 @@ const MOQUETA21 = () => ctex('moqueta21', 512, 512, (g) => {
   for (const [x, y, a] of [[128, 128, 0.5], [384, 384, 0.5], [384, 128, 3.64], [128, 384, 3.64]] as const) { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = '#ffb347'; g.beginPath(); g.moveTo(46, 0); g.lineTo(-36, -30); g.lineTo(-20, 0); g.lineTo(-36, 30); g.closePath(); g.fill(); g.fillStyle = '#ffe2a0'; g.beginPath(); g.moveTo(46, 0); g.lineTo(-20, 0); g.lineTo(-36, 30); g.closePath(); g.fill(); g.restore(); }
   for (const [x, y] of [[0, 0], [512, 0], [0, 512], [512, 512], [256, 256], [256, 0], [0, 256], [512, 256], [256, 512]]) { g.fillStyle = '#7fd8e8'; g.beginPath(); g.arc(x, y, 10, 0, 7); g.fill(); }
 });
+/** el letrerito encendido de encima de cada fila: cinturón abrochado y prohibido cantar */
+const AVISO21 = () => ctex('aviso21', 512, 128, (g) => {
+  g.fillStyle = '#151c3a'; g.fillRect(0, 0, 512, 128); g.lineWidth = 8; g.strokeStyle = '#8fa2cc'; g.strokeRect(4, 4, 504, 120);
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  // el cinturón: dos cintas y la hebilla
+  g.strokeStyle = '#ffd25a'; g.lineWidth = 15; g.beginPath(); g.moveTo(58, 88); g.lineTo(112, 62); g.moveTo(206, 88); g.lineTo(152, 62); g.stroke();
+  g.fillStyle = '#ffd25a'; g.fillRect(106, 42, 52, 42); g.fillStyle = '#151c3a'; g.fillRect(119, 54, 26, 18);
+  // la nota musical, tachada
+  g.fillStyle = g.strokeStyle = '#ffffff'; g.beginPath(); g.ellipse(352, 86, 15, 11, -0.3, 0, 7); g.ellipse(402, 78, 15, 11, -0.3, 0, 7); g.fill();
+  g.lineWidth = 8; g.beginPath(); g.moveTo(364, 84); g.lineTo(364, 38); g.lineTo(414, 30); g.lineTo(414, 76); g.stroke(); g.lineWidth = 13; g.beginPath(); g.moveTo(364, 42); g.lineTo(414, 34); g.stroke();
+  g.strokeStyle = '#ff4a4a'; g.lineWidth = 11; g.beginPath(); g.arc(384, 64, 50, 0, 7); g.moveTo(349, 29); g.lineTo(419, 99); g.stroke();
+});
+/** el techo de la cabina: cuadernas, rejillas del aire, luces de lectura y el letrerito, fila a fila */
+function techoCabina(R: THREE.Object3D, XI: number, XD: number, tarde: boolean) {
+  const PL = lam('psu21', () => ({ color: tarde ? '#e8cfd6' : '#d5deef' })), RJ = lam('rejilla21', () => ({ color: '#7f8cb0' })), CU = lam('cuaderna21', () => ({ color: tarde ? '#d9b9c6' : '#c2cee4' })), LZ = glow(tarde ? '#ffd9a0' : '#fff4d0');
+  for (let i = 0; i < 9; i++) { const c = caja(R, XD - XI - 0.5, 0.045, 0.11, CU, (XI + XD) / 2, 2.335, 0.30 - 1.04 * i); c.layers.set(NOINK); }
+  for (let i = 0; i < 8; i++) for (const x of [0, 2.24]) {
+    const z = PLAZA21[2] - 0.42 - 1.04 * i;
+    caja(R, 1.34, 0.085, 0.40, PL, x, 2.215, z);
+    for (const k of [-1, 1]) {
+      cil(R, 0.050, 0.060, 0.030, RJ, x + k * 0.52, 2.200, z + 0.02, 20); cil(R, 0.022, 0.022, 0.034, PL, x + k * 0.52, 2.196, z + 0.02, 14); // la rejilla del aire, redonda
+      const l = mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.014, 22), LZ, false); l.position.set(x + k * 0.36, 2.207, z + 0.02); l.layers.set(NOINK); R.add(l); // la luz de lectura
+    }
+    lienzo(R, AVISO21(), 0.56, 0.14, x, 2.205, z + 0.215);
+  }
+}
 /** v = 0 el gancho, de día; 1 el final, al atardecer */
 export function avion21(M: Mundo, v: number) {
   const R = M.root, XI = -1.34, XD = 3.55, Z0 = 3.6, tarde = v === 1;
@@ -88,8 +114,9 @@ export function avion21(M: Mundo, v: number) {
   caja(R, XD - XI, 2.5, 0.12, lam('fondo21', () => ({ color: tarde ? '#d8a8b8' : '#c4d2ea' })), (XI + XD) / 2, 0, -9.7);
   ponerEscultura(R, 'cortinav', 1.13, 0, -9.5, 0.72, 0, { ...RICO, tinte: '#8aa8ff' });
   letrero(R, 'EXIT', 1.13, 2.12, -9.42, 0.62, 0.22, { fondo: '#c81e2e', tinta: '#ffffff', borde: '#ffe0d0', luz: true });
+  techoCabina(R, XI, XD, tarde);
   // las filas: un bloque a cada lado del pasillo
-  for (let i = 0; i < 8; i++) for (const x of [0, 2.24]) { const a = ponerEscultura(R, 'asientov', x, 0, PLAZA21[2] - 0.33 - 1.04 * i, 1, 0, { luz: 0.58, propia: 0.03, brillo: '#d8e4ff', pulido: 20, tinte: tarde ? '#ffd8d0' : '#ffffff' }); a.scale.set(1.3, 1.08, 1.05); }
+  for (let i = 0; i < 8; i++) for (const x of [0, 2.24]) { const a = ponerEscultura(R, 'asientov', x, 0, PLAZA21[2] - 0.60 - 1.04 * i, 1, 0, { luz: 0.58, propia: 0.03, brillo: '#d8e4ff', pulido: 20, tinte: tarde ? '#ffd8d0' : '#ffffff' }); a.scale.set(1.3, 1.08, 1.05); }
   // balizas del pasillo
   for (const x of [0.86, 1.38]) for (let i = 0; i < 26; i++) { const b = mesh(new THREE.BoxGeometry(0.030, 0.012, 0.16), glow('#ffd27a'), false); b.position.set(x, 0.008, 2.6 - 0.46 * i); R.add(b); }
   polvillo(M, 24, [0.2, 1.4, 0.2], [2.4, 1.2, 1.6], tarde ? '#ffd0a0' : '#ffffff', 0.22);

@@ -2732,9 +2732,9 @@ export const fxPedo = (p: Pen, t: number, s = 0) => {
     p.stroke(q, 6.4, "#6f8a28");
   });
 };
-/** [generador] plumita suelta que cae dando vueltas (160 x 160) */
+/** [generador] plumita suelta que cae dando vueltas (160 x 160); con la semilla de 100 en adelante, del color de las palomas: arena, parda, crema, gris, azul, blanca */
 export const fxPluma = (p: Pen, t: number, s = 0) => {
-  const c = ["#ffffff", "#ffd23c", "#f2496a", "#4fc0ea"][Math.floor(s) % 4], a = rad(-40 + 70 * Math.sin(t * 11 + s * 2.1)), k = 1 - Math.max(0, (t - 0.86) / 0.14);
+  const P = s >= 100 ? ["#e2b777", "#9a7448", "#f6ebd0", "#9fb0dc", "#5f70b4", "#ffffff"] : ["#ffffff", "#ffd23c", "#f2496a", "#4fc0ea"], c = P[Math.floor(s) % P.length], a = rad(-40 + 70 * Math.sin(t * 11 + s * 2.1)), k = 1 - Math.max(0, (t - 0.86) / 0.14);
   const T = (x: number, y: number): P2 => [80 + k * (x * Math.cos(a) - y * Math.sin(a)), 80 + k * (x * Math.sin(a) + y * Math.cos(a))];
   p.poly(suave([T(-52, 6), T(-30, -16), T(8, -22), T(46, -6), T(56, 8), T(20, 18), T(-24, 16)], true, 5), c, 6);
   p.stroke([T(-64, 10), T(-20, 3), T(40, 2)], 4, mix(c, INK, 0.45));

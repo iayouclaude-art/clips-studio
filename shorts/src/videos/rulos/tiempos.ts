@@ -48,7 +48,7 @@ export const TOTAL = fin('headphones') + 48;
 /** los golpes */
 export const G = {
   /** asoman los pájaros, de uno en uno, y se esconden todos de golpe */
-  asoma: [2, di('thirtyfive') - 2, di('thirtyfive') + 5, di('birds') - 3, di('birds') + 1, di('inside') - 1, di('inside') + 4],
+  asoma: [2, di('thirtyfive') - 2, di('thirtyfive') + 5, di('birds') - 3, di('birds') + 2, di('inside') + 2],
   esconde: di('and') + 1,
   /** el mago de la chistera sale… y se decepciona */
   mago: di('its') - 2,

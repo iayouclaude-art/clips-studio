@@ -46,7 +46,7 @@ export { ESTATURA } from './reparto';
 import { ESTATURA } from './reparto';
 import { cerdoLado, perroLado, poseCerdo, posePerro, poseToro, toroLado } from './animales';
 import { palomaLado, posePaloma } from './paloma';
-import { PLUMAS_PINZON, pinzonLado, posePinzon } from './pinzon';
+import { OJAL, PLUMAS_PINZON, pinzonLado, posePinzon } from './pinzon';
 import { caraEn, dibujarSumo } from './sumo';
 import { OBJETOS_SELVA, SEPARA, dibujaPareja } from './skill/selva';
 import { OBJETOS_CORTE, pelucaVolando } from './skill/corte';
@@ -698,7 +698,7 @@ export class Motor {
         const su = sale >= 1 ? 1 : 1 + 2.6 * (sale - 1) ** 3 + 1.6 * (sale - 1) ** 2;
         pp.sube = Math.round(Math.max(0, Math.min(su, entra < 1 ? entra * entra * (3 - 2 * entra) : 9)) * 24) / 24;
         const colores = PLUMAS_PINZON[ficha.p.rasgos?.edad === 'nino' ? 0 : (ad.pluma as number | undefined) ?? 0];
-        const yp = pp.lift * kp + Y;
+        const yp = (pp.lift - (ad.ojal && pp.modo === 'asoma' ? OJAL * 0.00216 : 0)) * kp + Y;
         puestos.push({ key: `PZ|${sig}|${JSON.stringify(pp)}|${light}`, draw: (pen) => pinzonLado(pen, colores, pp, ad, light), x: X, y: yp, z: Z, mirror: dirP < 0, roll: a.pegado ? quien?.roll ?? 0 : 0, size: tier(dc / kp), escala: kp });
         donde.set(a.personaje, { x: X, z: Z, y: yp, alto: 1.3 * kp, escala: kp });
         if (!a.pegado && pp.modo !== 'vuela' && dc < 60) blob(st, sun, X, Y, Z, 0.55 * kp, 1);

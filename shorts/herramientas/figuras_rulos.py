@@ -287,10 +287,10 @@ def callejr(p):
     # ventana encendida con visillo, persiana torcida y jardinera
     v = rect(u, y, 0.78, 2.52, 0.92, 1.08, 0.03)
     P.mas(np.maximum(np.abs(v - 0.045) - 0.050, np.abs(z - 0.02) - 0.055), PIEDC, 0.012)
-    P.mas(np.maximum(v, np.abs(z + 0.010) - 0.020), LUZC, 0.003)
-    P.mas(np.maximum(np.maximum(v, np.minimum(np.abs(u - 0.78) - 0.020, np.abs(y - 2.52) - 0.020)), np.abs(z - 0.020) - 0.020), AVB, 0.004)
+    P.mas(np.maximum(v, np.abs(z - 0.015) - 0.020), LUZC, 0.003)  # el cristal, por delante del ladrillo
+    P.mas(np.maximum(np.maximum(v, np.minimum(np.abs(u - 0.78) - 0.020, np.abs(y - 2.52) - 0.020)), np.abs(z - 0.030) - 0.022), AVB, 0.004)
     pl = 0.012 * np.cos(y * 110)
-    P.mas(np.maximum(np.maximum(v, 2.76 + 0.10 * (u - 0.78) - y), np.abs(z - 0.028 - pl) - 0.012) * 0.7, SECG, 0.003)
+    P.mas(np.maximum(np.maximum(v, 2.76 + 0.10 * (u - 0.78) - y), np.abs(z - 0.052 - pl) - 0.012) * 0.7, SECG, 0.003)
     P.mas(cajar(p, (2.38, 1.88, 0.13), (0.50, 0.075, 0.11), 0.02), MARR, 0.006)
     for i in range(7):
         cx = 1.96 + 0.14 * i
@@ -303,11 +303,16 @@ def callejr(p):
     P.mas(cajar(p, (2.62, 1.05, 0.06), (0.17, 0.24, 0.075), 0.02), AVG, 0.006)
     P.mas(tira(p, [(2.62, 1.28, 0.05), (2.62, 1.62, 0.03), (3.02, 1.66, 0.03), (3.02, 4.1, 0.03)], [0.018] * 4), NEGRO, 0.004)
     P.mas(_losa(x - 2.62, y - 1.09, z - 0.142, [(-0.02, 0.09), (0.05, 0.09), (0.01, 0.01), (0.06, 0.01), (-0.04, -0.12), (-0.01, -0.03), (-0.06, -0.03)], 0.008, 0.003), AMAR, 0.001)
-    P.mas(np.maximum(np.maximum(rect(x, y, 2.10, 1.05, 0.44, 0.62, 0.01), 0.80 + 0.05 * np.sin(x * 40) - y), np.abs(z - 0.022 - 0.012 * np.sin(x * 9)) - 0.008) * 0.8, CREMA, 0.002)
-    P.mas(np.maximum(texto(x, y, 'LOST', 2.10, 1.27, 0.085, BOLD), np.abs(z - 0.034) - 0.010), MARR, 0.001)
-    P.mas(np.maximum(texto(x, y, 'FINCH', 2.10, 1.155, 0.085, BOLD), np.abs(z - 0.030) - 0.010), MARR, 0.001)
-    P.mas(np.maximum(elip(p, (2.09, 0.985, 0.030), (0.085, 0.060, 0.020)), 0 * x - 1), AVIO, 0.004)
-    P.mas(esf(p, (2.17, 1.035, 0.034), 0.036), AVIO, 0.004)
+    # el cartel va por delante del ladrillo (que llega a 2,6 cm) y las letras siguen su misma onda
+    zc = z - 0.044 - 0.008 * np.sin(x * 9)
+    P.mas(np.maximum(np.maximum(rect(x, y, 2.10, 1.06, 0.48, 0.62, 0.01), 0.80 + 0.05 * np.sin(x * 40) - y), np.abs(zc) - 0.012) * 0.8, CREMA, 0.002)
+    P.mas(np.maximum(texto(x, y, 'LOST', 2.10, 1.275, 0.092, BOLD), np.abs(zc - 0.014) - 0.008), MARR, 0.001)
+    P.mas(np.maximum(texto(x, y, 'FINCH', 2.10, 1.155, 0.092, BOLD), np.abs(zc - 0.014) - 0.008), MARR, 0.001)
+    P.mas(elip(p, (2.08, 0.985, 0.052), (0.085, 0.060, 0.022)), AVIO, 0.004)
+    P.mas(esf(p, (2.16, 1.035, 0.056), 0.036), AVIO, 0.004)
+    P.mas(cap(p, (2.19, 1.035, 0.058), (2.225, 1.028, 0.058), 0.014, 0.003), AMAR, 0.002)
+    P.mas(esf(p, (2.168, 1.045, 0.090), 0.008), NEGRO, 0.001)
+    P.mas(esf(p, (2.10, 1.362, 0.060), 0.016), AMAR, 0.001)
     # cornisa intermedia de ladrillo de canto
     P.mas(np.maximum(np.maximum(np.abs(y - 3.32) - 0.055, np.abs(z - 0.025) - 0.045), L), LADR2, 0.01)
     return P

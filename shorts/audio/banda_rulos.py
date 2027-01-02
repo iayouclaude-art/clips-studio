@@ -7,7 +7,7 @@
 from banda_tema import *  # noqa: F401,F403
 
 # los mismos golpes que en tiempos.ts
-ASOMA = [2, di('thirtyfive') - 2, di('thirtyfive') + 5, di('birds') - 3, di('birds') + 1, di('inside') - 1, di('inside') + 4]
+ASOMA = [2, di('thirtyfive') - 2, di('thirtyfive') + 5, di('birds') - 3, di('birds') + 2, di('inside') + 2]
 ESCONDE, MAGO, FAJO, CASCO = di('and') + 1, di('its') - 2, di('three') - 1, di('grandmas') - 4
 LUCES = [di('because'), di('park') - 2, di('queens') - 2, di('these') + 2, di('finches')]
 SALE, CANTA, JAULAS, JUECES, GANA = di('race') - 1, di('sing') - 2, di('cages') - 2, di('judges') - 2, di('fifty') + 2
@@ -88,7 +88,7 @@ c.acorde(t, (38, 50, 57, 62, 65, 69), .18, .8, timbal=38, plato=.3)
 n, q = cuantos(t, z, .36, 6)
 suena(c, t, q, n, 0, mel=('pizz', 'clarinete', 'flauta'), f=.85, acomp=('bajo', 'acordes', 'marcha'), sw=.2, pian=False)
 c.tremolo(t + .25, z - .03, (62, 65, 69), .12, .5)
-for f, m in zip(ASOMA[1:], (74, 77, 79, 81, 84, 86)):
+for f, m in zip(ASOMA[1:], (74, 77, 79, 81, 86)):
     c.pon('xilo', F(f), m, .1, .6)
     pizz(c, F(f), m, .7)
 c.lista(1.0)

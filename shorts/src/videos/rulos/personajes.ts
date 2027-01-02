@@ -7,13 +7,15 @@ const PIEL = '#f8f3ee';
 const p = (id: string, nombre: string, r: Partial<Rasgos>): Personaje => crearPersonaje(id, nombre, 'persona', { piel: PIEL, ...r });
 /** el traje de cuadros marrones con la raya crema: el objeto protagonista */
 export const TRAJE21: [string, string] = ['#a4501c', '#fff0c8'];
+/** la tela del traje, sin los cuadros: también la del labio de las ranuras */
+export const TELA21 = '#e8a838';
 const finch = (id: string) => p(id, 'Finch', { especie: 'pinzon', piel: '#ffd23f', chaqueta: '#ff6fb2' });
 
 export const PERSONAJES: Personaje[] = [
   // quien lleva el traje: robusto, bigote, pajarita roja y chaleco amarillo
-  p('viajero', 'Traveler', { robusto: true, pelo: 'corto', colorPelo: '#3a2430', cara: 'bigote', chaqueta: '#e8a838', pajarita: '#d2242c', pantalon: '#7a4a2a', zapatos: '#2a1c24', pajarera: { traje: TRAJE21 } }),
+  p('viajero', 'Traveler', { robusto: true, pelo: 'corto', colorPelo: '#3a2430', cara: 'bigote', chaqueta: TELA21, pajarita: '#d2242c', pantalon: '#7a4a2a', zapatos: '#2a1c24', pajarera: { traje: TRAJE21 } }),
   // los pinzones con papel propio (el resto son el coro)
-  ...['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7'].map(finch),
+  ...['a1', 'a2', 'a3', 'a4', 'a5', 'a6'].map(finch),
   // quien ofrece el trato en el callejón
   p('extrano', 'Stranger', { pelo: 'corto', colorPelo: '#241a34', chaqueta: '#c8a46a', pantalon: '#2a2038', zapatos: '#1a1424', sombrero: 'fedora', colorSombrero: '#8a5a34', cara: 'gafas_sol', pajarera: { gabardina: '#dcbc84' } }),
   // la abuela, con la cabeza llena de rulos (y dos huecos)

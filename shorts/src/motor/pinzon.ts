@@ -21,6 +21,8 @@ export interface AdornosPinzon {
   /** casco de carreras de cuero, antenas de rizos… */
   casco?: string; gorro?: 'corona' | 'chistera' | 'dormir'; auriculares?: string;
   dorsal?: number;
+  /** color de la tela: sale por una ranura cosida en el traje, no de un bolsillo (los bolsillos los dibuja el propio traje) */
+  ojal?: string;
   /** plumaje (índice de PLUMAS_PINZON) */
   pluma?: number;
   [k: string]: unknown;
@@ -185,6 +187,22 @@ function manita(pen: Pen, x: number, y: number, d: 1 | -1, c: string, ow: number
   for (const k of [-10, 10]) pen.stroke([[x + k, y + 2], [x + k, y + 20]], 6, INK);
 }
 
+/** lo que sube el dibujo en la tarjeta para que quepa el labio de la ranura */
+export const OJAL = 78;
+/** ranura cosida en la tela: hueco oscuro, lo que asoma por ella (`dentro`, sin pasar del borde de abajo) y el labio de delante con sus puntadas */
+function ranura(pen: Pen, tela: string, sube: number, ow: number, dentro: () => void) {
+  const g = pen.g, k = Math.max(0.12, Math.min(1, sube * 1.5)), L = 172, A = 46 * k, B = 36 * k;
+  const arco = (r: number, a0: number, a1: number, w = L, n = 24): P2[] => Array.from({ length: n + 1 }, (_, i): P2 => { const a = rad(a0 + ((a1 - a0) * i) / n); return [w * Math.cos(a), r * Math.sin(a)]; });
+  pen.poly([...arco(A, 180, 360), ...arco(B, 0, 180)], mix(tela, INK, 0.84), ow);
+  g.save();
+  g.beginPath(); g.moveTo(-500, -900); g.lineTo(500, -900); g.lineTo(500, 0); for (const [x, y] of arco(B, 0, 180)) g.lineTo(x, y); g.lineTo(-500, 0); g.closePath(); g.clip();
+  g.translate(0, (1 - sube) * 360);
+  dentro();
+  g.restore();
+  pen.poly([...arco(B, 180, 0), ...arco(B + 34, 0, 180, L + 12)], mix(tela, '#ffffff', 0.2), ow * 0.9);
+  for (let i = -4; i <= 4; i++) { const a = rad(90 - i * 16), x = (L + 5) * Math.cos(a), y = (B + 17) * Math.sin(a), t = Math.atan2((B + 17) * Math.cos(a), -(L + 5) * Math.sin(a)); pen.stroke([[x - 10 * Math.cos(t), y - 10 * Math.sin(t)], [x + 10 * Math.cos(t), y + 10 * Math.sin(t)]], 7, mix(tela, '#ffffff', 0.78)); }
+}
+
 /** el rulo de la abuela, de pie: cilindro de rejilla con púas y dos aros. `W` medio ancho, `T` altura de la boca (negativa) */
 function ruloDelante(pen: Pen, col: string, W: number, T: number, ow: number) {
   const g = pen.g, e = 0.2, cl = mix(col, '#ffffff', 0.42), os = mix(col, INK, 0.3), hu = mix(col, INK, 0.52);
@@ -217,8 +235,8 @@ function ruloDelante(pen: Pen, col: string, W: number, T: number, ow: number) {
 export function pinzonLado(pen: Pen, c: ColoresPinzon, s: PosePinzon, ad: AdornosPinzon, light: number) {
   const g = pen.g, ow = 12, base = c.pluma, luz = mix(base, '#ffffff', 0.24), osc = mix(base, INK, 0.32), lejos = mix(base, INK, 0.2), punta = mix(base, INK, 0.55), pata = '#ff9a5a';
   g.save();
-  g.translate(300 + s.tiembla, 975);
-  if (s.modo === 'asoma' && s.sube !== undefined && s.sube !== 1) { // sale del bolsillo: solo se ve lo que ya asoma por encima de la raya
+  g.translate(300 + s.tiembla, 975 - (ad.ojal ? OJAL : 0));
+  if (s.modo === 'asoma' && !ad.ojal && s.sube !== undefined && s.sube !== 1) { // sale del bolsillo: solo se ve lo que ya asoma por encima de la raya
     g.beginPath(); g.rect(-300, -700, 600, 700 + 6); g.clip();
     g.translate(0, (1 - s.sube) * 330);
   }
@@ -243,7 +261,7 @@ export function pinzonLado(pen: Pen, c: ColoresPinzon, s: PosePinzon, ad: Adorno
     cabeza(pen, c, s, ad, [176 + s.cab[0], v - 92 - s.cab[1]], light, ow, s.cab[2] + 4);
     alaAbierta(pen, [6, v - 34], 108 + 8 * s.ala, 260, luz, base, punta, light, ow, batir(0.13 + 0.87 * s.ala));
   } else if (s.modo === 'rulo' || s.modo === 'asoma') {
-    const enRulo = s.modo === 'rulo', col = ad.rulo ?? '#ff6fb2', W = 152, T = enRulo ? -430 : 0, y0 = enRulo ? T + 70 : 0;
+    const enRulo = s.modo === 'rulo', col = ad.rulo ?? '#ff6fb2', W = 152, T = enRulo ? -430 : 0, ojal = enRulo ? undefined : ad.ojal, y0 = enRulo ? T + 70 : ojal ? 60 : 0;
     if (enRulo) { pen.poly(elipse(0, T, W + 9, W * 0.2 + 4), mix(col, INK, 0.55), ow); }
     // sale del rulo: el rulo se queda quieto y solo se ve lo que ya asoma por encima del borde
     const sb = s.sube ?? 1, dentro = enRulo && sb < 0.999;
@@ -251,9 +269,18 @@ export function pinzonLado(pen: Pen, c: ColoresPinzon, s: PosePinzon, ad: Adorno
     const p = 1 + 0.10 * s.pecho, H: P2 = [2 + s.cab[0], (enRulo ? T - 128 : -178) - s.cab[1] - 10 * s.pecho];
     const Y = enRulo ? T : -46;
     const B = curva([[-104 * p, y0], [-120 * p, Y - 6], [-84 * p, Y - 82], [0, Y - 112], [90 * p, Y - 82], [124 * p, Y - 6], [106 * p, y0]], 8, false);
-    pen.shadedFill(B, luz, osc, light, 150, 0.45, 0.95, 1.3);
-    pen.clip(B, () => pen.poly(elipse(48, Y + 10, 92 * p, 96), c.tripa, 0));
-    pen.poly(B, null, ow);
+    const cuerpo = () => {
+      pen.shadedFill(B, luz, osc, light, 150, 0.45, 0.95, 1.3);
+      pen.clip(B, () => pen.poly(elipse(48, Y + 10, 92 * p, 96), c.tripa, 0));
+      pen.poly(B, null, ow);
+    };
+    if (ojal) { // por la ranura: el hueco detrás, el labio de tela delante y las alas agarradas a él
+      ranura(pen, ojal, sb, ow, () => { cuerpo(); cabeza(pen, c, s, ad, H, light, ow, s.cab[2]); });
+      if (sb > 0.7) { manita(pen, -96, 20, -1, base, ow); if (s.chis > 0.02) chiss(H, [70, 20]); else manita(pen, 104, 20, 1, base, ow); }
+      g.restore();
+      return;
+    }
+    cuerpo();
     if (ad.cinturon) { pen.clip(B, () => { pen.stroke([[-110, Y - 74], [96, Y + 42]], 46, INK); pen.stroke([[-110, Y - 74], [96, Y + 42]], 30, '#8b93b8'); }); }
     if (dentro) { cabeza(pen, c, s, ad, H, light, ow, s.cab[2]); g.restore(); }
     if (enRulo) ruloDelante(pen, col, W, T, ow);

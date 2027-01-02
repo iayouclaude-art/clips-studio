@@ -409,9 +409,9 @@ export function campo20(M: Mundo, v: number) {
     ponerEscultura(G, 'rejaz', 0, 0, 0, 1, 0, ACE);
     M.anim.push((t) => { const f = t * 30 - GOLPE.abre, q = f < 0 ? 0 : Math.min(1, f / 5); G.rotation.x = -1.95 * suave(q) * (1 + (f > 5 ? 0.06 * Math.exp(-(f - 5) * 0.2) * Math.sin((f - 5) * 0.9) : 0)); });
     // el cartel de la distancia
-    for (const s of [-1, 1]) cil(R, 0.05, 0.05, 2.3, lam('posteC20', () => ({ color: '#e8e0d0' })), -4.6 + s * 0.8, 1.15, -0.9, 14);
-    letrero(R, 'SHANGHAI', -4.6, 1.95, -0.84, 2.3, 0.50, { fondo: '#1a9a52', tinta: '#ffffff', borde: '#ffffff', luz: true });
-    letrero(R, '400+ MILES', -4.6, 1.42, -0.84, 2.3, 0.50, { fondo: '#1a9a52', tinta: '#ffe04a', borde: '#ffffff', luz: true });
+    for (const s of [-1, 1]) cil(R, 0.05, 0.05, 2.3, lam('posteC20', () => ({ color: '#e8e0d0' })), -5.0 + s * 0.8, 1.15, -0.9, 14);
+    letrero(R, 'SHANGHAI', -5.0, 1.95, -0.84, 2.3, 0.50, { fondo: '#1a9a52', tinta: '#ffffff', borde: '#ffffff', luz: true });
+    letrero(R, '400+ MILES', -5.0, 1.42, -0.84, 2.3, 0.50, { fondo: '#1a9a52', tinta: '#ffe04a', borde: '#ffffff', luz: true });
     // la salida: el cartel «START» con su banderín de cuadros, al lado del camión
     for (const s of [-1, 1]) cil(R, 0.035, 0.035, 2.5, lam('posteC20', () => ({ color: '#e8e0d0' })), 2.9 + s * 0.42, 1.25, -0.66, 14);
     letrero(R, 'START', 2.9, 2.28, -0.60, 1.06, 0.42, { fondo: '#ea3a30', tinta: '#ffffff', borde: '#ffffff', luz: true });
