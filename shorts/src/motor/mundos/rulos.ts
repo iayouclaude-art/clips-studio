@@ -35,6 +35,8 @@ const matNube = (tono: 'dia' | 'tarde') => new THREE.MeshBasicMaterial({ map: NU
 /** degradado vertical a lo ancho de un plano */
 const DEGRADADO = (k: string, P: [number, string][]) => ctex('deg21' + k, 16, 512, (g) => { const c = g.createLinearGradient(0, 0, 0, 512); for (const [u, h] of P) c.addColorStop(u, h); g.fillStyle = c; g.fillRect(0, 0, 16, 512); });
 const lienzo = (R: THREE.Object3D, T: THREE.Texture, w: number, h: number, x: number, y: number, z: number, yaw = 0, o: THREE.MeshBasicMaterialParameters = {}) => {
+  // recortado: sin repetir la textura, que por el canto de arriba se colaba la fila de abajo (una raya a trozos en mitad del cielo)
+  if (o.alphaTest || o.transparent) { T.wrapS = T.wrapT = THREE.ClampToEdgeWrapping; T.needsUpdate = true; }
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: T, fog: false, side: THREE.DoubleSide, ...o }));
   m.position.set(x, y, z); m.rotation.y = yaw; m.layers.set(NOINK);
   R.add(m);
@@ -234,8 +236,6 @@ export function cielo21(M: Mundo) {
   lienzo(R, DEGRADADO('ny', [[0, '#4a2a9a'], [0.38, '#c04a9a'], [0.66, '#ff8a6a'], [0.86, '#ffc86a'], [1, '#ffe6a0']]), 130, 78, 0, 15, -46);
   // el resplandor del sol, paralelo al cielo (un halo que mira a la cámara se metía por detrás y quedaba cortado en diagonal)
   const BRILLO = lienzo(R, ctex('brillo21', 256, 256, (g) => { const c = g.createRadialGradient(128, 128, 4, 128, 128, 127); c.addColorStop(0, 'rgba(255,236,160,0.75)'); c.addColorStop(0.4, 'rgba(255,214,130,0.34)'); c.addColorStop(1, 'rgba(255,190,110,0)'); g.fillStyle = c; g.fillRect(0, 0, 256, 256); }), 34, 34, 6, 2.4, -45.4, 0, { transparent: true, depthWrite: false });
-  // una pared lisa detrás del cielo: la tinta no ve los lienzos y sacaba una raya a trozos con lo que hay más allá
-  const tope = mesh(new THREE.PlaneGeometry(220, 140), new THREE.MeshBasicMaterial({ color: '#c04a9a', fog: false }), false); tope.position.set(0, 15, -47); R.add(tope);
   const sol = lienzo(R, ctex('sol21', 256, 256, (g) => { g.fillStyle = '#fff0b0'; g.beginPath(); g.arc(128, 128, 120, 0, 7); g.fill(); }), 6.5, 6.5, 6, 2.4, -43.5, 0, { transparent: true, alphaTest: 0.5, depthWrite: false });
   const CI = lienzo(R, CIUDAD21(), 46, 17.2, 0, -1.0, -30, 0, { transparent: true, alphaTest: 0.4 }), ES = lienzo(R, ESTATUA21(), 3.4, 8.5, 3.7, -2.0, -22, 0, { transparent: true, alphaTest: 0.4 });
   // el agua del puerto con sus brillos

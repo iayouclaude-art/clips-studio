@@ -139,43 +139,108 @@ def mesaj(p):
     return P
 
 
+def _arces(p, cen, nor, rad, giro, grueso=0.013):
+    """hojas de arce posadas en una superficie (misma idea que las flores del cerezo): devuelve la distancia a la más cercana, su número
+    y si el punto cae en un nervio"""
+    from scipy.spatial import cKDTree
+
+    pts = np.stack([v.ravel() for v in p], 1)
+    _, i = cKDTree(cen).query(pts)
+    c, m, r = cen[i], nor[i], rad[i]
+    d = pts - c
+    h = (d * m).sum(1)
+    t = d - h[:, None] * m
+    a = np.cross(m, np.where(np.abs(m[:, 1:2]) < 0.9, [[0.0, 1.0, 0.0]], [[1.0, 0.0, 0.0]]))
+    a /= np.linalg.norm(a, axis=1, keepdims=True)
+    ro = np.linalg.norm(t, axis=1)
+    an = np.arctan2((t * np.cross(m, a)).sum(1), (t * a).sum(1)) + giro[i]
+    q = np.abs(np.cos(an * 2.5))
+    borde = r * (0.40 + 0.60 * q ** 1.7 + 0.045 * np.cos(an * 20))  # cinco puntas con sus dientes
+    lam = np.abs(h + 0.30 * ro * ro / r - 0.010 * np.cos(an * 5)) - grueso  # se dobla hacia la copa, con las puntas caídas
+    dd = np.maximum((ro - borde) * 0.55, lam)
+    w = np.linalg.norm(d, axis=1)
+    dd = np.where(w > 2.0 * r, np.maximum(dd, w - 1.3 * r), dd)
+    nervio = (ro * np.sqrt(np.maximum(0.0, 1 - q * q)) < 0.010) & (ro < 0.80 * r)
+    f = p[0].shape
+    return dd.reshape(f).astype(F), i.reshape(f), nervio.reshape(f)
+
+
+#: bolas de la copa: una nube de arce, no una pelota
+ARCE = [(-0.95, 2.50, 0.15, 0.70), (0.98, 2.58, 0.10, 0.72), (0.02, 3.25, 0.0, 0.98), (-0.68, 3.35, -0.30, 0.68), (0.72, 3.42, 0.22, 0.66), (0.08, 2.48, 0.74, 0.66),
+        (0.18, 2.46, -0.74, 0.66), (0.0, 3.92, 0.02, 0.60), (-0.55, 2.95, 0.66, 0.60), (0.60, 2.92, 0.70, 0.56)]
+
+
+def _siembra(semilla, paso, r0, r1, fuera, caida):
+    """centros, radios, hacia dónde miran y giro de las hojas que cubren la copa, sin amontonarse"""
+    g = np.random.default_rng(semilla)
+    C, R = np.array([c[:3] for c in ARCE], F), np.array([c[3] for c in ARCE], F)
+    c, r, n = [], [], []
+    for _ in range(9000):
+        i = g.choice(len(R), p=R ** 2 / (R ** 2).sum())
+        v = g.normal(size=3)
+        v /= np.linalg.norm(v)
+        q, a = C[i] + v * (R[i] + fuera), g.uniform(r0, r1)
+        if (np.linalg.norm(C - q, axis=1) - R).min() < fuera - 0.05:
+            continue
+        if c and (np.linalg.norm(np.array(c) - q, axis=1) - paso * (np.array(r) + a)).min() < 0:
+            continue
+        m = v + g.normal(size=3) * 0.28 + np.array([0, caida, 0])
+        c.append(q)
+        r.append(a)
+        n.append(m / np.linalg.norm(m))
+    return np.array(c, F), np.array(n, F), np.array(r, F), g.uniform(0, 6.28, len(c)).astype(F)
+
+
+HOJAS1 = _siembra(21, 0.66, 0.17, 0.235, 0.010, -0.25)
+HOJAS2 = _siembra(22, 0.80, 0.15, 0.215, 0.055, 0.10)
+
+
+def _reparte(P, d, i, nervio, colores, sem):
+    """cada hoja, de su color, con el nervio más claro"""
+    u = azar(i.astype(np.float64), sem)
+    for k, m in enumerate(colores):
+        P.mas(np.where((u * len(colores)).astype(int) == k, d, 9.0), m)
+    for a, b in ((HOJR, HOJN), (HOJN, HOJY)):
+        _tinta(P, nervio & (d < P.d + 0.002), a, b)
+
+
 def arbolo(p):
-    """arce de otoño: tronco con raíces y ramas y copa de hojas naranjas, rojas y amarillas; 3.3 x 4.5 m"""
+    """arce de otoño: tronco con raíces y ramas y copa de bolas cubiertas de hojas de arce naranjas, rojas y amarillas; 3.4 x 4.5 m"""
     x, y, z = p
     P = Pieza(x.shape)
     r = np.hypot(x - 0.06 * np.sin(y * 2.2), z)
     th = np.arctan2(z, x)
-    P.mas(np.maximum(r - perfil(y, [0.0, 0.12, 0.35, 0.9, 1.7, 2.4], [0.40, 0.27, 0.185, 0.150, 0.130, 0.10]) - 0.014 * np.cos(th * 7 + y * 3) - 0.060 * ss(0.32, 0.0, y) * np.cos(th * 5), np.maximum(y - 2.4, -y)) * 0.75, TRONC, 0.01)
+    P.mas(np.maximum(r - perfil(y, [0.0, 0.12, 0.35, 0.9, 1.7, 2.4], [0.40, 0.27, 0.185, 0.150, 0.130, 0.10]) - 0.014 * np.cos(th * 7 + y * 3) - 0.060 * ss(0.32, 0.0, y) * np.cos(th * 5), np.maximum(y - 2.5, -y)) * 0.7, TRONC)
     for a, h, l in ((0.3, 1.45, 1.0), (2.2, 1.65, 0.9), (3.6, 1.35, 1.0), (5.1, 1.75, 0.9)):
         P.mas(tira(p, [(0.02, h, 0), (0.45 * l * np.cos(a), h + 0.45, 0.45 * l * np.sin(a)), (0.95 * l * np.cos(a), h + 1.15, 0.95 * l * np.sin(a))], [0.090, 0.060, 0.030], 0.05), TRONC, 0.06)
-    n = 150
-    j = np.arange(n)
-    t, a = np.arccos(1 - 1.72 * (j + 0.5) / n), j * 2.39996
-    c = np.stack([1.28 * np.sin(t) * np.cos(a), 3.02 + 1.10 * np.cos(t), 1.20 * np.sin(t) * np.sin(a)], 1).astype(F)
-    P.mas(elip(p, (0, 3.10, 0), (1.20, 0.95, 1.12)), HOJR, 0.02)
-    ho = 0.034 * np.sin(x * 21 + 4 * np.sin(y * 9)) * np.sin(y * 24 + 3 * np.sin(z * 10)) * np.sin(z * 23 + x * 6)
-    P.mas((motas(p, c, (0.25 + 0.11 * azar(j, 3.0)).astype(F), 0.05) + ho) * 0.8, HOJN, 0.03)
-    k = azar(np.floor((x + 0.05 * np.sin(y * 11)) / 0.23), np.floor((y + 0.05 * np.sin(z * 12)) / 0.21), np.floor(z / 0.23))
-    _tinta(P, k > 0.68, HOJN, HOJR)
-    _tinta(P, k < 0.30, HOJN, HOJY)
+    P.mas(motas(p, np.array([c[:3] for c in ARCE], F), np.array([c[3] - 0.03 for c in ARCE], F), 0.05) + 0.016 * np.sin(x * 19 + 3 * np.sin(z * 9)) * np.sin(y * 21 + z * 7), HOJR, 0.03)
+    for H, col, sem in ((HOJAS1, (HOJR, HOJN, HOJR, HOJN, HOJY), 3.0), (HOJAS2, (HOJN, HOJY, HOJR, HOJN, HOJY), 7.0)):
+        d, i, nervio = _arces(p, H[0], H[1], H[2], H[3])
+        _reparte(P, d, i, nervio, col, sem)
     return P
 
 
+def _suelta(n, semilla, alto):
+    """hojas caídas: casi planas, unas sobre otras, más altas en el centro del corro"""
+    g = np.random.default_rng(semilla)
+    j = np.arange(n)
+    a, q = j * 2.39996 + g.uniform(-0.25, 0.25, n), np.sqrt((j + 0.6) / n) * 0.95
+    c = np.stack([q * np.cos(a), 0.010 + alto * ss(1.0, 0.1, q) + g.uniform(0, 0.016, n), 0.80 * q * np.sin(a)], 1).astype(F)
+    m = np.stack([g.normal(0, 0.24, n), np.ones(n), g.normal(0, 0.24, n)], 1)
+    return c, (m / np.linalg.norm(m, axis=1, keepdims=True)).astype(F), g.uniform(0.075, 0.115, n).astype(F), g.uniform(0, 6.28, n).astype(F)
+
+
 def hojasr(p):
-    """corro de hojas caídas, con las de encima sueltas; 2 m de ancho"""
+    """corro de hojas de arce caídas, unas encima de otras; 2 m de ancho"""
     x, y, z = p
     P = Pieza(x.shape)
     r = np.hypot(x / 1.0, z / 0.8)
-    al = 0.085 * ss(0.98, 0.10, r + 0.09 * np.sin(np.arctan2(z, x) * 7)) + 0.022 * np.sin(x * 26 + 3 * np.sin(z * 17)) * np.sin(z * 29 + x * 5)
-    P.mas(np.maximum(np.maximum(y - al, -y - 0.01), r - 1.0) * 0.6, HOJN)
-    k = azar(np.floor((x + 0.02 * np.sin(z * 40)) / 0.085), np.floor((z + 0.02 * np.sin(x * 38)) / 0.085))
-    _tinta(P, k > 0.66, HOJN, HOJR)
-    _tinta(P, k < 0.32, HOJN, HOJY)
-    for i in range(46):
-        a, q = i * 2.39996, np.sqrt((i + 0.6) / 46) * 0.96
-        cx, cz = q * np.cos(a), 0.80 * q * np.sin(a)
-        g = _gira(_gira(p, (cx, 0.055 + 0.060 * ss(0.98, 0.1, q) + 0.02 * azar(i, 2.0), cz), 1, a * 3), (0, 0, 0), 2, 0.5 * (azar(i, 4.0) - 0.5))
-        P.mas(np.maximum(np.minimum(elip(g, (0, 0, 0), (0.085, 0.009, 0.034)), elip(g, (0.005, 0, 0), (0.040, 0.009, 0.066))), 0 * x - 1), (HOJN, HOJR, HOJY)[i % 3], 0.002)
+    al = 0.060 * ss(0.92, 0.10, r + 0.09 * np.sin(np.arctan2(z, x) * 7)) + 0.010 * np.sin(x * 26 + 3 * np.sin(z * 17)) * np.sin(z * 29 + x * 5)
+    P.mas(np.maximum(np.maximum(y - al, -y - 0.01), r - 0.92) * 0.6, HOJR)
+    for n, sem, alto, col in ((150, 5, 0.060, (HOJR, HOJN, HOJY)), (110, 6, 0.082, (HOJN, HOJY, HOJR, HOJN))):
+        H = _suelta(n, sem, alto)
+        d, i, nervio = _arces(p, H[0], H[1], H[2], H[3], 0.0065)
+        _reparte(P, d, i, nervio, col, sem)
     return P
 
 

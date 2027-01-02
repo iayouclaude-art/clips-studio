@@ -109,7 +109,7 @@ export const TOMAS: Toma[] = [
   ], { beat: 'remate' }),
   // ------------------------------------------------------------------ S06, S07 · el Gran Premio
   toma('S06', E.s06, E.s06b, 'parque21', 0, 'Why? Because in a park in Queens,', PILOTOS.map((_, i) => piloto(i, 'quieto', (['determined', 'grin', 'determined', 'stern', 'proud'] as const)[i])), [
-    c(E.s06, [0.0, 3.10, 4.30], [0.0, 3.05, -1.55], 50),
+    c(E.s06, [0.0, 3.10, 4.95], [0.0, 3.02, -1.55], 55), // el cartel entero
     c(di('park') + 2, [0.0, 0.58, 4.95], [0.0, 0.98, -0.6], 56, L),
     c(E.s06b - 1, [0.0, 0.55, 4.78], [0.0, 0.95, -0.6], 56),
   ], { beat: 'lugar' }),
@@ -126,47 +126,46 @@ export const TOMAS: Toma[] = [
   ], { golpes: [G.canta], beat: 'giro' }),
   // ------------------------------------------------------------------ S08, S09 · el concurso
   toma('S08', E.s08, E.s08b, 'parque21', 1, 'Two cages. Two judges.', [
-    act('a1', JAULAS21[0][0], JAULAS21[0][2], 'quieto', 'determined', 1, { alzado: 1.0, escala: 0.95, ...ad({ pluma: 0 }) }),
-    act('a4', JAULAS21[1][0], JAULAS21[1][2], 'quieto', 'stern', -1, { alzado: 1.0, escala: 0.95, ...ad({ pluma: 3 }) }),
+    act('a1', JAULAS21[0][0], JAULAS21[0][2], 'quieto', 'determined', 1, { alzado: 1.0, escala: 1.08, ...ad({ pluma: 0 }) }),
+    act('a4', JAULAS21[1][0], JAULAS21[1][2], 'quieto', 'stern', -1, { alzado: 1.0, escala: 1.08, ...ad({ pluma: 3 }) }),
     act('juez1', -0.52, TRIBUNA21.z - 0.52, 'mirar', 'stern', 1, { alzado: TRIBUNA21.y, desde: G.jueces - 1, lleva: 'libreta' }),
     act('juez2', 0.52, TRIBUNA21.z - 0.52, 'mirar', 'determined', -1, { alzado: TRIBUNA21.y, desde: G.jueces + 3, lleva: 'lupa' }),
   ], [
-    c(E.s08, [0.0, 1.10, 3.75], [0.0, 0.98, 0.3], 46),
-    c(G.jueces - 3, [0.0, 1.14, 3.90], [0.0, 1.02, 0.3], 46),
-    c(G.jueces + 5, [0.0, 1.26, 4.80], [0.0, 1.42, -0.4], 49, L),
-    c(E.s08b - 1, [0.0, 1.28, 4.90], [0.0, 1.44, -0.4], 49),
+    // los números de los contadores, por encima de los subtítulos, y los jueces enteros
+    c(E.s08, [0.0, 1.00, 3.75], [0.0, 0.74, 0.3], 46),
+    c(G.jueces - 3, [0.0, 1.02, 3.90], [0.0, 0.76, 0.3], 46),
+    c(G.jueces + 5, [0.0, 0.94, 4.58], [0.0, 0.96, -0.4], 49, L),
+    c(E.s08b - 1, [0.0, 0.94, 4.70], [0.0, 0.97, -0.4], 49),
   ], { beat: 'escalada' }),
   toma('S08b', E.s08b, E.s09, 'parque21', 1, 'The first bird to chirp fifty times wins!', [
-    act('a1', JAULAS21[0][0], JAULAS21[0][2], 'opera', 'sing', 1, { alzado: 1.0, escala: 0.95, ...ad({ pluma: 0 }), cambios: [{ f: G.gana + 1, accion: 'celebrar', expr: 'laugh' }] }),
-    act('a4', JAULAS21[1][0], JAULAS21[1][2], 'opera', 'sing', -1, { alzado: 1.0, escala: 0.95, ...ad({ pluma: 3 }), cambios: [{ f: G.gana + 1, accion: 'asustarse', expr: 'shock' }, { f: G.gana + 13, accion: 'quieto', expr: 'sad' }] }),
+    act('a1', JAULAS21[0][0], JAULAS21[0][2], 'opera', 'sing', 1, { alzado: 1.0, escala: 1.08, ...ad({ pluma: 0 }), cambios: [{ f: G.gana + 1, accion: 'celebrar', expr: 'laugh' }] }),
+    act('a4', JAULAS21[1][0], JAULAS21[1][2], 'opera', 'sing', -1, { alzado: 1.0, escala: 1.08, ...ad({ pluma: 3 }), cambios: [{ f: G.gana + 1, accion: 'asustarse', expr: 'shock' }, { f: G.gana + 13, accion: 'quieto', expr: 'sad' }] }),
     act('juez1', -0.52, TRIBUNA21.z - 0.52, 'mirar', 'determined', 1, { alzado: TRIBUNA21.y, lleva: 'libreta', cambios: [{ f: G.gana + 3, accion: 'celebrar', expr: 'laugh', lleva: 'nada' }] }),
     act('juez2', 0.52, TRIBUNA21.z - 0.52, 'mirar', 'determined', -1, { alzado: TRIBUNA21.y, lleva: 'lupa', cambios: [{ f: G.gana + 5, accion: 'celebrar', expr: 'wow', lleva: 'nada' }] }),
   ], [
-    c(E.s08b, [0.0, 0.70, 4.20], [0.0, 0.62, 0.4], 47),
-    c(G.gana - 4, [-0.08, 0.72, 3.85], [-0.06, 0.64, 0.4], 46.5),
-    c(G.gana + 6, [-0.34, 0.80, 3.20], [-0.30, 0.86, 0.3], 47, L),
-    c(E.s09 - 1, [-0.36, 0.82, 3.05], [-0.30, 0.88, 0.3], 47),
+    c(E.s08b, [0.06, 0.34, 3.78], [0.02, 0.90, 0.3], 47),
+    c(G.gana - 4, [-0.06, 0.35, 3.58], [-0.04, 0.91, 0.3], 47),
+    c(G.gana + 6, [-0.34, 0.40, 3.24], [-0.33, 0.88, 0.3], 47, L),
+    c(E.s09 - 1, [-0.36, 0.41, 3.14], [-0.33, 0.89, 0.3], 47),
   ], { golpes: [G.gana], beat: 'climax' }),
   toma('S09', E.s09, E.s09b, 'parque21', 2, 'People bet real money…', [
-    act('a1', NIDO21[0], NIDO21[2], 'quieto', 'proud', 1, { alzado: NIDO21[1], escala: 1.55, ...ad({ pluma: 0 }) }),
-    act('paso1', -0.80, 0.55, 'celebrar', 'shout', 1, { lleva: 'fajo', cambios: [{ f: di('real') + 2, expr: 'laugh' }] }),
-    act('paso2', 0.80, 0.52, 'ofrecer', 'shout', -1, { lleva: 'fajo', cambios: [{ f: di('money') + 1, accion: 'celebrar', expr: 'laugh' }] }),
-    act('juez1', 1.62, -0.70, 'palmada', 'grin', -1),
-    act('juez2', -1.62, -0.75, 'palmada', 'smile', 1),
+    act('a1', NIDO21[0], NIDO21[2], 'quieto', 'proud', 1, { alzado: NIDO21[1], escala: 1.9, ...ad({ pluma: 0 }) }),
+    act('paso1', -0.90, 0.50, 'celebrar', 'shout', 1, { lleva: 'fajo', cambios: [{ f: di('real') + 2, expr: 'laugh' }] }),
+    act('paso2', 0.94, 0.48, 'ofrecer', 'shout', -1, { lleva: 'fajo', cambios: [{ f: di('money') + 1, accion: 'celebrar', expr: 'laugh' }] }),
   ], [
     c(E.s09, [0.22, 1.18, 4.85], [0.0, 1.16, 0.1], 50),
-    c(E.s09b - 1, [0.04, 1.24, 4.60], [0.0, 1.22, 0.1], 50),
+    c(E.s09b - 1, [0.04, 1.24, 4.72], [0.0, 1.22, 0.1], 50.5),
   ], { beat: 'escalada' }),
   toma('S09b', E.s09b, E.s10, 'parque21', 2, 'and one champion can sell for more than ten thousand dollars!', [
-    act('a1', NIDO21[0], NIDO21[2], 'quieto', 'proud', 1, { alzado: NIDO21[1], escala: 1.55, ...ad({ pluma: 0 }), cambios: [{ f: G.corona, accion: 'asustarse', expr: 'wow', ropa: { pinzon: { pluma: 0, gorro: 'corona' } } }, { f: G.corona + 12, accion: 'quieto', expr: 'grin' }, { f: G.diezmil + 2, accion: 'celebrar', expr: 'love' }, { f: G.diezmil + 22, accion: 'quieto', expr: 'proud' }] }),
-    act('juez1', 0.84, 0.10, 'abanicar', 'smile', -1, { lleva: 'abanico', cambios: [{ f: G.diezmil + 4, expr: 'wow' }] }),
+    act('a1', NIDO21[0], NIDO21[2], 'quieto', 'proud', 1, { alzado: NIDO21[1], escala: 1.9, ...ad({ pluma: 0 }), cambios: [{ f: G.corona, accion: 'asustarse', expr: 'wow', ropa: { pinzon: { pluma: 0, gorro: 'corona' } } }, { f: G.corona + 12, accion: 'quieto', expr: 'grin' }, { f: G.diezmil + 2, accion: 'celebrar', expr: 'love' }, { f: G.diezmil + 22, accion: 'quieto', expr: 'proud' }] }),
+    act('juez1', 0.92, -0.32, 'abanicar', 'smile', -1, { lleva: 'abanicoc', cambios: [{ f: G.diezmil + 4, expr: 'wow' }] }),
     act('juez2', -0.84, 0.10, 'reverencia', 'smile', 1, { cambios: [{ f: G.diezmil + 3, accion: 'celebrar', expr: 'laugh' }] }),
   ], [
     c(E.s09b, [0.10, 1.40, 2.55], [0.0, 1.50, 0.0], 40),
     c(G.corona + 10, [0.04, 1.36, 2.35], [0.0, 1.50, 0.0], 40),
     c(G.diezmil + 6, [0.0, 0.92, 4.60], [0.0, 1.46, 0.0], 50, L),
     c(E.s10 - 1, [-0.08, 0.90, 4.78], [0.0, 1.48, 0.0], 50),
-  ], { golpes: [G.corona], beat: 'climax' }),
+  ], { golpes: [G.corona], cifra: { texto: '$10,000+', f: Math.round(G.diezmil) }, beat: 'climax' }),
   // ------------------------------------------------------------------ S10, S11 · de puntillas por el aeropuerto
   toma('S10', E.s10, E.s10b, 'terminal21', 0, 'So you walk through the airport.', [
     act('viajero', 0.0, -3.4, 'puntillas', 'nervous', 0, { hastaX: 0.0, hastaZ: -1.0 }),
@@ -185,8 +184,8 @@ export const TOMAS: Toma[] = [
   toma('S11', E.s11, E.s11b, 'terminal21', 1, "Don't sweat.", [
     act('viajero', 0.0, 0.30, 'firmes', 'nervous', 0, { globo: 'sudor', globoF: G.gota, cambios: [{ f: G.gota + 6, expr: 'scared' }] }),
   ], [
-    c(E.s11, [0.10, 1.46, 2.05], [0.0, 1.42, 0.3], 34),
-    c(E.s11b - 1, [0.06, 1.46, 1.86], [0.0, 1.43, 0.3], 34),
+    c(E.s11, [0.10, 1.46, 2.05], [0.0, 1.42, 0.3], 38.5),
+    c(E.s11b - 1, [0.06, 1.46, 1.88], [0.0, 1.43, 0.3], 38.5), // la cabeza entera: con 34 se cortaba por los lados
   ], { beat: 'escalada' }),
   toma('S11b', E.s11b, E.s11c, 'terminal21', 1, "Don't sneeze.", [
     act('viajero', 0.0, 0.30, 'firmes', 'scared', 0, { globo: 'sudor', globoF: G.gota, cambios: [{ f: G.pluma + 5, expr: 'dazed', mira: 1 }, { f: di('sneeze') + 4, accion: 'nariz', expr: 'pained', mira: 0 }] }),
@@ -212,7 +211,7 @@ export const TOMAS: Toma[] = [
     act('perro', -0.02, 0.85, 'oler', 'think', -1, { escala: 0.95 }),
     pica('a1', 'izq', 0, 'shock', di('open') + 4, undefined),
   ], [
-    c(E.s12, [0.62, 0.86, 3.40], [0.16, 1.20, 0.0], 46),
+    c(E.s12, [0.56, 0.88, 3.50], [0.07, 1.19, 0.0], 46.5),
     c(E.s13 - 1, [0.10, 1.10, 3.35], [0.02, 1.12, 0.0], 46),
   ], { beat: 'giro' }),
   toma('S13', E.s13, E.s13b, 'aduana21', 1, 'Curlers! In your jacket…', [

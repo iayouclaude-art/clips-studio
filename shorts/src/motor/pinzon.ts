@@ -21,6 +21,8 @@ export interface AdornosPinzon {
   /** casco de carreras de cuero, antenas de rizos… */
   casco?: string; gorro?: 'corona' | 'chistera' | 'dormir'; auriculares?: string;
   dorsal?: number;
+  /** la tarjeta va en espejo (mira a la izquierda): el número del dorsal se dibuja al revés para que se lea */
+  espejo?: boolean;
   /** color de la tela: sale por una ranura cosida en el traje, no de un bolsillo (los bolsillos los dibuja el propio traje) */
   ojal?: string;
   /** plumaje (índice de PLUMAS_PINZON) */
@@ -322,7 +324,7 @@ export function pinzonLado(pen: Pen, c: ColoresPinzon, s: PosePinzon, ad: Adorno
       pen.poly(A, null, ow);
     }
     if (ad.dorsal !== undefined) {
-      g.save(); g.translate(-40, -258); g.rotate(rad(-6));
+      g.save(); g.translate(-40, -258); g.rotate(rad(-6)); if (ad.espejo) g.scale(-1, 1);
       pen.poly(elipse(0, 0, 58, 54), '#ffffff', ow * 0.8);
       g.font = '900 76px Outfit, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = INK; g.fillText(String(ad.dorsal), 0, 5);
       g.restore();

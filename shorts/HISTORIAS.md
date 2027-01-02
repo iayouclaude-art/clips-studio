@@ -387,7 +387,7 @@ cada una). Ninguna de estas cinco está en su canal.
 |---|---|---|---|
 | 36 (hecha: vídeo 14) | **Sumo: las matemáticas los pillaron revisando 32.000 combates** | Nadie en dibujos. 4 Shorts con gráficos o fotos, el mayor con 2.600 visitas | Confirmado |
 | 33 (hecha: vídeo 16) | **La silla trampa del rey** | Nadie. Las bromas con sillas llegan a 187 y 76 millones | Confirmado (ver «Nº 33») |
-| 37 | **Palomas que ganaron una carrera en tren bala** | 5 pequeños de las dos últimas semanas (máximo 1.300), uno en este estilo (del 21-12) | Confirmado |
+| 37 (hecha: vídeo 20) | **Palomas que ganaron una carrera en tren bala** | 5 pequeños de las dos últimas semanas (máximo 1.300), uno en este estilo (del 21-12) | Confirmado |
 | 38 (hecha: vídeo 15) | **El árbol de Navidad de la selva (Colombia, 2010)** | 4 o 5 pequeños (máximo 1.900) | Confirmado; pega con Navidad |
 | 39 | **Pájaros en rulos dentro del pantalón (JFK)** | Ningún Short en dibujos; solo noticias | Confirmado, también la regla del concurso (28-12) |
 

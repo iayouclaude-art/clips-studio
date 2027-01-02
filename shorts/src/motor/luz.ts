@@ -274,6 +274,7 @@ export function luzDe(lugar: Lugar, hora: Hora, clima: Clima): Luz {
   if (lugar === 'paseomar') return hora === 'atardecer' ? 'ocaso' : 'day';
   if (lugar === 'oktober' || lugar === 'rotterdam') return 'feria';
   if (lugar === 'azotea20' || lugar === 'cielo21') return 'ocaso';
+  if (lugar === 'parque21') return 'costa'; // tarde dorada con el sol de lado: a contraluz, las sombras largas de los pájaros manchaban la pista
   if (lugar === 'callejon21' || lugar === 'celda21') return 'feria'; // de noche, morado y con lámparas cálidas (azul entero quedaba sin luz)
   if (lugar === 'cielo20' && clima === 'lluvia') return 'feria'; // la tormenta, morada con el horizonte encendido (gris salía sosa)
   if (lugar === 'anden20' && hora === 'noche') return 'feria';
