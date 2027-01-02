@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#000}</style><canvas id=c></canvas>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+const F=[['ArchivoB','400','archivo-black/files/archivo-black-latin-400-normal'],['Rubik','900','rubik/files/rubik-latin-900-normal'],['Rubik','700','rubik/files/rubik-latin-700-normal'],['Marker','400','permanent-marker/files/permanent-marker-latin-400-normal']];
+await Promise.all(F.map(async([n,w,f])=>{const x=new FontFace(n,`url(./node_modules/@fontsource/${f}.woff2)`,{weight:w});document.fonts.add(await x.load())}));
+const m=await import('./film/'+(new URLSearchParams(location.search).get('m')||'main')+'.js');window.film=m;await m.init(document.getElementById('c'),Object.fromEntries(new URLSearchParams(location.search)));window.ready=1</script>
