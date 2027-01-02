@@ -250,13 +250,15 @@ export const TOMAS: Toma[] = [
   toma('S15', E.s15, E.s15b, 'celda21', 0, 'And the boss who paid for the trip?', [
     act('jefe', JEFE21[0], JEFE21[2], 'abanicar', 'grin', 0, { lleva: 'fajo', cambios: [{ f: di('paid'), expr: 'laugh' }, { f: G.reja - 3, accion: 'quieto', expr: 'confused', lleva: 'nada' }, { f: G.reja + 1, accion: 'asustarse', expr: 'shock', ropa: PRESO }] }),
   ], [
-    c(E.s15, [-0.10, 1.12, 2.78], [-0.27, 1.22, 0.0], 40), // con el abanico de billetes dentro
-    c(G.reja - 4, [-0.14, 1.13, 2.92], [-0.29, 1.20, 0.0], 41),
+    c(E.s15, [-0.10, 1.12, 2.78], [-0.27, 1.28, 0.0], 40), // con el abanico de billetes dentro y sin enseñar dónde acaba el decorado
+    c(G.reja - 4, [-0.14, 1.13, 2.92], [-0.29, 1.34, 0.0], 41),
     c(E.s15b - 1, [0.0, 1.12, 3.62], [0.0, 1.16, 0.1], 48, L),
   ], { golpes: [G.reja], beat: 'consecuencia' }),
   toma('S15b', E.s15b, E.s16, 'celda21', 0, 'A year in prison… and one day!', [
     act('jefe', JEFE21[0], JEFE21[2], 'asustarse', 'shock', 0, { accionDesde: G.reja + 1, ropa: PRESO, manos: [{ f: G.agarra, l: MANOS21[0] as V3, r: MANOS21[1] as V3 }], cambios: [{ f: G.agarra, accion: 'alzar', expr: 'shock' }, { f: di('prison') + 2, expr: 'sad', mira: 1 }, { f: G.dia366 + 1, expr: 'cry' }] }),
-    act('a1', CAL21[0], CAL21[2] + 0.04, 'quieto', 'smile', -1, { alzado: 1.92, escala: 1.0, desde: G.dia366 - 8, ...ad({ pluma: 0 }), cambios: [{ f: G.dia366 + 1, accion: 'celebrar', expr: 'laugh' }] }),
+    // un pájaro suelto llega volando y se le posa en el calendario: él sí puede irse cuando quiera
+    act('a1', CAL21[0] + 1.0, CAL21[2] + 0.04, 'correr', 'smile', -1, { desde: E.s15b + 3, hasta: E.s15b + 16, ruta: [{ f: E.s15b + 3, x: CAL21[0] + 1.0, z: CAL21[2] + 0.04, alzado: 2.45 }, { f: E.s15b + 16, x: CAL21[0], z: CAL21[2] + 0.04, alzado: 1.92 }], ...ad({ pluma: 0 }) }),
+    act('a1', CAL21[0], CAL21[2] + 0.04, 'quieto', 'smile', -1, { alzado: 1.92, desde: E.s15b + 16, ...ad({ pluma: 0 }), cambios: [{ f: G.hojas + 2, expr: 'wow' }, { f: G.dia366 + 1, accion: 'celebrar', expr: 'laugh' }] }),
   ], [
     c(E.s15b, [0.0, 1.12, 3.62], [0.0, 1.16, 0.1], 48),
     c(G.dia366 - 4, [0.02, 1.16, 3.50], [0.02, 1.21, 0.2], 48),

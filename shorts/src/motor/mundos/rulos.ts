@@ -672,9 +672,13 @@ export function celda21(M: Mundo) {
     if (d !== antes) { (HO.material as THREE.MeshBasicMaterial).map = HOJA21(d); antes = d; }
     C.rotation.z = 0.02 * Math.sin(f * 0.12) + (h >= 0 ? 0.10 * Math.exp(-h * 0.16) * Math.sin(h * 0.8) : 0);
     const e = h >= 0 ? 1 + 0.55 * Math.exp(-h * 0.34) : 1; HO.scale.set(e, e, 1); HO.position.z = 0.082 + 0.16 * (e - 1);
-    // las que van arrancando salen volando por la izquierda y por la derecha
+    // las que van arrancando salen volando hacia la derecha; una de cada tres cae por delante (nunca por la cara del jefe ni por el pájaro)
     const T0 = GOLPE.hojas, T1 = GOLPE.dia366 - 10;
-    V.forEach((m, i) => { const q = f - (T0 + ((T1 - T0) * i) / n), s = i % 2 ? 1 : -1; m.visible = q >= 0 && q < 26; if (!m.visible) return; m.position.set(s * (0.02 * q + 0.0016 * q * q) * (0.6 + 0.8 * hh(i, 3)), 0.365 + 0.060 * q * (0.4 + 0.8 * hh(i, 4)) - 0.0030 * q * q, 0.10 + 0.012 * q); m.rotation.set(-0.10 * q, 0.07 * q * s, 0.05 * q * s); m.scale.setScalar(Math.max(0.05, 1 - q * 0.028)); });
+    V.forEach((m, i) => {
+      const q = f - (T0 + ((T1 - T0) * i) / n), cae = i % 3 === 1, a = hh(i, 3), b = hh(i, 4); m.visible = q >= 0 && q < 22; if (!m.visible) return;
+      if (cae) m.position.set(-0.030 * q * (0.5 + 0.5 * a), 0.365 + 0.020 * q - 0.0085 * q * q, 0.10 + 0.014 * q); else m.position.set(0.045 * q + 0.004 * q * q, 0.365 + (-0.030 + 0.085 * b) * q - 0.004 * q * q, 0.10 + 0.012 * q);
+      m.rotation.set((cae ? -0.085 : -0.05) * q, (cae ? -0.03 : 0.09) * q, (cae ? 0.03 : -0.045 + 0.02 * a) * q); m.scale.setScalar(1 - 0.012 * q);
+    });
   });
   polvillo(M, 22, [0, 1.6, 0.4], [2.6, 1.8, 1.6], '#ffe0b0', 0.26);
   M.base = { mundo: 0.74, figuras: 1.0 };
